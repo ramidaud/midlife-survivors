@@ -444,3 +444,31 @@ Newest at the bottom. Rami pastes ChatGPT's change-log blocks here. Claude reads
 - **Files:** `assets/cutscenes/performance-review/`: plate, seven transparent frames, composite, contact sheet, preview HTML, manifest, edit/prompt record and checks.
 - **For the game:** All PNGs 1920×1080, layers registered at (0,0), three-screen-pixel logical grid. Hero near x672 facing right, boss near x1152 facing left, feet y875, hero 432px tall. Follow manifest's five holds over four seconds. Claude owns playback wiring.
 - **Checks:** Plate byte identity, hard alpha, three-pixel grid and protected clipboard face/chart passed. Preview decoded all eight layers and selected all five timing beats at desktop, phone and both tablet orientations, no overflow or exceptions, network blocked. Art/docs only, no version bump.
+
+## 2026-11-08 The Reorg boss art (Codex, review draft)
+
+- **What:** First boss from the three-boss pasted brief, following its one-boss-per-chat rule. Cheerful consultant with wheeled org-chart board and orange marker.
+- **Files:** `assets/bosses/boss-reorg-v1.png` (576×456), exact 3× sibling (1728×1368), `telegraph-reorg-v1.png` (256×128), four state GIFs, check board, manifest, prompts, checks and README.
+- **For Claude:** Frames 0–5 walk, 6–7 wind-up, 8–9 attack, 10 comic hurt, 11 blank. Foot point (72,148), sole last pixel y147, four-pixel margins. Exact twelve-color palette plus opaque magenta. Proposed timings are preview-only. No runtime changes.
+- **Checks:** Dimensions, palette, opaque alpha, blank cell and four-pixel margins passed. Native and comparison board inspected. Walk's second half reuses the first half's upper body/board while reversing lower-leg poses. Saved locally for Rami's review; not committed or pushed in this draft. Holiday Party and Your New Boss remain separate jobs.
+
+## 2026-11-08 The Holiday Party boss art (Codex, review draft)
+
+- **What:** Second boss from the pasted three-boss brief: conga walk, cup-forward/crouch wind-up, leaping hug, landing and comic punch-spill hurt pose. Mistletoe/tinsel floor telegraph included.
+- **Files:** `assets/bosses/boss-holiday-party-v1.png` (576×456), exact 3× sibling (1728×1368), `telegraph-holiday-party-v1.png` (192×128), four state GIFs, check board, manifest, prompts, checks and README.
+- **For Claude:** Four columns × three rows of144×152; frames0–5 walk,6–7 wind-up,8–9 attack,10 hurt,11 blank. Foot point(72,148), solelastpixel147, four-pixel margins. Exact12-colorpalette plus opaque#FF00FF. No runtime changes; GIF timings are preview proposals only.
+- **Checks:** Size, palette, opaque alpha, blank cell and clear margins passed. Native comparison board inspected beside the hero. Saved locally for Rami's review, not committed/pushed. Your New Boss is next.
+
+## 2026-11-08 Your New Boss art (Codex, review draft)
+
+- **What:** Third boss in the pasted brief: youthful manager with sage vest, slate hoodie, phone and lavender/orange energy can. Jog, chug/finger-gun wind-up, dash, thumbs-up and phone/earbud fumble. Chevron/starburst floor marker included.
+- **Files:** `assets/bosses/boss-new-boss-v1.png` (576×456), exact3× sibling (1728×1368), `telegraph-new-boss-v1.png` (256×128), four GIF previews, check board, manifest, prompts, validation and README.
+- **For Claude:** 4×3 cells of144×152. Frames0–5 jog,6–7 wind-up,8–9 attack,10 hurt,11 blank; footpoint(72,148), soleslastpixel147,4px margins. Walk second half preserves upper body/props and reverses lower-leg poses. Exact12-colorpalette plus opaque#FF00FF. Preview timings do not change gameplay.
+- **Checks:** Dimensions, palette, opaque alpha, clear margins and blank cell passed; native comparison board inspected beside hero. No runtime edits. All three new boss kits are now saved locally for Rami's review, not committed or pushed.
+
+## 2026-11-08 Hot Desk prop (Codex, review draft)
+
+- **What:** The Reorg's generic rolling desk, closed laptop, orange mug, lavender note and blank cream tent card.
+- **Files:** `assets/stage/props/prop-hot-desk-v1.png` (192×64, two96×64 cells),6× PNG preview,3× GIF, manifest, prompts, checks and README.
+- **For Claude:** Rest frame0, rolling frame1. Bottom96×56 footprint at(0,8), anchor(48,62), caster soles lastpixel61. Exact12-colorpalette plus opaque#FF00FF. Only caster patches and cream motion ticks change; fixed desk/accessories remain pixel-identical. Select state from movement; GIF240ms is review-only.
+- **Checks:** Dimensions, palette, opacity and fixed-pixel checks passed;6× sheet inspected. Art only, no runtime changes; saved locally for review, not committed/pushed.
