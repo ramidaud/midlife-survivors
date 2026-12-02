@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-01T12:28:59Z",
+ "updated": "2026-12-02T12:29:23Z",
  "since": "2026-11-02",
  "note": "All-time play stats for ramidaud.com, Rami's own devices left out (docs/stats-exclude.md). Totals only, no player IDs. Rewritten each morning by the stats task.",
- "runs": 625,
- "players": 112,
- "retired": 42,
- "deaths": 419,
+ "runs": 629,
+ "players": 113,
+ "retired": 43,
+ "deaths": 421,
  "median_min": 3.5,
  "median_age": 44.8,
  "reach": {
@@ -28,8 +28,8 @@
   },
   {
    "name": "Snack Attack",
-   "n": 59,
-   "age": 47.7
+   "n": 60,
+   "age": 47.9
   },
   {
    "name": "Group Chat",
@@ -45,8 +45,8 @@
  "lag": [
   {
    "dev": "macOS",
-   "n": 184,
-   "fps": 84,
+   "n": 188,
+   "fps": 83,
    "slow": 1
   },
   {
