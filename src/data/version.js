@@ -2,12 +2,19 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.42.1",
-  displayVersion: "V. 2.42.1",
-  lastUpdated: "Nov 13, 2026",
+  version: "2.43.0",
+  displayVersion: "V. 2.43.0",
+  lastUpdated: "Dec 5, 2026",
   codename: "Version Two",
-  build: 384,
+  build: 385,
   changelog: [
+    {
+      ver: "V. 2.43.0", date: "Dec 5, 2026", title: "Take Five",
+      teaser: "The Coldwar Cowboy has a free afternoon.",
+      highlights: [
+        "A quiet Maple Hollow yard that goes about its afternoon while you do something else."
+      ]
+    },
     {
       ver: "V. 2.42.1", date: "Nov 13, 2026", title: "Version Two",
       teaser: "The kitchen has an island now. The TV is gone. Nobody knows where.",

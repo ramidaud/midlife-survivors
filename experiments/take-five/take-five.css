@@ -1,0 +1,95 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ms-bg);
+  color: var(--ms-text);
+  font: var(--ms-body) / 1.4 var(--ms-font-read);
+}
+
+.layout {
+  display: grid;
+  align-items: start;
+  gap: var(--ms-space-4);
+  max-width: calc(24 * var(--ms-space-7));
+  margin: auto;
+  padding: var(--ms-space-3);
+}
+
+.intro p { margin: var(--ms-space-2) 0 0; }
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ms-touch);
+  color: var(--ms-text-quiet);
+  text-underline-offset: var(--ms-space-1);
+}
+
+h1, h2 {
+  font-family: var(--ms-font-label);
+  font-weight: 400;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--ms-display-l);
+  line-height: 1.05;
+}
+
+.location, .settings-note { color: var(--ms-text-quiet); }
+
+.card {
+  min-width: 0;
+  background: var(--ms-surface);
+  border: var(--ms-border-w) solid var(--ms-line);
+  border-radius: var(--ms-radius-l);
+  box-shadow: var(--ms-shadow-card);
+}
+
+#field {
+  height: calc(7 * var(--ms-space-7));
+  overflow: hidden;
+  background: var(--ms-raised);
+  border-radius: var(--ms-radius-m) var(--ms-radius-m) 0 0;
+}
+
+#field canvas { display: block; image-rendering: pixelated; }
+
+:focus-visible {
+  outline: var(--ms-border-w-strong) solid var(--ms-accent);
+  outline-offset: var(--ms-space-1);
+}
+
+.caption {
+  display: grid;
+  align-content: center;
+  gap: var(--ms-space-1);
+  min-height: calc(2 * var(--ms-touch));
+  padding: var(--ms-space-3) var(--ms-space-4);
+  border-top: var(--ms-border-w) solid var(--ms-line);
+}
+
+.caption > * { margin: 0; }
+.caption h2 { font-size: var(--ms-body-s); color: var(--ms-paper); }
+.settings-note { margin: 0; padding: var(--ms-space-2) var(--ms-space-4); font-size: var(--ms-body-s); }
+
+@media (min-width: 600px) {
+  .layout {
+    gap: var(--ms-space-5);
+    padding: var(--ms-space-5);
+  }
+  #field { height: calc(8 * var(--ms-space-7)); }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 1fr 2.4fr;
+    gap: var(--ms-space-6);
+    padding-top: var(--ms-space-7);
+  }
+  #field { height: calc(9 * var(--ms-space-7)); }
+}
+
+@media (max-height: 499px) {
+  #field { height: calc(7 * var(--ms-space-7)); }
+}

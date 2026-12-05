@@ -2231,3 +2231,12 @@ door A --> clear route --> door B
        [isolated clear floor]
 ```
 The doors can pass a route check while the room still contains floor you cannot reach. Count disconnected clear positions separately, and check whether any solid footprints overlap. An art export can pass its pixel checks while its proposed layout still needs review.
+
+## 2026-12-05: an afternoon that runs by itself (Codex)
+
+```text
+Birdbath → Garden → Cooler → Lawn chair → Repeat
+  29 s      37 s     31 s       71 s
+```
+
+A loop is a sequence that repeats. In Take Five, a small schedule tells the Cowboy where to go and how long to stay. The scene clock runs while the yard is visible and saves its position when the tab closes. That lets you put the yard away and return to the same moment.

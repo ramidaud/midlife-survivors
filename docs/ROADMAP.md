@@ -4,9 +4,15 @@ Pace: about 3-5 hours a week, 45-90 minute sessions. Every session ends with som
 Weekly check-in: Sundays, evening (automatic).
 
 **Current phase:** Next up: healing, interns and the Lounge (feature freeze lifted Nov 3)
-**Last updated:** 2026-11-13 (V2.42.1: the house is finished for now, both floors in Rami's layout. Next: roads and woods (docs/handoffs/codex-roads-and-woods.md), then idle animations.)
+**Last updated:** 2026-12-05 (Take Five has a local playtest.)
 
 ---
+
+## Take Five (working title)
+
+- [x] Read Ben’s design handoff and build the first hands-off Maple Hollow loop.
+- [ ] Leave the yard open beside real work. Do you want to look back? Does the chair break feel right?
+- [ ] Pick a home after the first playtest. A dedicated page gives it a shareable URL and works well on a second monitor. Consider a Modes menu link if people should find it through the main game.
 
 ## Rami's to-do list (kept current by Claude; updated Nov 7)
 Things only Rami can do. Claude adds items as they come up and checks them off when they're done.

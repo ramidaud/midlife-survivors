@@ -882,3 +882,7 @@ A rug can fill a large empty patch without adding a collision footprint. Shallow
 
 ## 2026-11-13: reaching the door is not reaching the whole room (Codex)
 Two doors can share one clear route while furniture traps another patch of floor. A route report should separate door connectivity from disconnected clear pockets and overlapping footprints. Round-three mock-ups preserve Rami's saved positions and report each result, so an art export pass cannot hide a layout problem. Hanging pieces above the floor are clipped out before the floor test, rather than accidentally blocking it through negative coordinates.
+
+## 2026-12-05: an idle scene has its own schedule (Codex)
+
+A loop is a sequence that repeats. In Take Five, a small schedule tells the Cowboy where to go and how long to stay. The scene clock runs while the yard is visible and saves its position when the tab closes. That lets you put the yard away and return to the same moment.

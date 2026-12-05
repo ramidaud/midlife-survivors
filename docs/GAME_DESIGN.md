@@ -4,6 +4,18 @@
 
 Status: brainstorm. Everything here is a starting point for Rami to cut, rename and rewrite.
 
+## Take Five (Dec 5, 2026, Codex)
+
+Rami wants to try a different pace in the same world after seeing his friend Ben’s *Pin’s Peaceful Day*. Ben’s design handoff describes a quiet second-screen companion. Pin goes about her routine on her own, rewarding the occasional glance with a familiar rhythm or a small surprise. [Ben’s design handoff](https://claude.ai/artifact/8pRgQGYzPyQKd8hWzaNtpN#719afc36-7820)
+
+**First playtest.** The Coldwar Cowboy fills the birdbath, pulls one weed, checks the cooler, and settles into the lawn chair. The chair gets the longest stretch. One afternoon loops every 2 minutes and 48 seconds. A hidden tab stops the clock. Reopening resumes the scene from that browser’s saved position. The familiar Maple Hollow art and the Cowboy’s reaction to a forgotten seltzer establish the setting and humor.
+
+**Design turn.** The earliest test let the player pick chores and end the afternoon by sitting. Reading Ben’s handoff shifted the focus to the pleasure of looking in while doing something else. The chores became things the Cowboy decides to do for himself.
+
+**Question for the next playtest.** Leave it beside real work and see which moments pull your eye back. Does the long stretch in the chair feel like room to breathe? A dedicated page on the Midlife Survivors site is the current candidate. Save the Modes menu decision until after the test.
+
+Local entry point: [Take Five](../experiments/take-five/index.html).
+
 ## Grounding furniture (Nov 1, 2026, Codex)
 - Rami approved exploration scale but found the floor visually separate and the objects floating. Match each sprite's bottom silhouette with short dark contact shadows plus a quieter southeast cast. Include department landmarks, not just extra scenery props.
 - Give chair mats a distinct subdued tone and place them beneath the wheels. Attach small caster scuffs and cables to desk locations. Enrich carpet tufts and wood grain while keeping walkways readable.
