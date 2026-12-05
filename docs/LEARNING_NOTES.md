@@ -886,3 +886,7 @@ Two doors can share one clear route while furniture traps another patch of floor
 ## 2026-12-05: an idle scene has its own schedule (Codex)
 
 A loop is a sequence that repeats. In Take Five, a small schedule tells the Cowboy where to go and how long to stay. The scene clock runs while the yard is visible and saves its position when the tab closes. That lets you put the yard away and return to the same moment.
+
+## 2026-12-05: an anchor keeps the cooler in place (Codex)
+
+An anchor is the point in a sprite cell the game holds in place when the picture changes. The cooler has the same base anchor across its four action frames. The Cowboy can bend, lift the ice and stand up while the cooler stays put on the same paver. His solo poses use a different anchor at his boots.

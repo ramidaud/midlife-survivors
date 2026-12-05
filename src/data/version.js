@@ -2,12 +2,19 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.43.0",
-  displayVersion: "V. 2.43.0",
+  version: "2.43.1",
+  displayVersion: "V. 2.43.1",
   lastUpdated: "Dec 5, 2026",
   codename: "Version Two",
-  build: 385,
+  build: 386,
   changelog: [
+    {
+      ver: "V. 2.43.1", date: "Dec 5, 2026", title: "The patio",
+      teaser: "There’s still one cold one in there.",
+      highlights: [
+        "Take Five gets a closer painted patio, a new Cowboy sprite sheet, and a whole little story about one seltzer."
+      ]
+    },
     {
       ver: "V. 2.43.0", date: "Dec 5, 2026", title: "Take Five",
       teaser: "The Coldwar Cowboy has a free afternoon.",

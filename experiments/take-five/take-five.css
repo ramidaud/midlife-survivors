@@ -11,7 +11,7 @@ body {
   display: grid;
   align-items: start;
   gap: var(--ms-space-4);
-  max-width: calc(24 * var(--ms-space-7));
+  max-width: calc(21 * var(--ms-space-7));
   margin: auto;
   padding: var(--ms-space-3);
 }
@@ -40,6 +40,9 @@ h1 {
 
 .card {
   min-width: 0;
+  width: 100%;
+  max-width: calc(12 * var(--ms-space-7) + 2 * var(--ms-border-w));
+  justify-self: center;
   background: var(--ms-surface);
   border: var(--ms-border-w) solid var(--ms-line);
   border-radius: var(--ms-radius-l);
@@ -47,7 +50,9 @@ h1 {
 }
 
 #field {
-  height: calc(7 * var(--ms-space-7));
+  min-height: calc(14 * var(--ms-space-4));
+  display: flex;
+  justify-content: center;
   overflow: hidden;
   background: var(--ms-raised);
   border-radius: var(--ms-radius-m) var(--ms-radius-m) 0 0;
@@ -69,6 +74,7 @@ h1 {
   border-top: var(--ms-border-w) solid var(--ms-line);
 }
 
+.caption[hidden] { display: none; }
 .caption > * { margin: 0; }
 .caption h2 { font-size: var(--ms-body-s); color: var(--ms-paper); }
 .settings-note { margin: 0; padding: var(--ms-space-2) var(--ms-space-4); font-size: var(--ms-body-s); }
@@ -78,18 +84,16 @@ h1 {
     gap: var(--ms-space-5);
     padding: var(--ms-space-5);
   }
-  #field { height: calc(8 * var(--ms-space-7)); }
 }
 
 @media (min-width: 1024px) {
   .layout {
-    grid-template-columns: 1fr 2.4fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(12 * var(--ms-space-7) + 2 * var(--ms-border-w)));
     gap: var(--ms-space-6);
     padding-top: var(--ms-space-7);
   }
-  #field { height: calc(9 * var(--ms-space-7)); }
 }
 
-@media (max-height: 499px) {
-  #field { height: calc(7 * var(--ms-space-7)); }
+@media (min-width: 600px) and (max-height: 499px) {
+  .layout { grid-template-columns: 1fr 1fr; }
 }

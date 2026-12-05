@@ -2,177 +2,180 @@
   const field = document.querySelector('#field');
   const heading = document.querySelector('#beat');
   const note = document.querySelector('#note');
-  const asset = '../../assets/';
-  const yardArt = asset + 'stage/home/v4/yard/';
-  const saveKey = 'ms-take-five-afternoon-v1';
+  const params = new URLSearchParams(location.search);
+  const preview = params.get('preview') === 'seltzer';
+  const saveKey = 'ms-take-five-afternoon-v2';
+  const art = '../../assets/take-five/';
+  const width = 288;
+  const height = 224;
 
-  // Each beat includes time to walk there, then time for the small moment to play out.
-  const afternoon = [
-    {
-      id: 'birds', art: 'bird-bath', x: 0.25, y: 0.32, approach: 0.45, seconds: 29,
-      title: 'Filling the birdbath', note: 'The sparrows have put in a request for a heated one.'
-    },
-    {
-      id: 'garden', art: 'raised-garden-bed', x: 0.75, y: 0.32, approach: 0.45, seconds: 37,
-      title: 'Pulling one weed', note: 'The other weeds have asked for a moment to regroup.'
-    },
-    {
-      id: 'cooler', art: 'cooler', x: 0.25, y: 0.82, approach: 0.89, seconds: 31,
-      title: 'Checking the cooler', note: 'There’s a seltzer in here from a party nobody remembers.'
-    },
-    {
-      id: 'chair', art: 'adirondack-chair', x: 0.75, y: 0.82, approach: 0.89, seconds: 71,
-      title: 'Taking a seat', note: 'The rest of the yard can wait. The chair has nowhere to be.'
-    }
+  const cooler = { x: 93, y: 149 };
+  const chair = { x: 216, y: 176 };
+  const reach = { x: 64, y: 151 };
+  const beside = { x: 64, y: 178 };
+  const start = { x: 216, y: 181 };
+
+  const story = {
+    yard: ['Out on the patio', 'The Coldwar Cowboy has a little time on his hands.'],
+    search: ['Checking the cooler', 'First obstacle. An ice pack from the old lunch box.'],
+    find: ['Found a seltzer', 'From a party nobody remembers. Still cold.'],
+    chair: ['Taking a seat', 'The rest of the yard can wait.'],
+    sip: ['First sip', 'Flat? A little. Did that stop him?'],
+    rest: ['Staying put', 'The chair has nowhere to be.']
+  };
+
+  // Motion runs at scene time. Each entry is also a whole, readable still for reduced motion.
+  const beats = [
+    { ms: 1000, at: start, pose: 0, line: 'yard' },
+    { ms: 3200, from: start, at: reach, walk: [1, 2], pose: 0, line: 'yard' },
+    { ms: 1000, action: 0, line: 'search' },
+    { ms: 1550, action: 1, line: 'search' },
+    { ms: 1250, action: 2, line: 'search' },
+    { ms: 1600, action: 3, line: 'find' },
+    { ms: 1550, at: reach, pose: 6, lid: 1, line: 'find' },
+    { ms: 950, at: reach, pose: 7, line: 'find' },
+    { ms: 950, from: reach, at: beside, walk: [8, 9], pose: 10, line: 'find' },
+    { ms: 3000, from: beside, at: start, walk: [8, 9], pose: 10, line: 'find' },
+    { ms: 500, at: start, pose: 10, line: 'chair' },
+    { ms: 550, at: chair, pose: 11, can: 'arm', line: 'chair' },
+    { ms: 3450, at: chair, pose: 12, line: 'chair' },
+    { ms: 1900, at: chair, pose: 13, line: 'sip', previewEnd: true },
+    { ms: 21000, at: chair, pose: 12, line: 'rest' },
+    { ms: 1650, at: chair, pose: 13, line: 'sip' },
+    { ms: 12500, at: chair, pose: 14, line: 'rest' },
+    { ms: 12500, at: chair, pose: 15, can: 'floor', line: 'rest' },
+    { ms: 850, at: start, pose: 0, can: 'floor', line: 'yard' }
   ];
-  const duration = afternoon.reduce((sum, beat) => sum + beat.seconds * 1000, 0);
-  const travelTime = 6500;
+  let cursor = 0;
+  for (const beat of beats) {
+    beat.start = cursor;
+    cursor += beat.ms;
+    beat.end = cursor;
+  }
+  const duration = preview ? beats.find(beat => beat.previewEnd).end : cursor;
 
   if (!window.Phaser) {
-    heading.textContent = 'The backyard couldn’t open';
+    heading.textContent = 'The patio couldn’t open';
     note.textContent = 'Check your connection and reload the page.';
     return;
   }
 
   function restore() {
+    if (preview) return 0;
     try {
       const value = Number(localStorage.getItem(saveKey));
       if (Number.isFinite(value) && value >= 0 && value < duration) return value;
     } catch {
-      // The afternoon can still run if the browser blocks storage.
+      // The scene still runs in browsers that block storage.
     }
     return 0;
   }
 
   class TakeFive extends Phaser.Scene {
     preload() {
-      this.load.setPath(yardArt);
-      for (const beat of afternoon) this.load.image(beat.id, beat.art + '-v4.png');
-      this.load.image('hedge', 'boxwood-hedge-v4.png');
-      this.load.image('shrub', 'autumn-shrub-a-v4.png');
-      this.load.image('leaves', 'decal-leaf-drift-v4.png');
-      this.load.image('flowers', 'white-flowers-b-v4.png');
-      this.load.setPath(asset);
-      this.load.image('lawn', 'stage/home/v4/ground/lawn-a-v4.png');
-      this.load.spritesheet('ben', 'characters/cold-war-cowboy-walk-56x60-v5.png', {
-        frameWidth: 56, frameHeight: 60
-      });
+      this.load.setPath(art);
+      this.load.image('patio', 'patio.png');
+      this.load.spritesheet('cowboy', 'cowboy.png', { frameWidth: 96, frameHeight: 96 });
+      this.load.spritesheet('props', 'props.png', { frameWidth: 72, frameHeight: 80 });
+      this.load.spritesheet('action', 'cooler-action.png', { frameWidth: 112, frameHeight: 96 });
     }
 
     create() {
-      const required = ['lawn', 'hedge', 'shrub', 'leaves', 'flowers', 'ben', ...afternoon.map(beat => beat.id)];
-      if (!required.every(key => this.textures.exists(key))) {
-        heading.textContent = 'The backyard art didn’t load';
+      if (!['patio', 'cowboy', 'props', 'action'].every(key => this.textures.exists(key))) {
+        heading.textContent = 'The patio art didn’t load';
         note.textContent = 'Reload the page to try again.';
         return;
       }
 
-      this.lawn = this.add.tileSprite(0, 0, 1, 1, 'lawn').setOrigin(0);
-      this.hedge = this.add.tileSprite(0, 0, 1, 56, 'hedge').setOrigin(0).setDepth(1);
-      this.shrubs = [
-        this.add.image(0, 0, 'shrub').setOrigin(0.5, 1).setDepth(2),
-        this.add.image(0, 0, 'shrub').setOrigin(0.5, 1).setDepth(2).setFlipX(true)
-      ];
-      this.leaves = this.add.image(0, 0, 'leaves').setDepth(2);
-      this.flowers = this.add.image(0, 0, 'flowers').setDepth(2);
-      this.hero = this.add.sprite(0, 0, 'ben', 32).setOrigin(27 / 56, 56 / 60);
-      for (const beat of afternoon) {
-        beat.prop = this.add.image(0, 0, beat.id).setOrigin(0.5, 1);
-      }
+      this.add.image(0, 0, 'patio').setOrigin(0);
+      this.add.image(224, 105, 'props', 4).setOrigin(0.5, 76 / 80).setDepth(1);
+      this.cooler = this.add.sprite(cooler.x, cooler.y, 'props', 0).setOrigin(0.5, 76 / 80).setDepth(2);
+      this.add.image(chair.x, chair.y, 'props', 3).setOrigin(0.5, 76 / 80).setDepth(2);
+      this.can = this.add.image(0, 0, 'props', 5).setOrigin(0.5, 76 / 80).setDepth(4);
+      this.actor = this.add.sprite(0, 0, 'cowboy', 0).setOrigin(0.5, 88 / 96).setDepth(3);
+      this.action = this.add.sprite(cooler.x, cooler.y, 'action', 0).setOrigin(80 / 112, 88 / 96).setDepth(3);
+
+      const resize = () => {
+        const scale = field.clientWidth >= width * 2 && window.innerHeight >= height * 2 ? 2 : 1;
+        this.game.canvas.style.width = width * scale + 'px';
+        this.game.canvas.style.height = height * scale + 'px';
+      };
+      const observer = new ResizeObserver(resize);
+      observer.observe(field);
+      resize();
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => observer.disconnect());
 
       this.elapsed = restore();
       this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      this.scale.on('resize', () => this.placeYard());
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) this.save();
       });
       window.addEventListener('pagehide', () => this.save());
-      window.addEventListener('pageshow', () => {
-        this.elapsed = restore();
-        this.showBeat();
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) {
+          this.elapsed = restore();
+          this.draw();
+        }
       });
+      if (params.has('nocaptions')) document.querySelector('.caption').hidden = true;
       this.ready = true;
-      this.placeYard();
+      this.draw();
     }
 
     save() {
+      if (preview) return;
       try {
         localStorage.setItem(saveKey, String(this.elapsed));
       } catch {
-        // A browser without storage can play for the duration of the tab.
+        // The scene can continue without saving in this browser.
       }
     }
 
-    placeYard() {
-      const { width, height } = this.scale.gameSize;
-      this.lawn.setSize(width, height);
-      this.hedge.setSize(width, 56);
-      this.shrubs[0].setPosition(16, 82);
-      this.shrubs[1].setPosition(width - 16, 88);
-      this.leaves.setPosition(Math.round(width - 52), Math.round(height * 0.57));
-      this.flowers.setPosition(38, Math.round(height * 0.56));
-      for (const beat of afternoon) {
-        const propY = Math.round(height * beat.y);
-        beat.prop.setPosition(Math.round(width * beat.x), propY).setDepth(propY);
-      }
-      this.showBeat();
-    }
+    draw() {
+      const beat = beats.find(next => this.elapsed < next.end);
+      const age = this.elapsed - beat.start;
+      const composite = beat.action !== undefined;
+      this.cooler.setVisible(!composite).setFrame(beat.lid || 0);
+      this.action.setVisible(composite);
+      this.actor.setVisible(!composite);
+      this.can.setVisible(Boolean(beat.can));
+      if (beat.can === 'arm') this.can.setPosition(chair.x + 22, chair.y - 28);
+      if (beat.can === 'floor') this.can.setPosition(chair.x + 34, chair.y + 3);
 
-    showBeat() {
-      const { width, height } = this.scale.gameSize;
-      let age = this.elapsed;
-      const index = afternoon.findIndex(beat => {
-        const end = beat.seconds * 1000;
-        if (age < end) return true;
-        age -= end;
-        return false;
-      });
-      const next = afternoon[index];
-      const previous = afternoon[(index + afternoon.length - 1) % afternoon.length];
-      const walking = age < travelTime && !this.reducedMotion.matches;
-      const progress = walking ? age / travelTime : 1;
-      let x = Math.round(width * Phaser.Math.Linear(previous.x, next.x, progress));
-      let y = Math.round(height * Phaser.Math.Linear(previous.approach, next.approach, progress));
-
-      const sitting = !walking && next.id === 'chair';
-      if (sitting) {
-        // Seat the existing idle pose against the chair without covering the Cowboy.
-        x = next.prop.x - 3;
-        y = next.prop.y - 18;
-        this.hero.setCrop(0, 0, 56, 42);
+      if (composite) {
+        this.action.setFrame(beat.action);
       } else {
-        this.hero.setCrop();
-      }
-      if (walking) {
-        const direction = next.y < previous.y ? 1 : next.y > previous.y ? 0 : next.x < previous.x ? 2 : 3;
-        this.hero.setFrame(direction * 8 + Math.floor(age / 150) % 8);
-      } else {
-        const frame = this.reducedMotion.matches ? 0 : Math.floor(age / 850) % 4;
-        this.hero.setFrame(32 + frame);
+        const walking = beat.from && !this.reducedMotion.matches;
+        const t = walking ? age / beat.ms : 1;
+        const from = beat.from || beat.at;
+        this.actor.setFrame(walking ? beat.walk[Math.floor(age / 210) % 2] : beat.pose);
+        this.actor.setPosition(
+          Math.round(Phaser.Math.Linear(from.x, beat.at.x, t)),
+          Math.round(Phaser.Math.Linear(from.y, beat.at.y, t))
+        );
       }
 
-      this.hero.setPosition(x, y).setDepth(sitting ? next.prop.depth + 1 : y);
-      if (next === this.current) return;
-      this.current = next;
-      heading.textContent = next.title;
-      note.textContent = next.note;
+      if (this.current === beat.line) return;
+      this.current = beat.line;
+      [heading.textContent, note.textContent] = story[beat.line];
       this.save();
     }
 
     update(_time, delta) {
       if (!this.ready || document.hidden) return;
       this.elapsed = (this.elapsed + Math.min(delta, 100)) % duration;
-      this.showBeat();
+      this.draw();
     }
   }
 
   new Phaser.Game({
     type: Phaser.CANVAS,
     parent: field,
+    width,
+    height,
     pixelArt: true,
     roundPixels: true,
     loader: { imageLoadType: 'HTMLImageElement' },
-    scale: { mode: Phaser.Scale.RESIZE, width: field.clientWidth, height: field.clientHeight },
     scene: TakeFive
   });
 })();

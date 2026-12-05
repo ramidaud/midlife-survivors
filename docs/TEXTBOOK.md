@@ -2240,3 +2240,15 @@ Birdbath → Garden → Cooler → Lawn chair → Repeat
 ```
 
 A loop is a sequence that repeats. In Take Five, a small schedule tells the Cowboy where to go and how long to stay. The scene clock runs while the yard is visible and saves its position when the tab closes. That lets you put the yard away and return to the same moment.
+
+## 2026-12-05: the pose changes and the cooler stays put (Codex)
+
+```text
+Crack the lid → Lift the ice pack → Reach past it → Raise the can
+     ↑                  ↑                 ↑                ↑
+                 Same cooler base on the patio
+```
+
+An anchor is the point in a sprite cell the game holds in place when the picture changes. The cooler has the same base anchor across its four action frames. The Cowboy can bend, lift the ice and stand up while the cooler stays put on the same paver. His solo poses use a different anchor at his boots.
+
+[See all six frames in the actual patio](design/take-five-art/qa/storyboard.png).
