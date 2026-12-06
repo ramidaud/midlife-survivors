@@ -22,7 +22,9 @@ Rami wants more time to work out the companion experience before giving Take Fiv
 
 **Character question.** What does the Cowboy do the same way every Saturday? Give him a habit you can read from the pose and the props. Midlife humor can come from how he takes a break, such as deciding an old seltzer is still good enough and making a whole afternoon of it.
 
-**Proposed next test.** Make one 15-minute afternoon using the patio scene, the seltzer and the chair. Let the short actions happen at their ordinary speed and give the time to the pauses between them. Aim for three readable moments: come outside, do one small thing, settle in. Save and resume the current moment as the prototype already does. Put it beside real work twice and record the scenes seen on unprompted glances, whether the quiet felt pleasant, and whether there was a desire to open it again.
+**15-minute pacing test (V2.43.3).** The Cowboy comes outside, sits, and dozes. Around minute four he goes to the cooler for a seltzer and takes it back to the chair. He has another sip at minute seven. Around minute ten he sets the can down and dozes again, stirs at minute twelve, then goes inside just before minute fifteen. The patio pauses while hidden and resumes its current moment. This schedule starts a new save, and the short seltzer and nap previews still run separately.
+
+**Test beside work.** Try it for two sessions. Note when you look back on your own, what you catch, whether the quiet feels pleasant, and whether you want to open it again.
 
 **Later, if the pace lands.** Explore one state that survives into the next afternoon, such as a recurring bird becoming comfortable around the chair. That can make the patio feel like a place the Cowboy spends time in over days. The public page and menu placement stay on hold until Rami decides the experience is ready.
 

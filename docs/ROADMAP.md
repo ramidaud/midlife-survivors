@@ -4,7 +4,7 @@ Pace: about 3-5 hours a week, 45-90 minute sessions. Every session ends with som
 Weekly check-in: Sundays, evening (automatic).
 
 **Current phase:** Next up: healing, interns and the Lounge (feature freeze lifted Nov 3)
-**Last updated:** 2026-12-06 (Take Five’s site page is on hold while we work out the companion experience.)
+**Last updated:** 2026-12-06 (Take Five has a 15-minute local pacing test. The site page is on hold.)
 
 ---
 
@@ -13,7 +13,7 @@ Weekly check-in: Sundays, evening (automatic).
 - [x] Read Ben’s design handoff and build the first hands-off Maple Hollow loop.
 - [x] Build the closer patio and animate the Cowboy finding, carrying and drinking a seltzer.
 - [x] Add a second afternoon where the Cowboy goes straight to the chair and dozes off.
-- [ ] Build one slower afternoon for a second-screen test. Try 15 minutes with a familiar routine, a short chore and a long rest.
+- [x] Build one slower afternoon for a second-screen test. It runs 15 minutes with a chair break, one cooler trip, and time to doze.
 - [ ] Try it beside real work for two sessions. Note whether you glance back on your own, what you catch and whether you want to open it again.
 - [ ] Explore one detail that carries into the next afternoon if the pace feels right.
 - **On hold:** public page and Modes placement. Return to this when Rami is ready.

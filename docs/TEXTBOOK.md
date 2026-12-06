@@ -2269,3 +2269,12 @@ Come outside → [ quiet time ] → One small task → [ long chair break ]
 ```
 
 An action has its own speed, like lifting the cooler lid. A routine also has a rhythm made from the time between those actions. Take Five can give the Cowboy a longer afternoon by adding time to sit and look around between short gestures. The desk test checks whether that quieter rhythm still feels like someone going about his day.
+
+## 2026-12-06: a 15-minute patio schedule (Codex)
+
+```text
+ 0 min          4 min          7 min           10 min          15 min
+ Sit and doze → Cooler trip → Another sip → Can down, doze → Back inside
+```
+
+An afternoon can have a few events tied to familiar times. The Cowboy checks the cooler at about minute four and takes another sip at minute seven. Between those moments he stays in the chair, giving the viewer room to return on their own time.

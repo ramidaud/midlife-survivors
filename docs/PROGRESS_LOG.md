@@ -2551,3 +2551,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Revisited Ben’s approach: independent character, familiar daily rhythm, small surprises, and time that pauses when you leave.
 - Proposed one 15-minute afternoon as the next pacing test. Keep the patio and use ordinary actions with generous pauses.
 - After testing beside real work, decide whether to explore a small detail that carries across afternoons.
+
+## 2026-12-06: one slower Take Five afternoon, V2.43.3 local (Codex)
+
+- Replaced the fast alternation with one 15-minute patio routine. The Cowboy dozes, checks the cooler around minute four, settles in again and heads inside near the end.
+- Kept the short previews and the pause-and-resume behavior. The new schedule starts a fresh save.
+- Checked the key moments, wraparound, and browser resume at laptop and phone sizes with stats blocked.
+- Next: see what natural glances catch during real work. The public page is on hold.

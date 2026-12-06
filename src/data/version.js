@@ -2,12 +2,19 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.43.2",
-  displayVersion: "V. 2.43.2",
-  lastUpdated: "Dec 5, 2026",
+  version: "2.43.3",
+  displayVersion: "V. 2.43.3",
+  lastUpdated: "Dec 6, 2026",
   codename: "Version Two",
-  build: 387,
+  build: 388,
   changelog: [
+    {
+      ver: "V. 2.43.3", date: "Dec 6, 2026", title: "A slower afternoon",
+      teaser: "The cooler can wait a few minutes.",
+      highlights: [
+        "Take Five has a 15-minute desk-companion playtest with one cooler trip and a long chair break."
+      ]
+    },
     {
       ver: "V. 2.43.2", date: "Dec 5, 2026", title: "Resting his eyes",
       teaser: "Today’s list starts with the chair.",

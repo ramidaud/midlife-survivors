@@ -5,16 +5,18 @@
   const params = new URLSearchParams(location.search);
   const requestedPreview = params.get('preview');
   const preview = ['seltzer', 'nap'].includes(requestedPreview) ? requestedPreview : null;
-  const saveKey = 'ms-take-five-afternoon-v2';
+  const saveKey = 'ms-take-five-afternoon-v3';
   const art = '../../assets/take-five/';
   const width = 288;
   const height = 224;
+  const minute = 60_000;
 
   const cooler = { x: 93, y: 149 };
   const chair = { x: 216, y: 176 };
   const reach = { x: 64, y: 151 };
   const beside = { x: 64, y: 178 };
   const start = { x: 216, y: 181 };
+  const doorway = { x: 310, y: 185 };
 
   const story = {
     yard: ['Out on the patio', 'The Coldwar Cowboy has a little time on his hands.'],
@@ -24,7 +26,8 @@
     sip: ['First sip', 'Flat? A little. Did that stop him?'],
     rest: ['Staying put', 'The chair has nowhere to be.'],
     break: ['Straight to the chair', 'He’s moved absolutely nothing to the top of the list.'],
-    nap: ['Just resting his eyes', 'He’ll get to that as soon as he remembers what it was.']
+    nap: ['Just resting his eyes', 'He’ll get to that as soon as he remembers what it was.'],
+    inside: ['Back inside', 'He’ll leave the chair right where it is.']
   };
 
   // Motion runs at scene time. Each entry is also a whole, readable still for reduced motion.
@@ -42,12 +45,7 @@
     { ms: 500, at: start, pose: 10, line: 'chair' },
     { ms: 550, at: chair, pose: 11, can: 'arm', line: 'chair' },
     { ms: 3450, at: chair, pose: 12, line: 'chair' },
-    { ms: 1900, at: chair, pose: 13, line: 'sip', previewEnd: true },
-    { ms: 21000, at: chair, pose: 12, line: 'rest' },
-    { ms: 1650, at: chair, pose: 13, line: 'sip' },
-    { ms: 12500, at: chair, pose: 14, line: 'rest' },
-    { ms: 12500, at: chair, pose: 15, can: 'floor', line: 'rest' },
-    { ms: 850, at: start, pose: 0, can: 'floor', line: 'yard' }
+    { ms: 1900, at: chair, pose: 13, line: 'sip' }
   ];
   const napBeats = [
     { ms: 2200, at: start, pose: 0, line: 'break' },
@@ -57,16 +55,31 @@
     { ms: 18000, at: chair, pose: 15, line: 'nap' },
     { ms: 850, at: start, pose: 0, line: 'yard' }
   ];
-  let beats = [...seltzerBeats, ...napBeats];
-  if (preview === 'nap') beats = napBeats;
-  if (preview === 'seltzer') beats = seltzerBeats.slice(0, seltzerBeats.findIndex(beat => beat.previewEnd) + 1);
-
+  const afternoonBeats = [
+    { ms: 2250, from: doorway, at: start, walk: [1, 2], pose: 0, line: 'yard' },
+    { ms: 3500, at: start, pose: 0, line: 'yard' },
+    { ms: 800, at: chair, pose: 11, line: 'break' },
+    { until: 2 * minute, at: chair, pose: 15, line: 'nap' },
+    { ms: 700, at: chair, pose: 11, line: 'nap' },
+    { until: 4 * minute, at: chair, pose: 15, line: 'nap' },
+    ...seltzerBeats,
+    { until: 7 * minute, at: chair, pose: 12, line: 'rest' },
+    { ms: 1650, at: chair, pose: 13, line: 'sip' },
+    { until: 10 * minute, at: chair, pose: 14, line: 'rest' },
+    { until: 12 * minute, at: chair, pose: 15, can: 'floor', line: 'nap' },
+    { ms: 700, at: chair, pose: 11, can: 'floor', line: 'nap' },
+    { until: 14 * minute + 45_000, at: chair, pose: 15, can: 'floor', line: 'nap' },
+    { ms: 850, at: start, pose: 0, line: 'inside' },
+    { ms: 2250, from: start, at: doorway, walk: [1, 2], flip: true, pose: 0, line: 'inside' },
+    { until: 15 * minute, at: doorway, pose: 0, line: 'inside' }
+  ];
+  const sequence = { seltzer: seltzerBeats, nap: napBeats }[preview] ?? afternoonBeats;
   let duration = 0;
-  for (const beat of beats) {
-    beat.start = duration;
-    duration += beat.ms;
-    beat.end = duration;
-  }
+  const beats = sequence.map(beat => {
+    const start = duration;
+    duration = beat.until ?? start + beat.ms;
+    return { ...beat, start, end: duration };
+  });
 
   if (!window.Phaser) {
     heading.textContent = 'The patio couldn’t open';
@@ -160,9 +173,9 @@
         this.action.setFrame(beat.action);
       } else {
         const walking = beat.from && !this.reducedMotion.matches;
-        const t = walking ? age / beat.ms : 1;
+        const t = walking ? age / (beat.end - beat.start) : 1;
         const from = beat.from || beat.at;
-        this.actor.setFrame(walking ? beat.walk[Math.floor(age / 210) % 2] : beat.pose);
+        this.actor.setFrame(walking ? beat.walk[Math.floor(age / 210) % 2] : beat.pose).setFlipX(walking && Boolean(beat.flip));
         this.actor.setPosition(
           Math.round(Phaser.Math.Linear(from.x, beat.at.x, t)),
           Math.round(Phaser.Math.Linear(from.y, beat.at.y, t))
