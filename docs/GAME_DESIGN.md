@@ -16,7 +16,15 @@ Rami wants to try a different pace in the same world after seeing his friend Ben
 
 **Nap pass (V2.43.2).** The seltzer routine alternates with a shorter afternoon. The Cowboy sits right away, dozes, briefly stirs, then keeps on resting. A full pair lasts about one minute and 46 seconds. The patio saves its place in either afternoon. Use `?preview=nap` to start the nap immediately.
 
-**Question for the next playtest.** Leave it beside real work and see what pulls your eye back. Try the short preview with captions hidden. Is the can easy to follow, and does the long chair break still feel like a pause in the day? A dedicated page on the Midlife Survivors site is the current candidate. [Patio art kit](design/take-five-art/README.md)
+### Companion design (Dec 6, 2026, Codex)
+
+Rami wants more time to work out the companion experience before giving Take Five a public page. Ben’s handoff offers four principles for testing it: the character acts independently, the day has a rhythm you can learn, small variations arise from daily life, and closing the page pauses progress. Pin’s one-hour day is a useful reference for scale. Take Five can find a pace that fits the Cowboy and his Saturday patio. [Ben’s design handoff](https://claude.ai/artifact/8pRgQGYzPyQKd8hWzaNtpN#719afc36-7820)
+
+**Character question.** What does the Cowboy do the same way every Saturday? Give him a habit you can read from the pose and the props. Midlife humor can come from how he takes a break, such as deciding an old seltzer is still good enough and making a whole afternoon of it.
+
+**Proposed next test.** Make one 15-minute afternoon using the patio scene, the seltzer and the chair. Let the short actions happen at their ordinary speed and give the time to the pauses between them. Aim for three readable moments: come outside, do one small thing, settle in. Save and resume the current moment as the prototype already does. Put it beside real work twice and record the scenes seen on unprompted glances, whether the quiet felt pleasant, and whether there was a desire to open it again.
+
+**Later, if the pace lands.** Explore one state that survives into the next afternoon, such as a recurring bird becoming comfortable around the chair. That can make the patio feel like a place the Cowboy spends time in over days. The public page and menu placement stay on hold until Rami decides the experience is ready.
 
 Local entry point: [Take Five](../experiments/take-five/index.html).
 

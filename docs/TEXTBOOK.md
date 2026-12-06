@@ -2261,3 +2261,11 @@ Cooler → Seltzer → Chair → Sit → Doze → Stir → Doze → Repeat
 ```
 
 Two routines can use the same set of poses by putting them in a different order. The seltzer routine spends time at the cooler before settling into the chair. The nap routine starts by sitting and uses a brief stir to interrupt the long hold. Keeping the clock across both routines lets a returning player pick up in either one.
+
+## 2026-12-06: one afternoon on a second screen (Codex)
+
+```text
+Come outside → [ quiet time ] → One small task → [ long chair break ]
+```
+
+An action has its own speed, like lifting the cooler lid. A routine also has a rhythm made from the time between those actions. Take Five can give the Cowboy a longer afternoon by adding time to sit and look around between short gestures. The desk test checks whether that quieter rhythm still feels like someone going about his day.
