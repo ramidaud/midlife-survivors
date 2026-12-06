@@ -14,6 +14,8 @@ Rami wants to try a different pace in the same world after seeing his friend Ben
 
 **Patio art pass (V2.43.1).** The closer three-quarter patio gives the Cowboy space for one recognizable bit of acting. He cracks the cooler, lifts the ice pack, reaches past it and holds up a blue-striped seltzer. He carries it around the cooler to the chair, settles in and takes a sip. The routine now spends most of a roughly 71-second loop in the chair, including a small doze. The birdbath stays at the edge of the scene as a landmark. The earlier four-stop yard loop was the first prototype.
 
+**Nap pass (V2.43.2).** The seltzer routine alternates with a shorter afternoon. The Cowboy sits right away, dozes, briefly stirs, then keeps on resting. A full pair lasts about one minute and 46 seconds. The patio saves its place in either afternoon. Use `?preview=nap` to start the nap immediately.
+
 **Question for the next playtest.** Leave it beside real work and see what pulls your eye back. Try the short preview with captions hidden. Is the can easy to follow, and does the long chair break still feel like a pause in the day? A dedicated page on the Midlife Survivors site is the current candidate. [Patio art kit](design/take-five-art/README.md)
 
 Local entry point: [Take Five](../experiments/take-five/index.html).

@@ -21,6 +21,6 @@ The cooler close-up poses include the cooler and the Cowboy in one transparent f
 
 The original paintings are in [source](source). The exact [prompts](prompts.md) include the character references and lighting. Run `python3 docs/design/take-five-art/pack_sprites.py` with Pillow to crop and register the frames, then reduce the 3× paintings to native pixels.
 
-Open [Take Five](../../../experiments/take-five/index.html). For a short repeat from the approach to the first sip, add `?preview=seltzer` to the address. Add `&nocaptions=1` to judge the acting from the art alone. The short repeat uses its own clock and leaves the current afternoon save intact.
+Open [Take Five](../../../experiments/take-five/index.html). For a short repeat from the approach to the first sip, add `?preview=seltzer` to the address. Add `&nocaptions=1` to judge the acting from the art alone. For the alternate nap, use `?preview=nap`. Both previews use their own clock and leave the saved afternoon intact.
 
 Review the [native-size Cowboy comparison](qa/native-cowboy.png), [rendered storyboard](qa/storyboard.png), and [phone playtest](qa/phone.png).

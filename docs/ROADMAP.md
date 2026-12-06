@@ -4,7 +4,7 @@ Pace: about 3-5 hours a week, 45-90 minute sessions. Every session ends with som
 Weekly check-in: Sundays, evening (automatic).
 
 **Current phase:** Next up: healing, interns and the Lounge (feature freeze lifted Nov 3)
-**Last updated:** 2026-12-05 (Take Five’s painted patio and seltzer scene have a local playtest.)
+**Last updated:** 2026-12-05 (Take Five now has two alternating patio routines.)
 
 ---
 
@@ -12,6 +12,7 @@ Weekly check-in: Sundays, evening (automatic).
 
 - [x] Read Ben’s design handoff and build the first hands-off Maple Hollow loop.
 - [x] Build the closer patio and animate the Cowboy finding, carrying and drinking a seltzer.
+- [x] Add a second afternoon where the Cowboy goes straight to the chair and dozes off.
 - [ ] Leave the yard open beside real work. Do you want to look back? Does the chair break feel right?
 - [ ] Pick a home after the first playtest. A dedicated page gives it a shareable URL and works well on a second monitor. Consider a Modes menu link if people should find it through the main game.
 

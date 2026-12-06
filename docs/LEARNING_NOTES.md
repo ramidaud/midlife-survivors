@@ -890,3 +890,7 @@ A loop is a sequence that repeats. In Take Five, a small schedule tells the Cowb
 ## 2026-12-05: an anchor keeps the cooler in place (Codex)
 
 An anchor is the point in a sprite cell the game holds in place when the picture changes. The cooler has the same base anchor across its four action frames. The Cowboy can bend, lift the ice and stand up while the cooler stays put on the same paver. His solo poses use a different anchor at his boots.
+
+## 2026-12-05: reusing poses to change the rhythm (Codex)
+
+Two routines can use the same set of poses by putting them in a different order. The seltzer routine spends time at the cooler before settling into the chair. The nap routine starts by sitting and uses a brief stir to interrupt the long hold. Keeping the clock across both routines lets a returning player pick up in either one.

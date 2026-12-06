@@ -2537,3 +2537,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - He opens the cooler, shifts the ice pack, finds a seltzer and carries it to the chair for a sip. A short preview lets us review the scene with captions hidden.
 - Checked the rendered frames and six laptop, phone and tablet layouts, plus pause, resume and the main game build. No stats or scores sent.
 - Next: Rami’s read on the can and the quiet chair beat before placement on the public site.
+
+## 2026-12-05: Take Five gets a nap, V2.43.2 local (Codex)
+
+- Added a second patio routine. The Cowboy goes straight to the chair, stirs once, then dozes off again.
+- The seltzer and nap afternoons alternate. Either afternoon resumes after closing, and both have short previews that leave the save intact.
+- Checked both transitions and resume on laptop and phone in Chrome with stats blocked.
+- Next: leave the patio open during real work and see whether the new rhythm is worth sharing on the site.

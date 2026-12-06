@@ -3,7 +3,8 @@
   const heading = document.querySelector('#beat');
   const note = document.querySelector('#note');
   const params = new URLSearchParams(location.search);
-  const preview = params.get('preview') === 'seltzer';
+  const requestedPreview = params.get('preview');
+  const preview = ['seltzer', 'nap'].includes(requestedPreview) ? requestedPreview : null;
   const saveKey = 'ms-take-five-afternoon-v2';
   const art = '../../assets/take-five/';
   const width = 288;
@@ -21,11 +22,13 @@
     find: ['Found a seltzer', 'From a party nobody remembers. Still cold.'],
     chair: ['Taking a seat', 'The rest of the yard can wait.'],
     sip: ['First sip', 'Flat? A little. Did that stop him?'],
-    rest: ['Staying put', 'The chair has nowhere to be.']
+    rest: ['Staying put', 'The chair has nowhere to be.'],
+    break: ['Straight to the chair', 'He’s moved absolutely nothing to the top of the list.'],
+    nap: ['Just resting his eyes', 'He’ll get to that as soon as he remembers what it was.']
   };
 
   // Motion runs at scene time. Each entry is also a whole, readable still for reduced motion.
-  const beats = [
+  const seltzerBeats = [
     { ms: 1000, at: start, pose: 0, line: 'yard' },
     { ms: 3200, from: start, at: reach, walk: [1, 2], pose: 0, line: 'yard' },
     { ms: 1000, action: 0, line: 'search' },
@@ -46,13 +49,24 @@
     { ms: 12500, at: chair, pose: 15, can: 'floor', line: 'rest' },
     { ms: 850, at: start, pose: 0, can: 'floor', line: 'yard' }
   ];
-  let cursor = 0;
+  const napBeats = [
+    { ms: 2200, at: start, pose: 0, line: 'break' },
+    { ms: 800, at: chair, pose: 11, line: 'break' },
+    { ms: 12000, at: chair, pose: 15, line: 'nap' },
+    { ms: 700, at: chair, pose: 11, line: 'nap' },
+    { ms: 18000, at: chair, pose: 15, line: 'nap' },
+    { ms: 850, at: start, pose: 0, line: 'yard' }
+  ];
+  let beats = [...seltzerBeats, ...napBeats];
+  if (preview === 'nap') beats = napBeats;
+  if (preview === 'seltzer') beats = seltzerBeats.slice(0, seltzerBeats.findIndex(beat => beat.previewEnd) + 1);
+
+  let duration = 0;
   for (const beat of beats) {
-    beat.start = cursor;
-    cursor += beat.ms;
-    beat.end = cursor;
+    beat.start = duration;
+    duration += beat.ms;
+    beat.end = duration;
   }
-  const duration = preview ? beats.find(beat => beat.previewEnd).end : cursor;
 
   if (!window.Phaser) {
     heading.textContent = 'The patio couldn’t open';
