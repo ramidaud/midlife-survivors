@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-08T12:28:52Z",
+ "updated": "2026-12-09T12:28:33Z",
  "since": "2026-11-02",
  "note": "All-time play stats for ramidaud.com, Rami's own devices left out (docs/stats-exclude.md). Totals only, no player IDs. Rewritten each morning by the stats task.",
- "runs": 633,
- "players": 113,
+ "runs": 636,
+ "players": 115,
  "retired": 45,
- "deaths": 421,
+ "deaths": 424,
  "median_min": 3.5,
  "median_age": 44.8,
  "reach": {
@@ -18,7 +18,7 @@
  "killers": [
   {
    "name": "Bill",
-   "n": 144,
+   "n": 145,
    "age": 45.0
   },
   {
@@ -38,7 +38,7 @@
   },
   {
    "name": "Spam Call",
-   "n": 32,
+   "n": 34,
    "age": 47.6
   }
  ],
@@ -51,7 +51,7 @@
   },
   {
    "dev": "iOS",
-   "n": 151,
+   "n": 154,
    "fps": 58,
    "slow": 4
   },
