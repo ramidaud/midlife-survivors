@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-09T12:28:33Z",
+ "updated": "2026-12-10T12:28:46Z",
  "since": "2026-11-02",
  "note": "All-time play stats for ramidaud.com, Rami's own devices left out (docs/stats-exclude.md). Totals only, no player IDs. Rewritten each morning by the stats task.",
- "runs": 636,
- "players": 115,
+ "runs": 638,
+ "players": 116,
  "retired": 45,
- "deaths": 424,
+ "deaths": 425,
  "median_min": 3.5,
  "median_age": 44.8,
  "reach": {
@@ -45,7 +45,7 @@
  "lag": [
   {
    "dev": "macOS",
-   "n": 189,
+   "n": 190,
    "fps": 83,
    "slow": 1
   },
@@ -57,7 +57,7 @@
   },
   {
    "dev": "Windows",
-   "n": 116,
+   "n": 117,
    "fps": 68,
    "slow": 1
   },
