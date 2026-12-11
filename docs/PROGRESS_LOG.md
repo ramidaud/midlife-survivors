@@ -2646,3 +2646,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Phone headline: it sat under the age bar only, so it ran 4 px into the loadout. It now sits 8 px under whatever HUD content is above its span (`--ms-headline-top`, measured with the HUD twice a second). Checked at phone, phone sideways, iPad both ways and desktop.
 - Street-end curbs: since the roads kit (Nov 14) the plates have a narrower grass strip than Codex's caps, so the step was 2-4 px on the outer curb and about 12 px on the inner one. tools/street_end_fit.py bends each cap's rows near the joint onto the plate's rows (whole rows, no blending) and eases back to the original painting over 64 px. New files: street-end-left/right-v4-fit.png; point streetEnds back at the -v4 files to undo.
 - Checked, not changed: the house round-three repaints (V2.42.1) and the upstairs (V2.42.0) are both live. The Mortgage still fights in the office at 52, in Midlife and Full Life.
+
+## 2026-12-11: the Mortgage stays in the office for now (Rami)
+- Decision: the Mortgage keeps its office slot at 52 until a new office boss can take it. No gap between 48 and 56.
+- Nothing in the game changed.
