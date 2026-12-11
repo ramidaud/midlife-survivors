@@ -85,10 +85,12 @@ window.MAPLE_HOLLOW = {
     // Street ends (V2.29.11): Codex's painted dead ends where each street meets the forest. Only the curved part of each
     // 512 px cap is used (crop: [from x, to x]); the street's own art runs out to meet it. inset: how far in from the forest's
     // outer edge the curve starts, so the leafy fringe doesn't hide it. The barricade is solid at its base: [file, x, y, solid width, solid depth].
+    // Dec 11: -fit files (tools/street_end_fit.py) bend each cap's rows near the joint onto the roads-kit plate's rows, so the
+    // curbs no longer step where the curve starts. Point back at the -v4 files to undo.
     streetEnds: {
       on: true, dir: "v4/street/", inset: 56,
-      left: { file: "street-end-left-v4.png", crop: [0, 128], barricade: ["street-end-left-barricade-v4.png", 53, 174, 28, 124] },
-      right: { file: "street-end-right-v4.png", crop: [336, 512], barricade: ["street-end-right-barricade-v4.png", 349, 172, 28, 140] }
+      left: { file: "street-end-left-v4-fit.png", crop: [0, 128], barricade: ["street-end-left-barricade-v4.png", 53, 174, 28, 124] },
+      right: { file: "street-end-right-v4-fit.png", crop: [336, 512], barricade: ["street-end-right-barricade-v4.png", 349, 172, 28, 140] }
     },
     // Rebuilt yards (Nov 11, World rules): a plain ground picture plus each thing as its own sprite, so what blocks you is
     // an object you can see and walk around or behind. Painted by Codex (Batch A trees, Batch B furniture).

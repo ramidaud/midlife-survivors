@@ -87,7 +87,9 @@ function ensureLoadoutCss() {
 function loadoutSlotsHtml(opts) {
   const L = window.LOADOUT; if (!L || !stats) return "";
   const h = L.held(stats), o = opts || {};
-  const slot = (it, evo) => `<span class="lo-slot${evo ? " evo" : ""}" style="--sc:${L.cats[it.cat].color}" title="${L.cats[it.cat].label}">${slotIcon(it, evo, o.labels ? 22 : 16)}</span>`;
+  const slotName = (it, evo) => { const n = ((SLOT_CARDS[it.id] || [])[evo ? 1 : 0] || "").replace(/^(Unlock|EVOLVE):\s*/, ""), w = heroWas(n); // Dec 11: floppy renames show the real name too
+    return n ? ` · ${heroWord(n)}${w ? ` (${w})` : ""}` : ""; };
+  const slot = (it, evo) => `<span class="lo-slot${evo ? " evo" : ""}" style="--sc:${L.cats[it.cat].color}" title="${L.cats[it.cat].label}${slotName(it, evo)}">${slotIcon(it, evo, o.labels ? 22 : 16)}</span>`;
   const empty = n => Array.from({ length: Math.max(0, n) }, () => `<span class="lo-slot empty"></span>`).join("");
   const wpn = h.weapons.map(w => slot(w, w.evo && w.evo(stats))).join("") + empty(L.weaponSlots - h.weapons.length);
   const pas = h.passives.map(p => slot(p, false)).join("") + empty(L.passiveSlots - h.passives.length);
@@ -201,6 +203,13 @@ function heroWord(t) {
     .replace(/Universal Remote/g, "Double Density").replace(/remotes/g, "disks").replace(/Remote/g, "Floppy").replace(/remote/g, "disk");
 }
 window.heroWord = heroWord;
+// Dec 11 (Rami): under a floppy rename, show the card's real name too, so "Double Density" also reads "Universal Remote".
+function heroWas(t) {
+  if (!t || heroWord(t) === t) return "";
+  return String(t).replace(/^(Unlock|EVOLVE):\s*/, "");
+}
+window.heroWas = heroWas;
+const heroWasHtml = t => { const w = heroWas(t); return w ? `<span class="perk-was">${w}</span>` : ""; };
 
 const CHAR_ICONS = {
   officeWorker: "☕",
@@ -283,7 +292,7 @@ window.menuNav = {
         c.classList.toggle("selected", isMatch);
         if (isMatch && window.levelMenu) window.levelMenu.sel = idx;
         if (isMatch) { const pk = document.getElementById("lv-pick"), nm = c.querySelector(".perk-name"); // B1: PICK names the card you're on
-          if (pk && nm && !pk.disabled) pk.querySelector(".ms-btn-sub").textContent = nm.textContent.replace(/^Unlock:\s*/, "").trim(); }
+          if (pk && nm && !pk.disabled) pk.querySelector(".ms-btn-sub").textContent = (nm.firstChild ? nm.firstChild.textContent : nm.textContent).replace(/^Unlock:\s*/, "").trim(); }
       });
     }
     if (!noScroll) try { el.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {} // mouse hover never scrolls (Nov 4)
@@ -2238,7 +2247,7 @@ function renderLevelUpModal(choices, customTitle, onPick, skip, reroll) {
       ${sty ? `<div class="perk-style">${styleGlyph(cat, 2)}${sty.label}</div>` : ""}
       <div class="perk-ribbon">${rankLabel}</div>
       <div class="perk-icon">${pixelIcon("card", up.name, info.icon, 64)}</div>
-      <div class="perk-name">${heroWord(up.name)}</div>
+      <div class="perk-name">${heroWord(up.name)}${heroWasHtml(up.name)}</div>
       <div class="perk-desc">${firstPick}${evoNext ? `<span class="perk-evo${evoNext.soon ? " soon" : ""}">${evoNext.soon ? "1 MORE PICK TO EVOLVE" : "✨ UNLOCKS AN EVOLUTION"}<b>${heroWord(evoNext.name)}</b></span>` : ""}${heroWord(up.text)}${!evoNext && evoPairNote(up) ? `<span class="perk-pair">${heroWord(evoPairNote(up))}</span>` : ""}</div>
       <div class="perk-key">${isTouchUI ? "TAP TO SELECT" : `${i + 1}`}</div>
     `;

@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.46.2",
-  displayVersion: "V. 2.46.2",
-  lastUpdated: "Nov 16, 2026",
+  version: "2.46.3",
+  displayVersion: "V. 2.46.3",
+  lastUpdated: "Dec 11, 2026",
   codename: "Version Two",
-  build: 391,
+  build: 392,
   changelog: [
+    {
+      ver: "V. 2.46.3", date: "Dec 11, 2026", title: "Version Two",
+      teaser: "The Cowboy's disks finally admit what they used to be.",
+      highlights: [
+        "Playing the Cold War Cowboy, renamed cards now show the real name underneath: Double Density also reads Universal Remote, on level-up cards, chests and the loadout.",
+        "On a phone, alerts under the HUD no longer touch your loadout.",
+        "Maple Hollow's street ends: the curb now runs smoothly into each curve instead of stepping."
+      ]
+    },
     {
       ver: "V. 2.46.2", date: "Nov 16, 2026", title: "Version Two",
       teaser: "Good advice doesn't expire.",

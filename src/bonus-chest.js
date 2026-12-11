@@ -76,6 +76,7 @@ window.BonusChest = (() => {
       .bonus-land > * { max-width: 40px; max-height: 40px; }
       .bonus-list li b { color: #FFF0CF; } .bonus-list li span { color: #83A89A; font-size: 11px; letter-spacing: .05em; margin-left: 6px; }
       .bonus-list li.evo span { color: #BFA8CF; }
+      .bonus-list li .li-was { display: block; font-style: normal; font-family: var(--ms-font-read); font-size: var(--ms-body-s); color: var(--ms-text-quiet); } /* Dec 11: real name under a floppy rename */
       .bonus-btn { font: 400 16px "Silkscreen", monospace; letter-spacing: .08em; padding: 12px 28px; min-width: 180px; border-radius: 8px;
         border: 3px solid #171C35; background: #EF9347; color: #171C35; cursor: pointer; box-shadow: 0 4px 0 #874C3B; }
       .bonus-btn.nav-focused, .bonus-btn:hover { background: #EF9347; outline: 3px solid #FFF0CF; outline-offset: 2px; }
@@ -152,7 +153,7 @@ window.BonusChest = (() => {
     $("bonus-beams").innerHTML = "";
     // Nov 5 (Rami): the card used to grow as each reward landed. Now every row is laid out (invisible) up front
     // and revealed in place, and the total keeps its space, so the card never changes size.
-    $("bonus-list").innerHTML = rewards.map(r => `<li class="${r.evo ? "evo" : ""}"><span class="li-ic">${r.icon}</span><div><b>${r.name}</b><span>${r.label}</span></div></li>`).join("");
+    $("bonus-list").innerHTML = rewards.map(r => `<li class="${r.evo ? "evo" : ""}"><span class="li-ic">${r.icon}</span><div><b>${r.name}</b>${r.was ? `<i class="li-was">${r.was}</i>` : ""}<span>${r.label}</span></div></li>`).join("");
     $("bonus-stage").classList.remove("up");
     const tot = $("bonus-total"); tot.hidden = false; tot.style.visibility = "hidden"; tot.classList.remove("done"); tot.firstChild.textContent = "0";
     const chest = $("bonus-chest");

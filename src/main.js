@@ -1490,7 +1490,7 @@ function rollChestRewards(n) {
     const info = (typeof UPGRADE_META !== "undefined" && UPGRADE_META[up.name]) || {};
     const plain = up.isEvolution || info.rarity === "evo" ? "EVOLUTION" : up.name.startsWith("Unlock:") ? "NEW WEAPON" : info.rarity === "passive" ? "PASSIVE" : "UPGRADE";
     applyUpgrade(up);
-    out.push({ name: window.heroWord ? heroWord(up.name) : up.name, label: plain, text: window.heroWord ? heroWord(up.text || "") : (up.text || ""), icon: chestIcon(up), evo: plain === "EVOLUTION" });
+    out.push({ name: window.heroWord ? heroWord(up.name) : up.name, was: window.heroWas ? heroWas(up.name) : "", label: plain, text: window.heroWord ? heroWord(up.text || "") : (up.text || ""), icon: chestIcon(up), evo: plain === "EVOLUTION" });
   }
   return out;
 }
@@ -1598,6 +1598,16 @@ function measureHudEdges() {
   let right = rb.bottom; if (cb.right > W - mmW - 16) right = Math.max(right, cb.bottom); // narrow screens: the age bar is above the map too
   const set = (k, v) => { v = Math.round(v) + "px"; const st = document.documentElement.style; if (st.getPropertyValue(k) !== v) st.setProperty(k, v); };
   set("--ms-hud-b", cb.bottom + 8); set("--ms-mm-top", right + 14); set("--ms-hud-left-b", lb.bottom + 8);
+  // Dec 11: the headline plate is wider than the age bar, so on a phone it ran 4 px into the loadout above it.
+  // Sit it under whatever HUD content is actually above its span (the plate is min(560, screen - 32) wide, centered).
+  const fw = Math.min(560, W - 32), fl = (W - fw) / 2, fr = fl + fw;
+  let hb = cb.bottom;
+  document.querySelectorAll("#vs-hud .vs-left *, #vs-hud .vs-right *").forEach(e => {
+    if ((e.firstElementChild && !e.classList.contains("lo-slot")) || !e.offsetParent) return; // leaves and loadout slots: a column's box is wider than what's drawn in it
+    const b = e.getBoundingClientRect();
+    if (b.height && b.right > fl && b.left < fr && b.bottom > hb) hb = b.bottom;
+  });
+  set("--ms-headline-top", hb + 8);
 }
 function showLevelUp(scene, customTitle, preferWeapons, avoidIds) {
   levelUpOpen = true;

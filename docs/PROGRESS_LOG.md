@@ -2640,3 +2640,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Cut a 16-second clip and two stills (level-up cards, shop) from Rami's own run tonight, credited to Funday Games.
 - Wrote the cover prompt (`docs/devlog-plans/18-cover-prompt.md`): Rami on the couch at midnight, a generic cave game on the TV, our pixel game on a laptop.
 - Publishing plan: one memo a day, starting with 15.
+
+## 2026-12-11: art and design pass, stage 1 fixes, V2.46.3 (Claude)
+- Cowboy renames: renamed cards now show the real name underneath (Double Density / Universal Remote) on level-up cards, chest results and the loadout slots' hover label. The PICK button still says just the Cowboy's name. `heroWas()` in src/ui.js.
+- Phone headline: it sat under the age bar only, so it ran 4 px into the loadout. It now sits 8 px under whatever HUD content is above its span (`--ms-headline-top`, measured with the HUD twice a second). Checked at phone, phone sideways, iPad both ways and desktop.
+- Street-end curbs: since the roads kit (Nov 14) the plates have a narrower grass strip than Codex's caps, so the step was 2-4 px on the outer curb and about 12 px on the inner one. tools/street_end_fit.py bends each cap's rows near the joint onto the plate's rows (whole rows, no blending) and eases back to the original painting over 64 px. New files: street-end-left/right-v4-fit.png; point streetEnds back at the -v4 files to undo.
+- Checked, not changed: the house round-three repaints (V2.42.1) and the upstairs (V2.42.0) are both live. The Mortgage still fights in the office at 52, in Midlife and Full Life.

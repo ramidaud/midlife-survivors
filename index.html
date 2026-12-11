@@ -959,7 +959,7 @@ if (!gcSkip && !window.TELEMETRY_OFF && !/[?&]nostats=1/.test(location.search)) 
   .vs-timer-final { color: #ff6b7f; }
   /* Headline plate (design system A3, Nov 10): the one place for alarms during a run, right under the HUD.
      Solid backing so it reads on any floor; the edge and mark say what kind it is (spec 5.5). Built from tokens. */
-  .center-flash { position: fixed; left: 50%; top: var(--ms-hud-b, 122px); transform: translateX(-50%); z-index: var(--ms-z-headline, 40);
+  .center-flash { position: fixed; left: 50%; top: var(--ms-headline-top, var(--ms-hud-b, 122px)); /* Dec 11: under the HUD content above it, not just the age bar */ transform: translateX(-50%); z-index: var(--ms-z-headline, 40);
     pointer-events: none; width: min(560px, calc(100vw - 2 * var(--ms-space-4, 16px))); box-sizing: border-box;
     display: flex; align-items: center; gap: var(--ms-space-3, 12px); padding: var(--ms-space-2, 8px) var(--ms-space-3, 12px);
     background: var(--ms-plate); border: var(--ms-border-w, 2px) solid var(--cf-edge); border-left-width: 6px; border-radius: var(--ms-radius-m, 4px);
@@ -1174,6 +1174,7 @@ if (!gcSkip && !window.TELEMETRY_OFF && !/[?&]nostats=1/.test(location.search)) 
   #ui-layer[data-theme="0"] .perk-card.armed .perk-key { background: var(--ms-cream); color: var(--ms-navy); }
   #ui-layer[data-theme="0"] .perk-ribbon { font-family: var(--font-head); font-weight: 400; font-size: 9px; letter-spacing: 0.05em; color: var(--ms-cream); background: rgba(62,119,117,0.35); }
   #ui-layer[data-theme="0"] .perk-name { font-family: var(--font-body); font-weight: 700; font-size: 15px; color: var(--ms-white); }
+  .perk-was { display: block; font-family: var(--ms-font-read); font-weight: 400; font-size: var(--ms-body-s); color: var(--ms-text-quiet); margin-top: var(--ms-space-1); } /* Dec 11: real name under a floppy rename */
   #ui-layer[data-theme="0"] .perk-desc { font-size: 13px; color: var(--ms-muted); }
   #ui-layer[data-theme="0"] .perk-key { font-family: var(--font-head); font-weight: 400; font-size: 9px; letter-spacing: 0.04em; color: var(--ms-navy); background: var(--ms-coffee); }
   /* Tablets (iPad): use the big screen. Larger cards and type for touch at arm's length */
@@ -1845,7 +1846,7 @@ if (!gcSkip && !window.TELEMETRY_OFF && !/[?&]nostats=1/.test(location.search)) 
 <!-- Game code loads through src/loader.js, fetched fresh every time, so a cached page can never mix old and new files. -->
 <script>
   (function () {
-    window.PAGE_BUILD = 391; // bump with BUILD in src/loader.js; if they ever disagree, this page is a stale copy
+    window.PAGE_BUILD = 392; // bump with BUILD in src/loader.js; if they ever disagree, this page is a stale copy
     var s = document.createElement("script");
     s.src = "src/loader.js?v=" + window.PAGE_BUILD + "&t=" + Date.now();
     document.body.appendChild(s);
