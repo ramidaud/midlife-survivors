@@ -915,3 +915,6 @@ A walk cycle can tick at one steady speed, but an action reads better with its o
 
 ## The snowball: kills feed levels, levels feed kills (Nov 16, good first pick)
 In a survivors game, enemies are also your XP. One weapon kills slowly, so you level slowly, so the swarm grows faster than you do. That loop is called a snowball, and it can roll either way. A second weapon early roughly doubles your kills, which speeds up every level after it. That's why the game now points new players at a weapon first: passives make a good build better, but they can't start the snowball on their own.
+
+## Dec 11: a lookup order (fallbacks)
+When the game asks "what age does this boss arrive?", it checks three places in order and takes the first answer it finds: Maple Hollow's own ages, then the mode's office ages, then the boss's default age. That's why moving the Holiday Party to 52 in the office didn't change it at home, where Maple Hollow already says 56. One small helper (`bossAgeFor`) does the asking, so every part of the game gets the same answer.
