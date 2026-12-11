@@ -2650,3 +2650,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-11: the Mortgage stays in the office for now (Rami)
 - Decision: the Mortgage keeps its office slot at 52 until a new office boss can take it. No gap between 48 and 56.
 - Nothing in the game changed.
+
+## 2026-12-11: Holiday Party at 52, Reorg at 56, V2.46.4 (Claude)
+- Rami changed his mind after the Nov 8 plan came up: the Holiday Party and the Reorg split the two slots instead of taking turns.
+- The office is now 45 Performance Review, 48 New Boss, 52 Holiday Party, 56 Reorg, 60 All-Hands, 63.5 Gold Watch, in Midlife and Full Life.
+- The Mortgage only fights in Maple Hollow now (52, out of the bank). Maple Hollow's lineup didn't change.
+- Tested a fast-forwarded office run: the Party arrived at 52, the Reorg at 56, and no Mortgage.

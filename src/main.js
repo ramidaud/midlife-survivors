@@ -927,7 +927,13 @@ function applyMetaAndChar() {
   hp = stats.maxHp;
 }
 
-// The "middle management" slot (Nov 9, Rami): The Reorg and The Holiday Party take turns, one per run.
+// Where a boss arrives this run: Maple Hollow's own ages, then the mode's office ages (Dec 11: Holiday Party at 52), then its default.
+function bossAgeFor(bk0, bk = bk0) { // bk: the boss actually spawned (a stand-in, if bk0 isn't built)
+  const HB = window.STAGE_ID === "home" && window.MAPLE_HOLLOW && MAPLE_HOLLOW.bosses, M = modeCfg();
+  return (HB && HB.ages && HB.ages[bk0]) || (!HB && M.ages && M.ages[bk0]) || (window.ENEMIES && ENEMIES[bk] ? ENEMIES[bk].spawnAge : Infinity);
+}
+// The "middle management" slot (Nov 9, Rami): The Reorg and The Holiday Party took turns, one per run. Since Dec 11 no mode
+// has a bossSlot, so both always come; this stays for any future shared slot.
 // Only bosses that are built (have attack data) can be picked, so until the Reorg is built it's always the Party.
 function pickSlotBoss() {
   const list = (modeCfg().bossSlot || []).filter(k => window.ENEMIES && ENEMIES[k] && window.BOSS_ATTACKS && BOSS_ATTACKS[k]);
@@ -951,7 +957,7 @@ function beginFreshRunAtDecade(scene) {
   bossesSpawned = {};
   window.runSlotBoss = pickSlotBoss(); // Nov 9: the age-56 slot picks one boss per run (src/data/modes.js, bossSlot)
   ["mathHomework", "allHands", "performanceReview", "newBoss", "holidayParty", "theReorg", "mortgageRefinance", "midlifeCrisis", "goldWatch", "hoaPresident", "retirementBoss", "pickleballChamp", "theReaper"].forEach(bk => {
-    if (ENEMIES[bk] && ENEMIES[bk].spawnAge < runStartAge) bossesSpawned[bk] = true;
+    if (ENEMIES[bk] && bossAgeFor(bk) < runStartAge) bossesSpawned[bk] = true;
   });
 
   // Grant starter levels/upgrades when starting at a later Decade Checkpoint (50, 60, 70, 80)!
@@ -2756,7 +2762,7 @@ function update(time, delta) {
     const bk = ENEMIES[bk0] ? bk0 : (HB && HB.fallback && HB.fallback[bk0]) || bk0;
     if (!ENEMIES[bk]) return; // listed but not built yet (Nov 9: The Reorg)
     // The Gold Watch always arrives 1.5 years before you retire (so Delayed Retirement moves it too).
-    const at = bk === "goldWatch" && window.GoldWatch ? GoldWatch.arrivalAge() : (HB && HB.ages && HB.ages[bk0]) || ENEMIES[bk].spawnAge;
+    const at = bk === "goldWatch" && window.GoldWatch ? GoldWatch.arrivalAge() : bossAgeFor(bk0, bk);
     if (bossesSpawned[bk] || currentAge < at) return;
     if (!HB && (modeCfg().bossSlot || []).includes(bk) && bk !== window.runSlotBoss) return; // not this run's slot boss
     if (!HB) { const OB = modeCfg().id === "midlife" && window.OVERTIME_BOSSES && OVERTIME_BOSSES[bk]; // Nov 9: Overtime-only visitors in Midlife

@@ -11,8 +11,8 @@ window.RUN_MODES = {
     secondsPerYear: 45,      // 45 real seconds = 1 year
     lateFromAge: 65,         // Nov 9 (Rami's 77.6 run): Overtime years past 65 are shorter, so the late
     lateSecondsPerYear: 25,  //   power-fantasy stretch doesn't drag (65 to 80 went from 11 minutes to about 6)
-    bosses: ["performanceReview", "newBoss", "mortgageRefinance", "holidayParty", "theReorg", "allHands", "hoaPresident", "goldWatch"], // Nov 10: the All-Hands replaces the V8 in the office (the V8 lives in your garage now). The HOA only in Overtime runs to 80 (src/data/overtime.js)
-    bossSlot: ["holidayParty", "theReorg"], // Nov 9 (Rami): these two take turns at 56, one per run
+    bosses: ["performanceReview", "newBoss", "holidayParty", "theReorg", "allHands", "hoaPresident", "goldWatch"], // Nov 10: the All-Hands replaces the V8 in the office (the V8 lives in your garage now). The HOA only in Overtime runs to 80 (src/data/overtime.js)
+    ages: { holidayParty: 52 }, // Dec 11 (Rami): the Mortgage is home-only now, so the Holiday Party takes 52 and the Reorg keeps 56. Every run gets both (no more coin flip).
     overtimeYearsPerRank: 5, // each "Delayed Retirement" rank adds 5 years (65 -> 70 -> 75 -> 80)
     endBossLabel: "RETIREMENT",
     endBossName: "Your Retirement Party",
@@ -27,8 +27,8 @@ window.RUN_MODES = {
     startAge: null,          // uses the START AT age picked in Extras
     endAge: 100,
     secondsPerYear: 60,
-    bossSlot: ["holidayParty", "theReorg"],
-    bosses: ["performanceReview", "newBoss", "mortgageRefinance", "holidayParty", "theReorg", "allHands", "hoaPresident", "retirementBoss", "pickleballChamp"],
+    bosses: ["performanceReview", "newBoss", "holidayParty", "theReorg", "allHands", "hoaPresident", "retirementBoss", "pickleballChamp"],
+    ages: { holidayParty: 52 }, // Dec 11: same office lineup as Midlife (Mortgage home-only)
     endBossLabel: null,      // Father Time, as before
     table: "scores",
     clearBonus: 25000,

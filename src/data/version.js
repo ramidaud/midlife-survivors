@@ -2,12 +2,20 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.46.3",
-  displayVersion: "V. 2.46.3",
+  version: "2.46.4",
+  displayVersion: "V. 2.46.4",
   lastUpdated: "Dec 11, 2026",
   codename: "Version Two",
-  build: 392,
+  build: 393,
   changelog: [
+    {
+      ver: "V. 2.46.4", date: "Dec 11, 2026", title: "Version Two",
+      teaser: "Middle management stopped taking turns. Now you get both.",
+      highlights: [
+        "In the office, the Holiday Party now comes at 52 and the Reorg at 56. Every run gets both.",
+        "The 30-Year Mortgage only fights in Maple Hollow now, where it comes out of the bank at 52."
+      ]
+    },
     {
       ver: "V. 2.46.3", date: "Dec 11, 2026", title: "Version Two",
       teaser: "The Cowboy's disks finally admit what they used to be.",
