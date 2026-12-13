@@ -2672,3 +2672,11 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Run test on his iPhone (Apple GPU, screen 440 x 956), Close 2x, room merged, 13 draw calls: 60 fps average at 16, 50, 150 and 300 Bills. At 150 and 300, 99% of frames were under 17 ms and the worst frame was 17-18 ms. The only hitches (worst 32 ms and 43 ms) came in the 16 and 50 rounds, likely warm-up rather than load.
 - Meaning: real 3D drawing with the game's pixel sprites on top holds 60 fps with a minute-20 swarm on a recent iPhone. Not yet tested: older phones and Android, and weapons, effects and the HUD on top.
 - Waiting on Rami: pick a route (real 3D world with pixel sprites, full 3D, or rendered-from-3D pixel art) and the 1080p zoom.
+
+## 2026-12-13: one example of each route at /dev/routes/ (Claude)
+- Rami asked for an example of each route. New hub page dev/routes/ links three walkable examples in the same room:
+  - Route 1, full 3D: dev/stress-3d/?route=1. The hero and Bills are 3D models (boxes for now), Bills turn to face you, live light, and the camera can turn 45 degrees at a time.
+  - Route 2, rendered pixel art: dev/look-test/?route2=1. View C's pre-made sprites with the real hero and Bills (new ?sprites=real option), light baked in, fixed camera.
+  - Route 3, 3D rooms with pixel characters: dev/stress-3d/ as before.
+- Known in route 1: near walls are cut only for the starting corner view, so after turning, walls can hide the hero. A full 3D game would cut away whichever walls face the camera.
+- The dev copy of the look test (dev/look-test/look-test.js) is now ahead of the branch's src/look-test.js by the route 2 options.

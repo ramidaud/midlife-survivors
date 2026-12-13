@@ -10,7 +10,10 @@
   const HERO_SPEED = 230, BILL_SPEED = 84;          // src/data/player.js, src/data/enemies.js (bill)
   const START = [-704, -480];
   const ROOM_STEP = [768, 576];                     // spacing of the copies in "9 rooms"
-  const state = { n: 150, zoom: 2, cut: true, rooms: false, merged: true };
+  // ?route=1 is the "full 3D" example: the hero and Bills become 3D models too, and the camera can turn.
+  const ROUTE1 = new URLSearchParams(location.search).get('route') === '1';
+  const state = { n: ROUTE1 ? 50 : 150, zoom: 2, cut: true, rooms: false, merged: true };
+  let yaw = 45, yawGoal = 45;   // camera turn in degrees; 45 is the iso corner view
 
   // ---------------------------------------------------------------- input: screen directions, turned onto the diamond like view C
   const held = new Set(); let drag = null;
@@ -29,7 +32,8 @@
     if (pad && Math.hypot(pad.axes[0] || 0, pad.axes[1] || 0) > .25) { x = pad.axes[0]; y = pad.axes[1]; }
     const m = Math.hypot(x, y); if (!m) return [0, 0];
     x /= m; y /= m;
-    return [(x + y) / Math.SQRT2, (y - x) / Math.SQRT2];
+    const t = yaw * Math.PI / 180;   // screen directions follow the camera's turn (45 degrees = the diamond, like view C)
+    return [x * Math.cos(t) + y * Math.sin(t), -x * Math.sin(t) + y * Math.cos(t)];
   }
 
   // ---------------------------------------------------------------- collision (the look test's footprints)
@@ -61,6 +65,7 @@
   }
 
   // ---------------------------------------------------------------- three.js scene
+  let hero3d = null, bill3d = null;
   let renderer, scene, camera, sun, target, post, postCam, heroMesh, billMesh, shadowMesh, roomSets = {};
   const hero = { x: START[0], y: START[1] }; let bills = [];
   const dummy = new T.Object3D();
@@ -154,6 +159,20 @@
     const spriteMat = t => new T.MeshBasicMaterial({ map: t, alphaTest: .5, side: T.DoubleSide });
     heroMesh = new T.Mesh(spriteGeo(56, 60), spriteMat(tex('../look-test/today/hero.png'))); scene.add(heroMesh);
     billMesh = new T.InstancedMesh(spriteGeo(32, 36), spriteMat(tex('../look-test/today/art_bill.png')), 300); billMesh.count = 0; scene.add(billMesh);
+    if (ROUTE1) {
+      // full 3D: the hero is a group of boxes; each Bill part is one instanced mesh, so 300 Bills still cost a few draw calls
+      heroMesh.visible = billMesh.visible = false;
+      hero3d = new T.Group();
+      for (const [x0, x1, y0, y1, z0, z1, mt, ms] of ROOM.hero.parts) {
+        const g = new T.BoxGeometry(x1 - x0, z1 - z0, y1 - y0); g.translate((x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2);
+        const m = new T.Mesh(g, [mat(ms), mat(ms), mat(mt), mat(ms), mat(ms), mat(ms)]); m.castShadow = true; hero3d.add(m);
+      }
+      scene.add(hero3d);
+      bill3d = ROOM.bill.parts.map(([x0, x1, y0, y1, z0, z1, mt]) => {
+        const g = new T.BoxGeometry(x1 - x0, z1 - z0, y1 - y0); g.translate((x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2);
+        const im = new T.InstancedMesh(g, mat(mt), 300); im.count = 0; im.castShadow = true; scene.add(im); return im;
+      });
+    }
     const blob = new T.CircleGeometry(1, 12); blob.rotateX(-Math.PI / 2);
     shadowMesh = new T.InstancedMesh(blob, new T.MeshBasicMaterial({ color: ROOM.palette.navy, transparent: true, opacity: .45, depthWrite: false }), 301);
     shadowMesh.count = 0; shadowMesh.renderOrder = 1; scene.add(shadowMesh);
@@ -188,7 +207,8 @@
   }
   const EL = 30 * Math.PI / 180, YAW_Q = new T.Quaternion();
   function aim(x, y) {
-    camera.position.set(x + Math.cos(EL) * 1500 * Math.SQRT1_2, Math.sin(EL) * 1500, y + Math.cos(EL) * 1500 * Math.SQRT1_2);
+    const t = yaw * Math.PI / 180;
+    camera.position.set(x + Math.cos(EL) * 1500 * Math.sin(t), Math.sin(EL) * 1500, y + Math.cos(EL) * 1500 * Math.cos(t));
     camera.lookAt(x, 0, y);
     sun.position.set(x - 260, 520, y - 300); sun.target.position.set(x, 0, y);
     YAW_Q.copy(camera.quaternion);
@@ -206,7 +226,8 @@
       bills.push({ x, y });
     }
     while (bills.length < n) bills.push({ x: x0 + 20 + rnd() * 600, y: y1 - 20 });   // packed room: the rest wait by the south wall
-    billMesh.count = bills.length; shadowMesh.count = bills.length + 1;
+    billMesh.count = bills.length; shadowMesh.count = ROUTE1 ? 0 : bills.length + 1;
+    if (bill3d) bill3d.forEach(im => im.count = bills.length);
   }
   function step(dt) {
     const [ix, iy] = input();
@@ -235,6 +256,17 @@
     });
     dummy.position.set(hero.x, .5, hero.y); dummy.quaternion.identity(); dummy.scale.set(18, 1, 8); dummy.updateMatrix(); shadowMesh.setMatrixAt(bills.length, dummy.matrix);
     billMesh.instanceMatrix.needsUpdate = true; shadowMesh.instanceMatrix.needsUpdate = true;
+    if (ROUTE1) {   // 3D models turn to face where they're going: Bills face the hero, the hero faces his walk
+      hero3d.position.set(hero.x, 0, hero.y);
+      const [ix, iy] = input(); if (ix || iy) hero3d.rotation.y = Math.atan2(ix, iy);
+      bills.forEach((b, i) => {
+        dummy.position.set(b.x, 0, b.y); dummy.quaternion.identity(); dummy.scale.set(1, 1, 1);
+        dummy.rotation.set(0, Math.atan2(hero.x - b.x, hero.y - b.y), 0); dummy.updateMatrix();
+        bill3d.forEach(im => im.setMatrixAt(i, dummy.matrix));
+      });
+      bill3d.forEach(im => im.instanceMatrix.needsUpdate = true);
+      shadowMesh.count = 0;
+    }
     renderer.setRenderTarget(target); renderer.render(scene, camera);
     stats.calls = renderer.info.render.calls; stats.tris = renderer.info.render.triangles;
     renderer.setRenderTarget(null); renderer.render(post, postCam);
@@ -254,6 +286,7 @@
   function frame(now) {
     const dt = Math.min(now - last, 100); last = now;
     stats.frames.push({ t: now, dt }); if (stats.frames.length > 400) stats.frames.splice(0, 100);
+    if (yaw !== yawGoal) { const d = yawGoal - yaw; yaw = Math.abs(d) < 1 ? yawGoal : yaw + d * Math.min(1, dt / 120); }
     step(dt / 1000); draw();
     if (now - meterAt > 250) { meterText(); meterAt = now; }
     requestAnimationFrame(frame);
@@ -276,6 +309,18 @@
   $('#rooms-btn').onclick = () => set({ rooms: !state.rooms });
   $('#merge-btn').onclick = () => set({ merged: !state.merged });
   new ResizeObserver(() => renderer && resize()).observe(stage);
+  if (ROUTE1) {
+    document.title = 'Midlife Survivors | Route 1 example';
+    $('.eyebrow').textContent = 'DEV · ROUTES · 1 OF 3';
+    $('h1').textContent = 'Route 1: full 3D';
+    $('main > p:not(.eyebrow)').textContent = 'Everything is a 3D model, the hero and Bills too (rough boxes here; real ones would be modeled). Lighting and shadows are live, and the camera can turn: try the turn buttons. Nothing is pixel art anymore except the color palette.';
+    const bar = document.createElement('div'); bar.className = 'bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Camera turn');
+    bar.innerHTML = '<span class="label">CAMERA</span><button id="turn-l">Turn left</button><button id="turn-r">Turn right</button>';
+    $('#run-btn').closest('.bar').before(bar);
+    $('#turn-l').onclick = () => { yawGoal -= 45; };
+    $('#turn-r').onclick = () => { yawGoal += 45; };
+    $$('[data-n]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.n === '50')));
+  }
 
   // Run test: 16, 50, 150, 300 Bills for about 7 s each at Close 2x, merged, near walls cut, one room
   $('#run-btn').onclick = async () => {

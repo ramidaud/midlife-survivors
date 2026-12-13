@@ -15,6 +15,9 @@
   const START = [-704, -480];   // the aisle between the two desk rows
   // Where the renders live: art/look-test/ on the branch, the page's own folder on midlifesurvivors.com/dev/
   const BASE = document.body.dataset.base || 'art/look-test/';
+  // ?route2=1 is the "rendered from 3D into pixel art" example: view C's pre-made sprites with the game's real hero and Bills.
+  // ?sprites=real uses the real hero and Bill art in B and C.
+  const QS = new URLSearchParams(location.search), ROUTE2 = QS.get('route2') === '1', REAL = ROUTE2 || QS.get('sprites') === 'real';
   const state = { view: 'a', zoom: 2, frame: false, walls: 'full', frozen: false };
   let ROOM = null;
 
@@ -64,7 +67,10 @@
         this.load.image('a_floor', T + 'floor.png');
         for (const k of ['desk_tidy', 'desk_paperwork', 'desk_lunch', 'env_printer', 'env_cabinet', 'env_plant']) this.load.image('a_' + k, T + k + '.png');
         this.load.image('a_hero', T + 'hero.png'); this.load.image('a_bill', T + 'art_bill.png');
-      } else this.load.atlas(this.mode, `${BASE}${this.mode}-atlas.png`, `${BASE}${this.mode}-atlas.json`);
+      } else {
+        this.load.atlas(this.mode, `${BASE}${this.mode}-atlas.png`, `${BASE}${this.mode}-atlas.json`);
+        if (REAL) { this.load.image('r_hero_' + this.mode, BASE + 'today/hero.png'); this.load.image('r_bill_' + this.mode, BASE + 'today/art_bill.png'); }   // the texture list is shared by all scenes, so each gets its own key
+      }
     }
     create() {
       const m = this.mode, cam = CAM[m];
@@ -101,7 +107,7 @@
         this.heroFp = ROOM.hero.fp; this.billFp = ROOM.bill.fp;
       }
       this.hero = { x: START[0], y: START[1] };
-      this.heroImg = m === 'a' ? this.add.image(0, 0, 'a_hero').setOrigin(.5, 1) : this.add.image(0, 0, m, 'hero').setOrigin(0, 0);
+      this.heroImg = m === 'a' ? this.add.image(0, 0, 'a_hero').setOrigin(.5, 1) : REAL ? this.add.image(0, 0, 'r_hero_' + m).setOrigin(.5, 1) : this.add.image(0, 0, m, 'hero').setOrigin(0, 0);
       if (m !== 'a') this.heroShadow = this.add.image(0, 0, m, 'hero_shadow').setOrigin(0, 0).setDepth(-1e9 + 2);
       this.bills = [];
       this.resetBills();
@@ -119,7 +125,7 @@
         if (Math.hypot(x - this.hero.x, y - this.hero.y) < 170) continue;
         const fp = shift(this.billFp, x, y);
         if (this.blockers.some(b => hit(fp, b)) || this.bills.some(b => Math.hypot(b.x - x, b.y - y) < 30)) continue;
-        const img = this.mode === 'a' ? this.add.image(0, 0, 'a_bill').setOrigin(.5, 1) : this.add.image(0, 0, this.mode, 'bill').setOrigin(0, 0);
+        const img = this.mode === 'a' ? this.add.image(0, 0, 'a_bill').setOrigin(.5, 1) : REAL ? this.add.image(0, 0, 'r_bill_' + this.mode).setOrigin(.5, 1) : this.add.image(0, 0, this.mode, 'bill').setOrigin(0, 0);
         const sh = this.mode === 'a' ? null : this.add.image(0, 0, this.mode, 'bill_shadow').setOrigin(0, 0).setDepth(-1e9 + 2);
         this.bills.push({ x, y, img, sh, phase: rnd() * 6 });
       }
@@ -160,7 +166,8 @@
       const place = (img, sh, a, fp, name, bob) => {
         const [px, py] = cam.p(a.x, a.y);
         if (m === 'a') { img.setPosition(Math.round(px), Math.round(py - bob)).setDepth(a.y); return; }
-        img.setPosition(Math.round(px + S[name].ox), Math.round(py + S[name].oy - bob)).setDepth(cam.key(shift(fp, a.x, a.y)));
+        if (REAL) img.setPosition(Math.round(px), Math.round(py - bob)).setDepth(cam.key(shift(fp, a.x, a.y)));   // real sprites stand on their foot point
+        else img.setPosition(Math.round(px + S[name].ox), Math.round(py + S[name].oy - bob)).setDepth(cam.key(shift(fp, a.x, a.y)));
         sh.setPosition(Math.round(px + S[name + '_shadow'].ox), Math.round(py + S[name + '_shadow'].oy));
       };
       const bob = this.walked && inputVector()[0] + inputVector()[1] !== 0 ? (Math.floor(this.walked * 8) % 2) : 0;
@@ -440,7 +447,15 @@
       scale: { mode: Phaser.Scale.NONE, width: W, height: H }, scene: VIEWS.map(v => new View(v)), banner: false });
     const q = new URLSearchParams(location.search);
     if (q.get('shot')) document.body.classList.add('shot');
-    const wait = () => window.LookTest.ready ? set({ view: q.get('view') || 'a', zoom: +(q.get('zoom') || 2), frame: q.get('frame') === '1080', walls: q.get('walls') || 'full' }) : setTimeout(wait, 50);
+    if (ROUTE2) {   // the route 2 example: only view C, real sprites, near walls cut
+      document.title = 'Midlife Survivors | Route 2 example';
+      $('h1').textContent = 'Route 2: rendered pixel art';
+      $('.eyebrow').textContent = 'DEV · ROUTES · 2 OF 3';
+      $('main > p:not(.eyebrow)').textContent = 'The room is pictures made ahead of time and shown flat, like the art in the game today, laid out on the diamond grid. Your real hero and Bills walk among them. Lighting and shadows are baked in, so they never move, and the camera stays at this one angle. In the real thing the room art would be rendered from 3D at full quality; this blockout shows the idea.';
+      $$('[data-view]').forEach(b => b.closest('.bar').hidden = true);
+      $$('.card').forEach(c => { if (!/fit-h|t1080-h/.test(c.getAttribute('aria-labelledby'))) c.hidden = true; });
+    }
+    const wait = () => window.LookTest.ready ? set({ view: ROUTE2 ? 'c' : q.get('view') || 'a', zoom: +(q.get('zoom') || 2), frame: q.get('frame') === '1080', walls: ROUTE2 ? 'cut' : q.get('walls') || 'full' }) : setTimeout(wait, 50);
     wait();
   }).catch(e => { status.textContent = 'The room could not load: ' + e.message; });
 })();
