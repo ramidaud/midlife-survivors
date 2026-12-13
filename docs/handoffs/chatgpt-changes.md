@@ -608,3 +608,7 @@ Both jobs: `assets/art-direction/review-math-garage-v1.html`; shared report `ass
 - **What:** Reused approved paintings, cleaned body/grip pixel clusters, added1px top-left slate/light rim and restored a2px cream grip stripe. The32px pickup is simpler and one material tone lighter.
 - **Files:** `devlog/img/14-z9/z9-icon-v2.png`, `assets/pickups/z9-pickup-v2.png`, full prompt siblings and `assets/art-direction/z9-v2/` with manifest, GIF and v1/v2 at1x/4x on #10142A and #171C35.
 - **Notes for Claude or Rami:**64px icon; two32px pickup cells. Hard-alpha RGBA, three body tones, no orange. Glint changes only9 pixels. V1 and approved paintings untouched. Art/docs only on `codex/z9-icon`; PR waits for review.
+
+## 2026-12-13: Character Prompt Kit (ChatGPT)
+- A production brief for turning one character idea into concept views, a 3D model, rig, expressions, animation, physics and 2D sprites, plus 11 proposed characters and three ready cards (Deadline, Subscription Leech, Laundry Lump).
+- Filed as `chatgpt-character-prompt-kit.md` with Claude's corrections at the top: lower swarm budgets, no Rapier, lighter rigs for small enemies, Late Fee already exists, Jules parked (origin unknown, clashes with Rami's own playable character). Not decided: depends on the art route.

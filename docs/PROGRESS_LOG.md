@@ -2691,3 +2691,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Everything for the game now lives in `~/Desktop/10 Midlife Survivors`: this repo as `game.nosync` (kept out of iCloud), raw assets in `studio/`, and `START HERE.md` for agents. The old copies on the Extreme Pro are retired.
 - `AGENTS.md` has an agent roster (Claude, Codex, Gemini, ChatGPT, Grok, Nano Banana 3, Muse): each one's job, inbox and branch. Only Claude merges to `main`, after Rami's OK.
 - Rescued the drive's unpushed branches, then deleted the 8 that were already covered. Kept `codex/take-five` (Codex's quiet-afternoon prototype, decide after the 3D route) and `backup/desktop-before-sync-2026-11-09` (Nov 9 art drafts).
+
+## 2026-12-13: ChatGPT's Character Prompt Kit filed (Claude)
+- Rami dropped in ChatGPT's Character Prompt Kit. Filed in `docs/handoffs/chatgpt-character-prompt-kit.md` with corrections on top.
+- Kept: one 3D master with 2D sprites rendered from it (works for any art route), rigs fitted to each body, and the new enemies Deadline, Subscription Leech and Laundry Lump.
+- Changed: swarm budgets about 800-1,500 triangles, no Rapier, light rigs for small enemies. Late Fee already exists. Jules is parked (Rami doesn't know where it came from).
+- Next: try the kit on Bill first, alongside the route 1 Meshy test.
