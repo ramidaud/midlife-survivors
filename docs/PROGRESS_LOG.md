@@ -2712,4 +2712,5 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-13: real Bill too heavy for a swarm; Swarm Bill brief for ChatGPT (Claude)
 - Rami ran the real-model test on his Mac Studio (M1 Ultra): 16 Bills 100 fps, 50 at 34, 150 at 17, 300 at 10. Each v07 Bill is 24 parts, so 300 Bills meant 7,850 draw calls.
 - Decision: two Bills. v07 stays for close-ups (menus, cutscenes, boss intros, devlog); a new Swarm Bill (one piece, about 1,000 triangles, no skeleton, waddle done in the shader) for gameplay.
+- iPhone, same test: 60 fps at 16, 59 at 50, 19 at 150, 10 at 300. The phone keeps up to about 50 real Bills, then falls off the same cliff as the Mac, so the limit is the number of draws, not the screen.
 - Brief for ChatGPT: `docs/handoffs/Bill-Swarm-to-ChatGPT.md`.
