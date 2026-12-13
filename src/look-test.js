@@ -177,7 +177,8 @@
     }
   }
 
-  // ---------------------------------------------------------------- D: the same blockout in three.js r128 (viewing only)
+  // ---------------------------------------------------------------- D: the same blockout in three.js r128
+  // D has no world of its own: it draws scene B's hero and Bills (same floor grid, same collision), so it walks the same way.
   const D = { ready: false, loading: null, cost: null };
   function loadThree() {
     if (D.loading) return D.loading;
@@ -202,13 +203,15 @@
       const key = name + step; if (!mats[key]) mats[key] = new T.MeshLambertMaterial({ color: ROOM.palette[ROOM.ramps[name][step]] });
       return mats[key];
     };
-    const addBox = ([x0, x1, y0, y1, z0, z1, mt, ms], ox = 0, oy = 0) => {
+    const addBox = ([x0, x1, y0, y1, z0, z1, mt, ms], ox = 0, oy = 0, parent = scene) => {
       const g = new T.BoxGeometry(x1 - x0, z1 - z0, y1 - y0);
       const side = mat(ms, 2), top = mat(mt, 2);
       const mesh = new T.Mesh(g, [side, side, top, side, side, side]);  // +x, -x, +y(top), -y, +z, -z
       mesh.position.set((x0 + x1) / 2 + ox, (z0 + z1) / 2, (y0 + y1) / 2 + oy);
-      mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
+      mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh);
     };
+    // movers: one group per actor, built around its foot point, moved every frame
+    const actor = parts => { const g = new T.Group(); parts.forEach(q => addBox(q, 0, 0, g)); scene.add(g); return g; };
     const r = ROOM.room, [x0, x1, y0, y1] = r.interior;
     const floor = new T.Mesh(new T.PlaneGeometry(x1 - x0 + 2 * r.wallT, y1 - y0 + 2 * r.wallT), mat('carpet', 2));
     floor.rotation.x = -Math.PI / 2; floor.position.set((x0 + x1) / 2, 0, (y0 + y1) / 2); floor.receiveShadow = true; scene.add(floor);
@@ -217,20 +220,20 @@
       p.position.set((a + b) / 2, 0, (c + d) / 2); p.receiveShadow = true; scene.add(p);
     }
     for (const o of ROOM.objects) if (!o.id.includes('_cut_')) o.parts.forEach(q => addBox(q));
-    ROOM.hero.parts.forEach(q => addBox(q, START[0], START[1]));
-    const rnd = mulberry(1240);
-    for (let i = 0; i < 12; i++) { const bx = -990 + rnd() * 570, by = -650 + rnd() * 400;
-      if (ROOM.objects.some(o => hit(shift(ROOM.bill.fp, bx, by), o.fp))) continue; ROOM.bill.parts.forEach(q => addBox(q, bx, by)); }
+    const heroMesh = actor(ROOM.hero.parts), billMeshes = [];
     scene.add(new T.AmbientLight(0xffffff, .6));
     const sun = new T.DirectionalLight(0xffffff, .7);   // one light from the top-left of the screen
-    sun.position.set(-704 - 260, 520, -448 - 300); sun.target.position.set(-704, 0, -448); scene.add(sun.target);
+    scene.add(sun.target);
     sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -500, right: 500, top: 500, bottom: -500, near: 1, far: 2000 }); sun.shadow.radius = 3; scene.add(sun);
-    // Fixed camera at the 3/4 angle of B: looking straight north, down 53 degrees (heights 0.75 of depth, like B).
+    // Camera at the 3/4 angle of B: looking straight north, down 53 degrees (heights 0.75 of depth, like B). It follows the hero.
     const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
-    const el = 53 * Math.PI / 180, yaw = 0;
-    camera.position.set(-704 + Math.sin(yaw) * Math.cos(el) * 1500, Math.sin(el) * 1500, -448 + Math.cos(yaw) * Math.cos(el) * 1500);
-    camera.lookAt(-704, 0, -448);
+    const EL = 53 * Math.PI / 180;
+    const follow = (x, y) => {
+      camera.position.set(x, Math.sin(EL) * 1500, y + Math.cos(EL) * 1500); camera.lookAt(x, 0, y);
+      sun.position.set(x - 260, 520, y - 300); sun.target.position.set(x, 0, y);   // the shadow map travels with the hero
+    };
+    follow(START[0], START[1]);
     // Palette pass: render small, snap every pixel to the devlog palette, enlarge with hard edges.
     const target = new T.WebGLRenderTarget(4, 4, { minFilter: T.NearestFilter, magFilter: T.NearestFilter });
     const pal = Object.values(ROOM.palette).map(h => new T.Color(h));
@@ -242,7 +245,7 @@
           for (int i = 0; i < ${pal.length}; i++) { vec3 d = c - pal[i]; float e = dot(d, d); if (e < bd) { bd = e; best = pal[i]; } }
           gl_FragColor = vec4(best, 1.); }` }));
     const post = new T.Scene(); post.add(quad); const postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    Object.assign(D, { T, renderer, scene, camera, target, post, postCam, ready: true });
+    Object.assign(D, { T, renderer, scene, camera, target, post, postCam, heroMesh, billMeshes, actor, follow, ready: true });
     D.cost = {
       download: 'three.min.js r128: 603,445 bytes (149,206 gzipped), on top of Phaser',
       buildMs: Math.round(performance.now() - D.t0),
@@ -250,28 +253,37 @@
       shadowMB: (1024 * 1024 * 4 / 1048576).toFixed(1)
     };
   }
-  function renderD(x, y, w, h) {
+  // x, y, w, h are in arena pixels (1920 x 1080 when the 1080p frame is on); scale is the frame's on-screen shrink.
+  function sizeD(x, y, w, h, scale) {
     const c = $('#d-canvas');
-    if (!D.ready || w < 2 || h < 2) { c.style.display = 'none'; return; }
+    if (!D.ready || w < 2 || h < 2) { c.style.display = 'none'; D.on = false; return; }
     const z = state.zoom, rw = Math.ceil(w / z), rh = Math.ceil(h / z);
     D.renderer.setSize(rw, rh, false); D.target.setSize(rw, rh);
-    Object.assign(c.style, { display: 'block', left: x + 'px', top: y + 'px', width: rw * z + 'px', height: rh * z + 'px' });
-    const s = 1 / Math.sin(53 * Math.PI / 180);  // keep 1 world px = 1 render px across the screen
+    Object.assign(c.style, { display: 'block', left: Math.round(x * scale) + 'px', top: Math.round(y * scale) + 'px',
+      width: rw * z * scale + 'px', height: rh * z * scale + 'px' });
     Object.assign(D.camera, { left: -rw / 2, right: rw / 2, top: rh / 2, bottom: -rh / 2 }); D.camera.updateProjectionMatrix();
+    D.rw = rw; D.rh = rh; D.on = true;
+    drawD(); showCost();
+  }
+  function drawD() {
+    const b = game && game.scene.getScene('b'); if (!b || !b.hero) return;
+    while (D.billMeshes.length < b.bills.length) D.billMeshes.push(D.actor(ROOM.bill.parts));
+    D.billMeshes.forEach((m, i) => { const a = b.bills[i]; m.visible = !!a; if (a) m.position.set(a.x, 0, a.y); });
+    D.heroMesh.position.set(b.hero.x, 0, b.hero.y);
+    D.follow(b.hero.x, b.hero.y - 32);
     D.renderer.setRenderTarget(D.target); D.renderer.render(D.scene, D.camera);
     const info = D.renderer.info; D.cost.calls = info.render.calls; D.cost.geometries = info.memory.geometries;
     D.renderer.setRenderTarget(null); D.renderer.render(D.post, D.postCam);
-    const targetMB = (rw * rh * 4 * 2 + rw * rh * 4) / 1048576;
-    D.cost.gpu = `about ${(+D.cost.shadowMB + targetMB).toFixed(1)} MB of GPU buffers (1024² shadow map, palette target, canvas)`;
-    showCost();
+    D.cost.gpu = `about ${(+D.cost.shadowMB + D.rw * D.rh * 12 / 1048576).toFixed(1)} MB of GPU buffers (1024² shadow map, palette target, canvas)`;
   }
+  (function loop() { if (D.on && D.ready) drawD(); requestAnimationFrame(loop); })();
   function showCost() {
     if (!D.cost) return;
     const c = D.cost;
     $('#dcost').innerHTML = row('Extra download', c.download) + row('Build time', c.buildMs + ' ms on this device') +
       row('JS memory added', c.heapMB != null ? c.heapMB + ' MB measured' : 'not reported by this browser') +
       row('GPU memory', c.gpu || '') + row('Draw calls', (c.calls || 0) + ' per frame (shadow pass included), ' + (c.geometries || 0) + ' boxes') +
-      `<p class="quiet" style="margin-top:8px">Viewing only. A real 3D game would also need 3D characters, a new collision and camera system, and a rebuild of every stage.</p>`;
+      `<p class="quiet" style="margin-top:8px">D walks on view B's collision and Bills. A real 3D game would also need 3D characters and animation, and a rebuild of every stage.</p>`;
   }
 
   // ---------------------------------------------------------------- layout, buttons, readouts
@@ -291,7 +303,7 @@
     for (const v of VIEWS) {
       const sc = game.scene.getScene(v); if (!sc || !sc.cameras) continue;
       const on = state.view === 'all' || state.view === v;
-      sc.sys.setVisible(on); sc.sys.setActive(on);
+      sc.sys.setVisible(on); sc.sys.setActive(on || (v === 'b' && state.view === 'd'));   // D draws B's world, so B keeps running
       if (state.view === 'all') sc.cameras.main.setViewport(quads[v][0] * hw, quads[v][1] * hh, hw, hh);
       else sc.cameras.main.setViewport(0, 0, W, H);
       sc.cameras.main.setZoom(state.zoom); sc.applyWalls(); sc.draw();
@@ -310,10 +322,9 @@
   function layoutD() {
     const scale = state.frame ? Math.min(1, $('#arena-wrap').clientWidth / 1920) : 1;
     const [W, H] = arenaSize();
-    if (state.view === 'd') renderD(0, 0, W * scale, H * scale);
-    else if (state.view === 'all') renderD(Math.floor(W / 2) * scale, Math.floor(H / 2) * scale, Math.floor(W / 2) * scale, Math.floor(H / 2) * scale);
-    else $('#d-canvas').style.display = 'none';
-    // D draws at screen pixels after the 1080p frame is scaled, so its zoom is applied in CSS pixels
+    if (state.view === 'd') sizeD(0, 0, W, H, scale);
+    else if (state.view === 'all') sizeD(Math.floor(W / 2), Math.floor(H / 2), Math.floor(W / 2), Math.floor(H / 2), scale);
+    else { $('#d-canvas').style.display = 'none'; D.on = false; }
   }
 
   // How much floor each camera shows, from the hero outward. World px; 32 px = one tile.
@@ -364,7 +375,7 @@
       }
       $('#gaps').innerHTML = g; $('#gaps').dataset.done = '1';
     }
-    status.textContent = `${state.view === 'all' ? 'Compare 2×2' : NAMES[state.view]} · ${z === 1 ? 'Wide 1×' : 'Close 2×'}${state.frame ? ' · 1080p frame' : ''}${state.view !== 'a' ? ' · near walls ' + (state.walls === 'full' ? 'full' : 'cut away') : ''}${state.view === 'd' ? ' · viewing only' : ''}`;
+    status.textContent = `${state.view === 'all' ? 'Compare 2×2' : NAMES[state.view]} · ${z === 1 ? 'Wide 1×' : 'Close 2×'}${state.frame ? ' · 1080p frame' : ''}${!['a', 'd'].includes(state.view) ? ' · near walls ' + (state.walls === 'full' ? 'full' : 'cut away') : ''}${state.view === 'd' ? ' · walls full, walks on B' : ''}`;
   }
   const press = (sel, attr, val) => $$(sel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
   function set(opts) {

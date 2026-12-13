@@ -30,7 +30,7 @@
     #arena canvas { display: block; image-rendering: pixelated; }
     #arena-wrap.frame1080 { height: auto; aspect-ratio: 16 / 9; min-height: 0; }
     #arena-wrap.frame1080 #arena { width: 1920px; height: 1080px; }
-    #d-canvas { position: absolute; image-rendering: pixelated; display: none; z-index: var(--ms-z-hud); }
+    #d-canvas { position: absolute; image-rendering: pixelated; display: none; z-index: var(--ms-z-hud); pointer-events: none; }
     .quad-label { position: absolute; z-index: var(--ms-z-status); background: var(--ms-plate); color: var(--ms-text); font: var(--ms-label-s) var(--ms-font-label);
       letter-spacing: var(--ms-label-track); padding: var(--ms-space-1) var(--ms-space-2); border-radius: var(--ms-radius-s); pointer-events: none; display: none; }
     #status { font-size: var(--ms-body-s); color: var(--ms-ok); margin: var(--ms-space-2) 0; min-height: 1.5em; }
@@ -114,6 +114,6 @@
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
 <script src="src/data/office-layout.js?v=53"></script>
-<script src="src/look-test.js?v=1"></script>
+<script src="src/look-test.js?v=2"></script>
 </body>
 </html>

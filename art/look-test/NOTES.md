@@ -56,7 +56,7 @@ Numbers come from the renders (`measurements.json`; pictures in `tools/look-test
 - This one room: B atlas 1024 x 1569 (6.1 MB decoded; 4.2 MB of that is two baked floor layers, 1.3 MB is objects). C atlas 1280 x 1911 (9.3 MB; 6.4 MB floor, 1.95 MB objects).
 - The page with A, B and C loaded: 12.6 MB JS heap on a phone-sized window, 17.3 MB of decoded textures.
 - Phone concern: fine at this size. It only becomes a problem if floors are baked per room. Use tiles. Per object, iso art costs about 50% more memory than 3/4.
-- D: three.js r128 adds 603,445 bytes (149,206 gzipped). Measured +3.3 MB JS heap on a phone-sized window, a 4 MB shadow map, about 6.2 MB of GPU buffers, and 517 draw calls a frame for 139 boxes (one material group per face). It's for viewing only. Gameplay in 3D would need new characters, collision and camera, and every stage rebuilt.
+- D: three.js r128 adds 603,445 bytes (149,206 gzipped). Measured +3.3 MB JS heap on a phone-sized window, a 4 MB shadow map, about 6.2 MB of GPU buffers, and 517 draw calls a frame for 139 boxes (one material group per face). Since Dec 13 you can walk in D: it draws view B's hero and Bills (same collision), and the camera and shadow map follow the hero. A real 3D game would still need 3D characters and animation, and every stage rebuilt.
 
 ## 1080p (1920 x 1080), from the page
 | View | Wide 1x | Close 2x |
@@ -71,4 +71,5 @@ Sight = how far from the hero an enemy appears, to the side x up or down, in wor
 ## Checks run
 - All four versions at both zooms on a true 1920 x 1080 frame, the 2x2 compare at both zooms, B and C with near walls cut, and the B depth rule (behind the south wall's face, in front of the north wall's base). All in `shots/`.
 - B and C at phone upright (390 x 844), phone sideways (844 x 390), iPad upright (820 x 1180), iPad sideways (1180 x 820) and desktop (1440 x 900). On each: a real touch drag (or the D key on desktop) moved the hero, nothing scrolled sideways, no button under 44 px, no console errors (`checks.json`).
+- D (Dec 13): walking with the keyboard and a phone touch drag both moved the hero, the Bills moved, and the 1080p frame now renders D at a true 1920 x 1080 (960 x 540 render pixels at Close 2x).
 - A controller's left stick and d-pad are read too. They were not tested with real hardware.

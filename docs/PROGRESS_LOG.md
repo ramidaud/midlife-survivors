@@ -2665,3 +2665,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Two moves forced by the walls: the cabinet (35 px outside the room in the layout) stands inside the west wall, and the copier's back stops at the north wall.
 - Screenshots of every version at both zooms, the compare view, and B and C at phone, phone sideways, iPad both ways and desktop are in art/look-test/shots/. Notes and numbers: art/look-test/NOTES.md.
 - Waiting on Rami: two picks, how 3D and the default zoom at 1080p. No version bump.
+
+## 2026-12-13: look test, D walks (Claude, look-test branch)
+- Rami: D showed up but you couldn't walk and nothing moved (it was built view-only).
+- D now draws view B's hero and Bills, so it walks on the same collision with keyboard, touch or controller; the camera and the shadow map follow the hero.
+- Fixed: the 3D canvas sat on top of the touch area, so dragging did nothing in D. The 1080p frame now renders D at a true 1920 x 1080, like the other views.
+- Checked: keyboard and a phone touch drag move the hero in D, the Bills move, no errors. New D and compare screenshots in art/look-test/shots/.
