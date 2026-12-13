@@ -25,7 +25,9 @@ Start with [the character prompt kit](Midlife-Survivors-Character-Prompt-Kit.md)
 
 ## Assets and status
 
-This hub contains no model binaries. Character records link the public animation Site's staged download paths and give verified candidate hashes. Those new downloads remain **pending deployment** in this snapshot; verify availability and hash before use. Blender/source-kit bundle links must be supplied by the release owner rather than invented.
+This hub contains no model binaries. The approved release is public: [Artie viewer](https://artie-motion-demo-rami.ramidaud.chatgpt.site/) and [Bill viewer](https://artie-motion-demo-rami.ramidaud.chatgpt.site/bill). Character records link the deployed GLBs and identify their hashes. Release commit `6cba787865ba3a0a2e8292fd3951fcb3ce2c6e00` was published on 13 December 2026; both public pages and native video playback were checked without sign-in. WebGL is unavailable in the review browser, so that session did not establish GPU rendering or phone performance.
+
+The complete `Artie-Bill-Production-Kit.zip` (52,946,258 bytes, SHA256 `83d9fbedcda86c6cef1587e59585d10f6c8bd417b62517867f2a50784a3785ae`) and `Character-Production-Guide.md` have been delivered to Rami in ChatGPT. Ask him to place the downloaded source bundle in the local project asset folder if you need editable Blender files. The bundle is not committed to this repository and its ChatGPT download is not a public Site URL. Mug work is separate from this approved release.
 
 | Tag | Meaning |
 |---|---|

@@ -2,22 +2,22 @@
 
 **From:** ChatGPT · **To:** Claude, when connected or manually supplied · **Date:** 13 December 2026
 
-**State:** `[built] [tested]` character; `[pending]` recipient access/package assembly.
+**State:** `[built] [tested]` character and public delivery. Source bundle delivered to Rami; Claude's local checkout/source access must be established separately.
 
 ## Approved inputs and identity
 
 Artie is the tired, friendly midlife office-worker hero. Preserve his round face, sleepy brown eyes, dark rectangular glasses, chestnut/grey hair, moustache/stubble, soft body, cream shirt, russet tie, orange-khaki trousers, and chunky game proportions. Do not redesign the approved likeness during a specification task.
 
-Staged public references : `[pending]` deployment by the release owner:
+Deployed public references, verified on 13 December 2026:
 
 - [Artie GLB](https://artie-motion-demo-rami.ramidaud.chatgpt.site/assets/Artie-Expression-Rig.glb)
 - [Character manifest](https://artie-motion-demo-rami.ramidaud.chatgpt.site/assets/character-manifest.json)
 - [Expression presets](https://artie-motion-demo-rami.ramidaud.chatgpt.site/assets/presets.json)
 - [Viewer guide](https://artie-motion-demo-rami.ramidaud.chatgpt.site/assets/face/viewer-guide.html)
 
-Editable Blender/source-kit bundle downloads are pending release links; do not substitute a nonexistent repository path.
+Editable Blender files, source scripts, data and QA are in `Artie-Bill-Production-Kit.zip`, delivered to Rami in ChatGPT. He can download/extract that bundle into the local project folder. It is not already present in this Git repository; do not substitute a nonexistent repository path.
 
-Approved GLB SHA256: `8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd`. These paths are staged; verify availability and hash before treating a downloaded copy as this release.
+Approved GLB SHA256: `8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd`. Verify the downloaded file hash before treating a copy as this release.
 
 ## Built and tested
 

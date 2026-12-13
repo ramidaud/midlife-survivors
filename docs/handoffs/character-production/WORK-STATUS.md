@@ -7,9 +7,9 @@ Snapshot: **13 December 2026**. Update this file when claiming, pausing, or hand
 | Approved Artie expression release | None | `[built] [tested]` frozen reference | Read-only approved GLB/Blender source. Development uses a copy. |
 | Approved Bill v07 release | None | `[built] [tested]` frozen reference | Read-only model reference. Final package/media delivery tracked by the main ChatGPT thread. |
 | Shared repository / handoff branch | Main ChatGPT thread | `[built]` documentation | Repository: ramidaud/midlife-survivors. Branch: characters/production-handoffs-20261213. Folder: docs/handoffs/character-production/. Claude must open or fetch this branch; no direct local-disk/chat bridge. |
-| Delivery package assembly | Main ChatGPT thread | `[pending]` | Publish approved Site downloads and supply source-bundle links. Do not duplicate the Git-backed hub into the asset ZIP. |
-| Artie orange-mug grip inspection | ChatGPT hand-inspection lead | `[pending]` read-only inspection | Inspect Artie's hands, joints and current prop separability; advise the build lead. Approved release files remain unchanged. |
-| Artie mug grip prototype | ChatGPT prop-build lead | `[specified] [pending]` authorized construction | Separate mug, empty-handed default, hand/handle sockets, fingers through handle, thumb above, relaxed wrist; isolated scene. |
+| Artie/Bill release delivery | None | `[built] [tested]` delivered | Public viewer release commit 6cba787865ba3a0a2e8292fd3951fcb3ce2c6e00. Both GLBs, corrected movies and source ZIP delivered. Git-backed hub excluded from asset ZIP. |
+| Artie orange-mug grip inspection | None | `[built] [tested]` complete | Source is empty-handed. Four long digits share the Middle chain, and local finger webbing needs repair. All seven right-hand joints have animation tracks; preserve their varying rotation before layering new grips. |
+| Artie mug grip prototype | ChatGPT prop-build lead | `[built] [pending]` static work in progress | Separate mug v01 exported in isolated artie-props workspace; not yet an approved grip. Repair local hand webbing, add individual digit chains, preserve legacy motion, then render two-angle proof for user approval. |
 | Mug animation and item behaviour | Unassigned | `[pending]` user grip gate | Start only after two-angle grip close-ups receive user approval. No playable-demo change. |
 | Next character specification | Unassigned | `[pending]` | Select a character and fill the next-character handoff. |
 

@@ -2,20 +2,20 @@
 
 **From:** ChatGPT · **To:** Claude, when connected or manually supplied · **Date:** 13 December 2026
 
-**State:** `[built] [tested]` v07 model; `[pending]` final package/media delivery and recipient access.
+**State:** `[built] [tested]` v07 model and public delivery. Source bundle delivered to Rami; Claude's local source access remains a separate setup step.
 
 ## Approved inputs and identity
 
 Bill is the plain walking invoice: cream paper body, actual folded front-right corner, navy graphic eyes and angry brows, gritted teeth, orange cheeks, sage invoice markings, short cream limbs, fists and rounded feet. Preserve the front/back asymmetry and readable paper silhouette. The separate medical-character upload was not converted into Bill.
 
-Staged public references : `[pending]` deployment by the release owner:
+Deployed public references, verified on 13 December 2026:
 
 - [Bill GLB](https://artie-motion-demo-rami.ramidaud.chatgpt.site/assets/bill/Bill-Expression-Rig.glb)
 - [Character manifest](https://artie-motion-demo-rami.ramidaud.chatgpt.site/assets/bill/character-manifest.json)
 - [Expression presets](https://artie-motion-demo-rami.ramidaud.chatgpt.site/assets/bill/presets.json)
-- [Bill viewer](https://artie-motion-demo-rami.ramidaud.chatgpt.site/bill.html)
+- [Bill viewer](https://artie-motion-demo-rami.ramidaud.chatgpt.site/bill)
 
-Editable Blender/build-guide/QA bundle links are pending release; do not invent local repository asset paths.
+Editable Blender/build scripts/configuration and QA are in `Artie-Bill-Production-Kit.zip`, delivered to Rami in ChatGPT. Have him download/extract it into the local project folder when needed. The source bundle is not committed here. The public [movement movie](https://artie-motion-demo-rami.ramidaud.chatgpt.site/assets/bill/Bill-Movement-Preview.mp4) is 6.7 seconds, 512 by 640, with corrected framing through the final Defeat pose (SHA256 `2dbd9820523b07e4f814d429ebfd5d983aed7c8a6da2eeaebba62cee7630f88d`).
 
 Approved v07 GLB SHA256: `c33f75223456b75d256054fa6e8a286a5b6d623338ca2d7cca44d12694c6905f`. Verify download availability and hash before work.
 
