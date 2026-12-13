@@ -127,6 +127,11 @@ When a moment comes where this CLAUDE.md might need to change, say so clearly wi
 - **Time budget or check-in cadence changes**, or a session pattern clearly isn't working.
 - **A recurring correction** from Rami (the same feedback twice means it belongs in this file).
 
+## Dev pages (Dec 13, Rami's OK)
+- Test pages go to `dev/<name>/` on `main` and get pushed, so Rami can open them on his phone at midlifesurvivors.com/dev/<name>/. Add each one to the list in `dev/index.html`.
+- Dev pages are self-contained in their folder (the deploy skips `art/`), carry `noindex`, and are never linked from the game. The game (`index.html`, `src/`) never loads anything from `dev/`.
+- Game changes still wait on a branch for Rami's OK before they reach `main`.
+
 ## Guardrails
 - **Supabase (connected Nov 2):** read play stats freely (SELECT only). Ask Rami before any change: tables, columns, deleting rows, settings, projects. Never use the service_role key.
 - Never rewrite large parts of the game without asking first.

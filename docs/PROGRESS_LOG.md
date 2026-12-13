@@ -2656,3 +2656,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The office is now 45 Performance Review, 48 New Boss, 52 Holiday Party, 56 Reorg, 60 All-Hands, 63.5 Gold Watch, in Midlife and Full Life.
 - The Mortgage only fights in Maple Hollow now (52, out of the bank). Maple Hollow's lineup didn't change.
 - Tested a fast-forwarded office run: the Party arrived at 52, the Reorg at 56, and no Mortgage.
+
+## 2026-12-13: dev pages at midlifesurvivors.com/dev/ (Claude)
+- Rami: put test pages live under /dev so he can see them on his phone. Rule added to CLAUDE.md (Rami's OK): test pages go to dev/<name>/ on main and get pushed; game changes still wait on a branch.
+- New: dev/index.html (the list) and dev/look-test/, a self-contained copy of the look test from the look-test branch (five views: A today, B steeper 3/4, C isometric, D real 3D, E iso 3D). The deploy skips art/, so the renders live in the page's own folder.
+- The game is unchanged. Both pages carry noindex and nothing in the game links to them.
