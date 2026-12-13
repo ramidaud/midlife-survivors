@@ -2708,3 +2708,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Real models in /dev/stress-3d/?route=1: a Characters row with Boxes, Real animated (Artie walks and idles; every Bill is its own animated copy) and Real frozen (Bill merged into one still shape, drawn all at once).
 - Measured here: real animated Bills cost about 27 draw calls each (50 Bills = 1,344); real frozen Bills cost about 19,650 triangles each (300 Bills = 5.9 million, 45 draw calls). Artie is 51,000 triangles and a 15 MB download.
 - Next: Rami runs both on his iPhone. Expect a lighter swarm version of Bill to be needed (about 1,000 triangles, one piece).
+
+## 2026-12-13: real Bill too heavy for a swarm; Swarm Bill brief for ChatGPT (Claude)
+- Rami ran the real-model test on his Mac Studio (M1 Ultra): 16 Bills 100 fps, 50 at 34, 150 at 17, 300 at 10. Each v07 Bill is 24 parts, so 300 Bills meant 7,850 draw calls.
+- Decision: two Bills. v07 stays for close-ups (menus, cutscenes, boss intros, devlog); a new Swarm Bill (one piece, about 1,000 triangles, no skeleton, waddle done in the shader) for gameplay.
+- Brief for ChatGPT: `docs/handoffs/Bill-Swarm-to-ChatGPT.md`.
