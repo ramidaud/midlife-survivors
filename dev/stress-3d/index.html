@@ -79,9 +79,11 @@
     <p><b>60 fps</b> is smooth, and what the game runs at now. <b>Under 50</b> you start to feel it. <b>Under 30</b> it plays badly. "Worst frame" is the slowest single frame in the last two seconds: over 33 ms is a visible hitch.</p>
     <p><b>Room merged</b> draws all the furniture of one material in one go (about 15 draw calls a frame for the whole room). Turn it off to see the look test's version, one draw per box. <b>9 rooms</b> adds eight more copies around this one, closer to a real level's load. Bills are one draw call however many there are.</p>
   </section>
-  <footer>Dev page: a test, not part of the game. <a href="../">All dev pages</a> · <a href="../look-test/">Look test</a>. Uses the look test's room (dev/look-test/room.json) and today's hero and Bill art.</footer>
+  <footer>Dev page: a test, not part of the game. Real models: ChatGPT's Artie and Bill (models/artie.glb, models/bill.glb, from the Dec 13 production kit). GLTFLoader and SkeletonUtils are three.js r128's own example scripts, copied here. <a href="../">All dev pages</a> · <a href="../look-test/">Look test</a>. Uses the look test's room (dev/look-test/room.json) and today's hero and Bill art.</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="stress.js?v=4"></script>
+<script src="GLTFLoader.js"></script>
+<script src="SkeletonUtils.js"></script>
+<script src="stress.js?v=5"></script>
 </body>
 </html>

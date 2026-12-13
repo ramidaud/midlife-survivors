@@ -14,7 +14,9 @@
   const ROUTE1 = new URLSearchParams(location.search).get('route') === '1';
   // look: 'pixel' = palette filter at game pixels (route 3), 'clean' = full-resolution 3D with stepped shading and outlines,
   // 'chunky' = the same 3D drawn at a third of the resolution and enlarged with hard edges
-  const state = { n: ROUTE1 ? 50 : 150, zoom: 2, cut: true, rooms: false, merged: true, look: ROUTE1 ? 'clean' : 'pixel' };
+  // chars (route 1): 'boxes' = blockout boxes, 'animated' = ChatGPT's real Artie and Bill, each Bill its own animated copy,
+  // 'frozen' = real Bill merged into one still shape and drawn all at once (shows the triangle cost without the animation cost)
+  const state = { chars: 'boxes', n: ROUTE1 ? 50 : 150, zoom: 2, cut: true, rooms: false, merged: true, look: ROUTE1 ? 'clean' : 'pixel' };
   let yaw = 45, yawGoal = 45;   // camera turn in degrees; 45 is the iso corner view
 
   // ---------------------------------------------------------------- input: screen directions, turned onto the diamond like view C
@@ -294,6 +296,7 @@
       });
       bill3d.forEach(im => im.instanceMatrix.needsUpdate = true);
       shadowMesh.count = 0;
+      placeReal();
     }
     if (state.look === 'pixel') {
       renderer.setRenderTarget(target); renderer.render(scene, camera);
@@ -305,9 +308,111 @@
     }
   }
 
+  // ---------------------------------------------------------------- real models (route 1): ChatGPT's Artie and Bill GLBs
+  // Sizes follow the game, not the models' own metres: Artie 64 world px tall, Bill 36 (Bill is 0.6 of Artie in the game).
+  const REAL = { loading: null, artie: null, artieMixer: null, artieActs: {}, artieAct: null, bill: null, billClip: null, clones: [], frozen: null };
+  function loadReal() {
+    if (REAL.loading) return REAL.loading;
+    const loader = new THREE.GLTFLoader(), got = {}, total = { artie: 15310492, bill: 932220 };
+    const note = () => { const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576; meter.textContent = `Loading Artie and Bill… ${mb.toFixed(1)} of 15.5 MB`; };
+    const load = (url, key) => new Promise((ok, fail) => loader.load(url, ok, e => { got[key] = e.loaded; note(); }, fail));
+    REAL.loading = Promise.all([load('models/artie.glb', 'artie'), load('models/bill.glb', 'bill')]).then(([a, b]) => {
+      const fit = (root, h) => { const box = new T.Box3().setFromObject(root); root.scale.setScalar(h / (box.max.y - box.min.y)); };
+      REAL.artie = a.scene; fit(REAL.artie, 64);
+      REAL.artie.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+      scene.add(REAL.artie);
+      REAL.artieMixer = new T.AnimationMixer(REAL.artie);
+      for (const c of a.animations) REAL.artieActs[c.name] = REAL.artieMixer.clipAction(c);
+      REAL.bill = b.scene; fit(REAL.bill, 36); REAL.billScale = REAL.bill.scale.x;
+      REAL.billClip = b.animations.find(c => c.name === 'Stomp') || b.animations[0];
+      REAL.frozen = frozenBill(b.scene);
+      scene.add(REAL.frozen);
+      applyChars();
+    });
+    return REAL.loading;
+  }
+  // One still Bill: every part baked into one shape, each material's colour stored on its corners, drawn for all Bills at once
+  function frozenBill(src) {
+    src.updateMatrixWorld(true);
+    const P = [], N = [], C = [], I = []; let base = 0;
+    const inv = new T.Matrix4().copy(src.matrixWorld).invert();
+    src.traverse(o => {
+      if (!o.isMesh) return;
+      const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal;
+      const m = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld), nm = new T.Matrix3().getNormalMatrix(m);
+      const v = new T.Vector3(), n = new T.Vector3();
+      const groups = g.groups.length ? g.groups : [{ start: 0, count: g.index ? g.index.count : pos.count, materialIndex: 0 }];
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const colorOf = new Array(pos.count).fill(null);
+      for (const gr of groups) {
+        const c = (mats[gr.materialIndex] || mats[0]).color || new T.Color(1, 1, 1);
+        for (let k = gr.start; k < gr.start + gr.count; k++) colorOf[g.index ? g.index.getX(k) : k] = c;
+      }
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(m); P.push(v.x, v.y, v.z);
+        n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(); N.push(n.x, n.y, n.z);
+        const c = colorOf[i] || mats[0].color; C.push(c.r, c.g, c.b);
+      }
+      if (g.index) for (let k = 0; k < g.index.count; k++) I.push(base + g.index.getX(k)); else for (let k = 0; k < pos.count; k++) I.push(base + k);
+      base += pos.count;
+    });
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
+    geo.setAttribute('color', new T.Float32BufferAttribute(C, 3)); geo.setIndex(I);
+    const im = new T.InstancedMesh(geo, new T.MeshLambertMaterial({ vertexColors: true }), 300);
+    im.count = 0; im.castShadow = true; im.frustumCulled = false; im.visible = false;
+    return im;
+  }
+  function ensureClones(n) {
+    while (REAL.clones.length < n) {
+      const root = THREE.SkeletonUtils.clone(REAL.bill);
+      root.scale.setScalar(REAL.billScale);
+      root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+      const mixer = new T.AnimationMixer(root), act = mixer.clipAction(REAL.billClip);
+      act.play(); act.time = Math.random() * REAL.billClip.duration;
+      scene.add(root); REAL.clones.push({ root, mixer });
+    }
+  }
+  function applyChars() {
+    const real = state.chars !== 'boxes', ready = !!REAL.artie;
+    if (real && !ready) { loadReal(); }
+    hero3d.visible = !(real && ready);
+    bill3d.forEach(im => im.visible = !(real && ready));
+    if (!ready) return;
+    REAL.artie.visible = real;
+    if (state.chars === 'animated') ensureClones(bills.length);
+    REAL.clones.forEach((c, i) => c.root.visible = state.chars === 'animated' && i < bills.length);
+    REAL.frozen.visible = state.chars === 'frozen'; REAL.frozen.count = bills.length;
+  }
+  function animateReal(dt) {
+    if (!REAL.artie || state.chars === 'boxes') return;
+    const [ix, iy] = input(), want = (ix || iy) ? (REAL.artieActs.Walking ? 'Walking' : 'Running') : 'Idle';
+    if (REAL.artieAct !== want && REAL.artieActs[want]) {
+      const next = REAL.artieActs[want].reset().play();
+      if (REAL.artieAct) REAL.artieActs[REAL.artieAct].crossFadeTo(next, .2, false);
+      REAL.artieAct = want;
+    }
+    REAL.artieMixer.update(dt);
+    if (state.chars === 'animated') for (let i = 0; i < bills.length && i < REAL.clones.length; i++) REAL.clones[i].mixer.update(dt);
+  }
+  function placeReal() {
+    if (!REAL.artie || state.chars === 'boxes') return;
+    REAL.artie.position.set(hero.x, 0, hero.y); REAL.artie.rotation.y = hero3d.rotation.y;
+    const face = b => Math.atan2(hero.x - b.x, hero.y - b.y);
+    if (state.chars === 'animated') bills.forEach((b, i) => { const c = REAL.clones[i]; if (c) { c.root.position.set(b.x, 0, b.y); c.root.rotation.y = face(b); } });
+    else {
+      bills.forEach((b, i) => {
+        dummy.position.set(b.x, 0, b.y); dummy.rotation.set(0, face(b), 0); dummy.scale.setScalar(REAL.billScale); dummy.updateMatrix();
+        REAL.frozen.setMatrixAt(i, dummy.matrix);
+      });
+      REAL.frozen.instanceMatrix.needsUpdate = true;
+    }
+  }
+
   // ---------------------------------------------------------------- frame meter
   const stats = { frames: [], calls: 0, tris: 0 };
   function meterText() {
+    if (REAL.loading && !REAL.artie) return;
     const now = performance.now(), recent = stats.frames.filter(f => now - f.t < 2000);
     if (recent.length < 2) return;
     const avgMs = recent.reduce((s, f) => s + f.dt, 0) / recent.length, fps = 1000 / avgMs, worst = Math.max(...recent.map(f => f.dt));
@@ -320,7 +425,7 @@
     const dt = Math.min(now - last, 100); last = now;
     stats.frames.push({ t: now, dt }); if (stats.frames.length > 400) stats.frames.splice(0, 100);
     if (yaw !== yawGoal) { const d = yawGoal - yaw; yaw = Math.abs(d) < 1 ? yawGoal : yaw + d * Math.min(1, dt / 120); }
-    step(dt / 1000); draw();
+    step(dt / 1000); if (ROUTE1) animateReal(dt / 1000); draw();
     if (now - meterAt > 250) { meterText(); meterAt = now; }
     requestAnimationFrame(frame);
   }
@@ -334,6 +439,8 @@
     $('#rooms-btn').setAttribute('aria-pressed', String(state.rooms));
     $('#merge-btn').setAttribute('aria-pressed', String(state.merged)); $('#merge-btn').textContent = state.merged ? 'Room merged' : 'One mesh per box';
     if (opts.n !== undefined) spawn(state.n);
+    if (ROUTE1 && hero3d) applyChars();
+    press('[data-chars]', 'chars', state.chars);
     applyRoom(); resize();
   }
   $$('[data-n]').forEach(b => b.onclick = () => set({ n: +b.dataset.n }));
@@ -346,13 +453,17 @@
     document.title = 'Midlife Survivors | Route 1 example';
     $('.eyebrow').textContent = 'DEV · ROUTES · 1 OF 3';
     $('h1').textContent = 'Route 1: full 3D';
-    $('main > p:not(.eyebrow)').textContent = 'Everything is a 3D model, the hero and Bills too (rough boxes here; real ones would be modeled). Lighting and shadows are live, and the camera can turn. Try the three looks: Clean 3D (full screen sharpness, stepped shading and outlines, the Deep Rock Survivor direction), Chunky 3D (the same at a third of the resolution) and Pixel filter (the game\'s palette at game pixels).';
+    $('main > p:not(.eyebrow)').textContent = 'Everything is a 3D model, the hero and Bills too. Characters: Boxes are the blockout; Real are ChatGPT\'s actual Artie and Bill (a 15 MB download), animated one by one, or Bills frozen into one still shape to show the triangle cost on its own. Lighting and shadows are live, and the camera can turn. Try the three looks: Clean 3D (full screen sharpness, stepped shading and outlines, the Deep Rock Survivor direction), Chunky 3D (the same at a third of the resolution) and Pixel filter (the game\'s palette at game pixels).';
     const bar = document.createElement('div'); bar.className = 'bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Camera turn');
     bar.innerHTML = '<span class="label">CAMERA</span><button id="turn-l">Turn left</button><button id="turn-r">Turn right</button>';
     $('#run-btn').closest('.bar').before(bar);
     const looks = document.createElement('div'); looks.className = 'bar'; looks.setAttribute('role', 'group'); looks.setAttribute('aria-label', 'Look');
     looks.innerHTML = '<span class="label">LOOK</span><button data-look="clean">Clean 3D</button><button data-look="chunky">Chunky 3D</button><button data-look="pixel">Pixel filter</button>';
     bar.before(looks);
+    const chars = document.createElement('div'); chars.className = 'bar'; chars.setAttribute('role', 'group'); chars.setAttribute('aria-label', 'Characters');
+    chars.innerHTML = '<span class="label">CHARACTERS</span><button data-chars="boxes">Boxes</button><button data-chars="animated">Real, animated</button><button data-chars="frozen">Real, frozen</button>';
+    looks.before(chars);
+    $$('[data-chars]').forEach(b => b.onclick = () => set({ chars: b.dataset.chars }));
     $$('[data-look]').forEach(b => b.onclick = () => set({ look: b.dataset.look }));
     $('#turn-l').onclick = () => { yawGoal -= 45; };
     $('#turn-r').onclick = () => { yawGoal += 45; };
@@ -366,7 +477,7 @@
     const wait = ms => new Promise(r => setTimeout(r, ms));
     for (const n of [16, 50, 150, 300]) {
       btn.textContent = `Testing ${n} Bills…`;
-      set({ n, zoom: 2, merged: true, cut: true, rooms: false, look: state.look });
+      set({ n, zoom: 2, merged: true, cut: true, rooms: false, look: state.look, chars: state.chars });
       hero.x = START[0]; hero.y = START[1];
       await wait(1500); stats.frames = [];
       await wait(5500);

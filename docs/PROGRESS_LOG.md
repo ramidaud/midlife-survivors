@@ -2702,3 +2702,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami dropped in ChatGPT's mug grip packet (v17): two close-up renders of Artie's 3D hand holding his separate orange mug, with their render records.
 - Filed in `docs/handoffs/chatgpt-artie-mug-grip.md` and `docs/handoffs/artie-mug-grip/`; ChatGPT's log entry added to `chatgpt-changes.md`. The zip moved to the project's `archive/` folder.
 - Waiting on Rami: approve the grip (or ask for fixes) before ChatGPT animates pickup, carry and set-down. Nothing in the game changed.
+
+## 2026-12-13: ChatGPT's Artie and Bill unpacked, real models in the swarm test (Claude)
+- Unpacked `Artie-Bill-Production-Kit.zip` (checksum matches ChatGPT's record) into `studio/3d/Artie-Bill-Production-Kit/` on Rami's Mac; the zip moved to `archive/chatgpt-zips/`. Both model checksums match too.
+- Real models in /dev/stress-3d/?route=1: a Characters row with Boxes, Real animated (Artie walks and idles; every Bill is its own animated copy) and Real frozen (Bill merged into one still shape, drawn all at once).
+- Measured here: real animated Bills cost about 27 draw calls each (50 Bills = 1,344); real frozen Bills cost about 19,650 triangles each (300 Bills = 5.9 million, 45 draw calls). Artie is 51,000 triangles and a 15 MB download.
+- Next: Rami runs both on his iPhone. Expect a lighter swarm version of Bill to be needed (about 1,000 triangles, one piece).
