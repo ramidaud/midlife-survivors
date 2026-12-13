@@ -2,6 +2,24 @@
 
 **Read `CLAUDE.md` first.** It is the single source of truth for this project: who Rami is, how sessions work, tech decisions, style rules (no em dashes), and the design spirit. Follow it as if it were written for you.
 
+## Agent roster (set Dec 13, 2026)
+Every agent works from this one repo clone: `~/Desktop/10 Midlife Survivors/game.nosync`. Raw source assets that are not in git live next to it in `~/Desktop/10 Midlife Survivors/studio/`. Ignore any other copy you find (an old one on the Extreme Pro drive was retired).
+
+| Agent | Job | Reads first | Writes to | Edits code? |
+|---|---|---|---|---|
+| **Claude** | Lead developer. Folds handoffs into the game, keeps the docs current, publishes the playtest. | `CLAUDE.md`, `docs/ROADMAP.md`, last entries of `docs/PROGRESS_LOG.md`, new `docs/handoffs/*` | Code on any branch; the **only agent that merges to `main`**, and only after Rami's OK | Yes |
+| **Codex** | Art batches and art integration. | `CLAUDE.md`, this file, `assets/art-direction/STYLE_GUIDE.md`, its brief in `docs/handoffs/` | A `codex/<topic>` branch, plus a log entry in `docs/handoffs/codex-changes.md` | On its branch only |
+| **Gemini / Antigravity** | Code tasks Rami assigns. | `CLAUDE.md`, this file | A `gemini/<topic>` branch, plus a tagged entry in `docs/PROGRESS_LOG.md` | On its branch only |
+| **ChatGPT** | Image generation and design notes. | Its brief in `docs/handoffs/` | Notes in `docs/handoffs/chatgpt-changes.md`; images handed to Rami, then Claude or Codex places them | No |
+| **Grok** | Balance, specs and design reviews. | Its brief in `docs/handoffs/` | Notes in `docs/handoffs/grok-changes.md` (specs as `grok-<topic>.md`) | No |
+| **Nano Banana 3** | Image generation tests (art direction trials). | `assets/art-direction/STYLE_GUIDE.md` and its brief | Notes in `docs/handoffs/nanobanana-changes.md`; images handed to Rami | No |
+| **Muse** | Reviews Rami's Facebook and Instagram posts. | `docs/handoffs/muse-social-feedback.md` | Feedback only | No |
+
+**Rules for everyone**
+- `docs/handoffs/` is the only inbox. A note anywhere else (Desktop, Downloads, a chat) does not count until it lands here.
+- One branch per task, named `<agent>/<topic>`. Never push to `main` unless you are Claude and Rami said yes.
+- Agents that cannot edit this folder hand their files to Rami, who drops them into `docs/handoffs/` (notes) or `~/Desktop/10 Midlife Survivors/studio/` (raw assets).
+
 ## Differences when you are not Claude (e.g. Antigravity / Gemini)
 - **Skip** the steps that only Claude can do: publishing to claude.ai artifacts (the playtest and roadmap pages) and syncing the claude.ai Project. Don't edit `docs/roadmap.html` either; Claude republishes it.
 - **Playtest locally instead:** open `index.html` in a browser. It runs straight from the folder with no server or build step.

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midlife Survivors Devlog</title>
+<meta name="description" content="Making Midlife Survivors — a photographer learning to build a Vampire Survivors-style game about turning 40, one build at a time.">
+<meta property="og:site_name" content="Midlife Survivors Devlog">
+<meta property="og:title" content="Making Midlife Survivors">
+<meta property="og:description" content="HR memos from the trenches of learning game development with AI.">
+<meta property="og:image" content="img/office-key-art-hero.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="./" id="brand-home">
+      <span class="brand-mark" aria-hidden="true">MS</span>
+      <span>
+        <span class="brand-title">Midlife Survivors</span>
+        <span class="brand-sub">Devlog · Internal memos</span>
+      </span>
+    </a>
+    <div class="actions">
+      <a class="btn btn-ghost" href="#memos">Filed memos</a>
+      <a class="btn btn-primary" href="https://ramidaud.github.io/midlife-survivors/">▶ Play</a>
+    </div>
+  </header>
+
+  <div id="home-view">
+    <section class="hero" aria-label="Key art from Midlife Survivors">
+      <div class="hero-stage" role="img" aria-label="Pixel office: you sprint with coffee while Bills, Spam Likely, and a donut close in."></div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-scan" aria-hidden="true"></div>
+      <div class="hero-frame" aria-hidden="true"></div>
+
+      <div class="hero-memo">
+        <div class="memo-eyebrow">Internal memo · Devlog</div>
+        <h1>Making Midlife Survivors</h1>
+        <p>A photographer with zero game experience, a vision, and an AI co-developer — filing build notes like HR memos.</p>
+        <div class="memo-meta">FROM: Rami Daud · RE: Surviving to the next version · CC: Anyone who has ever said “just one more run”</div>
+      </div>
+
+      <div class="hotspot-layer" id="hotspot-layer" aria-hidden="false"></div>
+    </section>
+
+    <div class="hotspot-strip" id="hotspot-strip" aria-label="Characters in the key art"></div>
+
+    <div class="wrap" id="memos">
+      <div class="section-label">Filed memos</div>
+      <main id="list-main"></main>
+
+      <aside class="follow" aria-label="Follow">
+        <div class="silk">Stay in the loop · TODO</div>
+        Subscribe once these exist — placeholders only for the mockup.
+        <div class="todos">
+          <span class="todo">RSS feed · TODO</span>
+          <span class="todo">Email list · TODO</span>
+          <span class="todo">Discord · TODO</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="post-view" hidden>
+    <div class="wrap">
+      <main id="post-main"></main>
+      <aside class="follow" aria-label="Follow">
+        <div class="silk">Stay in the loop · TODO</div>
+        <div class="todos">
+          <span class="todo">RSS feed · TODO</span>
+          <span class="todo">Email list · TODO</span>
+          <span class="todo">Discord · TODO</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    Written by Rami Daud. Built with Claude (and the occasional Grok review). Screenshots are from the actual builds. Palette from the Midlife Survivors style guide.
+  </footer>
+
+  <div id="live-tip" class="hotspot-tip" role="dialog" aria-live="polite" hidden></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+  <script src="posts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
