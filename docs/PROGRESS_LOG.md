@@ -2686,3 +2686,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Step 1 done on /dev/stress-3d/?route=1: a Look row with Clean 3D (full sharpness, toon shading in three hard steps, outlines on every box edge, warm light from above and cool from the floor, 2048 shadow map), Chunky 3D (the same at a third of the resolution, hard edges) and Pixel filter (as before). Fixed the striped self-shadow on flat faces.
 - Note: picking route 1 would reverse the Dec 11 decision that pixel art stays and the pixel rules in CLAUDE.md. Not decided yet; Rami is judging it.
 - Meshy brief for the hero and a Bill: docs/art/route1-meshy-brief.md.
+
+## 2026-12-13: one home for the project, branch cleanup (Claude)
+- Everything for the game now lives in `~/Desktop/10 Midlife Survivors`: this repo as `game.nosync` (kept out of iCloud), raw assets in `studio/`, and `START HERE.md` for agents. The old copies on the Extreme Pro are retired.
+- `AGENTS.md` has an agent roster (Claude, Codex, Gemini, ChatGPT, Grok, Nano Banana 3, Muse): each one's job, inbox and branch. Only Claude merges to `main`, after Rami's OK.
+- Rescued the drive's unpushed branches, then deleted the 8 that were already covered. Kept `codex/take-five` (Codex's quiet-afternoon prototype, decide after the 3D route) and `backup/desktop-before-sync-2026-11-09` (Nov 9 art drafts).
