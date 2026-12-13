@@ -2714,3 +2714,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Decision: two Bills. v07 stays for close-ups (menus, cutscenes, boss intros, devlog); a new Swarm Bill (one piece, about 1,000 triangles, no skeleton, waddle done in the shader) for gameplay.
 - iPhone, same test: 60 fps at 16, 59 at 50, 19 at 150, 10 at 300. The phone keeps up to about 50 real Bills, then falls off the same cliff as the Mac, so the limit is the number of draws, not the screen.
 - Brief for ChatGPT: `docs/handoffs/Bill-Swarm-to-ChatGPT.md`.
+
+## 2026-12-13: Swarm Bill arrives (ChatGPT, Claude)
+- ChatGPT delivered Swarm Bill: one piece, 1,074 triangles, 38 KB, walking done on the graphics chip. Claude re-checked the file and it meets every hard limit.
+- Added "Swarm Bill" to the route 1 swarm test. 300 Bills now take 45 draw calls for the whole scene instead of about 7,850.
+- Filed the package: notes in `docs/handoffs/`, models and video in `studio/3d/Bill-Swarm/` on the Mac. Rami is moving ChatGPT's 3D work to Codex so it can work in the same folder.

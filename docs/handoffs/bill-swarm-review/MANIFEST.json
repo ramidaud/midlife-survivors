@@ -1,0 +1,143 @@
+{
+  "title": "Swarm Bill and motion review",
+  "date": "2026-12-13",
+  "approval": "not approved yet",
+  "manifestSelfHashExcluded": true,
+  "files": [
+    {
+      "path": "docs/handoffs/chatgpt-bill-swarm.md",
+      "bytes": 16600,
+      "sha256": "512c178201e02e512f29f42471042351bc94e23bdb67032a25573c63d810756f"
+    },
+    {
+      "path": "media/Bill-Swarm-Compare-prompt.txt",
+      "bytes": 3039,
+      "sha256": "7860ea86e3b694f20c309b603fc8133564cab4bf46d8e57db6d0be9954adf56d"
+    },
+    {
+      "path": "media/Bill-Swarm-Compare.png",
+      "bytes": 250142,
+      "sha256": "ae15efeeef0ca1a33241f9592b23e27206ee0f231605b9f85b23dd549271fad3"
+    },
+    {
+      "path": "media/bill-walk-stomp-compare-v1.mp4",
+      "bytes": 958951,
+      "sha256": "53e84d7404658eda3768aa2a5affe2d7f486651cbd79083af51e4b22254ffdf8"
+    },
+    {
+      "path": "model/Bill-Swarm.blend",
+      "bytes": 501792,
+      "sha256": "6ea4941b1e90b18315f0db14c9169e6a63a597392af339667283b52cfefec549"
+    },
+    {
+      "path": "model/Bill-Swarm.glb",
+      "bytes": 38120,
+      "sha256": "8d3cad2084217222a21182f6e2d4ff0c468f916735b252d6286f5c2240681fd2"
+    },
+    {
+      "path": "model/shader-anchors.json",
+      "bytes": 1181,
+      "sha256": "3904f2b242d372d4e343027d1cf0d5d03a89a7333bf80006560b8e947aae9b52"
+    },
+    {
+      "path": "motion-v07/Bill-v07-motion-proposal.glb",
+      "bytes": 1015980,
+      "sha256": "6e01eb49ce9ac0108636d21008410b03f7fb802bc0dc68456843754e4f795132"
+    },
+    {
+      "path": "motion-v07/bill-v07-motion-clips-v1.json",
+      "bytes": 242755,
+      "sha256": "77763ee5f73a5ccd43e35a5fdaa164d0559a9f718fa5de2c4edacc92f6dbf1bb"
+    },
+    {
+      "path": "motion-v07/build_motion_proposal.py",
+      "bytes": 14448,
+      "sha256": "5f2da5462aa0efc89f7098041c85e2ad61aa4fcf384e2f4e0e8ca21ad19436c7"
+    },
+    {
+      "path": "qa/bill-swarm-verification.json",
+      "bytes": 65431,
+      "sha256": "7ddfe621474dc6156a8d4e5b3bed49f4b61ae889f11c3035bd5c12d28bd7eb94"
+    },
+    {
+      "path": "qa/check-r128.cjs",
+      "bytes": 4047,
+      "sha256": "70c72dee163c8a9e8acdef9a8d3d6c0f439895df27b92e21335baaa47328f058"
+    },
+    {
+      "path": "qa/check-v07-motion-r128.cjs",
+      "bytes": 2313,
+      "sha256": "4c3d379e2f78f358ae71ff4e7be6bbcd3121e1a41084563d3a76ba53a2ff5241"
+    },
+    {
+      "path": "qa/export-motion-proof.cjs",
+      "bytes": 3850,
+      "sha256": "707e37e8920a40bb234278783739c58386cfb3a5017876406a4d4f29dddb8399"
+    },
+    {
+      "path": "runtime/README.md",
+      "bytes": 5706,
+      "sha256": "b740d9dd6ae5246854b1dbd78d712c259af40ebaf9558d754d97b2f924b0c79e"
+    },
+    {
+      "path": "runtime/bill-swarm-motion.js",
+      "bytes": 5172,
+      "sha256": "a194352e5b7b58efb03e0bed4e29fee112a01164a0d0eef8cf00b22a0f5834b9"
+    },
+    {
+      "path": "runtime/index.html",
+      "bytes": 1832,
+      "sha256": "9f3ee5e92f1801ff1eb5f5edaca28aec10a169a0e374d26245f8f466d942e311"
+    },
+    {
+      "path": "runtime/motion-settings.json",
+      "bytes": 1578,
+      "sha256": "04335937d846c8f11684cbad1ddc73bb76ed25dea20e001c73247bc10a316696"
+    },
+    {
+      "path": "runtime/preview.js",
+      "bytes": 6106,
+      "sha256": "412c51f72b9a08eb12834b290e6907db1f6ba37d6dac735d1b6627971f8a6e52"
+    },
+    {
+      "path": "runtime/vendor/GLTFLoader-r128.js",
+      "bytes": 96550,
+      "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6"
+    },
+    {
+      "path": "runtime/vendor/THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f"
+    },
+    {
+      "path": "runtime/vendor/three-r128.cjs",
+      "bytes": 1143038,
+      "sha256": "ffb3e7d06010b75b3ab9ee862085e75073f028986116e454615fdfe69dd66084"
+    },
+    {
+      "path": "runtime/vendor/three-r128.min.js",
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+    },
+    {
+      "path": "runtime/vendor/vendor-provenance.json",
+      "bytes": 722,
+      "sha256": "abc76736067f5270c9bc988f6313d35ec8e0b6bc0f573198a6fc4723bc349cd6"
+    },
+    {
+      "path": "source/assemble_compare.py",
+      "bytes": 2603,
+      "sha256": "e82a392ad0476fb11b2306ceb804c8b6406309f58144ffbaf7842459ebdf4c45"
+    },
+    {
+      "path": "source/build_swarm_bill.py",
+      "bytes": 13434,
+      "sha256": "b8745d9962f876a095b93da2640a281d1c8c852f0308e71a8bcbc8570cbb5316"
+    },
+    {
+      "path": "source/render_compare.py",
+      "bytes": 5111,
+      "sha256": "e285e16f6594489a76e25c66b749848d3a56df39e543c3bf0c2ee63fc8e8b361"
+    }
+  ]
+}

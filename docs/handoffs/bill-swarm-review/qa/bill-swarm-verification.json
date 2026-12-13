@@ -1,0 +1,2787 @@
+{
+  "date": "2026-12-13",
+  "status": "not approved yet",
+  "gpuShaderCompilationMeasured": false,
+  "gpuDrawCallsMeasured": false,
+  "iPhonePerformanceMeasured": false,
+  "originalV07IncludedInArchive": false,
+  "evidencePathNote": "Absolute paths identify the production workspace where checks were run. Use packaged relative paths for replay.",
+  "swarmLoaderR128": {
+    "threeRevision": "128",
+    "loader": "unmodified three@0.128.0 examples/js/loaders/GLTFLoader.js",
+    "asset": "/workspace/scratch/9b52a4a24409/bill-swarm/model/Bill-Swarm.glb",
+    "sha256": "8d3cad2084217222a21182f6e2d4ff0c468f916735b252d6286f5c2240681fd2",
+    "fileSizeBytes": 38120,
+    "raw": {
+      "meshes": 1,
+      "primitives": 1,
+      "materials": 1,
+      "skins": 0,
+      "nodesWithSkin": 0,
+      "morphTargets": 0,
+      "animations": 0,
+      "textures": 0
+    },
+    "loaded": {
+      "meshes": 1,
+      "materials": 1,
+      "skinnedMeshes": 0,
+      "animations": 0,
+      "morphTargets": 0,
+      "vertices": 682,
+      "triangles": 1074,
+      "bounds": {
+        "minimum": [
+          -0.20000000298023224,
+          0,
+          -0.02728697843849659
+        ],
+        "maximum": [
+          0.20000000298023224,
+          0.44999998807907104,
+          0.0512869767844677
+        ],
+        "size": [
+          0.4000000059604645,
+          0.44999998807907104,
+          0.07857395522296429
+        ]
+      }
+    },
+    "parts": {
+      "0": {
+        "vertices": 362,
+        "weightMin": 0,
+        "weightMax": 0,
+        "boundsMin": [
+          -0.13606713712215424,
+          0.07999999821186066,
+          -0.01692144386470318
+        ],
+        "boundsMax": [
+          0.13606713712215424,
+          0.44999998807907104,
+          0.02087421342730522
+        ]
+      },
+      "1": {
+        "vertices": 86,
+        "weightMin": 0,
+        "weightMax": 1,
+        "boundsMin": [
+          0.032999999821186066,
+          0,
+          -0.019829239696264267
+        ],
+        "boundsMax": [
+          0.10899999737739563,
+          0.0921439453959465,
+          0.0512869767844677
+        ]
+      },
+      "2": {
+        "vertices": 86,
+        "weightMin": 0,
+        "weightMax": 1,
+        "boundsMin": [
+          -0.10899999737739563,
+          0,
+          -0.02728697843849659
+        ],
+        "boundsMax": [
+          -0.032999999821186066,
+          0.09128797799348831,
+          0.03928697854280472
+        ]
+      },
+      "3": {
+        "vertices": 74,
+        "weightMin": 0,
+        "weightMax": 1,
+        "boundsMin": [
+          0.10964937508106232,
+          0.13600000739097595,
+          -0.01630149781703949
+        ],
+        "boundsMax": [
+          0.20000000298023224,
+          0.23608222603797913,
+          0.04044771566987038
+        ]
+      },
+      "4": {
+        "vertices": 74,
+        "weightMin": 0,
+        "weightMax": 1,
+        "boundsMin": [
+          -0.20000000298023224,
+          0.13600000739097595,
+          -0.016462920233607292
+        ],
+        "boundsMax": [
+          -0.10964937508106232,
+          0.23608222603797913,
+          0.03244771435856819
+        ]
+      }
+    },
+    "assertions": {
+      "revision128": true,
+      "oneMesh": true,
+      "onePrimitive": true,
+      "oneMaterial": true,
+      "noSkin": true,
+      "noMorph": true,
+      "noAnimation": true,
+      "under150KB": true,
+      "under1500Triangles": true,
+      "height045": true,
+      "groundOrigin": true,
+      "vertexColours": true,
+      "uvPartMask": true
+    },
+    "status": "not approved yet",
+    "devicePerformanceMeasured": false,
+    "passed": true
+  },
+  "swarmBuild": {
+    "triangles": 1074,
+    "exportedVertices": 682,
+    "editableVertices": 682,
+    "meshCount": 1,
+    "primitiveCount": 1,
+    "materialCount": 1,
+    "fileBytes": 38120,
+    "sha256": "8d3cad2084217222a21182f6e2d4ff0c468f916735b252d6286f5c2240681fd2",
+    "skinCount": 0,
+    "animationCount": 0,
+    "morphTargetCount": 0,
+    "palette": {
+      "cream": "#F2D7A1",
+      "paper_white": "#FFF0CF",
+      "sage": "#83A89A",
+      "orange": "#EF9347",
+      "russet": "#874C3B",
+      "navy": "#171C35"
+    },
+    "coordinateSystem": "glTF +Y up, facing +Z, metres, ground-centred origin",
+    "sourceDesign": "Bill v07 unchanged; procedural coarse shell and low-sided limbs, flat coloured facial/invoice geometry",
+    "sourceSHA256": "c33f75223456b75d256054fa6e8a286a5b6d623338ca2d7cca44d12694c6905f",
+    "anchors": {
+      "Left": {
+        "partLeg": 1,
+        "partArm": 3,
+        "hip": [
+          0.061,
+          0.088,
+          0
+        ],
+        "knee": [
+          0.066,
+          0.058,
+          0.004
+        ],
+        "ankle": [
+          0.07,
+          0.029,
+          0.009000000000000001
+        ],
+        "footCentre": [
+          0.071,
+          0.019,
+          0.018000000000000002
+        ],
+        "shoulder": [
+          0.119,
+          0.225,
+          -0.002
+        ],
+        "wrist": [
+          0.174,
+          0.168,
+          0.015
+        ]
+      },
+      "Right": {
+        "partLeg": 2,
+        "partArm": 4,
+        "hip": [
+          -0.061,
+          0.088,
+          0
+        ],
+        "knee": [
+          -0.066,
+          0.058,
+          -0.002
+        ],
+        "ankle": [
+          -0.07,
+          0.029,
+          -0.003
+        ],
+        "footCentre": [
+          -0.071,
+          0.019,
+          0.006
+        ],
+        "shoulder": [
+          -0.119,
+          0.225,
+          -0.002
+        ],
+        "wrist": [
+          -0.174,
+          0.168,
+          0.006999999999999999
+        ]
+      }
+    },
+    "limitsPass": true,
+    "approval": "Not approved yet"
+  },
+  "v07ClipLoaderR128": {
+    "threeRevision": "128",
+    "source": "/workspace/scratch/9b52a4a24409/bill-swarm/reference/kit/Artie-Bill-Production-Kit/Bill/Bill-Expression-Rig.glb",
+    "sourceSHA256": "c33f75223456b75d256054fa6e8a286a5b6d623338ca2d7cca44d12694c6905f",
+    "proposal": "/workspace/scratch/9b52a4a24409/bill-swarm/motion-v07/bill-v07-motion-clips-v1.json",
+    "clips": [
+      {
+        "name": "WalkProposal",
+        "duration": 0.96,
+        "tracks": 18,
+        "missingNodes": [],
+        "trackTypes": [
+          "quaternion",
+          "vector"
+        ],
+        "samples": [
+          {
+            "time": 0.24,
+            "allMatricesFinite": true
+          },
+          {
+            "time": 0.72,
+            "allMatricesFinite": true
+          }
+        ]
+      },
+      {
+        "name": "StompProposal",
+        "duration": 1.2,
+        "tracks": 18,
+        "missingNodes": [],
+        "trackTypes": [
+          "quaternion",
+          "vector"
+        ],
+        "samples": [
+          {
+            "time": 0.3,
+            "allMatricesFinite": true
+          },
+          {
+            "time": 0.8999999999999999,
+            "allMatricesFinite": true
+          }
+        ]
+      }
+    ],
+    "sourceFileModified": false,
+    "status": "not approved yet",
+    "passed": true
+  },
+  "v07MotionPreservation": {
+    "source": "/workspace/scratch/9b52a4a24409/bill-swarm/reference/kit/Artie-Bill-Production-Kit/Bill/Bill-Expression-Rig.glb",
+    "sourceSHA256": "c33f75223456b75d256054fa6e8a286a5b6d623338ca2d7cca44d12694c6905f",
+    "status": "Separate motion proposal; not approved yet",
+    "approvedV07Modified": false,
+    "coordinateSystem": "+Y up, facing +Z, metres",
+    "note": "New clips are in-place. Match world travel speed to stance speed for world foot planting.",
+    "clips": {
+      "WalkProposal": {
+        "duration": 0.96,
+        "duty": 0.62,
+        "stride": 0.05,
+        "lift": 0.014,
+        "rootBase": -0.011,
+        "bob": 0.005,
+        "roll": 0.061086523819801536,
+        "arm": 0.24,
+        "keyframes": 116,
+        "samplingHzTarget": 120,
+        "suggestedTravelSpeedMetresPerSecond": 0.08400537634408603,
+        "contactTimesSeconds": [
+          0,
+          0.48
+        ],
+        "maxReachExcessMetres": 0
+      },
+      "StompProposal": {
+        "duration": 1.2,
+        "duty": 0.72,
+        "stride": 0.04,
+        "lift": 0.03,
+        "rootBase": -0.0185,
+        "bob": 0.008,
+        "roll": 0.08726646259971647,
+        "arm": 0.34,
+        "keyframes": 145,
+        "samplingHzTarget": 120,
+        "suggestedTravelSpeedMetresPerSecond": 0.0462962962962963,
+        "contactTimesSeconds": [
+          0,
+          0.6
+        ],
+        "maxReachExcessMetres": 0
+      }
+    },
+    "createdClips": [
+      "WalkProposal",
+      "StompProposal"
+    ],
+    "output": "/workspace/scratch/9b52a4a24409/bill-swarm/motion-v07/Bill-v07-motion-proposal.glb",
+    "outputSHA256": "6e01eb49ce9ac0108636d21008410b03f7fb802bc0dc68456843754e4f795132",
+    "fileBytes": 1015980,
+    "preservation": {
+      "originalBinaryPrefixExact": true,
+      "nodesExact": true,
+      "meshesExact": true,
+      "skinsExact": true,
+      "materialsExact": true,
+      "existingAnimationsExact": true,
+      "sourceFileHashUnchanged": true
+    },
+    "motionOnlyJSON": {
+      "path": "/workspace/scratch/9b52a4a24409/bill-swarm/motion-v07/bill-v07-motion-clips-v1.json",
+      "bytes": 242755,
+      "sha256": "77763ee5f73a5ccd43e35a5fdaa164d0559a9f718fa5de2c4edacc92f6dbf1bb"
+    },
+    "reviewNotes": {
+      "intendedChange": "Alternating stance and swing, matched-velocity swing arcs, relaxed counter arms, side-to-side paper weight shift, and higher stomp lift with a brief hang before landing.",
+      "visualCheck": "Actual exported GLB rendered at four gait phases plus peak stomp; no obvious detached limbs, backward knee bend, or floor penetration in these views.",
+      "integrationPending": [
+        "Rami approval",
+        "Claude game-speed and animation-speed coupling",
+        "Runtime blending between locomotion states",
+        "Final device performance"
+      ],
+      "sourceCodeEntry": "build_motion_proposal.py --source <approved-v07.glb> --output-dir <proposal-folder>",
+      "preferredIntegration": "Load bill-v07-motion-clips-v1.json; THREE.AnimationClip.parse each item in .clips and play on AnimationMixer for the existing approved v07 scene. Do not replace v07 model geometry."
+    }
+  },
+  "v07MotionGroundAndLoops": {
+    "asset": "/workspace/scratch/9b52a4a24409/bill-swarm/motion-v07/Bill-v07-motion-proposal.glb",
+    "assetSHA256": "6e01eb49ce9ac0108636d21008410b03f7fb802bc0dc68456843754e4f795132",
+    "method": "Read exported glTF channels; quaternion slerp and actual skin matrices; 240 Hz samples including inter-key intervals",
+    "clips": {
+      "WalkProposal": {
+        "durationSeconds": 0.9599999785423279,
+        "samples": 232,
+        "minimumFootYMetresAndTime": {
+          "Left": [
+            8.011531015514405e-05,
+            0.5901298522949219
+          ],
+          "Right": [
+            8.163506096452321e-05,
+            0.10389609634876251
+          ]
+        },
+        "maxFootBottomYMetres": {
+          "Left": 0.014091343404932902,
+          "Right": 0.01408511905708701
+        },
+        "minimumAnyMeshY": [
+          8.011531015514405e-05,
+          "Bill_Foot_Left",
+          0.5901298522949219
+        ],
+        "maxLoopVertexMismatchMetres": 7.852378676284824e-17,
+        "feetAboveGround": true
+      },
+      "StompProposal": {
+        "durationSeconds": 1.2000000476837158,
+        "samples": 289,
+        "minimumFootYMetresAndTime": {
+          "Left": [
+            9.360838705762283e-05,
+            0.8541666865348816
+          ],
+          "Right": [
+            9.360838705291727e-05,
+            0.25416669249534607
+          ]
+        },
+        "maxFootBottomYMetres": {
+          "Left": 0.030099975494856438,
+          "Right": 0.030099975971616847
+        },
+        "minimumAnyMeshY": [
+          9.360838705291727e-05,
+          "Bill_Foot_Right",
+          0.25416669249534607
+        ],
+        "maxLoopVertexMismatchMetres": 2.014147678776168e-16,
+        "feetAboveGround": true
+      }
+    },
+    "passed": true
+  },
+  "swarmMotionCPU": {
+    "kind": "CPU-equivalent evaluation of shipped vertex-shader equations, rendered from the actual exported GLB; not a GPU runtime capture",
+    "asset": "/workspace/scratch/9b52a4a24409/bill-swarm/model/Bill-Swarm.glb",
+    "assetSHA256": "8d3cad2084217222a21182f6e2d4ff0c468f916735b252d6286f5c2240681fd2",
+    "vertexCount": 682,
+    "frameCount": 162,
+    "fps": 25,
+    "seconds": 6.48,
+    "storage": "little-endian float32; frame, vertex, xyz; glTF +Y up; convert to Blender (x,-z,y)",
+    "clips": [
+      {
+        "name": "Walk",
+        "mode": 1,
+        "duration": 0.96,
+        "cycles": 3,
+        "startFrame": 0,
+        "frameCount": 72
+      },
+      {
+        "name": "Stomp",
+        "mode": 2,
+        "duration": 1.2,
+        "cycles": 3,
+        "startFrame": 72,
+        "frameCount": 90
+      }
+    ],
+    "frames": [
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.04
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.08
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.12
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.16
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.2
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.24
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.28
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.32
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.36
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.4
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.44
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.48
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.52
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.56
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.6
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.64
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.68
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.72
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.76
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.8
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.84
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.88
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.92
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 0.96
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.04
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.08
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.12
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.16
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.2
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.24
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.28
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.32
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.36
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.4
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.44
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.48
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.52
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.56
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.6
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.64
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.68
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.72
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.76
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.8
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.84
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.88
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.92
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 1.96
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.04
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.08
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.12
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.16
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.2
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.24
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.28
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.32
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.36
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.4
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.44
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.48
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.52
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.56
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.6
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.64
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.68
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.72
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.76
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.8
+      },
+      {
+        "clip": "Walk",
+        "mode": 1,
+        "time": 2.84
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.04
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.08
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.12
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.16
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.2
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.24
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.28
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.32
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.36
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.4
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.44
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.48
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.52
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.56
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.6
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.64
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.68
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.72
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.76
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.8
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.84
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.88
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.92
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 0.96
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.04
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.08
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.12
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.16
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.2
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.24
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.28
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.32
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.36
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.4
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.44
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.48
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.52
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.56
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.6
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.64
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.68
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.72
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.76
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.8
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.84
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.88
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.92
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 1.96
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.04
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.08
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.12
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.16
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.2
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.24
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.28
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.32
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.36
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.4
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.44
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.48
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.52
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.56
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.6
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.64
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.68
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.72
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.76
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.8
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.84
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.88
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.92
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 2.96
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.04
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.08
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.12
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.16
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.2
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.24
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.28
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.32
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.36
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.4
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.44
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.48
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.52
+      },
+      {
+        "clip": "Stomp",
+        "mode": 2,
+        "time": 3.56
+      }
+    ],
+    "checks": {
+      "sampleCountPerCycle": 241,
+      "walk": {
+        "minY": 0,
+        "maxFootPlantError": 0
+      },
+      "stomp": {
+        "minY": 0,
+        "maxFootPlantError": 0
+      },
+      "boundsMin": [
+        -0.2055312381201004,
+        0,
+        -0.04713729865022024
+      ],
+      "boundsMax": [
+        0.2055562180201048,
+        0.4512000463151979,
+        0.07148013789492955
+      ]
+    },
+    "source": "../runtime/bill-swarm-motion.js",
+    "positionsFile": "positions.f32",
+    "normalsFile": "normals.f32",
+    "restPositionsFile": "rest-positions.f32",
+    "status": "not approved yet",
+    "gpuDrawCallsMeasured": false,
+    "iPhonePerformanceMeasured": false
+  },
+  "previewFraming": {
+    "method": "Pure projection check using the actual fitBillReviewCamera function from preview.js, Three.js r128 matrices, the exact preview instance layout, and every corner of the measured rest/motion envelope for every instance.",
+    "threeRevision": "128",
+    "previewSHA256": "412c51f72b9a08eb12834b290e6907db1f6ba37d6dac735d1b6627971f8a6e52",
+    "motionBounds": {
+      "min": [
+        -0.2055312381201004,
+        0,
+        -0.04713729865022024
+      ],
+      "max": [
+        0.2055562180201048,
+        0.4512000463151979,
+        0.07148013789492955
+      ]
+    },
+    "paddingFactor": 1.08,
+    "requiredAspectRatios": [
+      0.55,
+      0.75,
+      1.6,
+      2
+    ],
+    "requiredCounts": [
+      1,
+      16,
+      50,
+      150,
+      300
+    ],
+    "caseCount": 20,
+    "maximumAbsXY": 0.925925925925929,
+    "allBoundsInsideFrustum": true,
+    "preservedCameraAngle": "Original per-count view direction retained; target recentred on projected bounds. Eye distance only grows if depth clearance requires it.",
+    "gpuTestPerformed": false,
+    "results": [
+      {
+        "count": 1,
+        "aspect": 0.55,
+        "ndcMin": [
+          -0.9259259259259224,
+          -0.6388574439816337,
+          -0.8716778729217427
+        ],
+        "ndcMax": [
+          0.925925925925929,
+          0.638857443981637,
+          -0.8631784569566688
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.925925925925929,
+        "target": [
+          1.2489950002206318e-05,
+          0.22560002315759897,
+          0.012171419622354691
+        ],
+        "eyeDistance": 6.6379288938644105
+      },
+      {
+        "count": 1,
+        "aspect": 0.75,
+        "ndcMin": [
+          -0.9259259259259224,
+          -0.8711692417931368,
+          -0.8716778729217427
+        ],
+        "ndcMax": [
+          0.925925925925929,
+          0.8711692417931414,
+          -0.8631784569566688
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.925925925925929,
+        "target": [
+          1.2489950002206318e-05,
+          0.22560002315759897,
+          0.012171419622354691
+        ],
+        "eyeDistance": 6.6379288938644105
+      },
+      {
+        "count": 1,
+        "aspect": 1.6,
+        "ndcMin": [
+          -0.4613082656468327,
+          -0.9259259259259233,
+          -0.8716778729217427
+        ],
+        "ndcMax": [
+          0.461308265646836,
+          0.9259259259259283,
+          -0.8631784569566688
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259283,
+        "target": [
+          1.2489950002206318e-05,
+          0.22560002315759897,
+          0.012171419622354691
+        ],
+        "eyeDistance": 6.6379288938644105
+      },
+      {
+        "count": 1,
+        "aspect": 2,
+        "ndcMin": [
+          -0.36904661251746623,
+          -0.9259259259259233,
+          -0.8716778729217427
+        ],
+        "ndcMax": [
+          0.3690466125174689,
+          0.9259259259259283,
+          -0.8631784569566688
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259283,
+        "target": [
+          1.2489950002206318e-05,
+          0.22560002315759897,
+          0.012171419622354691
+        ],
+        "eyeDistance": 6.6379288938644105
+      },
+      {
+        "count": 16,
+        "aspect": 0.55,
+        "ndcMin": [
+          -0.9259259259259252,
+          -0.19717816430081392,
+          -0.8870365075800495
+        ],
+        "ndcMax": [
+          0.9259259259259265,
+          0.197178164300814,
+          -0.8470089787925168
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259265,
+        "target": [
+          -0.09561606626831357,
+          0.22560002315759897,
+          -0.15219016137787536
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 16,
+        "aspect": 0.75,
+        "ndcMin": [
+          -0.9259259259259252,
+          -0.2688793149556553,
+          -0.8870365075800495
+        ],
+        "ndcMax": [
+          0.9259259259259265,
+          0.2688793149556555,
+          -0.8470089787925168
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259265,
+        "target": [
+          -0.09561606626831357,
+          0.22560002315759897,
+          -0.15219016137787536
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 16,
+        "aspect": 1.6,
+        "ndcMin": [
+          -0.9259259259259252,
+          -0.5736092052387315,
+          -0.8870365075800495
+        ],
+        "ndcMax": [
+          0.9259259259259265,
+          0.5736092052387317,
+          -0.8470089787925168
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259265,
+        "target": [
+          -0.09561606626831357,
+          0.22560002315759897,
+          -0.15219016137787536
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 16,
+        "aspect": 2,
+        "ndcMin": [
+          -0.9259259259259252,
+          -0.7170115065484143,
+          -0.8870365075800495
+        ],
+        "ndcMax": [
+          0.9259259259259265,
+          0.7170115065484146,
+          -0.8470089787925168
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259265,
+        "target": [
+          -0.09561606626831357,
+          0.22560002315759897,
+          -0.15219016137787536
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 50,
+        "aspect": 0.55,
+        "ndcMin": [
+          -0.9259259259259258,
+          -0.17781230604853956,
+          -0.904286142548022
+        ],
+        "ndcMax": [
+          0.9259259259259264,
+          0.1778123060485397,
+          -0.8297593438245443
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259264,
+        "target": [
+          -0.09561607274547906,
+          0.22560002315759897,
+          -0.15219017251050398
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 50,
+        "aspect": 0.75,
+        "ndcMin": [
+          -0.9259259259259256,
+          -0.2424713264298266,
+          -0.904286142548022
+        ],
+        "ndcMax": [
+          0.9259259259259262,
+          0.24247132642982683,
+          -0.8297593438245443
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259262,
+        "target": [
+          -0.09561607274547906,
+          0.22560002315759897,
+          -0.15219017251050398
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 50,
+        "aspect": 1.6,
+        "ndcMin": [
+          -0.9259259259259256,
+          -0.5172721630502968,
+          -0.904286142548022
+        ],
+        "ndcMax": [
+          0.9259259259259262,
+          0.5172721630502972,
+          -0.8297593438245443
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259262,
+        "target": [
+          -0.09561607274547906,
+          0.22560002315759897,
+          -0.15219017251050398
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 50,
+        "aspect": 2,
+        "ndcMin": [
+          -0.9259259259259256,
+          -0.6465902038128709,
+          -0.904286142548022
+        ],
+        "ndcMax": [
+          0.9259259259259262,
+          0.6465902038128715,
+          -0.8297593438245443
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259262,
+        "target": [
+          -0.09561607274547906,
+          0.22560002315759897,
+          -0.15219017251050398
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 150,
+        "aspect": 0.55,
+        "ndcMin": [
+          -0.9259259259259255,
+          -0.1598453719037196,
+          -0.9315154508769614
+        ],
+        "ndcMax": [
+          0.9259259259259259,
+          0.15984537190371975,
+          -0.8025300354956049
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259259,
+        "target": [
+          -0.09561607274547909,
+          0.22560002315759903,
+          -0.15219017251050398
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 150,
+        "aspect": 0.75,
+        "ndcMin": [
+          -0.9259259259259255,
+          -0.21797096168689034,
+          -0.9315154508769614
+        ],
+        "ndcMax": [
+          0.9259259259259259,
+          0.2179709616868905,
+          -0.8025300354956049
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259259,
+        "target": [
+          -0.09561607274547909,
+          0.22560002315759903,
+          -0.15219017251050398
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 150,
+        "aspect": 1.6,
+        "ndcMin": [
+          -0.9259259259259255,
+          -0.4650047182653661,
+          -0.9315154508769614
+        ],
+        "ndcMax": [
+          0.9259259259259259,
+          0.46500471826536643,
+          -0.8025300354956049
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259259,
+        "target": [
+          -0.09561607274547909,
+          0.22560002315759903,
+          -0.15219017251050398
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 150,
+        "aspect": 2,
+        "ndcMin": [
+          -0.9259259259259255,
+          -0.5812558978317076,
+          -0.9315154508769614
+        ],
+        "ndcMax": [
+          0.9259259259259259,
+          0.5812558978317081,
+          -0.8025300354956049
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259259,
+        "target": [
+          -0.09561607274547909,
+          0.22560002315759903,
+          -0.15219017251050398
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 300,
+        "aspect": 0.55,
+        "ndcMin": [
+          -0.9259259259259257,
+          -0.1577848806669528,
+          -0.9623797382859582
+        ],
+        "ndcMax": [
+          0.9259259259259259,
+          0.1577848806669528,
+          -0.771665748086608
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259259,
+        "target": [
+          1.2489950002247951e-05,
+          0.22560002315759917,
+          0.012171419622354962
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 300,
+        "aspect": 0.75,
+        "ndcMin": [
+          -0.9259259259259257,
+          -0.21516120090948102,
+          -0.9623797382859582
+        ],
+        "ndcMax": [
+          0.9259259259259259,
+          0.21516120090948102,
+          -0.771665748086608
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259259,
+        "target": [
+          1.2489950002247951e-05,
+          0.22560002315759917,
+          0.012171419622354962
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 300,
+        "aspect": 1.6,
+        "ndcMin": [
+          -0.9259259259259256,
+          -0.45901056194022616,
+          -0.9623797382859582
+        ],
+        "ndcMax": [
+          0.9259259259259257,
+          0.45901056194022616,
+          -0.771665748086608
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259257,
+        "target": [
+          1.2489950002247951e-05,
+          0.22560002315759917,
+          0.012171419622354962
+        ],
+        "eyeDistance": 6.658197954401777
+      },
+      {
+        "count": 300,
+        "aspect": 2,
+        "ndcMin": [
+          -0.9259259259259257,
+          -0.5737632024252828,
+          -0.9623797382859582
+        ],
+        "ndcMax": [
+          0.9259259259259259,
+          0.5737632024252828,
+          -0.771665748086608
+        ],
+        "clippedCoordinateCount": 0,
+        "maximumAbsXY": 0.9259259259259259,
+        "target": [
+          1.2489950002247951e-05,
+          0.22560002315759917,
+          0.012171419622354962
+        ],
+        "eyeDistance": 6.658197954401777
+      }
+    ]
+  },
+  "comparison": {
+    "canvas": [
+      1024,
+      800
+    ],
+    "masterCanvas": [
+      2048,
+      1600
+    ],
+    "masterScale": 2,
+    "deliveryScale": 1,
+    "background": "opaque white",
+    "frameCount": 1,
+    "sheetSHA256": "ae15efeeef0ca1a33241f9592b23e27206ee0f231605b9f85b23dd549271fad3",
+    "measurements": [
+      {
+        "asset": "v07",
+        "view": "front",
+        "labelHeightPx": 36,
+        "alpha50Bounds": [
+          14,
+          12,
+          46,
+          48
+        ],
+        "measuredHeightPx": 36,
+        "source": "bill-swarm/compare/final/v07-front-36px-2x.png"
+      },
+      {
+        "asset": "v07",
+        "view": "quarter",
+        "labelHeightPx": 36,
+        "alpha50Bounds": [
+          15,
+          12,
+          43,
+          48
+        ],
+        "measuredHeightPx": 36,
+        "source": "bill-swarm/compare/final/v07-quarter-36px-2x.png"
+      },
+      {
+        "asset": "swarm",
+        "view": "front",
+        "labelHeightPx": 36,
+        "alpha50Bounds": [
+          14,
+          12,
+          46,
+          48
+        ],
+        "measuredHeightPx": 36,
+        "source": "bill-swarm/compare/final/swarm-front-36px-2x.png"
+      },
+      {
+        "asset": "swarm",
+        "view": "quarter",
+        "labelHeightPx": 36,
+        "alpha50Bounds": [
+          16,
+          12,
+          43,
+          48
+        ],
+        "measuredHeightPx": 36,
+        "source": "bill-swarm/compare/final/swarm-quarter-36px-2x.png"
+      },
+      {
+        "asset": "v07",
+        "view": "front",
+        "labelHeightPx": 64,
+        "alpha50Bounds": [
+          16,
+          12,
+          72,
+          76
+        ],
+        "measuredHeightPx": 64,
+        "source": "bill-swarm/compare/final/v07-front-64px-2x.png"
+      },
+      {
+        "asset": "v07",
+        "view": "quarter",
+        "labelHeightPx": 64,
+        "alpha50Bounds": [
+          18,
+          12,
+          68,
+          76
+        ],
+        "measuredHeightPx": 64,
+        "source": "bill-swarm/compare/final/v07-quarter-64px-2x.png"
+      },
+      {
+        "asset": "swarm",
+        "view": "front",
+        "labelHeightPx": 64,
+        "alpha50Bounds": [
+          16,
+          12,
+          72,
+          76
+        ],
+        "measuredHeightPx": 64,
+        "source": "bill-swarm/compare/final/swarm-front-64px-2x.png"
+      },
+      {
+        "asset": "swarm",
+        "view": "quarter",
+        "labelHeightPx": 64,
+        "alpha50Bounds": [
+          19,
+          12,
+          67,
+          76
+        ],
+        "measuredHeightPx": 64,
+        "source": "bill-swarm/compare/final/swarm-quarter-64px-2x.png"
+      },
+      {
+        "asset": "v07",
+        "view": "front",
+        "labelHeightPx": 256,
+        "alpha50Bounds": [
+          26,
+          12,
+          254,
+          268
+        ],
+        "measuredHeightPx": 256,
+        "source": "bill-swarm/compare/final/v07-front-256px-2x.png"
+      },
+      {
+        "asset": "v07",
+        "view": "quarter",
+        "labelHeightPx": 256,
+        "alpha50Bounds": [
+          37,
+          12,
+          234,
+          268
+        ],
+        "measuredHeightPx": 256,
+        "source": "bill-swarm/compare/final/v07-quarter-256px-2x.png"
+      },
+      {
+        "asset": "swarm",
+        "view": "front",
+        "labelHeightPx": 256,
+        "alpha50Bounds": [
+          26,
+          12,
+          254,
+          268
+        ],
+        "measuredHeightPx": 256,
+        "source": "bill-swarm/compare/final/swarm-front-256px-2x.png"
+      },
+      {
+        "asset": "swarm",
+        "view": "quarter",
+        "labelHeightPx": 256,
+        "alpha50Bounds": [
+          39,
+          12,
+          232,
+          266
+        ],
+        "measuredHeightPx": 254,
+        "source": "bill-swarm/compare/final/swarm-quarter-256px-2x.png"
+      }
+    ],
+    "rendererRecord": {
+      "renderer": "Blender 4.3.2 / Cycles CPU",
+      "samples": 64,
+      "denoising": false,
+      "renderScale": 2,
+      "viewTransform": "Standard",
+      "look": "None",
+      "exposure": 0,
+      "gamma": 1,
+      "background": "transparent",
+      "referenceFace": {
+        "browDownLeft": 0.35,
+        "browDownRight": 0.35,
+        "mouthFrownLeft": 0.2,
+        "mouthFrownRight": 0.2
+      },
+      "sources": {
+        "v07": {
+          "path": "/workspace/scratch/9b52a4a24409/bill-swarm/reference/kit/Artie-Bill-Production-Kit/Bill/Bill-Expression-Rig.glb",
+          "sha256": "c33f75223456b75d256054fa6e8a286a5b6d623338ca2d7cca44d12694c6905f",
+          "boundsBlender": [
+            [
+              -0.19999989867210388,
+              -0.046999990940093994,
+              -5.247998036139734e-09
+            ],
+            [
+              0.19999989867210388,
+              0.022999992594122887,
+              0.45000001788139343
+            ]
+          ]
+        },
+        "swarm": {
+          "path": "/workspace/scratch/9b52a4a24409/bill-swarm/model/Bill-Swarm.glb",
+          "sha256": "8d3cad2084217222a21182f6e2d4ff0c468f916735b252d6286f5c2240681fd2",
+          "boundsBlender": [
+            [
+              -0.20000000298023224,
+              -0.0512869767844677,
+              0.0
+            ],
+            [
+              0.20000000298023224,
+              0.02728697843849659,
+              0.44999998807907104
+            ]
+          ]
+        }
+      },
+      "views": {
+        "front": {
+          "center": [
+            0.0,
+            0.0,
+            0.22500000894069672
+          ],
+          "direction": [
+            0,
+            -3,
+            0
+          ],
+          "rotation": [
+            0.7071067690849304,
+            0.7071067690849304,
+            0.0,
+            0.0
+          ],
+          "span": 0.44999999332706864
+        },
+        "quarter": {
+          "center": [
+            -7.95152814703215e-08,
+            1.4457334884809825e-07,
+            0.2250012457370758
+          ],
+          "direction": [
+            1.65,
+            -3,
+            0.45
+          ],
+          "rotation": [
+            0.7281326651573181,
+            0.6386945247650146,
+            0.1640530228614807,
+            0.187025785446167
+          ],
+          "span": 0.4645713590190847
+        }
+      },
+      "images": [
+        {
+          "file": "bill-swarm/compare/final/v07-front-36px-2x.png",
+          "asset": "v07",
+          "view": "front",
+          "nominalHeightPx": 36,
+          "renderHeightPx": 72,
+          "canvas": [
+            120,
+            120
+          ],
+          "orthoScale": 0.75,
+          "cameraMatrixBlender": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.3435885648505064e-07,
+              -1.0000001192092896,
+              -3.0
+            ],
+            [
+              0.0,
+              1.0000001192092896,
+              -1.3435885648505064e-07,
+              0.22500000894069672
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/v07-front-64px-2x.png",
+          "asset": "v07",
+          "view": "front",
+          "nominalHeightPx": 64,
+          "renderHeightPx": 128,
+          "canvas": [
+            176,
+            176
+          ],
+          "orthoScale": 0.6187499761581421,
+          "cameraMatrixBlender": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.3435885648505064e-07,
+              -1.0000001192092896,
+              -3.0
+            ],
+            [
+              0.0,
+              1.0000001192092896,
+              -1.3435885648505064e-07,
+              0.22500000894069672
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/v07-front-256px-2x.png",
+          "asset": "v07",
+          "view": "front",
+          "nominalHeightPx": 256,
+          "renderHeightPx": 512,
+          "canvas": [
+            560,
+            560
+          ],
+          "orthoScale": 0.4921875,
+          "cameraMatrixBlender": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.3435885648505064e-07,
+              -1.0000001192092896,
+              -3.0
+            ],
+            [
+              0.0,
+              1.0000001192092896,
+              -1.3435885648505064e-07,
+              0.22500000894069672
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/v07-quarter-36px-2x.png",
+          "asset": "v07",
+          "view": "quarter",
+          "nominalHeightPx": 36,
+          "renderHeightPx": 72,
+          "canvas": [
+            120,
+            120
+          ],
+          "orthoScale": 0.774285614490509,
+          "cameraMatrixBlender": [
+            [
+              0.8762158751487732,
+              -0.06279963999986649,
+              0.47780948877334595,
+              1.6499998569488525
+            ],
+            [
+              0.4819187819957733,
+              0.11418115347623825,
+              -0.8687445521354675,
+              -2.999999761581421
+            ],
+            [
+              -3.9144698149584656e-08,
+              0.9914731383323669,
+              0.13031165301799774,
+              0.6750012636184692
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/v07-quarter-64px-2x.png",
+          "asset": "v07",
+          "view": "quarter",
+          "nominalHeightPx": 64,
+          "renderHeightPx": 128,
+          "canvas": [
+            176,
+            176
+          ],
+          "orthoScale": 0.6387856006622314,
+          "cameraMatrixBlender": [
+            [
+              0.8762158751487732,
+              -0.06279963999986649,
+              0.47780948877334595,
+              1.6499998569488525
+            ],
+            [
+              0.4819187819957733,
+              0.11418115347623825,
+              -0.8687445521354675,
+              -2.999999761581421
+            ],
+            [
+              -3.9144698149584656e-08,
+              0.9914731383323669,
+              0.13031165301799774,
+              0.6750012636184692
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/v07-quarter-256px-2x.png",
+          "asset": "v07",
+          "view": "quarter",
+          "nominalHeightPx": 256,
+          "renderHeightPx": 512,
+          "canvas": [
+            560,
+            560
+          ],
+          "orthoScale": 0.5081249475479126,
+          "cameraMatrixBlender": [
+            [
+              0.8762158751487732,
+              -0.06279963999986649,
+              0.47780948877334595,
+              1.6499998569488525
+            ],
+            [
+              0.4819187819957733,
+              0.11418115347623825,
+              -0.8687445521354675,
+              -2.999999761581421
+            ],
+            [
+              -3.9144698149584656e-08,
+              0.9914731383323669,
+              0.13031165301799774,
+              0.6750012636184692
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/swarm-front-36px-2x.png",
+          "asset": "swarm",
+          "view": "front",
+          "nominalHeightPx": 36,
+          "renderHeightPx": 72,
+          "canvas": [
+            120,
+            120
+          ],
+          "orthoScale": 0.75,
+          "cameraMatrixBlender": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.3435885648505064e-07,
+              -1.0000001192092896,
+              -3.0
+            ],
+            [
+              0.0,
+              1.0000001192092896,
+              -1.3435885648505064e-07,
+              0.22500000894069672
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/swarm-front-64px-2x.png",
+          "asset": "swarm",
+          "view": "front",
+          "nominalHeightPx": 64,
+          "renderHeightPx": 128,
+          "canvas": [
+            176,
+            176
+          ],
+          "orthoScale": 0.6187499761581421,
+          "cameraMatrixBlender": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.3435885648505064e-07,
+              -1.0000001192092896,
+              -3.0
+            ],
+            [
+              0.0,
+              1.0000001192092896,
+              -1.3435885648505064e-07,
+              0.22500000894069672
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/swarm-front-256px-2x.png",
+          "asset": "swarm",
+          "view": "front",
+          "nominalHeightPx": 256,
+          "renderHeightPx": 512,
+          "canvas": [
+            560,
+            560
+          ],
+          "orthoScale": 0.4921875,
+          "cameraMatrixBlender": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.3435885648505064e-07,
+              -1.0000001192092896,
+              -3.0
+            ],
+            [
+              0.0,
+              1.0000001192092896,
+              -1.3435885648505064e-07,
+              0.22500000894069672
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/swarm-quarter-36px-2x.png",
+          "asset": "swarm",
+          "view": "quarter",
+          "nominalHeightPx": 36,
+          "renderHeightPx": 72,
+          "canvas": [
+            120,
+            120
+          ],
+          "orthoScale": 0.774285614490509,
+          "cameraMatrixBlender": [
+            [
+              0.8762158751487732,
+              -0.06279963999986649,
+              0.47780948877334595,
+              1.6499998569488525
+            ],
+            [
+              0.4819187819957733,
+              0.11418115347623825,
+              -0.8687445521354675,
+              -2.999999761581421
+            ],
+            [
+              -3.9144698149584656e-08,
+              0.9914731383323669,
+              0.13031165301799774,
+              0.6750012636184692
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/swarm-quarter-64px-2x.png",
+          "asset": "swarm",
+          "view": "quarter",
+          "nominalHeightPx": 64,
+          "renderHeightPx": 128,
+          "canvas": [
+            176,
+            176
+          ],
+          "orthoScale": 0.6387856006622314,
+          "cameraMatrixBlender": [
+            [
+              0.8762158751487732,
+              -0.06279963999986649,
+              0.47780948877334595,
+              1.6499998569488525
+            ],
+            [
+              0.4819187819957733,
+              0.11418115347623825,
+              -0.8687445521354675,
+              -2.999999761581421
+            ],
+            [
+              -3.9144698149584656e-08,
+              0.9914731383323669,
+              0.13031165301799774,
+              0.6750012636184692
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "file": "bill-swarm/compare/final/swarm-quarter-256px-2x.png",
+          "asset": "swarm",
+          "view": "quarter",
+          "nominalHeightPx": 256,
+          "renderHeightPx": 512,
+          "canvas": [
+            560,
+            560
+          ],
+          "orthoScale": 0.5081249475479126,
+          "cameraMatrixBlender": [
+            [
+              0.8762158751487732,
+              -0.06279963999986649,
+              0.47780948877334595,
+              1.6499998569488525
+            ],
+            [
+              0.4819187819957733,
+              0.11418115347623825,
+              -0.8687445521354675,
+              -2.999999761581421
+            ],
+            [
+              -3.9144698149584656e-08,
+              0.9914731383323669,
+              0.13031165301799774,
+              0.6750012636184692
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "v07VideoRender": {
+    "asset": "/workspace/scratch/9b52a4a24409/bill-swarm/motion-v07/Bill-v07-motion-proposal.glb",
+    "actualExport": true,
+    "fps": 25,
+    "frameSize": [
+      384,
+      480
+    ],
+    "background": "opaque white review ground",
+    "renderer": "Blender Cycles CPU",
+    "samples": 24,
+    "clips": {
+      "WalkProposal": {
+        "duration": 0.96,
+        "uniqueFrames": 24,
+        "actionFrameRange": [
+          0.0,
+          24.0
+        ],
+        "phases": [
+          0.0,
+          0.041666666666666664,
+          0.08333333333333333,
+          0.125,
+          0.16666666666666666,
+          0.20833333333333334,
+          0.25,
+          0.2916666666666667,
+          0.3333333333333333,
+          0.375,
+          0.4166666666666667,
+          0.4583333333333333,
+          0.5,
+          0.5416666666666666,
+          0.5833333333333334,
+          0.625,
+          0.6666666666666666,
+          0.7083333333333334,
+          0.75,
+          0.7916666666666666,
+          0.8333333333333334,
+          0.875,
+          0.9166666666666666,
+          0.9583333333333334
+        ]
+      },
+      "StompProposal": {
+        "duration": 1.2,
+        "uniqueFrames": 30,
+        "actionFrameRange": [
+          0.0,
+          30.000001907348633
+        ],
+        "phases": [
+          0.0,
+          0.03333333333333333,
+          0.06666666666666667,
+          0.1,
+          0.13333333333333333,
+          0.16666666666666666,
+          0.2,
+          0.23333333333333334,
+          0.26666666666666666,
+          0.3,
+          0.3333333333333333,
+          0.36666666666666664,
+          0.4,
+          0.43333333333333335,
+          0.4666666666666667,
+          0.5,
+          0.5333333333333333,
+          0.5666666666666667,
+          0.6,
+          0.6333333333333333,
+          0.6666666666666666,
+          0.7,
+          0.7333333333333333,
+          0.7666666666666667,
+          0.8,
+          0.8333333333333334,
+          0.8666666666666667,
+          0.9,
+          0.9333333333333333,
+          0.9666666666666667
+        ]
+      }
+    },
+    "encodedFrames": 162,
+    "durationSeconds": 6.48,
+    "timeline": [
+      {
+        "clip": "WalkProposal",
+        "frames": 72,
+        "seconds": 2.88
+      },
+      {
+        "clip": "StompProposal",
+        "frames": 90,
+        "seconds": 3.6
+      }
+    ],
+    "exactRenderInvocation": "blender -b -t 4 --python render_motion_proposal.py -- --asset Bill-v07-motion-proposal.glb --out preview-frames --samples 24",
+    "imageSequenceAssembly": "Three exact repeats of the 24 unique Walk frames, then three exact repeats of the 30 unique Stomp frames. No title frames or holds.",
+    "noAudio": true
+  },
+  "swarmVideoRender": {
+    "kind": "CPU-equivalent evaluation of shipped vertex-shader equations, rendered from the actual exported GLB; not a GPU runtime capture",
+    "asset": "/workspace/scratch/9b52a4a24409/bill-swarm/model/Bill-Swarm.glb",
+    "assetSHA256": "8d3cad2084217222a21182f6e2d4ff0c468f916735b252d6286f5c2240681fd2",
+    "cache": "/workspace/scratch/9b52a4a24409/bill-swarm/qa/motion-proof",
+    "restVertexOrdering": "Exact array equality with GLB POSITION accessor",
+    "actualIndicesAndColours": true,
+    "frameSize": [
+      384,
+      480
+    ],
+    "fps": 25,
+    "uniqueWalkFrames": 24,
+    "uniqueStompFrames": 30,
+    "repeatEachCycle": 3,
+    "totalFrames": 162,
+    "seconds": 6.48,
+    "background": "opaque neutral white review ground",
+    "renderer": "Blender4.3.2 CyclesCPU",
+    "samples": 24,
+    "denoising": false,
+    "cameraPositionBlender": [
+      1.6,
+      -3,
+      1.15
+    ],
+    "cameraTargetBlender": [
+      0,
+      0,
+      0.225
+    ],
+    "orthoScale": 0.55,
+    "colourTransform": "Standard",
+    "look": "None",
+    "exposure": 0,
+    "gamma": 1,
+    "gpuCapture": false,
+    "newGLBAnimations": false,
+    "video": {
+      "file": "bill-swarm-motion-v1.mp4",
+      "bytes": 500166,
+      "sha256": "127773569b9179abde9d9875a4509a9e3530a53e6250b3ac4ebfc632dbe5fdfe",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 384,
+            "height": 480,
+            "r_frame_rate": "25/1",
+            "duration": "6.480000",
+            "nb_frames": "162"
+          }
+        ],
+        "format": {
+          "duration": "6.480000"
+        }
+      },
+      "command": [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-framerate",
+        "25",
+        "-i",
+        "/workspace/scratch/9b52a4a24409/bill-swarm/motion-swarm/sequence/frame-%04d.png",
+        "-frames:v",
+        "162",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "medium",
+        "-crf",
+        "18",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        "/workspace/scratch/9b52a4a24409/bill-swarm/motion-swarm/bill-swarm-motion-v1.mp4"
+      ]
+    }
+  },
+  "combinedVideo": {
+    "status": "Motion comparison for review; not approved yet",
+    "output": "/workspace/scratch/9b52a4a24409/bill-swarm/media/bill-walk-stomp-compare-v1.mp4",
+    "outputSHA256": "53e84d7404658eda3768aa2a5affe2d7f486651cbd79083af51e4b22254ffdf8",
+    "sources": [
+      {
+        "side": "left",
+        "path": "/workspace/scratch/9b52a4a24409/bill-swarm/motion-v07/bill-v07-motion-preview-v1.mp4",
+        "sha256": "71c30775816738a9366461087b85d57ab98bdad872c213a2a9158b2d8d4ee81c"
+      },
+      {
+        "side": "right",
+        "path": "/workspace/scratch/9b52a4a24409/bill-swarm/motion-swarm/bill-swarm-motion-v1.mp4",
+        "sha256": "127773569b9179abde9d9875a4509a9e3530a53e6250b3ac4ebfc632dbe5fdfe"
+      }
+    ],
+    "sourceMethod": {
+      "left": "Actual exported v07 motion-proposal GLB rendered in Blender. Approved original v07 model data and existing clips remain unchanged.",
+      "right": "CPU-equivalent evaluation of the proposed Swarm vertex-shader motion rendered in Blender. This is not a GPU capture and does not measure mobile rendering performance."
+    },
+    "assembly": {
+      "picture": "Unscaled 384 x 480 sources placed side by side. The 768 x 480 combined picture starts at y=32.",
+      "header": "32 px white header; labels v07 motion proposal and Swarm shader preview.",
+      "labelsOutsidePicture": true,
+      "modelsOrMotionChanged": false,
+      "audio": false,
+      "commandArgv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-i",
+        "/workspace/scratch/9b52a4a24409/bill-swarm/motion-v07/bill-v07-motion-preview-v1.mp4",
+        "-i",
+        "/workspace/scratch/9b52a4a24409/bill-swarm/motion-swarm/bill-swarm-motion-v1.mp4",
+        "-filter_complex",
+        "[0:v][1:v]hstack=inputs=2,pad=768:512:0:32:color=white,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='v07 motion proposal':fontcolor=0x171C35:fontsize=16:x=(384-text_w)/2:y=(32-text_h)/2,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Swarm shader preview':fontcolor=0x171C35:fontsize=16:x=384+(384-text_w)/2:y=(32-text_h)/2[out]",
+        "-map",
+        "[out]",
+        "-an",
+        "-frames:v",
+        "162",
+        "-r",
+        "25",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "medium",
+        "-crf",
+        "18",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        "/workspace/scratch/9b52a4a24409/bill-swarm/media/bill-walk-stomp-compare-v1.mp4"
+      ],
+      "exactAssemblyCommand": "ffmpeg -hide_banner -loglevel error -y -i /workspace/scratch/9b52a4a24409/bill-swarm/motion-v07/bill-v07-motion-preview-v1.mp4 -i /workspace/scratch/9b52a4a24409/bill-swarm/motion-swarm/bill-swarm-motion-v1.mp4 -filter_complex '[0:v][1:v]hstack=inputs=2,pad=768:512:0:32:color=white,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='\"'\"'v07 motion proposal'\"'\"':fontcolor=0x171C35:fontsize=16:x=(384-text_w)/2:y=(32-text_h)/2,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='\"'\"'Swarm shader preview'\"'\"':fontcolor=0x171C35:fontsize=16:x=384+(384-text_w)/2:y=(32-text_h)/2[out]' -map '[out]' -an -frames:v 162 -r 25 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart /workspace/scratch/9b52a4a24409/bill-swarm/media/bill-walk-stomp-compare-v1.mp4"
+    },
+    "timeline": [
+      {
+        "frames": [
+          0,
+          71
+        ],
+        "clip": "Walk",
+        "cycles": 3,
+        "cycleSeconds": 0.96
+      },
+      {
+        "frames": [
+          72,
+          161
+        ],
+        "clip": "Stomp",
+        "cycles": 3,
+        "cycleSeconds": 1.2
+      }
+    ],
+    "metadata": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 768,
+          "height": 512,
+          "avg_frame_rate": "25/1",
+          "nb_frames": "162"
+        }
+      ],
+      "format": {
+        "duration": "6.480000",
+        "size": "958951"
+      }
+    }
+  },
+  "finalOriginalV07Hash": "c33f75223456b75d256054fa6e8a286a5b6d623338ca2d7cca44d12694c6905f"
+}

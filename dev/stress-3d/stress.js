@@ -16,6 +16,7 @@
   // 'chunky' = the same 3D drawn at a third of the resolution and enlarged with hard edges
   // chars (route 1): 'boxes' = blockout boxes, 'animated' = ChatGPT's real Artie and Bill, each Bill its own animated copy,
   // 'frozen' = real Bill merged into one still shape and drawn all at once (shows the triangle cost without the animation cost)
+  // 'swarm' = ChatGPT's Swarm Bill (one piece, 1,074 triangles), every Bill in one draw, the waddle done on the graphics chip
   const state = { chars: 'boxes', n: ROUTE1 ? 50 : 150, zoom: 2, cut: true, rooms: false, merged: true, look: ROUTE1 ? 'clean' : 'pixel' };
   let yaw = 45, yawGoal = 45;   // camera turn in degrees; 45 is the iso corner view
 
@@ -310,13 +311,13 @@
 
   // ---------------------------------------------------------------- real models (route 1): ChatGPT's Artie and Bill GLBs
   // Sizes follow the game, not the models' own metres: Artie 64 world px tall, Bill 36 (Bill is 0.6 of Artie in the game).
-  const REAL = { loading: null, artie: null, artieMixer: null, artieActs: {}, artieAct: null, bill: null, billClip: null, clones: [], frozen: null };
+  const REAL = { loading: null, artie: null, artieMixer: null, artieActs: {}, artieAct: null, bill: null, billClip: null, clones: [], frozen: null, swarm: null, swarmTime: { value: 0 }, swarmMode: { value: 1 } };
   function loadReal() {
     if (REAL.loading) return REAL.loading;
     const loader = new THREE.GLTFLoader(), got = {}, total = { artie: 15310492, bill: 932220 };
     const note = () => { const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576; meter.textContent = `Loading Artie and Bill… ${mb.toFixed(1)} of 15.5 MB`; };
     const load = (url, key) => new Promise((ok, fail) => loader.load(url, ok, e => { got[key] = e.loaded; note(); }, fail));
-    REAL.loading = Promise.all([load('models/artie.glb', 'artie'), load('models/bill.glb', 'bill')]).then(([a, b]) => {
+    REAL.loading = Promise.all([load('models/artie.glb', 'artie'), load('models/bill.glb', 'bill'), load('models/bill-swarm.glb', 'swarm')]).then(([a, b, sw]) => {
       const fit = (root, h) => { const box = new T.Box3().setFromObject(root); root.scale.setScalar(h / (box.max.y - box.min.y)); };
       REAL.artie = a.scene; fit(REAL.artie, 64);
       REAL.artie.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
@@ -327,6 +328,8 @@
       REAL.billClip = b.animations.find(c => c.name === 'Stomp') || b.animations[0];
       REAL.frozen = frozenBill(b.scene);
       scene.add(REAL.frozen);
+      REAL.swarm = swarmBill(sw.scene);
+      scene.add(REAL.swarm);
       applyChars();
     });
     return REAL.loading;
@@ -363,6 +366,21 @@
     im.count = 0; im.castShadow = true; im.frustumCulled = false; im.visible = false;
     return im;
   }
+  // Swarm Bill: one shape, one material, 300 copies in one draw. BillSwarmMotion (ChatGPT's) bends the legs and arms in the
+  // vertex shader, so there is no skeleton to update; each copy only needs its own step timing (aBillPhase).
+  function swarmBill(src) {
+    let mesh = null; src.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
+    const geo = mesh.geometry.clone();
+    const phase = new Float32Array(300); for (let i = 0; i < 300; i++) phase[i] = Math.random();
+    geo.setAttribute('aBillPhase', new T.InstancedBufferAttribute(phase, 1));
+    const uniforms = { time: REAL.swarmTime, mode: REAL.swarmMode };
+    const material = BillSwarmMotion.makeMaterial(T, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), uniforms);
+    const im = new T.InstancedMesh(geo, material, 300);
+    im.customDepthMaterial = BillSwarmMotion.makeMaterial(T, new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), uniforms);
+    const box = new T.Box3().setFromBufferAttribute(geo.attributes.position); REAL.swarmScale = 36 / (box.max.y - box.min.y);
+    im.count = 0; im.castShadow = true; im.frustumCulled = false; im.visible = false;
+    return im;
+  }
   function ensureClones(n) {
     while (REAL.clones.length < n) {
       const root = THREE.SkeletonUtils.clone(REAL.bill);
@@ -383,6 +401,7 @@
     if (state.chars === 'animated') ensureClones(bills.length);
     REAL.clones.forEach((c, i) => c.root.visible = state.chars === 'animated' && i < bills.length);
     REAL.frozen.visible = state.chars === 'frozen'; REAL.frozen.count = bills.length;
+    REAL.swarm.visible = state.chars === 'swarm'; REAL.swarm.count = bills.length;
   }
   function animateReal(dt) {
     if (!REAL.artie || state.chars === 'boxes') return;
@@ -392,7 +411,7 @@
       if (REAL.artieAct) REAL.artieActs[REAL.artieAct].crossFadeTo(next, .2, false);
       REAL.artieAct = want;
     }
-    REAL.artieMixer.update(dt);
+    REAL.artieMixer.update(dt); REAL.swarmTime.value += dt;
     if (state.chars === 'animated') for (let i = 0; i < bills.length && i < REAL.clones.length; i++) REAL.clones[i].mixer.update(dt);
   }
   function placeReal() {
@@ -401,11 +420,12 @@
     const face = b => Math.atan2(hero.x - b.x, hero.y - b.y);
     if (state.chars === 'animated') bills.forEach((b, i) => { const c = REAL.clones[i]; if (c) { c.root.position.set(b.x, 0, b.y); c.root.rotation.y = face(b); } });
     else {
+      const im = state.chars === 'swarm' ? REAL.swarm : REAL.frozen, sc = state.chars === 'swarm' ? REAL.swarmScale : REAL.billScale;
       bills.forEach((b, i) => {
-        dummy.position.set(b.x, 0, b.y); dummy.rotation.set(0, face(b), 0); dummy.scale.setScalar(REAL.billScale); dummy.updateMatrix();
-        REAL.frozen.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(b.x, 0, b.y); dummy.rotation.set(0, face(b), 0); dummy.scale.setScalar(sc); dummy.updateMatrix();
+        im.setMatrixAt(i, dummy.matrix);
       });
-      REAL.frozen.instanceMatrix.needsUpdate = true;
+      im.instanceMatrix.needsUpdate = true;
     }
   }
 
@@ -453,7 +473,7 @@
     document.title = 'Midlife Survivors | Route 1 example';
     $('.eyebrow').textContent = 'DEV · ROUTES · 1 OF 3';
     $('h1').textContent = 'Route 1: full 3D';
-    $('main > p:not(.eyebrow)').textContent = 'Everything is a 3D model, the hero and Bills too. Characters: Boxes are the blockout; Real are ChatGPT\'s actual Artie and Bill (a 15 MB download), animated one by one, or Bills frozen into one still shape to show the triangle cost on its own. Lighting and shadows are live, and the camera can turn. Try the three looks: Clean 3D (full screen sharpness, stepped shading and outlines, the Deep Rock Survivor direction), Chunky 3D (the same at a third of the resolution) and Pixel filter (the game\'s palette at game pixels).';
+    $('main > p:not(.eyebrow)').textContent = 'Everything is a 3D model, the hero and Bills too. Characters: Boxes are the blockout; Real are ChatGPT\'s actual Artie and Bill (a 15 MB download), animated one by one, or Bills frozen into one still shape to show the triangle cost on its own. Swarm Bill is ChatGPT\'s light crowd Bill: one piece, all Bills in one draw, walking on the graphics chip. Lighting and shadows are live, and the camera can turn. Try the three looks: Clean 3D (full screen sharpness, stepped shading and outlines, the Deep Rock Survivor direction), Chunky 3D (the same at a third of the resolution) and Pixel filter (the game\'s palette at game pixels).';
     const bar = document.createElement('div'); bar.className = 'bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Camera turn');
     bar.innerHTML = '<span class="label">CAMERA</span><button id="turn-l">Turn left</button><button id="turn-r">Turn right</button>';
     $('#run-btn').closest('.bar').before(bar);
@@ -461,7 +481,7 @@
     looks.innerHTML = '<span class="label">LOOK</span><button data-look="clean">Clean 3D</button><button data-look="chunky">Chunky 3D</button><button data-look="pixel">Pixel filter</button>';
     bar.before(looks);
     const chars = document.createElement('div'); chars.className = 'bar'; chars.setAttribute('role', 'group'); chars.setAttribute('aria-label', 'Characters');
-    chars.innerHTML = '<span class="label">CHARACTERS</span><button data-chars="boxes">Boxes</button><button data-chars="animated">Real, animated</button><button data-chars="frozen">Real, frozen</button>';
+    chars.innerHTML = '<span class="label">CHARACTERS</span><button data-chars="boxes">Boxes</button><button data-chars="animated">Real, animated</button><button data-chars="frozen">Real, frozen</button><button data-chars="swarm">Swarm Bill</button>';
     looks.before(chars);
     $$('[data-chars]').forEach(b => b.onclick = () => set({ chars: b.dataset.chars }));
     $$('[data-look]').forEach(b => b.onclick = () => set({ look: b.dataset.look }));

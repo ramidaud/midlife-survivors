@@ -619,3 +619,8 @@ Both jobs: `assets/art-direction/review-math-garage-v1.html`; shared report `ass
 - For the game: Isolated visual review, not approved yet. These files replace no playable-demo assets.
 - Sizes: Each PNG is 1024 x 1024 pixels, one frame, 2x a 512 x 512 review display, opaque white background. Text files have no canvas or frame size.
 - Notes for Claude or Rami: Rami must approve the grip before pickup and carry animation. Confirm the current game camera, scale and phone target before the motion-scale proof. Claude handles repository integration after the required reviews.
+
+## 2026-12-13: Swarm Bill and motion review (ChatGPT)
+- **What:** a separate light crowd Bill (one piece, 1,074 triangles, 38 KB, no skeleton), its Blender source, a comparison picture, and a shader walk and stomp. Also a proposed walk/stomp for v07 as a new file; approved v07 untouched.
+- **Files:** `docs/handoffs/chatgpt-bill-swarm.md`, `docs/handoffs/bill-swarm-review/`; full package on the Mac in `studio/3d/Bill-Swarm/`.
+- **Status:** **[in test]** Claude checked the GLB and put it in the swarm test (Characters: Swarm Bill). 300 Bills draw in 45 calls for the whole scene, down from about 7,850. Waiting on Rami's iPhone run and his read on likeness and walk. Optional furious/hurt faces not made.

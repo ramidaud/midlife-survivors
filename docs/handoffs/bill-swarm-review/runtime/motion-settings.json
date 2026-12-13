@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "units": "metres",
+  "axes": "+Y up; +Z forward; anatomical left is +X",
+  "partEncoding": {
+    "attribute": "TEXCOORD_0",
+    "x": "partId: 0 body/face/fold/marks, 1 left leg/foot, 2 right leg/foot, 3 left arm/fist, 4 right arm/fist",
+    "y": "limb influence 0 at root, 1 on complete foot/fist"
+  },
+  "anchors": {
+    "bodyPivot": [
+      0,
+      0.088,
+      0
+    ],
+    "leftShoulder": [
+      0.119,
+      0.225,
+      -0.002
+    ],
+    "rightShoulder": [
+      -0.119,
+      0.225,
+      -0.002
+    ],
+    "leftAnkle": [
+      0.07,
+      0.029,
+      0.003
+    ],
+    "rightAnkle": [
+      -0.07,
+      0.029,
+      0.003
+    ]
+  },
+  "restStrideOffsets": {
+    "left": 0.006,
+    "right": -0.006
+  },
+  "walk": {
+    "durationSeconds": 0.96,
+    "dutyFactor": 0.62,
+    "strideMetres": 0.05,
+    "liftMetres": 0.014,
+    "baselineCrouchMetres": -0.011,
+    "bobMetres": 0.005,
+    "rollDegrees": 3.5,
+    "armSwingDegrees": 12,
+    "suggestedForwardMetresPerSecond": 0.08400537634408603,
+    "footPitchRadians": -0.13
+  },
+  "stomp": {
+    "durationSeconds": 1.2,
+    "dutyFactor": 0.72,
+    "strideMetres": 0.04,
+    "liftMetres": 0.03,
+    "baselineCrouchMetres": -0.0185,
+    "bobMetres": 0.008,
+    "rollDegrees": 5,
+    "armSwingDegrees": 18,
+    "suggestedForwardMetresPerSecond": 0.0462962962962963,
+    "footPitchRadians": -0.19
+  },
+  "claims": {
+    "inPlaceMotion": true,
+    "worldFootLockRequiresMatchingActorTranslation": true,
+    "iPhonePerformanceMeasured": false
+  },
+  "status": "test scene proposal; not approved yet"
+}
