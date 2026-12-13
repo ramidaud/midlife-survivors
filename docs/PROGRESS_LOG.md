@@ -2720,3 +2720,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Added "Swarm Bill" to the route 1 swarm test. 300 Bills now take 45 draw calls for the whole scene instead of about 7,850.
 - Mac Studio result: 100 fps at 16, 50, 150 and 300 Bills (the screen's top speed), 45 to 49 draw calls. Real v07 Bills managed 10 fps at 300. iPhone: 57 fps at 16, 59 at 50, 60 at 150 and 300, 44 to 46 draw calls. The only slow frames were single hitches (one 100 ms at the start, while the phone prepares the new shader). Route 1 with real 3D characters now runs on a phone.
 - Filed the package: notes in `docs/handoffs/`, models and video in `studio/3d/Bill-Swarm/` on the Mac. Rami is moving ChatGPT's 3D work to Codex so it can work in the same folder.
+
+## 2026-12-13: Art route picked: full 3D (Rami)
+- Rami chose route 1, full 3D, after Swarm Bill passed on his iPhone.
+- The 2D game stays untouched for now. Next: the CLAUDE.md rule changes (waiting on Rami's OK), then the look and a plan for moving the game over.
+- Filed ChatGPT's Codex handoff plus Claude's update for Codex (`docs/handoffs/claude-to-codex-bill-swarm.md`), since the GPU and iPhone tests ChatGPT listed as open are done.

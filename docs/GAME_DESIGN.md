@@ -43,6 +43,7 @@ Status: brainstorm. Everything here is a starting point for Rami to cut, rename 
 ## Locked decisions (Oct 30, after the Antigravity sprint)
 - **Run length:** 1 real minute = 1 year. A full life runs 40 to 100, with **Death arriving at 100**. Levels get more intense as you age.
 - **Camera:** 2D only. The Diablo and 3D views are parked (`window.ENABLE_3D_VIEWS = false` in `src/view3d.js`).
+- **Art route (Dec 13, Rami):** route 1, full 3D: real 3D characters and rooms, iso camera that can turn. Chosen after Swarm Bill held 60 fps with 300 Bills on an iPhone (`dev/stress-3d/?route=1`). How and when the game moves over is still to plan; the 2D game stays as it is until then.
 - **First twist mechanic:** Errands.
 - **Official playtest:** GitHub Pages, https://ramidaud.github.io/midlife-survivors/
 - **Rami is credited, not a character:** done in V. 1.14.0. The photographer slot became **The Soccer Dad** (same stats); Rami is in the Credits (`src/data/credits.js`).
