@@ -2656,3 +2656,12 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The office is now 45 Performance Review, 48 New Boss, 52 Holiday Party, 56 Reorg, 60 All-Hands, 63.5 Gold Watch, in Midlife and Full Life.
 - The Mortgage only fights in Maple Hollow now (52, out of the bank). Maple Hollow's lineup didn't change.
 - Tested a fast-forwarded office run: the Party arrived at 52, the Reorg at 56, and no Mortgage.
+
+## 2026-12-12: art and design pass, stage 2: the look test (Claude, look-test branch)
+- Rami: show one office room four ways so he can pick how 3D the new look gets and the default zoom at 1080p. Pixel art stays in every version. A test page on a branch; the game didn't change.
+- New: look-test.html and src/look-test.js. Accounts Payable from src/data/office-layout.js as A Today (the current office art), B steeper 3/4, C true 2:1 isometric and D a three.js r128 mock (viewing only), plus a 2x2 compare. Wide 1x / Close 2x, a 1080p frame switch, and near walls full or cut away. In A, B and C the hero walks (keyboard, touch drag, controller) and 16 Bills drift in.
+- tools/look-test/blockout.py builds the blockout from the layout data, renders B and C at 4x with one top-left light and soft shadows, then reduces by 4 onto the palette, colors by material. B keeps today's floor grid, movement and collision. The depth rule uses foot points: the hero walks behind the south wall's face and in front of the north wall's base. Collision boxes are the floor footprints.
+- Measured on the renders: a full-height south wall hides 61 of the 126 px south lane in B; cut to 16 high it hides 13. In C, full near walls hide nearly all of it; cut, 105 px stay visible. The layout already has a 58 px north lane and 80 px gaps between desks, under the 96 px rule whatever the camera.
+- Two moves forced by the walls: the cabinet (35 px outside the room in the layout) stands inside the west wall, and the copier's back stops at the north wall.
+- Screenshots of every version at both zooms, the compare view, and B and C at phone, phone sideways, iPad both ways and desktop are in art/look-test/shots/. Notes and numbers: art/look-test/NOTES.md.
+- Waiting on Rami: two picks, how 3D and the default zoom at 1080p. No version bump.

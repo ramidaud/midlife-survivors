@@ -1,0 +1,122 @@
+{
+ "b_full": {
+  "aisle between desk rows": {
+   "world_gap": 120,
+   "visible_gap_min": 77.0,
+   "hidden_max": 43.0,
+   "visible_gap_typical": 110.4,
+   "passes_96_visible": false,
+   "passes_96_world": true
+  },
+  "south lane (desks to south wall)": {
+   "world_gap": 126.0,
+   "visible_gap_min": 65.0,
+   "hidden_max": 61.0,
+   "visible_gap_typical": 65.0,
+   "passes_96_visible": false,
+   "passes_96_world": true
+  },
+  "north lane (wall to desks)": {
+   "world_gap": 58.0,
+   "visible_gap_min": 0.0,
+   "hidden_max": 58.0,
+   "visible_gap_typical": 39.1,
+   "passes_96_visible": false,
+   "passes_96_world": false
+  },
+  "between desks in a row": {
+   "world_gap": 80,
+   "note": "today: blocked by chairs anyway"
+  }
+ },
+ "b_cut": {
+  "aisle between desk rows": {
+   "world_gap": 120,
+   "visible_gap_min": 77.0,
+   "hidden_max": 43.0,
+   "visible_gap_typical": 110.4,
+   "passes_96_visible": false,
+   "passes_96_world": true
+  },
+  "south lane (desks to south wall)": {
+   "world_gap": 126.0,
+   "visible_gap_min": 113.0,
+   "hidden_max": 13.0,
+   "visible_gap_typical": 113.0,
+   "passes_96_visible": true,
+   "passes_96_world": true
+  },
+  "north lane (wall to desks)": {
+   "world_gap": 58.0,
+   "visible_gap_min": 0.0,
+   "hidden_max": 58.0,
+   "visible_gap_typical": 39.1,
+   "passes_96_visible": false,
+   "passes_96_world": false
+  },
+  "between desks in a row": {
+   "world_gap": 80,
+   "note": "today: blocked by chairs anyway"
+  }
+ },
+ "c_full": {
+  "aisle between desk rows": {
+   "world_gap": 120,
+   "visible_gap_min": 50.5,
+   "hidden_max": 69.5,
+   "visible_gap_typical": 87.2,
+   "passes_96_visible": false,
+   "passes_96_world": true
+  },
+  "south lane (desks to south wall)": {
+   "world_gap": 126.0,
+   "visible_gap_min": 0.0,
+   "hidden_max": 126.0,
+   "visible_gap_typical": 27.0,
+   "passes_96_visible": false,
+   "passes_96_world": true
+  },
+  "north lane (wall to desks)": {
+   "world_gap": 58.0,
+   "visible_gap_min": 0.0,
+   "hidden_max": 58.0,
+   "visible_gap_typical": 22.0,
+   "passes_96_visible": false,
+   "passes_96_world": false
+  },
+  "between desks in a row": {
+   "world_gap": 80,
+   "note": "today: blocked by chairs anyway"
+  }
+ },
+ "c_cut": {
+  "aisle between desk rows": {
+   "world_gap": 120,
+   "visible_gap_min": 50.5,
+   "hidden_max": 69.5,
+   "visible_gap_typical": 93.2,
+   "passes_96_visible": false,
+   "passes_96_world": true
+  },
+  "south lane (desks to south wall)": {
+   "world_gap": 126.0,
+   "visible_gap_min": 105.0,
+   "hidden_max": 21.0,
+   "visible_gap_typical": 105.0,
+   "passes_96_visible": true,
+   "passes_96_world": true
+  },
+  "north lane (wall to desks)": {
+   "world_gap": 58.0,
+   "visible_gap_min": 0.0,
+   "hidden_max": 58.0,
+   "visible_gap_typical": 32.2,
+   "passes_96_visible": false,
+   "passes_96_world": false
+  },
+  "between desks in a row": {
+   "world_gap": 80,
+   "note": "today: blocked by chairs anyway"
+  }
+ }
+}

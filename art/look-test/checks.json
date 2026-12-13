@@ -1,0 +1,449 @@
+{
+ "errors": {
+  "1080p": [],
+  "d-phone": []
+ },
+ "devices": {
+  "b-phone": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-472,-451]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:11px",
+    "A Today:13px",
+    "B Steeper 3/4:13px",
+    "C Isometric:13px",
+    "D Real 3D:13px"
+   ],
+   "errors": []
+  },
+  "c-phone": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-529,-546]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:11px",
+    "A Today:13px",
+    "B Steeper 3/4:13px",
+    "C Isometric:13px",
+    "D Real 3D:13px"
+   ],
+   "errors": []
+  },
+  "b-phone-sideways": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-472,-451]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:11px",
+    "A Today:13px",
+    "B Steeper 3/4:13px",
+    "C Isometric:13px",
+    "D Real 3D:13px"
+   ],
+   "errors": []
+  },
+  "c-phone-sideways": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-529,-546]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:11px",
+    "A Today:13px",
+    "B Steeper 3/4:13px",
+    "C Isometric:13px",
+    "D Real 3D:13px"
+   ],
+   "errors": []
+  },
+  "b-ipad": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-476,-452]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:12.32px"
+   ],
+   "errors": []
+  },
+  "c-ipad": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-520,-553]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:12.32px"
+   ],
+   "errors": []
+  },
+  "b-ipad-landscape": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-480,-452]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:13.75px"
+   ],
+   "errors": []
+  },
+  "c-ipad-landscape": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-520,-553]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:13.75px"
+   ],
+   "errors": []
+  },
+  "b-desktop": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-562,-480]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:13.75px"
+   ],
+   "errors": []
+  },
+  "c-desktop": {
+   "moved": true,
+   "before": "[-704,-480]",
+   "after": "[-604,-531]",
+   "overflow": false,
+   "small_buttons": 0,
+   "small_text": [
+    "Art pass \u00b7 Stage 2:13.75px"
+   ],
+   "errors": []
+  }
+ },
+ "memory": {
+  "b-phone": {
+   "textures": [
+    [
+     "a_floor",
+     764,
+     572
+    ],
+    [
+     "a_desk_paperwork",
+     96,
+     104
+    ],
+    [
+     "a_env_cabinet",
+     56,
+     88
+    ],
+    [
+     "a_env_printer",
+     80,
+     80
+    ],
+    [
+     "a_desk_tidy",
+     96,
+     104
+    ],
+    [
+     "a_desk_lunch",
+     96,
+     104
+    ],
+    [
+     "a_env_plant",
+     48,
+     64
+    ],
+    [
+     "a_hero",
+     56,
+     60
+    ],
+    [
+     "b",
+     1024,
+     1569
+    ],
+    [
+     "a_bill",
+     32,
+     36
+    ],
+    [
+     "c",
+     1280,
+     1911
+    ]
+   ],
+   "heap": 13244517,
+   "d": null
+  },
+  "c-phone": {
+   "textures": [
+    [
+     "a_floor",
+     764,
+     572
+    ],
+    [
+     "a_env_printer",
+     80,
+     80
+    ],
+    [
+     "a_desk_tidy",
+     96,
+     104
+    ],
+    [
+     "a_env_cabinet",
+     56,
+     88
+    ],
+    [
+     "a_desk_lunch",
+     96,
+     104
+    ],
+    [
+     "a_env_plant",
+     48,
+     64
+    ],
+    [
+     "a_desk_paperwork",
+     96,
+     104
+    ],
+    [
+     "a_hero",
+     56,
+     60
+    ],
+    [
+     "a_bill",
+     32,
+     36
+    ],
+    [
+     "c",
+     1280,
+     1911
+    ],
+    [
+     "b",
+     1024,
+     1569
+    ]
+   ],
+   "heap": 13213230,
+   "d": null
+  },
+  "b-desktop": {
+   "textures": [
+    [
+     "a_floor",
+     764,
+     572
+    ],
+    [
+     "a_desk_tidy",
+     96,
+     104
+    ],
+    [
+     "a_desk_paperwork",
+     96,
+     104
+    ],
+    [
+     "a_desk_lunch",
+     96,
+     104
+    ],
+    [
+     "a_env_cabinet",
+     56,
+     88
+    ],
+    [
+     "a_env_plant",
+     48,
+     64
+    ],
+    [
+     "a_hero",
+     56,
+     60
+    ],
+    [
+     "a_env_printer",
+     80,
+     80
+    ],
+    [
+     "a_bill",
+     32,
+     36
+    ],
+    [
+     "b",
+     1024,
+     1569
+    ],
+    [
+     "c",
+     1280,
+     1911
+    ]
+   ],
+   "heap": 15359140,
+   "d": null
+  },
+  "c-desktop": {
+   "textures": [
+    [
+     "a_floor",
+     764,
+     572
+    ],
+    [
+     "a_desk_tidy",
+     96,
+     104
+    ],
+    [
+     "a_desk_paperwork",
+     96,
+     104
+    ],
+    [
+     "a_desk_lunch",
+     96,
+     104
+    ],
+    [
+     "a_env_printer",
+     80,
+     80
+    ],
+    [
+     "a_env_cabinet",
+     56,
+     88
+    ],
+    [
+     "a_env_plant",
+     48,
+     64
+    ],
+    [
+     "a_hero",
+     56,
+     60
+    ],
+    [
+     "a_bill",
+     32,
+     36
+    ],
+    [
+     "b",
+     1024,
+     1569
+    ],
+    [
+     "c",
+     1280,
+     1911
+    ]
+   ],
+   "heap": 13854686,
+   "d": null
+  },
+  "d-phone": {
+   "textures": [
+    [
+     "a_desk_lunch",
+     96,
+     104
+    ],
+    [
+     "a_desk_paperwork",
+     96,
+     104
+    ],
+    [
+     "a_env_printer",
+     80,
+     80
+    ],
+    [
+     "a_desk_tidy",
+     96,
+     104
+    ],
+    [
+     "a_floor",
+     764,
+     572
+    ],
+    [
+     "a_env_cabinet",
+     56,
+     88
+    ],
+    [
+     "a_env_plant",
+     48,
+     64
+    ],
+    [
+     "a_hero",
+     56,
+     60
+    ],
+    [
+     "a_bill",
+     32,
+     36
+    ],
+    [
+     "b",
+     1024,
+     1569
+    ],
+    [
+     "c",
+     1280,
+     1911
+    ]
+   ],
+   "heap": 16213096,
+   "d": {
+    "download": "three.min.js r128: 603,445 bytes (149,206 gzipped), on top of Phaser",
+    "buildMs": 54,
+    "heapMB": "3.3",
+    "shadowMB": "4.0",
+    "calls": 517,
+    "geometries": 139,
+    "gpu": "about 6.2 MB of GPU buffers (1024\u00b2 shadow map, palette target, canvas)"
+   }
+  }
+ }
+}
