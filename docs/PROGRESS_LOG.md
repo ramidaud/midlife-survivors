@@ -2725,3 +2725,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami chose route 1, full 3D, after Swarm Bill passed on his iPhone.
 - The 2D game stays untouched for now. Next: the CLAUDE.md rule changes (waiting on Rami's OK), then the look and a plan for moving the game over.
 - Filed ChatGPT's Codex handoff plus Claude's update for Codex (`docs/handoffs/claude-to-codex-bill-swarm.md`), since the GPU and iPhone tests ChatGPT listed as open are done.
+- Rami is moving the Claude work to Claude Code too. Handoff: `docs/handoffs/claude-code-handoff.md` (also at the top of the Mac folder).
