@@ -2667,3 +2667,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - New dev page: E's room with the game's real hero and Bill sprites standing in it, 16 to 300 Bills chasing, a frame meter, Wide/Close, near walls cut or full, 9 rooms, and room merged (about 15 draw calls) or one mesh per box (the look test's way, about 300 with the shadow pass). Run test steps through 16, 50, 150 and 300 Bills and fills a results table.
 - Checked in a desktop browser: no errors, walking and the swarm work. Real numbers have to come from Rami's phone (this machine renders without a graphics chip).
 - Waiting on Rami: run the test on his iPhone and send the results table, plus the 1080p zoom pick.
+
+## 2026-12-13: 3D swarm test results on Rami's iPhone (Rami)
+- Run test on his iPhone (Apple GPU, screen 440 x 956), Close 2x, room merged, 13 draw calls: 60 fps average at 16, 50, 150 and 300 Bills. At 150 and 300, 99% of frames were under 17 ms and the worst frame was 17-18 ms. The only hitches (worst 32 ms and 43 ms) came in the 16 and 50 rounds, likely warm-up rather than load.
+- Meaning: real 3D drawing with the game's pixel sprites on top holds 60 fps with a minute-20 swarm on a recent iPhone. Not yet tested: older phones and Android, and weapons, effects and the HUD on top.
+- Waiting on Rami: pick a route (real 3D world with pixel sprites, full 3D, or rendered-from-3D pixel art) and the 1080p zoom.
