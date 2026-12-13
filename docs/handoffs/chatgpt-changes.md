@@ -612,3 +612,10 @@ Both jobs: `assets/art-direction/review-math-garage-v1.html`; shared report `ass
 ## 2026-12-13: Character Prompt Kit (ChatGPT)
 - A production brief for turning one character idea into concept views, a 3D model, rig, expressions, animation, physics and 2D sprites, plus 11 proposed characters and three ready cards (Deadline, Subscription Leech, Laundry Lump).
 - Filed as `chatgpt-character-prompt-kit.md` with Claude's corrections at the top: lower swarm budgets, no Rapier, lighter rigs for small enemies, Late Fee already exists, Jules parked (origin unknown, clashes with Rami's own playable character). Not decided: depends on the art route.
+
+## 2026-12-13: Artie mug grip review (ChatGPT)
+- What: Prepared two actual-model close-ups and their render records for approval of Artie's corrected static mug grip.
+- Files: `docs/handoffs/chatgpt-artie-mug-grip.md`; `docs/handoffs/artie-mug-grip/artie-mug-grip-opening-v17.png`; `docs/handoffs/artie-mug-grip/artie-mug-grip-opening-v17-prompt.txt`; `docs/handoffs/artie-mug-grip/artie-mug-grip-thumb-v17.png`; `docs/handoffs/artie-mug-grip/artie-mug-grip-thumb-v17-prompt.txt`. The transfer archive is `chatgpt-artie-mug-grip-2026-12-13.zip`.
+- For the game: Isolated visual review, not approved yet. These files replace no playable-demo assets.
+- Sizes: Each PNG is 1024 x 1024 pixels, one frame, 2x a 512 x 512 review display, opaque white background. Text files have no canvas or frame size.
+- Notes for Claude or Rami: Rami must approve the grip before pickup and carry animation. Confirm the current game camera, scale and phone target before the motion-scale proof. Claude handles repository integration after the required reviews.

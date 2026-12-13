@@ -2697,3 +2697,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Kept: one 3D master with 2D sprites rendered from it (works for any art route), rigs fitted to each body, and the new enemies Deadline, Subscription Leech and Laundry Lump.
 - Changed: swarm budgets about 800-1,500 triangles, no Rapier, light rigs for small enemies. Late Fee already exists. Jules is parked (Rami doesn't know where it came from).
 - Next: try the kit on Bill first, alongside the route 1 Meshy test.
+
+## 2026-12-13: ChatGPT's Artie mug grip proofs filed (Claude)
+- Rami dropped in ChatGPT's mug grip packet (v17): two close-up renders of Artie's 3D hand holding his separate orange mug, with their render records.
+- Filed in `docs/handoffs/chatgpt-artie-mug-grip.md` and `docs/handoffs/artie-mug-grip/`; ChatGPT's log entry added to `chatgpt-changes.md`. The zip moved to the project's `archive/` folder.
+- Waiting on Rami: approve the grip (or ask for fixes) before ChatGPT animates pickup, carry and set-down. Nothing in the game changed.

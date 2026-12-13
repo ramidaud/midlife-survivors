@@ -1,0 +1,94 @@
+Render brief (this is an actual Blender model render, not a text-to-image prompt):
+Show Artie’s static, relaxed mug grip clearly from the thumb and back of the hand angle. Preserve his chunky hand proportions and skin appearance. Keep the separate mug upright, coffee-orange ceramic with cream interior and a russet static coffee insert. Three fingers pass through the real handle opening, the pinky curls beneath, and the thumb rests on the upper curve. Use neutral white balance, soft white studio lighting and an opaque white canvas. Hide the distant body for contact visibility while retaining the actual forearm continuation. No text, drawn outlines, floor, sepia or film tint. This is a review image, not a game sprite or animation.
+
+Exact source identities and render settings:
+{
+  "kind": "Actual exported 3D model render; not a text-to-image generation",
+  "image": "artie-mug-grip-thumb-v17.png",
+  "intendedDisplay": "512 x 512 CSS pixels at2x raster density",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "renderer": "Blender 4.3.2 / Cycles CPU",
+  "samples": 96,
+  "denoising": false,
+  "background": "Opaque white RGB PNG",
+  "viewTransform": "Standard",
+  "look": "None",
+  "exposure": 0.0,
+  "gamma": 1.0,
+  "whiteBalance": "Neutral; white area lights; no tint/sepia/film look",
+  "camera": {
+    "matrixWorldBlender": [
+      [
+        -0.2873479425907135,
+        0.3173863887786865,
+        -0.9037129282951355,
+        -3.2703983783721924
+      ],
+      [
+        -0.9578262567520142,
+        -0.0952160432934761,
+        0.27111390233039856,
+        0.5791486501693726
+      ],
+      [
+        -1.0461239696724078e-07,
+        0.9435039758682251,
+        0.33136114478111267,
+        2.290734052658081
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "orthoScale": 0.4000000059604645
+  },
+  "worldLightingStrength": 0.55,
+  "areaLights": [
+    {
+      "name": "Key",
+      "position": [
+        -2,
+        -3,
+        4
+      ],
+      "watts": 85,
+      "sizeMetres": 3
+    },
+    {
+      "name": "Fill",
+      "position": [
+        2,
+        -1,
+        3
+      ],
+      "watts": 45,
+      "sizeMetres": 3
+    },
+    {
+      "name": "Rim",
+      "position": [
+        -1,
+        2,
+        3
+      ],
+      "watts": 50,
+      "sizeMetres": 3
+    }
+  ],
+  "actorSource": {
+    "path": "/workspace/scratch/9b52a4a24409/artie-props/review-v17/Artie-Grippable-Hand.glb",
+    "sha256": "191521ed13e7f2865f4bc223f161c882cbe896d40c8cc6b25796bfc108bc1077"
+  },
+  "mugSource": {
+    "path": "/workspace/scratch/9b52a4a24409/artie-props/mug/v03-palette/Orange-Coffee-Mug.glb",
+    "sha256": "ecfa77ed2b20e20b8a46ed24326665be8d9424b366c3e314cfc8b5b97a05267a"
+  },
+  "reference": "/workspace/scratch/9b52a4a24409/artie-props/hand-rig/v16/accepted-grip-reference.npz",
+  "exactInvocation": "blender -b -t 8 --python artie-props/grip/fit_static_grip.py -- --hand /workspace/scratch/9b52a4a24409/artie-props/review-v17/Artie-Grippable-Hand.glb --mug /workspace/scratch/9b52a4a24409/artie-props/mug/v03-palette/Orange-Coffee-Mug.glb --reference /workspace/scratch/9b52a4a24409/artie-props/hand-rig/v16/accepted-grip-reference.npz --output /workspace/scratch/9b52a4a24409/artie-props/grip/v17-final --samples 96 --resolution 1024 --skip-context --delivery-version v17"
+}
