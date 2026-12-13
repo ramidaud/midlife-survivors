@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-12T12:28:42Z",
+ "updated": "2026-12-13T12:28:50Z",
  "since": "2026-11-02",
  "note": "All-time play stats for ramidaud.com, Rami's own devices left out (docs/stats-exclude.md). Totals only, no player IDs. Rewritten each morning by the stats task.",
- "runs": 652,
+ "runs": 654,
  "players": 117,
  "retired": 47,
- "deaths": 435,
+ "deaths": 437,
  "median_min": 3.5,
  "median_age": 44.9,
  "reach": {
@@ -18,8 +18,8 @@
  "killers": [
   {
    "name": "Bill",
-   "n": 145,
-   "age": 45.0
+   "n": 147,
+   "age": 44.9
   },
   {
    "name": "Late Fee",
