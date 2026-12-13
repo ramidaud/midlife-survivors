@@ -2680,3 +2680,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
   - Route 3, 3D rooms with pixel characters: dev/stress-3d/ as before.
 - Known in route 1: near walls are cut only for the starting corner view, so after turning, walls can hide the hero. A full 3D game would cut away whichever walls face the camera.
 - The dev copy of the look test (dev/look-test/look-test.js) is now ahead of the branch's src/look-test.js by the route 2 options.
+
+## 2026-12-13: route 1, step 1: a real 3D finish (Claude)
+- Rami likes route 1 (full 3D) and wants better graphics to judge it. Plan: 1) a 3D finish, 2) real office furniture (Kenney's free kit), 3) the hero and a Bill made in Meshy.
+- Step 1 done on /dev/stress-3d/?route=1: a Look row with Clean 3D (full sharpness, toon shading in three hard steps, outlines on every box edge, warm light from above and cool from the floor, 2048 shadow map), Chunky 3D (the same at a third of the resolution, hard edges) and Pixel filter (as before). Fixed the striped self-shadow on flat faces.
+- Note: picking route 1 would reverse the Dec 11 decision that pixel art stays and the pixel rules in CLAUDE.md. Not decided yet; Rami is judging it.
+- Meshy brief for the hero and a Bill: docs/art/route1-meshy-brief.md.

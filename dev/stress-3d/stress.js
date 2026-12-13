@@ -12,7 +12,9 @@
   const ROOM_STEP = [768, 576];                     // spacing of the copies in "9 rooms"
   // ?route=1 is the "full 3D" example: the hero and Bills become 3D models too, and the camera can turn.
   const ROUTE1 = new URLSearchParams(location.search).get('route') === '1';
-  const state = { n: ROUTE1 ? 50 : 150, zoom: 2, cut: true, rooms: false, merged: true };
+  // look: 'pixel' = palette filter at game pixels (route 3), 'clean' = full-resolution 3D with stepped shading and outlines,
+  // 'chunky' = the same 3D drawn at a third of the resolution and enlarged with hard edges
+  const state = { n: ROUTE1 ? 50 : 150, zoom: 2, cut: true, rooms: false, merged: true, look: ROUTE1 ? 'clean' : 'pixel' };
   let yaw = 45, yawGoal = 45;   // camera turn in degrees; 45 is the iso corner view
 
   // ---------------------------------------------------------------- input: screen directions, turned onto the diamond like view C
@@ -65,7 +67,7 @@
   }
 
   // ---------------------------------------------------------------- three.js scene
-  let hero3d = null, bill3d = null;
+  let hero3d = null, bill3d = null, edgeMat, swapMats, hemi, ambient;
   let renderer, scene, camera, sun, target, post, postCam, heroMesh, billMesh, shadowMesh, roomSets = {};
   const hero = { x: START[0], y: START[1] }; let bills = [];
   const dummy = new T.Object3D();
@@ -74,12 +76,28 @@
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   function build() {
-    renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    renderer = new T.WebGLRenderer({ antialias: ROUTE1, powerPreference: 'high-performance' });
     renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     stage.appendChild(renderer.domElement);
     scene = new T.Scene(); scene.background = new T.Color(ROOM.palette.void);
+    // Two material sets per color: plain (for the palette filter) and toon (three hard shading steps, for the 3D looks)
+    const steps = new Uint8Array([110, 110, 110, 255, 190, 190, 190, 255, 255, 255, 255, 255]);
+    const gradient = new T.DataTexture(steps, 3, 1, T.RGBAFormat); gradient.minFilter = gradient.magFilter = T.NearestFilter; gradient.needsUpdate = true;
     const mats = {};
-    const mat = name => mats[name] || (mats[name] = new T.MeshLambertMaterial({ color: ROOM.palette[ROOM.ramps[name][2]] }));
+    const mat = name => {
+      if (!mats[name]) {
+        const color = ROOM.palette[ROOM.ramps[name][2]], mid = ROOM.palette[ROOM.ramps[name][1]];   // toon uses the middle tone: the light adds the highlight
+        mats[name] = { plain: new T.MeshLambertMaterial({ color }), toon: new T.MeshToonMaterial({ color: mid, gradientMap: gradient }) };
+        mats[name].plain.userData.pair = mats[name].toon.userData.pair = mats[name];
+      }
+      return mats[name].plain;
+    };
+    edgeMat = new T.LineBasicMaterial({ color: ROOM.palette.navy });
+    swapMats = toon => scene.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const pick = m => (m && m.userData && m.userData.pair) ? (toon ? m.userData.pair.toon : m.userData.pair.plain) : m;
+      o.material = Array.isArray(o.material) ? o.material.map(pick) : pick(o.material);
+    });
     // Boxes, either merged into one geometry per material (few draw calls) or one mesh per box (the look test's way)
     const offsets = [];
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) offsets.push([i * ROOM_STEP[0], j * ROOM_STEP[1], i === 0 && j === 0]);
@@ -114,6 +132,7 @@
         const geo = new T.BufferGeometry();
         geo.setAttribute('position', new T.Float32BufferAttribute(a.p, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(a.n, 3));
         const m = new T.Mesh(geo, mat(name)); m.castShadow = m.receiveShadow = true; group.add(m);
+        if (ROUTE1) { const e = new T.LineSegments(new T.EdgesGeometry(geo, 30), edgeMat); e.userData.edge = true; group.add(e); }   // outlines on every box edge
       }
       return group;
     }
@@ -146,9 +165,11 @@
     }
     roomSets.floors = floors;
     // light from the top-left of the screen; the shadow map follows the hero
-    scene.add(new T.AmbientLight(0xffffff, .6));
+    ambient = new T.AmbientLight(0xffffff, .6); scene.add(ambient);
+    hemi = new T.HemisphereLight(ROOM.palette.paper, ROOM.palette.slate, 0); scene.add(hemi);   // warm from above, cool from the floor
     sun = new T.DirectionalLight(0xffffff, .7); scene.add(sun.target);
-    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 3;
+    sun.castShadow = true; sun.shadow.mapSize.set(ROUTE1 ? 2048 : 1024, ROUTE1 ? 2048 : 1024); sun.shadow.radius = 3;
+    sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.6;   // stops the striped self-shadow ("shadow acne") on flat faces
     Object.assign(sun.shadow.camera, { left: -500, right: 500, top: 500, bottom: -500, near: 1, far: 2000 }); scene.add(sun);
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
     // sprites: flat pictures turned to face the camera, standing on their foot point
@@ -166,6 +187,7 @@
       for (const [x0, x1, y0, y1, z0, z1, mt, ms] of ROOM.hero.parts) {
         const g = new T.BoxGeometry(x1 - x0, z1 - z0, y1 - y0); g.translate((x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2);
         const m = new T.Mesh(g, [mat(ms), mat(ms), mat(mt), mat(ms), mat(ms), mat(ms)]); m.castShadow = true; hero3d.add(m);
+        const e = new T.LineSegments(new T.EdgesGeometry(g), edgeMat); e.userData.edge = true; hero3d.add(e);
       }
       scene.add(hero3d);
       bill3d = ROOM.bill.parts.map(([x0, x1, y0, y1, z0, z1, mt]) => {
@@ -199,11 +221,17 @@
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight, z = state.zoom;
-    const rw = Math.ceil(w / z), rh = Math.ceil(h / z);
-    renderer.setSize(rw, rh, false); target.setSize(rw, rh);
-    Object.assign(renderer.domElement.style, { width: rw * z + 'px', height: rh * z + 'px' });
-    const u = Math.SQRT1_2;   // one world px along x = one render px across, like view C
-    Object.assign(camera, { left: -rw / 2 * u, right: rw / 2 * u, top: rh / 2 * u, bottom: -rh / 2 * u }); camera.updateProjectionMatrix();
+    // how many drawn pixels per screen point: game pixels for the filter, a third for chunky, the screen's own for clean
+    const k = state.look === 'pixel' ? 1 / z : state.look === 'chunky' ? 1 / 3 : Math.min(devicePixelRatio || 1, 2);
+    const bw = Math.ceil(w * k), bh = Math.ceil(h * k);
+    renderer.setSize(bw, bh, false); target.setSize(bw, bh);
+    Object.assign(renderer.domElement.style, { width: w + 'px', height: h + 'px', imageRendering: state.look === 'clean' ? 'auto' : 'pixelated' });
+    const u = Math.SQRT1_2, ww = w / z, wh = h / z;   // the world shown stays the same in every look: zoom decides it
+    Object.assign(camera, { left: -ww / 2 * u, right: ww / 2 * u, top: wh / 2 * u, bottom: -wh / 2 * u }); camera.updateProjectionMatrix();
+    const pixel = state.look === 'pixel';
+    swapMats(!pixel);
+    scene.traverse(o => { if (o.userData.edge) o.visible = !pixel; });
+    ambient.intensity = pixel ? .6 : .35; hemi.intensity = pixel ? 0 : .45; sun.intensity = pixel ? .7 : .8;
   }
   const EL = 30 * Math.PI / 180, YAW_Q = new T.Quaternion();
   function aim(x, y) {
@@ -267,9 +295,14 @@
       bill3d.forEach(im => im.instanceMatrix.needsUpdate = true);
       shadowMesh.count = 0;
     }
-    renderer.setRenderTarget(target); renderer.render(scene, camera);
-    stats.calls = renderer.info.render.calls; stats.tris = renderer.info.render.triangles;
-    renderer.setRenderTarget(null); renderer.render(post, postCam);
+    if (state.look === 'pixel') {
+      renderer.setRenderTarget(target); renderer.render(scene, camera);
+      stats.calls = renderer.info.render.calls; stats.tris = renderer.info.render.triangles;
+      renderer.setRenderTarget(null); renderer.render(post, postCam);
+    } else {
+      renderer.setRenderTarget(null); renderer.render(scene, camera);
+      stats.calls = renderer.info.render.calls; stats.tris = renderer.info.render.triangles;
+    }
   }
 
   // ---------------------------------------------------------------- frame meter
@@ -296,7 +329,7 @@
   const press = (sel, attr, val) => $$(sel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
   function set(opts) {
     Object.assign(state, opts);
-    press('[data-n]', 'n', state.n); press('[data-zoom]', 'zoom', state.zoom);
+    press('[data-n]', 'n', state.n); press('[data-zoom]', 'zoom', state.zoom); press('[data-look]', 'look', state.look);
     $('#walls-btn').setAttribute('aria-pressed', String(state.cut)); $('#walls-btn').textContent = state.cut ? 'Near walls cut' : 'Near walls full';
     $('#rooms-btn').setAttribute('aria-pressed', String(state.rooms));
     $('#merge-btn').setAttribute('aria-pressed', String(state.merged)); $('#merge-btn').textContent = state.merged ? 'Room merged' : 'One mesh per box';
@@ -313,10 +346,14 @@
     document.title = 'Midlife Survivors | Route 1 example';
     $('.eyebrow').textContent = 'DEV · ROUTES · 1 OF 3';
     $('h1').textContent = 'Route 1: full 3D';
-    $('main > p:not(.eyebrow)').textContent = 'Everything is a 3D model, the hero and Bills too (rough boxes here; real ones would be modeled). Lighting and shadows are live, and the camera can turn: try the turn buttons. Nothing is pixel art anymore except the color palette.';
+    $('main > p:not(.eyebrow)').textContent = 'Everything is a 3D model, the hero and Bills too (rough boxes here; real ones would be modeled). Lighting and shadows are live, and the camera can turn. Try the three looks: Clean 3D (full screen sharpness, stepped shading and outlines, the Deep Rock Survivor direction), Chunky 3D (the same at a third of the resolution) and Pixel filter (the game\'s palette at game pixels).';
     const bar = document.createElement('div'); bar.className = 'bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Camera turn');
     bar.innerHTML = '<span class="label">CAMERA</span><button id="turn-l">Turn left</button><button id="turn-r">Turn right</button>';
     $('#run-btn').closest('.bar').before(bar);
+    const looks = document.createElement('div'); looks.className = 'bar'; looks.setAttribute('role', 'group'); looks.setAttribute('aria-label', 'Look');
+    looks.innerHTML = '<span class="label">LOOK</span><button data-look="clean">Clean 3D</button><button data-look="chunky">Chunky 3D</button><button data-look="pixel">Pixel filter</button>';
+    bar.before(looks);
+    $$('[data-look]').forEach(b => b.onclick = () => set({ look: b.dataset.look }));
     $('#turn-l').onclick = () => { yawGoal -= 45; };
     $('#turn-r').onclick = () => { yawGoal += 45; };
     $$('[data-n]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.n === '50')));
@@ -329,7 +366,7 @@
     const wait = ms => new Promise(r => setTimeout(r, ms));
     for (const n of [16, 50, 150, 300]) {
       btn.textContent = `Testing ${n} Bills…`;
-      set({ n, zoom: 2, merged: true, cut: true, rooms: false });
+      set({ n, zoom: 2, merged: true, cut: true, rooms: false, look: state.look });
       hero.x = START[0]; hero.y = START[1];
       await wait(1500); stats.frames = [];
       await wait(5500);
