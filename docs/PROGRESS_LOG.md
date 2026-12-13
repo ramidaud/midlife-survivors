@@ -2718,5 +2718,5 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-13: Swarm Bill arrives (ChatGPT, Claude)
 - ChatGPT delivered Swarm Bill: one piece, 1,074 triangles, 38 KB, walking done on the graphics chip. Claude re-checked the file and it meets every hard limit.
 - Added "Swarm Bill" to the route 1 swarm test. 300 Bills now take 45 draw calls for the whole scene instead of about 7,850.
-- Mac Studio result: 100 fps at 16, 50, 150 and 300 Bills (the screen's top speed), 45 to 49 draw calls. Real v07 Bills managed 10 fps at 300. iPhone run still to do.
+- Mac Studio result: 100 fps at 16, 50, 150 and 300 Bills (the screen's top speed), 45 to 49 draw calls. Real v07 Bills managed 10 fps at 300. iPhone: 57 fps at 16, 59 at 50, 60 at 150 and 300, 44 to 46 draw calls. The only slow frames were single hitches (one 100 ms at the start, while the phone prepares the new shader). Route 1 with real 3D characters now runs on a phone.
 - Filed the package: notes in `docs/handoffs/`, models and video in `studio/3d/Bill-Swarm/` on the Mac. Rami is moving ChatGPT's 3D work to Codex so it can work in the same folder.
