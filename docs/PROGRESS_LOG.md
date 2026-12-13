@@ -2671,3 +2671,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - D now draws view B's hero and Bills, so it walks on the same collision with keyboard, touch or controller; the camera and the shadow map follow the hero.
 - Fixed: the 3D canvas sat on top of the touch area, so dragging did nothing in D. The 1080p frame now renders D at a true 1920 x 1080, like the other views.
 - Checked: keyboard and a phone touch drag move the hero in D, the Bills move, no errors. New D and compare screenshots in art/look-test/shots/.
+
+## 2026-12-13: look test, E iso 3D (Claude, look-test branch)
+- Rami asked to see an isometric real 3D example. New view E: the D blockout with a 45 degree, 30 degree-down camera (a true 2:1 diamond at C's scale), walking on C's hero, Bills and collision, with near walls full or cut away.
+- The page now reads its renders from a folder set on the page (data-base), so the same files run from art/look-test/ on the branch and from midlifesurvivors.com/dev/look-test/.

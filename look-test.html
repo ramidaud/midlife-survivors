@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
   <link rel="stylesheet" href="assets/ui/ms-tokens.css">
   <title>Midlife Survivors | Look test</title>
-  <meta name="claude:search" content="A pixel-art look test for a browser game: one office room shown four ways, from today's flat view to a steeper three-quarter view, a true isometric view and a real 3D mock. Walk the hero around with keys or touch while paper enemies swarm, switch zoom levels and compare all four side by side.">
+  <meta name="claude:search" content="A pixel-art look test for a browser game: one office room shown five ways, from today's flat view to a steeper three-quarter view, a true isometric view and two real 3D mocks. Walk the hero around with keys or touch while paper enemies swarm, switch zoom levels and compare all four side by side.">
   <!-- Stage 2 of the art and design pass (Dec 12, 2026). A test page on the look-test branch.
        It does not touch the game: no saves, no leaderboard, no index.html, src/main.js or src/view3d.js. -->
   <style>
@@ -58,8 +58,8 @@
 <body>
 <main>
   <p class="eyebrow">Art pass · Stage 2</p>
-  <h1>Look test: one office, four cameras</h1>
-  <p>Accounts Payable from the office layout, the same furniture in the same spots, shown four ways. The blockout is rough on purpose: this tests the angle, not the final art. Walk with WASD, the arrows, a controller, or hold and drag. The Bills drift toward you so you can judge a swarm.</p>
+  <h1>Look test: one office, five cameras</h1>
+  <p>Accounts Payable from the office layout, the same furniture in the same spots, shown five ways. The blockout is rough on purpose: this tests the angle, not the final art. Walk with WASD, the arrows, a controller, or hold and drag. The Bills drift toward you so you can judge a swarm.</p>
 
   <div class="bar" role="group" aria-label="Camera">
     <span class="label">VIEW</span>
@@ -67,6 +67,7 @@
     <button data-view="b" aria-pressed="false">B Steeper 3/4</button>
     <button data-view="c" aria-pressed="false">C Isometric</button>
     <button data-view="d" aria-pressed="false">D Real 3D</button>
+    <button data-view="e" aria-pressed="false">E Iso 3D</button>
     <button data-view="all" aria-pressed="false">Compare 2×2</button>
   </div>
   <div class="bar" role="group" aria-label="Zoom and frame">
@@ -107,14 +108,14 @@
       <div id="gaps"></div>
     </section>
     <section class="card" aria-labelledby="d-h">
-      <h2 id="d-h">Real 3D cost (D)</h2>
-      <div id="dcost"><p class="quiet">Open D or Compare to load three.js and measure it.</p></div>
+      <h2 id="d-h">Real 3D cost (D and E)</h2>
+      <div id="dcost"><p class="quiet">Open D, E or Compare to load three.js and measure it.</p></div>
     </section>
   </div>
   <footer>Test page only. Nothing here changes the game. Sources: src/data/office-layout.js (the room), tools/look-test/blockout.py (B and C renders), art/look-test/ (renders and screenshots).</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
 <script src="src/data/office-layout.js?v=53"></script>
-<script src="src/look-test.js?v=2"></script>
+<script src="src/look-test.js?v=3"></script>
 </body>
 </html>

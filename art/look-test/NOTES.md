@@ -68,6 +68,11 @@ Numbers come from the renders (`measurements.json`; pictures in `tools/look-test
 
 Sight = how far from the hero an enemy appears, to the side x up or down, in world px. Seconds = the shorter of the two at a Bill's speed (84 px/s). Today the game picks Close (2x) at 1080p and offers Wide in Settings (`viewZoomChoices` in src/main.js).
 
+## E, iso 3D (Dec 13)
+- The same three.js blockout with the camera turned 45 degrees and looking down 30 degrees: a true 2:1 diamond, matched to C's scale (one world px along x = one render px across, heights 1.22).
+- It walks on view C's hero, Bills and collision, so the controls turn with the diamond like C.
+- Near walls (south and east) can be cut away like C. Screenshots: shots/e-*.png.
+
 ## Checks run
 - All four versions at both zooms on a true 1920 x 1080 frame, the 2x2 compare at both zooms, B and C with near walls cut, and the B depth rule (behind the south wall's face, in front of the north wall's base). All in `shots/`.
 - B and C at phone upright (390 x 844), phone sideways (844 x 390), iPad upright (820 x 1180), iPad sideways (1180 x 820) and desktop (1440 x 900). On each: a real touch drag (or the D key on desktop) moved the hero, nothing scrolled sideways, no button under 44 px, no console errors (`checks.json`).

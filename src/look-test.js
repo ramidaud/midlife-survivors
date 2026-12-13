@@ -13,6 +13,8 @@
   const BILLS = 16;
   const ACC = OFFICE_LAYOUT.departments.find(d => d.id === 'accounts');
   const START = [-704, -480];   // the aisle between the two desk rows
+  // Where the renders live: art/look-test/ on the branch, the page's own folder on midlifesurvivors.com/dev/
+  const BASE = document.body.dataset.base || 'art/look-test/';
   const state = { view: 'a', zoom: 2, frame: false, walls: 'full', frozen: false };
   let ROOM = null;
 
@@ -58,11 +60,11 @@
     constructor(mode) { super({ key: mode, active: true }); this.mode = mode; }
     preload() {
       if (this.mode === 'a') {
-        const T = 'art/look-test/today/';
+        const T = BASE + 'today/';
         this.load.image('a_floor', T + 'floor.png');
         for (const k of ['desk_tidy', 'desk_paperwork', 'desk_lunch', 'env_printer', 'env_cabinet', 'env_plant']) this.load.image('a_' + k, T + k + '.png');
         this.load.image('a_hero', T + 'hero.png'); this.load.image('a_bill', T + 'art_bill.png');
-      } else this.load.atlas(this.mode, `art/look-test/${this.mode}-atlas.png`, `art/look-test/${this.mode}-atlas.json`);
+      } else this.load.atlas(this.mode, `${BASE}${this.mode}-atlas.png`, `${BASE}${this.mode}-atlas.json`);
     }
     create() {
       const m = this.mode, cam = CAM[m];
@@ -219,7 +221,8 @@
       const p = new T.Mesh(new T.PlaneGeometry(b - a, d - c), mat('woodfloor', 1)); p.rotation.x = -Math.PI / 2;
       p.position.set((a + b) / 2, 0, (c + d) / 2); p.receiveShadow = true; scene.add(p);
     }
-    for (const o of ROOM.objects) if (!o.id.includes('_cut_')) o.parts.forEach(q => addBox(q));
+    // every object gets its own group, so walls can be cut away (near walls: south in the 3/4 view, south and east in iso)
+    const objGroups = ROOM.objects.map(o => { const g = new T.Group(); o.parts.forEach(q => addBox(q, 0, 0, g)); scene.add(g); return { o, g }; });
     const heroMesh = actor(ROOM.hero.parts), billMeshes = [];
     scene.add(new T.AmbientLight(0xffffff, .6));
     const sun = new T.DirectionalLight(0xffffff, .7);   // one light from the top-left of the screen
@@ -229,8 +232,12 @@
     // Camera at the 3/4 angle of B: looking straight north, down 53 degrees (heights 0.75 of depth, like B). It follows the hero.
     const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
     const EL = 53 * Math.PI / 180;
-    const follow = (x, y) => {
-      camera.position.set(x, Math.sin(EL) * 1500, y + Math.cos(EL) * 1500); camera.lookAt(x, 0, y);
+    // E (iso): the camera sits south-east, turned 45 degrees and looking down 30 degrees, a true 2:1 diamond like C.
+    const ISO_EL = 30 * Math.PI / 180;
+    const follow = (x, y, iso) => {
+      if (iso) camera.position.set(x + Math.cos(ISO_EL) * 1500 * Math.SQRT1_2, Math.sin(ISO_EL) * 1500, y + Math.cos(ISO_EL) * 1500 * Math.SQRT1_2);
+      else camera.position.set(x, Math.sin(EL) * 1500, y + Math.cos(EL) * 1500);
+      camera.lookAt(x, 0, y);
       sun.position.set(x - 260, 520, y - 300); sun.target.position.set(x, 0, y);   // the shadow map travels with the hero
     };
     follow(START[0], START[1]);
@@ -245,7 +252,7 @@
           for (int i = 0; i < ${pal.length}; i++) { vec3 d = c - pal[i]; float e = dot(d, d); if (e < bd) { bd = e; best = pal[i]; } }
           gl_FragColor = vec4(best, 1.); }` }));
     const post = new T.Scene(); post.add(quad); const postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    Object.assign(D, { T, renderer, scene, camera, target, post, postCam, heroMesh, billMeshes, actor, follow, ready: true });
+    Object.assign(D, { T, renderer, scene, camera, target, post, postCam, heroMesh, billMeshes, actor, follow, objGroups, ready: true });
     D.cost = {
       download: 'three.min.js r128: 603,445 bytes (149,206 gzipped), on top of Phaser',
       buildMs: Math.round(performance.now() - D.t0),
@@ -261,16 +268,30 @@
     D.renderer.setSize(rw, rh, false); D.target.setSize(rw, rh);
     Object.assign(c.style, { display: 'block', left: Math.round(x * scale) + 'px', top: Math.round(y * scale) + 'px',
       width: rw * z * scale + 'px', height: rh * z * scale + 'px' });
-    Object.assign(D.camera, { left: -rw / 2, right: rw / 2, top: rh / 2, bottom: -rh / 2 }); D.camera.updateProjectionMatrix();
+    const u = isoD() ? Math.SQRT1_2 : 1;   // iso: one world px along x = one render px across, like C
+    Object.assign(D.camera, { left: -rw / 2 * u, right: rw / 2 * u, top: rh / 2 * u, bottom: -rh / 2 * u }); D.camera.updateProjectionMatrix();
+    applyDWalls();
     D.rw = rw; D.rh = rh; D.on = true;
     drawD(); showCost();
   }
+  const isoD = () => state.view === 'e';
+  function applyDWalls() {
+    if (!D.ready) return;
+    const iso = isoD(), w = state.walls;
+    for (const { o, g } of D.objGroups) {
+      let on = true;
+      if (o.kind === 'wall' && o.side === 's') on = o.id.includes('wall_s_' + w);
+      if (o.kind === 'wall' && o.side === 'e') on = o.id.includes('wall_e_' + (iso ? w : 'full'));
+      g.visible = on;
+    }
+  }
   function drawD() {
-    const b = game && game.scene.getScene('b'); if (!b || !b.hero) return;
+    // D draws B's hero and Bills; E (iso) draws C's, so its controls turn with the diamond like C's
+    const b = game && game.scene.getScene(isoD() ? 'c' : 'b'); if (!b || !b.hero) return;
     while (D.billMeshes.length < b.bills.length) D.billMeshes.push(D.actor(ROOM.bill.parts));
     D.billMeshes.forEach((m, i) => { const a = b.bills[i]; m.visible = !!a; if (a) m.position.set(a.x, 0, a.y); });
     D.heroMesh.position.set(b.hero.x, 0, b.hero.y);
-    D.follow(b.hero.x, b.hero.y - 32);
+    D.follow(b.hero.x, b.hero.y - 32, isoD());
     D.renderer.setRenderTarget(D.target); D.renderer.render(D.scene, D.camera);
     const info = D.renderer.info; D.cost.calls = info.render.calls; D.cost.geometries = info.memory.geometries;
     D.renderer.setRenderTarget(null); D.renderer.render(D.post, D.postCam);
@@ -303,7 +324,7 @@
     for (const v of VIEWS) {
       const sc = game.scene.getScene(v); if (!sc || !sc.cameras) continue;
       const on = state.view === 'all' || state.view === v;
-      sc.sys.setVisible(on); sc.sys.setActive(on || (v === 'b' && state.view === 'd'));   // D draws B's world, so B keeps running
+      sc.sys.setVisible(on); sc.sys.setActive(on || (v === 'b' && state.view === 'd') || (v === 'c' && state.view === 'e'));   // D draws B's world and E draws C's, so they keep running
       if (state.view === 'all') sc.cameras.main.setViewport(quads[v][0] * hw, quads[v][1] * hh, hw, hh);
       else sc.cameras.main.setViewport(0, 0, W, H);
       sc.cameras.main.setZoom(state.zoom); sc.applyWalls(); sc.draw();
@@ -313,7 +334,7 @@
       l.style.display = show ? 'block' : 'none';
       l.style.left = (q[0] * hw * scale + 8) + 'px'; l.style.top = (q[1] * hh * scale + 8) + 'px';
     });
-    const dOn = state.view === 'd' || state.view === 'all';
+    const dOn = state.view === 'd' || state.view === 'e' || state.view === 'all';
     if (dOn) loadThree().then(() => layoutD()).catch(e => { status.textContent = e.message; });
     else $('#d-canvas').style.display = 'none';
     layoutD();
@@ -322,7 +343,7 @@
   function layoutD() {
     const scale = state.frame ? Math.min(1, $('#arena-wrap').clientWidth / 1920) : 1;
     const [W, H] = arenaSize();
-    if (state.view === 'd') sizeD(0, 0, W, H, scale);
+    if (state.view === 'd' || state.view === 'e') sizeD(0, 0, W, H, scale);
     else if (state.view === 'all') sizeD(Math.floor(W / 2), Math.floor(H / 2), Math.floor(W / 2), Math.floor(H / 2), scale);
     else { $('#d-canvas').style.display = 'none'; D.on = false; }
   }
@@ -330,7 +351,7 @@
   // How much floor each camera shows, from the hero outward. World px; 32 px = one tile.
   function sight(view, W, H, z) {
     const hw = W / 2 / z, hh = H / 2 / z;
-    if (view === 'c') return [hw / Math.SQRT2, hh * Math.SQRT2];
+    if (view === 'c' || view === 'e') return [hw / Math.SQRT2, hh * Math.SQRT2];
     if (view === 'd') return [hw, hh / Math.sin(53 * Math.PI / 180)];
     return [hw, hh];
   }
@@ -340,7 +361,7 @@
     const w = r.interior[1] - r.interior[0] + 2 * r.wallT, h = r.interior[3] - r.interior[2] + 2 * r.wallT;
     if (view === 'a') return [640, 448];
     if (view === 'b') return [w + .25 * r.wallH, h + .75 * r.wallH];
-    if (view === 'c') return [w + h, (w + h) / 2 + 1.22 * r.wallH];
+    if (view === 'c' || view === 'e') return [w + h, (w + h) / 2 + 1.22 * r.wallH];
     return [w + Math.cos(53 * Math.PI / 180) * 0, h * Math.sin(53 * Math.PI / 180) + r.wallH * Math.cos(53 * Math.PI / 180)];
   }
   function fitText(view, W, H, z) {
@@ -350,7 +371,7 @@
   }
   const row = (k, v) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
   const tiles = px => (px / 32).toFixed(1).replace(/\.0$/, '');
-  const NAMES = { a: 'A Today', b: 'B Steeper 3/4', c: 'C Isometric', d: 'D Real 3D' };
+  const NAMES = { a: 'A Today', b: 'B Steeper 3/4', c: 'C Isometric', d: 'D Real 3D', e: 'E Iso 3D' };
   function readouts() {
     const [W, H] = arenaSize(), z = state.zoom;
     const views = state.view === 'all' ? ['a', 'b', 'c', 'd'] : [state.view];
@@ -363,7 +384,7 @@
     }
     $('#fit').innerHTML = html;
     const tb = $('#t1080 tbody'); tb.innerHTML = '';
-    for (const v of ['a', 'b', 'c', 'd']) {
+    for (const v of ['a', 'b', 'c', 'd', 'e']) {
       const cell = z => { const [sx, sy] = sight(v, 1920, 1080, z); return `${fitText(v, 1920, 1080, z)}<br><span class="quiet">sight ${Math.round(sx)} × ${Math.round(sy)} px, ${(Math.min(sx, sy) / BILL_SPEED).toFixed(1)} s</span>`; };
       tb.insertAdjacentHTML('beforeend', `<tr><td>${NAMES[v]}</td><td>${cell(1)}</td><td>${cell(2)}</td></tr>`);
     }
@@ -375,14 +396,14 @@
       }
       $('#gaps').innerHTML = g; $('#gaps').dataset.done = '1';
     }
-    status.textContent = `${state.view === 'all' ? 'Compare 2×2' : NAMES[state.view]} · ${z === 1 ? 'Wide 1×' : 'Close 2×'}${state.frame ? ' · 1080p frame' : ''}${!['a', 'd'].includes(state.view) ? ' · near walls ' + (state.walls === 'full' ? 'full' : 'cut away') : ''}${state.view === 'd' ? ' · walls full, walks on B' : ''}`;
+    status.textContent = `${state.view === 'all' ? 'Compare 2×2' : NAMES[state.view]} · ${z === 1 ? 'Wide 1×' : 'Close 2×'}${state.frame ? ' · 1080p frame' : ''}${state.view !== 'a' ? ' · near walls ' + (state.walls === 'full' ? 'full' : 'cut away') : ''}${state.view === 'd' ? ' · walks on B' : state.view === 'e' ? ' · walks on C' : ''}`;
   }
   const press = (sel, attr, val) => $$(sel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
   function set(opts) {
     Object.assign(state, opts);
     press('[data-view]', 'view', state.view); press('[data-zoom]', 'zoom', state.zoom); press('[data-walls]', 'walls', state.walls);
     $('#frame-btn').setAttribute('aria-pressed', String(state.frame));
-    $$('[data-walls]').forEach(b => b.disabled = state.view === 'a' || state.view === 'd');
+    $$('[data-walls]').forEach(b => b.disabled = state.view === 'a');
     layout();
   }
   $$('[data-view]').forEach(b => b.onclick = () => set({ view: b.dataset.view }));
@@ -412,7 +433,7 @@
   };
 
   // ---------------------------------------------------------------- start
-  fetch('art/look-test/room.json').then(r => r.json()).then(room => {
+  fetch(BASE + 'room.json').then(r => r.json()).then(room => {
     ROOM = room;
     const [W, H] = arenaSize();
     game = new Phaser.Game({ type: Phaser.AUTO, parent: 'arena', backgroundColor: '#10142a', pixelArt: true, roundPixels: true,
