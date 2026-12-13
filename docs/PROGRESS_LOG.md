@@ -2661,3 +2661,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami: put test pages live under /dev so he can see them on his phone. Rule added to CLAUDE.md (Rami's OK): test pages go to dev/<name>/ on main and get pushed; game changes still wait on a branch.
 - New: dev/index.html (the list) and dev/look-test/, a self-contained copy of the look test from the look-test branch (five views: A today, B steeper 3/4, C isometric, D real 3D, E iso 3D). The deploy skips art/, so the renders live in the page's own folder.
 - The game is unchanged. Both pages carry noindex and nothing in the game links to them.
+
+## 2026-12-13: 3D swarm stress test at /dev/stress-3d/ (Claude)
+- Rami really likes view E (iso 3D). Before choosing a route (real 3D in the game, rendered-from-3D pixel art, or 3D world with pixel sprites on top), test whether real 3D keeps up with a swarm on his phone.
+- New dev page: E's room with the game's real hero and Bill sprites standing in it, 16 to 300 Bills chasing, a frame meter, Wide/Close, near walls cut or full, 9 rooms, and room merged (about 15 draw calls) or one mesh per box (the look test's way, about 300 with the shadow pass). Run test steps through 16, 50, 150 and 300 Bills and fills a results table.
+- Checked in a desktop browser: no errors, walking and the swarm work. Real numbers have to come from Rami's phone (this machine renders without a graphics chip).
+- Waiting on Rami: run the test on his iPhone and send the results table, plus the 1080p zoom pick.

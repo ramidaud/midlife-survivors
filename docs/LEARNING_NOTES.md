@@ -918,3 +918,6 @@ In a survivors game, enemies are also your XP. One weapon kills slowly, so you l
 
 ## Dec 11: a lookup order (fallbacks)
 When the game asks "what age does this boss arrive?", it checks three places in order and takes the first answer it finds: Maple Hollow's own ages, then the mode's office ages, then the boss's default age. That's why moving the Holiday Party to 52 in the office didn't change it at home, where Maple Hollow already says 56. One small helper (`bossAgeFor`) does the asking, so every part of the game gets the same answer.
+
+## Draw calls (Dec 13, 3D swarm test)
+A draw call is one "go draw this" order the game sends to the graphics chip. Each order has a fixed cost, so a phone slows down from too many orders long before it runs out of pixels. The look test's 3D view sent about 500 a frame, one per box. The swarm test glues every box of the same material into one shape and draws all the Bills in one order (instancing), which brings the room down to about 15. Same picture, a fraction of the orders.

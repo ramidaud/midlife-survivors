@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../../favicon.png?v=clock-1" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../../assets/ui/ms-tokens.css">
+  <title>Midlife Survivors | 3D swarm stress test</title>
+  <!-- Dev page (Dec 13, 2026): view E from the look test (iso camera, three.js r128) with the game's real pixel hero and Bills
+       standing in the 3D room, a swarm you can push to 300, and a frame meter. Question: does real 3D hold up on a phone? -->
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ms-bg); color: var(--ms-text); font: var(--ms-body)/1.5 var(--ms-font-read); }
+    main { max-width: 1280px; margin: auto; padding: var(--ms-space-4); }
+    .eyebrow { font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-ok); margin: 0; }
+    h1 { font-size: var(--ms-title); line-height: 1.25; margin: var(--ms-space-1) 0 var(--ms-space-2); }
+    p { margin: 0 0 var(--ms-space-3); color: var(--ms-text-quiet); font-size: var(--ms-body-s); }
+    .bar { display: flex; flex-wrap: wrap; gap: var(--ms-space-2); align-items: center; margin: var(--ms-space-2) 0; }
+    .bar .label { font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-text-quiet); min-width: 64px; }
+    button { min-height: var(--ms-touch); min-width: var(--ms-touch); padding: 0 var(--ms-space-3); border: var(--ms-border-w) solid var(--ms-line);
+      border-radius: var(--ms-radius-m); background: var(--ms-raised); color: var(--ms-text); font: var(--ms-label-m) var(--ms-font-label);
+      letter-spacing: var(--ms-label-track); cursor: pointer; box-shadow: var(--ms-shadow-button); }
+    button[aria-pressed="true"] { border-color: var(--ms-paper); background: var(--ms-surface); color: var(--ms-paper); box-shadow: inset 0 -3px 0 var(--ms-paper); }
+    button.primary { background: var(--ms-accent); border-color: var(--ms-accent); color: var(--ms-bg); }
+    button:disabled { opacity: .45; cursor: default; }
+    button:focus-visible, #stage:focus-visible { outline: var(--ms-border-w-strong) solid var(--ms-paper); outline-offset: 2px; }
+    #stage { position: relative; width: 100%; height: min(62vh, 640px); min-height: 300px; border: var(--ms-border-w) solid var(--ms-line); background: var(--ms-bg); overflow: hidden; touch-action: none; }
+    #stage canvas { display: block; image-rendering: pixelated; }
+    #meter { position: absolute; left: var(--ms-space-2); top: var(--ms-space-2); z-index: var(--ms-z-hud); background: var(--ms-plate); padding: var(--ms-space-2) var(--ms-space-3);
+      border-radius: var(--ms-radius-m); font-size: var(--ms-body-s); pointer-events: none; min-width: 180px; }
+    #meter b { font-size: var(--ms-body-l); }
+    #meter .ok { color: var(--ms-ok); } #meter .warn { color: var(--ms-paper); } #meter .bad { color: var(--ms-accent); }
+    .card { background: var(--ms-surface); border: var(--ms-border-w) solid var(--ms-border); border-radius: var(--ms-radius-l); padding: var(--ms-space-3) var(--ms-space-4); margin-top: var(--ms-space-3); }
+    .card h2 { font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-paper); margin: 0 0 var(--ms-space-2); }
+    table { width: 100%; border-collapse: collapse; font-size: var(--ms-body-s); }
+    th, td { text-align: left; padding: var(--ms-space-1) var(--ms-space-2) var(--ms-space-1) 0; border-bottom: 1px solid var(--ms-raised); }
+    th { font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-text-quiet); }
+    footer { margin: var(--ms-space-5) 0; font-size: var(--ms-body-s); color: var(--ms-text-quiet); }
+    a { color: var(--ms-paper); }
+    @media (max-height: 499px) { #stage { height: 72vh; } h1 { font-size: var(--ms-body-l); } }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">DEV · 3D SWARM TEST</p>
+  <h1>Can real 3D keep up with a swarm on a phone?</h1>
+  <p>View E from the look test, now with the game's real pixel hero and Bills standing in the 3D room. Push the swarm up and watch the frame meter. Tap Run test for a 30 second check you can send me.</p>
+
+  <div class="bar" role="group" aria-label="Swarm size">
+    <span class="label">BILLS</span>
+    <button data-n="16">16</button><button data-n="50">50</button><button data-n="150" aria-pressed="true">150</button><button data-n="300">300</button>
+  </div>
+  <div class="bar" role="group" aria-label="View">
+    <span class="label">VIEW</span>
+    <button data-zoom="1">Wide 1×</button><button data-zoom="2" aria-pressed="true">Close 2×</button>
+    <button id="walls-btn" aria-pressed="true">Near walls cut</button>
+    <button id="rooms-btn" aria-pressed="false">9 rooms</button>
+    <button id="merge-btn" aria-pressed="true">Room merged</button>
+  </div>
+  <div class="bar">
+    <button id="run-btn" class="primary">Run test</button>
+  </div>
+
+  <div id="stage" tabindex="0" aria-label="3D room. Use WASD or arrow keys, or drag, to walk.">
+    <div id="meter" aria-live="off">Loading three.js…</div>
+  </div>
+
+  <section class="card" aria-labelledby="res-h">
+    <h2 id="res-h">TEST RESULTS</h2>
+    <p id="res-note">Run test steps through 16, 50, 150 and 300 Bills for about 7 seconds each, at Close 2× with the room merged, then puts things back. Keep the phone still while it runs.</p>
+    <table id="res"><thead><tr><th>BILLS</th><th>AVERAGE</th><th>WORST FRAME</th><th>DRAW CALLS</th></tr></thead><tbody></tbody></table>
+    <p id="device" style="margin-top:8px"></p>
+  </section>
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">HOW TO READ IT</h2>
+    <p><b>60 fps</b> is smooth, and what the game runs at now. <b>Under 50</b> you start to feel it. <b>Under 30</b> it plays badly. "Worst frame" is the slowest single frame in the last two seconds: over 33 ms is a visible hitch.</p>
+    <p><b>Room merged</b> draws all the furniture of one material in one go (about 15 draw calls a frame for the whole room). Turn it off to see the look test's version, one draw per box. <b>9 rooms</b> adds eight more copies around this one, closer to a real level's load. Bills are one draw call however many there are.</p>
+  </section>
+  <footer>Dev page: a test, not part of the game. <a href="../">All dev pages</a> · <a href="../look-test/">Look test</a>. Uses the look test's room (dev/look-test/room.json) and today's hero and Bill art.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="stress.js?v=1"></script>
+</body>
+</html>

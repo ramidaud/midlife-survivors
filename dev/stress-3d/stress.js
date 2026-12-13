@@ -1,0 +1,314 @@
+/* 3D swarm stress test (dev page, Dec 13 2026). View E from the look test: three.js r128, iso camera (45 degrees round,
+   30 degrees down), the look-test blockout, and the game's real pixel hero and Bills standing in it as flat sprites.
+   World coordinates are the game's (x right, y down, px). three.js: X = x, Z = y, Y = height. */
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const meter = $('#meter'), stage = $('#stage');
+  if (!window.THREE) { meter.textContent = 'three.js could not load. Check the connection and reload.'; return; }
+  const T = THREE;
+  const HERO_SPEED = 230, BILL_SPEED = 84;          // src/data/player.js, src/data/enemies.js (bill)
+  const START = [-704, -480];
+  const ROOM_STEP = [768, 576];                     // spacing of the copies in "9 rooms"
+  const state = { n: 150, zoom: 2, cut: true, rooms: false, merged: true };
+
+  // ---------------------------------------------------------------- input: screen directions, turned onto the diamond like view C
+  const held = new Set(); let drag = null;
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) { held.add(k); if (document.activeElement === stage) e.preventDefault(); } });
+  addEventListener('keyup', e => held.delete(e.key.toLowerCase()));
+  addEventListener('blur', () => held.clear());
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; stage.setPointerCapture(e.pointerId); stage.focus(); });
+  stage.addEventListener('pointermove', e => { if (drag) { drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y; } });
+  ['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, () => drag = null));
+  function input() {
+    let x = 0, y = 0;
+    if (held.has('a') || held.has('arrowleft')) x--; if (held.has('d') || held.has('arrowright')) x++;
+    if (held.has('w') || held.has('arrowup')) y--; if (held.has('s') || held.has('arrowdown')) y++;
+    if (drag && Math.hypot(drag.dx, drag.dy) > 12) { x = drag.dx; y = drag.dy; }
+    const pad = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g) : null;
+    if (pad && Math.hypot(pad.axes[0] || 0, pad.axes[1] || 0) > .25) { x = pad.axes[0]; y = pad.axes[1]; }
+    const m = Math.hypot(x, y); if (!m) return [0, 0];
+    x /= m; y /= m;
+    return [(x + y) / Math.SQRT2, (y - x) / Math.SQRT2];
+  }
+
+  // ---------------------------------------------------------------- collision (the look test's footprints)
+  const hit = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
+  const shift = (fp, x, y) => [fp[0] + x, fp[1] + x, fp[2] + y, fp[3] + y];
+  let ROOM, blockers = [], bounds, heroFp, billFp;
+  // A coarse grid of blockers so 300 Bills can check collisions cheaply
+  const CELL = 64; let grid = new Map();
+  function indexBlockers() {
+    grid = new Map();
+    blockers.forEach((b, i) => {
+      for (let gx = Math.floor(b[0] / CELL); gx <= Math.floor(b[1] / CELL); gx++)
+        for (let gy = Math.floor(b[2] / CELL); gy <= Math.floor(b[3] / CELL); gy++) {
+          const k = gx + ',' + gy; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i);
+        }
+    });
+  }
+  function free(fp) {
+    const seen = new Set();
+    for (let gx = Math.floor(fp[0] / CELL); gx <= Math.floor(fp[1] / CELL); gx++)
+      for (let gy = Math.floor(fp[2] / CELL); gy <= Math.floor(fp[3] / CELL); gy++)
+        for (const i of grid.get(gx + ',' + gy) || []) { if (seen.has(i)) continue; seen.add(i); if (hit(fp, blockers[i])) return false; }
+    return true;
+  }
+  function move(a, fp, dx, dy) {
+    if (dx && free(shift(fp, a.x + dx, a.y))) a.x += dx;
+    if (dy && free(shift(fp, a.x, a.y + dy))) a.y += dy;
+    a.x = Math.max(bounds[0], Math.min(bounds[1], a.x)); a.y = Math.max(bounds[2], Math.min(bounds[3], a.y));
+  }
+
+  // ---------------------------------------------------------------- three.js scene
+  let renderer, scene, camera, sun, target, post, postCam, heroMesh, billMesh, shadowMesh, roomSets = {};
+  const hero = { x: START[0], y: START[1] }; let bills = [];
+  const dummy = new T.Object3D();
+
+  function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  function build() {
+    renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    stage.appendChild(renderer.domElement);
+    scene = new T.Scene(); scene.background = new T.Color(ROOM.palette.void);
+    const mats = {};
+    const mat = name => mats[name] || (mats[name] = new T.MeshLambertMaterial({ color: ROOM.palette[ROOM.ramps[name][2]] }));
+    // Boxes, either merged into one geometry per material (few draw calls) or one mesh per box (the look test's way)
+    const offsets = [];
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) offsets.push([i * ROOM_STEP[0], j * ROOM_STEP[1], i === 0 && j === 0]);
+    const near = o => o.kind === 'wall' && (o.side === 's' || o.side === 'e');
+    const sets = { base: [], full: [], cut: [] };
+    for (const o of ROOM.objects) {
+      const set = !near(o) ? 'base' : o.id.includes('_cut_') ? 'cut' : 'full';
+      if (o.kind === 'wall' && !near(o) && o.id.includes('_cut_')) continue;
+      for (const q of o.parts) sets[set].push(q);
+    }
+    const boxGeo = ([x0, x1, y0, y1, z0, z1], ox, oy) => {
+      const g = new T.BoxGeometry(x1 - x0, z1 - z0, y1 - y0);
+      g.translate((x0 + x1) / 2 + ox, (z0 + z1) / 2, (y0 + y1) / 2 + oy); return g;
+    };
+    function merged(parts, center) {
+      // one BufferGeometry per material: walk each box's 6 faces (+x,-x,+y top,-y,+z,-z) into the material's arrays
+      const acc = {};
+      const addFace = (name, g, grp) => {
+        const a = acc[name] || (acc[name] = { p: [], n: [] });
+        const pos = g.attributes.position.array, nor = g.attributes.normal.array, idx = g.index.array;
+        for (let k = grp.start; k < grp.start + grp.count; k++) { const v = idx[k] * 3; a.p.push(pos[v], pos[v + 1], pos[v + 2]); a.n.push(nor[v], nor[v + 1], nor[v + 2]); }
+      };
+      for (const [ox, oy, isCenter] of offsets) {
+        if (center !== undefined && center !== isCenter) continue;
+        for (const q of parts) {
+          const g = boxGeo(q, ox, oy), [, , , , , , mt, ms] = q;
+          g.groups.forEach((grp, gi) => addFace(gi === 2 ? mt : ms, g, grp)); g.dispose();
+        }
+      }
+      const group = new T.Group();
+      for (const [name, a] of Object.entries(acc)) {
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(a.p, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(a.n, 3));
+        const m = new T.Mesh(geo, mat(name)); m.castShadow = m.receiveShadow = true; group.add(m);
+      }
+      return group;
+    }
+    function separate(parts, center) {
+      const group = new T.Group();
+      for (const [ox, oy, isCenter] of offsets) {
+        if (center !== undefined && center !== isCenter) continue;
+        for (const q of parts) {
+          const m = new T.Mesh(boxGeo(q, ox, oy), [mat(q[7]), mat(q[7]), mat(q[6]), mat(q[7]), mat(q[7]), mat(q[7])]);
+          m.castShadow = m.receiveShadow = true; group.add(m);
+        }
+      }
+      return group;
+    }
+    // every combination built once, shown or hidden by the buttons
+    for (const kind of ['merged', 'separate']) for (const which of ['center', 'around']) for (const set of ['base', 'full', 'cut']) {
+      const g = (kind === 'merged' ? merged : separate)(sets[set], which === 'center');
+      roomSets[[kind, which, set].join('/')] = g; scene.add(g);
+    }
+    // floors
+    const r = ROOM.room, [x0, x1, y0, y1] = r.interior;
+    const floors = new T.Group(); scene.add(floors);
+    for (const [ox, oy, isCenter] of offsets) {
+      const f = new T.Mesh(new T.PlaneGeometry(x1 - x0 + 2 * r.wallT, y1 - y0 + 2 * r.wallT), mat('carpet'));
+      f.rotation.x = -Math.PI / 2; f.position.set((x0 + x1) / 2 + ox, 0, (y0 + y1) / 2 + oy); f.receiveShadow = true; f.userData.center = isCenter; floors.add(f);
+      for (const [a, b, c, d] of r.corridors) {
+        const p = new T.Mesh(new T.PlaneGeometry(b - a, d - c), mat('woodfloor')); p.rotation.x = -Math.PI / 2;
+        p.position.set((a + b) / 2 + ox, 0, (c + d) / 2 + oy); p.receiveShadow = true; p.userData.center = isCenter; floors.add(p);
+      }
+    }
+    roomSets.floors = floors;
+    // light from the top-left of the screen; the shadow map follows the hero
+    scene.add(new T.AmbientLight(0xffffff, .6));
+    sun = new T.DirectionalLight(0xffffff, .7); scene.add(sun.target);
+    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 3;
+    Object.assign(sun.shadow.camera, { left: -500, right: 500, top: 500, bottom: -500, near: 1, far: 2000 }); scene.add(sun);
+    camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
+    // sprites: flat pictures turned to face the camera, standing on their foot point
+    const loader = new T.TextureLoader();
+    const tex = src => { const t = loader.load(src); t.magFilter = T.NearestFilter; t.minFilter = T.NearestFilter; t.generateMipmaps = false; return t; };
+    // one world px reads as sqrt(2) screen px across in this camera, so a w px picture is w / sqrt(2) world units wide
+    const spriteGeo = (w, h) => { const g = new T.PlaneGeometry(w / Math.SQRT2, h / Math.SQRT2); g.translate(0, h / Math.SQRT2 / 2, 0); return g; };
+    const spriteMat = t => new T.MeshBasicMaterial({ map: t, alphaTest: .5, side: T.DoubleSide });
+    heroMesh = new T.Mesh(spriteGeo(56, 60), spriteMat(tex('../look-test/today/hero.png'))); scene.add(heroMesh);
+    billMesh = new T.InstancedMesh(spriteGeo(32, 36), spriteMat(tex('../look-test/today/art_bill.png')), 300); billMesh.count = 0; scene.add(billMesh);
+    const blob = new T.CircleGeometry(1, 12); blob.rotateX(-Math.PI / 2);
+    shadowMesh = new T.InstancedMesh(blob, new T.MeshBasicMaterial({ color: ROOM.palette.navy, transparent: true, opacity: .45, depthWrite: false }), 301);
+    shadowMesh.count = 0; shadowMesh.renderOrder = 1; scene.add(shadowMesh);
+    // palette pass: render small, snap to the devlog palette, enlarge with hard edges
+    target = new T.WebGLRenderTarget(4, 4, { minFilter: T.NearestFilter, magFilter: T.NearestFilter });
+    const pal = Object.values(ROOM.palette).map(h => new T.Color(h));
+    const quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+      uniforms: { tex: { value: target.texture }, pal: { value: pal.map(c => new T.Vector3(c.r, c.g, c.b)) } },
+      vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: `uniform sampler2D tex; uniform vec3 pal[${pal.length}]; varying vec2 v;
+        void main(){ vec3 c = texture2D(tex, v).rgb; vec3 best = pal[0]; float bd = 9.;
+          for (int i = 0; i < ${pal.length}; i++) { vec3 d = c - pal[i]; float e = dot(d, d); if (e < bd) { bd = e; best = pal[i]; } }
+          gl_FragColor = vec4(best, 1.); }` }));
+    post = new T.Scene(); post.add(quad); postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  }
+
+  function applyRoom() {
+    for (const [k, g] of Object.entries(roomSets)) {
+      if (k === 'floors') { g.children.forEach(f => f.visible = f.userData.center || state.rooms); continue; }
+      const [kind, which, set] = k.split('/');
+      g.visible = kind === (state.merged ? 'merged' : 'separate') && (which === 'center' || state.rooms) &&
+        (set === 'base' || set === (state.cut ? 'cut' : 'full'));
+    }
+  }
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight, z = state.zoom;
+    const rw = Math.ceil(w / z), rh = Math.ceil(h / z);
+    renderer.setSize(rw, rh, false); target.setSize(rw, rh);
+    Object.assign(renderer.domElement.style, { width: rw * z + 'px', height: rh * z + 'px' });
+    const u = Math.SQRT1_2;   // one world px along x = one render px across, like view C
+    Object.assign(camera, { left: -rw / 2 * u, right: rw / 2 * u, top: rh / 2 * u, bottom: -rh / 2 * u }); camera.updateProjectionMatrix();
+  }
+  const EL = 30 * Math.PI / 180, YAW_Q = new T.Quaternion();
+  function aim(x, y) {
+    camera.position.set(x + Math.cos(EL) * 1500 * Math.SQRT1_2, Math.sin(EL) * 1500, y + Math.cos(EL) * 1500 * Math.SQRT1_2);
+    camera.lookAt(x, 0, y);
+    sun.position.set(x - 260, 520, y - 300); sun.target.position.set(x, 0, y);
+    YAW_Q.copy(camera.quaternion);
+  }
+
+  // ---------------------------------------------------------------- swarm
+  function spawn(n) {
+    const rnd = mulberry(1240), [x0, x1, y0, y1] = ROOM.room.interior;
+    bills = []; let tries = 0;
+    const gap = n > 150 ? 18 : 28;
+    while (bills.length < n && tries++ < 20000) {
+      const x = x0 + 16 + rnd() * (x1 - x0 - 32), y = y0 + 16 + rnd() * (y1 - y0 - 32);
+      if (Math.hypot(x - hero.x, y - hero.y) < 140) continue;
+      if (!free(shift(billFp, x, y)) || bills.some(b => Math.abs(b.x - x) < gap && Math.abs(b.y - y) < gap)) continue;
+      bills.push({ x, y });
+    }
+    while (bills.length < n) bills.push({ x: x0 + 20 + rnd() * 600, y: y1 - 20 });   // packed room: the rest wait by the south wall
+    billMesh.count = bills.length; shadowMesh.count = bills.length + 1;
+  }
+  function step(dt) {
+    const [ix, iy] = input();
+    if (ix || iy) move(hero, heroFp, ix * HERO_SPEED * dt, iy * HERO_SPEED * dt);
+    // separation through a small grid, so 300 Bills stay cheap
+    const sep = state.n > 150 ? 18 : 28, cells = new Map(), key = (x, y) => Math.floor(x / 32) + ',' + Math.floor(y / 32);
+    for (const b of bills) { const k = key(b.x, b.y); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(b); }
+    for (const b of bills) {
+      let dx = hero.x - b.x, dy = hero.y - b.y; const d = Math.hypot(dx, dy);
+      if (d > 34) { dx /= d; dy /= d; } else { dx = dy = 0; }
+      const cx = Math.floor(b.x / 32), cy = Math.floor(b.y / 32);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cells.get((cx + i) + ',' + (cy + j)) || []) {
+        if (o === b) continue; const ex = b.x - o.x, ey = b.y - o.y, e = Math.hypot(ex, ey);
+        if (e > 0 && e < sep) { dx += ex / e * .8; dy += ey / e * .8; }
+      }
+      const m = Math.hypot(dx, dy) || 1;
+      move(b, billFp, dx / m * BILL_SPEED * dt, dy / m * BILL_SPEED * dt);
+    }
+  }
+  function draw() {
+    aim(hero.x, hero.y - 32);
+    heroMesh.position.set(hero.x, 0, hero.y); heroMesh.quaternion.copy(YAW_Q);
+    bills.forEach((b, i) => {
+      dummy.position.set(b.x, 0, b.y); dummy.quaternion.copy(YAW_Q); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); billMesh.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(b.x, .5, b.y); dummy.quaternion.identity(); dummy.scale.set(12, 1, 6); dummy.updateMatrix(); shadowMesh.setMatrixAt(i, dummy.matrix);
+    });
+    dummy.position.set(hero.x, .5, hero.y); dummy.quaternion.identity(); dummy.scale.set(18, 1, 8); dummy.updateMatrix(); shadowMesh.setMatrixAt(bills.length, dummy.matrix);
+    billMesh.instanceMatrix.needsUpdate = true; shadowMesh.instanceMatrix.needsUpdate = true;
+    renderer.setRenderTarget(target); renderer.render(scene, camera);
+    stats.calls = renderer.info.render.calls; stats.tris = renderer.info.render.triangles;
+    renderer.setRenderTarget(null); renderer.render(post, postCam);
+  }
+
+  // ---------------------------------------------------------------- frame meter
+  const stats = { frames: [], calls: 0, tris: 0 };
+  function meterText() {
+    const now = performance.now(), recent = stats.frames.filter(f => now - f.t < 2000);
+    if (recent.length < 2) return;
+    const avgMs = recent.reduce((s, f) => s + f.dt, 0) / recent.length, fps = 1000 / avgMs, worst = Math.max(...recent.map(f => f.dt));
+    const cls = fps >= 55 ? 'ok' : fps >= 45 ? 'warn' : 'bad';
+    meter.innerHTML = `<b class="${cls}">${Math.round(fps)} fps</b><br>worst frame ${Math.round(worst)} ms<br>${state.n} Bills · ${stats.calls} draw calls<br>${Math.round(stats.tris / 1000)}k triangles`;
+    return { fps, worst };
+  }
+  let last = performance.now(), meterAt = 0;
+  function frame(now) {
+    const dt = Math.min(now - last, 100); last = now;
+    stats.frames.push({ t: now, dt }); if (stats.frames.length > 400) stats.frames.splice(0, 100);
+    step(dt / 1000); draw();
+    if (now - meterAt > 250) { meterText(); meterAt = now; }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------------------------------------------------------------- buttons
+  const press = (sel, attr, val) => $$(sel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
+  function set(opts) {
+    Object.assign(state, opts);
+    press('[data-n]', 'n', state.n); press('[data-zoom]', 'zoom', state.zoom);
+    $('#walls-btn').setAttribute('aria-pressed', String(state.cut)); $('#walls-btn').textContent = state.cut ? 'Near walls cut' : 'Near walls full';
+    $('#rooms-btn').setAttribute('aria-pressed', String(state.rooms));
+    $('#merge-btn').setAttribute('aria-pressed', String(state.merged)); $('#merge-btn').textContent = state.merged ? 'Room merged' : 'One mesh per box';
+    if (opts.n !== undefined) spawn(state.n);
+    applyRoom(); resize();
+  }
+  $$('[data-n]').forEach(b => b.onclick = () => set({ n: +b.dataset.n }));
+  $$('[data-zoom]').forEach(b => b.onclick = () => set({ zoom: +b.dataset.zoom }));
+  $('#walls-btn').onclick = () => set({ cut: !state.cut });
+  $('#rooms-btn').onclick = () => set({ rooms: !state.rooms });
+  $('#merge-btn').onclick = () => set({ merged: !state.merged });
+  new ResizeObserver(() => renderer && resize()).observe(stage);
+
+  // Run test: 16, 50, 150, 300 Bills for about 7 s each at Close 2x, merged, near walls cut, one room
+  $('#run-btn').onclick = async () => {
+    const btn = $('#run-btn'), before = { ...state }, tb = $('#res tbody');
+    btn.disabled = true; tb.innerHTML = '';
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    for (const n of [16, 50, 150, 300]) {
+      btn.textContent = `Testing ${n} Bills…`;
+      set({ n, zoom: 2, merged: true, cut: true, rooms: false });
+      hero.x = START[0]; hero.y = START[1];
+      await wait(1500); stats.frames = [];
+      await wait(5500);
+      const fr = stats.frames, avg = 1000 / (fr.reduce((s, f) => s + f.dt, 0) / fr.length);
+      const sorted = fr.map(f => f.dt).sort((a, b) => a - b), p99 = sorted[Math.floor(sorted.length * .99)] || 0;
+      tb.insertAdjacentHTML('beforeend', `<tr><td>${n}</td><td>${Math.round(avg)} fps</td><td>${Math.round(Math.max(...sorted))} ms (99% under ${Math.round(p99)} ms)</td><td>${stats.calls}</td></tr>`);
+    }
+    set(before); btn.textContent = 'Run test again'; btn.disabled = false;
+    const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    $('#device').textContent = `Device: ${dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'graphics chip not reported'} · screen ${screen.width}×${screen.height} · ${navigator.userAgent.includes('iPhone') ? 'iPhone' : navigator.platform}`;
+  };
+
+  // ---------------------------------------------------------------- start
+  fetch('../look-test/room.json').then(r => r.json()).then(room => {
+    ROOM = room;
+    heroFp = room.hero.fp; billFp = room.bill.fp;
+    const r = room.room, [x0, x1, y0, y1] = r.interior, Tw = r.wallT, [d0, d1] = r.door;
+    blockers = room.objects.filter(o => !(o.kind === 'wall' && o.id.includes('_cut_'))).map(o => o.fp);
+    blockers.push([x0 - Tw - 200, x0 - Tw, y0 - 300, d0], [x0 - Tw - 200, x0 - Tw, d1, y1 + 300],
+                  [x1 + Tw, x1 + Tw + 200, y0 - 300, d0], [x1 + Tw, x1 + Tw + 200, d1, y1 + 300]);
+    bounds = [x0 - Tw - 96 + 24, x1 + Tw + 96 - 24, y0 - Tw, y1 + Tw];
+    indexBlockers();
+    build(); set({ n: state.n });
+    requestAnimationFrame(frame);
+    window.Stress = { set, state, stats, meterText, hero, get bills() { return bills; } };
+  }).catch(e => { meter.textContent = 'The room could not load: ' + e.message; });
+})();
