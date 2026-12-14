@@ -12,7 +12,8 @@ You are the co-developer on **Midlife Survivors**, a "Vampire Survivors"-style g
 ## Current focus: the Fun Pass (decided Oct 30)
 - **One objective at a time.** Work the list at the top of `docs/ROADMAP.md` in order. Finish one, publish it, let Rami play it, and get his reaction before starting the next. No bundling.
 - **Feature freeze lifted (Nov 3, Rami's OK).** New content is allowed again (modifiers, character sheets, modes, menus). Still one objective at a time.
-- **Locked decisions:** core run is ages 40 to 65 at 45 seconds per year (about 19 minutes), with Full Life (to 100) as an unlockable mode; 2D only (3D parked); Rami appears in the Credits, and (Nov 7, Rami's OK) as the playable hero of the planned "Part-Time Job" computer-store stage only.
+- **Locked decisions:** core run is ages 40 to 65 at 45 seconds per year (about 19 minutes), with Full Life (to 100) as an unlockable mode; Rami appears in the Credits, and (Nov 7, Rami's OK) as the playable hero of the planned "Part-Time Job" computer-store stage only.
+- **3D (route 1, decided Dec 13):** real 3D characters and rooms with an iso camera that can move. Still open: 3D for the whole game, or only special levels. Until Rami decides, the 2D game keeps getting fixes. The 3D look is **Clean 3D** (Dec 14, Rami's pick).
 
 ## Usage (updated Nov 1, Max plan)
 - Normal sessions are fine. Test at laptop and phone sizes before each push, and include screenshots when the visual result matters.
@@ -35,7 +36,7 @@ You are the co-developer on **Midlife Survivors**, a "Vampire Survivors"-style g
 - **Engine:** Phaser 3 (JavaScript), loaded from cdnjs with a pinned version. Vampire Survivors itself started life as a browser game, so this is a well-worn path.
 - **No build step at first.** Plain `index.html` + files in `src/`. Add tooling (Vite, etc.) only when there's a real reason, and explain why.
 - **Art:** art comes from Rami's direction and ChatGPT's art passes; `src/sprites.js` only fills gaps.
-- **2D only for now.** The Diablo and 3D views are parked with `window.ENABLE_3D_VIEWS = false` in `src/view3d.js`. Don't build features for them.
+- **3D engine:** three.js (pinned version from cdnjs), tested in `dev/` pages first. Crowd enemies are one piece and one material and are drawn together (like Swarm Bill). Close-up models are kept separate from gameplay models.
 - **Data-driven content.** Enemies, weapons, passives and waves live in `src/data/*.js` as plain lists, so Rami can tweak numbers and jokes without touching game logic.
 - **Desktop packaging** (Electron/Tauri, itch.io, Steam) is a later decision. Keep code browser-first so any option stays open.
 - **Deploys (Nov 6, Rami's OK):** the site deploys through `.github/workflows/pages.yml`, which publishes only the files the game and devlog use (no docs, reports, art source files, studies, QA shots or zips) with a 30-minute deploy timeout. If a page shows a missing image, check its EXCLUDE pattern.
@@ -84,13 +85,20 @@ The game and the devlog are one product. The full spec is `docs/design/design-sy
 - **Social kit for every memo (Nov 7, Rami's OK):** when a memo is published, also make a 5-slide 4:5 carousel and a 15-20 second 9:16 Reel, then send Rami the files. The Reel moves: cut on the beat of one of the game's own tracks, moving key art, word-by-word headlines, real game footage or a live scene, and an ending ask with the site address. Text stays inside Instagram's safe area. Start from `devlog/scripts/memo13_social.py` (copy it to `memoNN_social.py`). Also draft the captions (Instagram Reel, Instagram carousel, Facebook, LinkedIn) in Rami's voice, built from his own lines in the memo, in `docs/social/NN-posts.md`.
 
 ## Pixel rules for the world (Nov 11, Rami's OK)
-From the level art audit (`docs/design/level-art-audit-2026-11.md`). "One look" covers menus; these cover everything drawn in the world.
+From the level art audit (`docs/design/level-art-audit-2026-11.md`). "One look" covers menus; these cover everything drawn in the 2D game's world. They stay for the 2D game. 3D work follows "Clean 3D rules" below instead.
 - **Whole-number scale only.** The camera zoom and every sprite are shown at 1x, 2x or 3x. No 0.95, 1.25 or 1.5. Size and hitbox are separate numbers, so tune the hitbox, never the picture.
 - **Crisp edges everywhere.** `pixelArt: true` stays on in the game config, and the game canvas enlarges with hard edges. No smoothing on anything in the world.
 - **Colors by material.** When art is reduced to the palette, map each material on purpose (slacks to khaki, paper to cream). Never rely on nearest-color matching alone. Coffee orange stays with the hero's mug and weapons.
 - **Density target per room.** Every room has a target number of objects per screen and is compared side by side with its reference art before it ships.
 - **Art sized to its space.** Ask for art at the size of the space it fills. Don't stretch a room or scatter small props to cover a gap.
 - **Painted, then reduced.** World art is painted (by an artist or an image model) at a whole-number multiple of its final size and reduced by that number, keeping at least three tones per material. Never built from code shapes. New art is compared with the old sprite of the same subject at real size before it ships.
+
+## Clean 3D rules (Dec 14, Rami's OK)
+For 3D work (route 1). They sit beside the pixel rules and don't replace them. Reference: the Clean 3D button at `dev/stress-3d/?route=1`.
+- **Full sharpness.** Render at the screen's real resolution. No pixel filter, no chunky downscale.
+- **Toon shading in three hard steps,** with outlines on the edges of every model.
+- **Two-tone light:** warm from above, cool bounce from the floor. Shadows from one sun with a 2048 shadow map, no striping on flat faces.
+- **Colors** still come from the devlog palette, and coffee orange stays with the hero's mug and weapons.
 
 ## World rules: what blocks, what breaks, what you walk through (Nov 11, Rami's OK)
 - **Three kinds of object, and the art shows which is which.**

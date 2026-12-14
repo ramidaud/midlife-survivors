@@ -2726,3 +2726,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The 2D game stays untouched for now. Next: the CLAUDE.md rule changes (waiting on Rami's OK), then the look and a plan for moving the game over.
 - Filed ChatGPT's Codex handoff plus Claude's update for Codex (`docs/handoffs/claude-to-codex-bill-swarm.md`), since the GPU and iPhone tests ChatGPT listed as open are done.
 - Rami is moving the Claude work to Claude Code too. Handoff: `docs/handoffs/claude-code-handoff.md` (also at the top of the Mac folder).
+
+## 2026-12-14: CLAUDE.md updated for 3D, Clean 3D picked (Rami, Claude)
+- Rami OK'd the route 1 rule changes with edits: the iso camera can move, and it's still open whether 3D covers the whole game or only special levels. Until he decides, the 2D game keeps getting fixes.
+- CLAUDE.md now has three.js as the 3D engine (crowd enemies one piece, close-up models separate), and the pixel rules stay for the 2D game.
+- Rami picked **Clean 3D** for the look. New "Clean 3D rules" section in CLAUDE.md sits beside the pixel rules.
+- Work moved from the claude.ai chat to Claude Code project threads. Next decision: the light gameplay Artie brief for Codex.
