@@ -2770,3 +2770,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Codex built "Cinema IV", a close-up Artie with yarn-textured hair and beard, 16 facial reactions and a short acting test. The files live on Rami's Mac in `studio/3d/Artie-Cinema-04/`.
 - It's the same Artie design as v07, but softer than Clean 3D, about twice as heavy, and without a mug.
 - Rami's pick: **Cinema IV is for social and devlog renders only.** v07 stays the close-up Artie in the game, so the mug grip and gameplay Artie work carry on unchanged.
+
+## 2026-12-14: Swarm Bill walks without skating or spinning (Codex, Rami, Claude)
+- Codex's fixes for the 3D test page: Bill now steps by how far he actually moves (four steps a second at full speed), so his shoes stay planted, and he slows his steps when a desk blocks him.
+- He faces Artie with a turn limit and ignores neighbours' shoves, so packed crowds stop spinning in place.
+- Claude reviewed it and Rami said land it. Test page only, so no game version bump. Next: Rami checks it on his iPhone at midlifesurvivors.com/dev/stress-3d/?route=1 (Swarm Bill, Clean 3D, Close 2×).
