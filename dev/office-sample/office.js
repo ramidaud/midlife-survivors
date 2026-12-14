@@ -31,7 +31,7 @@
   const CORRIDOR = 2.6;                            // corridor behind the far-right wall
   const DOORS = [[-4.5, -2.5], [2.5, 4.5]];        // two 2.0 m doorways for a clean loop
 
-  const state = { n: 50, zoom: 'close' };
+  const state = { n: 50, zoom: 'close', shade: 'soft' };
   let yaw = -45, yawGoal = -45; // camera at near-left (-x, +z): windows far left, door wall far right
 
   // ---------------------------------------------------------------- input
@@ -541,6 +541,7 @@
       buildRoomShellAndProps(desk.scene, props.scene);
       placeArtie(artie);
       makeSwarm(bill.scene);
+      applyShade();
     });
   }
 
@@ -701,15 +702,44 @@
 
   // ---------------------------------------------------------------- buttons
   const press = (sel, attr, val) => $$(sel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))));
+  // Shading compare (Claude, Dec 14): 'soft' = this page's own setup (accurate screen color, warm sun),
+  // 'punchy' = the Route 1 swarm test's setup (no screen-color step, white sun, more flat fill), same models.
+  const shadeOrig = new Map();
+  function applyShade() {
+    if (!scene) return;
+    const punchy = state.shade === 'punchy';
+    scene.traverse(o => {
+      const list = o.isLight ? [o] : o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of list) {
+        if (!shadeOrig.has(m)) shadeOrig.set(m, { c: m.color && m.color.clone(), g: m.groundColor && m.groundColor.clone(), i: m.intensity });
+        const o0 = shadeOrig.get(m);
+        if (o0.c) { m.color.copy(o0.c); if (punchy && !m.isLight) m.color.convertLinearToSRGB(); }
+        if (o0.g) { m.groundColor.copy(o0.g); if (punchy) m.groundColor.convertLinearToSRGB(); }
+        if (!m.isLight) m.needsUpdate = true;
+      }
+    });
+    if (punchy) {
+      ambient.intensity = 0.35; hemi.intensity = 0.45;
+      sun.color.set(0xffffff); sun.intensity = 0.8;
+      hemi.color.copy(shadeOrig.get(hemi).c).convertLinearToSRGB();
+    } else {
+      for (const l of [ambient, hemi, sun]) l.intensity = shadeOrig.get(l).i;
+    }
+    renderer.outputEncoding = punchy ? T.LinearEncoding : T.sRGBEncoding;
+  }
+
   function set(opts) {
     Object.assign(state, opts);
     press('[data-n]', 'n', state.n);
     press('[data-zoom]', 'zoom', state.zoom);
+    press('[data-shade]', 'shade', state.shade);
+    if (opts.shade !== undefined) applyShade();
     if (opts.n !== undefined && ready) spawn(state.n);
     resize();
   }
   $$('[data-n]').forEach(b => b.onclick = () => set({ n: +b.dataset.n }));
   $$('[data-zoom]').forEach(b => b.onclick = () => set({ zoom: b.dataset.zoom }));
+  $$('[data-shade]').forEach(b => b.onclick = () => set({ shade: b.dataset.shade }));
   $('#turn-l').onclick = () => { yawGoal -= 45; };
   $('#turn-r').onclick = () => { yawGoal += 45; };
   new ResizeObserver(() => renderer && resize()).observe(stage);
