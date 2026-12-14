@@ -1,7 +1,7 @@
 // One shared route map. Flood from Artie's cell only when he crosses a grid line.
 window.createCrowd = function(room, src, hero, bills) {
   const {scene, bounds, free, move, patchCleanFinish, toonSteps} = room;
-  const {body, navigation:nav, spawn, pixels, bill} = OFFICE;
+  const {body, navigation:nav, spawn, pixels} = OFFICE;
   const T = THREE, MAX_BILLS = spawn.max, BILL_H = body.bill, BILL_R = body.billRadius;
   const cell = nav.cell, left = bounds.x0, top = bounds.z0;
   const w = Math.floor((bounds.x1-left)/cell)+1, h = Math.floor((bounds.z1-top)/cell)+1;
@@ -90,8 +90,8 @@ window.createCrowd = function(room, src, hero, bills) {
               dx+=ex*push; dz+=ez*push;
             }
           }
-      const scale=dt*bill.speed/pixels/Math.max(1,Math.hypot(dx,dz));
-      move(b,BILL_R,dx*scale,dz*scale);
+      const scale=dt*b.speed/pixels/Math.max(1,Math.hypot(dx,dz));
+      move(b,b.radius,dx*scale,dz*scale);
       const mx=(b.x-b.px)*blend, mz=(b.z-b.pz)*blend;
       b.px+=mx; b.pz+=mz;
       const hx=hero.x-b.px,hz=hero.z-b.pz;
@@ -99,26 +99,33 @@ window.createCrowd = function(room, src, hero, bills) {
         const diff=Math.atan2(hx,hz)-b.face, limit=nav.turn*dt;
         b.face+=T.MathUtils.clamp(Math.atan2(Math.sin(diff),Math.cos(diff))*blend,-limit,limit);
       }
-      b.phase=(b.phase+(mx*Math.sin(b.face)+mz*Math.cos(b.face))/cycle)%1;
+      b.phase=(b.phase+(mx*Math.sin(b.face)+mz*Math.cos(b.face))/(cycle*b.size))%1;
       b.flash-=dt;
     }
   }
   const transform = new T.Matrix4(), tint = new T.Color(), white = new T.Color(1, 1, 1), hit = new T.Color(1, 0.55, 0.48);
+  // Step 3. One shared mesh, including splits and pinwheel defeats.
+  const russet=room.col(room.P.russet);
   function draw() {
     for (let i = 0; i < bills.length; i++) {
       const b = bills[i];
       gait.pose(i,b.phase);
-      tint.copy(b.flash>0 ? hit : white);
-      let scale = swarmScale;
-      if (b.dying) {
+      tint.copy(b.flash>0 ? hit : b.fee ? russet : white);
+      let scale = swarmScale*b.size;
+      if (b.dying && !b.fee) {
         const {pop,swell}=OFFICE.mix;
         const rise=T.MathUtils.clamp((b.t-swell)/(pop-swell),0,1);
         scale*=1+.32*rise;
         tint.setScalar(12);
       }
-      // Bills only turn around Y. Compose that rotation and uniform scale directly.
+      // Keep the simple yaw path except when rolling around the body centre.
       const c=Math.cos(b.face)*scale, s=Math.sin(b.face)*scale;
-      transform.set(c,0,s,b.px, 0,scale,0,0, -s,0,c,b.pz, 0,0,0,1);
+      const roll=b.dying ? (b.fee ? 2*Math.PI*b.t/b.popAt : 0) : b.roll;
+      if (roll) {
+        const x=Math.cos(roll), y=Math.sin(roll), h=BILL_H*b.size/2;
+        transform.set(c*x,-c*y,s,b.px+c/scale*y*h,
+          scale*y,scale*x,0,h*(1-x), -s*x,s*y,c,b.pz-s/scale*y*h, 0,0,0,1);
+      } else transform.set(c,0,s,b.px, 0,scale,0,0, -s,0,c,b.pz, 0,0,0,1);
       billMesh.setMatrixAt(i,transform);
       billMesh.setColorAt(i,tint);
     }

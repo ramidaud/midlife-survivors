@@ -178,3 +178,38 @@ Records Annex looking toward Accounts Payable, x −17.5 m, z −2 m. A quarter-
 These are individual Three.js render counter samples in Chrome with the requested live instance counts. Effects can change the total. Room-only measurements hide characters and effects. The pinned r128 library was supplied locally for the checks.
 
 ready for Rami
+
+## 2026-12-14 · Office run from 40 to 45 (Codex, step 3)
+
+Open `dev/play-3d/` for the full run or `?age=44` for the last 45 seconds. Try again clears the age shortcut. Active play takes 3:45 from age 40. The win sheet counts Bills defeated by coffee, excluding splits and Late Fees. Shortcut runs show time played from the chosen age.
+
+[Age 40](play-3d-run/40.png) · [Age 43](play-3d-run/43.png) · [Age 44.9](play-3d-run/44-9.png) · [Death](play-3d-run/death.png) · [Age 45](play-3d-run/45.png)
+
+Chrome captures at 390 × 844. An automated stick playthrough stepped the simulation at 60 Hz, chose upgrades and reached 45 with 6 HP and 51 Bills paid. The 43, 44.9 and victory shots come from that run. The opening and death shots come from a stationary run. Verified card pauses, restart at 40, both joke lists and the wave data against the 2D source, plus the 14 s and 11 s split deadlines including the age 43 transition.
+
+### Slots through the first boss
+
+| Source kind | 3D model and behavior |
+|---|---|
+| bill | Swarm Bill |
+| spamCall | Swarm Bill until Spam Likely lands |
+| snackAttack | Swarm Bill until Late-Night Donut lands |
+| calendarInvite | Swarm Bill, first listed at the age 45 cutoff |
+| lateFee | Swarm Bill at 75% scale, russet, one hit, pinwheel and scraps |
+
+The table lives in `run.js`. Placeholder slots inherit Bill stats and split behavior. The 2D age and level curves drive the drip, with a 300-slot pool shared by both sizes. Late Fees keep one HP and use the age speed and contact damage ramps. Their pinwheel ends at 160 ms and the gem still appears at 200 ms. The office art, scale, camera, area banner and diagnostic counter are unchanged.
+
+### Busy Close view with mixed enemies
+
+| Enemies | Phone calls | Phone triangles | High calls | High triangles |
+|---|---:|---:|---:|---:|
+| Room alone | 16 | 33,402 | 21 | 191,480 |
+| 16 | 26 | 69,406 | 31 | 227,484 |
+| 150 | 26 | 213,322 | 31 | 371,400 |
+| 300 | 26 | 374,422 | 31 | 532,500 |
+
+Chrome, local pinned Three.js r128, 390 × 844 at x −17.5 m and z −2 m. Samples from `?spot=busy&q=phone&meter=1&bills=150` with the indicated quality and count. Transient effects can change totals. Fixed-count tests hold age 44, stagger overdue times and recycle slots to maintain a mixed crowd. The short diagnostic exercised all seven conditions at 150 enemies.
+
+**Rami's iPhone gate is pending.** Run `dev/play-3d/?diag=1&spot=busy` on Phone. At 60 fps compare frames over 25 ms in both Normal rows with Empty screen and the lighter rows in that run. Then play from 40 to 45 to compare the pressure with 2D. Claude reviews and merges after Rami's OK.
+
+ready for Rami
