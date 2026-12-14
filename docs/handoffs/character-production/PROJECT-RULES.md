@@ -22,7 +22,7 @@ Sprites are baked frames/atlases. A native editable 2D rig requires its own work
 
 ## Current Artie prop task : explicit gate
 
-The user has authorized static grip construction and two-angle proofs. The approved Artie release remains unchanged. The explicit new prop task permits this isolated 3D experiment despite the older game-project rule parking 3D work; it does not authorize changing the playable game. Work in an isolated test scene, with an empty-handed default and a separate orange mug. Fit a hand socket and a socket inside the mug handle; show fingers through the handle, thumb on top, and a relaxed wrist.
+The user has authorized static grip construction and two-angle proofs. The approved Artie release remains unchanged. 3D work is now the chosen route (route 1, Dec 13), but this task still does not authorize changing the playable game. Work in an isolated test scene, with an empty-handed default and a separate orange mug. Fit a hand socket and a socket inside the mug handle; show fingers through the handle, thumb on top, and a relaxed wrist.
 
 **Produce two-angle grip close-ups and obtain the user's grip approval before authoring pickup, held idle, walk/run, or set-down animation.** Do not treat internal QA as that user approval.
 
