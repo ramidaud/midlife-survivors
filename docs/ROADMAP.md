@@ -177,7 +177,7 @@ Things only Rami can do. Claude adds items as they come up and checks them off w
 - [x] Send Kevin the merch zips (he already ran them through Meshy)
 
 **Merch (from the 3D chat)**
-- [ ] Run the Medical Bill turnaround prompt in ChatGPT (`art/merch/medical-bill-turnaround-prompt.md`, attach the sprite) and drop the result in `assets/characters/merch/`
+- [x] Medical Bill turnaround in `assets/characters/merch/` (Codex made it Nov 8; rescued Dec 14 from the Nov 9 backup branch)
 - [x] **Memo 14: Achievement Unlocked: Gaussian Splatting** published Nov 11, with the in-game achievement (V2.29.4) and the social kit (files on Rami's Mac)
 - [x] Posted the Memo 14 kit (Nov 11): Reel, carousel, Story, Facebook, LinkedIn (captions in docs/social/14-posts.md)
 - [x] Memo 14 follow-ups (Nov 11): interactive 3D viewer of Abe, front-facing preview, NYT and Corridor Crew resource links, Z9 icon on the Camera settings card

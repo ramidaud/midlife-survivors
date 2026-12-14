@@ -421,3 +421,11 @@ ready for Rami
 - Blender export passed the GLB and stance checks with 982 triangles, 61,608 bytes, one mesh, one primitive, one vertex-color material and the same six UV part IDs. Source and previous version are in the Workshop.
 - Compare `dev/play-3d/review/spam-likely/rear.png` and `rear-crowd.png`. Checked both rear angles at 390 × 844 and the identical crowd frame with 150 Bills and 150 phones, 56 below Artie. Checked 1280 × 800 too.
 - Claude reviews and opens the PR. Rami rechecks the iPhone with `dev/play-3d/?bills=300&spam=1&meter=1` (meter enables the test).
+
+## 2026-11-08: Medical Bill turnaround (Codex) [done: rescued Dec 14 from the Nov 9 backup branch]
+
+- Built-in imagegen produced a five-view reference from `assets/enemies/medical-bill-v1.png`: front, left side, back, right side, three-quarter front. The corrected render makes the fifth view visibly turned.
+- Deliverables: `assets/characters/merch/medical-bill-turnaround-v1.png` (480x112), `medical-bill-turnaround-v1-4x.png` (1920x448), original generated source, prompt and checks JSON alongside them.
+- Export uses only the six requested character colors plus exact magenta. Each occupied view is 100 pixels high, starts at row 6 and ends at row 105. The enlargement repeats each logical pixel in a 4x4 block.
+- Claude next: inspect the illustrated anatomy and base width against the brief, strip magenta, and package in `art/merch/` for Kevin. Baseline and outer height are normalized; exact head/body proportions, disc geometry, profile consistency and printability are not certified by this image export. The supplied Meshy GLB was left unchanged.
+- Art handoff only. No game run, telemetry, code, runtime version or loader BUILD changes. Fold this art status into ROADMAP, PROGRESS_LOG, GAME_DESIGN and LEARNING_NOTES as relevant when accepting the handoff.
