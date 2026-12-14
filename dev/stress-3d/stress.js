@@ -17,7 +17,8 @@
   // chars (route 1): 'boxes' = blockout boxes, 'animated' = ChatGPT's real Artie and Bill, each Bill its own animated copy,
   // 'frozen' = real Bill merged into one still shape and drawn all at once (shows the triangle cost without the animation cost)
   // 'swarm' = ChatGPT's Swarm Bill (one piece, 1,074 triangles), every Bill in one draw, the waddle done on the graphics chip
-  const state = { chars: 'boxes', n: ROUTE1 ? 50 : 150, zoom: 2, cut: true, rooms: false, merged: true, look: ROUTE1 ? 'clean' : 'pixel' };
+  const GAME_ARTIE = ROUTE1 && new URLSearchParams(location.search).get('artie') === 'game';
+  const state = { chars: GAME_ARTIE ? 'swarm' : 'boxes', n: GAME_ARTIE ? 300 : ROUTE1 ? 50 : 150, zoom: 2, cut: true, rooms: false, merged: true, look: ROUTE1 ? 'clean' : 'pixel' };
   let yaw = 45, yawGoal = 45;   // camera turn in degrees; 45 is the iso corner view
 
   // ---------------------------------------------------------------- input: screen directions, turned onto the diamond like view C
@@ -340,12 +341,13 @@
   const REAL = { loading: null, artie: null, artieMixer: null, artieActs: {}, artieAct: null, bill: null, billClip: null, clones: [], frozen: null, swarm: null, swarmTime: { value: 0 }, swarmMode: { value: 1 } };
   function loadReal() {
     if (REAL.loading) return REAL.loading;
-    const loader = new THREE.GLTFLoader(), got = {}, total = { artie: 15310492, bill: 932220 };
-    const note = () => { const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576; meter.textContent = `Loading Artie and Bill… ${mb.toFixed(1)} of 15.5 MB`; };
+    const loader = new THREE.GLTFLoader(), got = {};
+    const note = () => { const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576; meter.textContent = `Loading Artie and Bill… ${mb.toFixed(1)} MB`; };
     const load = (url, key) => new Promise((ok, fail) => loader.load(url, ok, e => { got[key] = e.loaded; note(); }, fail));
-    REAL.loading = Promise.all([load('models/artie.glb', 'artie'), load('models/bill.glb', 'bill'), load('models/bill-swarm.glb', 'swarm')]).then(([a, b, sw]) => {
+    REAL.loading = Promise.all([load(GAME_ARTIE ? 'models/artie-game.glb?grip=2' : 'models/artie.glb', 'artie'), load('models/bill.glb', 'bill'), load('models/bill-swarm.glb', 'swarm')]).then(([a, b, sw]) => {
       const fit = (root, h) => { const box = new T.Box3().setFromObject(root); root.scale.setScalar(h / (box.max.y - box.min.y)); };
       REAL.artie = a.scene; fit(REAL.artie, 64);
+      if (GAME_ARTIE) applyArtieLook(REAL.artie);
       REAL.artie.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
       scene.add(REAL.artie);
       REAL.artieMixer = new T.AnimationMixer(REAL.artie);
@@ -511,6 +513,11 @@
     $('.eyebrow').textContent = 'DEV · ROUTES · 1 OF 3';
     $('h1').textContent = 'Route 1: full 3D';
     $('main > p:not(.eyebrow)').textContent = 'Everything is a 3D model, the hero and Bills too. Characters: Boxes are the blockout; Real are ChatGPT\'s actual Artie and Bill (a 15 MB download), animated one by one, or Bills frozen into one still shape to show the triangle cost on its own. Swarm Bill is ChatGPT\'s light crowd Bill: one piece, all Bills in one draw, walking on the graphics chip. Lighting and shadows are live, and the camera can turn. Try the three looks: Clean 3D (full screen sharpness, stepped shading and outlines, the Deep Rock Survivor direction), Chunky 3D (the same at a third of the resolution) and Pixel filter (the game\'s palette at game pixels).';
+    if (GAME_ARTIE) {
+      $('h1').textContent = 'Route 1 · Gameplay Artie';
+      $('main > p:not(.eyebrow)').textContent = 'Gameplay Artie with 300 Swarm Bills. Move to switch from idle to the v07 walk.';
+    }
+    $('h1').insertAdjacentHTML('afterend', '<nav><a href="artie.html">Compare motion</a> · <a href="?route=1&artie=game">Gameplay Artie</a> · <a href="?route=1">Original Route 1</a></nav>');
     const bar = document.createElement('div'); bar.className = 'bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Camera turn');
     bar.innerHTML = '<span class="label">CAMERA</span><button id="turn-l">Turn left</button><button id="turn-r">Turn right</button>';
     $('#run-btn').closest('.bar').before(bar);

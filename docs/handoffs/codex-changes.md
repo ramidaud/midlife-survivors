@@ -48,3 +48,15 @@ The earlier Swarm Bill gait and spin fixes remain separate on `codex/swarm-bill-
 
 - Code read through, no bugs found. Still one batch of Bills, so phone speed should hold. iPhone check still to do.
 - **Rami's decision:** land the test page changes on `main`. Dropped the branch's game version bump (V. 2.46.5) and changelog line, because the game itself didn't change.
+
+## 2026-12-13 · Gameplay Artie (Codex)
+
+**Waiting for Rami's side-by-side motion decision.** Branch `codex/game-artie`. Dev previews only. v07 and the playable game are unchanged.
+
+- [Compare the two rigs](../../dev/stress-3d/artie.html) over HTTP. Walk and Idle share a clock across both models. Game uses Route 1's 45° / 30° camera. Close shows the full figure. Grip follows the right hand. Drag to rotate, scrub to pause, or hide the mug.
+- [300 Swarm Bills](../../dev/stress-3d/?route=1&artie=game) starts in Clean 3D at 2× with one merged room. The revised grip build showed 100 fps, 11 ms worst frame and 24 visible scene draw calls on the live meter in the local in-app browser (Apple M1 Ultra, Three r128). Calls vary with camera culling. Rami's Mac and iPhone results are pending.
+- `dev/stress-3d/models/artie-game.glb` is 830,344 bytes, 20 bones and 4,998 triangles. One skinned body (4,710 triangles, baked v07 color atlas) and a detachable mug (288) under RightHand → MugSocket. The three-step material and back-face outlines are applied in the viewer and the optional Route 1 path.
+- Rami flagged the open hand. Rebuilt a fixed gameplay grip from the v17 reference renders with three fingers through the handle, pinky below and thumb on top. Hiding the mug leaves the hand curled. The cup follows wrist tilt. Fine facial detail and finger motion are simplified.
+- Baked v07 Walking (31/30 s) and Idle (338/30 s) directly, folding the omitted neck and intermediate spine transforms into their children and keeping the toes. Compared all 20 world transforms at 32 walk and 339 idle samples in Three r128. Peak position difference was below 0.00063 mm and peak rotation difference below 0.00009°. This checks joint motion only. Hurt and level-up wait for approval.
+- SHA-256 of source `artie.glb` is `8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd`.
+- SHA-256 of `artie-game.glb` is `c69fe1f0a3c9ca16b5eb1ebaa05e5ec9284e32ae1a2ca683da421df67c2ac17a`.
