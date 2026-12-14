@@ -1,3 +1,27 @@
+## 2026-12-14 · Codex · Painted campus round 3
+
+Review `codex/office-surfaces` from `2636cefc`. Claude checks headless and merges. Rami runs the physical iPhone milestone.
+
+The opaque chunk mesh now carries floors, walls and trim. The shader samples padded repeats with explicit mip gradients on WebGL 2. A separate canvas carries wear, labels and flat set dressing. Kit 3 adds 16 Blender pieces to the painted district batch through a third per-triangle atlas selector. A static RGB map projects contact shade and warm and cool pools using existing anchors. LightKit stays at 3 and 8. No navigation, UI or gameplay files changed.
+
+Compare `dev/play-3d/?spot=busy&meter=1&bills=150&nostats=1` against the same URL with `&surfaces=0&decor=0&mood=0`. Each flag also works alone. Local Chrome samples with tilt on, DPR 1, 150 Bills, after 12 animation frames. Counts include live effects and may vary slightly.
+
+| Tier | Before calls / triangles | Round 3 calls / triangles | Visible materials before / after |
+| --- | ---: | ---: | ---: |
+| Phone 390 × 844 | 32 / 251,079 | 31 / 256,535 | 21 / 20 |
+| High 1280 × 800 | 42 / 872,527 | 40 / 884,015 | 23 / 22 |
+
+| Tier and JPEG dimensions | Surface bytes | Kit 3 JPEG inside GLB | GLB bytes | Total added asset bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Phone 1024 × 1024 | 171,467 | 175,699 | 557,256 | 728,723 |
+| High 2048 × 2048 | 879,762 | 671,688 | 1,870,012 | 2,749,774 |
+
+Local Workshop review at `studio/3d/Workshop/assets/office-surfaces/review/index.html` with 32 paired-view PNGs, results.json and diag.json. Open `assets/office-kit-3/build/review.png` for the desk lineup. The scripts and editable sources stay in Workshop.
+
+From dev/play-3d run `node tools/check-office-paint.cjs`, `node tools/check-routes.cjs` and `node tools/check-run.cjs`. All passed. A separate Workshop routes3.cjs pass treated all 38 standing pieces as obstacles and reached all eight tour points and busy with 1.2 m clearance at age 60. Runtime collision is unchanged. The three switches and quality changes worked in both directions.
+
+Local `?diag=1&quick=1&spot=busy` with tilt on, M1 Ultra, Normal 59.97 fps (0 over 25 ms), Meter 59.98 fps (0 over 25 ms), Empty 59.97 fps (0 over 25 ms). Quick check only.
+
 ## 2026-12-14 · Codex · Step 9 · Career save and 401(k) Shop
 
 Review `codex/play-3d-shop` from `origin/main` at `1d999d43`. Claude merges. This base has the step 7 title. When bringing in the separate step 8 title, keep SHOP routed to the benefits sheet and use the career's runsPlayed, bestAge and bestScore for the title counters.

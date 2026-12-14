@@ -38,6 +38,13 @@ const boxes = {
 };
 const aliases = {plant:'prop_plant', water_cooler:'cooler', fridge_note:'fridge', vending_machine_russet:'vending_machine'};
 for (const suffix of cars.slice(1)) aliases['car_compact_campus' + suffix] = 'car_compact_campus';
+const decorBounds = {};
+const decorNames = 'balloon beanbag clubs cones fan heater lost monitors mop moving notes pizza plant_dead recycle trash whiteboard'.split(' ');
+function checkSize(jpeg, size) {
+  const sof = jpeg.indexOf(Buffer.from([255,192]));
+  assert(sof > 0);
+  for (const i of [5,7]) assert.equal(jpeg.readUInt16BE(sof+i), size);
+}
 for (const tier of ['phone', 'high']) {
   const phone = tier === 'phone';
   const reference = {};
@@ -60,6 +67,11 @@ for (const tier of ['phone', 'high']) {
   if (phone) expected.add('desk459');
   for (const kit of [1,2]) checkKit(kit, tier, reference, expected);
   assert.equal(expected.size, 0, [...expected].join());
+  const sheet = fs.readFileSync(path.join(__dirname, '../textures/office-surfaces-' + tier + '.jpg'));
+  checkSize(sheet, phone ? 1024 : 2048);
+  const total = sheet.length + checkKit(3, tier, decorBounds, new Set(decorNames));
+  assert(total <= (phone ? 2500000 : 12000000));
+  console.log(tier, 'round 3 download bytes', total);
 }
 
 function checkKit(kit, tier, reference, expected) {
@@ -70,10 +82,8 @@ function checkKit(kit, tier, reference, expected) {
   assert.equal(doc.images[0].mimeType, 'image/jpeg');
   const view = doc.bufferViews[doc.images[0].bufferView];
   const jpeg = bytes.subarray(offset + view.byteOffset, offset + view.byteOffset + view.byteLength);
-  const sof = jpeg.indexOf(Buffer.from([255,192]));
-  assert(sof > 0);
-  for (const i of [5,7]) assert.equal(jpeg.readUInt16BE(sof+i), phone ? 2048 : 4096);
-  assert.equal(doc.nodes.length, kit === 2 ? 32 : phone ? 36 : 35);
+  checkSize(jpeg, (phone ? 2048 : 4096) / (kit === 3 ? 2 : 1));
+  assert.equal(doc.nodes.length, kit === 3 ? decorNames.length : kit === 2 ? 32 : phone ? 36 : 35);
   let worst = 0;
   for (const node of doc.nodes) {
     const k = node.name;
@@ -97,6 +107,7 @@ function checkKit(kit, tier, reference, expected) {
       assert(visitor.every((x,i) => Math.abs(x-target[i])*1.12 <= .02));
     }
     if (k.startsWith('top_') || k === 'tower_pc') continue;
+    if (kit === 3 && phone) reference[k] = pos.min.concat(pos.max);
     const target = reference[aliases[k] || k];
     const placements = rooms.flatMap(c => c.props.filter(p => p.key === k));
     const scale = ['sx','sy','sz'].map(axis => Math.max(1, ...placements.map(p => p[axis] ?? p.scale ?? 1)));
@@ -106,6 +117,7 @@ function checkKit(kit, tier, reference, expected) {
     worst = Math.max(worst,error);
   }
   const extra = bytes.length - (phone && kit === 1 ? read('desk-459-light').bytes.length : 0);
-  assert(extra <= (kit === 2 ? (phone ? 2000000 : 10000000) : (phone ? 1500000 : 8000000)));
+  if (kit !== 3) assert(extra <= (kit === 2 ? (phone ? 2000000 : 10000000) : (phone ? 1500000 : 8000000)));
   console.log('kit', kit, tier, doc.nodes.length, 'types, max error', worst.toFixed(4), 'm, extra bytes', extra);
+  return extra;
 }
