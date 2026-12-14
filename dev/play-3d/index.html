@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>4:59 · Midlife Survivors</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ms-tokens.css">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<main id="stage" tabindex="-1" aria-label="Office"></main>
+<header>
+  <div id="hud"><b id="hp"></b><span id="level"></span><span id="count"></span>
+    <div id="xp"><i></i></div>
+  </div>
+  <button id="mode">Try payoffs</button>
+  <output id="meter" hidden></output>
+</header>
+<div id="stick" hidden><i></i></div>
+<footer>
+  <div><button data-zoom="close" aria-pressed="true">Close</button><button data-zoom="wide">Wide</button></div>
+  <div><button data-quality="phone">Phone</button><button data-quality="high">High</button></div>
+</footer>
+<section id="trial" aria-label="Payoff test" hidden>
+  <button data-size="1">1</button><button data-size="10">10</button><button data-size="50">50</button>
+  <button id="pay">Pay off</button>
+</section>
+<p id="hint"></p>
+<dialog><h1></h1>
+  <div id="cards">
+    <button>Faster coffee<small></small></button>
+    <button>Stronger coffee<small></small></button>
+    <button>Faster walk<small></small></button>
+  </div>
+  <button id="again">Try again</button>
+</dialog>
+<div id="curtain">Getting ready...</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="data.js"></script>
+<script src="office.js"></script>
+<script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script>
+<script src="BillSwarmMotion.js"></script><script src="walk.js"></script><script src="crowd.js"></script>
+<script src="defeats.js"></script><script src="diag.js"></script><script src="play.js"></script>
+</body></html>

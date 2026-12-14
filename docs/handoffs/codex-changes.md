@@ -113,3 +113,46 @@ ready for Rami
 - SHA-256 for artie-game.glb is 5e8989b083646ec6ea82cd55ef75b108dde223b198af4a0a076ffcf3ed985068. Original artie.glb checksum unchanged.
 
 ready for Rami
+
+## 2026-12-14 · Playable 3D office (Codex, step 1)
+
+- `dev/play-3d/` on `codex/play-3d`. Walk with arrows, WASD, a drag on the left or a controller. Coffee targets the nearest Bill. Collect eight gems and choose a card with tap, click, 1/2/3, arrows and Enter, or stick and A. Gameplay values and sources are in `data.js`.
+- Local Chrome, 1366 × 768 and 390 × 844, no console errors. Checked keyboard, touch, simulated controller, Hurt and mercy, Level-up, both zooms and both desk tiers. A three-minute simulation with extra health and level pauses suppressed reached 148 Bills with no footprint overlaps.
+- **iPhone gate still open.** Try `dev/play-3d/?q=phone&meter=1&bills=150`. This starts the crowd in view, replaces defeats and prevents damage and pauses XP collection for continuous testing. Normal play with stats uses `?meter=1`. Chrome at phone size and 2× resolution ran 15 seconds at 60 fps, worst 16.8 ms, zero hitches over 25 ms. No physical iPhone connected.
+- Folder 4.16 MB including both desks. High uses the original 520 KB GLB with no stretch. Phone uses 232 KB. The lighter desk reads clearly but loses the full desk's wood grain, shaded edges and small desktop details at Close. Artie 905 KB, Bill 38 KB, props 647 KB, two atlases 1.55 MB. Local screenshots in `studio/office-play-review/`.
+
+Chrome main render pass at Close, including Artie and all four defeat pools, with no active shots or gems. The room alone took 14 calls on Phone and 16 on High. Active coffee and gems add one call each.
+
+| Bills | Phone calls | Phone triangles | High calls | High triangles |
+| ---: | ---: | ---: | ---: | ---: |
+| 16 | 24 | 71,588 | 26 | 193,402 |
+| 150 | 24 | 215,504 | 26 | 337,318 |
+| 300 | 24 | 376,604 | 26 | 498,418 |
+
+ready for Rami
+
+## 2026-12-14 · Bill payoff pass (Codex)
+
+- Open `dev/play-3d/?payoff=1`. Select 1, 10 or 50, then Pay off or Space. The practice group resets after 1.85 seconds. Back to office starts a fresh run. The practice room pulls in every gem without triggering level-ups.
+- Both modes use the same lethal hit. Flash, swell at 40 ms, pop at 80 ms, PAID at 120 ms and a bright bouncing gem at 200 ms. Tears fire with the paper. A grouped pop, stamp and rising pickup notes limit overlapping sounds.
+- The four effect pools now hold more paper and simpler puffs. Their combined triangle budget dropped by 768 from the table above. Movement, camera and coffee balance are unchanged.
+- Chrome checked all three counts at 390 × 844, 844 × 390 and 1366 × 768 without warnings or errors. Also checked regular play, damage and level-up. Physical iPhone performance and sound feel still need Rami's review.
+
+ready for Rami
+
+## 2026-12-14 · Office review for Claude (Codex)
+
+- Rami approved Artie's movement, the camera distance and the quick payoff after trying 1, 10 and 50 Bills. Keep the short tear burst and the 200 ms reward timing.
+- Review branch `codex/play-3d`, gameplay commit `82b9d71d`. Use `dev/play-3d/?payoff=1` for the payoff practice room and `dev/play-3d/?q=phone&meter=1&bills=150` for the continuous crowd test.
+- Rami's first iPhone run on Phone held 150 Bills for 30.208 seconds after warm-up. It missed the gate at 54.2 fps with two frames over 25 ms, worst 31 ms. Target is 60 fps and zero hitches.
+- Restored the office sample's 2× canvas cap on Phone. High keeps native resolution. Verified both quality switches in Chrome at 440 × 760 (3×) and 1366 × 768 (1×). The second iPhone run held 150 Bills for 30.019 seconds at 60.0 fps, but five frames exceeded 25 ms, worst 30 ms.
+- With chase warm-up and simpler Bill transforms (47c13791), Rami's iPhone held 150 Bills for 30.003 seconds at 60.0 fps. One 34 ms frame at 9.085 seconds missed the gate. The preceding game update and render submission took 7 ms. Cause unconfirmed. Leave unmerged.
+
+## 2026-12-14 · Swarm walk rendering (Codex)
+
+- Repeat run of 47c13791 at 150 Bills averaged 59.5 fps. All 13 hitches fell between 12.334 and 15.659 seconds, worst 42 ms. The preceding frame's update and submission took 5 to 7 ms. The earlier 9-second hitch did not repeat. Cause unknown.
+- Precomputed 512 samples of the approved walk. Both the visible crowd and its shadows use the same sample per Bill, selected by distance walked. Phone and High keep their resolution and the full 150 Bills.
+- Chrome compared 12 poses against the original and checked both layouts with no console errors. The physical iPhone gate is still open.
+- Walk test on Rami's iPhone (9ef27a0a) held 150 Bills for 30.019 s at 60.0 fps rounded. Four hitches occurred at 1.796, 3.796, 15.700 and 26.169 s (30, 30, 32 and 50 ms). Prior update and render submission took 2, 5, 6 and 6 ms respectively. The timing data alone cannot isolate the cause.
+
+ready for Rami

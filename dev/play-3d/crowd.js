@@ -1,0 +1,133 @@
+// One shared route map. Flood from Artie's cell only when he crosses a grid line.
+window.createCrowd = function(room, src, hero, bills) {
+  const {scene, bounds, free, move, patchCleanFinish, toonSteps} = room;
+  const {body, navigation:nav, spawn, pixels, bill} = OFFICE;
+  const T = THREE, MAX_BILLS = spawn.max, BILL_H = body.bill, BILL_R = body.billRadius;
+  const cell = nav.cell, left = bounds.x0, top = bounds.z0;
+  const w = Math.floor((bounds.x1-left)/cell)+1, h = Math.floor((bounds.z1-top)/cell)+1;
+  const open = new Uint8Array(w*h), route = new Int16Array(w*h), queue = new Int16Array(w*h);
+  const xAt = i => left + (i%w)*cell, zAt = i => top + Math.floor(i/w)*cell;
+  const index = a => Math.min(w-1, Math.round((a.x-left)/cell)) + w*Math.min(h-1, Math.round((a.z-top)/cell));
+  for (let i=0;i<open.length;i++) open[i] = free(xAt(i),zAt(i),BILL_R);
+  const dirs = [1,-1,w,-w,w+1,w-1,1-w,-1-w];
+  let target = -1;
+  function flood() {
+    let start = index(hero);
+    if (!open[start]) start += dirs.find(d => open[start+d]) || 0;
+    if (target === start) return;
+    target = start;
+    route.fill(-1);
+    route[start] = queue[0] = start;
+    let end = 1;
+    for (let i=0;i<end;i++) {
+      const a = queue[i];
+      for (let k=0;k<dirs.length;k++) {
+        const b = a+dirs[k], dx = b%w-a%w;
+        if (!open[b] || route[b]>=0 || Math.abs(dx)>1) continue;
+        if (k>=4 && !(open[a+dx] && open[b-dx])) continue;
+        route[b] = a;
+        queue[end++] = b;
+      }
+    }
+  }
+  flood();
+  // Route 1 gait. Only forward travel advances a foot, never time or a sideways shove.
+  let mesh;
+  src.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
+  const geo = mesh.geometry.clone();
+  const gait=createWalk(T,geo,MAX_BILLS);
+  const mat = patchCleanFinish(gait.material(new T.MeshToonMaterial({
+    vertexColors:true, side:T.DoubleSide, gradientMap:toonSteps
+  })), {rim:true,key:'bill-table-walk'});
+  const billMesh = new T.InstancedMesh(geo,mat,MAX_BILLS);
+  billMesh.customDepthMaterial = gait.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
+  const box = new T.Box3().setFromBufferAttribute(geo.attributes.position);
+  const swarmScale = BILL_H/(box.max.y-box.min.y);
+  const walk = BillSwarmMotion.settings.walk, cycle = swarmScale*walk.stride/walk.duty;
+  billMesh.castShadow = true;
+  billMesh.frustumCulled = false;
+  scene.add(billMesh);
+  const head = new Int16Array(w*h), next = new Int16Array(MAX_BILLS);
+  const reach = Math.ceil(body.spacing/cell);
+  function chase(dt) {
+    flood();
+    head.fill(-1);
+    for (let i=0;i<bills.length;i++) {
+      const b = bills[i];
+      if (b.dying) continue;
+      const a = index(b);
+      next[i] = head[a]; head[a] = i;
+    }
+    const blend = 1-Math.exp(-dt/nav.blend);
+    for (let i=0;i<bills.length;i++) {
+      const b = bills[i];
+      if (b.dying) continue;
+      const a = index(b);
+      let dest = route[a];
+      if (dest<0) {
+        // A continuous position can round onto a blocked cell.
+        for (let k=0;k<dirs.length;k++) {
+          const n = a+dirs[k];
+          if (route[n]>=0 && Math.abs(n%w-a%w)<=1) { dest=n; break; }
+        }
+      }
+      let dx = hero.x-b.x, dz = hero.z-b.z;
+      if (dest>=0 && dest!==target && dx*dx+dz*dz>cell*cell*4) {
+        // Look ahead along straight runs to soften grid turns.
+        if (route[dest]-dest===dest-a) dest=route[dest];
+        dx=xAt(dest)-b.x; dz=zAt(dest)-b.z;
+      }
+      const dist = Math.hypot(dx,dz);
+      if (dist>BILL_R) { dx/=dist; dz/=dist; } else { dx=dz=0; }
+      const gx=a%w, gz=Math.floor(a/w);
+      for (let z=Math.max(0,gz-reach);z<=Math.min(h-1,gz+reach);z++)
+        for (let x=Math.max(0,gx-reach);x<=Math.min(w-1,gx+reach);x++)
+          for (let j=head[z*w+x];j>=0;j=next[j]) {
+            if (j===i) continue;
+            const ex=b.x-bills[j].x, ez=b.z-bills[j].z, d2=ex*ex+ez*ez;
+            if (d2>0 && d2<body.spacing*body.spacing) {
+              const push=nav.push/Math.sqrt(d2);
+              dx+=ex*push; dz+=ez*push;
+            }
+          }
+      const scale=dt*bill.speed/pixels/Math.max(1,Math.hypot(dx,dz));
+      move(b,BILL_R,dx*scale,dz*scale);
+      const mx=(b.x-b.px)*blend, mz=(b.z-b.pz)*blend;
+      b.px+=mx; b.pz+=mz;
+      const hx=hero.x-b.px,hz=hero.z-b.pz;
+      if (hx*hx+hz*hz>BILL_R*BILL_R) {
+        const diff=Math.atan2(hx,hz)-b.face, limit=nav.turn*dt;
+        b.face+=T.MathUtils.clamp(Math.atan2(Math.sin(diff),Math.cos(diff))*blend,-limit,limit);
+      }
+      b.phase=(b.phase+(mx*Math.sin(b.face)+mz*Math.cos(b.face))/cycle)%1;
+      b.flash-=dt;
+    }
+  }
+  const transform = new T.Matrix4(), tint = new T.Color(), white = new T.Color(1, 1, 1), hit = new T.Color(1, 0.55, 0.48);
+  function draw() {
+    for (let i = 0; i < bills.length; i++) {
+      const b = bills[i];
+      gait.pose(i,b.phase);
+      tint.copy(b.flash>0 ? hit : white);
+      let scale = swarmScale;
+      if (b.dying) {
+        const {pop,swell}=OFFICE.mix;
+        const rise=T.MathUtils.clamp((b.t-swell)/(pop-swell),0,1);
+        scale*=1+.32*rise;
+        tint.setScalar(12);
+      }
+      // Bills only turn around Y. Compose that rotation and uniform scale directly.
+      const c=Math.cos(b.face)*scale, s=Math.sin(b.face)*scale;
+      transform.set(c,0,s,b.px, 0,scale,0,0, -s,0,c,b.pz, 0,0,0,1);
+      billMesh.setMatrixAt(i,transform);
+      billMesh.setColorAt(i,tint);
+    }
+    billMesh.count=bills.length;
+    gait.upload(bills.length);
+    billMesh.instanceMatrix.needsUpdate=billMesh.instanceColor.needsUpdate=true;
+  }
+  billMesh.setColorAt(0,white);
+  billMesh.instanceColor.setUsage(T.DynamicDrawUsage);
+  billMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  return {mesh: billMesh, draw, chase, reachable: b => route[index(b)]>=0 && free(b.x,b.z,BILL_R)};
+};
