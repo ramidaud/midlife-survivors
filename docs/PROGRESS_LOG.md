@@ -2925,6 +2925,11 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Fixed now in the 3D game: coffee drops start at the mug, not Artie's middle, so every future arm pose shoots from the cup.
 - Waiting on Rami: send the Codex job 1 prompt, and one call (are the show-off triggers right?). Rami decided the jog is also 8% faster.
 
+## Dec 14: cinematic 3D title (step 8)
+- Codex built the cut-scene title in the real office: a cold open on the 4:59 clock and desk, then Artie under a light with the swarm waiting.
+- Punch In is one camera move into the game. The title set hides when the run starts, so run draw calls are the same as before (29 to 32).
+- High uses the close-up v07 Artie with the mug and cheer. Phone uses the game models (48 calls at the peak).
+- New diag rows: Title and Punch In. The iPhone gate is next milestone.
 ## Dec 14: Artie jogs in the 3D game (Codex, Claude, Rami)
 - Rami approved Codex's Jog, Sprint and Surprised face on the Artie review page.
 - In the 3D game, walk 8 seconds without a hit and Artie breaks into a jog, mug reaching out and 8% faster. A hit or a real stop drops him back to a walk.

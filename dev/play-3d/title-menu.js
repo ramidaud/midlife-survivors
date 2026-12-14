@@ -1,0 +1,107 @@
+// Step 8. Only 3D progress belongs here. Never import a 2D account or saved shift.
+function titleMenu(app, stage, prefs) {
+  const $=s=>app.querySelector(s), all=s=>Array.from(app.querySelectorAll(s));
+  const fmt=n=>Number(n).toLocaleString('en-US');
+  const sheet=$('#sheet'), scrim=$('#scrim'), punch=$('#punch');
+  const row=(title,line,id,icon='star')=>`<button class="row" ${id?'data-sheet="'+id+'"':'disabled'}>
+    <span class="r-ico ${icon}"></span><span class="r-text"><b>${title}</b><small>${line}</small></span>
+    ${id?'<span class="chev"></span>':''}</button>`;
+  let shifts=0,oldest=40,best=0,source,employee=0;
+  try {
+    shifts=Number(localStorage.getItem('midlife.3d.shifts'))||0;
+    oldest=Number(localStorage.getItem('midlife.3d.oldest'))||40;
+  } catch {}
+  function record(age){
+    shifts++;oldest=Math.max(oldest,Math.floor(age));
+    try {
+      localStorage.setItem('midlife.3d.shifts',shifts);
+      localStorage.setItem('midlife.3d.oldest',oldest);
+    } catch {}
+  }
+  function refresh(score){
+    best=score;
+    $('#f-badge').textContent=oldest;
+    $('#f-hello').textContent=shifts||best?'Welcome back.':'Welcome, new hire.';
+    $('#f-sub').textContent=shifts+' shifts · best '+fmt(best);
+    $('#shop-dot').hidden=true; // No 3D purchases yet.
+    $('#file-panel .file-body').innerHTML=`<p class="hello">${$('#f-hello').textContent}</p>
+      <ul class="feed"><li class="news"><span class="ft">NEWS</span><button class="link" data-sheet="news">Clock in from your home screen</button></li>
+      <li class="todo"><span class="ft">TO-DO</span>Survive to retirement at 65.</li></ul>
+      <div class="stats"><div><b>${oldest}</b>oldest age</div><div><b>${fmt(best)}</b>best score</div>
+      <div><b>—</b>401(k)</div><button data-sheet="ach"><b>—</b>achievements</button></div>
+      <p class="foot">${shifts} shifts worked on this device</p>${row('CLOCK IN','Cloud saves coming soon.',null,'cloud')}`;
+  }
+  const sheets={
+    file:()=>['HR','Your employee file',$('#file-panel .file-body').innerHTML],
+    shop:()=>['BENEFITS','Your 401(k)','<p>Coming soon to 3D</p>'+row('Employer Match','+2 max HP')+row('Home Espresso','Faster movement and firing')+row('Sleep On It','Swap your level-up choices')],
+    scores:()=>['HR','Scores','Your best on this device · '+fmt(best)+'<p>Online rankings coming soon.</p>'],
+    extras:()=>['HR','Extras','<button class="row" id="replay">Watch intro</button>'+row('Achievements','Performance record','ach')+row('Devlog','Latest memo','memo','memo')+
+      '<a class="row" target="_blank" rel="noopener" href="https://discord.gg/E6N9j5tZe">Discord</a><a class="row" target="_blank" rel="noopener" href="https://ko-fi.com/ramidaud">Buy the dev a coffee</a>'+row('Credits','Behind the game','credits')+'<button class="row" data-go="help">How to play</button>'],
+    credits:()=>['HR','Credits','Midlife Survivors by Rami Daud · 3D rendering with Three.js'],
+    ach:()=>['HR','Achievements','<p>Coming soon to 3D</p>'+row('Orange Slice Logistics','Reach 50 as The Soccer Dad.')+row('Required Reading','Read 10 devlog memos.')],
+    shift:()=>["TODAY’S SHIFT","The Office",row('Midlife · 40 to 65','Tax bracket 0 · Current shift',null,'clock')+row('Full Life · 40 to 100','Coming soon',null,'clock')+row('Tax brackets 1–5','Coming soon')],
+    memo:()=>['DEVLOG','Memo 14','<p>Achievement Unlocked · Gaussian Splatting</p><p>'+$('.memo-sum').textContent+'</p><a class="btn primary wide" target="_blank" rel="noopener" href="/devlog/?post=14-achievement-unlocked-gaussian-splatting">READ IT</a>'],
+    news:()=>['WHAT’S NEW','V2.46.5','On your phone, choose Share then Add to Home Screen to play full screen.'],
+    resume:()=>['HR','Continue','Saved shifts are coming soon to 3D. Your best score stays on this device.'],
+    preview:()=>['HR','Stand-in only','This employee is coming soon. Pick The 9-to-5er to start a shift.']
+  };
+  function open(id,from){
+    if(sheet.hidden)source=from;
+    const [tag,name,body]=sheets[id]();
+    $('#sheet-tag').textContent=tag;$('#sheet-h').textContent=name;$('#sheet-body').innerHTML=body;
+    sheet.hidden=scrim.hidden=false;
+    $('#sheet-close').focus({preventScroll:true});sheet.scrollTop=0;
+  }
+  function close(){
+    if(sheet.hidden)return;
+    sheet.hidden=scrim.hidden=true;source?.focus({preventScroll:true});
+  }
+  const crew=[
+    ['THE 9-TO-5ER','Starts with Coffee Splash.',''],
+    ['THE SOCCER DAD','Dad Joke Aura · Coming soon','COACH'],
+    ['THE GRAD STUDENT','The word “No” · Coming soon','AT 45'],
+    ['THE COLDWAR COWBOY','Floppy Disk · Coming soon','BEN']
+  ];
+  function pick(dir){
+    employee=(employee+dir+crew.length)%crew.length;
+    const [name,line,label]=crew[employee];
+    $('#h-code').textContent='EMPLOYEE '+(employee+1)+' OF 4';
+    $('#h-name').textContent=name;$('#h-line').textContent=line;
+    all('.dots i').forEach((dot,i)=>dot.classList.toggle('on',employee===i));
+    $('.punch-label').textContent=employee?'PREVIEW':'PUNCH IN';
+    stage.pick(label);
+  }
+  let start;
+  app.addEventListener('pointerdown',e=>{
+    start=sheet.hidden&&!e.target.closest('button,a,#file-panel')?e:null;
+  });
+  app.addEventListener('pointerup',e=>{
+    if(!start||stage.busy)return;
+    const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY;start=null;
+    if(Math.abs(dx)>Math.max(40,Math.abs(dy)))pick(dx<0?1:-1);
+    else if(Math.hypot(dx,dy)<9&&stage.hit(e.clientX,e.clientY)){
+      stage.cheer();if(prefs.haptics)document.querySelector('#hapt').click();
+    }
+  });
+  app.addEventListener('click',e=>{
+    if(stage.busy){stage.skip();e.stopPropagation();return;}
+    const b=e.target.closest('button');
+    if(e.target===scrim||b===$('#sheet-close'))close();
+    if(!b)return;
+    if(b.dataset.go)close();
+    else if(b.dataset.sheet)open(b.dataset.sheet,b);
+    else if(b.id==='replay'){close();stage.replay();}
+    else if(b.id==='continue')open('resume',b);
+    else if(b.matches('.arrow'))pick(b.matches('.prev')?-1:1);
+    else if(b===punch)employee?open('preview',b):stage.punch();
+  });
+  function control(key){
+    if(stage.busy){stage.skip();return;}
+    if(key==='back')return close();
+    if(key==='accept')return document.activeElement?.click();
+    if(sheet.hidden&&Math.abs(key)===2)return pick(Math.sign(key));
+    const list=all((sheet.hidden?'':'#sheet ')+':is(button:not(:disabled),a)').filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
+    list[(list.indexOf(document.activeElement)+Math.sign(key)+list.length)%list.length]?.focus();
+  }
+  return {control,refresh,record,close,reset(){close();pick(-employee);}};
+}

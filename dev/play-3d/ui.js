@@ -64,7 +64,7 @@ function crowdOutline(root,crowd,renderer) {
   return outline;
 }
 
-function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
+function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
                          keys,release,retry,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),bar=$('#herohp'),age=$('#age'),clock=$('#clock'),
@@ -89,7 +89,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       '<span class="slot" role="img" aria-label="'+name+'" title="'+name+'">'+icon(path)+'</span>').join('');
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
-  let drift=0,pull=0,old={},hintUntil=0,padHeld=false;
+  let pull=0,old={},hintUntil=0,padHeld=false;
   let best=0,seen=false;
   try {best=Number(localStorage.getItem('midlife.3d.best'))||0;seen=!!localStorage.getItem('midlife.3d.walked');} catch {}
   const pad={x:0,y:0};
@@ -168,7 +168,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     }
     camera.zoom=1;look.project();aim(10);slots();show('run');
   }
-  function navigate(to){
+  function navigate(to,reverse=true){
     if(to==='back') to=state==='pause'?'run':parent;
     if(to==='pause')return state==='run'?pause():show('pause');
     if(to==='run')return state==='title'?begin():show('run');
@@ -176,6 +176,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       promoting=false;
       retry();old={};hint.hidden=true;
       camera.zoom=1;look.project();aim(10);
+      if(reverse){show('title');return title.open(begin,best,'back');} // Step 8
     }
     if(to==='settings'||info[to]||to==='scores'){
       parent=state;
@@ -200,6 +201,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       best=run.score;
       try{localStorage.setItem('midlife.3d.best',best);}catch{}
     }
+    if(!test&&!diag)title.menu.record(run.age);
     pull=0;show('results');
   }
   function promote(d){
@@ -258,7 +260,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       $('#endshift-help').textContent='Tap again to clock out.';
       setTimeout(()=>{if(performance.now()>=confirmUntil)disarm();},3010);
     } else if(b.id==='again'){
-      navigate('title');begin();
+      navigate('title',false);begin();
     }
   }
   screen.addEventListener('click',tap);
@@ -283,6 +285,12 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
   addEventListener('keydown',e=>{
     if(!state||preview||!$('#curtain').hidden)return;
     const k=e.key.toLowerCase();
+    if(state==='title'){
+      screen.classList.add('nav');
+      const key={a:-2,d:2,w:-1,s:1,arrowleft:-2,arrowright:2,arrowup:-1,arrowdown:1,escape:'back',enter:'accept',' ':'accept',tab:e.shiftKey?-1:1}[k];
+      if(key){e.preventDefault();if(!e.repeat)title.menu.control(key);}
+      return;
+    }
     if(k==='escape'||k==='p'){if(!e.repeat)back();e.preventDefault();return;}
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){keys.add(k);e.preventDefault();}
@@ -314,7 +322,9 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
           if(hit(9))back();else if(hit(3))toggleCamera();
         } else {
           screen.classList.add('nav');
-          if(hit(0)||(hit(9)&&state==='title'))activate();
+          if(state==='title'&&!hit(3))title.menu.control(hit(1)?'back':hit(9)||hit(0)?'accept':
+          (prev?-1:1)*(hit(14)||hit(15)||Math.abs(pad.x)>.6?2:1));
+          else if(hit(0))activate();
           else if(hit(9)||hit(1))back();
           else if(prev||next)move(prev?-1:1);
         }
@@ -322,7 +332,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       padHeld=held;break;
     }
   }
-  // Only a title drift and a short results pull need more than one menu frame.
+  // Step 8. Run the title timeline on the existing frame loop.
   const angle=OFFICE.view.elevation*Math.PI/180;
   function frame(zoom,lift,slide=0){
     camera.zoom=zoom;look.project();
@@ -335,11 +345,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
   }
   function animate(dt){
     const update=dirty;dirty=false;
-    if(state==='title'&&(!prefs.motion||update)){
-      drift+=dt;rig.tick(hero,dt,false);
-      frame(.87,.75,prefs.motion?0:Math.sin(drift*.24)*.58);
-      return true;
-    }
+    if(state==='title')return title.animate(dt); // Step 8
     if(state==='results'&&(pull<1||update)){
       pull=prefs.motion?1:Math.min(1,pull+dt/1.2);
       frame(.72+.28*(1-pull)**3,.46);
@@ -357,7 +363,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     run.router.location(here,run.seconds);
   }
   function hud(){
-    if(state!=='run'||preview){dirty=false;return;}
+    if(preview||(state!=='run'&&!$('#hud').classList.contains('landing'))){dirty=false;return;}
     const year=Math.floor(run.age),second=Math.floor(run.seconds),points=run.score;
     if(year!==old.age)age.textContent=old.age=year;
     if(second!==old.second){clock.textContent=time(second);old.second=second;}
@@ -378,7 +384,14 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     const diameter=Math.round(innerWidth*.49*camera.zoom/camera.right);
     if(diameter!==old.diameter){marker.style.setProperty('--diameter',diameter+'px');old.diameter=diameter;}
   }
-  return {start(){if(diag||preview||test)begin();else show('title');},quality:setQuality,
+  return {start(){
+      if(diag||preview||test||params.get('title')==='0')begin();
+      else {show('title');title.open(begin,best);}
+    },
+    diagnoseTitle(key){
+      if(key==='title'||key==='punch'){show('title');title.open(begin,best,key);}
+      else if(title.active){title.leave();begin();}
+    },quality:setQuality,
     get running(){return state==='run';},get x(){return pad.x;},get y(){return pad.y;},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
     beginPromotion(){promoting=true;marker.hidden=true;release();keys.clear();},push,promote,finish,
