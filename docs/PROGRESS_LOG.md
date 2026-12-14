@@ -2883,3 +2883,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-14: score stays, and the mockup installs (Claude, Rami)
 - Rami's calls: **score always stays on the HUD**, and **yes to Add to Home Screen** now.
 - The mockup now shows score under the clock and on the pay stub, and installs to the iPhone home screen (full screen, no Safari bars).
+
+## 2026-12-14: house polish, lamp lighting and why the 4:59 desk looks better (Antigravity, Codex, Claude, Rami)
+- House polish (Antigravity): darker oak so Bills pop, a much more detailed High kit, bold Nano Banana 3 signs and autumn window views. Rami's iPhone: 60 fps, 0 hitches at every Bill count. Passed.
+- Bake-off: Codex and Antigravity each built the sofa corner. Rami liked neither. Why: the 4:59 desk wears one hand-painted texture (grain, stains, worn edges, shadow in the creases), and Workshop props are flat colors. Next: Codex adds a paint-and-bake step to the Workshop and redoes the sofa.
+- Lighting kit (Claude): a shared, phone-safe set of lamp lights (fireplace flicker, floor and table lamps, screens, pendants, door daylight) that follow Artie. Phone 3, High 8, the sun stays the only shadow. Live on the house; `?lights=off` compares. Next: Rami's iPhone check, then the office campus.
+- Removed the round ceiling-light shadow on the house floor (it read as a stain).
