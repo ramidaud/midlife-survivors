@@ -1072,16 +1072,22 @@
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const show = (list, v) => list.forEach(o => { o.visible = v; });
     const reset = () => {
-      M.artie.visible = true; HUNT.artieStill = false; sun.castShadow = true;
+      M.artie.visible = true; HUNT.artieStill = false; renderer.shadowMap.autoUpdate = true;
       show(HUNT.city, true); show(HUNT.stickers, true);
     };
+    // "Everything on" repeats between rows, so a hitch that comes and goes on its own shows up as noise, not a cause.
+    // Shadows are frozen (shadow map stops redrawing) rather than switched off, so no shaders rebuild mid-test.
+    const on = ['Everything on', () => {}];
     const rows = [
-      ['Everything on', () => {}],
+      on,
       ['No Artie', () => { M.artie.visible = false; }],
+      on,
       ['Artie not animating', () => { HUNT.artieStill = true; }],
-      ['No shadows', () => { sun.castShadow = false; }],
-      ['No city', () => show(HUNT.city, false)],
-      ['No stickers', () => show(HUNT.stickers, false)],
+      on,
+      ['Shadows frozen', () => { renderer.shadowMap.autoUpdate = false; }],
+      on,
+      ['No city or stickers', () => { show(HUNT.city, false); show(HUNT.stickers, false); }],
+      on,
     ];
     huntBtn.disabled = true; testing = true; tb.innerHTML = '';
     for (const [label, apply] of rows) {
