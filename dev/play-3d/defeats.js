@@ -192,6 +192,12 @@ window.createDefeats = function({scene, P, col}) {
     b.x=b.px; b.z=b.pz;
   }
   function finish(b,count) {
+    // Step 3. Pinwheel scraps reuse both existing paper and puff pools.
+    if (b.fee) {
+      burstPaper(b,8,.7);
+      burstPuff(b,3,.1,.7);
+      return;
+    }
     if (Math.random()<mix.cry) {
       const fx = Math.sin(b.face), fz = Math.cos(b.face), sx = fz, sz = -fx, eyeY = BILL_H * 0.72;
       for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 4; k++) {
@@ -209,8 +215,8 @@ window.createDefeats = function({scene, P, col}) {
     power = power || 1;
     for (let k = 0; k < n; k++) {
       const a = Math.random() * 6.283, sp = rnd(2.8, 6.4) * power;
-      emit(pools.paper, b.x, rnd(0.25, 0.6), b.z, Math.cos(a) * sp, rnd(2.6, 5.6) * power, Math.sin(a) * sp, now, rnd(.62, .98), rnd(.13, .22), Math.random(),
-        Math.random() < 0.8 ? C.paper : C.cream);
+      emit(pools.paper, b.x, rnd(0.25, 0.6), b.z, Math.cos(a) * sp, rnd(2.6, 5.6) * power, Math.sin(a) * sp, now, rnd(.62, .98), rnd(.13, .22)*power, Math.random(),
+        b.fee ? C.russet : Math.random() < 0.8 ? C.paper : C.cream);
     }
   }
   function burstPuff(b, n, size, power) {

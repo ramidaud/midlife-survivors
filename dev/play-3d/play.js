@@ -1,7 +1,7 @@
 (async () => {
   'use strict';
   const T=THREE, $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
-  const {pixels,player,bill,coffee,gem,level,boost,spawn,body,view,mix,timing}=OFFICE;
+  const {pixels,player,coffee,gem,level,boost,spawn,body,view,mix,timing}=OFFICE;
   const params=new URLSearchParams(location.search);
   const start=campusStart(params);
   const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches;
@@ -30,7 +30,7 @@
     walking:false,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[], shots=[];
   const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,swarm.scene,hero,bills);
-  let elapsed=0, cooldown=0, spawnClock=0, playing=false, celebration=0;
+  let elapsed=0, cooldown=0, playing=false, celebration=0;
   const clamp=T.MathUtils.clamp, S=Math.SQRT1_2;
   const elevation=view.elevation*Math.PI/180, sin=Math.sin(elevation), cos=Math.cos(elevation);
   let cx=start.x, cz=start.z, zoom='close';
@@ -133,17 +133,17 @@
   descriptions[0].textContent=Math.round((1-boost.interval)*100)+'% less wait';
   descriptions[1].textContent='+'+boost.damage+' damage';
   descriptions[2].textContent='+'+Math.round((boost.walk-1)*100)+'% speed';
-  function showChoices(dead) {
+  function showChoices(ended,killer) {
     release(); keys.clear();
-    $('h1').textContent=dead?'Overdue!':'Level '+hero.level;
-    $('#cards').hidden=dead; again.hidden=!dead;
+    if (ended) run.result(killer); // Step 3 terminal sheet
+    else $('h1').textContent='Level '+hero.level;
+    $('#cards').hidden=ended; again.hidden=!ended;
     sheet.showModal();
     cards[0].disabled=hero.interval<=boost.minimum;
     if (cards[0].disabled) descriptions[0].textContent='Max speed';
-    (dead?again:cards.find(b=>!b.disabled)).focus();
+    (ended?again:cards.find(b=>!b.disabled)).focus();
   }
   sheet.oncancel=e=>e.preventDefault();
-  again.onclick=()=>location.reload();
   cards.forEach((button,i)=>button.onclick=()=>{
     if (i===0) hero.interval=Math.max(boost.minimum,Math.round(hero.interval*boost.interval));
     if (i===1) hero.damage+=boost.damage;
@@ -152,14 +152,14 @@
   });
   function select(dir) {
     const available=cards.filter(b=>!b.disabled);
-    if (hero.hp) available[(available.indexOf(document.activeElement)+dir+available.length)%available.length].focus();
+    if (again.hidden) available[(available.indexOf(document.activeElement)+dir+available.length)%available.length].focus();
   }
   addEventListener('keydown',e=>{
     const key=e.key.toLowerCase();
     if (sheet.open) {
       if (e.repeat) {e.preventDefault();return;}
       if (key.startsWith('arrow')) {e.preventDefault();select(['arrowup','arrowleft'].includes(key)?-1:1);}
-      if (hero.hp && /^[123]$/.test(key)) cards[+key-1].click();
+      if (again.hidden && /^[123]$/.test(key)) cards[+key-1].click();
     } else if (key.startsWith('arrow') || ['w','a','s','d'].includes(key)) {
       e.preventDefault();keys.add(key);
     }
@@ -195,6 +195,8 @@
 
   // Reuse slots for the entire run. At capacity, bank additional XP in an existing gem.
   const reserve=Array.from({length:spawn.max},()=>({}));
+  // Step 3 uses the same pooled slots for Bills and Late Fees.
+  const run=createRun({params,hero,bills,reserve,room,test});
   const spareGems=Array.from({length:spawn.max},()=>({}));
   const spareShots=Array.from({length:Math.ceil(coffee.range/coffee.speed*1000/boost.minimum)+1},()=>({}));
   function instances(shape,color,capacity) {
@@ -246,8 +248,8 @@
       v=(v*(camera.top+pad)-body.hero*.44*cos)/sin;
       b.x=cx+(u-v)*S; b.z=cz+(u+v)*S;
       if (b.x<bounds.x0 || b.x>bounds.x1 || b.z<bounds.z0 || b.z>bounds.z1 || !crowd.reachable(b)) continue;
-      b.px=b.x; b.pz=b.z; b.hp=bill.hp; b.dying=false; b.flash=0;
-      b.face=Math.atan2(hero.x-b.x,hero.z-b.z); b.phase=Math.random();
+      run.spawn(b);
+      b.face=Math.atan2(hero.x-b.x,hero.z-b.z);
       bills.push(b); return;
     }
     reserve.push(b);
@@ -261,13 +263,13 @@
     for (const b of bills) {
       if (!b.dying) continue;
       b.t+=dt;
-      if (b.t>=mix.pop) popped++;
+      if (b.t>=b.popAt) popped++;
     }
     if (!popped) return;
     effects.pop(popped);
     for (let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
-      if (!b.dying || b.t<mix.pop) continue;
+      if (!b.dying || b.t<b.popAt) continue;
       effects.finish(b,popped);
       const g=spareGems.pop();
       if (g) {
@@ -287,11 +289,11 @@
       if (b.dying) continue;
       const d=Math.hypot(hero.x-b.x,hero.z-b.z);
       if (d<=distance) {nearest=b;distance=d;}
-      if (d<body.heroRadius+body.billRadius && hero.mercy<=0) {
-        if (!test) hero.hp-=bill.damage;
+      if (d<body.heroRadius+b.radius && hero.mercy<=0) {
+        if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
         hero.mercy=player.mercy/1000;
         rig.play('Hurt');
-        if (hero.hp<=0) {showChoices(true);return;}
+        if (hero.hp<=0) {showChoices(true,b.kind);return;}
       }
     }
     if (nearest && cooldown<=0 && !D.noEvents) {
@@ -304,10 +306,10 @@
       const s=shots[i],step=Math.min(s.left,dt*coffee.speed/pixels);
       s.x+=s.dx*step;s.z+=s.dz*step;s.left-=step;
       for (const b of bills) {
-        if (b.dying || Math.hypot(s.x-b.x,s.z-b.z)>body.billRadius+coffee.size/pixels) continue;
+        if (b.dying || Math.hypot(s.x-b.x,s.z-b.z)>b.radius+coffee.size/pixels) continue;
         s.left=0; b.flash=mix.flash;
         b.hp-=hero.damage;
-        if (b.hp<=0) effects.defeat(b);
+        if (b.hp<=0) {run.pay(b);effects.defeat(b);}
         break;
       }
       if (s.left<=0) remove(shots,i,spareShots);
@@ -360,7 +362,8 @@
     positions.sort((a,b)=>a.score-b.score);
     for (const {x,z} of positions.slice(0,n)) {
       const b=reserve.pop();
-      Object.assign(b,{x,z,px:x,pz:z,phase:Math.random(),face:-Math.PI/4+(hero.x-x)*.13,dying:false,flash:0});
+      b.x=x; b.z=z; b.face=-Math.PI/4+(hero.x-x)*.13;
+      run.init(b,'bill');
       bills.push(b);
     }
     pay.textContent='Pay off '+bills.length;
@@ -384,7 +387,7 @@
       if(e.code==='Space' && !e.repeat) {e.preventDefault();pay.click();}
     });
   }
-  function simulate(dt) {
+  function simulate(dt,activeSeconds) {
     if (preview) {
       elapsed+=dt;
       if (trialTime>=0) {
@@ -405,16 +408,8 @@
     }
     elapsed+=dt;
     aim(dt);
-    // Live-count target, starting at one every 1.4 s. Replace defeats
-    // gradually, so successful coffee upgrades still get the three-minute crowd.
-    const t=Math.min(elapsed,spawn.seconds), initial=1000/spawn.every;
-    const goal=test || Math.min(spawn.max,1+Math.floor(initial*elapsed+
-      (spawn.goal-initial*spawn.seconds)*(t/spawn.seconds)**2));
-    spawnClock-=dt;
-    if (!test && bills.length<goal && spawnClock<=0) {
-      spawnBill(false);
-      spawnClock=spawn.every/1000/Math.max(1,goal-bills.length+1);
-    }
+    // Step 3 clock uses active wall time, independent of the physics step cap.
+    if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
     crowd.chase(dt); combat(dt);
     if (test && bills.length<test) spawnBill(true);
     effects.tick(dt);room.tick(dt);
@@ -440,6 +435,7 @@
     if(elapsed>until && !areaLabel.hidden)areaLabel.hidden=true;
   }
   function hud() {
+    run.displayAge();
     if(!test && !preview) locationCue();
     if (oldHp!==hero.hp) {oldHp=hero.hp;hp.textContent='HP '+hero.hp+'/'+player.hp;}
     if (oldLevel!==hero.level) {oldLevel=hero.level;lvl.textContent='Lv '+hero.level;}
@@ -480,7 +476,7 @@
     const ms=Math.max(0,now-last);last=now;
     if (playing && !document.hidden) {
       const t0=performance.now();
-      simulate(Math.min(timing.maxStep,ms/1000));
+      simulate(Math.min(timing.maxStep,ms/1000),ms/1000);
       const t1=performance.now();
       draw();
       const t2=performance.now();
@@ -502,7 +498,7 @@
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  window.PLAY={room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

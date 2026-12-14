@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#10142A">
+<title>3D UI mockup · Midlife Survivors</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ms-tokens.css">
+<link rel="stylesheet" href="ui.css">
+</head>
+<!-- Dev page (Dec 14): a tap-through mockup of the 3D game's iPhone UI. Pictures only, no game code.
+     The 3D backgrounds are screenshots of dev/play-3d/ at phone size. Nothing here is loaded by the game. -->
+<body>
+<div id="desk">
+  <nav id="tabs" aria-label="Screens">
+    <button data-go="title">Title</button><button data-go="run">In a run</button><button data-go="swarm">Swarm</button>
+    <button data-go="levelup">Level-up</button><button data-go="pause">Pause</button><button data-go="results">Results</button>
+    <button data-go="settings">Settings</button>
+  </nav>
+  <div id="phone">
+    <div id="screen" data-screen="title">
+
+      <!-- WORLD: the 3D picture behind everything -->
+      <div id="world"><img id="worldimg" src="img/office.jpg" alt=""></div>
+      <div id="beacon" aria-hidden="true"></div>
+      <div id="herohp" aria-hidden="true"><i></i></div>
+      <div id="lowhp" aria-hidden="true"></div>
+
+      <!-- TITLE -->
+      <section class="layer" id="title">
+        <div class="title-top">
+          <p class="memo"><b>INTERNAL MEMO · RE:</b> Surviving 40 to 65</p>
+          <h1 class="logo">MIDLIFE<br>SURVIVORS</h1>
+          <p class="sub">Survive from 40 to 65. Retirement is waiting.</p>
+        </div>
+        <div class="title-bottom">
+          <button class="row shift" data-go="settings">
+            <span class="row-ico ico-desk"></span>
+            <span class="row-text"><b>The Office · Ages 40 to 65</b><small>The 9-to-5er. Starts with Coffee Splash.</small></span>
+            <span class="chev"></span>
+          </button>
+          <button class="btn primary big" data-go="run">PUNCH IN</button>
+          <nav class="bar">
+            <button><span class="ico ico-coin"></span>SHOP</button>
+            <button><span class="ico ico-cup"></span>SCORES</button>
+            <button><span class="ico ico-star"></span>EXTRAS</button>
+            <button data-go="settings"><span class="ico ico-gear"></span>SETTINGS</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- HUD -->
+      <section class="layer" id="hud">
+        <div class="xp"><i id="xpfill"></i></div>
+        <div class="hud-row">
+          <div class="age-block">
+            <div class="age"><span class="k">AGE</span> <span id="age">40</span></div>
+            <div class="clock" id="clock">00:00</div>
+            <div class="slots"><span class="slot s-coffee"></span><span class="slot s-sticky" id="slot2" hidden></span></div>
+          </div>
+          <div class="hud-right">
+            <span class="coins"><span class="ico ico-coin"></span><span id="coins">0</span></span>
+            <button class="round" data-go="pause" aria-label="Pause"><span class="ico-pause"></span></button>
+          </div>
+        </div>
+        <div class="headline" id="headline" hidden><span class="bang">!</span><span><b>TAX SEASON</b><small>A wall of bills from the east. Pick a gap.</small></span></div>
+        <div class="edge-arrow" id="arrow" aria-hidden="true"></div>
+        <div class="stick-hint" id="stickhint"><i></i><span>Drag anywhere to walk</span></div>
+        <div class="stick" id="stick" hidden><i></i></div>
+        <div class="ticker" id="ticker"><span class="tag">TIP</span><span id="tickertext">Coffee fires by itself. You just walk.</span></div>
+      </section>
+
+      <!-- LEVEL-UP -->
+      <section class="layer" id="levelup">
+        <div class="spot" aria-hidden="true"></div>
+        <div class="lv-head"><p class="kicker">PROMOTION · LEVEL 3</p><h2>Pick a perk</h2></div>
+        <div class="sheet">
+          <div class="cards" id="cards">
+            <button class="card"><span class="card-ico ico-sticky"></span><span class="card-text"><span class="chip">NEW WEAPON</span><b>Sticky Notes</b><small>Bills that step on one get stuck, then it pops.</small></span></button>
+            <button class="card"><span class="card-ico ico-cup"></span><span class="card-text"><span class="chip">LV 2</span><b>Coffee Splash</b><small>One more splash per pour.</small></span></button>
+            <button class="card"><span class="card-ico ico-shoe"></span><span class="card-text"><span class="chip">NEW PASSIVE</span><b>Comfortable Shoes</b><small>Walk 10% faster. Your knees thank you.</small></span></button>
+          </div>
+          <div class="actions">
+            <button class="btn quiet">REROLL</button>
+            <button class="btn quiet" data-go="run">SKIP</button>
+            <button class="btn primary" id="pick" disabled>PICK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE -->
+      <section class="layer" id="pause">
+        <div class="sheet tall">
+          <p class="memo"><b>HR · RE:</b> Coffee break</p>
+          <h2>Paused</h2>
+          <div class="stats"><div><b id="p-age">42</b><small>AGE</small></div><div><b>318</b><small>BILLS PAID</small></div><div><b>640K</b><small>401(K)</small></div></div>
+          <button class="row" data-go="settings"><span class="row-ico ico-gear"></span><span class="row-text"><b>Settings</b><small>Sound, haptics, stick, quality</small></span><span class="chev"></span></button>
+          <button class="row"><span class="row-ico ico-star"></span><span class="row-text"><b>How to play</b><small>Walk. Everything else is automatic.</small></span><span class="chev"></span></button>
+          <button class="row danger" id="endshift"><span class="row-ico ico-door"></span><span class="row-text"><b>End shift</b><small id="endshift-help">Clock out now. Coins are kept.</small></span><span class="chev"></span></button>
+          <div class="actions"><button class="btn primary big" data-go="back">RESUME</button></div>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section class="layer" id="results">
+        <div class="res-top">
+          <p class="kicker">END OF SHIFT</p>
+          <h2 class="death">Retired early<br>at 47.</h2>
+          <p class="joke">Cause: 318 unpaid bills. HR will send a card.</p>
+        </div>
+        <div class="stub">
+          <p class="memo"><b>PAYROLL · RE:</b> Your pay stub</p>
+          <div class="stub-row"><span>Age reached</span><b>47</b></div>
+          <div class="stub-row"><span>Bills paid</span><b>318</b></div>
+          <div class="stub-row"><span>Best weapon</span><b>Coffee Splash</b></div>
+          <div class="stub-row total"><span>401(k) earned</span><b>+ 12K</b></div>
+        </div>
+        <div class="actions col">
+          <button class="btn primary big" data-go="run">RETRY</button>
+          <div class="two"><button class="btn secondary" data-go="title">CHANGE SHIFT</button><button class="btn secondary">SHARE</button></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="layer" id="settings">
+        <div class="sheet tall">
+          <p class="memo"><b>IT · RE:</b> Your preferences</p>
+          <h2>Settings</h2>
+          <button class="row" data-toggle="haptics"><span class="row-text"><b>Haptics</b><small>A light tap on picks and buttons.</small></span><span class="switch on" id="sw-haptics"></span></button>
+          <button class="row" data-toggle="motion"><span class="row-text"><b>Reduce motion</b><small>Fades instead of slides and shakes.</small></span><span class="switch" id="sw-motion"></span></button>
+          <div class="row"><span class="row-text"><b>Look</b><small>Phone saves battery. High adds detail.</small></span><span class="seg"><button class="on">PHONE</button><button>HIGH</button></span></div>
+          <div class="row"><span class="row-text"><b>Stick</b><small>Floating follows your thumb.</small></span><span class="seg"><button class="on">FLOAT</button><button>FIXED</button></span></div>
+          <button class="row" data-toggle="lefty"><span class="row-text"><b>Left-handed</b><small>Mirrors pause and the ticker.</small></span><span class="switch" id="sw-lefty"></span></button>
+          <div class="actions"><button class="btn primary big" data-go="back">DONE</button></div>
+        </div>
+      </section>
+
+      <!-- guide overlay -->
+      <div id="zones" aria-hidden="true">
+        <div class="z-safe-top">SAFE AREA · DYNAMIC ISLAND</div>
+        <div class="z-thumb">THUMB ZONE</div>
+        <div class="z-safe-bottom">HOME BAR</div>
+      </div>
+      <button id="why" aria-label="Show why">WHY</button>
+      <div id="flash" aria-hidden="true"></div>
+    </div>
+  </div>
+  <aside id="notes" aria-live="polite"><p class="kicker" id="notes-k">TITLE</p><ul id="notes-list"></ul></aside>
+</div>
+<label id="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+<script src="ui.js"></script>
+</body>
+</html>
