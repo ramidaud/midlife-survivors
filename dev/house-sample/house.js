@@ -205,6 +205,9 @@
   // ---------------------------------------------------------------- three.js Soft Clean 3D setup
   let renderer, scene, camera, sun, hemi, ambient, lamps = null;
   const LAMPS_ON = !/[?&]lights=off/.test(location.search);
+  // Codex living-room kit (Dec 14): painted Workshop props replace the old living-room set. ?kit=0 shows the old set.
+  const KIT_ON = !/[?&]kit=0/.test(location.search);
+  const KIT_REPLACES = new Set(['01a_sofa_long', '01b_sofa_return', '02_recliner', '03_tv_console', '05_fireplace', '11_coffee_table', '12_floor_lamp', '14_end_tables']);
   let lastBufW = 0, lastBufH = 0;
   const roomMetrics = { calls: 0, tris: 0, materials: 0 };
 
@@ -973,6 +976,7 @@
     function put(tag, x, y, z, ry, sx = 1, sy = 1, sz = 1) {
       const g = groups[pfx + '_' + tag];
       if (!g) return;
+      if (KIT_ON && KIT_REPLACES.has(tag)) return;
       q.setFromAxisAngle(up, ry);
       sc.set(sx, sy, sz);
       m4.compose(pv.set(x, y, z), q, sc);
@@ -1197,6 +1201,44 @@
     'plant_med', 'photo_ledge', 'curtains',
   ];
 
+  // One painted mesh (one atlas, one material) + one navy outline pass for the whole living-room kit: 2 draw calls.
+  function buildLivingRoomKit(gltf, key) {
+    const pos = [], nor = [], uv = [], edges = [];
+    const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
+    let atlas = null;
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse(o => {
+      if (!o.isMesh) return;
+      if (!atlas && o.material && o.material.map) atlas = o.material.map;
+      const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index;
+      nm.getNormalMatrix(o.matrixWorld);
+      const cnt = I ? I.count : P.count;
+      for (let k = 0; k < cnt; k++) {
+        const i = I ? I.getX(k) : k;
+        v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); pos.push(v.x, v.y, v.z);
+        n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(n.x, n.y, n.z);
+        if (U) uv.push(U.getX(i), U.getY(i)); else uv.push(0, 0);
+      }
+      const eg = new T.EdgesGeometry(g, 35), ep = eg.attributes.position;
+      for (let i = 0; i < ep.count; i++) { v.fromBufferAttribute(ep, i).applyMatrix4(o.matrixWorld); edges.push(v.x, v.y, v.z); }
+      eg.dispose();
+    });
+    if (atlas) { atlas.encoding = T.sRGBEncoding; atlas.anisotropy = 4; }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    const mat = patchCleanFinish(new T.MeshToonMaterial({ map: atlas, gradientMap: toonSteps }), { key: 'lr-kit-' + key });
+    const mesh = new T.Mesh(geo, mat);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    const eGeo = new T.BufferGeometry();
+    eGeo.setAttribute('position', new T.Float32BufferAttribute(edges, 3));
+    const lines = new T.LineSegments(eGeo, edgeMat);
+    const group = new T.Group();
+    group.add(mesh, lines);
+    return { group, calls: 2, tris: Math.round(pos.length / 9), materials: 1 };
+  }
+
   async function ensureQuality(q) {
     if (qualityGroups[q]) return qualityGroups[q];
     const loader = new T.GLTFLoader();
@@ -1206,10 +1248,11 @@
 
     if (q === 'phone') {
       // Phone downloads ONLY 3 files: house-props-phone.glb, phone/oak.png, phone/decals.png!
-      const [propsGltf, oakTex, decalTex] = await Promise.all([
+      const [propsGltf, oakTex, decalTex, kitGltf] = await Promise.all([
         loadGLB('models/house-props-phone.glb?v=2'),
         loadTex('textures/phone/oak.png?v=3'),
         loadTex('textures/phone/decals.png?v=3'),
+        KIT_ON ? loadGLB('models/living-room-kit-phone.glb?v=1') : Promise.resolve(null),
       ]);
       oakTex.encoding = T.sRGBEncoding;
       oakTex.wrapS = oakTex.wrapT = T.RepeatWrapping;
@@ -1224,6 +1267,9 @@
       populateProps(merger, groups, 'ph');
       const built = merger.finalize(true);
       grp.add(built.group);
+
+      const kit = kitGltf ? buildLivingRoomKit(kitGltf, 'ph') : { calls: 0, tris: 0, materials: 0 };
+      if (kit.group) grp.add(kit.group);
 
       const closet = buildFadeCloset(groups, 'ph');
       grp.add(closet.group);
@@ -1247,15 +1293,15 @@
       scene.add(grp);
       qualityGroups.phone = grp;
       qualityStats.phone = {
-        calls: built.calls + closet.calls + rugs.calls + glass.calls + 1 + fire.calls,
-        tris: built.tris + closet.tris + rugs.tris + glass.tris + decals.tris + fire.tris,
-        extraMats: 2 + glass.materials + 1 + fire.materials, // closetMat+closetEdge + glass + decal + fire = 5 (+3 base = 8 mats!)
-        mb: '1.70',
+        calls: built.calls + kit.calls + closet.calls + rugs.calls + glass.calls + 1 + fire.calls,
+        tris: built.tris + kit.tris + closet.tris + rugs.tris + glass.tris + decals.tris + fire.tris,
+        extraMats: 2 + kit.materials + glass.materials + 1 + fire.materials, // closetMat+closetEdge + glass + decal + fire = 5 (+3 base = 8 mats!)
+        mb: KIT_ON ? '4.33' : '1.70',
         objects: 44,
       };
       return grp;
     } else {
-      const [propsGltf, oakTex, livTex, dinTex, runTex, fabTex, decTex, richTex, farTex, strTex, yrdTex] = await Promise.all([
+      const [propsGltf, oakTex, livTex, dinTex, runTex, fabTex, decTex, richTex, farTex, strTex, yrdTex, kitGltf] = await Promise.all([
         loadGLB('models/house-props-high.glb?v=3'),
         loadTex('textures/high/oak.jpg?v=3'),
         loadTex('textures/high/living.jpg?v=3'),
@@ -1267,6 +1313,7 @@
         loadTex('textures/high/far-trees-sky.png?v=1'),
         loadTex('textures/high/street.png?v=3'),
         loadTex('textures/high/near-yard.png?v=3'),
+        KIT_ON ? loadGLB('models/living-room-kit-high.glb?v=1') : Promise.resolve(null),
       ]);
       oakTex.encoding = T.sRGBEncoding;
       oakTex.wrapS = oakTex.wrapT = T.RepeatWrapping;
@@ -1290,6 +1337,9 @@
       if (groups.hi_arch_trim)    merger.addObject(groups.hi_arch_trim,    idM4, { edgeAngle: 38 });
       const built = merger.finalize(true);
       grp.add(built.group);
+
+      const kit = kitGltf ? buildLivingRoomKit(kitGltf, 'hi') : { calls: 0, tris: 0, materials: 0 };
+      if (kit.group) grp.add(kit.group);
 
       const closet = buildFadeCloset(groups, 'hi');
       grp.add(closet.group);
@@ -1319,10 +1369,10 @@
       scene.add(grp);
       qualityGroups.high = grp;
       qualityStats.high = {
-        calls: built.calls + closet.calls + rugs.calls + win.calls + 2 + fire.calls + hiFX.calls,
-        tris: built.tris + closet.tris + rugs.tris + win.tris + decals.tris + richSigns.tris + fire.tris + hiFX.tris,
-        extraMats: 2 + rugs.materials + win.materials + 2 + fire.materials + hiFX.materials,
-        mb: '10.2',
+        calls: built.calls + kit.calls + closet.calls + rugs.calls + win.calls + 2 + fire.calls + hiFX.calls,
+        tris: built.tris + kit.tris + closet.tris + rugs.tris + win.tris + decals.tris + richSigns.tris + fire.tris + hiFX.tris,
+        extraMats: 2 + kit.materials + rugs.materials + win.materials + 2 + fire.materials + hiFX.materials,
+        mb: KIT_ON ? '21.3' : '10.2',
         objects: 88,
       };
       return grp;
