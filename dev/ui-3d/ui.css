@@ -143,6 +143,8 @@ h2{margin:var(--ms-space-2) 0 var(--ms-space-3);font:var(--ms-display-s) var(--m
 .age.bump{animation:bump var(--ms-slow) var(--ms-ease-reward)}
 @keyframes bump{40%{transform:scale(1.25)}}
 .clock{font:var(--ms-label-m) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-text-quiet);font-variant-numeric:tabular-nums}
+.score{font:var(--ms-label-m) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-text-quiet);margin-top:2px}
+.score b{color:var(--ms-text);font-weight:400;font-variant-numeric:tabular-nums}
 .slots{display:flex;gap:var(--ms-space-1);margin-top:var(--ms-space-2)}
 .slot{width:22px;height:22px;border-radius:var(--ms-radius-s);background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-border);position:relative}
 .slot::after{content:"";position:absolute;inset:4px;border-radius:2px 2px 5px 5px;background:var(--ms-paper)}
