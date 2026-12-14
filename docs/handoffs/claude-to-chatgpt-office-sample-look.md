@@ -8,7 +8,7 @@ Rami wants the levels as polished as Artie v07, and a world that feels like its 
 
 ## The anchor
 - **Artie v07** is the quality bar ([viewer](https://artie-motion-demo-rami.ramidaud.chatgpt.site/)). The room must look like it belongs in the same game: same shape language, same level of finish.
-- **Clean 3D rules** (CLAUDE.md): full sharpness, toon shading in three hard steps, outlines on every model, warm light from above with a cool bounce from the floor, one sun with soft-free crisp shadows.
+- **Clean 3D rules** (CLAUDE.md): full sharpness, toon shading in three hard steps, outlines on every model, warm light from above with a cool bounce from the floor, one sun with crisp shadows.
 - **Palette:** the devlog palette (navy, slate, teal, sage, cream, coffee orange, russet; hex values in `assets/art-direction/STYLE_GUIDE.md`). Coffee orange stays with Artie's mug and weapons only.
 - **Story spirit:** the warm office key art (`assets/art-direction/office-key-art-v1.png`): teal dividers, beige desks, chunky old monitors, sad desk plant, broken printer, sticky notes, the "DO NOT TOUCH MY MUG" sign. Keep the jokes, drop the pixel style.
 - **Every image request asks for neutral white balance.** No sepia, golden haze or film-look tint.
