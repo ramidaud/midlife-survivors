@@ -20,6 +20,7 @@
   <output id="meter" hidden></output>
 </header>
 <div id="stick" hidden><i></i></div>
+<div id="rest" aria-hidden="true"></div>
 <aside id="area" role="status" aria-live="polite" hidden></aside>
 <footer>
   <div><button data-zoom="close" aria-pressed="true">Close</button><button data-zoom="wide">Wide</button></div>
@@ -33,9 +34,9 @@
 <dialog aria-labelledby="heading"><h1 id="heading"></h1>
   <div id="result" hidden><div id="summary"></div><p id="line"></p></div>
   <div id="cards">
-    <button>Faster coffee<small></small></button>
-    <button>Stronger coffee<small></small></button>
-    <button>Faster walk<small></small></button>
+    <button><span></span><small></small></button>
+    <button><span></span><small></small></button>
+    <button><span></span><small></small></button>
   </div>
   <button id="again">Try again</button>
 </dialog>
@@ -47,5 +48,6 @@
 <script src="office.js"></script>
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js"></script><script src="crowd.js"></script>
+<script src="cards.js"></script><script src="fx.js"></script><script src="weapons.js"></script>
 <script src="defeats.js"></script><script src="diag.js"></script><script src="run.js"></script><script src="play.js"></script>
 </body></html>

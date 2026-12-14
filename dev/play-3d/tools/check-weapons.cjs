@@ -1,0 +1,67 @@
+// Run with node from any directory. Compare each legal pick with the live 2D
+// card data without loading Phaser or a renderer.
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const vm=require('node:vm');
+const fs=require('node:fs');
+const env=vm.createContext({window:{}});
+for (const file of ['../data','../cards','../weapons','../../../src/data/weapons','../../../src/data/upgrades']) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname,file+'.js'),'utf8'),env);
+}
+const {createDeck,createWeapons,WEAPONS:w,UPGRADES}=env.window;
+env.OFFICE=env.window.OFFICE;
+const newHero=()=>({speed:230,interval:650,damage:1,x:0,z:0});
+const buttons=Array.from({length:3},()=>({firstChild:{},querySelector(){return this;}}));
+const names={interval:'fireEveryMs',jokeMs:'jokeEveryMs',remoteMs:'remoteEveryMs',
+  podMs:'podEveryMs',pierce:'podPierce',cd:'cooldownMult',magnet:'magnetRadius',spreadsheet:'sheet'};
+const cards=UPGRADES.slice(0,16);
+function title(c) {
+  return c.id==='unlockNo'?'The Word “No.”':c.name.replace('Unlock: ','').replaceAll("'",'’');
+}
+for (let trial=0;trial<100;trial++) {
+  const h=newHero(), d=createDeck(h,new URLSearchParams());
+  const s={x:0,z:0,speed:230,fireEveryMs:w.coffeeSplash.fireEveryMs,damage:w.coffeeSplash.damage,
+    range:w.coffeeSplash.range,jokeEveryMs:w.dadJoke.fireEveryMs,jokeRadius:w.dadJoke.radius,
+    jokeDamage:w.dadJoke.damage,noRadius:w.wordNo.radius,noPush:w.wordNo.pushPx,noDamage:w.wordNo.damage,
+    remoteEveryMs:w.remote.fireEveryMs,remoteRange:w.remote.range,remoteDamage:w.remote.damage,remoteCount:1,
+    sheetCount:w.spreadsheet.count,sheetRadius:w.spreadsheet.radius,sheetDamage:w.spreadsheet.damage,
+    podEveryMs:w.podcast.fireEveryMs,podDamage:w.podcast.damage,podPierce:w.podcast.pierce,cooldownMult:1,magnetRadius:110};
+  let picks=0;
+  while (d.deal(buttons)) {
+    const legal=cards.filter(c=>c.when(s));
+    const options=buttons.filter(b=>!b.disabled).map(b=>legal.find(c=>title(c)===b.firstChild.textContent));
+    assert.equal(options.length,Math.min(3,legal.length));
+    assert.ok(options.every(Boolean));
+    assert.equal(new Set(options).size,options.length);
+    if (!picks) assert.match(options[0].id,/^unlock(Joke|Sheet|Remote|Podcast)$/);
+    const i=(trial+picks++)%options.length;
+    options[i].apply(s);d.pick(i);
+    for (const id of Object.keys(h)) assert.equal(h[id],s[names[id]||id],id);
+  }
+  assert.equal(picks,45);
+}
+
+function simulate(give,targets,frames,walking=false) {
+  const h=newHero(),hits=[];
+  createDeck(h,new URLSearchParams({give}));
+  h.walking=walking; h.face=0;
+  const bills=targets.map(([x,z])=>({x,z,born:0,radius:.22,size:1,hp:100}));
+  env.createWeaponFX=()=>({fire(){},tick(){},hit(k){hits.push(k);}});
+  const sim=createWeapons({move(){}},null,h,bills,bills.slice(),{},{});
+  for (let i=0;i<frames;i++) sim.tick(1/60,bills[0],false);
+  return {h,hits,bills};
+}
+const remote=simulate('dadJoke:2,remote:1',[[2,0]],100);
+assert.equal(remote.h.jokeDamage,3);
+assert.equal(remote.h.remoteDamage,2);
+assert.equal(remote.h.remoteCount,1);
+assert.equal(remote.hits.filter(k=>k==='remote').length,2);
+const pod=simulate('podcast:1',[[1,0],[0,1],[0,2],[0,3],[0,4]],90,true);
+assert.equal(pod.hits.filter(k=>k==='pod').length,3);
+assert.equal(pod.bills[3].hp,98);
+assert.equal(pod.bills[4].hp,100);
+const joke=simulate('dadJoke:1',[[1,0],[2,0]],55);
+assert.equal(joke.bills[0].stagger,.24);
+assert.equal(joke.bills[0].sx,70/80);
+assert.equal(joke.bills[1].stagger,0);
+console.log('100 full decks match the 2D pool. Remote return, directed pierce and stagger passed.');

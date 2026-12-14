@@ -1,3 +1,65 @@
+## 2026-12-14 · Step 4 · First 3D weapons
+
+Branch `codex/play-3d-weapons` from `origin/main` at `7aaf9df1`. Claude reviews and merges after Rami's OK. The iPhone gate is pending.
+
+### Play and test
+
+- Open `dev/play-3d/` for the 40–45 run. Coffee starts equipped. While it is the only weapon, the first card offers a damage weapon from the 2D starter list. Choose by touch, 1–3, arrows and Enter, or controller.
+- `?weapons=all` maxes the six weapons and leaves passives available. `?give=dadJoke:2,remote:1` gives Dad Joke with one Louder Groan and the base Remote. Level 1 unlocks a weapon, level 5 maxes it. Other keys are `wordNo`, `spreadsheet`, `podcast` and `coffeeSplash` (raises all three tracks). Individual card IDs also work with rank counts and prerequisites.
+- `?diag=1&spot=busy` automatically runs Phone at 150 with all weapons maxed. The no-events row suppresses weapon fire and contacts. The slow-frame count still includes every frame over 25 ms. On Rami's iPhone, compare both Normal rows with Empty screen and lighter rows from that same run.
+- In the short local Chrome smoke test, both Normal rows and Empty screen had zero slow frames across three rounds each. Normal JS averaged 1.53 ms hidden and 1.40 ms with the meter. The worst individual JS samples were 5.2 and 4.4 ms respectively. This short test only checks the diagnostic.
+
+### Phone-size gameplay frames
+
+390 × 844 Chrome captures at Phone quality. For visibility, the capture harness placed six Bills in the atrium and hid the meter and hint. The game handled targeting, movement, damage and effects. Coffee remains active in each example.
+
+| Weapon | Firing | Impact |
+|---|---|---|
+| Coffee Splash | [Fire](play-3d-weapons/coffee-fire.png) | [Hit](play-3d-weapons/coffee-hit.png) |
+| Dad Joke | [Fire](play-3d-weapons/joke-fire.png) | [Hit](play-3d-weapons/joke-hit.png) |
+| The Word “No.” | [Fire](play-3d-weapons/no-fire.png) | [Hit](play-3d-weapons/no-hit.png) |
+| The TV Remote | [Fire](play-3d-weapons/tv-fire.png) | [Hit](play-3d-weapons/tv-hit.png) |
+| Spreadsheet | [Fire](play-3d-weapons/cell-fire.png) | [Hit](play-3d-weapons/cell-hit.png) |
+| Podcast at 2x | [Fire](play-3d-weapons/pod-fire.png) | [Hit](play-3d-weapons/pod-hit.png) |
+
+### Busy view measurements
+
+Local headless Chrome on Mac, 390 × 844 CSS pixels at 2×, Close view. Each row used `?spot=busy&weapons=all&meter=1&bills=300&q=phone` with the indicated count and quality. After 1.5 s of settling, 391 frames per case over 6.5 s. Calls and triangles are independent whole-scene peaks. JS is mean simulation plus render submission time from the same intervals as the meter. The fixed-count test refills simultaneous defeats in the same frame. Each row maintained its target population.
+
+| Quality | Enemies | Peak calls | Peak triangles | Mean JS ms/frame |
+|---|---:|---:|---:|---:|
+| Phone | 16 | 36 | 84,828 | 1.56 |
+| Phone | 150 | 36 | 229,758 | 1.49 |
+| Phone | 300 | 36 | 391,068 | 1.80 |
+| High | 16 | 41 | 221,072 | 1.47 |
+| High | 150 | 41 | 365,300 | 1.91 |
+| High | 300 | 41 | 526,884 | 2.16 |
+
+All six cases peaked at seven visible weapon batches. Coffee, remotes and cells each use one instanced toon mesh and one outline. A single instanced atlas carries the lettering, rings, sound waves, trails and debris. The 300-enemy High meter recorded one 33.4 ms frame. Both 300-enemy JS averages were below 4 ms. Individual frames can exceed that average.
+
+### Card pool
+
+| Card | Rank cap | Prerequisite |
+|---|---:|---|
+| Extra Shot (`extraShot`) | 4 | Starting Coffee |
+| Dark Roast (`darkRoast`) | 4 | Starting Coffee |
+| Long Pour (`longPour`) | 3 | Starting Coffee |
+| Dad Joke (`unlockJoke`) | 1 | None |
+| Louder Groan (`louderGroan`) | 4 | Dad Joke |
+| The Word “No.” (`unlockNo`) | 1 | None |
+| Firm Boundaries (`firmBoundaries`) | 4 | The Word “No.” |
+| The TV Remote (`unlockRemote`) | 1 | None |
+| Universal Remote (`universalRemote`) | 4 | The TV Remote |
+| Spreadsheet (`unlockSheet`) | 1 | None |
+| More Columns (`moreColumns`) | 4 | Spreadsheet |
+| Podcast at 2x (`unlockPodcast`) | 1 | None |
+| Playback Speed (`playbackSpeed`) | 4 | Podcast at 2x |
+| Comfortable Shoes (`comfyShoes`) | 3 | None |
+| Good Night’s Sleep (`goodSleep`) | 3 | None |
+| Reading Glasses (`readingGlasses`) | 3 | None |
+
+Run `node dev/play-3d/tools/check-weapons.cjs` to compare every pick in 100 full decks with the 2D rules and check Remote return hits, Podcast direction and pierce, and Dad Joke stagger. The gameplay files are self-contained. The test reads the 2D sources for comparison.
+
 ## 2026-12-13 · Codex to Claude · Artie Cinema IV
 
 Rami asked for a separate close-up character for social clips and cutscenes. Cinema IV is the latest review build. The game still uses its existing assets and Clean 3D direction. This work leaves the lightweight gameplay Artie brief open. No game code, live pages, builds or approved v07 assets changed.

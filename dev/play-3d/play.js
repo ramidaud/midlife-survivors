@@ -1,7 +1,7 @@
 (async () => {
   'use strict';
   const T=THREE, $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
-  const {pixels,player,coffee,gem,level,boost,spawn,body,view,mix,timing}=OFFICE;
+  const {pixels,player,coffee,gem,level,spawn,body,view,mix,timing}=OFFICE;
   const params=new URLSearchParams(location.search);
   const start=campusStart(params);
   const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches;
@@ -12,6 +12,7 @@
   const test=meter.hidden ? 0 : T.MathUtils.clamp(parseInt(params.get('bills'),10)||0,0,spawn.max);
   const preview=params.get('payoff')==='1';
   const mode=$('#mode'), pay=$('#pay');
+  document.body.classList.toggle('touch',touch);
   document.body.classList.toggle('preview',preview);
   $('#trial').hidden=!preview;
   mode.textContent=preview?'Back to office':'Try payoffs';
@@ -28,9 +29,9 @@
     loader.loadAsync('models/bill-swarm.glb'),room.load(),document.fonts.load('16px Silkscreen')]);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
     walking:false,xp:0,level:1,need:level.first,mercy:0};
-  const bills=[], gems=[], shots=[];
+  const bills=[], gems=[];
   const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,swarm.scene,hero,bills);
-  let elapsed=0, cooldown=0, playing=false, celebration=0;
+  let elapsed=0, playing=false, celebration=0;
   const clamp=T.MathUtils.clamp, S=Math.SQRT1_2;
   const elevation=view.elevation*Math.PI/180, sin=Math.sin(elevation), cos=Math.cos(elevation);
   let cx=start.x, cz=start.z, zoom='close';
@@ -108,20 +109,29 @@
   resize(); aim(10);
 
 
-  const keys=new Set(), stick=$('#stick'), knob=$('#stick i');
+  // Touch-zone stick (Ben's playtest, Dec 14): catch either thumb anywhere in
+  // the lower 70%. Direction is thumb vs. the stick's own base, and the base
+  // trails the thumb past the rim so turning around is instant.
+  const keys=new Set(), stick=$('#stick'), knob=$('#stick i'), rest=$('#rest');
   let pointer=null, ox,oy,sx=0,sy=0, padLatch=false;
-  function release() { pointer=null; sx=sy=0; stick.hidden=true; }
+  function release() { pointer=null; sx=sy=0; stick.hidden=true; rest.classList.remove('steering'); }
   stage.onpointerdown=e=>{
-    if (preview || !playing || pointer!==null || e.clientX>innerWidth/2) return;
+    if (preview || !playing || pointer!==null || e.clientY<innerHeight*.3) return;
     pointer=e.pointerId; stage.setPointerCapture(pointer);
     ox=e.clientX; oy=e.clientY;
     stick.style.left=ox+'px'; stick.style.top=oy+'px';
     knob.style.left=knob.style.top='50%'; stick.hidden=false;
+    rest.classList.add('steering');
   };
   stage.onpointermove=e=>{
     if (pointer!==e.pointerId) return;
-    const x=e.clientX-ox,y=e.clientY-oy,m=Math.max(view.stick,Math.hypot(x,y));
-    sx=x/m; sy=y/m;
+    let x=e.clientX-ox,y=e.clientY-oy;
+    const d=Math.hypot(x,y),r=view.stick;
+    if (d>r) {
+      ox=e.clientX-x/d*r; oy=e.clientY-y/d*r; x=x/d*r; y=y/d*r;
+      stick.style.left=ox+'px'; stick.style.top=oy+'px';
+    }
+    sx=x/r; sy=y/r;
     knob.style.left=50+50*sx+'%'; knob.style.top=50+50*sy+'%';
   };
   stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>{if(pointer===e.pointerId) release();};
@@ -129,25 +139,20 @@
   addEventListener('pointerdown',effects.audioInit,{once:true});
   addEventListener('keydown',effects.audioInit,{once:true});
   const cards=all('#cards button'), again=$('#again');
-  const descriptions=all('small');
-  descriptions[0].textContent=Math.round((1-boost.interval)*100)+'% less wait';
-  descriptions[1].textContent='+'+boost.damage+' damage';
-  descriptions[2].textContent='+'+Math.round((boost.walk-1)*100)+'% speed';
+  // Step 4: keep the sheet and its input bindings.
+  const deck=createDeck(hero,params);
   function showChoices(ended,killer) {
     release(); keys.clear();
     if (ended) run.result(killer); // Step 3 terminal sheet
+    else if (!deck.deal(cards)) return;
     else $('h1').textContent='Level '+hero.level;
     $('#cards').hidden=ended; again.hidden=!ended;
     sheet.showModal();
-    cards[0].disabled=hero.interval<=boost.minimum;
-    if (cards[0].disabled) descriptions[0].textContent='Max speed';
     (ended?again:cards.find(b=>!b.disabled)).focus();
   }
   sheet.oncancel=e=>e.preventDefault();
   cards.forEach((button,i)=>button.onclick=()=>{
-    if (i===0) hero.interval=Math.max(boost.minimum,Math.round(hero.interval*boost.interval));
-    if (i===1) hero.damage+=boost.damage;
-    if (i===2) hero.speed=Math.round(hero.speed*boost.walk);
+    deck.pick(i);
     sheet.close(); stage.focus();
   });
   function select(dir) {
@@ -198,7 +203,8 @@
   // Step 3 uses the same pooled slots for Bills and Late Fees.
   const run=createRun({params,hero,bills,reserve,room,test});
   const spareGems=Array.from({length:spawn.max},()=>({}));
-  const spareShots=Array.from({length:Math.ceil(coffee.range/coffee.speed*1000/boost.minimum)+1},()=>({}));
+  // Step 4: shared combat and rendering pools.
+  const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects);
   function instances(shape,color,capacity) {
     const mesh=new T.InstancedMesh(shape,new T.MeshToonMaterial({color:room.col(color),
       gradientMap:room.toonSteps,emissive:room.col(color),emissiveIntensity:.55}),capacity);
@@ -208,7 +214,6 @@
   const stones=instances(new T.OctahedronGeometry(gem.size/pixels),gem.color,spawn.max);
   // r128 sizes lazy color buffers from the current draw count, initially zero.
   stones.instanceColor=new T.InstancedBufferAttribute(new Float32Array(spawn.max*3),3).setUsage(T.DynamicDrawUsage);
-  const splashes=instances(new T.IcosahedronGeometry(coffee.size/pixels,1),0xef9347,spareShots.length*3);
   const dummy=new T.Object3D();
   const glint=new T.Color(4,4,4), blue=new T.Color(1,1,1);
   function drawLoot() {
@@ -224,15 +229,7 @@
       dummy.updateMatrix();stones.setMatrixAt(visible++,dummy.matrix);
     }
     stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
-    for (let i=0;i<shots.length;i++) {
-      const s=shots[i];
-      for (let j=0;j<3;j++) {
-        dummy.position.set(s.x-j*s.dx*.18,.65+.08*j,s.z-j*s.dz*.18);
-        dummy.scale.setScalar(1-.32*j);
-        dummy.updateMatrix(); splashes.setMatrixAt(i*3+j,dummy.matrix);
-      }
-    }
-    splashes.count=shots.length*3; splashes.instanceMatrix.needsUpdate=true;
+    weapons.draw();
   }
   function spawnBill(visible) {
     const b=reserve.pop();
@@ -286,9 +283,9 @@
     }
   }
   function combat(dt) {
-    cooldown-=dt; hero.mercy-=dt;
+    hero.mercy-=dt;
     payoffs(dt);
-    let nearest=null, distance=coffee.range/pixels;
+    let nearest=null, distance=Infinity;
     for(let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
       if (b.dying) continue;
@@ -301,27 +298,8 @@
         if (hero.hp<=0) {showChoices(true,b.kind);return;}
       }
     }
-    if (nearest && cooldown<=0 && !D.noEvents) {
-      const s=spareShots.pop();
-      s.x=hero.x; s.z=hero.z; s.left=coffee.range/pixels;
-      s.dx=(nearest.x-hero.x)/(distance||1); s.dz=(nearest.z-hero.z)/(distance||1);
-      shots.push(s); cooldown=hero.interval/1000+Math.max(-dt,cooldown);
-    }
-    for (let i=shots.length-1;i>=0;i--) {
-      const s=shots[i],step=Math.min(s.left,dt*coffee.speed/pixels);
-      s.x+=s.dx*step;s.z+=s.dz*step;s.left-=step;
-      for (const b of bills) {
-        if (b.dying || Math.hypot(s.x-b.x,s.z-b.z)>b.radius+coffee.size/pixels) continue;
-        s.left=0; b.flash=mix.flash;
-        b.hp-=hero.damage;
-        // Keep hit Bills moving: a small shove on every splash, and a slide
-        // away from the coffee while the payoff plays, so nothing stops dead.
-        if (b.hp<=0) {run.pay(b);effects.defeat(b);b.kx=s.dx*2.2;b.kz=s.dz*2.2;}
-        else room.move(b,b.radius,s.dx*.12,s.dz*.12);
-        break;
-      }
-      if (s.left<=0) remove(shots,i,spareShots);
-    }
+    // Step 4: all six attacks share the nearest-target scan.
+    weapons.tick(dt,nearest,D.noEvents);
     collect(dt);
   }
   function collect(dt) {
@@ -329,7 +307,7 @@
       const g=gems[i], dx=hero.x-g.x,dz=hero.z-g.z,d=Math.hypot(dx,dz);
       g.age+=dt;
       if (g.age<mix.flash) continue;
-      if (preview ? g.age>=mix.pull : d<gem.radius/pixels) g.pulled=true;
+      if (preview ? g.age>=mix.pull : d<hero.magnet/pixels) g.pulled=true;
       if (!g.pulled) continue;
       const step=dt*gem.speed/pixels;
       if (d>Math.max(step,player.size/(2*pixels))) {g.x+=dx*step/d;g.z+=dz*step/d;continue;}
@@ -419,7 +397,8 @@
     // Step 3 clock uses active wall time, independent of the physics step cap.
     if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
     crowd.chase(dt); combat(dt);
-    if (test && bills.length<test) spawnBill(true);
+    // Step 4: refill simultaneous defeats in fixed-count benchmarks only.
+    for (let i=bills.length;i<test;i++) spawnBill(true);
     effects.tick(dt);room.tick(dt);
     rig.tick(hero,dt,celebration>0);
   }
@@ -457,7 +436,7 @@
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
   for (let i=0;i<spawn.max;i++) spawnBill(true);
-  gems.push({x:0,z:0,age:0}); shots.push({x:0,z:0,dx:1,dz:0});
+  gems.push({x:0,z:0,age:0});
   renderer.compile(scene,camera);
   for (const name of ['Idle','Walking','Hurt','Level-up','Idle']) {
     hero.walking=name==='Walking'||name==='Hurt';
@@ -465,7 +444,7 @@
     rig.tick(hero,1/60,name==='Level-up');
     draw(); await frame();
   }
-  gems.pop(); shots.pop();
+  gems.pop();
   // Exercise the real chase and collision loop during the existing settle period.
   // Discard practice positions so a new run starts with fresh, undamaged Bills.
   const settle=performance.now();
@@ -478,11 +457,12 @@
   if (!preview) for (let i=0;i<test;i++) spawnBill(true);
   draw();
   await frame();
-  hint.textContent=touch?'Drag on the left to walk. Coffee fires automatically.':'Move with WASD, arrows or a stick. Coffee fires automatically.';
+  hint.textContent=touch?'Drag anywhere low on the screen to walk. Coffee fires automatically.':'Move with WASD, arrows or a stick. Coffee fires automatically.';
+  let work=0; // Step 4: same simulation + render interval as diag.js.
   let last=await frame(), since=last,frames=0,hitches=0,worst=0;
   if (preview) {hint.hidden=true;arrange(1);}
   playing=true; hud(); $('#curtain').hidden=true;
-  document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=0;});
+  document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=work=0;});
   function loop(now) {
     const ms=Math.max(0,now-last);last=now;
     if (playing && !document.hidden) {
@@ -495,12 +475,12 @@
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;
-        worst=Math.max(ms,worst);frames++;
+        worst=Math.max(ms,worst);frames++;work+=t2-t0;
         if (now-since>=1000) {
           const info=renderer.info.render;
           meter.textContent=(test?'Test · ':'')+Math.round(frames*1000/(now-since))+' fps · '+hitches+
-            ' hitches · worst '+worst.toFixed(1)+' ms · '+info.calls+' calls · '+info.triangles+' tris';
-          since=now;frames=0;
+            ' hitches · worst '+worst.toFixed(1)+' ms · '+info.calls+' calls · '+info.triangles+' tris · '+(work/frames).toFixed(2)+' ms JS';
+          since=now;frames=work=0;
         }
       }
     }

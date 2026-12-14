@@ -18,7 +18,7 @@
     ['shadows', 'Shadows frozen'],
     ['res', 'Lower resolution (1.5x)'],
     ['bills', 'Bills not drawn'],
-    ['events', 'No coffee or payoffs'],
+    ['events', 'No weapons or payoffs'],
     ['blank', 'Empty screen'],
   ];
   function apply(P, key) {

@@ -47,3 +47,10 @@ body.diag-running footer,body.diag-running #mode,body.diag-running #area{display
 #area b{font-family:var(--ms-font-label);color:var(--ms-paper);letter-spacing:var(--ms-label-track)}
 @media(max-height:499px){#area{bottom:calc(env(safe-area-inset-bottom) + var(--ms-space-3));max-width:52%}}
 @media(max-width:599px){#area{white-space:normal}}
+#stage{touch-action:none}
+#rest{position:fixed;left:50%;top:78%;width:calc(2 * var(--ms-touch));height:calc(2 * var(--ms-touch));transform:translate(-50%,-50%);border:var(--ms-border-w) solid var(--ms-text);border-radius:50%;opacity:.35;pointer-events:none;display:none;animation:rest-breathe calc(8 * var(--ms-slow)) var(--ms-ease) infinite alternate}
+body.touch #rest{display:block}
+#rest.steering,body.diag-running #rest,body.preview #rest{display:none!important}
+@keyframes rest-breathe{from{opacity:.2}to{opacity:.4}}
+#cards small{max-width:62%;text-align:left}
+@media(min-width:600px),(max-height:499px){#cards small{max-width:none;text-align:center}}
