@@ -1740,7 +1740,13 @@
 			this.nodeNamesUsed = {}; // Use an THREE.ImageBitmapLoader if imageBitmaps are supported. Moves much of the
 			// expensive work of uploading a texture to the GPU off the main thread.
 
-			if ( typeof createImageBitmap !== 'undefined' && /Firefox/.test( navigator.userAgent ) === false ) {
+			// Midlife Survivors (Dec 14): Safari and every iOS browser are left out, as in later
+			// three.js releases. iOS drops ImageBitmap pixels when the page goes to the background,
+			// so textured models (Artie, painted desks) came back black on resume.
+			const isSafari = /^((?!chrome|android).)*safari/i.test( navigator.userAgent ) === true;
+			const isIOS = /iPad|iPhone|iPod/.test( navigator.userAgent ) || ( navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 );
+
+			if ( typeof createImageBitmap !== 'undefined' && isSafari === false && isIOS === false && /Firefox/.test( navigator.userAgent ) === false ) {
 
 				this.textureLoader = new THREE.ImageBitmapLoader( this.options.manager );
 
