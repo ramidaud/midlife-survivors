@@ -42,6 +42,8 @@
     }
     return crowdModels.get(q);
   }
+  // Step 8. Reuse downloaded kit, prop and desk buffers for the close shot.
+  T.Cache.enabled=true;
   const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
     loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
   const resetGates=captureDoors(room);
@@ -54,7 +56,11 @@
   let elapsed=0, playing=false, celebration=0;
   const clamp=T.MathUtils.clamp, S=Math.SQRT1_2;
   const elevation=view.elevation*Math.PI/180, sin=Math.sin(elevation), cos=Math.cos(elevation);
-  let cx=start.x, cz=start.z, zoom='close';
+  // Camera (Dec 14, Rami): Wide is the default on desktop, Close on phones.
+  // ?zoom= wins, then the saved setting. Diag keeps Close so rows compare.
+  let cx=start.x, cz=start.z, zoom=['close','wide'].includes(params.get('zoom')) ? params.get('zoom') :
+    params.get('diag')==='1' ? 'close' :
+    ['close','wide'].includes(prefs.camera) ? prefs.camera : (touch || innerWidth<1024 ? 'close' : 'wide');
   // Diagnostic switches (diag.js, ?diag=1). All off in normal play.
   const D={ratio:0, noEvents:false, blank:false}, empty=new T.Scene();
   let ui;
@@ -107,7 +113,9 @@
     $('#curtain').hidden=false;
     try {
       const nextModels=await loadCrowd(q);
+      T.Cache.enabled=true;
       await room.setQuality(q);
+      await title.load(q); // Step 8
       crowd.setModels(nextModels);
       quality=q;
       resize();
@@ -122,13 +130,17 @@
       console.error(error);
       hint.hidden=false;hint.textContent="Could not switch quality. Check your connection.";
     } finally {
+      T.Cache.clear();T.Cache.enabled=false;
       last=performance.now();
       $('#curtain').hidden=true; playing=true;
     }
   };
-  for (const b of all('[data-zoom]')) b.onclick=()=>{
-    zoom=b.dataset.zoom; pressed('zoom',zoom); resize();
-  };
+  function setZoom(z) {
+    if (!view[z]) return;
+    zoom=z; pressed('zoom',zoom); resize();
+  }
+  for (const b of all('[data-zoom]')) b.onclick=()=>setZoom(b.dataset.zoom);
+  pressed('zoom',zoom);
   addEventListener('resize',resize);
   resize(); aim(10);
 
@@ -400,7 +412,7 @@
     rig.tick(hero,dt,celebration>0);
   }
   function draw() {
-    crowd.draw();drawLoot();
+    crowd.draw(D.titleCast||bills);drawLoot(); // Step 8
     look.render(D.blank?empty:scene,hero,D); // Diorama
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
@@ -414,7 +426,12 @@
     resetGates(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
-  ui=createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
+  // Step 8. The title shares the equipped rig and instanced batches.
+  const title=createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill});
+  await title.load(quality);
+  T.Cache.clear();T.Cache.enabled=false;
+  ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
+    camera:{get:()=>zoom,set:setZoom},
     keys,release,retry,aim,stage,preview,test,resetTime(){last=performance.now();}});
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
@@ -481,7 +498,7 @@
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  window.PLAY={testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

@@ -65,9 +65,10 @@ window.createRunLook=function(room,params) {
       float amount=strength*smoothstep(.145,max(.28,edge),abs(v.y-center));
       gl_FragColor=vec4(mix(texture2D(sharp,v).rgb,texture2D(soft,v).rgb,amount),1.);
     }`);
-  function render(scene,hero,D) {
+  function render(scene,hero,D,camera=D.titleCamera||room.camera) {
+    uniforms.strength.value=OFFICE.tiltStrength*(D.titleTilt??1);
     D.tilt=enabled;
-    if (!enabled || D.noTilt || D.blank) return r.render(scene,camera);
+    if (!enabled || D.titleTilt===0 || D.noTilt || D.blank) return r.render(scene,camera);
     const {width:w,height:h}=r.domElement;
     sharp.image.width=w; sharp.image.height=h;
     soft.setSize(Math.ceil(w/2),Math.ceil(h/2));

@@ -33,6 +33,7 @@ Things only Rami can do. Claude adds items as they come up and checks them off w
 - [ ] Then: How I write these memos, and Rock and Stone, Solo
 - [x] Rami: stood still with each hero (Nov 16): idles are "pretty good but could use some more work"
 - [ ] After the memos: hero idle polish round
+- [ ] Rami: send Codex job 1, Artie's Jog and Sprint (`docs/plans/artie-moves.md`); then idle and level-up variety; then show-offs
 
 **From the Nov 14 drive (Rami by voice)**
 - [ ] "Talk about it" button on each memo, linking to Substack comments and Discord (no on-page comments yet)

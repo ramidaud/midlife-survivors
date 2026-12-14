@@ -15,6 +15,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ms-tokens.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="title.css">
 </head>
 <body>
 <div id="screen">
@@ -23,27 +24,85 @@
   <div id="lowhp" aria-hidden="true"></div>
       <!-- TITLE -->
       <section class="layer" id="title">
-        <div class="title-top">
-          <p class="memo"><b>INTERNAL MEMO · RE:</b> Surviving 40 to 65</p>
-          <h1 class="logo">MIDLIFE<br>SURVIVORS</h1>
-          <p class="sub">Survive from 40 to 65. Retirement is waiting.</p>
-        </div>
-        <div class="title-bottom">
-          <button class="row shift" data-go="shift">
-            <span class="row-ico ico-desk"></span>
-            <span class="row-text"><b>The Office · Ages 40 to 65</b><small>The 9-to-5er. Starts with Coffee Splash.</small></span>
-            <span class="chev"></span>
-          </button>
-          <button class="btn primary big" data-go="run">PUNCH IN</button>
-          <nav class="bar">
-            <button data-go="shop"><span class="ico ico-coin"></span>SHOP</button>
-            <button data-go="scores"><span class="ico ico-cup"></span>SCORES</button>
-            <button data-go="help"><span class="ico ico-star"></span>EXTRAS</button>
-            <button data-go="settings"><span class="ico ico-gear"></span>SETTINGS</button>
-          </nav>
-        </div>
-      </section>
+  <div id="vignette" aria-hidden="true"></div>
 
+  <!-- TOP: who you are, what you have, what's new -->
+  <header id="top">
+    <button class="chip file-chip" data-sheet="file" aria-label="Your employee file">
+      <span class="badge" id="f-badge">40</span>
+      <span class="chip-text"><b id="f-hello">Welcome, new hire.</b><small id="f-sub">Your first shift</small></span>
+    </button>
+    <button class="chip coin-chip" data-sheet="shop" aria-label="401(k) shop">
+      <span class="coin" aria-hidden="true"></span><b id="f-coins">—</b><i class="dot" id="shop-dot" aria-label="Something new to buy"></i>
+    </button>
+  </header>
+
+  <!-- LOGO -->
+  <div id="brand">
+    <h1 class="logo">MIDLIFE<br>SURVIVORS</h1>
+    <p class="sub">Survive from 40 to 65. Retirement is waiting.</p>
+    <button class="ver" data-sheet="news"><span class="new">NEW</span> V2.46.5 · Clock in from your home screen</button>
+    <!-- The devlog memo: a slim strip on phones, pinned paper on wide -->
+    <button id="memo" data-sheet="memo" aria-label="Latest devlog memo">
+      <span class="pin" aria-hidden="true"></span>
+      <span class="memo-no">MEMO 14 · RE:</span>
+      <span class="memo-title">Achievement Unlocked: Gaussian Splatting</span>
+      <span class="memo-sum">212 photos, a 3D scene I can fly a camera through, and a prompt so you can try it.</span>
+      <span class="memo-go">READ IT</span>
+    </button>
+  </div>
+
+  <!-- WIDE ONLY: the employee file, open on the desk -->
+  <aside class="panel" id="file-panel" aria-label="Your employee file">
+    <p class="tag">YOUR EMPLOYEE FILE</p>
+    <div class="file-body"></div>
+  </aside>
+
+  <!-- HERO PICKER: lives on the stage -->
+  <div id="picker">
+    <button class="arrow prev" aria-label="Previous employee"></button>
+    <div class="plate" aria-live="polite">
+      <p class="kicker" id="h-code">EMPLOYEE 1 OF 4</p>
+      <p class="name" id="h-name">THE 9-TO-5ER</p>
+      <p class="line" id="h-line">Starts with Coffee Splash.</p>
+    </div>
+    <button class="arrow next" aria-label="Next employee"></button>
+    <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- THUMB ZONE -->
+  <footer id="bottom">
+    <button class="timecard" data-sheet="shift" aria-label="Change today's shift">
+      <span class="tc-slot"><small>STAGE</small><b>The Office</b></span>
+      <span class="tc-slot"><small>SHIFT</small><b id="tc-mode">Midlife 40-65</b></span>
+      <span class="tc-slot"><small>TAX</small><b id="tc-tax">0</b></span>
+      <span class="chev" aria-hidden="true"></span>
+    </button>
+    <div class="go">
+      <button class="btn secondary" id="continue"><span>CONTINUE</span><small>Coming soon</small></button>
+      <button class="btn primary" id="punch"><span class="punch-label">PUNCH IN</span><span class="stamp" aria-hidden="true">IN · 4:59</span></button>
+    </div>
+    <nav class="tabs" aria-label="More">
+      <button data-sheet="shop"><span class="i i-coin"></span>SHOP</button>
+      <button data-sheet="scores"><span class="i i-cup"></span>SCORES</button>
+      <button data-sheet="file" class="phone-only"><span class="i i-file"></span>FILE</button>
+      <button data-sheet="extras"><span class="i i-star"></span>EXTRAS</button>
+      <button data-go="settings"><span class="i i-gear"></span>SETTINGS</button>
+    </nav>
+  </footer>
+
+  <!-- SHEETS -->
+  <div id="scrim" hidden></div>
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <p class="tag" id="sheet-tag">HR</p>
+    <h2 id="sheet-h">Sheet</h2>
+    <div id="sheet-body"></div>
+    <button class="btn quiet close" id="sheet-close">CLOSE</button>
+  </section>
+
+  <div id="shutter"></div>
+</section>
       <!-- HUD -->
       <section class="layer" id="hud">
         <div class="xp"><i id="xpfill"></i></div>
@@ -128,6 +187,7 @@
           <button class="row" data-toggle="haptics"><span class="row-text"><b>Haptics</b><small>A light tap on picks and buttons.</small></span><span class="switch on" id="sw-haptics"></span></button>
           <button class="row" data-toggle="motion"><span class="row-text"><b>Reduce motion</b><small>Fades instead of slides and shakes.</small></span><span class="switch" id="sw-motion"></span></button>
           <div class="row"><span class="row-text"><b>Look</b><small>Phone saves battery. High adds detail.</small></span><span class="seg" data-setting="quality"><button>PHONE</button><button>HIGH</button></span></div>
+          <div class="row"><span class="row-text"><b>Camera</b><small>Wide shows more office. C, wheel or Y.</small></span><span class="seg" data-setting="camera"><button>CLOSE</button><button>WIDE</button></span></div>
           <div class="row"><span class="row-text"><b>Stick</b><small>Touch-zone follows your thumb.</small></span><span class="seg" data-setting="stick"><button>ZONE</button><button>FIXED</button></span></div>
           <button class="row" data-toggle="lefty"><span class="row-text"><b>Left-handed</b><small>Mirror the HUD and fixed stick.</small></span><span class="switch" id="sw-lefty"></span></button>
           </div>
@@ -165,5 +225,6 @@
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js"></script><script src="motion.js"></script><script src="SpamSwarmMotion.js"></script><script src="DonutSwarmMotion.js"></script><script src="crowd.js"></script>
 <script src="cards.js"></script><script src="fx.js"></script><script src="weapons.js"></script>
-<script src="defeats.js"></script><script src="diag.js"></script><script src="run.js"></script><script src="look.js"></script><script src="ui.js"></script><script src="play.js"></script>
+<script src="defeats.js"></script><script src="diag.js"></script><script src="run.js"></script><script src="look.js"></script><script src="ui.js"></script>
+<script src="title-menu.js"></script><script src="title-set.js"></script><script src="title-scene.js"></script><script src="play.js"></script>
 </body></html>

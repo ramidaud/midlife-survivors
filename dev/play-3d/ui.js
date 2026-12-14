@@ -64,7 +64,7 @@ function crowdOutline(root,crowd,renderer) {
   return outline;
 }
 
-function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
+function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
                          keys,release,retry,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),bar=$('#herohp'),age=$('#age'),clock=$('#clock'),
@@ -89,14 +89,14 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       '<span class="slot" role="img" aria-label="'+name+'" title="'+name+'">'+icon(path)+'</span>').join('');
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
-  let drift=0,pull=0,old={},hintUntil=0,padHeld=false;
+  let pull=0,old={},hintUntil=0,padHeld=false;
   let best=0,seen=false;
   try {best=Number(localStorage.getItem('midlife.3d.best'))||0;seen=!!localStorage.getItem('midlife.3d.walked');} catch {}
   const pad={x:0,y:0};
   const info={
     shift:['The Office','The 9-to-5er · Ages 40 to 65\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
     shop:['Shop','The office shop is closed for this shift. Pick up gems to earn perks while you work.'],
-    help:['How to play','Drag low on the screen or move with WASD, arrow keys or a stick. Coffee fires by itself.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age 65.']
+    help:['How to play','Drag low on the screen, hold and drag the mouse, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause: Esc, P or Start. Camera: C, mouse wheel or Y. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age 65.']
   };
   function settings(){
     document.body.classList.toggle('calm',prefs.motion);
@@ -108,13 +108,22 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     }
     for(const b of all('.seg button')){
       const key=b.parentElement.dataset.setting;
-      const on=(key==='quality'?quality:prefs[key])===b.textContent.toLowerCase();
+      const now=key==='quality'?quality:key==='camera'?lens.get():prefs[key];
+      const on=now===b.textContent.toLowerCase();
       b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);
     }
   }
   function save(){
     try {localStorage.setItem('midlife.3d.settings',JSON.stringify(prefs));} catch {}
     settings();
+  }
+  function setCamera(value){prefs.camera=value;lens.set(value);save();}
+  function toggleCamera(){setCamera(lens.get()==='wide'?'close':'wide');}
+  // Confirm: the focused button, or the screen's one primary button.
+  function activate(){
+    const f=document.activeElement;
+    if(f&&f.matches('.layer.on button:not(:disabled)'))return f.click();
+    all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
   }
   async function setQuality(value){
     if (value===quality || await changeQuality(value)){
@@ -159,7 +168,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     }
     camera.zoom=1;look.project();aim(10);slots();show('run');
   }
-  function navigate(to){
+  function navigate(to,reverse=true){
     if(to==='back') to=state==='pause'?'run':parent;
     if(to==='pause')return state==='run'?pause():show('pause');
     if(to==='run')return state==='title'?begin():show('run');
@@ -167,6 +176,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       promoting=false;
       retry();old={};hint.hidden=true;
       camera.zoom=1;look.project();aim(10);
+      if(reverse){show('title');return title.open(begin,best,'back');} // Step 8
     }
     if(to==='settings'||info[to]||to==='scores'){
       parent=state;
@@ -191,6 +201,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       best=run.score;
       try{localStorage.setItem('midlife.3d.best',best);}catch{}
     }
+    if(!test&&!diag)title.menu.record(run.age);
     pull=0;show('results');
   }
   function promote(d){
@@ -230,8 +241,10 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       save();
     } else if(b.closest('.seg')){
       const value=b.textContent.toLowerCase();
-      if(b.parentElement.dataset.setting==='quality')return setQuality(value);
-      prefs.stick=value;save();
+      const key=b.parentElement.dataset.setting;
+      if(key==='quality')return setQuality(value);
+      if(key==='camera')return setCamera(value);
+      prefs[key]=value;save();
     } else if(cards.includes(b)){
       chosen=cards.indexOf(b);
       cards.forEach((c,i)=>{c.classList.toggle('sel',i===chosen);c.setAttribute('aria-pressed',i===chosen);});
@@ -247,13 +260,19 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       $('#endshift-help').textContent='Tap again to clock out.';
       setTimeout(()=>{if(performance.now()>=confirmUntil)disarm();},3010);
     } else if(b.id==='again'){
-      navigate('title');begin();
+      navigate('title',false);begin();
     }
   }
   screen.addEventListener('click',tap);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   addEventListener('pagehide',pause);
   addEventListener('pointerdown',()=>screen.classList.remove('nav'));
+  // Mouse wheel: scroll in for Close, out for Wide (during a shift).
+  addEventListener('wheel',e=>{
+    if(state!=='run'||!e.deltaY)return;
+    const want=e.deltaY<0?'close':'wide';
+    if(lens.get()!==want)setCamera(want);
+  },{passive:true});
   function move(dir){
     const buttons=all('.layer.on button:not(:disabled)').filter(b=>!b.hidden);
     const index=buttons.indexOf(document.activeElement);
@@ -266,14 +285,22 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
   addEventListener('keydown',e=>{
     if(!state||preview||!$('#curtain').hidden)return;
     const k=e.key.toLowerCase();
+    if(state==='title'){
+      screen.classList.add('nav');
+      const key={a:-2,d:2,w:-1,s:1,arrowleft:-2,arrowright:2,arrowup:-1,arrowdown:1,escape:'back',enter:'accept',' ':'accept',tab:e.shiftKey?-1:1}[k];
+      if(key){e.preventDefault();if(!e.repeat)title.menu.control(key);}
+      return;
+    }
     if(k==='escape'||k==='p'){if(!e.repeat)back();e.preventDefault();return;}
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){keys.add(k);e.preventDefault();}
+      if(k==='c'&&!e.repeat)toggleCamera();
       return;
     }
     screen.classList.add('nav');
     if(e.repeat){e.preventDefault();return;}
-    if(k.startsWith('arrow')){move(['arrowleft','arrowup'].includes(k)?-1:1);e.preventDefault();}
+    if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){move(['arrowleft','arrowup','a','w'].includes(k)?-1:1);e.preventDefault();}
+    if(k==='enter'||k===' '){activate();e.preventDefault();}
     if(state==='levelup'&&/^[123]$/.test(k))cards[+k-1].click();
   });
   function poll(){
@@ -282,21 +309,30 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     for(let i=0;pads&&i<pads.length;i++){
       const g=pads[i];if(!g)continue;
       const hit=i=>g.buttons[i]?.pressed;
+      // Left stick or d-pad walks. Standard mapping: 0 A, 1 B, 3 Y, 9 Start.
       pad.x=g.axes[0]||0;pad.y=g.axes[1]||0;
+      if(state==='run'&&Math.hypot(pad.x,pad.y)<OFFICE.view.deadZone){
+        pad.x=+!!hit(15)-+!!hit(14);pad.y=+!!hit(13)-+!!hit(12);
+      }
       const prev=hit(14)||hit(12)||pad.x<-.6||pad.y<-.6;
       const next=hit(15)||hit(13)||pad.x>.6||pad.y>.6;
-      const held=prev||next||hit(0)||hit(1)||hit(9);
+      const held=(state!=='run'&&(prev||next))||hit(0)||hit(1)||hit(3)||hit(9);
       if(held&&!padHeld){
-        screen.classList.add('nav');
-        if(hit(9)||hit(1))back();
-        else if(state!=='run'){
-          if(hit(0))document.activeElement?.click();else move(prev?-1:1);
+        if(state==='run'){
+          if(hit(9))back();else if(hit(3))toggleCamera();
+        } else {
+          screen.classList.add('nav');
+          if(state==='title'&&!hit(3))title.menu.control(hit(1)?'back':hit(9)||hit(0)?'accept':
+          (prev?-1:1)*(hit(14)||hit(15)||Math.abs(pad.x)>.6?2:1));
+          else if(hit(0))activate();
+          else if(hit(9)||hit(1))back();
+          else if(prev||next)move(prev?-1:1);
         }
       }
       padHeld=held;break;
     }
   }
-  // Only a title drift and a short results pull need more than one menu frame.
+  // Step 8. Run the title timeline on the existing frame loop.
   const angle=OFFICE.view.elevation*Math.PI/180;
   function frame(zoom,lift,slide=0){
     camera.zoom=zoom;look.project();
@@ -309,11 +345,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
   }
   function animate(dt){
     const update=dirty;dirty=false;
-    if(state==='title'&&(!prefs.motion||update)){
-      drift+=dt;rig.tick(hero,dt,false);
-      frame(.87,.75,prefs.motion?0:Math.sin(drift*.24)*.58);
-      return true;
-    }
+    if(state==='title')return title.animate(dt); // Step 8
     if(state==='results'&&(pull<1||update)){
       pull=prefs.motion?1:Math.min(1,pull+dt/1.2);
       frame(.72+.28*(1-pull)**3,.46);
@@ -331,7 +363,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     run.router.location(here,run.seconds);
   }
   function hud(){
-    if(state!=='run'||preview){dirty=false;return;}
+    if(preview||(state!=='run'&&!$('#hud').classList.contains('landing'))){dirty=false;return;}
     const year=Math.floor(run.age),second=Math.floor(run.seconds),points=run.score;
     if(year!==old.age)age.textContent=old.age=year;
     if(second!==old.second){clock.textContent=time(second);old.second=second;}
@@ -352,7 +384,14 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     const diameter=Math.round(innerWidth*.49*camera.zoom/camera.right);
     if(diameter!==old.diameter){marker.style.setProperty('--diameter',diameter+'px');old.diameter=diameter;}
   }
-  return {start(){if(diag||preview||test)begin();else show('title');},quality:setQuality,
+  return {start(){
+      if(diag||preview||test||params.get('title')==='0')begin();
+      else {show('title');title.open(begin,best);}
+    },
+    diagnoseTitle(key){
+      if(key==='title'||key==='punch'){show('title');title.open(begin,best,key);}
+      else if(title.active){title.leave();begin();}
+    },quality:setQuality,
     get running(){return state==='run';},get x(){return pad.x;},get y(){return pad.y;},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
     beginPromotion(){promoting=true;marker.hidden=true;release();keys.clear();},push,promote,finish,

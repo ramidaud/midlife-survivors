@@ -2350,3 +2350,17 @@ more weapons ──> more kills ──> more Wisdom ──> more level-ups
 | 3 or 4 weapons (players who reach 44+) | about 1.8 | 7 | still going |
 
 Fix: in your first 5 runs, while Coffee is your only weapon, one of the three cards is always a damage weapon marked GOOD FIRST PICK.
+
+## Chapter: Sockets (2026-12-14)
+```
+   shoulder ── elbow ── wrist ── [MugSocket] ── mug
+                                     │
+                         coffee drop starts here
+                         (asks the socket every shot)
+```
+
+| Arm pose | Before (from Artie's middle) | Now (from the socket) |
+|---|---|---|
+| Walking | close enough | from the cup |
+| Jog, mug reaching out | off by an arm | from the cup |
+| Aiming the cup | off by an arm | from the cup |

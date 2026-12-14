@@ -2918,3 +2918,15 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami loved the 3D title mockup and wants cut-scene quality flowing into gameplay.
 - Codex step 8 brief drafted: title staged at the run's start spot in the real office, a first-launch cold open, and Punch In as one camera move into the game camera.
 - High uses the close-up v07 Artie, desk-459 and the painted kit; Phone uses the game models with the same shots. Waiting on Rami's "send".
+
+## Dec 14: Artie's jog, sprint and silly idles (plan) and coffee from the cup
+- Rami asked for a jog after walking clean, an energy-drink sprint with a surprised face, more idles and level-ups, and silly show-off moves for standing still in the zone.
+- Plan in `docs/plans/artie-moves.md`: rules and numbers, then three Codex jobs, one at a time (jog and sprint first).
+- Fixed now in the 3D game: coffee drops start at the mug, not Artie's middle, so every future arm pose shoots from the cup.
+- Waiting on Rami: send the Codex job 1 prompt, and one call (are the show-off triggers right?). Rami decided the jog is also 8% faster.
+
+## Dec 14: cinematic 3D title (step 8)
+- Codex built the cut-scene title in the real office: a cold open on the 4:59 clock and desk, then Artie under a light with the swarm waiting.
+- Punch In is one camera move into the game. The title set hides when the run starts, so run draw calls are the same as before (29 to 32).
+- High uses the close-up v07 Artie with the mug and cheer. Phone uses the game models (48 calls at the peak).
+- New diag rows: Title and Punch In. The iPhone gate is next milestone.

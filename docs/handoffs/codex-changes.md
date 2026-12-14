@@ -76,6 +76,28 @@ Local quick diagnostic on the M1 Ultra with tilt on. Normal 59.96 fps (0 over 25
 | wellness_zen_fountain | 288 | 1,252 | 19,200 | 100,504 |
 | wheel_boot | 156 | 380 | 13,352 | 31,208 |
 
+## 2026-12-14 · Codex · Step 8 · The 4:59 title
+
+Review `codex/play-3d-title` on top of `7463b52e`. Claude merges after Rami approves. Open `dev/play-3d/?intro=1` to force the cold open. Tap to skip, use Extras → Watch intro to replay, or use `?title=0` for a direct run.
+
+[Phone frame strip, 390 × 844](../../dev/play-3d/review/title/phone.jpg) · [High frame strip, 1440 × 900](../../dev/play-3d/review/title/high.jpg). Read across each row. The top row goes from clock to menu. The bottom row follows Punch In through the first coffee shot.
+
+| Chrome title loop | Peak calls | Mean JS per frame | Local resources | Title scripts, CSS and extra model |
+| --- | ---: | ---: | ---: | ---: |
+| Phone, 390 × 844 at 2× | 48 | 1.04 ms | 6.81 MB | 0.279 MB |
+| High, 1440 × 900 at 1× | 69 | 1.16 ms | 32.82 MB | 15.357 MB |
+
+120 settled frames per tier, simulation plus draw as measured by PLAY_FRAME. Decimal MB from local Resource Timing body sizes, excluding the shared Three.js CDN, HTML, and review images. The kit, props and High desk reuse downloaded buffers. Phone adds the 231,852-byte light desk. High adds the 15,310,492-byte v07 after the first frame.
+
+- v07 has neither a mug nor a Level-up clip. Its joints follow the equipped gameplay skeleton after IK, including the cheer. The real mug stays attached. The double drops out around 200 projected pixels or near the end of the move on large displays. Idle and a head lift replace a sip.
+- The title follows the run's actual campusStart (lobby or requested spot). It shares the floor, sun, LightKit, instanced villains and renderer. For the low shot the merged furnishings lower out of sight. The set dissolves as they rise. The preview swarm rushes in, then gives way to the normal age-40 pack of one Bill, placed in the approach lane. No extra attackers. The lens lands on the active Close or Wide view, including the optional perspective lenses.
+- Best score and settings use the existing save. Shifts and oldest age start tracking locally with this build. Continue, cloud, 401(k), upgrades, achievements, online scores, extra shifts, taxes and stand-in employees remain previews. The shop dot stays off until purchases exist.
+- Checked 390 × 844, 430 × 932, 820 × 1180, 1180 × 820, 1440 × 900 and 2560 × 1080 in Chrome. Tested touch, keyboard, emulated standard gamepad, skip, replay, same-day return, reduced motion, direct start, long lens, tilt/lights off and results return. Run, route, weapon and crowd checks passed.
+
+Switching Phone → High → Phone restored the correct body and draw count. The quick busy diagnostic ran three rounds with 150 Bills restored. Title, Punch In and Empty each had zero frames over 25 ms. Mean JS was 1.39, 1.21 and 0.61 ms respectively, with individual peaks of 7.4, 4.4 and 2.5 ms. Rami's physical iPhone gate is pending. Run `?diag=1&spot=busy` once at the milestone and compare both title rows with Empty.
+
+ready for Rami
+
 ## 2026-12-14 · Codex · Late-Night Donut in play-3d
 
 `codex/donut-3d` stacks on `codex/crowd-high` at 9abe1fac, including Gemini's lamp work. Claude reviews and opens the PR. Rami runs the iPhone meter before shipping.
@@ -660,5 +682,32 @@ Rami still needs to check physical iPhone haptics, Home Screen launch, a hardwar
 | Settings | [Phone](../../dev/play-3d/review/ui/phone-settings.png) | [Desktop](../../dev/play-3d/review/ui/desktop-settings.png) |
 | Death | [Phone](../../dev/play-3d/review/ui/phone-death.png) | [Desktop](../../dev/play-3d/review/ui/desktop-death.png) |
 | Retirement | [Phone](../../dev/play-3d/review/ui/phone-retirement.png) | [Desktop](../../dev/play-3d/review/ui/desktop-retirement.png) |
+
+ready for Rami
+
+## 2026-12-14 · Gameplay Artie · Jog and Sprint (Codex, job 1)
+
+[Open the comparison](../../dev/stress-3d/artie.html) over HTTP. Press Walk to Jog to see one walk cycle followed by a 0.2 s blend. Press again to replay. Try Sprint in Face view and uncheck Surprised. [Phone and desktop screenshots](../../dev/stress-3d/review/artie-moves/) include Game, Close, the halfway blend and the face.
+
+- v07 has Running, Walking and Idle. Sprint uses Running at its original 19/30 s cadence with a straight reaching arm. Jog mixes Running and Walking in a v07 Blender working copy, with a shorter planted stride, more lift and a bent arm reaching ahead. Its 25/30 s cadence and 87% stride give about 8% more travel per second than Walking. The comparison shows v07 Running alongside Sprint and Walking alongside Jog. The original Walking and Idle data are unchanged.
+- The two existing face meshes, ArtieBody and ArtieSmile, each expose a Surprised morph. Sprint keys both on. To override the clip, set both weights after mixer evaluation. The original four clips passed face regression checks. No new geometry or draw calls.
+- One artie-game.glb serves both quality settings. Updated the stress and title copies. Left dev/play-3d/ entirely untouched per Rami. After approval, Claude can copy the model and stress ArtieCarry.js there together. Keep MugSocket under RightHand. Carry.restore() before mixer evaluation and apply('Jog') or apply('Sprint') afterwards preserve the baked wrist and level the rim like Level-up. Re-aiming would undo the reach.
+- For the switch, start at the current Walking phase. Use the shared normalized phase and cadence ramp in artie.js and pass apply('Blend', jogWeight) during the fade. Checked 31 start phases × 49 samples. Maximum rim tilt was 1.93° during the fade and under 0.001° in both loops. All 46 baked frame samples matched Blender joints within 0.009 mm. The comparison runs in place. Check world travel against the floor when wiring the speed boost.
+- Headless Chrome with local Three r128, no console errors or horizontal overflow. Six visible calls for the gameplay pane including floor in all moves. Median JS ms per gameplay rig update including mixer, Carry and world matrices, 11 batches of 1,000 after warmup. These are viewport checks, excluding rendering and game logic.
+
+| Viewport | Walking | Jog | Sprint |
+| --- | ---: | ---: | ---: |
+| 390 × 844 | 0.0061 | 0.0058 | 0.0061 |
+| 1366 × 768 | 0.0061 | 0.0058 | 0.0059 |
+
+948,724 bytes, 4,999 triangles including mug and mouth, 20 bones. SHA-256 below. Blender working copies stay in studio/3d/Artie-Game-Moves outside Git.
+
+```
+0a16d0474a5ea506e0db29db8c86b08307b2593480d281e727a4554958924fd9  artie-game.glb (stress and title)
+8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd  artie.glb (v07)
+42856a0f993bb9b17d3ab453f4f2be5008eac069c78a648b10c055d8ae38eca2  Jog.blend
+0d95ef4bc60826544b47f58967e8695a3ab46ec082b0c0a1d24b5883b321b79a  Sprint.blend
+67e8d1b30e5c3260a995c25898fe595cd7ed8415f837ad725c7fdf1fd22a8cce  Sprint-face.blend
+```
 
 ready for Rami

@@ -33,7 +33,11 @@
 <main>
   <header><h1>Artie · Motion review</h1><a href="./?route=1&amp;artie=game">Try 300 Bills →</a></header>
   <section>
-    <fieldset aria-label="Motion"><button id="walk" aria-pressed="true">Walk</button><button id="idle" aria-pressed="false">Idle</button><button id="hurt" aria-pressed="false">Hurt</button><button id="level" aria-pressed="false">Level-up</button></fieldset>
+    <fieldset aria-label="Motion"><button id="walk" aria-pressed="true">Walk</button>
+      <button id="jog" aria-pressed="false">Jog</button>
+      <button id="sprint" aria-pressed="false">Sprint</button>
+      <button id="blend" aria-pressed="false">Walk to Jog</button>
+      <button id="idle" aria-pressed="false">Idle</button><button id="hurt" aria-pressed="false">Hurt</button><button id="level" aria-pressed="false">Level-up</button></fieldset>
     <fieldset aria-label="Camera"><button id="iso" aria-pressed="true">Game</button><button id="close" aria-pressed="false">Close</button><button id="face" aria-pressed="false">Face</button><button id="hand" aria-pressed="false">Grip</button></fieldset>
   </section>
   <figure>
@@ -46,6 +50,7 @@
     <output id="frame"></output>
     <button id="slow" aria-pressed="false">½ speed</button>
     <label><input type="checkbox" id="mug" checked>Carry</label>
+    <label><input type="checkbox" id="surprised">Surprised</label>
   </section>
   <label id="stride" hidden><input type="checkbox" id="moving" checked>Hurt while walking</label>
   <p role="status">Loading both rigs…</p>
@@ -53,7 +58,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="ArtieLook.js?v=2"></script>
-<script src="ArtieCarry.js?v=2"></script>
-<script src="artie.js?v=7"></script>
+<script src="ArtieCarry.js?v=3"></script>
+<script src="artie.js?v=8"></script>
 </body>
 </html>

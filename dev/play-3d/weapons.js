@@ -10,8 +10,10 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
   // A slot can become another Bill or a Late Fee before a wave returns.
   // Track its incarnation separately from the projectile's repeat window.
   reserve.forEach((b,i)=>{b.weaponSlot=i; b.stagger=0;});
+  // Coffee leaves from the cup itself, wherever the arm is (walk, jog, flourish).
+  const mug=rig && rig.root.getObjectByName('MugSocket'), cup=mug && new THREE.Vector3();
   function projectile() {
-    return {kind:'',x:0,z:0,dx:0,dz:0,dist:0,back:false,age:0,hits:0,
+    return {kind:'',x:0,z:0,y0:0,dx:0,dz:0,dist:0,back:false,age:0,hits:0,
       until:new Float64Array(reserve.length),born:new Float64Array(reserve.length)};
   }
   // Even with Sleep: <15 splashes, 6 remotes, 3 podcasts and 6 cells.
@@ -21,7 +23,11 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
       const p=pool[i];
       if (p.kind) continue;
       p.kind=kind; p.dx=Math.sin(a); p.dz=Math.cos(a);
-      p.x=h.x; p.z=h.z; p.age=p.dist=p.hits=0; p.back=false;
+      p.x=h.x; p.z=h.z; p.y0=0; p.age=p.dist=p.hits=0; p.back=false;
+      if (kind==='coffee' && mug) {
+        mug.getWorldPosition(cup);
+        p.x=cup.x; p.z=cup.z; p.y0=cup.y;
+      }
       p.until.fill(0);
       return p;
     }

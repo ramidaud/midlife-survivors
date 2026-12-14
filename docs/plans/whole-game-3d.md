@@ -42,5 +42,17 @@ Added Dec 14 at Rami's ask: match the 2D level's scale with the detail we've bee
 ## Open questions (one at a time, later)
 1. Where the 3D game lives once it outgrows a dev page (before step 8).
 2. ~~Menus: plain HTML in the design system, or Phaser on top of the 3D view?~~ **Decided Dec 14 (Rami): HTML on top of the 3D view**, reusing the design system's CSS (`docs/design/ui-3d-iphone.md`).
-3. When the 3D game replaces the 2D one at midlifesurvivors.com.
+3. ~~When the 3D game replaces the 2D one at midlifesurvivors.com.~~ **Decided Dec 14 (Rami): once the shop, achievements and saves match the 2D game.** See "Switching to 3D" below.
 4. ~~Does the 3D campus repeat like the 2D floor?~~ **Decided Dec 14 (Rami): walled campus.**
+
+## Switching to 3D (decided Dec 14)
+Rami: "Later, once shop, achievements and saves match the 2D game." Until then the 2D game stays the official playtest. Steps 1 to 8 are done or in progress (8 became the cinematic title). These three parity steps come next, one at a time, each built by Codex in `dev/play-3d/` and merged by Claude after Rami's OK.
+
+| # | Step | Matches the 2D game when |
+|---|---|---|
+| **9** | **Career save + 401(k) shop** | 3D reads and writes the same career file format as `src/data/meta.js` (coins, shop ranks, best age, best score, runs played, settings). Every run pays the paycheck and coin drops with `COIN_ECONOMY`. The Shop sheet sells the same `META_SHOP` items at the same prices (inflation and achievement locks included), and every owned rank changes the next run. |
+| **10** | **Achievements** | The same `ACHIEVEMENTS` list and rewards, the same once-forever unlocks and lifetime counters. Everything the 3D office can trigger is wired (kills, splits, deaths, ages, clears, swarm events, shop max, devices); ones that need content 3D doesn't have yet (Maple Hollow, later bosses, office eggs) show as locked with "Coming to 3D" until that content lands. A Toast on unlock and an Achievements screen. |
+| **11** | **Run saves** | A run in progress saves itself (age, level, HP, weapons, perks) and the title offers Resume, like the 2D `midlife_survivors_active_run_v1`. Cloud sync through `src/account.js` joins when the 3D game moves out of `dev/` (open question 1). |
+
+**The switch itself** happens after step 11 passes Rami's playthrough: answer open question 1 (where the 3D game lives), then flip the 3D page to the real 2D save so players keep everything they earned. Until then 3D saves to its own copy, started from the 2D save (Rami's pick, Dec 14). Characters (Soccer Dad, Grad Student, Coldwar Cowboy) are not in the parity list; raise them with Rami before the switch.
+

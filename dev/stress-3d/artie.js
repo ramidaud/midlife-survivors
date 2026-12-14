@@ -20,7 +20,7 @@
   scene.add(floor);
   const loader = new T.GLTFLoader();
   const pair = await Promise.all(['artie','artie-game'].map(async name => {
-    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?moves=5' : ''));
+    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?moves=6' : ''));
     applyArtieLook(root);
     scene.add(root);
     return { root, animations, mixer: new T.AnimationMixer(root) };
@@ -33,16 +33,23 @@
     $(a).setAttribute('aria-pressed', first);
     $(b).setAttribute('aria-pressed', !first);
   }
-  const buttons = { Walking: '#walk', Idle: '#idle', Hurt: '#hurt', 'Level-up': '#level' };
+  const buttons = { Walking: '#walk', Jog: '#jog', Sprint: '#sprint', Blend: '#blend', Idle: '#idle', Hurt: '#hurt', 'Level-up': '#level' };
   const [original, game] = pair;
   const clip = (model, name) => T.AnimationClip.findByName(model.animations, name);
   // Subtract the first pose once, on a copy. Only the upper body reacts.
   const flinch = clip(game, 'Hurt').clone();
   flinch.tracks = flinch.tracks.filter(track => !/Hips|Leg|Foot|Toe/.test(track.name));
   T.AnimationUtils.makeClipAdditive(flinch, 0);
+  const surprise = $('#surprised');
+  const features = ['ArtieBody', 'ArtieSmile'].map(name => {
+    const mesh = game.root.getObjectByName(name);
+    return { weights: mesh.morphTargetInfluences, index: mesh.morphTargetDictionary.Surprised };
+  });
+  const walk = clip(game, 'Walking'), jog = clip(game, 'Jog');
+  const fade = .2;
   let move, gap, elapsed, stride;
   function start(model, animation) {
-    const action = model.mixer.clipAction(animation).reset().play();
+    const action = model.mixer.clipAction(animation).reset().setEffectiveWeight(1).play();
     action.paused = true;
     return action;
   }
@@ -52,17 +59,20 @@
     const reaction = name === 'Hurt' || name === 'Level-up';
     for (const [key, id] of Object.entries(buttons)) $(id).setAttribute('aria-pressed', key === name);
     $('#stride').hidden = name !== 'Hurt';
-    $('#reference').textContent = reaction ? 'v07 · Idle' : 'Original · v07';
+    surprise.checked = name === 'Sprint';
+    const reference = name === 'Sprint' ? 'Running' : name === 'Idle' ? 'Idle' : 'Walking';
+    $('#reference').textContent = 'v07 · ' + reference;
     elapsed = seconds = 0;
     // Leave a beat between one-shots so a flinch never reads as a tremor.
     gap = name === 'Hurt' ? .85 : reaction ? .65 : 0;
     pair.forEach(model => model.mixer.stopAllAction());
-    original.action = start(original, clip(original, reaction ? 'Idle' : name));
+    for (const { weights, index } of features) weights[index] = 0;
+    original.action = start(original, clip(original, reference));
     const walkingHit = name === 'Hurt' && $('#moving').checked;
-    stride = walkingHit ? start(game, clip(game, 'Walking')) : null;
-    const animation = clip(game, name);
+    stride = walkingHit || name === 'Blend' ? start(game, walk) : null;
+    const animation = name === 'Blend' ? jog : clip(game, name);
     game.action = start(game, walkingHit ? flinch : animation);
-    duration = animation.duration;
+    duration = name === 'Blend' ? walk.duration + fade + 2 * jog.duration : animation.duration;
     slider.max = Math.round(duration * 30);
   }
   const heads = pair.map(({root}) => root.getObjectByName('mixamorigHead'));
@@ -71,7 +81,7 @@
     face = portrait;
     grip = hand;
     close = near;
-    yaw = face ? 0 : hand ? -1.49 : close ? -.38 : -Math.PI / 4;
+    yaw = face ? 0 : hand ? -1.49 : close ? -.96 : -Math.PI / 4;
     $('#iso').setAttribute('aria-pressed', !close && !hand && !face);
     $('#close').setAttribute('aria-pressed', close && !hand && !face);
     $('#face').setAttribute('aria-pressed', face);
@@ -113,12 +123,19 @@
   resize();
   view(false);
   motion('Walking');
-  $('p').textContent = 'Drag to rotate both models. Scrub to pause. Hurt and Level-up repeat with a short rest.';
+  $('p').textContent = 'Drag to rotate both models. Scrub to pause. Walk to Jog blends over 0.2 s after one walk cycle.';
   const target = new T.Vector3(), palm = new T.Vector3();
   let last = performance.now();
   function draw(now) {
     if (running) elapsed += Math.max(0, now - last) * (slow ? .0005 : .001);
-    if (running) seconds = Math.min(duration, elapsed % (duration + gap));
+    if (running) {
+      // Stay in Jog after the transition. Press Walk to Jog again to replay it.
+      if (move === 'Blend' && elapsed >= duration) {
+        seconds = duration - 2 * jog.duration + (elapsed - duration) % (2 * jog.duration);
+      } else {
+        seconds = Math.min(duration, elapsed % (duration + gap));
+      }
+    }
 
     last = now;
     slider.value = Math.round(seconds * slider.max / duration);
@@ -132,12 +149,25 @@
     target.set(0, .95, 0);
     carry.restore();
     // Sample paused actions directly. Background loops keep their own cadence.
-    original.action.time = gap ? elapsed % original.action.getClip().duration : seconds;
+    original.action.time = elapsed % original.action.getClip().duration;
     if (stride) stride.time = elapsed % stride.getClip().duration;
     game.action.time = seconds;
+    let weight = 0;
+    if (move === 'Blend') {
+      // Integrate cadence through the fade so both actions share foot phase.
+      const t = Math.max(0, seconds - walk.duration);
+      weight = Math.min(1, t / fade);
+      const accelerated = t < fade ? t * weight / 2 : t - fade / 2;
+      const phase = ((seconds - accelerated) / walk.duration + accelerated / jog.duration) % 1;
+      stride.time = phase * walk.duration;
+      game.action.time = phase * jog.duration;
+      stride.setEffectiveWeight(1 - weight);
+      game.action.setEffectiveWeight(weight);
+    }
     original.mixer.update(0);
     game.mixer.update(0);
-    if (socket.visible) carry.apply(move);
+    for (const { weights, index } of features) weights[index] = Number(surprise.checked);
+    if (socket.visible) carry.apply(weight === 1 ? 'Jog' : move, weight);
     camera.position.setFromSphericalCoords(10, Math.PI / 2 - el, yaw).add(target);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
