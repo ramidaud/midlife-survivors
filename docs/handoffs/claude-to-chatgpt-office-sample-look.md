@@ -1,6 +1,6 @@
 # Brief for ChatGPT: the look of the office sample room (3D)
 
-**Date:** 14 December 2026 · **From:** Claude · **To:** ChatGPT (art lead) · **Status:** DRAFT. Don't send until Rami says go.
+**Date:** 14 December 2026 · **From:** Claude · **To:** ChatGPT (art lead) · **Status:** Approved by Rami (Dec 14). Sent to ChatGPT.
 **Then:** Claude turns your sheets into the build brief for Antigravity (`claude-to-antigravity-office-sample-room.md`).
 
 ## Why
