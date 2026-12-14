@@ -1255,6 +1255,17 @@
     resize();
     draw();
     await nextFrame();
+
+    // 4. Settle (Claude, Dec 14): keep playing normally behind the curtain for 2.5 s. On Rami's iPhone the first
+    // seconds after loading still hitched (likely the browser cleaning up after the 15 MB model load), so let
+    // that happen here instead of in the first Run test step.
+    const t0 = performance.now();
+    while (performance.now() - t0 < 2500) {
+      step(1 / 60);
+      animate(1 / 60);
+      draw();
+      await nextFrame();
+    }
   }
 
   // ---------------------------------------------------------------- zero-allocation swarm simulation

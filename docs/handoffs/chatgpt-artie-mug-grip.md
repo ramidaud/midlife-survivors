@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 
-Status: v17 sent back for one smoothing pass (Rami, Dec 14). Pose approved as is; surfaces need cleanup. Brief: `claude-to-chatgpt-mug-grip-v18.md`.
+Status: **approved (Rami, Dec 14).** v17 went back for smoothing; Codex rebuilt the hand (continuous sculpt, blended wrist, individually posed fingers, shorter handle) on `codex/game-artie`, and Rami approved that revised grip. Pickup, carry and set-down animation can start; gameplay motion approval is still separate.
 
 ## Purpose
 

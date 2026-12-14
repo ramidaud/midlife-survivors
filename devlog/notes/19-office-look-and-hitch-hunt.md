@@ -10,6 +10,9 @@ Raw material for a future memo. Rami's words first: this needs his voice memo an
 5. **Step 2.** A sticker sheet (4:59 clocks, mug sign, sticky notes, coffee ring), a 3-layer city outside the windows, and a floor that stands out. It got cheaper too: 9 draw calls, down from 15.
 6. **The hiccup hunt.** The phone kept showing a frame of about 36 ms every few seconds, even with only 16 Bills, while the Mac never did. Claude added a one-tap "Hitch hunt" that switches things off one at a time. Run 1: hitches only in the first row. Run 2, with "Everything on" repeated between rows: all zeros. So the hiccup is a warm-up cost right after loading (shaders and the 15 MB Artie getting ready), not something that costs every frame. Fix: warm everything up before play starts.
 
+7. **Finishing the room.** Antigravity did the whole finish in one go: bigger stickers and a big 4:59 clock, clutter from the paintings, a lighting finish, quiet office loops (blinking cursors, cooler bubbles, a clock stuck at 4:59), and two quality levels. Phone stays light; High (desktops) uses ChatGPT's full 28k desk because Rami missed the detail.
+8. **The gate.** The first iPhone run still hitched for a moment at the start. Claude let the "Getting ready..." screen run 2.5 seconds longer. Next run: **0 hitches on all four rows at 60 fps** (`devlog/img/19/iphone-gate-passed.png`). On the Mac, High ran at 100 fps with 0 hitches.
+
 ## Things a reader might learn
 - A look that's pretty on a laptop can break on a phone. Test on the real device.
 - "60 fps" can hide stutter. Count the slow frames, not just the average.

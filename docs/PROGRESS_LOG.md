@@ -2791,10 +2791,36 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Room is now 9 draw calls, about 33k triangles, 7 materials and 2 MB. Claude checked it at laptop and phone sizes and put it live at midlifesurvivors.com/dev/office-sample/. Next: Rami's iPhone check of the hitch count.
 - Hitch hunt on Rami's iPhone: a one-tap test on the page switches Artie, shadows, city and stickers off one at a time. The first run only hiccuped at the start; the re-run was all zeros. So the hiccup is warm-up right after loading, not steady cost. The Antigravity "finish the office" prompt now starts with a warm-up fix, and devlog notes for a future memo are in `devlog/notes/19-office-look-and-hitch-hunt.md`.
 
-## 2026-12-14: office sample room finished, Parts 0 to E (Antigravity)
-- Built and committed Parts 0, A, B, C, D and E separately on `gemini/office-sample` (keeping Claude's HITCH HUNT intact, zero changes to `index.html` or `src/`): hidden startup warm-up behind a "Getting ready..." curtain, bigger phone-readable stickers with a hero 4:59 wall clock (plus keyboard-key and notepad stickers for the Phone light desk), paintings clutter following World Rules (messy break area, coat rack, archive stacks, dead plant, desk paper piles, flat walk-through cables/mats, two empty desks with personality), **Finish: On / Off** lighting toggle (navy-tinted shadows, faint warm character rim, baked floor creases, zero blur), six quiet office loops (blinking CRT cursors, flickering floor light patch, water cooler bubbles, copier paper twitch, swaying blinds, 4:59 stuck second hand), and **Quality: Phone / High** levels.
-- Quality auto-picks **Phone** on touch screens or screens under 1024 px wide (never downloads `desk-459.glb` or `meshopt_decoder.js`) and **High** on desktops (swaps in ChatGPT's full 28k desk at every occupied workstation in place without reloading or moving anything). Overridable via the **Quality: Phone / High** toggle or `?q=phone` / `?q=high`.
-- Final Phone room budget (all under limits): **16 draw calls** (limit 30), **34,602 triangles** (limit 150,000), **10 materials** (limit 12), **2.30 MB** models and textures (limit 5 MB), and **~10 objects per screen** (36 total). High desktop tier: **18 draw calls**, **157,976 triangles**, **11 materials**, **2.59 MB**.
-- Measured on Apple M1 Ultra Mac desktop browser (not yet tested on iPhone): **60 fps, 16 to 18 ms worst frame, 0 hitches over 25 ms** across 16, 50, 150 and 300 Bills in both Phone and High modes, with 0 console/WebGL/network errors and verified zero download of `desk-459.glb` in Phone mode.
-- Pushed `gemini/office-sample` for Claude to review and publish for Rami's iPhone gate check.
+## 2026-12-14: Phone and High quality levels (Rami's OK)
+- Rami missed the detail of ChatGPT's full desk, so 3D scenes will come in two levels: Phone (the default on phones, inside the budget, and the gate for shipping) and High (the default on desktops, with heavier models like the 28k desk). Same room and gameplay in both.
+- Added to CLAUDE.md under Tech decisions. The Antigravity "finish the office" prompt has it as Part E.
 
+## 2026-12-14: how villains go down, and who's next in 3D (Rami, Claude)
+- Rami wants defeats to be a big part of the fun: splats, poofs, tears. New dev page: midlifesurvivors.com/dev/defeats/ (Swarm Bill with five defeat styles, Shred, Slow motion and a phone test).
+- Every scrap, tear, puff and stamp lives in four shared pools moved by the graphics chip, so all defeats together cost 4 draw calls, even at 300 Bills.
+- Proposal (not decided yet): a defeat recipe per villain and an order for the next 3D characters, starting with Late Fee and Spam Likely. In `docs/plans/villain-defeats-and-3d-cast.md`, waiting on Rami one decision at a time.
+- Rami picked **Bill's mix** for how Bills go down (flinch, flatten, paper poof, PAID stamp, about 1 in 4 cry first).
+- Next in 3D (Rami's pick): Late Fee, then **Spam Likely**.
+- Rami said brief ChatGPT on Spam Likely's look now, while Codex finishes Artie. Draft brief: `docs/handoffs/claude-to-chatgpt-spam-likely-look.md`, waiting on Rami's read before it's sent.
+- Rami approved the Spam Likely brief and is sending it to ChatGPT (paste file in the project's briefs folder).
+
+## 2026-12-14: Artie's mug grip approved; gameplay Artie ready to judge (Rami, Codex, Claude)
+- Rami approved the revised mug grip: Codex rebuilt the hand with each finger posed around the handle and a smooth wrist.
+- Codex's gameplay Artie: 20 bones, 4,989 triangles, 830 KB, with v07's walk and idle baked straight across, and a level forward carry layered on top.
+- Claude checked the comparison page at laptop and phone sizes: both rigs load and stay in sync, no errors. Close-up hands and face are a little simpler on the gameplay one, as expected.
+- Still waiting on Rami: the side-by-side motion approval. Nothing is merged yet.
+- Rami OK'd putting only the comparison page live: midlifesurvivors.com/dev/stress-3d/artie.html (plus the 300-Bill link `?route=1&artie=game`). Claude checked both and the old route 1 and 3 views: no errors.
+
+## 2026-12-14: office sample room finished (Antigravity)
+- Antigravity built the whole finish in separate steps: a warm-up before play, bigger stickers with a big 4:59 wall clock, clutter from the paintings (break area, coat rack, archive boxes, empty desks), a lighting finish with an On/Off switch, six quiet office loops, and Phone/High quality.
+- Phone room: 16 draw calls, about 35k triangles, 10 materials, 2.3 MB. High swaps in ChatGPT's full 28k desk on computers; phones never download it.
+- Claude checked Phone and High at laptop and phone sizes (no errors) and put it live at midlifesurvivors.com/dev/office-sample/. Next: Rami's iPhone check on Phone, and High on his Mac.
+- First iPhone run still hitched at 16 Bills (the phone tidying up after the big Artie load). Claude made "Getting ready..." run the room 2.5 s longer. **Rami's iPhone gate passed:** 0 hitches on all four rows at 60 fps on the first run after a fresh load. High on his Mac: 100 fps, 0 hitches.
+
+## 2026-12-14: gameplay Artie's motion approved (Rami)
+- Rami checked the side-by-side page on his iPhone: "looks good to me!" The walk and idle pass.
+- Next for Codex: Hurt and Level-up moves on `codex/game-artie`, with the same v07 quality rule. The prompt is in the project's briefs folder. The branch stays unmerged.
+
+## 2026-12-14: office room, Rami's calls after the gate
+- Artie's trousers stay as they are (Rami: "the trousers are good").
+- High should get lots of detail and polish. Claude drafted the High-polish prompt for Antigravity; it waits for Rami's OK.
