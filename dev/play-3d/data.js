@@ -1,7 +1,8 @@
 // Gameplay values in original pixels and milliseconds. Source paths are relative to src/data/.
 window.OFFICE = {
   pixels: 80, // whole-game-3d.md, pixels per metre
-  player: {speed:230, hp:12, mercy:550, size:32}, // player.js PLAYER speed, maxHp, hurtCooldownMs, size
+  player: {speed:230, hp:12, mercy:550, size:32,
+    jogAfter:4, jogSpeed:1.08, jogGrace:.35}, // docs/plans/artie-moves.md: seconds walking clean, speed, stop grace // player.js PLAYER speed, maxHp, hurtCooldownMs, size
   bill: {speed:84, hp:3, damage:1, size:24}, // enemies.js ENEMIES.bill
   coffee: {every:650, speed:440, range:480, damage:1, size:12}, // weapons.js WEAPONS.coffeeSplash
   gem: {xp:1, size:10, color:0x5fb3f0, radius:110, speed:380}, // pickups.js PICKUPS.wisdomGem

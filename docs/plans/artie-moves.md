@@ -1,6 +1,6 @@
 # Artie's moves: jog, sprint and silly idles
 
-**Date:** 14 December 2026 · **Asked by:** Rami · **Status:** plan, waiting on Rami's OK for the numbers and the Codex jobs
+**Date:** 14 December 2026 · **Asked by:** Rami · **Status:** job 1 done (Jog live in the 3D game, Dec 14); job 2 next after Rami plays it
 **Where it lands:** the 3D game (`dev/play-3d/`) first. The 2D game keeps its sprites.
 
 ## What Rami asked for
@@ -14,7 +14,7 @@
 | State | How you get there | What breaks it | What you see |
 |---|---|---|---|
 | Walk | moving | | today's v07 walk |
-| **Jog** | 8 s of moving with no hit | any hit, or stopping | lighter, bouncier stride, mug arm reaching forward, rim level |
+| **Jog** | 4 s of moving with no hit (was 8, Rami Dec 14) | any hit, or stopping | lighter, bouncier stride, mug arm reaching forward, rim level |
 | **Sprint** | energy drink (when items return) | the drink wears off | full run, mug held out front, Surprised face |
 | Idle | standing still | moving | one of 3 idles, a new one every few loops |
 | **Show-off** | standing still 3 s, no hit for 6 s, and at least 5 Bills defeated in those 6 s | moving or a hit | one random move from the set, never the same twice in a row |
