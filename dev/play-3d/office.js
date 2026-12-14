@@ -368,11 +368,13 @@ window.createOffice = function(stage, quality) {
       if (!root) return;
       root.updateMatrixWorld(true);
       const m = new T.Matrix4();
+      const remap = opts.remap;
       root.traverse(o => {
         if (!o.isMesh) return;
         const rawName = o.material && o.material.name ? o.material.name : '';
-        const mname = (rawName === 'mat_water' || rawName === 'mat_glass' || MAT_COLORS[rawName])
+        let mname = (rawName === 'mat_water' || rawName === 'mat_glass' || MAT_COLORS[rawName])
           ? rawName : 'mat_cream';
+        if (remap && remap[mname]) mname = remap[mname];
         const ledMotion = opts.ledBlink && mname === 'mat_crt' ? 3 : (opts.motion || 0);
         m.multiplyMatrices(placeMatrix, o.matrixWorld);
         addGeo(o.geometry, mname, m, {
@@ -1062,7 +1064,9 @@ window.createOffice = function(stage, quality) {
     if (!src) return groups;
     src.traverse(o => {
       if (!o.isMesh) return;
-      const k = keys ? keys.find(k => o.name.startsWith(k + '_')) : o.name.split('_').slice(0, -1).join('_') || o.name.split('_')[0];
+      const k = keys
+        ? keys.find(k => o.name.startsWith(k + '_'))
+        : o.name.replace(/_(navy|slate_light|slate|sage|teal|oak|paper|cream|russet|crt)(\.\d+)?$/, '');
       if (k) (groups[k] ||= new T.Group()).add(o.clone());
     });
     return groups;
@@ -1161,7 +1165,10 @@ window.createOffice = function(stage, quality) {
         const directGlb = props[p.key];
         const aliasGlb = !directGlb && PROP_ALIAS[p.key] ? props[PROP_ALIAS[p.key]] : null;
         if (directGlb) {
-          merge.addObject(directGlb, m, { walkthrough: p.flat, tall: !!p.tall, ledBlink: p.key === 'server_rack' });
+          let remap = null;
+          if (p.key === 'car_compact_campus') remap = { mat_teal: CAR_COLORS[p.variant % CAR_COLORS.length] };
+          else if (p.key === 'vending_machine' && (p.variant % 2 === 1)) remap = { mat_teal: 'mat_russet' };
+          merge.addObject(directGlb, m, { walkthrough: p.flat, tall: !!p.tall, ledBlink: p.key === 'server_rack', remap });
         } else if (aliasGlb) {
           merge.addObject(aliasGlb, m, { walkthrough: p.flat, tall: !!p.tall });
         } else {
