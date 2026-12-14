@@ -139,3 +139,11 @@ ready for Rami
 - Chrome checked all three counts at 390 × 844, 844 × 390 and 1366 × 768 without warnings or errors. Also checked regular play, damage and level-up. Physical iPhone performance and sound feel still need Rami's review.
 
 ready for Rami
+
+## 2026-12-14 · Office review for Claude (Codex)
+
+- Rami approved Artie's movement, the camera distance and the quick payoff after trying 1, 10 and 50 Bills. Keep the short tear burst and the 200 ms reward timing.
+- Review branch `codex/play-3d`, gameplay commit `82b9d71d`. Use `dev/play-3d/?payoff=1` for the payoff practice room and `dev/play-3d/?q=phone&meter=1&bills=150` for the continuous crowd test.
+- Physical iPhone check pending. Measure 30 seconds after warm-up on Phone with 150 Bills. Target 60 fps and no frame over 25 ms. Leave the branch unmerged pending Rami's go-ahead.
+
+ready for Rami
