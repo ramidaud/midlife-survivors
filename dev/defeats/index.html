@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../../favicon.png?v=clock-1" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../../assets/ui/ms-tokens.css">
+  <title>Midlife Survivors | How Bills go down</title>
+  <!-- Dev page (Dec 14, 2026): defeat effects for Swarm Bill in Clean 3D. Every scrap, tear, puff and stamp is a pooled,
+       batched particle moved by the graphics chip, so a full swarm of defeats costs four extra draws. -->
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--ms-bg); color: var(--ms-text); font: var(--ms-body)/1.5 var(--ms-font-read); }
+    main { max-width: 1280px; margin: auto; padding: var(--ms-space-4); }
+    .eyebrow { font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-ok); margin: 0; }
+    h1 { font-size: var(--ms-title); line-height: 1.25; margin: var(--ms-space-1) 0 var(--ms-space-2); }
+    p { margin: 0 0 var(--ms-space-3); color: var(--ms-text-quiet); font-size: var(--ms-body-s); }
+    .bar { display: flex; flex-wrap: wrap; gap: var(--ms-space-2); align-items: center; margin: var(--ms-space-2) 0; }
+    .bar .label { font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-text-quiet); min-width: 64px; }
+    button { min-height: var(--ms-touch); min-width: var(--ms-touch); padding: 0 var(--ms-space-3); border: var(--ms-border-w) solid var(--ms-line);
+      border-radius: var(--ms-radius-m); background: var(--ms-raised); color: var(--ms-text); font: var(--ms-label-m) var(--ms-font-label);
+      letter-spacing: var(--ms-label-track); cursor: pointer; box-shadow: var(--ms-shadow-button); }
+    button[aria-pressed="true"] { border-color: var(--ms-paper); background: var(--ms-surface); color: var(--ms-paper); box-shadow: inset 0 -3px 0 var(--ms-paper); }
+    button.primary { background: var(--ms-accent); border-color: var(--ms-accent); color: var(--ms-bg); }
+    button:disabled { opacity: .45; cursor: default; }
+    button:focus-visible, #stage:focus-visible { outline: var(--ms-border-w-strong) solid var(--ms-paper); outline-offset: 2px; }
+    #stage { position: relative; width: 100%; height: min(62vh, 640px); min-height: 300px; border: var(--ms-border-w) solid var(--ms-line); background: var(--ms-bg); overflow: hidden; touch-action: none; }
+    #stage canvas { display: block; }
+    #meter { position: absolute; left: var(--ms-space-2); top: var(--ms-space-2); z-index: var(--ms-z-hud); background: var(--ms-plate); padding: var(--ms-space-2) var(--ms-space-3);
+      border-radius: var(--ms-radius-m); font-size: var(--ms-body-s); pointer-events: none; min-width: 180px; }
+    #meter b { font-size: var(--ms-body-l); }
+    #meter .ok { color: var(--ms-ok); } #meter .warn { color: var(--ms-paper); } #meter .bad { color: var(--ms-accent); }
+    .card { background: var(--ms-surface); border: var(--ms-border-w) solid var(--ms-border); border-radius: var(--ms-radius-l); padding: var(--ms-space-3) var(--ms-space-4); margin-top: var(--ms-space-3); }
+    .card h2 { font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-paper); margin: 0 0 var(--ms-space-2); }
+    table { width: 100%; border-collapse: collapse; font-size: var(--ms-body-s); }
+    th, td { text-align: left; padding: var(--ms-space-1) var(--ms-space-2) var(--ms-space-1) 0; border-bottom: 1px solid var(--ms-raised); }
+    th { font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-text-quiet); }
+    footer { margin: var(--ms-space-5) 0; font-size: var(--ms-body-s); color: var(--ms-text-quiet); }
+    a { color: var(--ms-paper); }
+    @media (max-height: 499px) { #stage { height: 72vh; } h1 { font-size: var(--ms-body-l); } }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">DEV · DEFEAT EFFECTS</p>
+  <h1>How should a Bill go down?</h1>
+  <p>Swarm Bills chase a stand-in hero, and a coffee splash goes off every second. Pick a defeat style and watch the pile-up. Tap Shred for a big wipe, Slow motion to study a single pop, or Run test for a 20 second phone check you can send me.</p>
+
+  <div class="bar" role="group" aria-label="Defeat style">
+    <span class="label">DEFEAT</span>
+    <button data-style="pop">Today's pop</button>
+    <button data-style="poof">Paper poof</button>
+    <button data-style="splat">Paid splat</button>
+    <button data-style="tears">Tears</button>
+    <button data-style="mix" aria-pressed="true">Bill's mix</button>
+  </div>
+  <div class="bar" role="group" aria-label="Swarm size">
+    <span class="label">BILLS</span>
+    <button data-n="50">50</button><button data-n="150" aria-pressed="true">150</button><button data-n="300">300</button>
+  </div>
+  <div class="bar">
+    <button id="shred-btn">Shred</button>
+    <button id="slow-btn" aria-pressed="false">Slow motion</button>
+    <button id="sound-btn" aria-pressed="true">Sound on</button>
+    <button id="run-btn" class="primary">Run test</button>
+  </div>
+
+  <div id="stage" tabindex="0" aria-label="3D office floor. Use WASD or arrow keys, or drag, to walk. The hero walks on his own when you let go.">
+    <div id="meter" aria-live="off">Loading three.js…</div>
+  </div>
+
+  <section class="card" aria-labelledby="res-h">
+    <h2 id="res-h">TEST RESULTS</h2>
+    <p id="res-note">Run test holds 300 Bills on Bill's mix for 20 seconds, with a Shred every 5 seconds (the worst case), then puts things back. Keep the phone still while it runs.</p>
+    <table id="res"><thead><tr><th>AVERAGE</th><th>WORST FRAME</th><th>HITCHES OVER 25 MS</th><th>DEFEATS</th><th>DRAW CALLS</th></tr></thead><tbody></tbody></table>
+    <p id="device" style="margin-top:8px"></p>
+  </section>
+  <section class="card" aria-labelledby="what-h">
+    <h2 id="what-h">WHAT EACH STYLE DOES</h2>
+    <table>
+      <tr><th>STYLE</th><th>WHAT YOU SEE</th></tr>
+      <tr><td>Today's pop</td><td>The 2D game's quick pop, for comparison: a small puff and he's gone.</td></tr>
+      <tr><td>Paper poof</td><td>He flinches, flattens and bursts into paper scraps that flutter down, with a dust puff.</td></tr>
+      <tr><td>Paid splat</td><td>Squashed flat like he got stepped on, and a red PAID stamp slams onto the carpet. It fades after 9 seconds, like the 2D scraps do.</td></tr>
+      <tr><td>Tears</td><td>He stops, cries two little streams that leave puddles, then gives up in a puff.</td></tr>
+      <tr><td>Bill's mix</td><td>The proposed Bill recipe: flinch, flatten, paper poof and a PAID stamp every time, and about one in four cries first.</td></tr>
+    </table>
+  </section>
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">WHY IT STAYS CHEAP</h2>
+    <p>Every scrap, tear, puff and stamp lives in one of four reusable pools (a fixed set of slots that get recycled, oldest first). Each pool draws in one go, and the graphics chip works out where every piece flies, so the game only writes a few numbers when a Bill goes down. Paper, tears, puffs and stamps together add 4 draw calls, whether 1 Bill pops or 300 do.</p>
+    <p><b>60 fps</b> is smooth. <b>Worst frame</b> over 33 ms is a hitch you can see.</p>
+  </section>
+  <footer>Dev page: a test, not part of the game. Swarm Bill is ChatGPT's (../stress-3d/models/bill-swarm.glb, walk in BillSwarmMotion.js). The hero is a stand-in until gameplay Artie lands. Sounds are made on the fly, no files. <a href="../">All dev pages</a> · <a href="../office-sample/">Office sample room</a>.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../stress-3d/GLTFLoader.js"></script>
+<script src="../stress-3d/BillSwarmMotion.js?v=2"></script>
+<script src="defeats.js?v=1"></script>
+</body>
+</html>
