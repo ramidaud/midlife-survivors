@@ -33,12 +33,14 @@
   const clamp=T.MathUtils.clamp, S=Math.SQRT1_2;
   const elevation=view.elevation*Math.PI/180, sin=Math.sin(elevation), cos=Math.cos(elevation);
   let cx=start.x, cz=start.z, zoom='close';
+  // Diagnostic switches (diag.js, ?diag=1). All off in normal play.
+  const D={ratio:0, noEvents:false, blank:false}, empty=new T.Scene();
   function resize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if (!w || !h) return;
     // Match office-sample on Phone. Keep projection and HUD in CSS pixels.
     const native=devicePixelRatio || 1;
-    const ratio=quality==='phone' ? Math.min(native,OFFICE.phonePixelRatio) : native;
+    const ratio=D.ratio || (quality==='phone' ? Math.min(native,OFFICE.phonePixelRatio) : native);
     const canvas=renderer.domElement;
     if (canvas.width!==Math.floor(w*ratio) || canvas.height!==Math.floor(h*ratio) ||
         renderer.getPixelRatio()!==ratio) {
@@ -290,7 +292,7 @@
         if (hero.hp<=0) {showChoices(true);return;}
       }
     }
-    if (nearest && cooldown<=0) {
+    if (nearest && cooldown<=0 && !D.noEvents) {
       const s=spareShots.pop();
       s.x=hero.x; s.z=hero.z; s.left=coffee.range/pixels;
       s.dx=(nearest.x-hero.x)/(distance||1); s.dz=(nearest.z-hero.z)/(distance||1);
@@ -418,7 +420,7 @@
   }
   function draw() {
     crowd.draw();drawLoot();
-    renderer.render(scene,camera);
+    renderer.render(D.blank?empty:scene,camera);
   }
   const hp=$('#hp'), lvl=$('#level'), count=$('#count'), bar=$('#xp i');
   let oldHp,oldLevel,oldCount,oldXp;
@@ -461,8 +463,13 @@
   function loop(now) {
     const ms=Math.max(0,now-last);last=now;
     if (playing && !document.hidden) {
+      const t0=performance.now();
       simulate(Math.min(timing.maxStep,ms/1000));
-      draw();hud();
+      const t1=performance.now();
+      draw();
+      const t2=performance.now();
+      hud();
+      if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;
         worst=Math.max(ms,worst);frames++;
@@ -477,6 +484,8 @@
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+  window.PLAY={renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);
   document.querySelector('#curtain').textContent='Could not load the office. Reload to retry.';

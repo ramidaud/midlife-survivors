@@ -2835,3 +2835,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami's call: **the whole game moves to 3D**, not only special levels. The 2D game keeps getting fixes and stays the official playtest until the 3D version is playable.
 - Plan in `docs/plans/whole-game-3d.md`: seven small playable steps, from an office slice to a 3D playtest of ages 40 to 45 beside the 2D game. The iPhone at 60 fps is the gate for each one.
 - Step 1 is the office slice: Artie walks, Bills chase, Coffee Splash, Bill's mix defeats, XP and level-up. Rami OK'd the Codex brief (`docs/handoffs/claude-to-codex-play-3d.md`) and is sending it.
+
+## 2026-12-14: office room, High polish (Antigravity)
+- High now has fuller props, desks dressed differently from each other (family photos, a "World's OK-est Employee" mug, a calendar stuck on Friday), a bulletin board, worn carpet paths, window light on the floor, carpet and wood texture, and more office life (CRT screensaver, coffee steam, a spinning chair, drifting copier paper).
+- Phone is unchanged: Claude checked the same 16 draw calls, 35k triangles and the same downloads, with no High files fetched on a phone.
+- High room: 28 draw calls, about 198k triangles, 4.3 MB extra on desktops. Live at midlifesurvivors.com/dev/office-sample/?q=high. Next: Rami checks High on his Mac and Phone on his iPhone.

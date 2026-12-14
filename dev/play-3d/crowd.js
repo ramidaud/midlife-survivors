@@ -129,5 +129,5 @@ window.createCrowd = function(room, src, hero, bills) {
   billMesh.setColorAt(0,white);
   billMesh.instanceColor.setUsage(T.DynamicDrawUsage);
   billMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  return {draw, chase, reachable: b => route[index(b)]>=0 && free(b.x,b.z,BILL_R)};
+  return {mesh: billMesh, draw, chase, reachable: b => route[index(b)]>=0 && free(b.x,b.z,BILL_R)};
 };

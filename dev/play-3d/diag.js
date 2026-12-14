@@ -1,0 +1,115 @@
+// Hitch diagnostic (Claude, Dec 14). Open ?diag=1 on the phone and leave it alone for about 5 minutes.
+// It runs the 150-Bill test in seven conditions, three rounds each, in a rotating order, and records every
+// frame. Nothing is hidden or dropped: every slow frame is counted in the row where it happened.
+(function () {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  if (params.get('diag') !== '1') return;
+  // The diagnostic always uses the standard phone test: Phone quality, meter on, 150 Bills.
+  if (params.get('q') !== 'phone' || params.get('meter') !== '1' || params.get('bills') !== '150') {
+    params.set('q', 'phone'); params.set('meter', '1'); params.set('bills', '150');
+    location.replace(location.pathname + '?' + params); return;
+  }
+  const quick = params.get('quick') === '1'; // short run for checking the page itself, not for results
+  const SETTLE = quick ? 300 : 1500, MEASURE = quick ? 1500 : 10000, ROUNDS = 3, VSYNC = 1000 / 60, HITCH = 25;
+  const CONDITIONS = [
+    ['normal', 'Normal, meter hidden'],
+    ['meter', 'Normal with fps meter on (like earlier tests)'],
+    ['shadows', 'Shadows frozen'],
+    ['res', 'Lower resolution (1.5x)'],
+    ['bills', 'Bills not drawn'],
+    ['events', 'No coffee or payoffs'],
+    ['blank', 'Empty screen'],
+  ];
+  function apply(P, key) {
+    const r = P.renderer;
+    document.querySelector('#meter').hidden = key !== 'meter';
+    r.shadowMap.autoUpdate = key !== 'shadows';
+    P.crowd.mesh.visible = key !== 'bills';
+    P.D.noEvents = key === 'events';
+    P.D.blank = key === 'blank';
+    const ratio = key === 'res' ? 1.5 : 0;
+    if (P.D.ratio !== ratio) { P.D.ratio = ratio; P.resize(); }
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  window.runDiagnostic = async function () {
+    const P = window.PLAY, meter = document.querySelector('#meter');
+    const panel = document.createElement('section');
+    panel.id = 'diag';
+    panel.innerHTML = '<h1>Hitch test</h1><p id="diag-status">Put the phone down and don\'t touch it. About 5 minutes.</p>';
+    document.body.appendChild(panel);
+    const status = panel.querySelector('#diag-status');
+    let rec = null;
+    window.PLAY_FRAME = (now, ms, sim, draw, late) => {
+      if (!rec) return;
+      rec.push(now - rec.start, ms, sim, draw, late);
+    };
+    const rows = [];
+    const total = ROUNDS * CONDITIONS.length;
+    for (let round = 0; round < ROUNDS; round++) {
+      for (let i = 0; i < CONDITIONS.length; i++) {
+        const [key, label] = CONDITIONS[(i + round * 2) % CONDITIONS.length];
+        status.textContent = `Testing ${rows.length + 1} of ${total}: ${label}. Don't touch the phone.`;
+        apply(P, key);
+        await wait(SETTLE);
+        const data = []; data.start = performance.now();
+        rec = data;
+        await wait(MEASURE);
+        rec = null;
+        rows.push({ key, round, seconds: (performance.now() - data.start) / 1000, data, bills: P.bills });
+      }
+    }
+    apply(P, 'normal');
+    window.PLAY_FRAME = null;
+    report(rows, panel, P);
+  };
+  function summarize(list) {
+    let frames = 0, seconds = 0, hitches = 0, missed = 0, worst = 0, js = 0, jsWorst = 0;
+    const perRound = [], events = [];
+    for (const row of list) {
+      let h = 0; const d = row.data;
+      seconds += row.seconds;
+      for (let i = 0; i < d.length; i += 5) {
+        const ms = d[i + 1], work = d[i + 2] + d[i + 3];
+        frames++; js += work; jsWorst = Math.max(jsWorst, work); worst = Math.max(worst, ms);
+        missed += Math.max(0, Math.round(ms / VSYNC) - 1);
+        if (ms > HITCH) {
+          h++;
+          const prev = i >= 5 ? d[i - 3] + d[i - 2] : 0;
+          events.push([row.key, row.round + 1, +(d[i] / 1000).toFixed(3), +ms.toFixed(1), +prev.toFixed(1), +d[i + 4].toFixed(1)]);
+        }
+      }
+      hitches += h; perRound.push(h);
+    }
+    return { frames, seconds, fps: frames / seconds, hitches, missed, worst, jsAvg: js / frames, jsWorst, perRound, events };
+  }
+  function report(rows, panel, P) {
+    const gl = P.renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const out = {
+      when: new Date().toISOString(), ua: navigator.userAgent,
+      gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'not reported',
+      screen: `${screen.width}x${screen.height} @${devicePixelRatio}`, settleMs: SETTLE, measureMs: MEASURE, rounds: ROUNDS,
+      rows: {}, hitches: [],
+    };
+    let html = '<h1>Hitch test done</h1><table><thead><tr><th>Condition</th><th>fps</th><th>Over 25 ms<br>(each round)</th><th>Missed frames</th><th>Worst</th><th>Game work avg / worst</th></tr></thead><tbody>';
+    for (const [key, label] of CONDITIONS) {
+      const s = summarize(rows.filter(r => r.key === key));
+      out.rows[key] = { label, fps: +s.fps.toFixed(2), hitches: s.hitches, perRound: s.perRound, missed: s.missed,
+        worst: +s.worst.toFixed(1), jsAvg: +s.jsAvg.toFixed(2), jsWorst: +s.jsWorst.toFixed(1), seconds: +s.seconds.toFixed(1), frames: s.frames };
+      out.hitches.push(...s.events);
+      html += `<tr><td>${label}</td><td>${s.fps.toFixed(1)}</td><td>${s.hitches} (${s.perRound.join(' · ')})</td><td>${s.missed}</td><td>${Math.round(s.worst)} ms</td><td>${s.jsAvg.toFixed(1)} / ${Math.round(s.jsWorst)} ms</td></tr>`;
+    }
+    html += '</tbody></table><p>Tap Copy, then paste the results into the chat with Claude.</p><button id="diag-copy">Copy results</button> <button id="diag-again">Run again</button>';
+    panel.innerHTML = html;
+    window.DIAG_RESULT = out;
+    const text = JSON.stringify(out);
+    panel.querySelector('#diag-copy').onclick = async e => {
+      try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; }
+      catch (_) {
+        const ta = document.createElement('textarea'); ta.value = text; panel.appendChild(ta); ta.select();
+        document.execCommand('copy'); e.target.textContent = 'Copied';
+      }
+    };
+    panel.querySelector('#diag-again').onclick = () => location.reload();
+  }
+})();
