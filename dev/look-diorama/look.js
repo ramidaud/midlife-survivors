@@ -60,7 +60,7 @@
   }
 
   // ---------------------------------------------------------------- scene
-  let renderer, scene, camera, sun, hemi, amb, target, post, postCam, tiltMat;
+  let renderer, scene, camera, sun, hemi, amb, target, post, postCam, tiltMat, blobs;
   const looks = [];          // { mesh, diorama, clean } material pairs, swapped by the Look buttons
   const outlines = [];       // outline meshes, shown in Clean 3D only
   const dioramaOnly = [];    // model base and stripe
@@ -180,7 +180,19 @@
     sun = new T.DirectionalLight(0xfff4e0, 1.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -.0015; sun.shadow.normalBias = .06;
     Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: .5, far: 60 });
+    // The sun's shadows cover the whole room and are drawn once, not every frame: furniture doesn't move, so its shadows
+    // can't flicker or crawl, and the phone skips a whole extra pass. Moving characters get soft blob shadows instead.
+    const mid = new T.Vector3((ROOM.x0 + ROOM.x1 + CORRIDOR) / 2, 0, 0);
+    sun.position.copy(mid).add(new T.Vector3(3, 22, -14)); sun.target.position.copy(mid);
+    renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
     scene.add(sun); scene.add(sun.target);
+    // blob shadows: one soft dark disc under every character, all drawn at once
+    const bc = document.createElement('canvas'); bc.width = bc.height = 64; const bg = bc.getContext('2d');
+    const grad = bg.createRadialGradient(32, 32, 0, 32, 32, 32); grad.addColorStop(0, 'rgba(0,0,0,1)'); grad.addColorStop(.6, 'rgba(0,0,0,.6)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    bg.fillStyle = grad; bg.fillRect(0, 0, 64, 64);
+    const blobGeo = new T.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
+    blobs = new T.InstancedMesh(blobGeo, new T.MeshBasicMaterial({ map: new T.CanvasTexture(bc), color: col(P.navy), transparent: true, opacity: .55, depthWrite: false }), 301);
+    blobs.count = 0; blobs.frustumCulled = false; blobs.renderOrder = 1; scene.add(blobs);
 
     // tilt-shift pass (diorama only): blur grows toward the top and bottom of the screen, the middle stays sharp
     // smoothed edges in the diorama pass too: without this, rendering to a texture loses antialiasing and edges crawl
@@ -241,6 +253,7 @@
       const clean = mats.map(m => toonOf(m, { skinning: !!o.isSkinnedMesh }));
       paired(o, o.material, Array.isArray(o.material) ? clean : clean[0], .012);
     }
+    a.traverse(o => { o.castShadow = false; });
     M.artie = a; M.mixer = new T.AnimationMixer(a);
     for (const c of gltf.animations) M.acts[c.name] = M.mixer.clipAction(c);
   }
@@ -256,7 +269,7 @@
     const im = new T.InstancedMesh(geo, dMat, 300);
     im.customDepthMaterial = BillSwarmMotion.makeMaterial(T, new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), u);
     const box = new T.Box3().setFromBufferAttribute(geo.attributes.position); M.swarmScale = BILL_H / (box.max.y - box.min.y);
-    im.count = 0; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
+    im.count = 0; im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
     looks.push({ mesh: im, diorama: dMat, clean: cMat });
     // outline copy: the same walk, then pushed out along the normal
     const oMat = BillSwarmMotion.makeMaterial(T, new T.MeshBasicMaterial({ color: col(P.navy), side: T.BackSide }), u);
@@ -304,19 +317,13 @@
 
   // ---------------------------------------------------------------- camera and drawing
   const EL = 35 * Math.PI / 180;
-  const SUN_OFF = new T.Vector3(3, 22, -14), SUN_D = SUN_OFF.clone().negate().normalize();
-  const SUN_R = new T.Vector3().crossVectors(SUN_D, new T.Vector3(0, 1, 0)).normalize(), SUN_U = new T.Vector3().crossVectors(SUN_R, SUN_D).normalize();
   function aim() {
     const wide = state.zoom === 'wide';
     const cx = wide ? (ROOM.x0 + ROOM.x1 + CORRIDOR) / 2 : hero.x, cz = wide ? 0 : hero.z;
     const t = yaw * Math.PI / 180;
     camera.position.set(cx + Math.cos(EL) * 60 * Math.sin(t), Math.sin(EL) * 60, cz + Math.cos(EL) * 60 * Math.cos(t));
     camera.lookAt(cx, 0, cz);
-    // the sun follows the camera in whole shadow-map steps, so shadow edges don't shimmer as Artie walks
-    const p = new T.Vector3(cx, 0, cz), step = 32 / 2048;
-    const a = p.dot(SUN_R), b2 = p.dot(SUN_U);
-    p.addScaledVector(SUN_R, Math.round(a / step) * step - a).addScaledVector(SUN_U, Math.round(b2 / step) * step - b2);
-    sun.position.copy(p).add(SUN_OFF); sun.target.position.copy(p);
+
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
@@ -337,6 +344,7 @@
     renderer.toneMapping = d ? T.ACESFilmicToneMapping : T.NoToneMapping; renderer.toneMappingExposure = d ? 1.25 : 1;
     // one shadow type for both looks (switching it rebuilds every shader); the diorama only widens the soft edge
     sun.shadow.radius = d ? 3 : warm ? 2 : 1;
+    renderer.shadowMap.needsUpdate = true;
     sun.color.set(warm ? 0xffe6c4 : 0xfff4e0);
     amb.intensity = d ? .1 : .15; hemi.intensity = d ? .5 : warm ? .45 : .4; sun.intensity = d ? 1.2 : warm ? .85 : .75;
     scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); });
@@ -344,6 +352,9 @@
   function draw() {
     aim();
     if (M.artie) { M.artie.position.set(hero.x, 0, hero.z); M.artie.rotation.y = hero.face; }
+    bills.forEach((b, i) => { dummy.position.set(b.x, .01, b.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(.75, 1, .5); dummy.updateMatrix(); blobs.setMatrixAt(i, dummy.matrix); });
+    dummy.position.set(hero.x, .01, hero.z); dummy.scale.set(.9, 1, .7); dummy.updateMatrix(); blobs.setMatrixAt(bills.length, dummy.matrix);
+    blobs.count = bills.length + 1; blobs.instanceMatrix.needsUpdate = true;
     if (M.swarm) {
       bills.forEach((b, i) => {
         dummy.position.set(b.x, 0, b.z); dummy.rotation.set(0, Math.atan2(hero.x - b.x, hero.z - b.z), 0); dummy.scale.setScalar(M.swarmScale); dummy.updateMatrix();
@@ -433,5 +444,5 @@
   requestAnimationFrame(frame);
   loadModels().then(() => { ready = true; spawn(state.n); applyLook(); })
     .catch(e => { meter.textContent = 'The models could not load: ' + e.message; console.error(e); });
-  window.Look = { set, state, stats, hero, get bills() { return bills; } };
+  window.Look = { set, state, stats, hero, get bills() { return bills; }, get renderer() { return renderer; }, get sun() { return sun; } };
 })();
