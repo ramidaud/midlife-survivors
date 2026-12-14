@@ -2803,3 +2803,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Next in 3D (Rami's pick): Late Fee, then **Spam Likely**.
 - Rami said brief ChatGPT on Spam Likely's look now, while Codex finishes Artie. Draft brief: `docs/handoffs/claude-to-chatgpt-spam-likely-look.md`, waiting on Rami's read before it's sent.
 - Rami approved the Spam Likely brief and is sending it to ChatGPT (paste file in the project's briefs folder).
+
+## 2026-12-14: Artie's mug grip approved; gameplay Artie ready to judge (Rami, Codex, Claude)
+- Rami approved the revised mug grip: Codex rebuilt the hand with each finger posed around the handle and a smooth wrist.
+- Codex's gameplay Artie: 20 bones, 4,989 triangles, 830 KB, with v07's walk and idle baked straight across, and a level forward carry layered on top.
+- Claude checked the comparison page at laptop and phone sizes: both rigs load and stay in sync, no errors. Close-up hands and face are a little simpler on the gameplay one, as expected.
+- Still waiting on Rami: the side-by-side motion approval. Nothing is merged yet.
