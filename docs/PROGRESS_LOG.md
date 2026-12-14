@@ -2924,3 +2924,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Plan in `docs/plans/artie-moves.md`: rules and numbers, then three Codex jobs, one at a time (jog and sprint first).
 - Fixed now in the 3D game: coffee drops start at the mug, not Artie's middle, so every future arm pose shoots from the cup.
 - Waiting on Rami: send the Codex job 1 prompt, and one call (are the show-off triggers right?). Rami decided the jog is also 8% faster.
+
+## Dec 14: Artie jogs in the 3D game (Codex, Claude, Rami)
+- Rami approved Codex's Jog, Sprint and Surprised face on the Artie review page.
+- In the 3D game, walk 8 seconds without a hit and Artie breaks into a jog, mug reaching out and 8% faster. A hit or a real stop drops him back to a walk.
+- Walk and Jog swap at the same foot phase, so his feet don't skate. Sprint waits for the energy drink.
+- Next: Rami plays it, then Codex job 2 (more idles and level-ups).
