@@ -5,7 +5,7 @@ window.createCrowd = function(room, src, hero, bills) {
   const T = THREE, MAX_BILLS = spawn.max, BILL_H = body.bill, BILL_R = body.billRadius;
   const cell = nav.cell, left = bounds.x0, top = bounds.z0;
   const w = Math.floor((bounds.x1-left)/cell)+1, h = Math.floor((bounds.z1-top)/cell)+1;
-  const open = new Uint8Array(w*h), route = new Int16Array(w*h), queue = new Int16Array(w*h);
+  const open = new Uint8Array(w*h), route = new Int32Array(w*h), queue = new Int32Array(w*h); // Int32: the real office has more cells than Int16 can index
   const xAt = i => left + (i%w)*cell, zAt = i => top + Math.floor(i/w)*cell;
   const index = a => Math.min(w-1, Math.round((a.x-left)/cell)) + w*Math.min(h-1, Math.round((a.z-top)/cell));
   for (let i=0;i<open.length;i++) open[i] = free(xAt(i),zAt(i),BILL_R);
@@ -47,7 +47,7 @@ window.createCrowd = function(room, src, hero, bills) {
   billMesh.castShadow = true;
   billMesh.frustumCulled = false;
   scene.add(billMesh);
-  const head = new Int16Array(w*h), next = new Int16Array(MAX_BILLS);
+  const head = new Int32Array(w*h), next = new Int16Array(MAX_BILLS);
   const reach = Math.ceil(body.spacing/cell);
   function chase(dt) {
     flood();
@@ -140,5 +140,10 @@ window.createCrowd = function(room, src, hero, bills) {
   billMesh.setColorAt(0,white);
   billMesh.instanceColor.setUsage(T.DynamicDrawUsage);
   billMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  return {mesh: billMesh, draw, chase, reachable: b => route[index(b)]>=0 && free(b.x,b.z,BILL_R)};
+  // An opened age gate frees new floor: rebuild the open map and re-flood (Claude, Dec 14).
+  function refresh() {
+    for (let i=0;i<open.length;i++) open[i] = free(xAt(i),zAt(i),BILL_R);
+    target = -1; flood();
+  }
+  return {mesh: billMesh, draw, chase, refresh, reachable: b => route[index(b)]>=0 && free(b.x,b.z,BILL_R)};
 };

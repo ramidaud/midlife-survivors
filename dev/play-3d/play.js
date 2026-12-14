@@ -396,6 +396,13 @@
     aim(dt);
     // Step 3 clock uses active wall time, independent of the physics step cap.
     if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
+    // Age gates (Claude, Dec 14): open each door at its birthday, then let Bills route through.
+    let opened=false;
+    for (const g of room.gates||[]) {
+      if (!g.open && !g._opening && run.age>=g.age) room.openGate(g.id);
+      if (g.open && !g._routed) g._routed=opened=true;
+    }
+    if (opened) crowd.refresh();
     crowd.chase(dt); combat(dt);
     // Step 4: refill simultaneous defeats in fixed-count benchmarks only.
     for (let i=bills.length;i<test;i++) spawnBill(true);
