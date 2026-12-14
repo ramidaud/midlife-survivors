@@ -1800,6 +1800,10 @@ window.createOffice = function(stage, quality) {
     const transform = (x, y, z, ry, sx = 1, sy = sx, sz = sx) =>
       new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(sx, sy, sz)).setPosition(x, y, z);
 
+    // Painted floors live in their own campus-wide batch, outside the
+    // quality group, so the title intro can lower the furniture without
+    // dropping the floor out from under the cast.
+    const floorMerge = surfaces ? makeMerger(painted.material) : null;
     for (const c of plan.chunks) {
       const merge = makeMerger(painted.material);
       const paintedDesk = !high && painted.nodes.has('desk459');
@@ -1811,7 +1815,7 @@ window.createOffice = function(stage, quality) {
         for (const f of floorPieces(c)) {
           const g = new T.PlaneGeometry(f.x1-f.x0,f.z1-f.z0);
           g.rotateX(-Math.PI/2);
-          merge.addGeo(g,'mat_paper',transform((f.x0+f.x1)/2,0,(f.z0+f.z1)/2,0),
+          floorMerge.addGeo(g,'mat_paper',transform((f.x0+f.x1)/2,0,(f.z0+f.z1)/2,0),
             {tile:tileOf(c),outline:false});
           g.dispose();
         }
@@ -1921,6 +1925,13 @@ window.createOffice = function(stage, quality) {
 
     root.visible = false;
     scene.add(root);
+    if (floorMerge) {
+      const floors = floorMerge.finalize().group;
+      floors.name = 'floors-' + q;
+      floors.visible = false;
+      scene.add(floors);
+      root.userData.floors = floors;
+    }
     qualityGroups[q] = root;
     return root;
   }
@@ -1937,6 +1948,7 @@ window.createOffice = function(stage, quality) {
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const qg = qualityGroups[quality];
+    if (qg?.userData.floors) qg.userData.floors.visible = qg.visible;
     if (qg) {
       for (const chunk of qg.children) {
         chunk.visible = frustum.intersectsBox(padded.copy(chunk.userData.box).expandByScalar(1.1));
@@ -2024,7 +2036,9 @@ window.createOffice = function(stage, quality) {
   async function setQuality(q) {
     const next = await ensureQuality(q);
     qualityGroups[quality].visible = false;
+    if (qualityGroups[quality].userData.floors) qualityGroups[quality].userData.floors.visible = false;
     next.visible = true;
+    if (next.userData.floors) next.userData.floors.visible = true;
     quality = q;
     if (lamps && lampsEnabled) {
       lamps.setPool(lampsOff ? 0 : (q === 'high' ? 8 : 3));
