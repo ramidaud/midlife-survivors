@@ -414,3 +414,10 @@ ready for Rami
 - See `dev/play-3d/review/spam-likely/` for the carpet comparison, exported models, staged gameplay poses and mixed crowd. The phone test is `dev/play-3d/?q=phone&meter=1&bills=300&spam=1`. Use `?payoff=1&spam=1` to repeat the defeat.
 - Chrome on M1 Ultra Metal at 390 × 844, 2×, Phone quality, 150 phones + 150 Bills. Measured 60 fps over 720 frames, worst 16.8 ms. The cumulative meter also showed one 300 ms hitch outside the sample. Checked 1280 × 800 too. Two extra draws including shadow. Route, run, weapons, GLB, stance, independent poses and ringtone stop checks passed.
 - Claude and Rami still need to verify 60 fps and no hitches after warm-up on the actual iPhone. No merge to main.
+
+## 2026-12-14 · Spam Likely's phone case (Codex)
+
+- Replaced the plain sage back and centered dot with a slate plate, a raised twin camera in the upper corner and a cream flash. Kept the sage rim. Only rear body triangles changed from PR 64. Facing, front, motion and gameplay are unchanged.
+- Blender export passed the GLB and stance checks with 982 triangles, 61,608 bytes, one mesh, one primitive, one vertex-color material and the same six UV part IDs. Source and previous version are in the Workshop.
+- Compare `dev/play-3d/review/spam-likely/rear.png` and `rear-crowd.png`. Checked both rear angles at 390 × 844 and the identical crowd frame with 150 Bills and 150 phones, 56 below Artie. Checked 1280 × 800 too.
+- Claude reviews and opens the PR. Rami rechecks the iPhone with `dev/play-3d/?bills=300&spam=1&meter=1` (meter enables the test).
