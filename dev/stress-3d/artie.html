@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gameplay Artie | Midlife Survivors</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../../assets/ui/ms-tokens.css">
+  <style>
+    * { box-sizing: border-box }
+    body { background: var(--ms-bg); color: var(--ms-text); font: var(--ms-body)/1.4 var(--ms-font-read); margin: 0 }
+    main { max-width: 72rem; margin: auto; padding: var(--ms-space-3) }
+    header, section, fieldset, label { display: flex; align-items: center; gap: var(--ms-space-2); flex-wrap: wrap }
+    header, section { justify-content: space-between; margin-block: var(--ms-space-2) }
+    h1 { font-size: var(--ms-title); margin: 0 }
+    a, input { color: var(--ms-ok); accent-color: var(--ms-ok) }
+    figure { position: relative; margin: 0; border-radius: var(--ms-radius-m); overflow: hidden; background: var(--ms-surface) }
+    canvas { display: block; width: 100%; height: clamp(16rem, 62vh, 65vw); touch-action: none; cursor: grab }
+    figure::after { position: absolute; content: ""; inset: 0 50% 0 auto; border-left: var(--ms-border-w) solid var(--ms-line); pointer-events: none }
+    figcaption { display: grid; grid-template-columns: 1fr 1fr; text-align: center; padding: var(--ms-space-2); font: var(--ms-label-m) var(--ms-font-label) }
+    fieldset { border: 0; margin: 0; padding: 0 }
+    button, label { min-height: var(--ms-touch); cursor: pointer }
+    button { border: var(--ms-border-w) solid var(--ms-line); background: var(--ms-raised); color: inherit; border-radius: var(--ms-radius-m); padding-inline: var(--ms-space-3); font: inherit }
+    button[aria-pressed=true] { background: var(--ms-ok); color: var(--ms-bg) }
+    input[type=range] { flex: 1; min-width: 4rem; height: var(--ms-touch) }
+    output { font-variant-numeric: tabular-nums }
+    p { color: var(--ms-text-quiet); margin: 0 }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>Artie · Motion review</h1><a href="./?route=1&amp;artie=game">Try 300 Bills →</a></header>
+  <section>
+    <fieldset aria-label="Motion"><button id="walk" aria-pressed="true">Walk</button><button id="idle" aria-pressed="false">Idle</button></fieldset>
+    <fieldset aria-label="Camera"><button id="iso" aria-pressed="true">Game</button><button id="close" aria-pressed="false">Close</button><button id="hand" aria-pressed="false">Grip</button></fieldset>
+  </section>
+  <figure>
+    <canvas aria-label="Original on the left, gameplay on the right"></canvas>
+    <figcaption><span>Original · v07</span><span id="variant">Gameplay · Carry</span></figcaption>
+  </figure>
+  <section>
+    <button id="play">Pause</button>
+    <input id="time" type="range" aria-label="Pose" min="0" max="31" value="0">
+    <output id="frame"></output>
+    <button id="slow" aria-pressed="false">½ speed</button>
+    <label><input type="checkbox" id="mug" checked>Carry</label>
+  </section>
+  <p role="status">Loading both rigs…</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="ArtieLook.js"></script>
+<script src="ArtieCarry.js"></script>
+<script src="artie.js?v=3"></script>
+</body>
+</html>
