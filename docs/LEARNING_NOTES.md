@@ -921,3 +921,6 @@ When the game asks "what age does this boss arrive?", it checks three places in 
 
 ## Draw calls (Dec 13, 3D swarm test)
 A draw call is one "go draw this" order the game sends to the graphics chip. Each order has a fixed cost, so a phone slows down from too many orders long before it runs out of pixels. The look test's 3D view sent about 500 a frame, one per box. The swarm test glues every box of the same material into one shape and draws all the Bills in one order (instancing), which brings the room down to about 15. Same picture, a fraction of the orders.
+
+## 2026-12-13: Keeping a foot planted (Codex)
+Bill travels 21 pixels in a quarter second. His planted shoe travels 21 pixels backward relative to his body, so it stays on the same floor tile. Measuring what he actually traveled keeps that balance when a desk slows him down.

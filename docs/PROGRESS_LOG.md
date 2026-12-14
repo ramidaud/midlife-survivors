@@ -2774,3 +2774,13 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Claude checked it at laptop and phone sizes (no errors, same numbers) and put it live at midlifesurvivors.com/dev/office-sample/. The room reads clean but empty for now; decals, the window skyline and more props come in Step 2, after Rami's iPhone steadiness check.
 - Rami's iPhone check: steady, no flicker (flat 60 fps; a regular ~36 ms hiccup to find in Step 2). iPhone Safari holds web pages to 60 fps unless a hidden setting is changed, so 60 is the target.
 - Rami compared Soft and Punchy shading with a toggle on the page and picked **Soft** (accurate palette color, slightly warm sun). The Step 2 prompt for Antigravity is ready: sticker sheet, city skyline, floor contrast, and the hiccup fix.
+
+## 2026-12-14: Codex's cinematic Artie gets a job (Rami, Claude)
+- Codex built "Cinema IV", a close-up Artie with yarn-textured hair and beard, 16 facial reactions and a short acting test. The files live on Rami's Mac in `studio/3d/Artie-Cinema-04/`.
+- It's the same Artie design as v07, but softer than Clean 3D, about twice as heavy, and without a mug.
+- Rami's pick: **Cinema IV is for social and devlog renders only.** v07 stays the close-up Artie in the game, so the mug grip and gameplay Artie work carry on unchanged.
+
+## 2026-12-14: Swarm Bill walks without skating or spinning (Codex, Rami, Claude)
+- Codex's fixes for the 3D test page: Bill now steps by how far he actually moves (four steps a second at full speed), so his shoes stay planted, and he slows his steps when a desk blocks him.
+- He faces Artie with a turn limit and ignores neighbours' shoves, so packed crowds stop spinning in place.
+- Claude reviewed it and Rami said land it. Test page only, so no game version bump. Next: Rami checks it on his iPhone at midlifesurvivors.com/dev/stress-3d/?route=1 (Swarm Bill, Clean 3D, Close 2×).

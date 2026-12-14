@@ -2,7 +2,8 @@
 (function(root){
 'use strict';
 const TAU=Math.PI*2;
-const SETTINGS={walk:{duration:.96,duty:.62,stride:.050,lift:.014,crouch:-.011,bob:.005,roll:3.5*Math.PI/180,arm:12*Math.PI/180,pitch:.13},
+// 84 px/s at 80 px/m. Each stance lasts 0.25 s and sweeps back 21 px.
+const SETTINGS={walk:{duration:.5,duty:.5,stride:.2625,lift:.032,crouch:-.011,bob:.005,roll:3.5*Math.PI/180,arm:12*Math.PI/180,pitch:.13},
  stomp:{duration:1.20,duty:.72,stride:.040,lift:.030,crouch:-.0185,bob:.008,roll:5*Math.PI/180,arm:18*Math.PI/180,pitch:.19}};
 const glsl=`
 attribute float aBillPhase;
@@ -11,7 +12,7 @@ uniform float uBillMode;
 const float BILL_TAU=6.28318530718;
 vec3 billRX(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}
 vec3 billRZ(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x-s*p.y,s*p.x+c*p.y,p.z);}
-vec4 billSettings(){return uBillMode>1.5?vec4(1.20,.72,.040,.030):vec4(.96,.62,.050,.014);}
+vec4 billSettings(){return uBillMode>1.5?vec4(1.20,.72,.040,.030):vec4(${SETTINGS.walk.duration},${SETTINGS.walk.duty},${SETTINGS.walk.stride},${SETTINGS.walk.lift});}
 vec3 billFoot(float phase){
  vec4 q=billSettings();float p=fract(phase);float z;float lift=0.;
  if(p<q.y){z=q.z*(.5-p/q.y);}else{
@@ -70,6 +71,6 @@ function makeMaterial(THREE,baseMaterial,uniforms){const material=baseMaterial.c
  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\n'+glsl)
  .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=normalize(billDeform(objectNormal,uv,true));')
  .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=billDeform(transformed,uv,false);');
- };material.customProgramCacheKey=()=> 'bill-swarm-walk-stomp-r128-v1';return material}
+ };material.customProgramCacheKey=()=> 'bill-swarm-walk-stomp-r128-v2';return material}
 const api={settings:SETTINGS,glsl,foot,evaluateVertex,makeMaterial};root.BillSwarmMotion=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
