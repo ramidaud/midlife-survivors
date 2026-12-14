@@ -10,3 +10,7 @@
 ## Dec 14: office errands (ChatGPT, from the 4:59 paintings)
 - Artie makes progress on a task just by standing near it, and can duck away and come back. Each stop pays something different: clear the copier for toner (attack upgrades), deliver mail for stamps (movement), refill the cooler for favors (recovery). Names and effects are only proposals.
 - Parked so the office art stays the focus.
+
+## Dec 14: Diorama and Warm Clean looks (parked by Rami)
+- The miniature diorama look from ChatGPT's "Office at 4:59" paintings, and "Warm Clean" (Clean 3D plus a navy model base, warmer sun and softer shadows). Both glitched on Rami's iPhone (flicker, stutter, floor smears) even after three rounds of fixes. Test page: `dev/look-diorama/`.
+- Rami: go with plain Clean 3D for now and revisit later. The CLAUDE.md rule stays as it is.
