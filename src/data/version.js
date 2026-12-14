@@ -2,12 +2,19 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.46.4",
-  displayVersion: "V. 2.46.4",
-  lastUpdated: "Dec 11, 2026",
+  version: "2.46.5",
+  displayVersion: "V. 2.46.5",
+  lastUpdated: "Dec 14, 2026",
   codename: "Version Two",
-  build: 393,
+  build: 394,
   changelog: [
+    {
+      ver: "V. 2.46.5", date: "Dec 14, 2026", title: "Version Two",
+      teaser: "Clock in from your home screen.",
+      highlights: [
+        "On a phone, Share then Add to Home Screen now opens the game full screen, with no browser bars in the way."
+      ]
+    },
     {
       ver: "V. 2.46.4", date: "Dec 11, 2026", title: "Version Two",
       teaser: "Middle management stopped taking turns. Now you get both.",

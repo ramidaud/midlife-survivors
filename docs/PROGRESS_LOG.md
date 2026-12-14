@@ -2883,6 +2883,13 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-14: score stays, and the mockup installs (Claude, Rami)
 - Rami's calls: **score always stays on the HUD**, and **yes to Add to Home Screen** now.
 - The mockup now shows score under the clock and on the pay stub, and installs to the iPhone home screen (full screen, no Safari bars).
+- Codex built the Spam Likely crowd model (958 triangles, 60 KB). Rami approved it with one fix: a lighter bumper so he doesn't vanish on the carpet at phone size. Then Codex moves on to creep, ring, dash and the CALL ENDED defeat.
+
+## 2026-12-14: V2.46.5, the 2D game installs to the home screen (Claude, Rami)
+- Rami's yes: the live game now has a web app manifest and iPhone tags, so Share, then Add to Home Screen opens it full screen with no Safari bars.
+- Same clock icon, plus 192 and 512 px versions for Android. Safe areas were already handled, so the HUD stays clear of the notch.
+- Checked at phone and laptop sizes: game loads, no errors. Rami checks it on his iPhone after merging.
+
 
 ## 2026-12-14: house polish, lamp lighting and why the 4:59 desk looks better (Antigravity, Codex, Claude, Rami)
 - House polish (Antigravity): darker oak so Bills pop, a much more detailed High kit, bold Nano Banana 3 signs and autumn window views. Rami's iPhone: 60 fps, 0 hitches at every Bill count. Passed.
