@@ -2743,6 +2743,11 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Decision: one smoothing pass, pose unchanged. Brief for ChatGPT: `docs/handoffs/claude-to-chatgpt-mug-grip-v18.md`.
 - Pickup and carry animation still wait for Rami's OK on the smoothed version.
 
+## 2026-12-14: ChatGPT's character production folder merged (Rami, Claude)
+- Rami OK'd merging ChatGPT's handoff branch with two fixes. Its docs now live in `docs/handoffs/character-production/` on `main`.
+- Its uncorrected prompt kit copy became a pointer to the corrected one, so there's only one kit.
+- Its status table is current: mug grip back for smoothing, gameplay Artie and Swarm Bill's walk with Codex, route 1 in Clean 3D.
+
 ## 2026-12-14: level art starts with one sample room (Rami, Claude)
 - Rami said yes to starting level art now, aiming for Artie-level polish and a world that feels like its own indie game.
 - First step: one 3D sample room in the Clean 3D look (suggested: the Maple Hollow living room). Its rules then carry over to every other level.
