@@ -277,16 +277,31 @@
       const m = Math.hypot(dx, dy) || 1;
       const oldX = b.x, oldY = b.y;
       move(b, billFp, dx / m * BILL_SPEED * dt, dy / m * BILL_SPEED * dt);
-      if (state.chars === 'swarm' && REAL.swarm && REAL.swarmMode.value === 1) {
-        // Measure after collision and separation. Backpedal on a reversal instead
-        // of spinning twice when two neighbours push against one another.
-        const x = b.x - oldX, y = b.y - oldY, distance = Math.hypot(x, y);
-        if (distance > 0) {
-          const sign = x * (hero.x - oldX) + y * (hero.y - oldY) < 0 ? -1 : 1;
-          b.heading = Math.atan2(sign * x, sign * y);
-          b.travel = ((b.travel || 0) + sign * distance) % REAL.cyclePx;
-        }
-      }
+      if (state.chars === 'swarm' && REAL.swarm) updateSwarmPose(b, oldX, oldY, dt);
+      else b.pose = null;
+    }
+  }
+
+  // Separation can reverse direction every frame. Filter just the displayed
+  // position, leaving collision and chase coordinates alone.
+  function updateSwarmPose(b, x, y, dt) {
+    const pose = b.pose || (b.pose = { x, y, heading: Math.atan2(hero.x - x, hero.y - y), travel: 0 });
+    const blend = 1 - Math.exp(-dt / .045);
+    const dx = (b.x - pose.x) * blend, dy = (b.y - pose.y) * blend;
+    pose.x += dx; pose.y += dy;
+
+    // Look at Artie, never at a neighbour's shove. Hold direction at overlap
+    // and limit turns when Artie walks straight through a packed crowd.
+    const hx = hero.x - pose.x, hy = hero.y - pose.y;
+    if (hx * hx + hy * hy > 6 * 6) {
+      const diff = Math.atan2(hx, hy) - pose.heading;
+      const turn = Math.atan2(Math.sin(diff), Math.cos(diff));
+      const limit = 2 * Math.PI * dt;
+      pose.heading += Math.max(-limit, Math.min(limit, turn * blend));
+    }
+    if (REAL.swarmMode.value === 1) {
+      const forward = dx * Math.sin(pose.heading) + dy * Math.cos(pose.heading);
+      pose.travel = (pose.travel + forward) % REAL.cyclePx;
     }
   }
   function draw() {
@@ -440,9 +455,10 @@
       const walking = phase && REAL.swarmMode.value === 1;
       bills.forEach((b, i) => {
         // Keep the same stagger across respawns and share it with the depth pass.
-        if (phase) phase.setX(i, (i * .61803398875) % 1 + (walking ? (b.travel || 0) / REAL.cyclePx : 0));
-        const heading = walking && b.heading !== undefined ? b.heading : face(b);
-        dummy.position.set(b.x, 0, b.y); dummy.rotation.set(0, heading, 0); dummy.scale.setScalar(sc); dummy.updateMatrix();
+        const pose = phase && b.pose;
+        if (phase) phase.setX(i, (i * .61803398875) % 1 + (walking && pose ? pose.travel / REAL.cyclePx : 0));
+        const pos = pose || b;
+        dummy.position.set(pos.x, 0, pos.y); dummy.rotation.set(0, pose ? pose.heading : face(b), 0); dummy.scale.setScalar(sc); dummy.updateMatrix();
         im.setMatrixAt(i, dummy.matrix);
       });
       if (phase) phase.needsUpdate = true;
