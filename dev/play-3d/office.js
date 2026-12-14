@@ -741,8 +741,12 @@ window.createOffice = function(stage, quality) {
     block(ROOM.x1, ROOM.x1 + 1, ROOM.z0 - 1, ROOM.z1 + 1);
 
     scene.add(merger.finalize().group);
-    catalog = collect(propsScene, ['landmark_copier_paper','landmark_copier','landmark_mailsorter',
-      'prop_plant','prop_paper_pile','prop_break_counter','walk_cables']);
+    catalog = collect(propsScene, [
+      'landmark_copier_paper','landmark_copier','landmark_mailsorter','landmark_cooler',
+      'prop_plant','prop_dead_plant','prop_wilted_plant','prop_paper_pile',
+      'prop_break_counter','prop_boxes_tall','prop_boxes','prop_coat_rack',
+      'prop_empty_desk','walk_cables',
+    ]);
     buildDecals(decalTex);
     buildSkyline(skyTex);
     buildClock();
@@ -797,7 +801,9 @@ window.createOffice = function(stage, quality) {
       const merge=makeMerger(),chunk=new T.Group();
       chunk.name=c.id;
       for(const p of c.props){
-        merge.addObject(props[p.key],transform(p.x,p.y,p.z,p.ry,p.scale),
+        const sx = p.sx ?? p.scale ?? 1, sy = p.sy ?? p.scale ?? 1, sz = p.sz ?? p.scale ?? 1;
+        const m = new T.Matrix4().makeRotationY(p.ry).scale(new T.Vector3(sx, sy, sz)).setPosition(p.x, p.y, p.z);
+        merge.addObject(props[p.key], m,
           {walkthrough:p.flat,motion:p.key==='landmark_copier_paper'?1:0});
       }
       for(const [x,z] of c.bridges){
@@ -820,6 +826,10 @@ window.createOffice = function(stage, quality) {
           merge.addObject(props.prop_paper_pile,transform(d.x-.79,dy,d.z-.31,.12,.82));
         }
         if(d.style==='lunch')merge.addObject(props.pizza,transform(d.x+.66,dy+.01,d.z-.15,-.09,.75));
+        if(d.style==='tidy'||d.style==='family_0')merge.addObject(props.prop_wilted_plant,transform(d.x+.62,dy,d.z-.24,.4,.85));
+        if(d.style==='sticky_0'||d.style==='sticky_1'||d.style==='sticky_2'){
+          merge.addObject(props.prop_paper_pile,transform(d.x-.74,dy,d.z-.28,-.18,.78));
+        }
         // Pin tiny accents to the rear divider, leaving the CRT and hands clear.
         if(high && (d.style.startsWith('family') || d.style.startsWith('sticky'))){
           const family=d.style.startsWith('family');
@@ -830,7 +840,8 @@ window.createOffice = function(stage, quality) {
           merge.addBox(.084,.044,.01,x+.042,.96,z+.028,'mat_teal');
         }
         if(d.style==='y2009_0')merge.addObject(props.prop_paper_pile,transform(d.x+.56,dy,d.z-.21,-.13,.84));
-        if(d.hero)merge.addObject(props.walk_cables,transform(d.x,0,d.z,0,1.2),{walkthrough:true});
+        // Flat cable bundle under every desk (walk-through, no outline/shadow per World Rules)
+        merge.addObject(props.walk_cables,transform(d.x,0,d.z+.06,((d.x*7+d.z*3)%2)*0.18,1.15),{walkthrough:true});
       }
       chunk.add(merge.finalize().group);
       const chunkDecals = buildChunkDecals(c, high);
