@@ -66,6 +66,10 @@
     <span class="label">FINISH</span>
     <button data-finish="on" aria-pressed="true">On</button><button data-finish="off">Off</button>
   </div>
+  <div class="bar" role="group" aria-label="Quality level">
+    <span class="label">QUALITY</span>
+    <button data-quality="phone">Phone</button><button data-quality="high">High</button>
+  </div>
   <div class="bar">
     <button id="run-btn" class="primary" disabled>Run test</button>
   </div>
@@ -99,7 +103,7 @@
 
   <section class="card" aria-labelledby="chk-h">
     <h2 id="chk-h">FINAL SAMPLE ROOM CHECK</h2>
-    <p>Check on your iPhone: <b>0 hitches &gt; 25 ms</b> on the very first Run test after load, bold readable stickers (4:59 wall clock, mug sign, desk clock, microwave sign, JAM! sticky), cluttered lived-in lanes where 300 Bills still flow cleanly, the <b>Finish: On / Off</b> lighting switch, and quiet loops (blinking CRT cursors, flickering floor light patch, water cooler bubbles, copier paper twitch, swaying blinds, and the wall clock second hand stuck at 4:59).</p>
+    <p>Check on your iPhone: starts on <b>Phone</b> automatically (never downloads the 28k desk), hits <b>0 hitches &gt; 25 ms</b> on the very first Run test after load, bold readable stickers (4:59 wall clock, mug sign, desk clock, keyboard keys, notepad, microwave sign, JAM! sticky), cluttered lived-in lanes where 300 Bills flow cleanly, <b>Finish: On / Off</b>, quiet office loops, and live <b>Quality: Phone / High</b> swapping without reloading or moving anything.</p>
     <p id="budget-note">Measuring room budget...</p>
   </section>
 
@@ -108,6 +112,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../stress-3d/GLTFLoader.js"></script>
 <script src="../stress-3d/BillSwarmMotion.js"></script>
-<script src="office.js?v=8"></script>
+<script src="office.js?v=9"></script>
 </body>
 </html>

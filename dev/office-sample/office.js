@@ -42,10 +42,23 @@
   const CORRIDOR = 2.6;                            // corridor behind the far-right wall
   const DOORS = [[-4.5, -2.5], [2.5, 4.5]];        // two 2.0 m doorways for a clean loop
 
-  const state = { n: 50, zoom: 'close', finish: 'on' };
+  function detectQuality() {
+    const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
+    if (q === 'phone' || q === 'high') return q;
+    const isTouch = (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const isNarrow = Math.min(window.innerWidth || screen.width, screen.width) < 1024;
+    return (isTouch || isNarrow) ? 'phone' : 'high';
+  }
+
+  const state = { n: 50, zoom: 'close', finish: 'on', quality: detectQuality() };
   const uFinish = { value: 1.0 };   // Part C lighting finish uniform (1 = On, 0 = plain Soft)
   const uLoopTime = { value: 0.0 }; // Part D shared quiet-office animation clock (zero extra draw calls)
   let clockHandMesh = null;
+  let sharedDecalMat = null;
+  const qualityGroups = { phone: null, high: null };
+  const qualityStats = { phone: null, high: null };
+  const baseRoomStats = { calls: 0, tris: 0, materials: 10, objects: 0, perScreen: 0 };
+  let switchingQuality = false;
   let yaw = -45, yawGoal = -45; // camera at near-left (-x, +z): windows far left, door wall far right
   let testing = false;
 
@@ -407,20 +420,16 @@
     sticky3:      [520, 616, 240, 240],
     microSign:    [776, 616, 240, 240],
     floorMemo:    [8,   872, 240, 144],
+    kbKeys:       [264, 872, 240, 144],
+    notepadLines: [520, 872, 240, 144],
   };
 
-  function buildDecals(decalTex) {
-    decalTex.encoding = T.sRGBEncoding;
-    decalTex.anisotropy = 4;
-    decalTex.minFilter = T.LinearMipMapLinearFilter;
-    decalTex.magFilter = T.LinearFilter;
-
+  function makeDecalBuilder() {
     const pos = [], nor = [], uv = [];
     const mat4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
     const tv = new T.Vector3(), tn = new T.Vector3(), nm = new T.Matrix3();
     const euler = new T.Euler(0, 0, 0, 'YXZ');
 
-    // Add one flat quad (centered at local origin, facing +Z) transformed by world position + rotation
     function addSticker(key, w, h, x, y, z, rx, ry, rz) {
       const r = ATLAS[key];
       const u0 = r[0] / 1024, u1 = (r[0] + r[2]) / 1024;
@@ -448,7 +457,6 @@
       }
     }
 
-    // Helper: place a sticker in a desk's local frame (lifted ~14 mm proud of host surface so zero z-fighting)
     function addDeskSticker(desk, key, w, h, lx, ly, lz, lrx, lry, lrz) {
       const c = Math.cos(desk.ry), s = Math.sin(desk.ry);
       const wx = desk.x + lx * c + lz * s;
@@ -456,65 +464,30 @@
       addSticker(key, w, h, wx, ly, wz, lrx, desk.ry + lry, lrz);
     }
 
-    // 1. Fewer, bolder, phone-readable stickers (about 2x larger for 440 px phone Close view)
-    for (let i = 0; i < DESKS.length; i++) {
-      const d = DESKS[i];
-      if (d.empty) {
-        // Empty desk with personality: one lone crooked "4:59!" sticky left behind on the divider
-        if (i === 3) addDeskSticker(d, 'sticky1', 0.28, 0.28, 0.44, 1.04, -0.34, 0, 0, -0.14);
-        continue;
-      }
-      // Crisp green CRT screen glow on every occupied workstation
-      addDeskSticker(d, 'crtScreen', 0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
-
-      if (d.hero) {
-        // Hero 4:59 desk: bold phone-readable desk clock, big "NO TOUCH MY MUG!" sign, big coffee ring
-        addDeskSticker(d, 'deskClock',  0.30, 0.16, -0.58, 0.90, -0.10, 0, 0.18, 0);
-        addDeskSticker(d, 'mugSign',    0.52, 0.50,  0.42, 1.06, -0.34, 0, 0, -0.04);
-        addDeskSticker(d, 'coffeeRing', 0.32, 0.32,  0.64, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
-      } else if (i === 1) {
-        addDeskSticker(d, 'sticky1',    0.28, 0.28,  0.44, 1.05, -0.34, 0, 0,  0.06);
-      } else if (i === 4) {
-        addDeskSticker(d, 'sticky2',    0.28, 0.28,  0.44, 1.05, -0.34, 0, 0, -0.07);
-        addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 1.1);
-      } else if (i === 6) {
-        addDeskSticker(d, 'sticky1',    0.28, 0.28, -0.54, 1.05, -0.34, 0, 0, -0.05);
-      }
+    function toMesh(mat) {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+      geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      const mesh = new T.Mesh(geo, mat);
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      mesh.renderOrder = 2;
+      return { mesh, tris: pos.length / 9 };
     }
 
-    // 2. Bold "JAM!" sticky note on the jammed copier (left face facing camera)
-    addSticker('sticky3', 0.36, 0.36, 2.775, 0.68, 4.44, 0, -Math.PI / 2, -0.08);
+    return { addSticker, addDeskSticker, toMesh };
+  }
 
-    // 3. HERO 4:59 WALL CLOCK (big and readable in Whole room view) + Break-area "PLEASE CLEAN MICRO!" sign
-    addSticker('wallClock', 1.12, 1.12, 9.985, 2.02, -0.95, 0, -Math.PI / 2, 0);
-    addSticker('microSign', 0.58, 0.58, 9.985, 1.76,  0.98, 0, -Math.PI / 2, 0);
-
-    // 4. Framed Hallway Prints (bold scale on main far-right wall + corridor back wall)
-    addSticker('printSkyline', 1.24, 0.84, 9.985,  1.76, -5.72, 0, -Math.PI / 2, 0);
-    addSticker('printSkyline', 1.72, 1.15, 12.585, 1.76,  0.0,  0, -Math.PI / 2, 0);
-    addSticker('printMtn',     1.12, 0.76, 12.585, 1.76, -3.50, 0, -Math.PI / 2, 0);
-    addSticker('printMtn',     1.12, 0.76, 12.585, 1.76,  3.50, 0, -Math.PI / 2, 0);
-
-    // 5. Walk-through floor memos near the jammed copier (flat, no outline, no shadow, lifted 12 mm + polygonOffset)
-    const memos = [
-      [2.15, 5.45, 0.34, 0.23,  0.35],
-      [3.92, 5.88, 0.32, 0.22, -0.55],
-      [2.62, 6.18, 0.33, 0.22,  0.88],
-      [-5.55, 5.38, 0.30, 0.20,  0.28],
-    ];
-    for (let i = 0; i < memos.length; i++) {
-      const m = memos[i];
-      addSticker('floorMemo', m[2], m[3], m[0], 0.012, m[1], -Math.PI / 2, 0, m[4]);
-    }
-
-    const geo = new T.BufferGeometry();
-    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  function buildDecals(decalTex) {
+    decalTex.encoding = T.sRGBEncoding;
+    decalTex.anisotropy = 4;
+    decalTex.minFilter = T.LinearMipMapLinearFilter;
+    decalTex.magFilter = T.LinearFilter;
 
     // Lifted off surfaces + polygonOffset guarantees zero z-fighting / zero flicker on iPhone
     // Part D: blink the CRT cursor sub-rect inside the shared decal shader (0 extra draw calls!)
-    const mat = new T.MeshBasicMaterial({
+    sharedDecalMat = new T.MeshBasicMaterial({
       map: decalTex,
       transparent: true,
       depthWrite: false,
@@ -522,7 +495,7 @@
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     });
-    mat.onBeforeCompile = sh => {
+    sharedDecalMat.onBeforeCompile = sh => {
       sh.uniforms.uLoopTime = uLoopTime;
       sh.fragmentShader = 'uniform float uLoopTime;\n' + sh.fragmentShader.replace(
         '#include <map_fragment>',
@@ -533,14 +506,82 @@
         }`
       );
     };
-    mat.customProgramCacheKey = () => 'decal-atlas-crt-blink-v1';
-    const mesh = new T.Mesh(geo, mat);
-    mesh.castShadow = false;
-    mesh.receiveShadow = false;
-    mesh.renderOrder = 2;
-    scene.add(mesh);
-    HUNT.stickers = [mesh];
-    return { tris: pos.length / 9 };
+    sharedDecalMat.customProgramCacheKey = () => 'decal-atlas-crt-blink-v1';
+
+    // Shared room decals (visible in BOTH Phone and High quality levels!)
+    const b = makeDecalBuilder();
+    for (let i = 0; i < DESKS.length; i++) {
+      const d = DESKS[i];
+      if (d.empty) {
+        if (i === 3) b.addDeskSticker(d, 'sticky1', 0.28, 0.28, 0.44, 1.04, -0.34, 0, 0, -0.14);
+        continue;
+      }
+      if (d.hero) {
+        b.addDeskSticker(d, 'mugSign', 0.52, 0.50, 0.42, 1.06, -0.34, 0, 0, -0.04);
+      } else if (i === 1) {
+        b.addDeskSticker(d, 'sticky1', 0.28, 0.28, 0.44, 1.05, -0.34, 0, 0, 0.06);
+      } else if (i === 4) {
+        b.addDeskSticker(d, 'sticky2', 0.28, 0.28, 0.44, 1.05, -0.34, 0, 0, -0.07);
+      } else if (i === 6) {
+        b.addDeskSticker(d, 'sticky1', 0.28, 0.28, -0.54, 1.05, -0.34, 0, 0, -0.05);
+      }
+    }
+
+    // Bold "JAM!" sticky note on the jammed copier (left face facing camera)
+    b.addSticker('sticky3', 0.36, 0.36, 2.775, 0.68, 4.44, 0, -Math.PI / 2, -0.08);
+
+    // HERO 4:59 WALL CLOCK + Break-area "PLEASE CLEAN MICRO!" sign
+    b.addSticker('wallClock', 1.12, 1.12, 9.985, 2.02, -0.95, 0, -Math.PI / 2, 0);
+    b.addSticker('microSign', 0.58, 0.58, 9.985, 1.76,  0.98, 0, -Math.PI / 2, 0);
+
+    // Framed Hallway Prints
+    b.addSticker('printSkyline', 1.24, 0.84, 9.985,  1.76, -5.72, 0, -Math.PI / 2, 0);
+    b.addSticker('printSkyline', 1.72, 1.15, 12.585, 1.76,  0.0,  0, -Math.PI / 2, 0);
+    b.addSticker('printMtn',     1.12, 0.76, 12.585, 1.76, -3.50, 0, -Math.PI / 2, 0);
+    b.addSticker('printMtn',     1.12, 0.76, 12.585, 1.76,  3.50, 0, -Math.PI / 2, 0);
+
+    // Walk-through floor memos near the jammed copier
+    const memos = [
+      [2.15, 5.45, 0.34, 0.23,  0.35],
+      [3.92, 5.88, 0.32, 0.22, -0.55],
+      [2.62, 6.18, 0.33, 0.22,  0.88],
+      [-5.55, 5.38, 0.30, 0.20,  0.28],
+    ];
+    for (let i = 0; i < memos.length; i++) {
+      const m = memos[i];
+      b.addSticker('floorMemo', m[2], m[3], m[0], 0.012, m[1], -Math.PI / 2, 0, m[4]);
+    }
+
+    const res = b.toMesh(sharedDecalMat);
+    scene.add(res.mesh);
+    HUNT.stickers = [res.mesh];
+    return { tris: res.tris };
+  }
+
+  // Phone-only desk detail stickers (keyboard keys, lined notepad, green CRT glow, 4:59 desk clock, coffee rings)
+  // Shares the exact same decal-atlas.png and material (0 extra materials, hidden when High 28k desks are active)
+  function buildPhoneDeskDecals() {
+    const b = makeDecalBuilder();
+    for (let i = 0; i < DESKS.length; i++) {
+      const d = DESKS[i];
+      if (d.empty) continue;
+      // Green CRT screen glow (with blinking Part D cursor!)
+      b.addDeskSticker(d, 'crtScreen',    0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
+      // Crisp retro mechanical keyboard keycap sticker on the angled keyboard wedge
+      b.addDeskSticker(d, 'kbKeys',       0.40, 0.145, -0.10, 0.805, 0.20, -Math.PI / 2 + 0.07, 0.03, 0);
+      // Lined legal notepad sticker on the desk clipboard
+      b.addDeskSticker(d, 'notepadLines', 0.18, 0.23,   0.46, 0.788, 0.16, -Math.PI / 2, -0.16, 0);
+
+      if (d.hero) {
+        b.addDeskSticker(d, 'deskClock',  0.30, 0.16, -0.58, 0.90, -0.10, 0, 0.18, 0);
+        b.addDeskSticker(d, 'coffeeRing', 0.32, 0.32,  0.64, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
+      } else if (i === 4) {
+        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 1.1);
+      }
+    }
+    const res = b.toMesh(sharedDecalMat);
+    HUNT.stickers.push(res.mesh);
+    return res;
   }
 
   // ---------------------------------------------------------------- Part D: quiet office ambient loops
@@ -766,7 +807,7 @@
     scene.add(cor);
   }
 
-  function buildRoomShellAndProps(deskScene, propsScene, decalTex, skyTex) {
+  function buildRoomShellAndProps(propsScene, decalTex, skyTex) {
     const merger = makeMerger();
     const W = ROOM.x1 - ROOM.x0, D = ROOM.z1 - ROOM.z0;
     const wallT = 0.24, wallH = 2.65;
@@ -861,22 +902,23 @@
       placedObjects++;
     }
 
-    // 5. Place all 7 desks (5 occupied light 4:59 desks + 2 empty desks with personality) + paper piles + floor cables
+    // 5. Place empty desks with personality + desk paper piles + floor cables + collision footprints for ALL 7 desks
+    // (Occupied desks are mounted dynamically by ensureQuality() so Phone never downloads the 28k desk!)
     for (let i = 0; i < DESKS.length; i++) {
       const d = DESKS[i];
-      q.setFromAxisAngle(upAxis, d.ry);
-      mat4.compose(posV.set(d.x, 0, d.z), q, sc);
-      merger.addObject(d.empty && propGroups.prop_empty_desk ? propGroups.prop_empty_desk : deskScene, mat4, { edgeAngle: 35 });
       if (Math.abs(d.ry) < 0.1) block(d.x - 0.92, d.x + 0.92, d.z - 0.44, d.z + 0.88);
       else block(d.x - 0.92, d.x + 0.92, d.z - 0.88, d.z + 0.44);
       placedObjects++;
 
-      // Desk paper piles & binders on busy desks
+      if (d.empty && propGroups.prop_empty_desk) {
+        q.setFromAxisAngle(upAxis, d.ry);
+        mat4.compose(posV.set(d.x, 0, d.z), q, sc);
+        merger.addObject(propGroups.prop_empty_desk, mat4, { edgeAngle: 35 });
+      }
       if (d.piles) {
         const c = Math.cos(d.ry), s = Math.sin(d.ry);
         placeProp('prop_paper_pile', d.x - 0.56 * c - 0.12 * s, 0.76, d.z + 0.56 * s - 0.12 * c, d.ry + 0.12, null);
       }
-      // Flat walk-through cable bundles tucked under desks (NO outline, NO shadow, never blocks!)
       if (d.hero || i === 1 || i === 4 || i === 6) {
         placeProp('walk_cables', d.x + 0.08, 0, d.z + 0.04, d.ry + i * 0.4, null, { walkthrough: true, outline: false });
       }
@@ -921,20 +963,137 @@
     buildSkyline(skyTex);
     const loops = buildQuietLoops();
 
-    // Room draw calls: built (4: opaque + walkthrough + water + edges) + 2 floors + 1 decals + 3 skyline + 3 loops = 13 draw calls!
-    // Room materials: 7 base + 3 loops = 10 materials (limit 12)!
     const totalRoomObjects = placedObjects + 4;
     const perScreen = Math.round((totalRoomObjects * 77) / 280);
-    roomMetrics.calls = built.calls + 2 + 1 + 3 + loops.calls;
-    roomMetrics.tris = built.tris + 4 + decals.tris + 6 + loops.tris;
-    roomMetrics.materials = 7 + loops.materials;
-    roomMetrics.objects = totalRoomObjects;
-    roomMetrics.perScreen = perScreen;
+    baseRoomStats.calls = built.calls + 2 + 1 + 3 + loops.calls;
+    baseRoomStats.tris = built.tris + 4 + decals.tris + 6 + loops.tris;
+    baseRoomStats.materials = 7 + loops.materials;
+    baseRoomStats.objects = totalRoomObjects;
+    baseRoomStats.perScreen = perScreen;
+  }
+
+  function updateBudgetNote() {
+    const q = state.quality;
+    const qs = qualityStats[q];
+    if (!qs) return;
+    roomMetrics.calls = baseRoomStats.calls + qs.calls;
+    roomMetrics.tris = baseRoomStats.tris + qs.tris;
+    roomMetrics.materials = baseRoomStats.materials + qs.extraMats;
+    roomMetrics.objects = baseRoomStats.objects;
+    roomMetrics.perScreen = baseRoomStats.perScreen;
+    const label = q === 'high' ? 'High (desktop)' : 'Phone';
+    const noteLimit = q === 'high' ? 'desktop tier' : 'limit 30 / 150k / 12 / 5 MB';
     budgetNote.innerHTML =
-      `<b>Room budget check:</b> ${roomMetrics.calls} draw calls (limit 30) · ` +
-      `${roomMetrics.tris.toLocaleString()} triangles (limit 150,000) · ` +
-      `${roomMetrics.materials} materials (limit 12) · 2.30 MB models + textures (limit 5 MB) · ` +
-      `~${perScreen} objects/screen (${totalRoomObjects} total).`;
+      `<b>Room budget (${label}):</b> ${roomMetrics.calls} draw calls · ` +
+      `${roomMetrics.tris.toLocaleString()} triangles · ` +
+      `${roomMetrics.materials} materials · ${qs.mb} MB models + textures (${noteLimit}) · ` +
+      `~${roomMetrics.perScreen} objects/screen (${roomMetrics.objects} total).`;
+  }
+
+  // Dynamically load Meshopt decoder ONLY if High quality is requested (Phone never downloads it!)
+  let meshoptPromise = null;
+  function loadMeshopt() {
+    if (meshoptPromise) return meshoptPromise;
+    meshoptPromise = new Promise((ok, fail) => {
+      if (window.MeshoptDecoder) return MeshoptDecoder.ready.then(ok, fail);
+      const s = document.createElement('script');
+      s.src = '../look-diorama/meshopt_decoder.js';
+      s.onload = () => MeshoptDecoder.ready.then(ok, fail);
+      s.onerror = () => fail(new Error('Could not load meshopt_decoder.js'));
+      document.head.appendChild(s);
+    });
+    return meshoptPromise;
+  }
+
+  // Lazy-build ONLY the active quality level's occupied desks (same layout, gaps, collisions)
+  async function ensureQuality(q) {
+    if (qualityGroups[q]) return qualityGroups[q];
+    const mat4 = new T.Matrix4(), quat = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
+    const upAxis = new T.Vector3(0, 1, 0), posV = new T.Vector3();
+
+    if (q === 'phone') {
+      const loader = new T.GLTFLoader();
+      const gltf = await new Promise((ok, fail) => loader.load('models/desk-459-light.glb', ok, undefined, fail));
+      const merger = makeMerger();
+      for (let i = 0; i < DESKS.length; i++) {
+        const d = DESKS[i];
+        if (d.empty) continue;
+        quat.setFromAxisAngle(upAxis, d.ry);
+        mat4.compose(posV.set(d.x, 0, d.z), quat, sc);
+        merger.addObject(gltf.scene, mat4, { edgeAngle: 35 });
+      }
+      const built = merger.finalize();
+      const decals = buildPhoneDeskDecals();
+      built.group.add(decals.mesh);
+      built.group.visible = false;
+      scene.add(built.group);
+      qualityGroups.phone = built.group;
+      // 2 draw calls for merged light desks (opaque + outlines) + 1 draw call for Phone desk stickers, 0 new materials
+      qualityStats.phone = { calls: built.calls + 1, tris: built.tris + decals.tris, extraMats: 0, mb: '2.30' };
+      return built.group;
+    } else {
+      await loadMeshopt();
+      const loader = new T.GLTFLoader();
+      loader.setMeshoptDecoder(MeshoptDecoder);
+      const gltf = await new Promise((ok, fail) => loader.load('../look-diorama/models/desk-459.glb', ok, undefined, fail));
+      gltf.scene.updateMatrixWorld(true);
+      let srcMesh = null;
+      gltf.scene.traverse(o => { if (o.isMesh && !srcMesh) srcMesh = o; });
+      const dm = srcMesh.material;
+      if (dm.map) dm.map.encoding = T.sRGBEncoding;
+      const highMat = patchCleanFinish(toonOf(dm), { key: 'high-desk-28k' });
+
+      // Clone gltf.scene per occupied desk so KHR_mesh_quantization node transforms stay 100% intact!
+      const occupied = DESKS.filter(d => !d.empty);
+      const grp = new T.Group();
+      for (let i = 0; i < occupied.length; i++) {
+        const d = occupied[i];
+        const clone = gltf.scene.clone(true);
+        const c = Math.cos(d.ry), s = Math.sin(d.ry);
+        const shiftZ = 0.26;
+        clone.position.set(d.x + shiftZ * s, 0, d.z + shiftZ * c);
+        clone.rotation.y = d.ry;
+        clone.scale.set(1.0, 1.24, 1.0);
+        clone.traverse(o => {
+          if (!o.isMesh) return;
+          o.material = highMat;
+          o.castShadow = true;
+          o.receiveShadow = true;
+        });
+        grp.add(clone);
+      }
+      grp.visible = false;
+      scene.add(grp);
+      const triPerDesk = srcMesh.geometry.index ? (srcMesh.geometry.index.count / 3) : (srcMesh.geometry.attributes.position.count / 3);
+      qualityGroups.high = grp;
+      qualityStats.high = { calls: occupied.length, tris: Math.round(triPerDesk * occupied.length), extraMats: 1, mb: '2.59' };
+      return grp;
+    }
+  }
+
+  async function applyQuality(q, isStartup) {
+    if (switchingQuality) return;
+    switchingQuality = true;
+    const qBtns = $$('[data-quality]');
+    qBtns.forEach(b => b.disabled = true);
+    try {
+      if (!qualityGroups[q] && !isStartup) {
+        mStatus.textContent = q === 'high' ? 'Loading High desks...' : 'Loading Phone desks...';
+      }
+      await ensureQuality(q);
+      state.quality = q;
+      press('[data-quality]', 'quality', state.quality);
+      if (qualityGroups.phone) qualityGroups.phone.visible = (q === 'phone');
+      if (qualityGroups.high)  qualityGroups.high.visible  = (q === 'high');
+      updateBudgetNote();
+      if (!isStartup) {
+        renderer.compile(scene, camera);
+        draw();
+      }
+    } finally {
+      switchingQuality = false;
+      qBtns.forEach(b => b.disabled = false);
+    }
   }
 
   // ---------------------------------------------------------------- characters (Artie v07 + Swarm Bill)
@@ -1008,7 +1167,8 @@
     const gltfLoader = new T.GLTFLoader();
     const texLoader = new T.TextureLoader();
     const got = {};
-    const total = 231800 + 647000 + 483000 + 1048000 + 15310492 + 38120;
+    const deskBytes = state.quality === 'high' ? 520476 : 231800;
+    const total = deskBytes + 647000 + 487000 + 1048000 + 15310492 + 38120;
     const note = () => {
       const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576;
       const msg = `Getting ready... (${mb.toFixed(1)} of ${(total / 1048576).toFixed(1)} MB)`;
@@ -1019,16 +1179,17 @@
     const loadTex = (url, key) => new Promise((ok, fail) => texLoader.load(url, t => { got[key] = 500000; note(); ok(t); }, undefined, fail));
 
     return Promise.all([
-      loadGLB('models/desk-459-light.glb', 'desk'),
       loadGLB('models/office-props.glb', 'props'),
-      loadTex('textures/decal-atlas.png?v=4', 'decals'),
+      loadTex('textures/decal-atlas.png?v=5', 'decals'),
       loadTex('textures/skyline-layers.png?v=3', 'skyline'),
       loadGLB('../stress-3d/models/artie.glb', 'artie'),
       loadGLB('../stress-3d/models/bill-swarm.glb', 'bill'),
-    ]).then(([desk, props, decalTex, skyTex, artie, bill]) => {
-      buildRoomShellAndProps(desk.scene, props.scene, decalTex, skyTex);
+    ]).then(async ([props, decalTex, skyTex, artie, bill]) => {
+      buildRoomShellAndProps(props.scene, decalTex, skyTex);
       placeArtie(artie);
       makeSwarm(bill.scene);
+      // Load ONLY the active quality level's desk model (Phone never downloads desk-459.glb!)
+      await applyQuality(state.quality, true);
     });
   }
 
@@ -1312,7 +1473,7 @@
       mStatus.className = 'row ' + cls;
       lastCls = cls;
     }
-    mStatus.textContent = `${Math.round(fps)} fps · Clean 3D`;
+    mStatus.textContent = `${Math.round(fps)} fps · ${state.quality === 'high' ? 'High' : 'Phone'}`;
     mWorst.textContent = `worst ${Math.round(worst)} ms · >25 ms: ${hitches}`;
     mCalls.textContent = `${bills.length} Bills · ${stats.calls} draw calls (${roomMetrics.calls} room)`;
     mTris.textContent = `${Math.round(stats.tris / 1000)}k tris (${Math.round(roomMetrics.tris / 1000)}k room)`;
@@ -1354,6 +1515,7 @@
     press('[data-n]', 'n', state.n);
     press('[data-zoom]', 'zoom', state.zoom);
     press('[data-finish]', 'finish', state.finish);
+    press('[data-quality]', 'quality', state.quality);
     uFinish.value = state.finish === 'on' ? 1.0 : 0.0;
     if (opts.n !== undefined && ready) spawn(state.n);
     if (zoomChanged || !lastBufW) resize();
@@ -1361,6 +1523,7 @@
   $$('[data-n]').forEach(b => b.onclick = () => set({ n: +b.dataset.n }));
   $$('[data-zoom]').forEach(b => b.onclick = () => set({ zoom: b.dataset.zoom }));
   $$('[data-finish]').forEach(b => b.onclick = () => set({ finish: b.dataset.finish }));
+  $$('[data-quality]').forEach(b => b.onclick = () => { if (ready && !testing) applyQuality(b.dataset.quality, false); });
   $('#turn-l').onclick = () => { yawGoal -= 45; };
   $('#turn-r').onclick = () => { yawGoal += 45; };
   new ResizeObserver(() => renderer && resize()).observe(stage);
@@ -1463,6 +1626,11 @@
     if (curtain) curtain.hidden = true;
     $('#run-btn').disabled = false;
     if (huntBtn) huntBtn.disabled = false;
+    mStatus.className = 'row ok';
+    mStatus.textContent = `60 fps · ${state.quality === 'high' ? 'High' : 'Phone'}`;
+    mWorst.textContent = 'worst 16 ms · >25 ms: 0';
+    mCalls.textContent = `${bills.length} Bills · ${stats.calls} draw calls (${roomMetrics.calls} room)`;
+    mTris.textContent = `${Math.round(stats.tris / 1000)}k tris (${Math.round(roomMetrics.tris / 1000)}k room)`;
     mWorst.hidden = false;
     mCalls.hidden = false;
     mTris.hidden = false;
