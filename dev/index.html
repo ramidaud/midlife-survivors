@@ -9,38 +9,252 @@
   <link rel="stylesheet" href="../assets/ui/ms-tokens.css">
   <title>Midlife Survivors | Dev pages</title>
   <!-- Dev pages (Dec 13, 2026, Rami's OK): test pages Rami can open on his phone. Not linked from the game, hidden from search.
-       Each test gets its own folder here. The game (index.html, src/) never loads anything from /dev/. -->
+       Each test gets its own folder here. The game (index.html, src/) never loads anything from /dev/.
+       To add a page: put a card in the group it belongs to. Status chip = where it stands today.
+       Test links (the small buttons) are the ?options each page reads from its address. -->
   <style>
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body { margin: 0; background: var(--ms-bg); color: var(--ms-text); font: var(--ms-body)/1.5 var(--ms-font-read); }
-    main { max-width: 720px; margin: auto; padding: var(--ms-space-5) var(--ms-space-4); }
+    main { max-width: 760px; margin: auto; padding: var(--ms-space-5) var(--ms-space-4) calc(var(--ms-space-5) * 2); }
     .eyebrow { font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-ok); margin: 0; }
-    h1 { font-size: var(--ms-title); margin: var(--ms-space-1) 0 var(--ms-space-3); }
-    p { color: var(--ms-text-quiet); font-size: var(--ms-body-s); }
-    a.row { display: block; min-height: var(--ms-touch-primary); padding: var(--ms-space-3) var(--ms-space-4); margin: var(--ms-space-2) 0;
-      background: var(--ms-surface); border: var(--ms-border-w) solid var(--ms-border); border-radius: var(--ms-radius-l); color: var(--ms-text); text-decoration: none; }
-    a.row b { display: block; color: var(--ms-paper); }
-    a.row span { font-size: var(--ms-body-s); color: var(--ms-text-quiet); }
-    a.row:focus-visible { outline: var(--ms-border-w-strong) solid var(--ms-paper); outline-offset: 2px; }
+    h1 { font-size: var(--ms-headline); margin: var(--ms-space-1) 0 var(--ms-space-2); }
+    .lede { color: var(--ms-text-quiet); font-size: var(--ms-body); margin: 0 0 var(--ms-space-4); }
+
+    /* Jump bar: one tap to each group. Sticks to the top while scrolling. */
+    nav.jump { position: sticky; top: 0; z-index: var(--ms-z-sheet); background: var(--ms-bg);
+      display: flex; gap: var(--ms-space-2); overflow-x: auto; padding: var(--ms-space-2) 0; margin: 0 0 var(--ms-space-3);
+      border-bottom: var(--ms-border-w) solid var(--ms-raised); scrollbar-width: none; }
+    nav.jump::-webkit-scrollbar { display: none; }
+    nav.jump a { flex: none; display: inline-flex; align-items: center; min-height: var(--ms-touch); padding: 0 var(--ms-space-3);
+      font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-paper);
+      background: var(--ms-surface); border: var(--ms-border-w) solid var(--ms-line); border-radius: var(--ms-radius-l); text-decoration: none; }
+
+    section { scroll-margin-top: calc(var(--ms-touch) + var(--ms-space-4)); margin-top: var(--ms-space-5); }
+    h2 { font: var(--ms-label-l) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-paper); margin: 0 0 var(--ms-space-1); }
+    .group-note { color: var(--ms-text-quiet); font-size: var(--ms-body-s); margin: 0 0 var(--ms-space-3); }
+
+    /* Card: the main link on top, test links underneath. */
+    .card { background: var(--ms-surface); border: var(--ms-border-w) solid var(--ms-border); border-radius: var(--ms-radius-l);
+      margin: 0 0 var(--ms-space-3); box-shadow: var(--ms-shadow-card); }
+    .card.old { border-color: var(--ms-raised); box-shadow: none; }
+    .card > a.main { display: block; min-height: var(--ms-touch-primary); padding: var(--ms-space-3) var(--ms-space-4);
+      color: var(--ms-text); text-decoration: none; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ms-space-2); }
+    .top b { font-size: var(--ms-body-l); color: var(--ms-paper); }
+    .top b::after { content: " →"; color: var(--ms-accent); }
+    .chip { font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); padding: var(--ms-space-1) var(--ms-space-2);
+      border-radius: var(--ms-radius-s); background: var(--ms-raised); color: var(--ms-text); white-space: nowrap; }
+    .chip.live { background: var(--ms-ok); color: var(--ms-bg); }
+    .chip.done { background: var(--ms-paper); color: var(--ms-bg); }
+    .desc { display: block; margin-top: var(--ms-space-1); font-size: var(--ms-body-s); color: var(--ms-text-quiet); }
+    .date { display: block; margin-top: var(--ms-space-1); font-size: var(--ms-body-s); color: var(--ms-text-quiet); }
+
+    .tests { padding: 0 var(--ms-space-4) var(--ms-space-3); }
+    .tests p { margin: 0 0 var(--ms-space-2); font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-ok); }
+    .tests ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ms-space-2); }
+    .tests a { display: inline-flex; flex-direction: column; justify-content: center; min-height: var(--ms-touch); padding: var(--ms-space-1) var(--ms-space-3);
+      background: var(--ms-bg); border: var(--ms-border-w) solid var(--ms-line); border-radius: var(--ms-radius-l);
+      color: var(--ms-text); text-decoration: none; font-size: var(--ms-body-s); line-height: 1.25; }
+    .tests a small { color: var(--ms-text-quiet); font-size: var(--ms-body-s); }
+
+    a:focus-visible { outline: var(--ms-border-w-strong) solid var(--ms-paper); outline-offset: 2px; }
+    @media (hover: hover) {
+      .card > a.main:hover b, .tests a:hover, nav.jump a:hover { color: var(--ms-text); }
+      .tests a:hover, nav.jump a:hover { border-color: var(--ms-paper); }
+    }
+    footer { margin-top: calc(var(--ms-space-5) * 1.5); color: var(--ms-text-quiet); font-size: var(--ms-body-s); }
+    footer a { color: var(--ms-paper); display: inline-flex; align-items: center; min-height: var(--ms-touch); }
   </style>
 </head>
 <body>
 <main>
   <p class="eyebrow">DEV PAGES</p>
   <h1>Tests in progress</h1>
-  <p>Work in progress for Midlife Survivors. Nothing here is part of the game yet.</p>
-  <a class="row" href="ui-3d/"><b>3D game UI on iPhone (mockup), Dec 14</b><span>Tap through the title, a run, a swarm, level-up, pause, results and settings. The WHY button shows the reason for each choice. Pictures only, no game.</span></a>
-  <a class="row" href="defeats/"><b>How Bills go down, Dec 14</b><span>Defeat effects on Swarm Bill in Clean 3D: paper poof, PAID splat, tears and a mix, with Shred, slow motion and a phone test.</span></a>
-  <a class="row" href="play-3d/"><b>Play the 3D office, Dec 14</b><span>Walk Artie around the desks, pay off Bills with coffee and collect gems to level up. Hitch test: add ?diag=1 (hands-off, about 5 minutes).</span></a>
-  <a class="row" href="house-sample/"><b>Maple Hollow house downstairs (Clean 3D), Dec 14</b><span>Second 3D room: 20 by 14 m house ground floor, open living-room sofa corner, Nano Banana 3 floor/rugs/decals/window parallax, fading entry closet, Phone and High tiers, Artie v07 and 300 Swarm Bills.</span></a>
-  <a class="row" href="office-sample-passed/"><b>Office room, passed iPhone version (A/B), Dec 14</b><span>Frozen copy of the office from before the High polish, the one that scored 0 hitches on the iPhone. Run it back to back with the current office to tell a code change from a tired phone.</span></a>
-  <a class="row" href="office-sample/"><b>Office sample room (Clean 3D), Dec 14</b><span>Step 1 steadiness check: modular 20 by 14 m office shell, light 4:59 desk, three landmarks, Artie v07 and up to 300 Swarm Bills in plain Clean 3D.</span></a>
-  <a class="row" href="routes/"><b>Three routes, Dec 13</b><span>One example of each way to get the E look: full 3D, rendered pixel art, and 3D rooms with pixel characters.</span></a>
-  <a class="row" href="look-diorama/"><b>Diorama or Clean 3D, Dec 14</b><span>ChatGPT's 4:59 desk, Artie and Swarm Bills drawn two ways: the miniature diorama look from the office paintings, and Clean 3D. Includes a phone speed test.</span></a>
-  <a class="row" href="stress-3d/artie.html"><b>Gameplay Artie</b><span>Compare the walk and idle in sync with v07, then try 300 Swarm Bills.</span></a>
-  <a class="row" href="stress-3d/"><b>3D swarm test, Dec 13</b><span>View E with the real pixel hero and up to 300 Bills, plus a frame meter. Does real 3D keep up on a phone?</span></a>
-  <a class="row" href="look-test/"><b>Look test, Dec 13</b><span>One office room five ways: today, steeper 3/4, isometric, real 3D and iso 3D.</span></a>
-  <p><a href="../" style="color: var(--ms-paper)">Back to the game</a></p>
+  <p class="lede">Work in progress for Midlife Survivors. Nothing here is part of the game yet. Newest work is at the top; the small buttons under a page open it with a test option already set.</p>
+
+  <nav class="jump" aria-label="Jump to a group">
+    <a href="#play">PLAY</a>
+    <a href="#rooms">ROOMS</a>
+    <a href="#ui">UI</a>
+    <a href="#characters">CHARACTERS</a>
+    <a href="#tests">PHONE TESTS</a>
+    <a href="#decided">DECIDED</a>
+  </nav>
+
+  <section id="play" aria-labelledby="h-play">
+    <h2 id="h-play">PLAY</h2>
+    <p class="group-note">The 3D game itself, built a step at a time.</p>
+    <div class="card">
+      <a class="main" href="play-3d/">
+        <span class="top"><b>Play the 3D office</b><span class="chip live">BUILDING</span></span>
+        <span class="desc">Walk Artie around the office campus, pay off Bills with coffee and collect gems to level up. Ages 40 to 45 for now.</span>
+        <span class="date">Updated Dec 14</span>
+      </a>
+      <div class="tests">
+        <p>QUALITY</p>
+        <ul>
+          <li><a href="play-3d/?q=phone">Phone<small>?q=phone</small></a></li>
+          <li><a href="play-3d/?q=high">High<small>?q=high</small></a></li>
+        </ul>
+      </div>
+      <div class="tests">
+        <p>JUMP AHEAD</p>
+        <ul>
+          <li><a href="play-3d/?age=44">Start at 44<small>?age=44</small></a></li>
+          <li><a href="play-3d/?payoff=1">Payoff preview<small>?payoff=1</small></a></li>
+          <li><a href="play-3d/?meter=1&amp;bills=150">150 Bills + fps meter<small>?meter=1&amp;bills=150</small></a></li>
+        </ul>
+      </div>
+      <div class="tests">
+        <p>START IN AN AREA</p>
+        <ul>
+          <li><a href="play-3d/?spot=atrium">Atrium</a></li>
+          <li><a href="play-3d/?spot=accounts">Accounts Payable</a></li>
+          <li><a href="play-3d/?spot=quiet">Quiet Zone</a></li>
+          <li><a href="play-3d/?spot=breakroom">Breakroom</a></li>
+          <li><a href="play-3d/?spot=wellness">Wellness Corner</a></li>
+          <li><a href="play-3d/?spot=archives">Records Annex</a></li>
+          <li><a href="play-3d/?spot=meeting">Meeting Wing</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="rooms" aria-labelledby="h-rooms">
+    <h2 id="h-rooms">ROOMS</h2>
+    <p class="group-note">Single 3D rooms, each with Phone and High quality.</p>
+    <div class="card">
+      <a class="main" href="office-sample/">
+        <span class="top"><b>Office sample room</b><span class="chip done">FINISHED</span></span>
+        <span class="desc">The first Clean 3D room: 20 by 14 m office, the 4:59 desk, three landmarks, Artie v07 and up to 300 Swarm Bills. Passed the iPhone check.</span>
+        <span class="date">Dec 14</span>
+      </a>
+      <div class="tests"><ul>
+        <li><a href="office-sample/?q=phone">Phone<small>?q=phone</small></a></li>
+        <li><a href="office-sample/?q=high">High<small>?q=high</small></a></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <a class="main" href="house-sample/">
+        <span class="top"><b>Maple Hollow house, downstairs</b><span class="chip">SAMPLE</span></span>
+        <span class="desc">Second 3D room: the house ground floor with the sofa corner, rugs, window view and a closet that fades when you walk behind it. 300 Swarm Bills.</span>
+        <span class="date">Dec 14</span>
+      </a>
+      <div class="tests"><ul>
+        <li><a href="house-sample/?q=phone">Phone<small>?q=phone</small></a></li>
+        <li><a href="house-sample/?q=high">High<small>?q=high</small></a></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <a class="main" href="office-sample-passed/">
+        <span class="top"><b>Office, passed iPhone copy (A/B)</b><span class="chip">FROZEN</span></span>
+        <span class="desc">A frozen copy of the office from before the High polish, the one with 0 hitches on the iPhone. Run it right after the current office to tell a code change from a tired phone.</span>
+        <span class="date">Dec 14</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="ui" aria-labelledby="h-ui">
+    <h2 id="h-ui">UI</h2>
+    <p class="group-note">Menus and in-run screens for the 3D game.</p>
+    <div class="card">
+      <a class="main" href="ui-3d/">
+        <span class="top"><b>3D game UI on iPhone</b><span class="chip">MOCKUP</span></span>
+        <span class="desc">Tap through every screen. The WHY button shows the reason for each choice. Pictures only, no game.</span>
+        <span class="date">Dec 14</span>
+      </a>
+      <div class="tests">
+        <p>OPEN ON A SCREEN</p>
+        <ul>
+          <li><a href="ui-3d/?s=title">Title</a></li>
+          <li><a href="ui-3d/?s=run">Run</a></li>
+          <li><a href="ui-3d/?s=swarm">Swarm</a></li>
+          <li><a href="ui-3d/?s=levelup">Level-up</a></li>
+          <li><a href="ui-3d/?s=pause">Pause</a></li>
+          <li><a href="ui-3d/?s=results">Results</a></li>
+          <li><a href="ui-3d/?s=settings">Settings</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="characters" aria-labelledby="h-characters">
+    <h2 id="h-characters">CHARACTERS AND EFFECTS</h2>
+    <p class="group-note">How the hero moves and how the villains go down.</p>
+    <div class="card">
+      <a class="main" href="stress-3d/artie.html">
+        <span class="top"><b>Gameplay Artie</b><span class="chip">REVIEW</span></span>
+        <span class="desc">The walk and idle side by side with v07, in sync, so you can judge them together.</span>
+      </a>
+      <div class="tests"><ul>
+        <li><a href="stress-3d/?route=1&amp;artie=game">Gameplay Artie + 300 Bills<small>?route=1&amp;artie=game</small></a></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <a class="main" href="defeats/">
+        <span class="top"><b>How Bills go down</b><span class="chip">PICKING</span></span>
+        <span class="desc">Defeat effects on Swarm Bill: paper poof, PAID splat, tears and a mix, with Shred, slow motion and a phone test.</span>
+        <span class="date">Dec 14</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="tests" aria-labelledby="h-tests">
+    <h2 id="h-tests">PHONE TESTS</h2>
+    <p class="group-note">Hands-off checks. Open on the iPhone, set it down, and read the result at the end.</p>
+    <div class="card">
+      <a class="main" href="play-3d/?diag=1">
+        <span class="top"><b>Hitch test, full run</b><span class="chip live">USE THIS</span></span>
+        <span class="desc">150 Bills in seven conditions, three rounds each, about 5 minutes. Starts in the busiest spot. Don't touch the phone until it finishes.</span>
+      </a>
+      <div class="tests"><ul>
+        <li><a href="play-3d/?diag=1&amp;spot=busy">Busy spot<small>?diag=1&amp;spot=busy</small></a></li>
+        <li><a href="play-3d/?diag=1&amp;spot=atrium">Atrium<small>?diag=1&amp;spot=atrium</small></a></li>
+        <li><a href="play-3d/?diag=1&amp;quick=1">Quick check (page only)<small>?diag=1&amp;quick=1</small></a></li>
+      </ul></div>
+    </div>
+    <div class="card">
+      <a class="main" href="stress-3d/">
+        <span class="top"><b>3D swarm test</b><span class="chip">OLDER</span></span>
+        <span class="desc">The first speed test: up to 300 Bills with a frame meter. Does real 3D keep up on a phone?</span>
+        <span class="date">Dec 13</span>
+      </a>
+      <div class="tests"><ul>
+        <li><a href="stress-3d/?route=1">Clean 3D version<small>?route=1</small></a></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="decided" aria-labelledby="h-decided">
+    <h2 id="h-decided">DECIDED (KEPT FOR REFERENCE)</h2>
+    <p class="group-note">Look tests that led to Clean 3D. Nothing to do here.</p>
+    <div class="card old">
+      <a class="main" href="look-diorama/">
+        <span class="top"><b>Diorama or Clean 3D</b><span class="chip">DECIDED</span></span>
+        <span class="desc">The 4:59 desk, Artie and Swarm Bills drawn two ways. Clean 3D won; the diorama look glitched on the iPhone.</span>
+        <span class="date">Dec 14</span>
+      </a>
+    </div>
+    <div class="card old">
+      <a class="main" href="routes/">
+        <span class="top"><b>Three routes</b><span class="chip">DECIDED</span></span>
+        <span class="desc">Full 3D, rendered pixel art, and 3D rooms with pixel characters. Route 1 (full 3D) won.</span>
+        <span class="date">Dec 13</span>
+      </a>
+    </div>
+    <div class="card old">
+      <a class="main" href="look-test/">
+        <span class="top"><b>Look test</b><span class="chip">DECIDED</span></span>
+        <span class="desc">One office room five ways: today, steeper 3/4, isometric, real 3D and iso 3D.</span>
+        <span class="date">Dec 13</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <a href="../">Back to the game</a>
+  </footer>
 </main>
 </body>
 </html>
