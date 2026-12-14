@@ -15,14 +15,15 @@ Status: **Rami decided the whole game goes 3D** (route 1, Clean 3D, movable iso 
 | # | Step | What Rami plays | Who builds |
 |---|---|---|---|
 | **1** | **Office slice** (done Dec 14) | Artie walks the office, Bills chase him, Coffee Splash fires by itself, Bills go down with Bill's mix, XP gems drop, the bar fills, level-up offers 3 choices. | Codex |
-| 2 | Age clock and waves | The run counts from 40 to 45 with the real wave list, Bills split into Late Fees, health, death screen with a death joke. | Codex or Claude |
-| 3 | First weapons | The weapons a new player meets before 45, with their level-ups (evolutions wait). | Codex or Claude |
-| 4 | New villains | Late Fee, Spam Likely, Late-Night Donut, Calendar Invite, as their models land (order in `villain-defeats-and-3d-cast.md`). | Codex |
-| 5 | First boss | The Annual Performance Review at 45, with the boss defeat. | Codex |
-| 6 | Menus around the 3D run | Title, pause, level-up sheet and results in the design system (Buttons, Cards, Sheets), saves and 401(k) coins. | Claude |
-| 7 | 3D playtest beside the 2D game | A full early game (40 to 45) at its own address next to the 2D game. | Claude |
+| **2** | **Full office campus** | The whole office level at the 2D game's scale (about 38 x 26 m, seven areas), every prop at the 4:59 desk's quality. Gameplay as in step 1. | Codex |
+| 3 | Age clock and waves | The run counts from 40 to 45 with the real wave list, Bills split into Late Fees, health, death screen with a death joke. | Codex or Claude |
+| 4 | First weapons | The weapons a new player meets before 45, with their level-ups (evolutions wait). | Codex or Claude |
+| 5 | New villains | Late Fee, Spam Likely, Late-Night Donut, Calendar Invite, as their models land (order in `villain-defeats-and-3d-cast.md`). | Codex |
+| 6 | First boss | The Annual Performance Review at 45, with the boss defeat. | Codex |
+| 7 | Menus around the 3D run | Title, pause, level-up sheet and results in the design system (Buttons, Cards, Sheets), saves and 401(k) coins. | Claude |
+| 8 | 3D playtest beside the 2D game | A full early game (40 to 45) at its own address next to the 2D game. | Claude |
 
-After step 7: the rest of the core run (45 to 65), the other stages (home, Maple Hollow, Part-Time Job), then Full Life.
+After step 8: the rest of the core run (45 to 65), the other stages (home, Maple Hollow, Part-Time Job), then Full Life.
 
 ## Step 1 in detail: the office slice
 - **Where:** a new dev page, `dev/play-3d/`, self-contained in its folder (dev page rules), on a `codex/play-3d` branch. Claude reviews, checks laptop and phone sizes, and puts it live after Rami's OK.
@@ -35,7 +36,11 @@ After step 7: the rest of the core run (45 to 65), the other stages (home, Maple
 - **XP:** gems drop, drift to Artie when close, fill a bar. Level-up pauses the game and shows 3 cards (simple boosts for now: faster coffee, more damage, faster walk).
 - **Done when:** Rami's iPhone passes the hitch test at 150 Bills on Phone, and he says it feels like the game. **Passed Dec 14.**
 
+## Step 2: the full office campus
+Added Dec 14 at Rami's ask: match the 2D level's scale with the detail we've been producing. Brief: `docs/handoffs/claude-to-codex-office-campus.md`.
+
 ## Open questions (one at a time, later)
-1. Where the 3D game lives once it outgrows a dev page (before step 7).
-2. Menus: plain HTML in the design system, or Phaser on top of the 3D view (before step 6).
+1. Where the 3D game lives once it outgrows a dev page (before step 8).
+2. Menus: plain HTML in the design system, or Phaser on top of the 3D view (before step 7).
 3. When the 3D game replaces the 2D one at midlifesurvivors.com.
+4. The 2D office floor repeats forever. Does the 3D campus repeat too, or keep its walls?
