@@ -53,15 +53,24 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     space=Math.max(.2,(b-a-18)/innerHeight);
   }
   addEventListener('resize',measure);
+  // Zoom Out proof. Only the forced URL loads the shot or waits for v07.
+  let proof;
+  const test=params.get('intro')==='zoom-test'&&params.get('diag')!=='1';
   async function load(q){
     if(q==='high')loader.setMeshoptDecoder(MeshoptDecoder);
     quality=q;
     if(!mode&&params.get('title')==='0'&&params.get('diag')!=='1')return;
     await set.load(q);
+    if(test&&!mode&&!params.has('bills')&&params.get('payoff')!=='1'){
+      const [{zoomTest},g]=await Promise.all([import('./opening-zoom-out.js'),
+        q==='high'?loader.loadAsync('models/artie-closeup.glb'):null]);
+      if(g)double=titleDouble(rig,g.scene);
+      proof=zoomTest({room,rig,crowd,start,run,prefs,D,camera,set,shutter,model:g?.scene,double});
+    }
     if(mode)loadDouble();
   }
   function loadDouble(){
-    if(quality==='high'&&!loading){
+    if(quality==='high'&&!loading&&!double){
       loading=true;
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         loading=loader.loadAsync('models/artie-closeup.glb').then(g=>{
@@ -71,6 +80,8 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     }
   }
   function phase(next){
+    // Zoom proof exits through the same path for every input.
+    if(proof&&mode==='intro'){proof.dispose();proof=null;}
     mode=next;time=0;last=performance.now();
     app.classList.toggle('loading',mode==='intro'||mode==='back');
     app.classList.toggle('stamping',mode==='punch');
@@ -114,7 +125,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     else{
       let intro=params.get('intro')!=='0';
       const day=new Date().toDateString();
-      if(!diag)try{
+      if(!diag&&!proof)try{
         intro=intro&&(params.get('intro')==='1'||localStorage.getItem('midlife.3d.intro')!==day);
         localStorage.setItem('midlife.3d.intro',day);
       }catch{}
@@ -189,7 +200,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
   function animate(dt){
     const now=performance.now();
     time+=Math.min(.25,(now-last)/1000);last=now;t+=dt;
-    if((mode==='intro'&&time>=6)||(mode==='back'&&time>=1.1))phase('loop');
+    if((mode==='intro'&&time>=(proof?5:6))||(mode==='back'&&time>=1.1))phase('loop');
     const back=mode==='back',out=mode==='punch',intro=mode==='intro';
     const progress=back?1-time/1.1:out?(time-.33)/1.67:0;
     const k=prefs.motion?+(progress>.5):smooth(progress,0,1);
@@ -204,6 +215,12 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
       prefs.motion&&(back||out)?1-smooth(Math.abs(progress-.5),0,.16):0;
     hud.classList.toggle('landing',out&&time>1.7);
     if(out)hud.style.opacity=smooth(time,1.7,2);
+    // Zoom proof borrows the title set and lamp slots for five seconds.
+    if(proof&&intro){
+      furniture(0);set.root.visible=true;set.time(time,0);light(dt,0);
+      proof.restore();rig.tick(hero,dt,false);proof.frame(time,lights);
+      return true;
+    }
     const size=shot(k);
     furniture(k);set.root.visible=true;
     set.shadow.material.opacity=1-smooth(k,.4,.8);
@@ -254,5 +271,5 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     D.titleCast=cast;
     return true;
   }
-  return {open,load,animate,leave,menu,get active(){return !!mode;}};
+  return {open,load,animate,leave,menu,get intro(){return mode==='intro';},get active(){return !!mode;}};
 }

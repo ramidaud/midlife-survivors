@@ -22,6 +22,34 @@ From dev/play-3d run `node tools/check-office-paint.cjs`, `node tools/check-rout
 
 Local `?diag=1&quick=1&spot=busy` with tilt on, M1 Ultra, Normal 59.97 fps (0 over 25 ms), Meter 59.98 fps (0 over 25 ms), Empty 59.97 fps (0 over 25 ms). Quick check only.
 
+## 2026-12-14 · Codex · Zoom Out five-second test
+
+Branch `codex/play-3d-zoom-out` from `2636cefc`. Hold for Rami's iPhone review before the rest of the take or rotation. Claude merges. Force `dev/play-3d/?intro=zoom-test&q=phone` or `?intro=zoom-test&q=high`. Reload to repeat. The test leaves the daily intro stamp alone. The normal opener and Extras stay as they were.
+
+[Phone strip](../../dev/play-3d/review/zoom-test/phone.jpg) · [High strip](../../dev/play-3d/review/zoom-test/high.jpg). Read across at 0.65, 1.03, 1.40, 1.95, 2.25, 2.54, 2.80, 3.08, 3.34, 3.65, 3.95 and 4.30 seconds. The last tick locks the cast at 4.20. The proof fades to the menu at five seconds. The effects bank lacks a clock sound, so the five window `opening-cue` events with detail `tick` are silent.
+
+| Headless Chrome | Peak calls | Mean JS per frame | Local resources |
+| --- | ---: | ---: | ---: |
+| Phone 390 × 844 at 2× | 50 | 1.50 ms | 8.31 MB |
+| High 1440 × 900 at 1× | 79 | 2.43 ms | 39.49 MB |
+
+150 warmed PLAY_FRAME samples at 1/30 second intervals through the shot, simulation plus render. Local decoded resource bodies exclude HTML and the shared r128 CDN. Both modules together add 15,639 bytes on the test URL. No new model downloads. Physical iPhone performance remains unmeasured.
+
+| Model | Triangles | Bones in shot | Distinct shape controls | GLB bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Phone Artie with mug | 4,999 | 20 | 6 | 948,724 |
+| Phone Bill | 1,074 | 0 | 0 | 38,120 |
+| Phone Spam Likely | 982 | 0 | 0 | 61,608 |
+| Phone Donut | 866 | 0 | 0 | 33,284 |
+| High Artie v07 | 51,079 | 56 | 23 | 15,310,492 |
+| High Bill | 3,326 | 10 | 0 | 125,336 |
+| High Spam Likely | 2,806 | 3 | 0 | 200,476 |
+| High Donut | 3,106 | 3 | 0 | 104,336 |
+
+Counts are per asset before shadows and outlines. High Artie borrows the game mug and follows the IK skeleton. The shot builds the additions in memory on the loaded copy. v07 supplies 36 bones and 17 named morphs. The extra chains split Middle weights by knuckle position, with tie and hair joints, cheek puff and five vowel poses derived from the original speech shapes. This proof exercises the exhale, blink, glance and carried pose. Individual finger gestures and dialogue have no animation test yet. The High cast uses connected mesh islands on local skins. Phone keeps the instanced batches.
+
+Headless checks covered 390 × 844, 430 × 932, iPad 820 × 1180 with reduced motion and 1180 × 820, 1440 × 900 and 2560 × 1080. Tap, mouse, unmapped Q and simulated controller trigger all skipped. The iPad landscape freeze drew 51 calls and ultrawide High drew 84. At 390 × 844 the normal title with intro off and the completed proof each measured 49 calls at menu and 30 after Punch In. The current menu is one above the historical step 8 figure in both cases. The proof left the daily stamp unset. The timed Chrome pass used the Mac's LAN address. A subsequent baseline page load stalled on LAN, so the comparison and other viewport checks used loopback. No physical device or controller tested.
+
 ## 2026-12-14 · Codex · Step 9 · Career save and 401(k) Shop
 
 Review `codex/play-3d-shop` from `origin/main` at `1d999d43`. Claude merges. This base has the step 7 title. When bringing in the separate step 8 title, keep SHOP routed to the benefits sheet and use the career's runsPlayed, bestAge and bestScore for the title counters.
