@@ -1,3 +1,65 @@
+## 2026-12-14 · Codex · Painted Lobby, Bullpen and Break Room
+
+Branch `codex/office-painted` from `2255ddeb`. Claude reviews and merges. Rami's iPhone gate is pending. The local Workshop folder `assets/office-kit-1/` contains the Blender snapshot, bake cache, `build/review.png`, individual previews and `final/index.html` with all six screenshot pairs. The captures use identical camera targets in each pair and hide the district announcement. Both tiers have lamps and tilt on.
+
+- One UV batch per painted district and one shared toon material per tier. Navy lines use the district edge pass. `?paint=0` skips the kit request and restores the original desk, clutter, decals and props. Missing kit files fall back to the earlier paths.
+- The six style prefixes select swappable desk pieces. High keeps the full desk GLB. Its lamp is part of the quantized geometry, so the painted path moves the original nine lamp parts once before cloning. Recheck the guarded vertex range if the desk is re-exported. No anchor, navigation, UI or gameplay changes.
+- Phone has 14,996 triangles across 36 nodes, a 2,048 square JPEG (452,183 bytes) and a 1,592,664-byte GLB. It skips the 231,852-byte light desk for a net 1,360,812-byte increase. High has 41,448 triangles across 35 nodes, a 4,096 square JPEG (2,212,704 bytes) and a 5,482,680-byte GLB.
+- The current planner uses the hidden filing cabinet. The chair, small files, shelf, document tower and separate PC are available in the kit without new placements. Phone also has the chair and PC built into its desk.
+- From dev/play-3d run `node tools/check-office-paint.cjs`. It checks the planner, bounds, triangle and transfer limits, JPEG dimensions, origins, materials and UV counts. Largest difference from an existing model was 1.57 cm. The route and run checks passed too.
+
+### Busy with 150 Bills
+
+Chrome on M1 Ultra at 1×, measured on the twelfth animation frame after PLAY was ready. Materials count distinct visible scene materials. The painted material replaces a decal material on Phone at this spot. Transient effects can change a single frame's counts.
+
+| Tier | Baseline calls / triangles | Painted calls / triangles | Materials | Active lamps |
+| --- | ---: | ---: | ---: | ---: |
+| Phone 390 × 844 | 31 / 307,647 | 31 / 266,013 | 20 → 20 | 3 |
+| High 1280 × 800 | 34 / 466,485 | 35 / 484,965 | 20 → 21 | 8 |
+
+Local `?diag=1&quick=1&spot=busy` with tilt on completed all three rounds. Normal 59.94 fps, meter 59.92, Empty 60.16. Each recorded 0 / 0 / 0 frames over 25 ms. See `final/diag.json` in the Workshop kit.
+
+### Triangles per node
+
+| Node | Phone | High |
+| --- | ---: | ---: |
+| cake_slice | 256 | 552 |
+| chair | 324 | 732 |
+| coffee_cart | 428 | 1,880 |
+| desk459 | 1,552 | 28,402 external |
+| files | 156 | 516 |
+| fridge_note | 336 | 1,008 |
+| fruit_tree | 484 | 1,728 |
+| gate_hidden_cabinet | 376 | 936 |
+| giant_logo | 96 | 96 |
+| kitchen_counter | 868 | 2,020 |
+| lost_found | 180 | 404 |
+| paper_drift | 48 | 48 |
+| plant | 624 | 804 |
+| printer | 372 | 912 |
+| prop_boxes | 176 | 176 |
+| prop_boxes_tall | 484 | 484 |
+| prop_coat_rack | 788 | 788 |
+| reception_counter | 432 | 4,344 |
+| roadmap_whiteboard | 260 | 868 |
+| shelf | 1,080 | 4,424 |
+| sofa | 480 | 1,392 |
+| table_round | 300 | 588 |
+| top_family | 308 | 668 |
+| top_lunch | 432 | 920 |
+| top_paperwork | 240 | 800 |
+| top_sticky | 168 | 728 |
+| top_tidy | 92 | 380 |
+| top_y2009 | 344 | 472 |
+| tower | 864 | 2,880 |
+| tower_pc | 164 | 292 |
+| trash_recycle | 248 | 440 |
+| vending_machine | 528 | 3,716 |
+| vending_machine_russet | 528 | 3,716 |
+| walk_cables | 176 | 176 |
+| water_cooler | 408 | 1,164 |
+| welcome | 396 | 396 |
+
 ## 2026-12-14 · Codex · Step 6 · Midlife in the real office
 
 `codex/play-3d-full-run` from `origin/main` at `dd001329`. Claude reviews and merges after Rami's OK. **Physical iPhone diagnostic and normal-speed playthrough pending.**

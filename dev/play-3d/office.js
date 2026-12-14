@@ -348,7 +348,8 @@ window.createOffice = function(stage, quality) {
   };
   edgeMat.customProgramCacheKey = () => 'edge-tall-fade-real';
 
-  function makeMerger() {
+  function makeMerger(paintMat) {
+    const paintedP = [], paintedN = [], paintedUV = [], paintedT = [];
     const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [], opaqueT = [];
     const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [], walkT = [];
     const waterP = [], waterN = [];
@@ -382,7 +383,12 @@ window.createOffice = function(stage, quality) {
       const pushVert = i => {
         v.fromBufferAttribute(pos, i).applyMatrix4(matrix);
         n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize();
-        if (isWater) {
+        if (opts.painted) {
+          paintedP.push(v.x, v.y, v.z);
+          paintedN.push(n.x, n.y, n.z);
+          paintedUV.push(geo.attributes.uv.getX(i), geo.attributes.uv.getY(i));
+          paintedT.push(tall);
+        } else if (isWater) {
           waterP.push(v.x, v.y, v.z); waterN.push(n.x, n.y, n.z);
         } else if (isGlass) {
           glassP.push(v.x, v.y, v.z); glassN.push(n.x, n.y, n.z);
@@ -444,6 +450,7 @@ window.createOffice = function(stage, quality) {
         const ledMotion = opts.ledBlink && mname === 'mat_crt' ? 3 : (opts.motion || 0);
         m.multiplyMatrices(placeMatrix, o.matrixWorld);
         addGeo(o.geometry, mname, m, {
+          painted: opts.painted,
           walkthrough: !!opts.walkthrough,
           motion: ledMotion,
           tall: !!opts.tall,
@@ -457,6 +464,17 @@ window.createOffice = function(stage, quality) {
       const group = new T.Group();
       let calls = 0, tris = 0;
 
+      if (paintedP.length) {
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(paintedP, 3));
+        geo.setAttribute('normal', new T.Float32BufferAttribute(paintedN, 3));
+        geo.setAttribute('uv', new T.Float32BufferAttribute(paintedUV, 2));
+        geo.setAttribute('aTall', new T.Float32BufferAttribute(paintedT, 1));
+        const mesh = new T.Mesh(geo, paintMat);
+        mesh.castShadow = mesh.receiveShadow = true;
+        group.add(mesh);
+        calls++; tris += paintedP.length / 9;
+      }
       if (opaqueP.length) {
         const geo = new T.BufferGeometry();
         geo.setAttribute('position', new T.Float32BufferAttribute(opaqueP, 3));
@@ -1057,11 +1075,12 @@ window.createOffice = function(stage, quality) {
   }
 
   // Per-chunk decals: desk stickers (sharedDecalMat) + rich Nano Banana 3 signs/posters/screens (richSignsMat)
-  function buildChunkDecals(chunk, high) {
+  function buildChunkDecals(chunk, high, paintedDesk) {
     const b = makeDecalBuilder(ATLAS, 2048);
     const r = makeDecalBuilder(RICH_ATLAS, 2048);
 
-    for (let i = 0; i < chunk.desks.length; i++) {
+    // The painted Phone CRT, keys and desk stories already have surface art.
+    for (let i = 0; !paintedDesk && i < chunk.desks.length; i++) {
       const d = chunk.desks[i];
       if (!high) {
         b.addDeskSticker(d, 'crtScreen',    0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
@@ -1243,6 +1262,52 @@ window.createOffice = function(stage, quality) {
     cabinet: 'files',
   };
 
+  // The original desk packs its lamp into the same quantized mesh as the CRT.
+  // Move those nine connected parts once, before cloning. Leave the foot on
+  // the tabletop and extend the arm so the LightKit point sits in the shade.
+  function alignDeskLamp(mesh) {
+    const pos = mesh.geometry.attributes.position;
+    if (pos.count !== 50727 || !(pos.array instanceof Uint16Array)) return;
+    const scale = mesh.scale.x;
+    const first = 45833, end = 46904;
+    const worldY = i => (pos.getY(i) * scale + mesh.position.y) * 1.488;
+    // Guard against a re-export with a different vertex order or scale.
+    for (let i = first; i < end; i++) {
+      const x = (pos.getX(i) * scale + mesh.position.x) * 1.2;
+      const z = (pos.getZ(i) * scale + mesh.position.z) * 1.06 + 0.016;
+      if (x < 0.72 || x > 0.95 || z < -0.56 || z > -0.34 || worldY(i) < 0.81) return;
+    }
+    for (let i = first; i < end; i++) {
+      const lift = 0.052 * T.MathUtils.clamp((worldY(i) - 0.92) / 0.26, 0, 1);
+      pos.setXYZ(i, pos.getX(i) - Math.round(0.281 / (scale * 1.2)),
+        pos.getY(i) + Math.round(lift / (scale * 1.488)),
+        pos.getZ(i) + Math.round(0.196 / (scale * 1.06)));
+    }
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.computeBoundingSphere();
+  }
+
+  async function loadPaint(loader, q) {
+    const nodes = new Map();
+    if (urlParams.get('paint') !== '0') {
+      try {
+        const kit = await loader.loadAsync('models/office-kit-1-' + q + '.glb');
+        for (const o of kit.scene.children) {
+          if (o.isMesh && o.geometry.attributes.uv && o.material.map) nodes.set(o.name, o);
+        }
+      } catch (error) {
+        console.warn('Painted office unavailable, using original props', error);
+      }
+    }
+    const map = nodes.values().next().value?.material.map;
+    if (!map) return { nodes };
+    map.encoding = T.sRGBEncoding;
+    map.anisotropy = 4;
+    const material = patchCleanFinish(new T.MeshToonMaterial({ map, gradientMap: toonSteps }),
+      { tallFade: true, key: 'painted-office' });
+    return { nodes, material };
+  }
+
   async function ensureQuality(q) {
     if (qualityGroups[q]) return qualityGroups[q];
     const high = q === 'high';
@@ -1250,11 +1315,14 @@ window.createOffice = function(stage, quality) {
     if (high) { await loadMeshopt(); loader.setMeshoptDecoder(MeshoptDecoder); }
 
     const texLoader = new T.TextureLoader();
-    const [kit, desk, richTex, skyTex] = await Promise.all([
+    const paint = loadPaint(loader, q);
+    const [kit, desk, richTex, skyTex, painted] = await Promise.all([
       loader.loadAsync('models/campus-' + q + '.glb'),
-      loader.loadAsync('models/desk-459' + (high ? '' : '-light') + '.glb'),
+      high ? loader.loadAsync('models/desk-459.glb') :
+        paint.then(({ nodes }) => nodes.get('desk459') || loader.loadAsync('models/desk-459-light.glb')),
       texLoader.loadAsync('textures/rich-signs-' + q + '.png'),
       texLoader.loadAsync('textures/exec-skyline-' + q + '.jpg'),
+      paint,
     ]);
     richTex.encoding = T.sRGBEncoding;
     richTex.anisotropy = 4;
@@ -1282,6 +1350,7 @@ window.createOffice = function(stage, quality) {
     const props = { ...catalog, ...collectCampusKit(kit.scene), ...workshopProps };
     if (high) desk.scene.traverse(o => {
       if (!o.isMesh) return;
+      if (painted.material) alignDeskLamp(o);
       if (o.material.map) o.material.map.encoding = T.sRGBEncoding;
       o.material = patchCleanFinish(toonOf(o.material), { key: 'high-desk-28k' });
       o.castShadow = o.receiveShadow = true;
@@ -1292,7 +1361,9 @@ window.createOffice = function(stage, quality) {
       new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(sx, sy, sz)).setPosition(x, y, z);
 
     for (const c of plan.chunks) {
-      const merge = makeMerger();
+      const merge = makeMerger(painted.material);
+      const inKit = ['lobby', 'bullpen', 'breakroom'].includes(c.id);
+      const paintedDesk = !high && painted.nodes.has('desk459');
       const chunk = new T.Group();
       chunk.name = c.id;
 
@@ -1310,10 +1381,16 @@ window.createOffice = function(stage, quality) {
         merge.addBox(t.w - 0.12, 0.05, t.d * 0.45, t.x, t.y + 0.06, t.z, 'mat_teal', { tall: true, outline: false });
       }
 
-      // 4. All district props (Workshop GLB > existing GLB > handcrafted procedural Clean 3D kit)
+      // 4. Painted district kit, Workshop, original GLBs, procedural.
       for (const p of c.props) {
         const sx = p.sx ?? p.scale ?? 1, sy = p.sy ?? p.scale ?? 1, sz = p.sz ?? p.scale ?? 1;
         const m = transform(p.x, p.y, p.z, p.ry, sx, sy, sz);
+        const key = p.key === 'vending_machine' && p.variant % 2 === 1 ? 'vending_machine_russet' : p.key;
+        const tile = inKit && painted.nodes.get(key);
+        if (tile) {
+          merge.addObject(tile, m, { painted: true, walkthrough: p.flat, tall: p.tall });
+          continue;
+        }
         const directGlb = props[p.key];
         const aliasGlb = !directGlb && PROP_ALIAS[p.key] ? props[PROP_ALIAS[p.key]] : null;
         if (directGlb) {
@@ -1341,25 +1418,31 @@ window.createOffice = function(stage, quality) {
           chunk.add(copy);
         } else {
           const m = transform(d.x, 0, d.z - 0.245 * 1.06, 0, 1.2, 1.2, 1.06);
-          merge.addObject(desk.scene, m, { edgeAngle: 35 });
+          merge.addObject(paintedDesk ? desk : desk.scene, m, { painted: paintedDesk, edgeAngle: 35 });
         }
-        const dy = high ? 0.87 : 0.92;
-        if (d.style === 'paperwork' || d.hero) {
-          merge.addObject(props.prop_paper_pile, transform(d.x - 0.79, dy, d.z - 0.31, 0.12, 0.82));
+        const story = painted.nodes.get('top_' + d.style.split('_')[0]);
+        if (story) {
+          merge.addObject(story, transform(d.x - 0.77, high ? 0.872 : 0.924, d.z - (high ? 0.025 : 0.19), 0.12), { painted: true });
+        } else {
+          const dy = high ? 0.87 : 0.92;
+          if (d.style === 'paperwork' || d.hero) {
+            merge.addObject(props.prop_paper_pile, transform(d.x - 0.79, dy, d.z - 0.31, 0.12, 0.82));
+          }
+          if (d.style === 'lunch' && props.pizza) {
+            merge.addObject(props.pizza, transform(d.x + 0.66, dy + 0.01, d.z - 0.15, -0.09, 0.75));
+          }
+          if ((d.style === 'tidy' || d.style === 'family_0') && props.prop_wilted_plant) {
+            merge.addObject(props.prop_wilted_plant, transform(d.x - 0.72, dy, d.z - 0.22, 0.4, 0.85));
+          }
         }
-        if (d.style === 'lunch' && props.pizza) {
-          merge.addObject(props.pizza, transform(d.x + 0.66, dy + 0.01, d.z - 0.15, -0.09, 0.75));
-        }
-        if ((d.style === 'tidy' || d.style === 'family_0') && props.prop_wilted_plant) {
-          merge.addObject(props.prop_wilted_plant, transform(d.x - 0.72, dy, d.z - 0.22, 0.4, 0.85));
-        }
-        if (props.walk_cables) {
-          merge.addObject(props.walk_cables, transform(d.x, 0, d.z + 0.06, ((d.x * 7 + d.z * 3) % 2) * 0.18, 1.15), { walkthrough: true });
+        const cable = painted.nodes.get('walk_cables');
+        if (cable || props.walk_cables) {
+          merge.addObject(cable || props.walk_cables, transform(d.x, 0, d.z + 0.06, ((d.x * 7 + d.z * 3) % 2) * 0.18, 1.15), { walkthrough: true, painted: !!cable });
         }
       }
 
       chunk.add(merge.finalize().group);
-      const chunkDecals = buildChunkDecals(c, high);
+      const chunkDecals = buildChunkDecals(c, high, paintedDesk);
       if (chunkDecals.std.tris > 0) chunk.add(chunkDecals.std.mesh);
       if (chunkDecals.rich.tris > 0) chunk.add(chunkDecals.rich.mesh);
       // Executive Corner Office panoramic skyline window (Nano Banana 3 high-res view!)
