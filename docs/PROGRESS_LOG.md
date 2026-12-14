@@ -2852,3 +2852,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Second 3D room: the Maple Hollow house downstairs. ChatGPT/Codex painted concepts and a production set (measured floor plan, props, materials, textures). Rami picked the original paintings for warmth, v2 for camera and floor.
 - Antigravity built it at `dev/house-sample/` with Nano Banana 3 floor, rugs, stickers and window views, and opened a dead-end pocket behind the sofa L (1.3 m gaps).
 - Rami's iPhone, fresh load: **60 fps and 0 hitches at 16, 50, 150 and 300 Bills. Passed.** Phone room: 11 draw calls, 16k triangles, under 2 MB. Rami's Mac on High: 100 fps, worst frame 12 ms, 0 hitches up to 300 Bills. Open look question: the oak floor may be too bright for cream Bills.
+
+## 2026-12-14: thinking through the 3D game's UI (Claude)
+- Rami asked for the 3D game's UI with the polish of a top iPhone app, built from what the 2D game already has.
+- Audit: the 2D design system (tokens, eight parts, message router, size classes) already fits; the 3D game keeps it.
+- Draft direction in `docs/design/ui-3d-iphone.md`: the 3D world behind every menu, safe areas, a floating stick, a ring and outline so Artie shows in a crowd, camera moves as motion, and a UI budget for 60 fps.
+- Tap-through mockup at `dev/ui-3d/` with a WHY button on every screen. First decision for Rami: menus in HTML (recommended) or Phaser.
+- Rami's call: the 3D game's menus are **HTML on top of the 3D view** (open question 2 in the 3D plan is closed).

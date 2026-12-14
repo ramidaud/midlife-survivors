@@ -41,6 +41,6 @@ Added Dec 14 at Rami's ask: match the 2D level's scale with the detail we've bee
 
 ## Open questions (one at a time, later)
 1. Where the 3D game lives once it outgrows a dev page (before step 8).
-2. Menus: plain HTML in the design system, or Phaser on top of the 3D view (before step 7).
+2. ~~Menus: plain HTML in the design system, or Phaser on top of the 3D view?~~ **Decided Dec 14 (Rami): HTML on top of the 3D view**, reusing the design system's CSS (`docs/design/ui-3d-iphone.md`).
 3. When the 3D game replaces the 2D one at midlifesurvivors.com.
 4. ~~Does the 3D campus repeat like the 2D floor?~~ **Decided Dec 14 (Rami): walled campus.**
