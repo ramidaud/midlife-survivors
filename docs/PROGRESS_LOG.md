@@ -2864,3 +2864,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Ben (via Rami): in the 3D office the place to touch stays in the middle even after Artie walks off. He pointed at Mr Autofire's controls.
 - The play page only listens on the left half and its stick never moves. The mockup (`dev/ui-3d/`) now shows the fix: touch anywhere low with either thumb, the stick follows your thumb past its rim, and a faint ring shows where to start.
 - Brief for the play page in `docs/handoffs/claude-to-play-3d-touch-stick.md`, waiting on Rami's OK.
+
+## 2026-12-14: the Blender Miniature Workshop becomes the 3D prop workflow (Claude)
+- Codex set up a local Blender kit on Rami's Mac (`studio/3d/Workshop/`, outside the repo): new, edit, build and review commands, the full 4:59 desk as the scale and quality reference, Phone and High exports with automatic checks.
+- Rami's call: it is now the standard way to make 3D environment props, with his "keep the indie dev miniature world vibe alive" direction and production rules written into `CLAUDE.md` and `AGENTS.md`.
+- Tested example: a returns book cart with a cactus (Phone 872 triangles, High 4,804). It stays in the Workshop until Rami decides to bring it in.
+- `.blend` files are now ignored by Git, so Blender sources can't slip into the public repo.
