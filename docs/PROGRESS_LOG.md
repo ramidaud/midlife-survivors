@@ -2752,4 +2752,5 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami said yes to starting level art now, aiming for Artie-level polish and a world that feels like its own indie game.
 - First step: one 3D sample room in the Clean 3D look (suggested: the Maple Hollow living room). Its rules then carry over to every other level.
 - Nano Banana 3 (Dec 8) can split pictures into layers, make transparent PNGs and upscale to 8K. Since the game is 3D, it's for concept paintings, decals, window views and model reference sheets, not cut-up room pieces.
-- Next decisions, one at a time: who gives the orders (ChatGPT sets the look, Claude writes the brief, Antigravity builds), then the brief itself. Nobody is briefed until Rami says go.
+- Who gives the orders (Rami's pick): ChatGPT sets the look, Claude writes the brief with the phone limits, Antigravity builds on its own branch. Codex stays on Artie and Bill.
+- Next: pick the room, then the briefs. Nobody is briefed until Rami says go.
