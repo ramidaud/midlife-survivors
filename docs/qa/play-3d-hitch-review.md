@@ -32,3 +32,22 @@ Hands-off, about 5 minutes. Same 150-Bill phone test, seven conditions, three ro
 
 ## Is "zero frames over 25 ms in 30 s" a reliable gate on iPhone Safari?
 Not proven yet. If the Empty screen row also shows slow frames, the phone produces some on its own, and no game can promise zero every run. The diagnostic gives that noise floor. **The gate stays as it is** until Rami sees the numbers and decides.
+
+## Rami's iPhone result (Dec 14, 6:25 AM UTC, iOS 18.7, Phone quality, 150 Bills)
+| Condition | fps | Over 25 ms (rounds) | Worst |
+|---|---|---|---|
+| Normal, meter hidden | 60.0 | 0 (0 · 0 · 0) | 18 ms |
+| Normal with fps meter on | 60.0 | 0 (0 · 0 · 0) | 18 ms |
+| Shadows frozen | 60.0 | 1 (0 · 1 · 0) | 33 ms |
+| Lower resolution (1.5x) | 60.0 | 0 | 19 ms |
+| Bills not drawn | 60.0 | 0 | 22 ms |
+| No coffee or payoffs | 60.0 | 2 (2 · 0 · 0) | 39 ms |
+| Empty screen | 60.0 | 0 | 18 ms |
+
+- **The full game held 60 fps with zero slow frames for 60 s** (both Normal rows, 3 rounds each).
+- The only 3 slow frames came in rows that do *less* work, 2 to 3 s after a switch, with 1 to 2 ms of game work before them. Less work can't cause more hitches, so these are the phone's own background noise, about one every 70 s.
+- No cause in the game showed up: not shadows, pixels, the crowd, payoffs or the meter. **No game fix is needed right now.**
+
+## What this means for the gate
+- At one random slow frame every ~70 s, a strict "zero in 30 s" test still fails about 1 run in 3 with nothing wrong in the game. Codex's earlier misses fit that pattern (1 to 4 per run, scattered or in one burst).
+- Proposal for Rami (not decided): a step passes when the hitch test shows 60 fps and the Normal rows have no more slow frames than the phone's own noise (the Empty screen row and the other rows in the same run). The target itself (60 fps, nothing over 25 ms from the game) stays.

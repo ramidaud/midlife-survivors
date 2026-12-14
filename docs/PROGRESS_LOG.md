@@ -2840,3 +2840,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - High now has fuller props, desks dressed differently from each other (family photos, a "World's OK-est Employee" mug, a calendar stuck on Friday), a bulletin board, worn carpet paths, window light on the floor, carpet and wood texture, and more office life (CRT screensaver, coffee steam, a spinning chair, drifting copier paper).
 - Phone is unchanged: Claude checked the same 16 draw calls, 35k triangles and the same downloads, with no High files fetched on a phone.
 - High room: 28 draw calls, about 198k triangles, 4.3 MB extra on desktops. Live at midlifesurvivors.com/dev/office-sample/?q=high. Next: Rami checks High on his Mac and Phone on his iPhone.
+
+## 2026-12-14: 3D office slice passes the hands-off hitch test (Codex, Claude, Rami)
+- Codex built the playable 3D office (step 1): Artie walks, Bills chase, Coffee Splash, the 200 ms payoff, XP and level-up. Rami approved movement, camera distance and the payoff.
+- Claude reviewed it and built a hands-off hitch test (`dev/play-3d/?diag=1`): seven conditions, three rounds, every frame kept. The page is live as a dev page.
+- Rami's iPhone: the full game ran 60 fps with zero slow frames for 60 s. The only 3 slow frames came while doing less work, so they're the phone's own noise, not the game.
+- Next: Rami decides whether the gate allows for that phone noise (proposal in `docs/qa/play-3d-hitch-review.md`).
