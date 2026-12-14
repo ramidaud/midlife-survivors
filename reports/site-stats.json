@@ -1,78 +1,27 @@
 {
- "updated": "2026-12-13T12:28:50Z",
+ "updated": "2026-12-14T12:28:58Z",
  "since": "2026-11-02",
  "note": "All-time play stats for ramidaud.com, Rami's own devices left out (docs/stats-exclude.md). Totals only, no player IDs. Rewritten each morning by the stats task.",
- "runs": 654,
+ "runs": 655,
  "players": 117,
  "retired": 47,
  "deaths": 437,
  "median_min": 3.5,
  "median_age": 44.9,
- "reach": {
-  "45": 50,
-  "50": 32,
-  "55": 19,
-  "60": 15,
-  "65": 8
- },
+ "reach": {"45": 49, "50": 32, "55": 19, "60": 15, "65": 8},
  "killers": [
-  {
-   "name": "Bill",
-   "n": 147,
-   "age": 44.9
-  },
-  {
-   "name": "Late Fee",
-   "n": 66,
-   "age": 44.2
-  },
-  {
-   "name": "Snack Attack",
-   "n": 65,
-   "age": 47.8
-  },
-  {
-   "name": "Group Chat",
-   "n": 38,
-   "age": 58.0
-  },
-  {
-   "name": "Spam Call",
-   "n": 35,
-   "age": 47.5
-  }
+  {"name": "Bill", "n": 147, "age": 44.9},
+  {"name": "Late Fee", "n": 66, "age": 44.2},
+  {"name": "Snack Attack", "n": 65, "age": 47.8},
+  {"name": "Group Chat", "n": 38, "age": 58.0},
+  {"name": "Spam Call", "n": 35, "age": 47.5}
  ],
  "lag": [
-  {
-   "dev": "macOS",
-   "n": 192,
-   "fps": 83,
-   "slow": 1
-  },
-  {
-   "dev": "iOS",
-   "n": 165,
-   "fps": 58,
-   "slow": 4
-  },
-  {
-   "dev": "Windows",
-   "n": 118,
-   "fps": 68,
-   "slow": 1
-  },
-  {
-   "dev": "iPadOS",
-   "n": 83,
-   "fps": 63,
-   "slow": 8
-  },
-  {
-   "dev": "Android",
-   "n": 56,
-   "fps": 62,
-   "slow": 8
-  }
+  {"dev": "macOS", "n": 193, "fps": 83, "slow": 1},
+  {"dev": "iOS", "n": 165, "fps": 58, "slow": 4},
+  {"dev": "Windows", "n": 118, "fps": 68, "slow": 1},
+  {"dev": "iPadOS", "n": 83, "fps": 63, "slow": 8},
+  {"dev": "Android", "n": 56, "fps": 62, "slow": 8}
  ],
  "best": 2831870,
  "best_age": 144.1
