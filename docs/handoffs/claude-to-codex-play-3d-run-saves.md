@@ -18,6 +18,7 @@ He's at 53 with six weapons. He closes Safari, or taps Pause then SAVE & QUIT. L
 
 ## 2. When it saves and clears
 - Save every 3 s of active play, on pause, when the page is hidden or closed (`visibilitychange`, `pagehide`), and on WebGL context loss. Writing must stay under 1 ms and never during a frame that's already slow: reuse one object, and skip the write if nothing changed.
+- Black models after resume (Rami's iPhone, Dec 14) are already fixed on main: GLTFLoader no longer uses ImageBitmap on Safari or iOS, and `PLAY.contextLosses` counts context losses. Don't undo that; hook your context-loss save to the same `webglcontextlost` event.
 - SAVE & QUIT on the pause sheet saves and returns to the title (design system Button, secondary style; RESUME stays the one orange button).
 - Clear on death, Retirement, END SHIFT, and when PUNCH IN starts a new shift. If a saved shift exists, PUNCH IN first asks on a Sheet: "Start over? Your shift at 53 will be lost." with KEEP IT (primary) and START OVER.
 - No saving at all under `?diag=1`, `?meter=1`, `?dev=1`, payoff previews, `?save=fresh` or test flags (the same list as achievements).
