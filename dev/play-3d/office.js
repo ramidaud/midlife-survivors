@@ -24,6 +24,7 @@ window.createOffice = function(stage, quality) {
   const yaw = -45;
   const uFinish = { value: 1.0 };   // Part C lighting finish uniform (1 = On, 0 = plain Soft)
   const uLoopTime = { value: 0.0 }; // Part D shared quiet-office animation clock (zero extra draw calls)
+  const uHeroPos = { value: new T.Vector3(0, 0.90, 0) }; // Part D hero position for tall-blocker dither fade
   let clockHandMesh = null;
   let sharedDecalMat = null;
   let catalog;
@@ -87,17 +88,22 @@ window.createOffice = function(stage, quality) {
   // - Optional faint warm rim light on characters (Artie + Swarm Bills)
   function patchCleanFinish(mat, opts = {}) {
     const prev = mat.onBeforeCompile;
-    const tag = 'clean-finish-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
+    const tag = 'clean-finish-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.tallFade ? 't' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
     mat.onBeforeCompile = sh => {
       if (prev) prev(sh);
       sh.uniforms.uFinish = uFinish;
       if (opts.motion) sh.uniforms.uLoopTime = uLoopTime;
-      if (opts.crease || opts.motion) {
+      if (opts.tallFade) sh.uniforms.uHeroPos = uHeroPos;
+      if (opts.crease || opts.motion || opts.tallFade) {
         let vDecl = '';
         let vBody = '';
         if (opts.crease) {
           vDecl += 'attribute float aCrease;\nvarying float vCrease;\n';
           vBody += '\nvCrease = aCrease;';
+        }
+        if (opts.tallFade) {
+          vDecl += 'attribute float aTall;\nvarying float vTall;\nvarying vec3 vWPos;\n';
+          vBody += '\nvTall = aTall;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;';
         }
         if (opts.motion) {
           vDecl += 'attribute float aMotion;\nuniform float uLoopTime;\n';
@@ -114,12 +120,42 @@ window.createOffice = function(stage, quality) {
         }
         sh.vertexShader = vDecl + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + vBody);
       }
+      let fDecl = 'uniform float uFinish;\n';
+      let fColor = '';
       if (opts.crease) {
-        sh.fragmentShader = 'uniform float uFinish;\nvarying float vCrease;\n' +
-          sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, vCrease, uFinish);');
-      } else {
-        sh.fragmentShader = 'uniform float uFinish;\n' + sh.fragmentShader;
+        fDecl += 'varying float vCrease;\n';
+        fColor += '\ndiffuseColor.rgb *= mix(1.0, vCrease, uFinish);';
       }
+      if (opts.tallFade) {
+        // Screen-door 4x4 Bayer dither fade (~28% opacity) whenever a tall piece sits between camera and Artie
+        fDecl += `uniform vec3 uHeroPos;\nvarying float vTall;\nvarying vec3 vWPos;\n
+        float msBayer4(vec2 p) {
+          vec2 m = mod(floor(p), 4.0);
+          float x = m.x, y = m.y;
+          float b = (y < 0.5) ? (x < 0.5 ? 0.0 : x < 1.5 ? 8.0 : x < 2.5 ? 2.0 : 10.0)
+                  : (y < 1.5) ? (x < 0.5 ? 12.0 : x < 1.5 ? 4.0 : x < 2.5 ? 14.0 : 6.0)
+                  : (y < 2.5) ? (x < 0.5 ? 3.0 : x < 1.5 ? 11.0 : x < 2.5 ? 1.0 : 9.0)
+                              : (x < 0.5 ? 15.0 : x < 1.5 ? 7.0 : x < 2.5 ? 13.0 : 5.0);
+          return (b + 0.5) / 16.0;
+        }\n`;
+        fColor += `\nif (vTall > 0.5 && vWPos.y > 0.15) {
+          vec3 msD = vWPos - uHeroPos;
+          vec3 msV = vec3(-0.5792, 0.5736, 0.5792);
+          float msAlong = dot(msD, msV);
+          if (msAlong > 0.05 && msAlong < 6.5) {
+            float msSX = abs(dot(msD, vec3(0.7071, 0.0, 0.7071)));
+            float msSY = abs(dot(msD, vec3(0.4056, 0.8192, -0.4056)));
+            float msDist = length(vec2(msSX / 1.15, msSY / 1.40));
+            if (msDist < 1.0) {
+              float msKeep = mix(0.28, 1.0, smoothstep(0.62, 1.0, msDist));
+              if (msBayer4(gl_FragCoord.xy) > msKeep) discard;
+            }
+          }
+        }`;
+      }
+      sh.fragmentShader = fDecl + (fColor
+        ? sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + fColor)
+        : sh.fragmentShader);
       // Shift shadowed toon fill toward deep devlog navy instead of flat grey (+ optional faint warm rim on characters)
       sh.fragmentShader = sh.fragmentShader.replace(
         '#include <lights_fragment_end>',
@@ -139,16 +175,48 @@ window.createOffice = function(stage, quality) {
   }
 
   // Share materials across areas and tiers.
-  const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, motion: true, key: 'room' });
+  const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, motion: true, tallFade: true, key: 'room' });
   const waterMat = new T.MeshToonMaterial({ color: col(P.water), gradientMap: toonSteps, transparent: true, opacity: 0.50 });
   const carpetMat = patchCleanFinish(new T.MeshToonMaterial({ color: col(P.carpet), gradientMap: toonSteps }), { key: 'carpet' });
   const edgeMat = new T.LineBasicMaterial({ color: col(P.navy) });
+  edgeMat.onBeforeCompile = sh => {
+    sh.uniforms.uHeroPos = uHeroPos;
+    sh.vertexShader = 'attribute float aTall;\nvarying float vTall;\nvarying vec3 vWPos;\n' +
+      sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTall = aTall;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = `uniform vec3 uHeroPos;\nvarying float vTall;\nvarying vec3 vWPos;\n
+    float msBayer4(vec2 p) {
+      vec2 m = mod(floor(p), 4.0);
+      float x = m.x, y = m.y;
+      float b = (y < 0.5) ? (x < 0.5 ? 0.0 : x < 1.5 ? 8.0 : x < 2.5 ? 2.0 : 10.0)
+              : (y < 1.5) ? (x < 0.5 ? 12.0 : x < 1.5 ? 4.0 : x < 2.5 ? 14.0 : 6.0)
+              : (y < 2.5) ? (x < 0.5 ? 3.0 : x < 1.5 ? 11.0 : x < 2.5 ? 1.0 : 9.0)
+                          : (x < 0.5 ? 15.0 : x < 1.5 ? 7.0 : x < 2.5 ? 13.0 : 5.0);
+      return (b + 0.5) / 16.0;
+    }\n` + sh.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      if (vTall > 0.5 && vWPos.y > 0.15) {
+        vec3 msD = vWPos - uHeroPos;
+        float msAlong = dot(msD, vec3(-0.5792, 0.5736, 0.5792));
+        if (msAlong > 0.05 && msAlong < 6.5) {
+          float msSX = abs(dot(msD, vec3(0.7071, 0.0, 0.7071)));
+          float msSY = abs(dot(msD, vec3(0.4056, 0.8192, -0.4056)));
+          float msDist = length(vec2(msSX / 1.15, msSY / 1.40));
+          if (msDist < 1.0) {
+            float msKeep = mix(0.28, 1.0, smoothstep(0.62, 1.0, msDist));
+            if (msBayer4(gl_FragCoord.xy) > msKeep) discard;
+          }
+        }
+      }`
+    );
+  };
+  edgeMat.customProgramCacheKey = () => 'edge-tall-fade';
 
   function makeMerger() {
-    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [];
-    const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [];
+    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [], opaqueT = [];
+    const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [], walkT = [];
     const waterP = [], waterN = [];
-    const edgePos = [];
+    const edgePos = [], edgeTall = [];
     const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
 
     function creaseAt(vy, ny) {
@@ -166,6 +234,7 @@ window.createOffice = function(stage, quality) {
       const isWater = matKey === 'mat_water';
       const isWalk = !!opts.walkthrough;
       const motion = opts.motion || 0;
+      const tall = opts.tall ? 1.0 : 0.0;
       const c = MAT_COLORS[matKey] || MAT_COLORS.mat_cream;
       const pos = geo.attributes.position;
       const nor = geo.attributes.normal;
@@ -184,12 +253,14 @@ window.createOffice = function(stage, quality) {
           walkC.push(c.r, c.g, c.b);
           walkA.push(1.0);
           walkM.push(0.0);
+          walkT.push(0.0);
         } else {
           opaqueP.push(v.x, v.y, v.z);
           opaqueN.push(n.x, n.y, n.z);
           opaqueC.push(c.r, c.g, c.b);
           opaqueA.push(creaseAt(v.y, n.y));
           opaqueM.push(motion);
+          opaqueT.push(tall);
         }
       };
       if (idx) {
@@ -204,6 +275,7 @@ window.createOffice = function(stage, quality) {
         for (let i = 0; i < ep.count; i++) {
           v.fromBufferAttribute(ep, i).applyMatrix4(matrix);
           edgePos.push(v.x, v.y, v.z);
+          edgeTall.push(tall);
         }
         eg.dispose();
       }
@@ -227,6 +299,7 @@ window.createOffice = function(stage, quality) {
         addGeo(o.geometry, mname, m, {
           walkthrough: !!opts.walkthrough,
           motion: opts.motion || 0,
+          tall: !!opts.tall,
           outline: opts.outline !== false,
           edgeAngle: opts.edgeAngle ?? 34,
         });
@@ -244,6 +317,7 @@ window.createOffice = function(stage, quality) {
         geo.setAttribute('color', new T.Float32BufferAttribute(opaqueC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(opaqueA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(opaqueM, 1));
+        geo.setAttribute('aTall', new T.Float32BufferAttribute(opaqueT, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -259,6 +333,7 @@ window.createOffice = function(stage, quality) {
         geo.setAttribute('color', new T.Float32BufferAttribute(walkC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(walkA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(walkM, 1));
+        geo.setAttribute('aTall', new T.Float32BufferAttribute(walkT, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = false;
         mesh.receiveShadow = true;
@@ -280,6 +355,7 @@ window.createOffice = function(stage, quality) {
       if (edgePos.length) {
         const eGeo = new T.BufferGeometry();
         eGeo.setAttribute('position', new T.Float32BufferAttribute(edgePos, 3));
+        eGeo.setAttribute('aTall', new T.Float32BufferAttribute(edgeTall, 1));
         const lines = new T.LineSegments(eGeo, edgeMat);
         lines.castShadow = false;
         lines.receiveShadow = false;
@@ -292,23 +368,45 @@ window.createOffice = function(stage, quality) {
     return { addGeo, addBox, addObject, finalize };
   }
 
-  // ---------------------------------------------------------------- shared sticker sheet (decal atlas: 1 draw call)
-  // Top-down pixel rects inside textures/decal-atlas.png (1024x1024)
+  // ---------------------------------------------------------------- shared sticker sheet (2048x2048 decal atlas: 1 material!)
+  // Top-down pixel rects inside textures/decal-atlas.png (2048x2048)
   const ATLAS = {
-    wallClock:    [8,   8,   240, 240],
-    deskClock:    [264, 8,   240, 112],
-    crtScreen:    [264, 136, 240, 112],
-    mugSign:      [520, 8,   240, 240],
-    coffeeRing:   [776, 8,   240, 240],
-    printSkyline: [8,   264, 496, 336],
-    printMtn:     [520, 264, 496, 336],
-    sticky1:      [8,   616, 240, 240],
-    sticky2:      [264, 616, 240, 240],
-    sticky3:      [520, 616, 240, 240],
-    microSign:    [776, 616, 240, 240],
-    floorMemo:    [8,   872, 240, 144],
-    kbKeys:       [264, 872, 240, 144],
-    notepadLines: [520, 872, 240, 144],
+    // Original sample-room stickers in top-left 1024x1024 quadrant
+    wallClock:    [8,    8,    240, 240],
+    deskClock:    [264,  8,    240, 112],
+    crtScreen:    [264,  136,  240, 112],
+    mugSign:      [520,  8,    240, 240],
+    coffeeRing:   [776,  8,    240, 240],
+    printSkyline: [8,    264,  496, 336],
+    printMtn:     [520,  264,  496, 336],
+    sticky1:      [8,    616,  240, 240],
+    sticky2:      [264,  616,  240, 240],
+    sticky3:      [520,  616,  240, 240],
+    microSign:    [776,  616,  240, 240],
+    floorMemo:    [8,    872,  240, 144],
+    kbKeys:       [264,  872,  240, 144],
+    notepadLines: [520,  872,  240, 144],
+    // Campus wayfinding plaques (top-right quadrant)
+    signAtrium:    [1032, 8,   496, 240],
+    signAccounts:  [1544, 8,   496, 240],
+    signQuiet:     [1032, 264, 496, 240],
+    signBreakroom: [1544, 264, 496, 240],
+    signWellness:  [1032, 520, 496, 240],
+    signArchives:  [1544, 520, 496, 240],
+    signMeeting:   [1032, 776, 496, 240],
+    signClub:      [1544, 776, 496, 240],
+    // Campus family photo + area joke badges + floor scuff (bottom half)
+    familyPhoto:   [8,    1032, 240, 240],
+    jokeUrgent:    [264,  1032, 240, 240],
+    jokeShhh:      [520,  1032, 240, 240],
+    jokePizza:     [776,  1032, 240, 240],
+    jokeFern:      [1032, 1032, 240, 240],
+    jokeLost:      [1288, 1032, 240, 240],
+    jokeRoom404:   [1544, 1032, 240, 240],
+    jokeCalendar:  [1800, 1032, 240, 240],
+    jokeOkMug:     [8,    1288, 240, 240],
+    jokeNoFish:    [264,  1288, 240, 240],
+    floorScuff:    [520,  1288, 496, 240],
   };
 
   function makeDecalBuilder() {
@@ -319,8 +417,8 @@ window.createOffice = function(stage, quality) {
 
     function addSticker(key, w, h, x, y, z, rx, ry, rz) {
       const r = ATLAS[key];
-      const u0 = r[0] / 1024, u1 = (r[0] + r[2]) / 1024;
-      const v1 = 1 - r[1] / 1024, v0 = 1 - (r[1] + r[3]) / 1024;
+      const u0 = r[0] / 2048, u1 = (r[0] + r[2]) / 2048;
+      const v1 = 1 - r[1] / 2048, v0 = 1 - (r[1] + r[3]) / 2048;
       const hw = w * 0.5, hh = h * 0.5;
       euler.set(rx, ry, rz, 'YXZ');
       q.setFromEuler(euler);
@@ -346,10 +444,11 @@ window.createOffice = function(stage, quality) {
 
     function addDeskSticker(desk, key, w, h, lx, ly, lz, lrx, lry, lrz) {
       const c = Math.cos(desk.ry), s = Math.sin(desk.ry);
-      lz = (lz-.245)*.85;
-      const wx = desk.x + lx * c + lz * s;
-      const wz = desk.z - lx * s + lz * c;
-      addSticker(key, w, lrx ? h*.85 : h, wx, ly, wz, lrx, desk.ry + lry, lrz);
+      const S = 1.2, SZ = 1.06;
+      const sx = lx * S, sy = ly * S, sz = (lz - 0.245) * SZ;
+      const wx = desk.x + sx * c + sz * s;
+      const wz = desk.z - sx * s + sz * c;
+      addSticker(key, w * S, (lrx ? h * SZ : h * S), wx, sy, wz, lrx, desk.ry + lry, lrz);
     }
 
     function toMesh(mat) {
@@ -374,7 +473,7 @@ window.createOffice = function(stage, quality) {
     decalTex.magFilter = T.LinearFilter;
 
     // Lifted off surfaces + polygonOffset guarantees zero z-fighting / zero flicker on iPhone
-    // Part D: blink the CRT cursor sub-rect inside the shared decal shader (0 extra draw calls!)
+    // Blink the CRT cursor sub-rect inside the shared decal shader (0 extra draw calls!)
     sharedDecalMat = new T.MeshBasicMaterial({
       map: decalTex,
       transparent: true,
@@ -388,60 +487,141 @@ window.createOffice = function(stage, quality) {
       sh.fragmentShader = 'uniform float uLoopTime;\n' + sh.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-        if (vUv.x > 0.277 && vUv.x < 0.306 && vUv.y > 0.774 && vUv.y < 0.792) {
+        if (vUv.x > 0.1385 && vUv.x < 0.153 && vUv.y > 0.887 && vUv.y < 0.896) {
           float blink = step(0.45, fract(uLoopTime * 0.85));
           diffuseColor.rgb = mix(vec3(0.025, 0.125, 0.088), diffuseColor.rgb, blink);
         }`
       );
     };
-    sharedDecalMat.customProgramCacheKey = () => 'decal-atlas-crt-blink-v1';
+    sharedDecalMat.customProgramCacheKey = () => 'decal-atlas-crt-blink-v2';
 
+    // Shared perimeter wall hero decals (visible from every chunk & wide view)
     const b = makeDecalBuilder();
-    const east = ROOM.x1-.015;
-    b.addSticker('wallClock',1.12,1.12,east,1.91,-2.6,0,-Math.PI/2,0);
-    for (const z of [-10,-6,3,7,11])
-      b.addSticker(z>0?'printMtn':'printSkyline',1.48,.99,east,1.83,z,0,-Math.PI/2,0);
-    b.addSticker('sticky3',.28,.28,11.327,.69,-7.56,0,-Math.PI/2,-.08);
-    for(const [x,z,angle] of [[11.2,-7.91,.18], [10.88,-8.09,-.3], [-12.62,-8.88,.37]])
-      b.addSticker('floorMemo',.35,.23,x,.017,z,-Math.PI/2,0,angle);
+    const east = ROOM.x1 - 0.015;
+    const north = ROOM.z0 + 0.015;
+    // HERO 4:59 WALL CLOCKS (big & readable even in Wide view!)
+    b.addSticker('wallClock', 1.38, 1.38, east, 1.90, -2.4, 0, -Math.PI / 2, 0);
+    b.addSticker('wallClock', 1.24, 1.24, east, 1.90,  5.6, 0, -Math.PI / 2, 0);
+    // Framed hallway prints + perimeter area wayfinding plaques along East wall & North sill
+    b.addSticker('printSkyline', 1.56, 1.05, east, 1.84, -9.8, 0, -Math.PI / 2, 0);
+    b.addSticker('printMtn',     1.56, 1.05, east, 1.84, -5.8, 0, -Math.PI / 2, 0);
+    b.addSticker('signMeeting',  1.42, 0.68, east, 2.02,  2.4, 0, -Math.PI / 2, 0);
+    b.addSticker('printMtn',     1.56, 1.05, east, 1.84,  8.6, 0, -Math.PI / 2, 0);
+    b.addSticker('signClub',     1.24, 0.60, east, 1.84, 11.2, 0, -Math.PI / 2, 0);
+    // Bold area signs mounted low along the North window sill (below the 0.88 m oak sill, facing +Z into the room)
+    b.addSticker('signAccounts', 1.36, 0.65, -9.0, 0.50, north, 0, 0, 0);
+    b.addSticker('signAtrium',   1.36, 0.65,  0.0, 0.50, north, 0, 0, 0);
+    b.addSticker('signQuiet',    1.36, 0.65,  7.8, 0.50, north, 0, 0, 0);
     const res = b.toMesh(sharedDecalMat);
     scene.add(res.mesh);
     return { tris: res.tris };
   }
 
-  // Phone-only desk detail stickers (keyboard keys, lined notepad, green CRT glow, 4:59 desk clock, coffee rings)
-  // Shares the exact same decal-atlas.png and material (0 extra materials, hidden when High 28k desks are active)
-  function buildPhoneDeskDecals(DESKS) {
+  // Per-chunk decals (ONE merged mesh per area using sharedDecalMat -> culled off-screen, 0 extra materials!)
+  function buildChunkDecals(chunk, high) {
     const b = makeDecalBuilder();
+    const DESKS = chunk.desks;
     for (let i = 0; i < DESKS.length; i++) {
       const d = DESKS[i];
-      if (d.style.startsWith('sticky') || d.style.startsWith('family'))
-        b.addDeskSticker(d,d.style.startsWith('family')?'printMtn':'sticky1',.26,.21,.46,1.055,-.34,0,0,-.07);
-      // Green CRT screen glow (with blinking Part D cursor!)
-      b.addDeskSticker(d, 'crtScreen',    0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
-      // Crisp retro mechanical keyboard keycap sticker on the angled keyboard wedge
-      b.addDeskSticker(d, 'kbKeys',       0.40, 0.145, -0.10, 0.805, 0.20, -Math.PI / 2 + 0.07, 0.03, 0);
-      // Lined legal notepad sticker on the desk clipboard
-      b.addDeskSticker(d, 'notepadLines', 0.18, 0.23,   0.46, 0.788, 0.16, -Math.PI / 2, -0.16, 0);
-
+      if (!high) {
+        // Phone light desk gets its crisp CRT glow (blinking cursor), keyboard keys, and notepad from the atlas
+        b.addDeskSticker(d, 'crtScreen',    0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
+        b.addDeskSticker(d, 'kbKeys',       0.40, 0.145, -0.10, 0.805, 0.20, -Math.PI / 2 + 0.07, 0.03, 0);
+        b.addDeskSticker(d, 'notepadLines', 0.18, 0.23,   0.46, 0.788, 0.16, -Math.PI / 2, -0.16, 0);
+      }
+      // Sample-room bold phone-readable desk stickers on BOTH Phone & High (mugs, family photos, desk clocks, stickies!)
       if (d.hero) {
-        b.addDeskSticker(d, 'deskClock',  0.30, 0.16, -0.58, 0.90, -0.10, 0, 0.18, 0);
-        b.addDeskSticker(d, 'coffeeRing', 0.32, 0.32,  0.64, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
-      } else if (d.style==='y2009_0') {
-        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 1.1);
+        b.addDeskSticker(d, 'mugSign',    0.50, 0.48,  0.44, 1.05, -0.34, 0, 0, -0.04);
+        b.addDeskSticker(d, 'deskClock',  0.30, 0.16, -0.56, 0.90, -0.10, 0, 0.18, 0);
+        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
+      } else if (d.style.startsWith('family')) {
+        b.addDeskSticker(d, 'familyPhoto', 0.38, 0.38, 0.45, 1.04, -0.34, 0, 0, d.style === 'family_0' ? -0.05 : 0.06);
+        b.addDeskSticker(d, 'jokeCalendar', 0.30, 0.30, -0.52, 1.04, -0.34, 0, 0, 0.04);
+      } else if (d.style.startsWith('sticky')) {
+        b.addDeskSticker(d, d.style === 'sticky_1' ? 'sticky2' : 'sticky1', 0.34, 0.34, 0.45, 1.04, -0.34, 0, 0, -0.07);
+        b.addDeskSticker(d, 'deskClock', 0.28, 0.15, -0.54, 0.90, -0.10, 0, 0.14, 0);
+      } else if (d.style === 'y2009_0' || d.style === 'paperwork') {
+        b.addDeskSticker(d, 'jokeUrgent', 0.36, 0.36, 0.45, 1.04, -0.34, 0, 0, 0.05);
+        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30, 0.60, 0.772, 0.18, -Math.PI / 2, 0, 1.1);
+      } else if (d.style === 'lunch') {
+        b.addDeskSticker(d, 'jokeOkMug',  0.36, 0.36, 0.45, 1.04, -0.34, 0, 0, -0.04);
+        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30, 0.58, 0.772, 0.18, -Math.PI / 2, 0, 0.7);
+      } else {
+        b.addDeskSticker(d, (i % 2) ? 'sticky2' : 'sticky1', 0.32, 0.32, 0.45, 1.04, -0.34, 0, 0, 0.05);
       }
     }
+
+    // Area-matched wayfinding signs, sample-room jokes, floor memos & scuffs per chunk!
+    switch (chunk.id) {
+      case 'atrium':
+        b.addSticker('signAtrium',  1.40, 0.68,  0.0,  0.015, -0.82, -Math.PI / 2, 0, 0);
+        b.addSticker('floorScuff',  1.45, 0.85,  0.0,  0.013, -1.95, -Math.PI / 2, 0, 0.12);
+        b.addSticker('floorMemo',   0.42, 0.28, -1.65, 0.015,  1.25, -Math.PI / 2, 0, 0.35);
+        b.addSticker('floorMemo',   0.40, 0.26,  1.80, 0.015, -0.75, -Math.PI / 2, 0, -0.45);
+        break;
+      case 'accounts':
+        b.addSticker('signAccounts', 1.36, 0.65, -9.0,  0.015, -6.00, -Math.PI / 2, 0, 0);
+        b.addSticker('sticky3',      0.40, 0.40, -12.46, 0.76, -7.66, 0, Math.PI / 2, -0.06);
+        b.addSticker('jokeUrgent',   0.44, 0.44, -12.90, 1.12, -7.19, 0, 0, 0.05);
+        b.addSticker('floorMemo',    0.42, 0.28, -12.60, 0.015, -6.10, -Math.PI / 2, 0, 0.38);
+        b.addSticker('floorMemo',    0.40, 0.26, -13.45, 0.015, -6.55, -Math.PI / 2, 0, -0.52);
+        b.addSticker('floorScuff',   1.35, 0.80, -6.60, 0.013, -6.00, -Math.PI / 2, 0, 0);
+        break;
+      case 'quiet':
+        b.addSticker('signQuiet',   1.36, 0.65,  7.8,  0.015, -6.00, -Math.PI / 2, 0, 0);
+        b.addSticker('jokeShhh',    0.46, 0.46, 12.60, 0.82, -7.80, 0, -Math.PI / 2, -0.05);
+        b.addSticker('sticky3',     0.38, 0.38, 13.05, 0.74, -7.42, 0, 0, 0.08);
+        b.addSticker('floorMemo',   0.42, 0.28, 12.10, 0.015, -7.85, -Math.PI / 2, 0, 0.22);
+        b.addSticker('floorMemo',   0.40, 0.26, 11.95, 0.015, -6.30, -Math.PI / 2, 0, -0.35);
+        b.addSticker('floorScuff',  1.35, 0.80,  5.40, 0.013, -6.00, -Math.PI / 2, 0, 0);
+        break;
+      case 'breakroom':
+        b.addSticker('signBreakroom', 1.38, 0.66, -10.85, 0.015, 5.80, -Math.PI / 2, 0, 0);
+        // Fridge jokes (front face at z = 4.35, facing +Z, plus east face at x = -8.75)
+        b.addSticker('mugSign',     0.46, 0.46, -9.20, 1.62, 4.35, 0, 0, -0.04);
+        b.addSticker('jokePizza',   0.44, 0.44, -9.20, 1.06, 4.35, 0, 0, 0.06);
+        b.addSticker('microSign',   0.52, 0.52, -8.75, 1.38, 3.88, 0, Math.PI / 2, 0);
+        // Break counter signs ("PLEASE CLEAN MICRO!" & "NO FISH IN THE MICRO!")
+        b.addSticker('jokeNoFish',  0.44, 0.44, -9.63, 0.62, 7.52, 0, -Math.PI / 2, -0.05);
+        b.addSticker('microSign',   0.46, 0.46, -8.77, 0.62, 7.52, 0, Math.PI / 2, 0.04);
+        b.addSticker('coffeeRing',  0.34, 0.34, -9.15, 0.855, 7.12, -Math.PI / 2, 0, 0.5);
+        b.addSticker('floorScuff',  1.35, 0.80, -7.50, 0.013, 5.80, -Math.PI / 2, 0, 0.08);
+        break;
+      case 'wellness':
+        b.addSticker('signWellness', 1.38, 0.66, 8.85, 0.015, 7.25, -Math.PI / 2, 0, 0);
+        b.addSticker('jokeFern',    0.44, 0.44,  8.90, 0.016, 4.66, -Math.PI / 2, 0, -0.08);
+        b.addSticker('floorMemo',   0.40, 0.26,  7.45, 0.015, 5.65, -Math.PI / 2, 0, 0.42);
+        b.addSticker('floorScuff',  1.30, 0.78,  7.20, 0.013, 6.20, -Math.PI / 2, 0, 0);
+        break;
+      case 'archives':
+        b.addSticker('signArchives', 1.38, 0.66, -17.05, 0.015, 0.15, -Math.PI / 2, Math.PI / 2, 0);
+        b.addSticker('jokeLost',    0.48, 0.48, -18.58, 1.46, -2.20, 0, Math.PI / 2, -0.05);
+        b.addSticker('jokeUrgent',  0.46, 0.46, -18.58, 1.46,  0.20, 0, Math.PI / 2, 0.06);
+        b.addSticker('sticky3',     0.42, 0.42, -15.52, 0.74, -2.40, 0, Math.PI / 2, -0.08);
+        b.addSticker('floorMemo',   0.42, 0.28, -16.20, 0.015, -1.25, -Math.PI / 2, 0, 0.55);
+        b.addSticker('floorMemo',   0.40, 0.26, -17.35, 0.015,  1.65, -Math.PI / 2, 0, -0.40);
+        b.addSticker('floorMemo',   0.40, 0.26, -15.05, 0.015,  2.15, -Math.PI / 2, 0, 0.20);
+        b.addSticker('floorScuff',  1.35, 0.80, -17.05, 0.013, -1.60, -Math.PI / 2, Math.PI / 2, 0);
+        break;
+      case 'meeting':
+        b.addSticker('signMeeting', 1.38, 0.66, 16.20, 0.015, -1.35, -Math.PI / 2, 0, 0);
+        b.addSticker('jokeRoom404', 0.46, 0.46, 18.64, 1.44, 0.82, 0, -Math.PI / 2, -0.05);
+        b.addSticker('sticky1',     0.36, 0.36, 18.64, 1.44, -0.34, 0, -Math.PI / 2, 0.08);
+        b.addSticker('coffeeRing',  0.30, 0.30, 16.02, 0.815, 0.15, -Math.PI / 2, 0, 0.4);
+        b.addSticker('floorMemo',   0.40, 0.26, 17.55, 0.015, 1.55, -Math.PI / 2, 0, -0.30);
+        b.addSticker('floorScuff',  1.35, 0.80, 14.95, 0.013, 0.30, -Math.PI / 2, Math.PI / 2, 0);
+        break;
+    }
+
     const res = b.toMesh(sharedDecalMat);
     return res;
   }
 
   // ---------------------------------------------------------------- Part D: quiet office ambient loops
-  // 1) Flickering fluorescent ceiling light patch on floor (1 draw call, 2 tris)
-  // 2) Rising water cooler bubbles inside the 5-gallon jug (1 draw call, ~160 tris, GPU vertex loop)
-  // 3) Wall clock second hand that ticks toward 5:00 and snaps back, forever stuck at 4:59 (1 draw call, 2 tris)
+  // Wall clock second hand that ticks toward 5:00 and snaps back, forever stuck at 4:59 (1 draw call, 2 tris)
   function buildClock() {
-    const handGeo = new T.PlaneGeometry(0.026, 0.42);
-    handGeo.translate(0, 0.16, 0); // pivot near bottom end so tip reaches toward clock rim
+    const handGeo = new T.PlaneGeometry(0.032, 0.52);
+    handGeo.translate(0, 0.20, 0); // pivot near bottom end so tip reaches toward clock rim
     handGeo.rotateY(-Math.PI / 2); // face -X into the room
     const handMat = new T.MeshBasicMaterial({
       color: col(P.russet),
@@ -450,7 +630,7 @@ window.createOffice = function(stage, quality) {
       polygonOffsetUnits: -3,
     });
     clockHandMesh = new T.Mesh(handGeo, handMat);
-    clockHandMesh.position.set(ROOM.x1-.032,1.91,-2.6);
+    clockHandMesh.position.set(ROOM.x1 - 0.032, 1.90, -2.4);
     clockHandMesh.renderOrder = 3;
     scene.add(clockHandMesh);
   }
@@ -638,8 +818,12 @@ window.createOffice = function(stage, quality) {
     block(ROOM.x1, ROOM.x1 + 1, ROOM.z0 - 1, ROOM.z1 + 1);
 
     scene.add(merger.finalize().group);
-    catalog = collect(propsScene, ['landmark_copier_paper','landmark_copier','landmark_mailsorter',
-      'prop_plant','prop_paper_pile','prop_break_counter','walk_cables']);
+    catalog = collect(propsScene, [
+      'landmark_copier_paper','landmark_copier','landmark_mailsorter','landmark_cooler',
+      'prop_plant','prop_dead_plant','prop_wilted_plant','prop_paper_pile',
+      'prop_break_counter','prop_boxes_tall','prop_boxes','prop_coat_rack',
+      'prop_empty_desk','walk_cables',
+    ]);
     buildDecals(decalTex);
     buildSkyline(skyTex);
     buildClock();
@@ -694,41 +878,51 @@ window.createOffice = function(stage, quality) {
       const merge=makeMerger(),chunk=new T.Group();
       chunk.name=c.id;
       for(const p of c.props){
-        merge.addObject(props[p.key],transform(p.x,p.y,p.z,p.ry,p.scale),
-          {walkthrough:p.flat,motion:p.key==='landmark_copier_paper'?1:0});
+        const sx = p.sx ?? p.scale ?? 1, sy = p.sy ?? p.scale ?? 1, sz = p.sz ?? p.scale ?? 1;
+        const m = new T.Matrix4().makeRotationY(p.ry).scale(new T.Vector3(sx, sy, sz)).setPosition(p.x, p.y, p.z);
+        merge.addObject(props[p.key], m,
+          {walkthrough:p.flat,tall:!!p.tall,motion:p.key==='landmark_copier_paper'?1:0});
       }
       for(const [x,z] of c.bridges){
-        merge.addBox(.199,.74,.68,x,0,z-.19,'mat_slate_light');
-        merge.addBox(.207,.04,.7,x,.74,z-.19,'mat_oak');
+        merge.addBox(.24,.888,.84,x,0,z-.23,'mat_slate_light');
+        merge.addBox(.25,.048,.86,x,.888,z-.23,'mat_oak');
       }
       for(const d of c.desks){
         if(high){
           const copy=desk.scene.clone(true);
-          copy.scale.z=.85;
-          copy.position.set(d.x,0,d.z+.013);
+          // 1.2x game-scale desks matching Phone height (0.58 * 1.488 = 0.86 m desktop) and 2.16 x 1.44 m footprint
+          copy.scale.set(1.2,1.488,1.06);
+          copy.position.set(d.x,0,d.z+.016);
           chunk.add(copy);
         }else{
-          const m=transform(d.x,0,d.z-.245*.85,0).scale(new T.Vector3(1,1,.85));
+          const m=transform(d.x,0,d.z-.245*1.06,0).scale(new T.Vector3(1.2,1.2,1.06));
           merge.addObject(desk.scene,m,{edgeAngle:35});
         }
+        const dy = high ? .87 : .92;
         if(d.style==='paperwork'||d.hero){
-          merge.addObject(props.prop_paper_pile,transform(d.x-.66,.77,d.z-.26,.12,.69));
+          merge.addObject(props.prop_paper_pile,transform(d.x-.79,dy,d.z-.31,.12,.82));
         }
-        if(d.style==='lunch')merge.addObject(props.pizza,transform(d.x+.55,.78,d.z-.13,-.09,.64));
+        if(d.style==='lunch')merge.addObject(props.pizza,transform(d.x+.66,dy+.01,d.z-.15,-.09,.75));
+        if(d.style==='tidy'||d.style==='family_0')merge.addObject(props.prop_wilted_plant,transform(d.x-.72,dy,d.z-.22,.4,.85));
+        if(d.style==='sticky_0'||d.style==='sticky_1'||d.style==='sticky_2'){
+          merge.addObject(props.prop_paper_pile,transform(d.x-.74,dy,d.z-.28,-.18,.78));
+        }
         // Pin tiny accents to the rear divider, leaving the CRT and hands clear.
         if(high && (d.style.startsWith('family') || d.style.startsWith('sticky'))){
           const family=d.style.startsWith('family');
-          const x=d.x+.47, z=d.z-.29;
-          merge.addBox(.22,.165,.024,x,.745,z,family?'mat_oak':'mat_cream');
-          merge.addBox(.18,.113,.01,x,.77,z+.016,family?'mat_sage':'mat_paper');
-          merge.addBox(.058,.053,.008,x-.039,.793,z+.025,family?'mat_cream':'mat_russet');
-          merge.addBox(.07,.036,.008,x+.035,.78,z+.025,'mat_teal');
+          const x=d.x+.56, z=d.z-.35;
+          merge.addBox(.26,.20,.028,x,.92,z,family?'mat_oak':'mat_cream');
+          merge.addBox(.22,.14,.012,x,.95,z+.018,family?'mat_sage':'mat_paper');
+          merge.addBox(.07,.064,.01,x-.046,.98,z+.028,family?'mat_cream':'mat_russet');
+          merge.addBox(.084,.044,.01,x+.042,.96,z+.028,'mat_teal');
         }
-        if(d.style==='y2009_0')merge.addObject(props.prop_paper_pile,transform(d.x+.47,.77,d.z-.18,-.13,.72));
-        if(d.hero)merge.addObject(props.walk_cables,transform(d.x,0,d.z,0),{walkthrough:true});
+        if(d.style==='y2009_0')merge.addObject(props.prop_paper_pile,transform(d.x+.56,dy,d.z-.21,-.13,.84));
+        // Flat cable bundle under every desk (walk-through, no outline/shadow per World Rules)
+        merge.addObject(props.walk_cables,transform(d.x,0,d.z+.06,((d.x*7+d.z*3)%2)*0.18,1.15),{walkthrough:true});
       }
       chunk.add(merge.finalize().group);
-      if(!high && c.desks.length) chunk.add(buildPhoneDeskDecals(c.desks).mesh);
+      const chunkDecals = buildChunkDecals(c, high);
+      if (chunkDecals.tris > 0) chunk.add(chunkDecals.mesh);
       chunk.userData.box=new T.Box3().setFromObject(chunk);
       root.add(chunk);
     }
@@ -740,6 +934,8 @@ window.createOffice = function(stage, quality) {
 
   const frustum=new T.Frustum(),vp=new T.Matrix4(),padded=new T.Box3();
   function follow(x,z) {
+    // Update hero torso world pos for Part D tall-blocker dither fade (zero allocations)
+    uHeroPos.value.set(x, 0.90, z);
     // Snap the light to a fine grid to limit shadow crawl. Keep the sun
     // direction fixed. A padded caster test retains shadows across boundaries.
     const sx=Math.round(x*64)/64,sz=Math.round(z*64)/64;
@@ -770,7 +966,7 @@ window.createOffice = function(stage, quality) {
     const textures = new T.TextureLoader();
     const [props, decals, sky] = await Promise.all([
       new T.GLTFLoader().loadAsync('models/office-props.glb'),
-      textures.loadAsync('textures/decal-atlas.png'),
+      textures.loadAsync('textures/decal-atlas.png?v=2'),
       textures.loadAsync('textures/skyline-layers.png'),
       document.fonts.load('24px Silkscreen'),
     ]);
