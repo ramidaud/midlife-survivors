@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 
-Status: v17 static grip submitted for visual review, not approved yet.
+Status: v17 sent back for one smoothing pass (Rami, Dec 14). Pose approved as is; surfaces need cleanup. Brief: `claude-to-chatgpt-mug-grip-v18.md`.
 
 ## Purpose
 
