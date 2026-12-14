@@ -12,7 +12,7 @@ function titleMenu(app, stage, prefs) {
     if(career){
       const m=career.latest();
       shifts=m.runsPlayed;oldest=Math.floor(m.bestAge);best=m.bestScore;coins=m.coins;
-      earned=Object.keys(m.achievements?.unlocked||{}).length;
+      earned=ACHIEVEMENTS.filter(a=>m.achievements.unlocked[a.id]).length;
       $('#f-coins').textContent=fmt(coins)+'k';
       // The dot means something is affordable right now.
       $('#shop-dot').hidden=!META_SHOP.some(i=>!shopItemLocked(i,m)&&(m.ranks[i.id]||0)<i.maxRank&&shopPrice(i,m)<=coins);
@@ -27,13 +27,27 @@ function titleMenu(app, stage, prefs) {
       <div><b>${career?fmt(coins)+'k':'—'}</b>401(k)</div><button data-sheet="ach"><b>${career?earned:'—'}</b>achievements</button></div>
       <p class="foot">${shifts} shifts worked on this device</p>${row('CLOCK IN','Cloud saves coming soon.',null,'cloud')}`;
   }
+  function records(){
+    const unlocked=career.latest().achievements.unlocked;
+    const date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'});
+    const rows=ACHIEVEMENTS.map(a=>{
+      const at=unlocked[a.id],coming=!WIRED_ACHIEVEMENTS.has(a.id);
+      const status=at?'Earned'+(typeof at==='number'?' · '+date.format(at):''):
+        coming?'COMING TO 3D':'Locked';
+      return `<div class="row record" tabindex="0">
+        <span class="row-text"><b>${a.name}</b><small>${achievementDescription(a)}</small>
+          <small class="${at?'earned':coming?'future':''}">${status}</small></span>
+        <strong>+${a.reward}k</strong></div>`;
+    });
+    return ['HR','Achievements',`<p>${ACHIEVEMENTS.filter(a=>unlocked[a.id]).length} of ${rows.length} earned</p><div id="records">${rows.join('')}</div>`];
+  }
   const sheets={
     file:()=>['HR','Your employee file',$('#file-panel .file-body').innerHTML],
     scores:()=>['HR','Scores','Your best on this device · '+fmt(best)+'<p>Online rankings coming soon.</p>'],
     extras:()=>['HR','Extras','<button class="row" id="replay">Watch intro</button>'+row('Achievements','Performance record','ach')+row('Devlog','Latest memo','memo','memo')+
       '<a class="row" target="_blank" rel="noopener" href="https://discord.gg/E6N9j5tZe">Discord</a><a class="row" target="_blank" rel="noopener" href="https://ko-fi.com/ramidaud">Buy the dev a coffee</a>'+row('Credits','Behind the game','credits')+'<button class="row" data-go="help">How to play</button>'],
     credits:()=>['HR','Credits','Midlife Survivors by Rami Daud · 3D rendering with Three.js'],
-    ach:()=>['HR','Achievements','<p>Coming soon to 3D</p>'+row('Orange Slice Logistics','Reach 50 as The Soccer Dad.')+row('Required Reading','Read 10 devlog memos.')],
+    ach:records,
     shift:()=>["TODAY’S SHIFT","The Office",row('Midlife · 40 to 65','Tax bracket 0 · Current shift',null,'clock')+row('Full Life · 40 to 100','Coming soon',null,'clock')+row('Tax brackets 1–5','Coming soon')],
     memo:()=>['DEVLOG','Memo 14','<p>Achievement Unlocked · Gaussian Splatting</p><p>'+$('.memo-sum').textContent+'</p><a class="btn primary wide" target="_blank" rel="noopener" href="/devlog/?post=14-achievement-unlocked-gaussian-splatting">READ IT</a>'],
     news:()=>['WHAT’S NEW','V2.46.5','On your phone, choose Share then Add to Home Screen to play full screen.'],
@@ -44,8 +58,10 @@ function titleMenu(app, stage, prefs) {
     if(sheet.hidden)source=from;
     const [tag,name,body]=sheets[id]();
     $('#sheet-tag').textContent=tag;$('#sheet-h').textContent=name;$('#sheet-body').innerHTML=body;
+    sheet.classList.toggle('records',id==='ach');
     sheet.hidden=scrim.hidden=false;
-    $('#sheet-close').focus({preventScroll:true});sheet.scrollTop=0;
+    $('#sheet-body').scrollTop=0;
+    ($('#records .record')||$('#sheet-close')).focus({preventScroll:true});sheet.scrollTop=0;
   }
   function close(){
     if(sheet.hidden)return;
@@ -95,7 +111,7 @@ function titleMenu(app, stage, prefs) {
     if(key==='back')return close();
     if(key==='accept')return document.activeElement?.click();
     if(sheet.hidden&&Math.abs(key)===2)return pick(Math.sign(key));
-    const list=all((sheet.hidden?'':'#sheet ')+':is(button:not(:disabled),a)').filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
+    const list=all((sheet.hidden?'':'#sheet ')+':is(button:not(:disabled),a,.record)').filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
     list[(list.indexOf(document.activeElement)+Math.sign(key)+list.length)%list.length]?.focus();
   }
   return {control,refresh,close,reset(){close();pick(-employee);},
