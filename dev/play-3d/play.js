@@ -36,8 +36,16 @@
   function resize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(devicePixelRatio);
-    renderer.setSize(w,h);
+    // Match office-sample on Phone. Keep projection and HUD in CSS pixels.
+    const native=devicePixelRatio || 1;
+    const ratio=quality==='phone' ? Math.min(native,OFFICE.phonePixelRatio) : native;
+    const canvas=renderer.domElement;
+    if (canvas.width!==Math.floor(w*ratio) || canvas.height!==Math.floor(h*ratio) ||
+        renderer.getPixelRatio()!==ratio) {
+      renderer.setDrawingBufferSize(w,h,ratio);
+      canvas.style.width=w+'px';
+      canvas.style.height=h+'px';
+    }
     const unit=view[zoom]/Math.sqrt(w*h);
     camera.right=w*unit/2; camera.left=-camera.right;
     camera.top=h*unit/2; camera.bottom=-camera.top;
@@ -73,13 +81,14 @@
     $('#curtain').hidden=false;
     try {
       await room.setQuality(q);
+      quality=q;
+      resize();
       pressed('quality',q);
       const url=new URL(location.href);
       url.searchParams.set('q',q);
       history.replaceState(null,'',url);
       renderer.compile(scene,camera);
       draw(); await frame(); draw(); await frame();
-      quality=q;
     } catch (error) {
       console.error(error);
       hint.hidden=false;hint.textContent="Could not switch quality. Check your connection.";

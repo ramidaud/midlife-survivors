@@ -14,6 +14,7 @@ window.OFFICE = {
   mix: {cry:.25, flash:.1, swell:.04, pop:.08, stamp:.12, gem:.20, ink:1.4,
         jump:.28, pull:.45, reset:1.85, streak:.85},
   // Slice-only rendering, steering and test settings (no 2D equivalents).
+  phonePixelRatio: 2, // office-sample resize cap, High uses native resolution
   view: {close:8, wide:12, elevation:40, follow:.13, stick:44, deadZone:.25},
   navigation: {cell:.25, push:.8, turn:Math.PI*2, blend:.045},
   timing: {settle:2500, hitch:25, maxStep:.05}, // office-sample warm-up and brief

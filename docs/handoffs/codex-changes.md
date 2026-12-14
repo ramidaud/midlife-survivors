@@ -144,6 +144,7 @@ ready for Rami
 
 - Rami approved Artie's movement, the camera distance and the quick payoff after trying 1, 10 and 50 Bills. Keep the short tear burst and the 200 ms reward timing.
 - Review branch `codex/play-3d`, gameplay commit `82b9d71d`. Use `dev/play-3d/?payoff=1` for the payoff practice room and `dev/play-3d/?q=phone&meter=1&bills=150` for the continuous crowd test.
-- Physical iPhone check pending. Measure 30 seconds after warm-up on Phone with 150 Bills. Target 60 fps and no frame over 25 ms. Leave the branch unmerged pending Rami's go-ahead.
+- Rami's first iPhone run on Phone held 150 Bills for 30.208 seconds after warm-up. It missed the gate at 54.2 fps with two frames over 25 ms, worst 31 ms. Target is 60 fps and zero hitches.
+- Restored the office sample's 2× canvas cap on Phone. High keeps native resolution. Verified both quality switches in Chrome at 440 × 760 (3×) and 1366 × 768 (1×). Physical iPhone retest pending. Leave unmerged.
 
 ready for Rami
