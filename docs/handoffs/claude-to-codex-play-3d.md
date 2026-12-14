@@ -1,6 +1,6 @@
 # Brief for Codex: 3D office slice (step 1 of moving the game to 3D)
 
-**Status: DRAFT.** Codex starts only when Rami says go. Plan: `docs/plans/whole-game-3d.md`.
+**Status: approved by Rami (Dec 14).** Codex can start. Plan: `docs/plans/whole-game-3d.md`.
 
 ## Goal
 The first playable 3D Midlife Survivors: Artie walks the office, Bills chase him, Coffee Splash fires by itself, Bills go down with Bill's mix, XP gems drop, the bar fills, and level-up offers 3 choices. Rami plays it on his iPhone.
