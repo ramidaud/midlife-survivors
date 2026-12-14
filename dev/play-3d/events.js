@@ -1,15 +1,48 @@
 // Step 7. One headline, one ticker. Door stories outrank location cues.
-// All holds use run time, so reading a sheet never consumes a message.
+// Alarms and stories follow the run clock. Rewards span screens.
 window.createMessageRouter=function(){
   const headline=document.querySelector('#alarm'),ticker=document.querySelector('#area');
   let alarmUntil=0,storyUntil=0,previous;
   const last=new Map();
+  // Rewards can also arrive on the title, in the shop or at clock-out.
+  // Use a single timer there and in play, holding it through pause and perks.
+  const rewards=[];
+  let timer,until,remaining=4500,held=true;
+  function display(){
+    if(held||timer||!rewards.length)return;
+    const {def,tick}=rewards[0],toast=document.querySelector('#reward');
+    toast.innerHTML=`<b>ACHIEVED</b><span><strong>${def.name} +${def.reward}k</strong>${achievementDescription(def)}</span>`;
+    toast.hidden=false;
+    if(remaining===4500)tick();
+    until=performance.now()+remaining;
+    timer=setTimeout(()=>{
+      timer=null;remaining=4500;toast.hidden=true;
+      rewards.shift();display();
+    },remaining);
+  }
   function story(name,text,now){
     const b=document.createElement('b');
     b.textContent=name;ticker.replaceChildren(b,' · '+text);
     ticker.hidden=false;storyUntil=now+4;
   }
   return {
+    reward(def,tick){
+      rewards.push({def,tick});
+      display();
+    },
+    screen(state){
+      const toast=document.querySelector('#reward');
+      // Reserve space on the pay stub screen so a last-second award never covers the score.
+      if(state==='results')document.querySelector('.res-top').after(toast);
+      else if(toast.parentElement.id==='results')document.querySelector('#screen').prepend(toast);
+      held=!['run','results','title','shop'].includes(state);
+      if(held&&timer){
+        clearTimeout(timer);timer=null;
+        remaining=Math.max(1,until-performance.now());
+        document.querySelector('#reward').hidden=true;
+      }
+      display();
+    },
     alarm(event,now){
       if(alarmUntil && now<alarmUntil+1.2)return;
       headline.firstElementChild.textContent=event.badge;
@@ -96,7 +129,8 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
 
 // src/main.js spawnSwarm. Fold off-screen positions onto reachable office
 // floor in spawnBill, preserving order along a wall and around a ring.
-window.createSwarms=function({camera},hero,router=createMessageRouter()) {
+window.createSwarms=function({camera},hero,router=createMessageRouter(),achieve) {
+  const active=[];
   const {events,pixels,intensity}=OFFICE;
   function fire(age,now,spawn,space) {
     let total=0;
@@ -123,7 +157,14 @@ window.createSwarms=function({camera},hero,router=createMessageRouter()) {
       }
       spawn(false,ev.kind,hero.x+x,hero.z+z,ev.pattern==='pack'?1:0);
     }
+    if(achieve)active.push({id:ev.id,end:now+20});
     router.alarm(ev,now);
   }
-  return {fire,tick:router.tick};
+  return {fire,tick(now){
+    router.tick(now);
+    while(active.length && now>=active[0].end){
+      const event=active.shift();
+      if(hero.hp>0)achieve('swarmSurvived',{id:event.id});
+    }
+  }};
 };

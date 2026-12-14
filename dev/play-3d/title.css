@@ -212,3 +212,23 @@
 #hud.landing *{pointer-events:none}
 @keyframes titleStamp{to{opacity:1;transform:scale(1) rotate(-3deg)}}
 @keyframes titleRise{from{transform:translateY(var(--ms-touch));opacity:0}}
+
+#title #sheet.records{display:flex;flex-direction:column;overflow:hidden}
+.records #sheet-body{overflow:auto;touch-action:pan-y;scroll-padding:var(--ms-space-2);padding:var(--ms-space-2)}
+#records{display:grid;gap:var(--ms-space-2)}
+#records .record{margin:0;gap:var(--ms-space-2);cursor:default}
+.record .row-text{min-width:0;overflow-wrap:anywhere}
+.record strong{color:var(--ms-paper);font-variant-numeric:tabular-nums}
+.record small:last-child{align-self:flex-start;margin-top:var(--ms-space-1);font-weight:700}
+.record .earned{color:var(--ms-text)}
+.record .earned::before{content:"";display:inline-block;width:var(--ms-space-2);height:var(--ms-space-2);border-radius:50%;background:var(--ms-ok);margin-right:var(--ms-space-1)}
+.record .future{background:var(--ms-bg);border-radius:var(--ms-radius-s);padding:0 var(--ms-space-1);font:var(--ms-body-s) var(--ms-font-label)}
+.nav .record:focus{outline:var(--ms-border-w-strong) solid var(--ms-text);outline-offset:var(--ms-border-w)}
+@media(min-width:600px){
+  #title #sheet.records{width:min(96%,40rem)}
+  #records{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1024px){
+  #title #sheet.records{width:min(96%,55rem)}
+  #records{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

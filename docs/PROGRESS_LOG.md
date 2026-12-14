@@ -2941,3 +2941,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - New dev page `dev/characters/`: each character's 2D sprite (with older versions) next to its 3D Phone and High models, every animation, camera angles and slow motion.
 - Inspired by Rami's ChatGPT Artie motion demo. It reads the models straight from the 3D dev pages, so it updates itself as new models land.
 - Adding a character is one entry in `dev/characters/cast.js`.
+
+## Dec 14: five openings, Zoom Out first
+- Storyboarded five cinematic openings with the real 3D models (Last Minute, Inbox Zero, Floor 40, Happy 40th, Zoom Out). The boards are in docs/design/openings/.
+- Rami picked Zoom Out, and the others will rotate in later, one Codex job each.
+- Codex brief: a 5-second full-polish test shot first, judged on Rami's iPhone, then the full take and the rotation system.

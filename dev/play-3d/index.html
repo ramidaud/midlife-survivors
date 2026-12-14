@@ -19,6 +19,7 @@
 </head>
 <body>
 <div id="screen">
+  <aside class="ticker" id="reward" role="status" hidden></aside>
   <main id="stage" tabindex="-1" aria-label="Office"></main>
   <div id="marker" hidden aria-hidden="true"><div id="beacon"></div><div id="herohp"><i></i></div></div>
   <div id="lowhp" aria-hidden="true"></div>
@@ -189,6 +190,7 @@
           <div class="stub-row"><span>Level</span><b id="r-level"></b></div>
           <div id="earnings"></div>
           <div class="stub-row total"><span>Your 401(k)</span><b id="balance"></b></div>
+          <div id="earned-lines"></div>
         </div>
         <div class="actions col">
           <button class="btn primary big" id="again">RETRY</button>
@@ -238,7 +240,7 @@
 <label id="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
-<script src="data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="career.js"></script><script src="events.js"></script>
+<script src="data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js"></script><script src="events.js"></script>
 <script src="office-layout.js"></script><script src="campus.js"></script>
 <script src="lightkit.js"></script>
 <script src="office.js"></script>

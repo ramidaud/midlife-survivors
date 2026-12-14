@@ -204,20 +204,25 @@
     hero.walking=hero.x!==px||hero.z!==pz;
     if (hero.walking) {
       hero.face=Math.atan2(hero.x-px,hero.z-pz);
-      if(run.age<OFFICE.hustle.bonusUntilAge)run.ledger.walk(Math.hypot(hero.x-px,hero.z-pz)*pixels); // Step 9
+      const moved=Math.hypot(hero.x-px,hero.z-pz);
+      if(run.age<OFFICE.hustle.bonusUntilAge)run.ledger.walk(moved*pixels); // Step 9
+      career.walk(moved); // Getting Your Steps In (meters)
     }
     // Walk clean for a while and Artie breaks into a jog. A short pause
     // (bumping a desk, a thumb slip) doesn't count as stopping.
     if (hero.walking) {hero.clean+=dt;hero.still=0;}
     else if ((hero.still+=dt)>player.jogGrace) hero.clean=0;
-    hero.jogging=hero.clean>=player.jogAfter;
+    // The jog is earned: Getting Your Steps In (Rami, Dec 14). ?dev=1 bypasses.
+    hero.jogging=hero.clean>=player.jogAfter&&(jogFree||career.unlocked('gettingYourStepsIn'));
   }
 
   // Reuse slots for the entire run. At capacity, bank additional XP in an existing gem.
   const reserve=Array.from({length:spawn.max},()=>({}));
   // Step 6: one clock and spawn pool for all office enemies.
-  const run=createRun({params,hero,bills,reserve,room,crowd,test,endAge:retirementAge(career.meta)});
+  const run=createRun({params,hero,bills,reserve,room,crowd,test,achieve:career.achieve,endAge:retirementAge(career.meta)});
+  const jogFree=params.get('dev')==='1';
   function punchIn(){
+    career.begin();
     const m=career.latest();
     run.setEndAge(retirementAge(m));
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;

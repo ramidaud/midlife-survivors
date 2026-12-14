@@ -1,6 +1,38 @@
 // Until the switch, the original file is a seed only.
 const SAVE_SHARED=false;
+const WIRED_ACHIEVEMENTS=new Set([
+  'firstCoffee','overduePro','sockRisk','replyAll','solidAdvice','declineMeeting','muteFailed',
+  'showYourWork','hybridSchedule','remoteWorker','pluggedIn','gaussianSplatting','requiredReading',
+  'middleManagement','retired','vested','taxSeason','shopRat'
+]);
+// 3D-only achievements (not in the 2D list). Rami, Dec 14: the jog is earned.
+// Rami picked 10,000 steps across shifts (card, Dec 14). STEPS_FOR_JOG is the one number to tune.
+const STEPS_FOR_JOG=10000, METERS_PER_STEP=.75;
+window.ACHIEVEMENTS_3D_ONLY=['gettingYourStepsIn'];
+ACHIEVEMENTS.push({id:'gettingYourStepsIn',name:'Getting Your Steps In',
+  desc:'Walk '+STEPS_FOR_JOG.toLocaleString('en-US')+' steps across your shifts. Unlocks the jog.',reward:3,on:'steps',
+  test:(d,run,life)=>(life.steps||0)>=STEPS_FOR_JOG,
+  endLine:'Unlocks the jog. Walk clean for 4 seconds and Artie picks up the pace.'});
+WIRED_ACHIEVEMENTS.add('gettingYourStepsIn');
+function achievementDescription(def){
+  return def.id==='retired'?'Reach your Retirement Party in Midlife. Full Life is coming to 3D.':def.desc;
+}
 function openCareer(params) {
+  const enabled=!['diag','meter','dev','payoff'].some(k=>params.get(k)==='1') &&
+    params.get('save')!=='fresh' && !params.has('give') && params.get('weapons')!=='all';
+  const listeners=new Map();
+  for(const def of ACHIEVEMENTS){
+    if(!WIRED_ACHIEVEMENTS.has(def.id))continue;
+    if(!listeners.has(def.on))listeners.set(def.on,[]);
+    listeners.get(def.on).push(def);
+  }
+  let shift,notify;
+  const pending={splits:0,plants:0,evos:{}};
+  function addPending(life){
+    life.splits+=pending.splits;
+    life.plants+=pending.plants;
+    Object.assign(life.evos,pending.evos);
+  }
   const original='midlife_survivors_save_v1';
   const key=SAVE_SHARED?original:'midlife_survivors_3d_save_v1';
   let memory=params.get('save')==='fresh', current;
@@ -21,7 +53,10 @@ function openCareer(params) {
     for(const item of META_SHOP){
       if(item.id in ranks)ranks[item.id]=Math.min(item.maxRank,Math.max(0,ranks[item.id]|0));
     }
-    const achievements={unlocked:{},life:{splits:0,plants:0,evos:{}},...m.achievements};
+    const achievements={...m.achievements};
+    achievements.unlocked={...achievements.unlocked};
+    achievements.life={splits:0,plants:0,...achievements.life,evos:{...achievements.life?.evos}};
+    addPending(achievements.life);
     const unlockedChars={...(m.unlockedChars||{officeWorker:true})};
     if(achievements.unlocked?.requiredReading)unlockedChars.coldWarCowboy=true;
     return Object.assign({selectedChar:'officeWorker',unlockedDecades:[40],startDecade:40,
@@ -35,6 +70,8 @@ function openCareer(params) {
   }
   function persist(){
     if(!memory)try{localStorage.setItem(key,JSON.stringify(current));}catch{memory=true;}
+    pending.splits=pending.plants=0;
+    pending.evos={};
     return current;
   }
   function latest(){
@@ -52,7 +89,59 @@ function openCareer(params) {
     current.walked3d=!!(current.walked3d||read('midlife.3d.walked'));
     persist();
   }
+  function bankSteps(m){
+    if(!shift||!shift.steps)return;
+    m.achievements.life.steps=Math.floor((m.achievements.life.steps||0)+shift.steps);
+    shift.steps=0;
+  }
+  // Batch life counters until the next save. Reapply them when settings or
+  // another tab cause us to refresh the file between events.
+  function achieve(on,data={},settling=false){
+    if(!enabled)return;
+    if(on==='kill'){
+      if(!shift)return;
+      shift.kinds[data.kind]=(shift.kinds[data.kind]||0)+1;
+      if(data.kind==='bill')shift.bills++;
+    }
+    const {life,unlocked}=current.achievements;
+    if(on==='split'){life.splits++;pending.splits++;}
+    if(on==='plant'){life.plants++;pending.plants++;}
+    if(on==='evolve')life.evos[data.name]=pending.evos[data.name]=1;
+    data.char='officeWorker';
+    for(const def of listeners.get(on)||[]){
+      if(unlocked[def.id]||!def.test(data,shift,life))continue;
+      const m=settling?current:latest();
+      if(m.achievements.unlocked[def.id])continue;
+      m.achievements.unlocked[def.id]=Date.now();
+      m.coins+=def.reward;
+      if(def.id==='requiredReading')m.unlockedChars.coldWarCowboy=true;
+      if(shift)shift.newly.push(def);
+      if(!settling)persist();
+      notify?.(def);
+    }
+  }
   return {
+    achieve,
+    listen(fn){
+      notify=fn;
+      if(!enabled)return;
+      let slugs;
+      try{slugs=JSON.parse(read('devlog-read'));}catch{return;}
+      if(Array.isArray(slugs)&&slugs.length)achieve('devlog',{read:slugs.length,slugs});
+    },
+    begin(){shift={bills:0,kinds:{},newly:[],steps:0};},
+    unlocked(id){return !!current.achievements.unlocked[id];},
+    // Lifetime steps (3D only). Banked at the end of a shift, or as soon as
+    // the total reaches the jog threshold so the jog unlocks mid-shift.
+    walk(meters){
+      if(!enabled||!shift)return;
+      shift.steps+=meters/METERS_PER_STEP;
+      const {life,unlocked}=current.achievements;
+      if(!unlocked.gettingYourStepsIn&&(life.steps||0)+shift.steps>=STEPS_FOR_JOG){
+        bankSteps(latest());persist();
+        achieve('steps');
+      }
+    },
     latest,get meta(){return current;},
     settings(patch){
       const m=latest();
@@ -65,11 +154,24 @@ function openCareer(params) {
       m.coins-=cost;
       m.shopInflationPaid=(m.shopInflationPaid||0)+Math.max(0,cost-item.baseCost*(rank+1));
       m.ranks[item.id]=rank+1;
+      if(rank+1===item.maxRank)achieve('shopMax',{id:item.id},true);
       persist();
       return true;
     },
-    finish(run,killer){
+    finish(run,killer,controller=false){
       const m=latest();
+      bankSteps(m);
+      if(enabled){
+        if(killer)achieve('death',{killer},true);
+        else achieve('clear',{mode:'midlife',age:run.age,taxBracket:0},true);
+        const form=navigator.maxTouchPoints>1?(Math.min(screen.width,screen.height)>=700?'tablet':'phone'):'desktop';
+        const played=m.played ||= {};
+        played[form]=(played[form]||0)+1;
+        if(controller)played.controller=(played.controller||0)+1;
+        achieve('devices',{...played},true);
+      }
+      run.ledger.newly=shift?.newly||[];
+      shift=null;
       m.coins+=run.ledger.total;
       m.bestScore=Math.max(m.bestScore,run.score);
       m.bestAge=Math.max(m.bestAge,run.age);
