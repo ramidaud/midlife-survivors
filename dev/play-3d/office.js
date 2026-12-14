@@ -138,14 +138,14 @@ window.createOffice = function(stage, quality) {
                               : (x < 0.5 ? 15.0 : x < 1.5 ? 7.0 : x < 2.5 ? 13.0 : 5.0);
           return (b + 0.5) / 16.0;
         }\n`;
-        fColor += `\nif (vTall > 0.5 && vWPos.y > 0.35) {
+        fColor += `\nif (vTall > 0.5 && vWPos.y > 0.15) {
           vec3 msD = vWPos - uHeroPos;
           vec3 msV = vec3(-0.5792, 0.5736, 0.5792);
           float msAlong = dot(msD, msV);
-          if (msAlong > 0.05 && msAlong < 6.0) {
+          if (msAlong > 0.05 && msAlong < 6.5) {
             float msSX = abs(dot(msD, vec3(0.7071, 0.0, 0.7071)));
-            float msSY = abs(dot(msD, vec3(-0.4056, 0.8192, 0.4056)));
-            float msDist = length(vec2(msSX / 1.15, msSY / 1.35));
+            float msSY = abs(dot(msD, vec3(0.4056, 0.8192, -0.4056)));
+            float msDist = length(vec2(msSX / 1.15, msSY / 1.40));
             if (msDist < 1.0) {
               float msKeep = mix(0.28, 1.0, smoothstep(0.62, 1.0, msDist));
               if (msBayer4(gl_FragCoord.xy) > msKeep) discard;
@@ -195,13 +195,13 @@ window.createOffice = function(stage, quality) {
     }\n` + sh.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
-      if (vTall > 0.5 && vWPos.y > 0.35) {
+      if (vTall > 0.5 && vWPos.y > 0.15) {
         vec3 msD = vWPos - uHeroPos;
         float msAlong = dot(msD, vec3(-0.5792, 0.5736, 0.5792));
-        if (msAlong > 0.05 && msAlong < 6.0) {
+        if (msAlong > 0.05 && msAlong < 6.5) {
           float msSX = abs(dot(msD, vec3(0.7071, 0.0, 0.7071)));
-          float msSY = abs(dot(msD, vec3(-0.4056, 0.8192, 0.4056)));
-          float msDist = length(vec2(msSX / 1.15, msSY / 1.35));
+          float msSY = abs(dot(msD, vec3(0.4056, 0.8192, -0.4056)));
+          float msDist = length(vec2(msSX / 1.15, msSY / 1.40));
           if (msDist < 1.0) {
             float msKeep = mix(0.28, 1.0, smoothstep(0.62, 1.0, msDist));
             if (msBayer4(gl_FragCoord.xy) > msKeep) discard;
@@ -554,29 +554,29 @@ window.createOffice = function(stage, quality) {
     // Area-matched wayfinding signs, sample-room jokes, floor memos & scuffs per chunk!
     switch (chunk.id) {
       case 'atrium':
-        b.addSticker('signAtrium',  1.45, 0.70,  0.0,  0.015,  1.85, -Math.PI / 2, 0, 0);
-        b.addSticker('floorScuff',  1.45, 0.85,  0.0,  0.013, -1.65, -Math.PI / 2, 0, 0.12);
-        b.addSticker('floorMemo',   0.42, 0.28, -1.65, 0.015,  1.40, -Math.PI / 2, 0, 0.35);
+        b.addSticker('signAtrium',  1.40, 0.68,  0.0,  0.015, -0.82, -Math.PI / 2, 0, 0);
+        b.addSticker('floorScuff',  1.45, 0.85,  0.0,  0.013, -1.95, -Math.PI / 2, 0, 0.12);
+        b.addSticker('floorMemo',   0.42, 0.28, -1.65, 0.015,  1.25, -Math.PI / 2, 0, 0.35);
         b.addSticker('floorMemo',   0.40, 0.26,  1.80, 0.015, -0.75, -Math.PI / 2, 0, -0.45);
         break;
       case 'accounts':
-        b.addSticker('signAccounts', 1.38, 0.66, -9.0,  0.015, -5.98, -Math.PI / 2, 0, 0);
+        b.addSticker('signAccounts', 1.36, 0.65, -9.0,  0.015, -6.00, -Math.PI / 2, 0, 0);
         b.addSticker('sticky3',      0.40, 0.40, -12.46, 0.76, -7.66, 0, Math.PI / 2, -0.06);
         b.addSticker('jokeUrgent',   0.44, 0.44, -12.90, 1.12, -7.19, 0, 0, 0.05);
         b.addSticker('floorMemo',    0.42, 0.28, -12.60, 0.015, -6.10, -Math.PI / 2, 0, 0.38);
         b.addSticker('floorMemo',    0.40, 0.26, -13.45, 0.015, -6.55, -Math.PI / 2, 0, -0.52);
-        b.addSticker('floorScuff',   1.35, 0.80, -9.0,  0.013, -6.00, -Math.PI / 2, 0, 0);
+        b.addSticker('floorScuff',   1.35, 0.80, -6.60, 0.013, -6.00, -Math.PI / 2, 0, 0);
         break;
       case 'quiet':
-        b.addSticker('signQuiet',   1.38, 0.66,  7.8,  0.015, -5.98, -Math.PI / 2, 0, 0);
-        b.addSticker('jokeShhh',    0.46, 0.46, 12.60, 0.82, -7.55, 0, -Math.PI / 2, -0.05);
-        b.addSticker('sticky3',     0.38, 0.38, 13.05, 0.74, -7.18, 0, 0, 0.08);
+        b.addSticker('signQuiet',   1.36, 0.65,  7.8,  0.015, -6.00, -Math.PI / 2, 0, 0);
+        b.addSticker('jokeShhh',    0.46, 0.46, 12.60, 0.82, -7.80, 0, -Math.PI / 2, -0.05);
+        b.addSticker('sticky3',     0.38, 0.38, 13.05, 0.74, -7.42, 0, 0, 0.08);
         b.addSticker('floorMemo',   0.42, 0.28, 12.10, 0.015, -7.85, -Math.PI / 2, 0, 0.22);
         b.addSticker('floorMemo',   0.40, 0.26, 11.95, 0.015, -6.30, -Math.PI / 2, 0, -0.35);
-        b.addSticker('floorScuff',  1.35, 0.80,  7.8,  0.013, -6.00, -Math.PI / 2, 0, 0);
+        b.addSticker('floorScuff',  1.35, 0.80,  5.40, 0.013, -6.00, -Math.PI / 2, 0, 0);
         break;
       case 'breakroom':
-        b.addSticker('signBreakroom', 1.42, 0.68, -9.20, 0.015, 5.88, -Math.PI / 2, 0, 0);
+        b.addSticker('signBreakroom', 1.38, 0.66, -10.85, 0.015, 5.80, -Math.PI / 2, 0, 0);
         // Fridge jokes (front face at z = 4.35, facing +Z, plus east face at x = -8.75)
         b.addSticker('mugSign',     0.46, 0.46, -9.20, 1.62, 4.35, 0, 0, -0.04);
         b.addSticker('jokePizza',   0.44, 0.44, -9.20, 1.06, 4.35, 0, 0, 0.06);
@@ -585,25 +585,26 @@ window.createOffice = function(stage, quality) {
         b.addSticker('jokeNoFish',  0.44, 0.44, -9.63, 0.62, 7.52, 0, -Math.PI / 2, -0.05);
         b.addSticker('microSign',   0.46, 0.46, -8.77, 0.62, 7.52, 0, Math.PI / 2, 0.04);
         b.addSticker('coffeeRing',  0.34, 0.34, -9.15, 0.855, 7.12, -Math.PI / 2, 0, 0.5);
-        b.addSticker('floorScuff',  1.40, 0.82, -9.20, 0.013, 5.80, -Math.PI / 2, 0, 0.08);
+        b.addSticker('floorScuff',  1.35, 0.80, -7.50, 0.013, 5.80, -Math.PI / 2, 0, 0.08);
         break;
       case 'wellness':
-        b.addSticker('signWellness', 1.42, 0.68, 8.85, 0.015, 7.05, -Math.PI / 2, 0, 0);
-        b.addSticker('jokeFern',    0.44, 0.44,  8.90, 0.016, 4.72, -Math.PI / 2, 0, -0.08);
+        b.addSticker('signWellness', 1.38, 0.66, 8.85, 0.015, 7.25, -Math.PI / 2, 0, 0);
+        b.addSticker('jokeFern',    0.44, 0.44,  8.90, 0.016, 4.66, -Math.PI / 2, 0, -0.08);
         b.addSticker('floorMemo',   0.40, 0.26,  7.45, 0.015, 5.65, -Math.PI / 2, 0, 0.42);
-        b.addSticker('floorScuff',  1.30, 0.78,  8.85, 0.013, 5.80, -Math.PI / 2, 0, 0);
+        b.addSticker('floorScuff',  1.30, 0.78,  7.20, 0.013, 6.20, -Math.PI / 2, 0, 0);
         break;
       case 'archives':
-        b.addSticker('signArchives', 1.42, 0.68, -16.8, 0.015, 0.35, -Math.PI / 2, Math.PI / 2, 0);
+        b.addSticker('signArchives', 1.38, 0.66, -17.05, 0.015, 0.15, -Math.PI / 2, Math.PI / 2, 0);
         b.addSticker('jokeLost',    0.48, 0.48, -18.58, 1.46, -2.20, 0, Math.PI / 2, -0.05);
         b.addSticker('jokeUrgent',  0.46, 0.46, -18.58, 1.46,  0.20, 0, Math.PI / 2, 0.06);
         b.addSticker('sticky3',     0.42, 0.42, -15.52, 0.74, -2.40, 0, Math.PI / 2, -0.08);
         b.addSticker('floorMemo',   0.42, 0.28, -16.20, 0.015, -1.25, -Math.PI / 2, 0, 0.55);
         b.addSticker('floorMemo',   0.40, 0.26, -17.35, 0.015,  1.65, -Math.PI / 2, 0, -0.40);
-        b.addSticker('floorMemo',   0.40, 0.26, -15.20, 0.015,  2.15, -Math.PI / 2, 0, 0.20);
-        b.addSticker('floorScuff',  1.35, 0.80, -16.90, 0.013, -1.00, -Math.PI / 2, Math.PI / 2, 0);
+        b.addSticker('floorMemo',   0.40, 0.26, -15.05, 0.015,  2.15, -Math.PI / 2, 0, 0.20);
+        b.addSticker('floorScuff',  1.35, 0.80, -17.05, 0.013, -1.60, -Math.PI / 2, Math.PI / 2, 0);
         break;
       case 'meeting':
+        b.addSticker('signMeeting', 1.38, 0.66, 16.20, 0.015, -1.35, -Math.PI / 2, 0, 0);
         b.addSticker('jokeRoom404', 0.46, 0.46, 18.64, 1.44, 0.82, 0, -Math.PI / 2, -0.05);
         b.addSticker('sticky1',     0.36, 0.36, 18.64, 1.44, -0.34, 0, -Math.PI / 2, 0.08);
         b.addSticker('coffeeRing',  0.30, 0.30, 16.02, 0.815, 0.15, -Math.PI / 2, 0, 0.4);
@@ -902,7 +903,7 @@ window.createOffice = function(stage, quality) {
           merge.addObject(props.prop_paper_pile,transform(d.x-.79,dy,d.z-.31,.12,.82));
         }
         if(d.style==='lunch')merge.addObject(props.pizza,transform(d.x+.66,dy+.01,d.z-.15,-.09,.75));
-        if(d.style==='tidy'||d.style==='family_0')merge.addObject(props.prop_wilted_plant,transform(d.x+.62,dy,d.z-.24,.4,.85));
+        if(d.style==='tidy'||d.style==='family_0')merge.addObject(props.prop_wilted_plant,transform(d.x-.72,dy,d.z-.22,.4,.85));
         if(d.style==='sticky_0'||d.style==='sticky_1'||d.style==='sticky_2'){
           merge.addObject(props.prop_paper_pile,transform(d.x-.74,dy,d.z-.28,-.18,.78));
         }
@@ -965,7 +966,7 @@ window.createOffice = function(stage, quality) {
     const textures = new T.TextureLoader();
     const [props, decals, sky] = await Promise.all([
       new T.GLTFLoader().loadAsync('models/office-props.glb'),
-      textures.loadAsync('textures/decal-atlas.png'),
+      textures.loadAsync('textures/decal-atlas.png?v=2'),
       textures.loadAsync('textures/skyline-layers.png'),
       document.fonts.load('24px Silkscreen'),
     ]);
