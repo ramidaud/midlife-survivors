@@ -8,17 +8,19 @@ window.planCampus = function(layout, px) {
     const c = {id:a.id, props:[], desks:[], bridges:[]};
     byId[c.id]=c;
     chunks.push(c);
+    const eq = (a, b) => Math.abs(a - b) < 0.01;
+    const PITCH = 2.4; // 1.2x game-scale desks (2.16 m wide, 0.24 m closed bridge)
     for (const [u,v,style] of a.desks) {
       const x=u/px, z=v/px;
       c.desks.push({x,z,style,ry:0,hero:style==='y2009_1'});
-      if (c.desks.some(d=>d.x===x-2 && d.z===z)) c.bridges.push([x-1,z]);
+      if (c.desks.some(d=>eq(d.x,x-PITCH) && eq(d.z,z))) c.bridges.push([x-PITCH/2,z]);
     }
-    // Close the 20 cm slots between adjoining desks. Leave 1.22 m between rows.
+    // Close the 24 cm slots between adjoining 1.2x desks (2.16 x 1.44 m). Leave >= 1.36 m between rows.
     for (const d of c.desks) {
-      if (c.desks.some(p=>p.x===d.x-2 && p.z===d.z)) continue;
+      if (c.desks.some(p=>eq(p.x,d.x-PITCH) && eq(p.z,d.z))) continue;
       let end=d.x;
-      while(c.desks.some(p=>p.x===end+2 && p.z===d.z)) end+=2;
-      box((d.x+end)/2,d.z,end-d.x+1.8,1.18);
+      while(c.desks.some(p=>eq(p.x,end+PITCH) && eq(p.z,d.z))) end+=PITCH;
+      box((d.x+end)/2,d.z,end-d.x+2.16,1.44);
     }
   }
   function place(id,key,x,z,w=0,d=0,ry=0,y=0,scale=1) {
@@ -34,27 +36,30 @@ window.planCampus = function(layout, px) {
         add('palm',x,z,.74,.74);
         break;
       case 'accounts':
-        // Printer and cabinet form a closed extension of the first desk bank.
-        add('landmark_copier',x,-7.83,0,0,Math.PI);
-        add('landmark_copier_paper',x,-7.83,0,0,Math.PI);
-        add('tower',-11.99,-7.84,0,0,0,1.32,.62);
-        add('landmark_mailsorter',-12.79,-7.83,0,0,0,0,.43);
-        box(-12.39,-7.85,1.62,.92);
+        // Printer and mail sorter form a closed extension flush against the west end of the 1.2x north desk bank.
+        add('landmark_copier',-12.90,-7.66,0,0,Math.PI);
+        add('landmark_copier_paper',-12.90,-7.66,0,0,Math.PI);
+        add('tower',-12.90,-7.67,0,0,0,1.32,.62);
+        add('landmark_mailsorter',-13.72,-7.66,0,0,0,0,.43);
+        box(-13.31,-7.66,1.66,.92);
         break;
       case 'quiet':
-        add('printer',11.77,z);
-        add('files',11.71,-6.92);
-        box(11.77,-7.19,.94,1.64);
+        // Loudest printer + archive stack cleanly east of the 1.2x Quiet Zone bank (>= 1.25 m clear).
+        add('printer',13.05,-7.55);
+        add('files',12.99,-6.88);
+        box(13.05,-7.15,.94,1.64);
         break;
       case 'breakroom':
-        add('cooler',x,5.11,.6,.64);
-        add('fridge',-8.96,4.12,.88,.94);
-        add('prop_break_counter',-9,7.44,.84,1.66,-Math.PI/2);
-        add('pizza',-9,7.75,0,0,0,1.02);
+        // Fridge + water cooler paired cleanly on the north break island, counter + pizza south (>= 1.28 m lanes around).
+        add('fridge',-9.20,3.88,0,0);
+        add('cooler',-9.20,4.66,0,0);
+        box(-9.20,4.24,.88,1.56);
+        add('prop_break_counter',-9.20,7.52,.84,1.66,-Math.PI/2);
+        add('pizza',-9.20,7.83,0,0,0,1.02);
         break;
       case 'wellness':
-        add('fern',x,5.12,.66,.66);
-        add('yoga',8.24,5.76); add('yoga',9.31,5.76);
+        add('fern',8.90,4.00,.66,.66);
+        add('yoga',8.30,5.80); add('yoga',9.40,5.80);
         break;
       case 'archives':
         add('landmark_copier',x,z,.94,.9);
@@ -66,13 +71,13 @@ window.planCampus = function(layout, px) {
         add('files',-15.99,2.48,.62,.54);
         break;
       case 'meeting':
-        // Tuck chairs under the table. Stand the presentation against the east wall.
-        add('table',16.4,.3,0,0,0,0,.82);
+        // 1.2x game-scale meeting table and chairs; presentation screen against the east wall.
+        add('table',16.2,.3,0,0,0,0,.984);
         for (const sign of [-1,1]) for (const side of [-1,1])
-          add('chair',16.4+.61*sign,.3+.35*side,0,0,-sign*Math.PI/2,0,.88);
-        box(16.4,.3,1.72,1.4);
+          add('chair',16.2+.73*sign,.3+.42*side,0,0,-sign*Math.PI/2,0,1.056);
+        box(16.2,.3,2.06,1.68);
         add('screen',18.935,.26,.53,1.55,-Math.PI/2);
-        add('prop_plant',x-.72,z+.8,.46,.48,0,0,.83);
+        add('prop_plant',15.08,-3.00,.48,.48,0,0,.88);
         break;
     }
   }
@@ -82,11 +87,11 @@ window.planCampus = function(layout, px) {
     if (p.id!=='plant') continue;
     const x=p.x/px,z=p.y/px;
     if (x>15) {
-      place('meeting','prop_plant',17.54,z<0?-2.2:2.8,.48,.48);
+      place('meeting','prop_plant',17.72,z<0?-3.00:3.60,.48,.48);
     } else if(x>5) {
-      place('wellness','prop_plant',x>10?12.32:5.26,x>10?4.55:7.4,.48,.48);
+      place('wellness','prop_plant',x>10?12.92:4.88,x>10?4.00:7.60,.48,.48);
     } else {
-      place(x< -4?'accounts':'atrium','prop_plant',x< -4?-5.29:x,z,.48,.48);
+      place(x< -4?'accounts':'atrium','prop_plant',x< -4?-5.28:x,x< -4?-7.40:z,.48,.48);
     }
   }
   return {areas,chunks,solids,X,Z};

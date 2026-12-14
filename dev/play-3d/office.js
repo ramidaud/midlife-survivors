@@ -346,10 +346,11 @@ window.createOffice = function(stage, quality) {
 
     function addDeskSticker(desk, key, w, h, lx, ly, lz, lrx, lry, lrz) {
       const c = Math.cos(desk.ry), s = Math.sin(desk.ry);
-      lz = (lz-.245)*.85;
-      const wx = desk.x + lx * c + lz * s;
-      const wz = desk.z - lx * s + lz * c;
-      addSticker(key, w, lrx ? h*.85 : h, wx, ly, wz, lrx, desk.ry + lry, lrz);
+      const S = 1.2, SZ = 1.06;
+      const sx = lx * S, sy = ly * S, sz = (lz - 0.245) * SZ;
+      const wx = desk.x + sx * c + sz * s;
+      const wz = desk.z - sx * s + sz * c;
+      addSticker(key, w * S, (lrx ? h * SZ : h * S), wx, sy, wz, lrx, desk.ry + lry, lrz);
     }
 
     function toMesh(mat) {
@@ -698,34 +699,36 @@ window.createOffice = function(stage, quality) {
           {walkthrough:p.flat,motion:p.key==='landmark_copier_paper'?1:0});
       }
       for(const [x,z] of c.bridges){
-        merge.addBox(.199,.74,.68,x,0,z-.19,'mat_slate_light');
-        merge.addBox(.207,.04,.7,x,.74,z-.19,'mat_oak');
+        merge.addBox(.24,.888,.84,x,0,z-.23,'mat_slate_light');
+        merge.addBox(.25,.048,.86,x,.888,z-.23,'mat_oak');
       }
       for(const d of c.desks){
         if(high){
           const copy=desk.scene.clone(true);
-          copy.scale.z=.85;
-          copy.position.set(d.x,0,d.z+.013);
+          // 1.2x game-scale desks matching Phone height (0.58 * 1.488 = 0.86 m desktop) and 2.16 x 1.44 m footprint
+          copy.scale.set(1.2,1.488,1.06);
+          copy.position.set(d.x,0,d.z+.016);
           chunk.add(copy);
         }else{
-          const m=transform(d.x,0,d.z-.245*.85,0).scale(new T.Vector3(1,1,.85));
+          const m=transform(d.x,0,d.z-.245*1.06,0).scale(new T.Vector3(1.2,1.2,1.06));
           merge.addObject(desk.scene,m,{edgeAngle:35});
         }
+        const dy = high ? .87 : .92;
         if(d.style==='paperwork'||d.hero){
-          merge.addObject(props.prop_paper_pile,transform(d.x-.66,.77,d.z-.26,.12,.69));
+          merge.addObject(props.prop_paper_pile,transform(d.x-.79,dy,d.z-.31,.12,.82));
         }
-        if(d.style==='lunch')merge.addObject(props.pizza,transform(d.x+.55,.78,d.z-.13,-.09,.64));
+        if(d.style==='lunch')merge.addObject(props.pizza,transform(d.x+.66,dy+.01,d.z-.15,-.09,.75));
         // Pin tiny accents to the rear divider, leaving the CRT and hands clear.
         if(high && (d.style.startsWith('family') || d.style.startsWith('sticky'))){
           const family=d.style.startsWith('family');
-          const x=d.x+.47, z=d.z-.29;
-          merge.addBox(.22,.165,.024,x,.745,z,family?'mat_oak':'mat_cream');
-          merge.addBox(.18,.113,.01,x,.77,z+.016,family?'mat_sage':'mat_paper');
-          merge.addBox(.058,.053,.008,x-.039,.793,z+.025,family?'mat_cream':'mat_russet');
-          merge.addBox(.07,.036,.008,x+.035,.78,z+.025,'mat_teal');
+          const x=d.x+.56, z=d.z-.35;
+          merge.addBox(.26,.20,.028,x,.92,z,family?'mat_oak':'mat_cream');
+          merge.addBox(.22,.14,.012,x,.95,z+.018,family?'mat_sage':'mat_paper');
+          merge.addBox(.07,.064,.01,x-.046,.98,z+.028,family?'mat_cream':'mat_russet');
+          merge.addBox(.084,.044,.01,x+.042,.96,z+.028,'mat_teal');
         }
-        if(d.style==='y2009_0')merge.addObject(props.prop_paper_pile,transform(d.x+.47,.77,d.z-.18,-.13,.72));
-        if(d.hero)merge.addObject(props.walk_cables,transform(d.x,0,d.z,0),{walkthrough:true});
+        if(d.style==='y2009_0')merge.addObject(props.prop_paper_pile,transform(d.x+.56,dy,d.z-.21,-.13,.84));
+        if(d.hero)merge.addObject(props.walk_cables,transform(d.x,0,d.z,0,1.2),{walkthrough:true});
       }
       chunk.add(merge.finalize().group);
       if(!high && c.desks.length) chunk.add(buildPhoneDeskDecals(c.desks).mesh);
