@@ -418,10 +418,13 @@
     mesh.receiveShadow = false;
     mesh.renderOrder = 2;
     scene.add(mesh);
+    HUNT.stickers = [mesh];
     return { tris: pos.length / 9 };
   }
 
   // ---------------------------------------------------------------- 3-layer parallax city skyline outside left windows
+  // Hitch hunt (Claude, Dec 14): switch one thing off at a time to find the periodic ~37 ms iPhone hitch.
+  const HUNT = { stickers: [], city: [], artieStill: false };
   const skyLayers = []; // { uvAttr, v0, v1, spanU, factor, baseU }
   let lastParallaxKey = 99999;
 
@@ -469,6 +472,7 @@
       mesh.receiveShadow = false;
       mesh.renderOrder = s.ro;
       scene.add(mesh);
+      HUNT.city.push(mesh);
       skyLayers.push({ uvAttr, v0: s.v0, v1: s.v1, spanU: s.spanU, factor: s.factor, baseU: s.baseU });
     }
   }
@@ -925,7 +929,7 @@
       if (M.act) M.acts[M.act].crossFadeTo(next, 0.2, false);
       M.act = want;
     }
-    M.mixer.update(dt);
+    if (!HUNT.artieStill) M.mixer.update(dt);
     M.swarmTime.value += dt;
   }
 
@@ -1058,6 +1062,43 @@
     $('#device').textContent =
       `Device: ${dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'graphics chip not reported'} · ` +
       `screen ${screen.width}x${screen.height} · ${navigator.userAgent.includes('iPhone') ? 'iPhone' : navigator.platform}`;
+  };
+
+  // Hitch hunt: 150 Bills, Close view, ~7 s per row, one thing switched off per row.
+  const huntBtn = $('#hunt-btn');
+  if (huntBtn) huntBtn.onclick = async () => {
+    if (!ready || testing) return;
+    const before = { n: state.n, zoom: state.zoom }, tb = $('#hunt tbody');
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const show = (list, v) => list.forEach(o => { o.visible = v; });
+    const reset = () => {
+      M.artie.visible = true; HUNT.artieStill = false; sun.castShadow = true;
+      show(HUNT.city, true); show(HUNT.stickers, true);
+    };
+    const rows = [
+      ['Everything on', () => {}],
+      ['No Artie', () => { M.artie.visible = false; }],
+      ['Artie not animating', () => { HUNT.artieStill = true; }],
+      ['No shadows', () => { sun.castShadow = false; }],
+      ['No city', () => show(HUNT.city, false)],
+      ['No stickers', () => show(HUNT.stickers, false)],
+    ];
+    huntBtn.disabled = true; testing = true; tb.innerHTML = '';
+    for (const [label, apply] of rows) {
+      huntBtn.textContent = label + '...';
+      reset(); apply();
+      hero.x = -1.4; hero.z = 1.2;
+      set({ n: 150, zoom: 'close' });
+      await wait(2000);
+      testCount = 0; collectingTest = true;
+      await wait(6000);
+      collectingTest = false;
+      let worst = 0, hitches = 0;
+      for (let i = 0; i < testCount; i++) { const d = testDt[i]; if (d > worst) worst = d; if (d > 25) hitches++; }
+      tb.insertAdjacentHTML('beforeend', `<tr><td>${label}</td><td>${hitches}</td><td>${Math.round(worst)} ms</td></tr>`);
+    }
+    reset(); testing = false; set(before);
+    huntBtn.textContent = 'Hunt the hitch again'; huntBtn.disabled = false;
   };
 
   // ---------------------------------------------------------------- start
