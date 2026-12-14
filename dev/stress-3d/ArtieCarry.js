@@ -27,7 +27,7 @@ window.createArtieCarry = function (root) {
     rotation.multiply(joint.quaternion);
   }
 
-  function apply() {
+  function apply(clipName) {
     restore();
     joints.forEach((joint, i) => saved[i].copy(joint.quaternion));
     posed = true;
@@ -37,6 +37,17 @@ window.createArtieCarry = function (root) {
     source.setFromMatrixPosition(wrist.matrixWorld).applyMatrix4(inv).sub(position);
     matrix.multiplyMatrices(inv, arm.parent.matrixWorld);
     rotation.setFromRotationMatrix(matrix.extractRotation(matrix));
+
+    // Level-up already has an IK wrist path baked in Blender. Preserve its
+    // reach and level the rim between samples without pulling the elbow down.
+    if (clipName === 'Level-up') {
+      rotation.multiply(arm.quaternion).multiply(elbow.quaternion);
+      cup.copy(rotation).multiply(wrist.quaternion).multiply(socket.quaternion);
+      angles.setFromQuaternion(cup, 'YXZ');
+      cup.setFromEuler(angles.set(0, angles.y, 0, 'YXZ'));
+      wrist.quaternion.copy(rotation.invert()).multiply(cup).multiply(socketInverse);
+      return;
+    }
 
     // Follow shoulder bob and retain some stride-driven reach. A down/out pole
     // keeps the elbow clear of the ribcage even at the extremes of the swing.

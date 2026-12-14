@@ -48,3 +48,68 @@ The earlier Swarm Bill gait and spin fixes remain separate on `codex/swarm-bill-
 
 - Code read through, no bugs found. Still one batch of Bills, so phone speed should hold. iPhone check still to do.
 - **Rami's decision:** land the test page changes on `main`. Dropped the branch's game version bump (V. 2.46.5) and changelog line, because the game itself didn't change.
+
+## 2026-12-13 · Gameplay Artie (Codex)
+
+**Waiting for Rami's side-by-side motion decision.** Branch `codex/game-artie`. Dev previews only. v07 and the playable game are unchanged.
+
+- [Compare the two rigs](../../dev/stress-3d/artie.html) over HTTP. Walk and Idle share a clock across both models. Game uses Route 1's 45° / 30° camera. Close shows the full figure. Grip follows the right hand. Drag to rotate, scrub to pause, or hide the mug.
+- [300 Swarm Bills](../../dev/stress-3d/?route=1&artie=game) starts in Clean 3D at 2× with one merged room. The revised grip build showed 100 fps, 11 ms worst frame and 24 visible scene draw calls on the live meter in the local in-app browser (Apple M1 Ultra, Three r128). Calls vary with camera culling. Rami's Mac and iPhone results are pending.
+- `dev/stress-3d/models/artie-game.glb` is 830,344 bytes, 20 bones and 4,998 triangles. One skinned body (4,710 triangles, baked v07 color atlas) and a detachable mug (288) under RightHand → MugSocket. The three-step material and back-face outlines are applied in the viewer and the optional Route 1 path.
+- Rami flagged the open hand. Rebuilt a fixed gameplay grip from the v17 reference renders with three fingers through the handle, pinky below and thumb on top. Hiding the mug leaves the hand curled. The cup follows wrist tilt. Fine facial detail and finger motion are simplified.
+- Baked v07 Walking (31/30 s) and Idle (338/30 s) directly, folding the omitted neck and intermediate spine transforms into their children and keeping the toes. Compared all 20 world transforms at 32 walk and 339 idle samples in Three r128. Peak position difference was below 0.00063 mm and peak rotation difference below 0.00009°. This checks joint motion only. Hurt and level-up wait for approval.
+- SHA-256 of source `artie.glb` is `8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd`.
+- SHA-256 of `artie-game.glb` is `c69fe1f0a3c9ca16b5eb1ebaa05e5ec9284e32ae1a2ca683da421df67c2ac17a`.
+
+### 2026-12-13 · Forward mug carry (Codex)
+
+- Rami wanted a steadier forward carry and flagged the wrist and handle. Rebuilt the right hand as a continuous sculpt, joined it to the forearm with blended skin weights, shaded the finger creases and shortened the handle. The v17 ZIP has renders only. The source hand and mug hashes are in `chatgpt-artie-mug-grip.md`.
+- `ArtieCarry.js` applies two-bone IK after the v07 mixer, then solves the wrist from the desired cup orientation. Use restore before each mixer update and apply afterwards. The GLB by itself contains the original retarget and needs this layer to carry the mug upright. The right hand stays curled with Carry off. No finger animation or liquid simulation.
+- Carry is on by default in the gameplay preview and the 300-Bill link. In the comparison, turn Carry off to judge the underlying v07 swing. Grip centers each wrist independently. Rami's motion approval is still pending.
+- Checked 4,500 samples at 120 Hz with root turns, game scale and both crossfades. Maximum rim tilt was 1.93° rounded up. Restoring the overlay returned all joint quaternions exactly. The local browser meter showed 100 fps and 25 scene draws with 300 Bills. Physical iPhone review remains pending.
+- Updated `artie-game.glb` is 850,224 bytes, 4,705 body + 288 mug triangles, 20 bones. SHA-256 is `09784a3c52a681392b00b7b5718955f90a9b109f5d941c1e2e5300b4824e40a8`. v07 source unchanged.
+
+### 2026-12-13 · Individual finger controls and grip (Codex)
+
+- Blender source lives alongside the repo at `studio/3d/Artie-Grip/Artie-Grip.blend`. The isolated right hand has three controls per digit and three pose assets with thumbnails (Open, Relaxed, Coffee grip). Reopened the file and tested each of the 15 joints separately. Each moved only its own digit.
+- Baked Coffee grip onto the existing hand bone. The index, middle and ring fingers curl separately through the handle. The thumb rests across the top and the pinky supports the bottom. Corrected a pinky intersection introduced by mesh reduction. The fixed gameplay grip adds no runtime joints. Carry off still leaves a curled hand.
+- Gameplay GLB is 849,816 bytes, 4,701 body + 288 mug triangles and 20 bones. SHA-256 is `0906f7040f46bd1c92895b73f036abfb2d8ceda4235ad88284d70c7ae07ebbae`. Blender SHA-256 is `882f09627c56dbc863c6e185ba2c4b749143a910e1d868282f689c8d3dd6474c`.
+- Rechecked all 371 source poses and 4,500 carry samples. Peak tilt stayed below 1.93°. Inspected both sides in the [motion review](../../dev/stress-3d/artie.html). Motion approval remains with Rami.
+
+### 2026-12-13 · Codex to Claude · Artie's grip and high-quality rigs
+
+Rami likes the revised gameplay grip. Keep three fingers through the handle, pinky supporting the bottom and thumb on top. The forward carry is a switchable right-arm IK layer over v07. Gameplay uses the baked grip. Rami still judges the complete walk and idle side by side before the motion passes. No merge or playable integration yet.
+
+- For high-quality shots, open `~/Desktop/10 Midlife Survivors/studio/3d/Artie-Cinema-05/` on Rami's Mac. The folder includes the README and four rendered checks. `artie-cinema-05.blend` extends Cinema IV for social and devlog renders. `artie-v07-grip.blend` is a separate working copy of the in-game close-up source. The original masters, GLBs and web viewers stay unchanged.
+- Both Blender copies have 15 editable right-hand joints, Open / Relaxed / Coffee grip pose assets, a separate mug and a keyframeable Carry setting. The joined wrist surface remeshes live for rendering. It can slow playback and needs a frame-by-frame check on final shots. Keep this setup out of the mobile runtime.
+- Reopened both files, applied all three poses and checked wrist tracking and a level rim across Idle, Walking and Running with Carry enabled. Verified the constraint switches off. Cinema retains its 16 facial actions. These checks do not constitute gameplay motion approval.
+- Cinema V SHA-256 is `3b76a66f22c0c7022aa54834ddd3bd2c659bcfee71b1882dbcbeb9df6a375692`. v07 grip copy SHA-256 is `ff2192464ae95f800eb135cdfb0b971f6b13f1762323c5eb8b0a1d13fe35dfab`.
+
+## Dec 14, 2026 — Gameplay Artie reactions and cleanup
+
+Rami approved Walk and Idle. Their animation data remains byte-identical. v07 had Idle, Walking and Running only. I authored both new actions in Blender on copies of the v07 grip rig, then baked each frame onto the gameplay skeleton. Local sources live in studio/3d/Artie-Game-Moves outside Git.
+
+- Hurt lasts 0.40 s. The comparison defaults to a first-frame-relative additive copy over Walking with hips and legs excluded. Uncheck Hurt while walking for the standing clip.
+- Level-up lasts 1.03 s. Artie lifts the mug about 48 cm, nods and settles. Call carry.restore() before mixer evaluation and carry.apply(moveName) afterwards. Pass Level-up to retain the baked reach and level the rim. Mug stays on RightHand → MugSocket → Mug.
+- The comparison plays v07 Idle for both. Review pauses between repeats are outside the clips. No playable game changes.
+- Removed the inherited brown lines below the glasses on both gameplay temples. Corrected inward arm rotations in both Blender actions and tapered the shirt sides by up to 9 mm. Checked profile views and sampled forearm and hand vertices against torso triangles with Carry on and off across all four moves and walking hits. No penetration detected in those samples.
+- Verified all 45 baked poses against Blender with maximum joint error below 0.006 mm. At 31 walk offsets with 49 samples each, Hurt preserved hip and leg positions and Carry tilt stayed below 2.17 degrees. Passed 4,500 Idle/Walking crossfade samples.
+- Gameplay GLB is 880,412 bytes, 4,989 triangles including the mug, 20 bones. SHA-256 checksums follow.
+
+```
+3faa4c1ff628473f29c4f5dd6bacc1db154947dc9e595c2f92dbc970bab3bddf  artie-game.glb
+8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd  artie.glb (unchanged v07)
+b0bc7a7c3524499fc4f1d6e1cd787078eb2ffce22b66379aac687bd2c438d622  Hurt.blend
+fd95a2ccac943fc26fd6ebd497fdf98581a8837f6114f7bf6e15714070ec0dc5  Level-up.blend
+```
+
+ready for Rami
+
+### Gameplay Artie — facial reactions
+
+- Keyed v07 facial controls in local Blender copies Hurt-face.blend and Level-up-face.blend in studio/3d/Artie-Game-Moves. Transferred expression deltas onto the gameplay mesh with separate eyelid and face timing. A curved ten-triangle mouth surface adds the teeth and mouth interior during the smile.
+- Review in Face view at Hurt frame 3 and Level-up frame 15. The toon material and outline share morph weights. The face outline narrows at the eyelids and lips. No changes to body motion or original v07.
+- Checked all four clips at 121 samples each for neutral endpoints and correct peak weights, then reran Carry, walking hit and crossfade checks. 905,260 bytes, 4,999 triangles including mug, 20 bones.
+- SHA-256 for artie-game.glb is 5e8989b083646ec6ea82cd55ef75b108dde223b198af4a0a076ffcf3ed985068. Original artie.glb checksum unchanged.
+
+ready for Rami

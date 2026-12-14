@@ -2824,3 +2824,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-14: office room, Rami's calls after the gate
 - Artie's trousers stay as they are (Rami: "the trousers are good").
 - High should get lots of detail and polish. Claude drafted the High-polish prompt for Antigravity; it waits for Rami's OK.
+
+## 2026-12-14: gameplay Artie gets Hurt and Level-up (Codex, Rami, Claude)
+- Codex added a 0.4 s Hurt flinch with a wince (it plays over the walk, legs keep going) and a 1 s Level-up: mug raised, big grin. It also fixed the arm poking through the shirt and lines under the glasses.
+- Still on budget: 4,999 triangles, 20 bones, 905 KB. Walk and idle unchanged; v07 untouched.
+- Claude checked the comparison page at laptop and phone sizes: no errors. Up close the gameplay hair is spikier than v07's; at game size it reads the same.
+- Rami approved Hurt, Level-up and the faces. The comparison page on the live site now has Hurt, Level-up and a Face camera.

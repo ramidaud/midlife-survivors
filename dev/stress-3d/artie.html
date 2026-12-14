@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../../assets/ui/ms-tokens.css">
   <style>
     * { box-sizing: border-box }
+    [hidden] { display: none !important }
     body { background: var(--ms-bg); color: var(--ms-text); font: var(--ms-body)/1.4 var(--ms-font-read); margin: 0 }
     main { max-width: 72rem; margin: auto; padding: var(--ms-space-3) }
     header, section, fieldset, label { display: flex; align-items: center; gap: var(--ms-space-2); flex-wrap: wrap }
@@ -19,7 +20,7 @@
     canvas { display: block; width: 100%; height: clamp(16rem, 62vh, 65vw); touch-action: none; cursor: grab }
     figure::after { position: absolute; content: ""; inset: 0 50% 0 auto; border-left: var(--ms-border-w) solid var(--ms-line); pointer-events: none }
     figcaption { display: grid; grid-template-columns: 1fr 1fr; text-align: center; padding: var(--ms-space-2); font: var(--ms-label-m) var(--ms-font-label) }
-    fieldset { border: 0; margin: 0; padding: 0 }
+    fieldset { min-width: 0; border: 0; margin: 0; padding: 0 }
     button, label { min-height: var(--ms-touch); cursor: pointer }
     button { border: var(--ms-border-w) solid var(--ms-line); background: var(--ms-raised); color: inherit; border-radius: var(--ms-radius-m); padding-inline: var(--ms-space-3); font: inherit }
     button[aria-pressed=true] { background: var(--ms-ok); color: var(--ms-bg) }
@@ -32,12 +33,12 @@
 <main>
   <header><h1>Artie · Motion review</h1><a href="./?route=1&amp;artie=game">Try 300 Bills →</a></header>
   <section>
-    <fieldset aria-label="Motion"><button id="walk" aria-pressed="true">Walk</button><button id="idle" aria-pressed="false">Idle</button></fieldset>
-    <fieldset aria-label="Camera"><button id="iso" aria-pressed="true">Game</button><button id="close" aria-pressed="false">Close</button><button id="hand" aria-pressed="false">Grip</button></fieldset>
+    <fieldset aria-label="Motion"><button id="walk" aria-pressed="true">Walk</button><button id="idle" aria-pressed="false">Idle</button><button id="hurt" aria-pressed="false">Hurt</button><button id="level" aria-pressed="false">Level-up</button></fieldset>
+    <fieldset aria-label="Camera"><button id="iso" aria-pressed="true">Game</button><button id="close" aria-pressed="false">Close</button><button id="face" aria-pressed="false">Face</button><button id="hand" aria-pressed="false">Grip</button></fieldset>
   </section>
   <figure>
     <canvas aria-label="Original on the left, gameplay on the right"></canvas>
-    <figcaption><span>Original · v07</span><span id="variant">Gameplay · Carry</span></figcaption>
+    <figcaption><span id="reference">Original · v07</span><span id="variant">Gameplay · Carry</span></figcaption>
   </figure>
   <section>
     <button id="play">Pause</button>
@@ -46,12 +47,13 @@
     <button id="slow" aria-pressed="false">½ speed</button>
     <label><input type="checkbox" id="mug" checked>Carry</label>
   </section>
+  <label id="stride" hidden><input type="checkbox" id="moving" checked>Hurt while walking</label>
   <p role="status">Loading both rigs…</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
-<script src="ArtieLook.js"></script>
-<script src="ArtieCarry.js"></script>
-<script src="artie.js?v=3"></script>
+<script src="ArtieLook.js?v=2"></script>
+<script src="ArtieCarry.js?v=2"></script>
+<script src="artie.js?v=7"></script>
 </body>
 </html>

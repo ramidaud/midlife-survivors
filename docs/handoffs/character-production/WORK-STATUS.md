@@ -11,7 +11,7 @@ Snapshot: **14 December 2026** (updated by Claude when the branch merged into `m
 | Artie orange-mug grip inspection | None | `[built] [tested]` complete | Source is empty-handed. Four long digits share the Middle chain, and local finger webbing needs repair. All seven right-hand joints have animation tracks; preserve their varying rotation before layering new grips. |
 | Artie mug grip prototype | Codex (took over from ChatGPT) | `[built] [tested]` approved by Rami (Dec 14) | Codex's revised hand on `codex/game-artie`, plus 15 finger controls and Open / Relaxed / Coffee grip poses in the Blender working copies. |
 | Mug animation and item behaviour | Unassigned | `[pending]` grip gate passed (Dec 14) | Pickup, carry and set-down can start once Rami picks an owner. No playable-demo change. |
-| Gameplay Artie (light, for 3D) | Codex | `[built] [tested]` walk + idle approved by Rami (Dec 14) | Next: Hurt and Level-up on `codex/game-artie`, same v07 quality rule. Not merged. |
+| Gameplay Artie (light, for 3D) | Codex | `[built] [tested]` walk, idle, hurt, level-up approved by Rami (Dec 14) | Model and review page are on `main` under `dev/stress-3d/`. Not in the playable game yet. |
 | Swarm Bill walk speed | Codex | `[specified]` waiting on Rami's go | Brief: `docs/handoffs/claude-to-codex-bill-swarm.md`. |
 | Next character specification | Unassigned | `[pending]` | Select a character and fill the next-character handoff. |
 
