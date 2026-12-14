@@ -20,7 +20,7 @@
   scene.add(floor);
   const loader = new T.GLTFLoader();
   const pair = await Promise.all(['artie','artie-game'].map(async name => {
-    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?grip=6' : ''));
+    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?moves=3' : ''));
     applyArtieLook(root);
     scene.add(root);
     return { root, animations, mixer: new T.AnimationMixer(root) };
@@ -33,26 +33,43 @@
     $(a).setAttribute('aria-pressed', first);
     $(b).setAttribute('aria-pressed', !first);
   }
-  function motion(walk) {
+  const buttons = { Walking: '#walk', Idle: '#idle', Hurt: '#hurt', 'Level-up': '#level' };
+  const [original, game] = pair;
+  const clip = (model, name) => T.AnimationClip.findByName(model.animations, name);
+  // Subtract the first pose once, on a copy. Only the upper body reacts.
+  const flinch = clip(game, 'Hurt').clone();
+  flinch.tracks = flinch.tracks.filter(track => !/Hips|Leg|Foot|Toe/.test(track.name));
+  T.AnimationUtils.makeClipAdditive(flinch, 0);
+  let move, gap, elapsed, stride;
+  function start(model, animation) {
+    const action = model.mixer.clipAction(animation).reset().play();
+    action.paused = true;
+    return action;
+  }
+  function motion(name) {
     carry.restore();
-    select('#walk', '#idle', walk);
-    seconds = 0;
-    for (const model of pair) {
-      const {mixer, animations} = model;
-      mixer.stopAllAction();
-      const clip = T.AnimationClip.findByName(animations, walk ? 'Walking' : 'Idle');
-      duration = clip.duration;
-      const action = model.action = mixer.clipAction(clip);
-      action.clampWhenFinished = true;
-      action.setLoop(T.LoopOnce, 1).reset().play();
-    }
+    move = name;
+    const reaction = name === 'Hurt' || name === 'Level-up';
+    for (const [key, id] of Object.entries(buttons)) $(id).setAttribute('aria-pressed', key === name);
+    $('#stride').hidden = name !== 'Hurt';
+    $('#reference').textContent = reaction ? 'v07 · Idle' : 'Original · v07';
+    elapsed = seconds = 0;
+    // Leave a beat between one-shots so a flinch never reads as a tremor.
+    gap = name === 'Hurt' ? .85 : reaction ? .65 : 0;
+    pair.forEach(model => model.mixer.stopAllAction());
+    original.action = start(original, clip(original, reaction ? 'Idle' : name));
+    const walkingHit = name === 'Hurt' && $('#moving').checked;
+    stride = walkingHit ? start(game, clip(game, 'Walking')) : null;
+    const animation = clip(game, name);
+    game.action = start(game, walkingHit ? flinch : animation);
+    duration = animation.duration;
     slider.max = Math.round(duration * 30);
   }
   let grip = false;
   function view(near, hand = false) {
     grip = hand;
     close = near;
-    yaw = hand ? -1.49 : close ? -.85 : -Math.PI / 4;
+    yaw = hand ? -1.49 : close ? -.38 : -Math.PI / 4;
     $('#iso').setAttribute('aria-pressed', !close && !hand);
     $('#close').setAttribute('aria-pressed', close && !hand);
     $('#hand').setAttribute('aria-pressed', hand);
@@ -61,8 +78,10 @@
     running = on;
     $('#play').textContent = on ? 'Pause' : 'Play';
   }
-  $('#walk').onclick = () => motion(true);
-  $('#idle').onclick = () => motion(false);
+  for (const [name, id] of Object.entries(buttons)) {
+    $(id).onclick = () => { motion(name); play(true); };
+  }
+  $('#moving').onchange = () => { motion('Hurt'); play(true); };
   $('#iso').onclick = () => view(false);
   $('#close').onclick = () => view(true);
   $('#hand').onclick = () => view(true, true);
@@ -70,9 +89,9 @@
   $('#slow').onclick = e => e.target.setAttribute('aria-pressed', slow = !slow);
   $('#mug').onchange = e => {
     socket.visible = e.target.checked;
-    $('#variant').textContent = socket.visible ? 'Gameplay · Carry' : 'Gameplay · v07';
+    $('#variant').textContent = socket.visible ? 'Gameplay · Carry' : 'Gameplay · No mug';
   };
-  slider.oninput = () => { play(false); seconds = duration * slider.value / slider.max; };
+  slider.oninput = () => { play(false); elapsed = seconds = duration * slider.value / slider.max; };
   let x;
   canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); x = e.clientX; };
   canvas.onpointermove = e => {
@@ -89,12 +108,14 @@
   new ResizeObserver(resize).observe(canvas);
   resize();
   view(false);
-  motion(true);
-  $('p').textContent = 'Turn Carry off to compare the original arm swing. Drag to rotate both models or scrub to pause.';
+  motion('Walking');
+  $('p').textContent = 'Drag to rotate both models. Scrub to pause. Hurt and Level-up repeat with a short rest.';
   const target = new T.Vector3(), palm = new T.Vector3();
   let last = performance.now();
   function draw(now) {
-    if (running) seconds = (seconds + (now - last) * (slow ? .0005 : .001)) % duration;
+    if (running) elapsed += Math.max(0, now - last) * (slow ? .0005 : .001);
+    if (running) seconds = Math.min(duration, elapsed % (duration + gap));
+
     last = now;
     slider.value = Math.round(seconds * slider.max / duration);
     $('#frame').textContent = slider.value + ' / ' + slider.max;
@@ -106,12 +127,13 @@
     camera.left = -camera.right;
     target.set(0, .95, 0);
     carry.restore();
-    for (const {mixer, action} of pair) {
-      // Allow backward scrubbing after the last sample.
-      action.paused = false;
-      mixer.setTime(seconds);
-    }
-    if (socket.visible) carry.apply();
+    // Sample paused actions directly. Background loops keep their own cadence.
+    original.action.time = gap ? elapsed % original.action.getClip().duration : seconds;
+    if (stride) stride.time = elapsed % stride.getClip().duration;
+    game.action.time = seconds;
+    original.mixer.update(0);
+    game.mixer.update(0);
+    if (socket.visible) carry.apply(move);
     camera.position.setFromSphericalCoords(10, Math.PI / 2 - el, yaw).add(target);
     camera.lookAt(target);
     camera.updateProjectionMatrix();

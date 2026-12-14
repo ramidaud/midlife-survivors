@@ -84,3 +84,23 @@ Rami likes the revised gameplay grip. Keep three fingers through the handle, pin
 - Both Blender copies have 15 editable right-hand joints, Open / Relaxed / Coffee grip pose assets, a separate mug and a keyframeable Carry setting. The joined wrist surface remeshes live for rendering. It can slow playback and needs a frame-by-frame check on final shots. Keep this setup out of the mobile runtime.
 - Reopened both files, applied all three poses and checked wrist tracking and a level rim across Idle, Walking and Running with Carry enabled. Verified the constraint switches off. Cinema retains its 16 facial actions. These checks do not constitute gameplay motion approval.
 - Cinema V SHA-256 is `3b76a66f22c0c7022aa54834ddd3bd2c659bcfee71b1882dbcbeb9df6a375692`. v07 grip copy SHA-256 is `ff2192464ae95f800eb135cdfb0b971f6b13f1762323c5eb8b0a1d13fe35dfab`.
+
+## Dec 14, 2026 — Gameplay Artie reactions and cleanup
+
+Rami approved Walk and Idle. Their animation data remains byte-identical. v07 had Idle, Walking and Running only. I authored both new actions in Blender on copies of the v07 grip rig, then baked each frame onto the gameplay skeleton. Local sources live in studio/3d/Artie-Game-Moves outside Git.
+
+- Hurt lasts 0.40 s. The comparison defaults to a first-frame-relative additive copy over Walking with hips and legs excluded. Uncheck Hurt while walking for the standing clip.
+- Level-up lasts 1.03 s. Artie lifts the mug about 48 cm, nods and settles. Call carry.restore() before mixer evaluation and carry.apply(moveName) afterwards. Pass Level-up to retain the baked reach and level the rim. Mug stays on RightHand → MugSocket → Mug.
+- The comparison plays v07 Idle for both. Review pauses between repeats are outside the clips. No playable game changes.
+- Removed the inherited brown lines below the glasses on both gameplay temples. Corrected inward arm rotations in both Blender actions and tapered the shirt sides by up to 9 mm. Checked profile views and sampled forearm and hand vertices against torso triangles with Carry on and off across all four moves and walking hits. No penetration detected in those samples.
+- Verified all 45 baked poses against Blender with maximum joint error below 0.006 mm. At 31 walk offsets with 49 samples each, Hurt preserved hip and leg positions and Carry tilt stayed below 2.17 degrees. Passed 4,500 Idle/Walking crossfade samples.
+- Gameplay GLB is 880,412 bytes, 4,989 triangles including the mug, 20 bones. SHA-256 checksums follow.
+
+```
+3faa4c1ff628473f29c4f5dd6bacc1db154947dc9e595c2f92dbc970bab3bddf  artie-game.glb
+8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd  artie.glb (unchanged v07)
+b0bc7a7c3524499fc4f1d6e1cd787078eb2ffce22b66379aac687bd2c438d622  Hurt.blend
+fd95a2ccac943fc26fd6ebd497fdf98581a8837f6114f7bf6e15714070ec0dc5  Level-up.blend
+```
+
+ready for Rami
