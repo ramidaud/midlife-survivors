@@ -1,0 +1,5 @@
+#hud{font-size:var(--ms-label-m);column-gap:var(--ms-space-1)}
+#age,#summary{color:var(--ms-ok)}
+#summary{font:var(--ms-label-l) var(--ms-font-label)}
+#line{font-size:var(--ms-body-l);margin:var(--ms-space-3) auto var(--ms-space-4)}
+#again{width:100%}
