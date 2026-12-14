@@ -64,7 +64,7 @@ function crowdOutline(root,crowd,renderer) {
   return outline;
 }
 
-function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
+function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
                          keys,release,retry,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),bar=$('#herohp'),age=$('#age'),clock=$('#clock'),
@@ -96,7 +96,7 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
   const info={
     shift:['The Office','The 9-to-5er · Ages 40 to 65\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
     shop:['Shop','The office shop is closed for this shift. Pick up gems to earn perks while you work.'],
-    help:['How to play','Drag low on the screen or move with WASD, arrow keys or a stick. Coffee fires by itself.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age 65.']
+    help:['How to play','Drag low on the screen, hold and drag the mouse, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause: Esc, P or Start. Camera: C, mouse wheel or Y. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age 65.']
   };
   function settings(){
     document.body.classList.toggle('calm',prefs.motion);
@@ -108,13 +108,22 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     }
     for(const b of all('.seg button')){
       const key=b.parentElement.dataset.setting;
-      const on=(key==='quality'?quality:prefs[key])===b.textContent.toLowerCase();
+      const now=key==='quality'?quality:key==='camera'?lens.get():prefs[key];
+      const on=now===b.textContent.toLowerCase();
       b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);
     }
   }
   function save(){
     try {localStorage.setItem('midlife.3d.settings',JSON.stringify(prefs));} catch {}
     settings();
+  }
+  function setCamera(value){prefs.camera=value;lens.set(value);save();}
+  function toggleCamera(){setCamera(lens.get()==='wide'?'close':'wide');}
+  // Confirm: the focused button, or the screen's one primary button.
+  function activate(){
+    const f=document.activeElement;
+    if(f&&f.matches('.layer.on button:not(:disabled)'))return f.click();
+    all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
   }
   async function setQuality(value){
     if (value===quality || await changeQuality(value)){
@@ -230,8 +239,10 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
       save();
     } else if(b.closest('.seg')){
       const value=b.textContent.toLowerCase();
-      if(b.parentElement.dataset.setting==='quality')return setQuality(value);
-      prefs.stick=value;save();
+      const key=b.parentElement.dataset.setting;
+      if(key==='quality')return setQuality(value);
+      if(key==='camera')return setCamera(value);
+      prefs[key]=value;save();
     } else if(cards.includes(b)){
       chosen=cards.indexOf(b);
       cards.forEach((c,i)=>{c.classList.toggle('sel',i===chosen);c.setAttribute('aria-pressed',i===chosen);});
@@ -254,6 +265,12 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   addEventListener('pagehide',pause);
   addEventListener('pointerdown',()=>screen.classList.remove('nav'));
+  // Mouse wheel: scroll in for Close, out for Wide (during a shift).
+  addEventListener('wheel',e=>{
+    if(state!=='run'||!e.deltaY)return;
+    const want=e.deltaY<0?'close':'wide';
+    if(lens.get()!==want)setCamera(want);
+  },{passive:true});
   function move(dir){
     const buttons=all('.layer.on button:not(:disabled)').filter(b=>!b.hidden);
     const index=buttons.indexOf(document.activeElement);
@@ -269,11 +286,13 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     if(k==='escape'||k==='p'){if(!e.repeat)back();e.preventDefault();return;}
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){keys.add(k);e.preventDefault();}
+      if(k==='c'&&!e.repeat)toggleCamera();
       return;
     }
     screen.classList.add('nav');
     if(e.repeat){e.preventDefault();return;}
-    if(k.startsWith('arrow')){move(['arrowleft','arrowup'].includes(k)?-1:1);e.preventDefault();}
+    if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){move(['arrowleft','arrowup','a','w'].includes(k)?-1:1);e.preventDefault();}
+    if(k==='enter'||k===' '){activate();e.preventDefault();}
     if(state==='levelup'&&/^[123]$/.test(k))cards[+k-1].click();
   });
   function poll(){
@@ -282,15 +301,22 @@ function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality
     for(let i=0;pads&&i<pads.length;i++){
       const g=pads[i];if(!g)continue;
       const hit=i=>g.buttons[i]?.pressed;
+      // Left stick or d-pad walks. Standard mapping: 0 A, 1 B, 3 Y, 9 Start.
       pad.x=g.axes[0]||0;pad.y=g.axes[1]||0;
+      if(state==='run'&&Math.hypot(pad.x,pad.y)<OFFICE.view.deadZone){
+        pad.x=+!!hit(15)-+!!hit(14);pad.y=+!!hit(13)-+!!hit(12);
+      }
       const prev=hit(14)||hit(12)||pad.x<-.6||pad.y<-.6;
       const next=hit(15)||hit(13)||pad.x>.6||pad.y>.6;
-      const held=prev||next||hit(0)||hit(1)||hit(9);
+      const held=(state!=='run'&&(prev||next))||hit(0)||hit(1)||hit(3)||hit(9);
       if(held&&!padHeld){
-        screen.classList.add('nav');
-        if(hit(9)||hit(1))back();
-        else if(state!=='run'){
-          if(hit(0))document.activeElement?.click();else move(prev?-1:1);
+        if(state==='run'){
+          if(hit(9))back();else if(hit(3))toggleCamera();
+        } else {
+          screen.classList.add('nav');
+          if(hit(0)||(hit(9)&&state==='title'))activate();
+          else if(hit(9)||hit(1))back();
+          else if(prev||next)move(prev?-1:1);
         }
       }
       padHeld=held;break;
