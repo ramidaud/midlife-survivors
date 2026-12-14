@@ -60,3 +60,11 @@ The earlier Swarm Bill gait and spin fixes remain separate on `codex/swarm-bill-
 - Baked v07 Walking (31/30 s) and Idle (338/30 s) directly, folding the omitted neck and intermediate spine transforms into their children and keeping the toes. Compared all 20 world transforms at 32 walk and 339 idle samples in Three r128. Peak position difference was below 0.00063 mm and peak rotation difference below 0.00009°. This checks joint motion only. Hurt and level-up wait for approval.
 - SHA-256 of source `artie.glb` is `8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd`.
 - SHA-256 of `artie-game.glb` is `c69fe1f0a3c9ca16b5eb1ebaa05e5ec9284e32ae1a2ca683da421df67c2ac17a`.
+
+### 2026-12-13 · Forward mug carry (Codex)
+
+- Rami wanted a steadier forward carry and flagged the wrist and handle. Rebuilt the right hand as a continuous sculpt, joined it to the forearm with blended skin weights, shaded the finger creases and shortened the handle. The v17 ZIP has renders only. The source hand and mug hashes are in `chatgpt-artie-mug-grip.md`.
+- `ArtieCarry.js` applies two-bone IK after the v07 mixer, then solves the wrist from the desired cup orientation. Use restore before each mixer update and apply afterwards. The GLB by itself contains the original retarget and needs this layer to carry the mug upright. The right hand stays curled with Carry off. No finger animation or liquid simulation.
+- Carry is on by default in the gameplay preview and the 300-Bill link. In the comparison, turn Carry off to judge the underlying v07 swing. Grip centers each wrist independently. Rami's motion approval is still pending.
+- Checked 4,500 samples at 120 Hz with root turns, game scale and both crossfades. Maximum rim tilt was 1.93° rounded up. Restoring the overlay returned all joint quaternions exactly. The local browser meter showed 100 fps and 25 scene draws with 300 Bills. Physical iPhone review remains pending.
+- Updated `artie-game.glb` is 850,224 bytes, 4,705 body + 288 mug triangles, 20 bones. SHA-256 is `09784a3c52a681392b00b7b5718955f90a9b109f5d941c1e2e5300b4824e40a8`. v07 source unchanged.

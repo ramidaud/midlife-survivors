@@ -37,20 +37,21 @@
   </section>
   <figure>
     <canvas aria-label="Original on the left, gameplay on the right"></canvas>
-    <figcaption><span>Original · v07</span><span>Gameplay</span></figcaption>
+    <figcaption><span>Original · v07</span><span id="variant">Gameplay · Carry</span></figcaption>
   </figure>
   <section>
     <button id="play">Pause</button>
     <input id="time" type="range" aria-label="Pose" min="0" max="31" value="0">
     <output id="frame"></output>
     <button id="slow" aria-pressed="false">½ speed</button>
-    <label><input type="checkbox" id="mug" checked>Mug</label>
+    <label><input type="checkbox" id="mug" checked>Carry</label>
   </section>
   <p role="status">Loading both rigs…</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="ArtieLook.js"></script>
-<script src="artie.js"></script>
+<script src="ArtieCarry.js"></script>
+<script src="artie.js?v=3"></script>
 </body>
 </html>

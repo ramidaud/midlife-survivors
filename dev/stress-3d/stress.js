@@ -344,10 +344,13 @@
     const loader = new THREE.GLTFLoader(), got = {};
     const note = () => { const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576; meter.textContent = `Loading Artie and Bill… ${mb.toFixed(1)} MB`; };
     const load = (url, key) => new Promise((ok, fail) => loader.load(url, ok, e => { got[key] = e.loaded; note(); }, fail));
-    REAL.loading = Promise.all([load(GAME_ARTIE ? 'models/artie-game.glb?grip=2' : 'models/artie.glb', 'artie'), load('models/bill.glb', 'bill'), load('models/bill-swarm.glb', 'swarm')]).then(([a, b, sw]) => {
+    REAL.loading = Promise.all([load(GAME_ARTIE ? 'models/artie-game.glb?grip=5' : 'models/artie.glb', 'artie'), load('models/bill.glb', 'bill'), load('models/bill-swarm.glb', 'swarm')]).then(([a, b, sw]) => {
       const fit = (root, h) => { const box = new T.Box3().setFromObject(root); root.scale.setScalar(h / (box.max.y - box.min.y)); };
       REAL.artie = a.scene; fit(REAL.artie, 64);
-      if (GAME_ARTIE) applyArtieLook(REAL.artie);
+      if (GAME_ARTIE) {
+        applyArtieLook(REAL.artie);
+        REAL.carry = createArtieCarry(REAL.artie);
+      }
       REAL.artie.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
       scene.add(REAL.artie);
       REAL.artieMixer = new T.AnimationMixer(REAL.artie);
@@ -435,13 +438,16 @@
   }
   function animateReal(dt) {
     if (!REAL.artie || state.chars === 'boxes') return;
+    if (REAL.carry) REAL.carry.restore();
     const [ix, iy] = input(), want = (ix || iy) ? (REAL.artieActs.Walking ? 'Walking' : 'Running') : 'Idle';
     if (REAL.artieAct !== want && REAL.artieActs[want]) {
       const next = REAL.artieActs[want].reset().play();
       if (REAL.artieAct) REAL.artieActs[REAL.artieAct].crossFadeTo(next, .2, false);
       REAL.artieAct = want;
     }
+
     REAL.artieMixer.update(dt);
+    if (REAL.carry) REAL.carry.apply();
     // Walk uses distance alone. Preserve the time-driven Stomp for lunges.
     REAL.swarmTime.value = REAL.swarmMode.value === 2 ? REAL.swarmTime.value + dt : 0;
     if (state.chars === 'animated') for (let i = 0; i < bills.length && i < REAL.clones.length; i++) REAL.clones[i].mixer.update(dt);

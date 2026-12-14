@@ -20,17 +20,21 @@
   scene.add(floor);
   const loader = new T.GLTFLoader();
   const pair = await Promise.all(['artie','artie-game'].map(async name => {
-    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?grip=2' : ''));
+    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?grip=5' : ''));
     applyArtieLook(root);
     scene.add(root);
     return { root, animations, mixer: new T.AnimationMixer(root) };
   }));
+  const carry = createArtieCarry(pair[1].root);
+  const socket = pair[1].root.getObjectByName('MugSocket');
+  const originalHand = pair[0].root.getObjectByName(socket.parent.name);
   let seconds = 0, duration, running = true, slow = false, close = false, yaw;
   function select(a, b, first) {
     $(a).setAttribute('aria-pressed', first);
     $(b).setAttribute('aria-pressed', !first);
   }
   function motion(walk) {
+    carry.restore();
     select('#walk', '#idle', walk);
     seconds = 0;
     for (const model of pair) {
@@ -48,7 +52,7 @@
   function view(near, hand = false) {
     grip = hand;
     close = near;
-    yaw = hand ? -1.95 : close ? -.2 : Math.PI / 4;
+    yaw = hand ? -1.49 : close ? -.85 : -Math.PI / 4;
     $('#iso').setAttribute('aria-pressed', !close && !hand);
     $('#close').setAttribute('aria-pressed', close && !hand);
     $('#hand').setAttribute('aria-pressed', hand);
@@ -64,7 +68,10 @@
   $('#hand').onclick = () => view(true, true);
   $('#play').onclick = () => play(!running);
   $('#slow').onclick = e => e.target.setAttribute('aria-pressed', slow = !slow);
-  $('#mug').onchange = e => pair[1].root.getObjectByName('MugSocket').visible = e.target.checked;
+  $('#mug').onchange = e => {
+    socket.visible = e.target.checked;
+    $('#variant').textContent = socket.visible ? 'Gameplay · Carry' : 'Gameplay · v07';
+  };
   slider.oninput = () => { play(false); seconds = duration * slider.value / slider.max; };
   let x;
   canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); x = e.clientX; };
@@ -83,7 +90,8 @@
   resize();
   view(false);
   motion(true);
-  $('p').textContent = 'Drag to rotate both models. Select Game or Close to reset the angle. Scrub to pause on a pose.';
+  $('p').textContent = 'Turn Carry off to compare the original arm swing. Drag to rotate both models or scrub to pause.';
+  const target = new T.Vector3(), palm = new T.Vector3();
   let last = performance.now();
   function draw(now) {
     if (running) seconds = (seconds + (now - last) * (slow ? .0005 : .001)) % duration;
@@ -96,24 +104,26 @@
     camera.bottom = -camera.top;
     camera.right = camera.top * w / h;
     camera.left = -camera.right;
-    const target = new T.Vector3(0, .95, 0);
+    target.set(0, .95, 0);
+    carry.restore();
     for (const {mixer, action} of pair) {
       // Allow backward scrubbing after the last sample.
       action.paused = false;
       mixer.setTime(seconds);
     }
-    if (grip) {
-      // Same world-space target on both sides, halfway from wrist to cup.
-      const socket = pair[1].root.getObjectByName('MugSocket');
-      socket.getWorldPosition(target);
-      target.lerp(socket.parent.getWorldPosition(new T.Vector3()), .5);
-    }
+    if (socket.visible) carry.apply();
     camera.position.setFromSphericalCoords(10, Math.PI / 2 - el, yaw).add(target);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
     renderer.clear();
     pair.forEach((_, i) => {
       pair.forEach(({root}, j) => root.visible = j === i);
+      if (grip) {
+        if (i === 0) originalHand.getWorldPosition(target);
+        else socket.getWorldPosition(target).lerp(socket.parent.getWorldPosition(palm), .5);
+        camera.position.setFromSphericalCoords(10, Math.PI / 2 - .24, yaw).add(target);
+        camera.lookAt(target);
+      }
       renderer.setViewport(i * w, 0, w, h);
       renderer.render(scene, camera);
     });
