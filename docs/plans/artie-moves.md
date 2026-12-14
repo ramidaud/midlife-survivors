@@ -20,7 +20,7 @@
 | **Show-off** | standing still 3 s, no hit for 6 s, and at least 5 Bills defeated in those 6 s | moving or a hit | one random move from the set, never the same twice in a row |
 | Level-up | level up | | one of 3, never the same twice in a row |
 
-- **Jog is a look, not a speed boost**, unless Rami wants one (open question 1).
+- **Jog is also 8% faster** (Rami, Dec 14). A hit takes the boost away along with the jog.
 - Hurt still layers over everything, the same quick flinch as today.
 - Show-offs stay at least 10 s apart, so they feel like a reward.
 
@@ -34,5 +34,5 @@ Each job ends with Rami judging it on `dev/stress-3d/artie.html` before the next
 3. **Show-offs:** flex, finger-gun aim with the mug, blow on the mug like a smoking barrel, a tiny dad dance.
 
 ## Open questions for Rami (one at a time)
-1. Should the jog also be a small speed reward (say 8% faster), or just a look?
+1. ~~Jog speed~~ Decided Dec 14: look plus 8% faster.
 2. Are the show-off triggers right: still for 3 s, clean for 6 s, 5 kills?
