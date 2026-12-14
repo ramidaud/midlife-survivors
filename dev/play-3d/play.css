@@ -42,3 +42,4 @@ body.preview #trial{bottom:calc(env(safe-area-inset-bottom) + var(--ms-space-4))
 #diag table{width:100%;border-collapse:collapse;margin-bottom:var(--ms-space-3)}
 #diag th,#diag td{text-align:left;padding:var(--ms-space-1);border-bottom:var(--ms-border-w) solid var(--ms-line);vertical-align:top}
 #diag-status{margin:0}
+body.diag-running footer,body.diag-running #mode{display:none}

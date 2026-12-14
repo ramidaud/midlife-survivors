@@ -481,6 +481,8 @@
         }
       }
     }
+    // Frames while paused (loading, a sheet) still reach the diagnostic, flagged, so no time goes unseen.
+    else if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);

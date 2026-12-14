@@ -39,7 +39,13 @@
     panel.innerHTML = '<h1>Hitch test</h1><p id="diag-status">Put the phone down and don\'t touch it. About 5 minutes.</p>';
     document.body.appendChild(panel);
     const status = panel.querySelector('#diag-status');
-    let rec = null;
+    document.body.classList.add('diag-running'); // no quality, zoom or mode buttons while testing
+    let rec = null, hiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (!rec) return;
+      if (document.hidden) hiddenAt = performance.now();
+      else if (hiddenAt) { rec.away += performance.now() - hiddenAt; hiddenAt = 0; }
+    });
     window.PLAY_FRAME = (now, ms, sim, draw, late) => {
       if (!rec) return;
       rec.push(now - rec.start, ms, sim, draw, late);
@@ -52,25 +58,28 @@
         status.textContent = `Testing ${rows.length + 1} of ${total}: ${label}. Don't touch the phone.`;
         apply(P, key);
         await wait(SETTLE);
-        const data = []; data.start = performance.now();
+        const data = []; data.start = performance.now(); data.away = 0;
         rec = data;
         await wait(MEASURE);
+        if (hiddenAt) { data.away += performance.now() - hiddenAt; hiddenAt = performance.now(); }
         rec = null;
-        rows.push({ key, round, seconds: (performance.now() - data.start) / 1000, data, bills: P.bills });
+        rows.push({ key, round, seconds: (performance.now() - data.start - data.away) / 1000, away: data.away / 1000, data, bills: P.bills });
       }
     }
     apply(P, 'normal');
     window.PLAY_FRAME = null;
+    document.body.classList.remove('diag-running');
     report(rows, panel, P);
   };
   function summarize(list) {
-    let frames = 0, seconds = 0, hitches = 0, missed = 0, worst = 0, js = 0, jsWorst = 0;
+    let frames = 0, seconds = 0, hitches = 0, missed = 0, worst = 0, js = 0, jsWorst = 0, paused = 0, away = 0;
     const perRound = [], events = [];
     for (const row of list) {
       let h = 0; const d = row.data;
-      seconds += row.seconds;
+      seconds += row.seconds; away += row.away;
       for (let i = 0; i < d.length; i += 5) {
         const ms = d[i + 1], work = d[i + 2] + d[i + 3];
+        if (d[i + 4] < 0) paused++; // game paused (loading or a sheet): the frame still counts
         frames++; js += work; jsWorst = Math.max(jsWorst, work); worst = Math.max(worst, ms);
         missed += Math.max(0, Math.round(ms / VSYNC) - 1);
         if (ms > HITCH) {
@@ -81,7 +90,7 @@
       }
       hitches += h; perRound.push(h);
     }
-    return { frames, seconds, fps: frames / seconds, hitches, missed, worst, jsAvg: js / frames, jsWorst, perRound, events };
+    return { frames, seconds, fps: frames / seconds, hitches, missed, worst, jsAvg: js / frames, jsWorst, perRound, events, paused, away };
   }
   function report(rows, panel, P) {
     const gl = P.renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
@@ -95,11 +104,13 @@
     for (const [key, label] of CONDITIONS) {
       const s = summarize(rows.filter(r => r.key === key));
       out.rows[key] = { label, fps: +s.fps.toFixed(2), hitches: s.hitches, perRound: s.perRound, missed: s.missed,
-        worst: +s.worst.toFixed(1), jsAvg: +s.jsAvg.toFixed(2), jsWorst: +s.jsWorst.toFixed(1), seconds: +s.seconds.toFixed(1), frames: s.frames };
+        worst: +s.worst.toFixed(1), jsAvg: +s.jsAvg.toFixed(2), jsWorst: +s.jsWorst.toFixed(1), seconds: +s.seconds.toFixed(1), frames: s.frames, pausedFrames: s.paused, awaySeconds: +s.away.toFixed(1) };
       out.hitches.push(...s.events);
-      html += `<tr><td>${label}</td><td>${s.fps.toFixed(1)}</td><td>${s.hitches} (${s.perRound.join(' · ')})</td><td>${s.missed}</td><td>${Math.round(s.worst)} ms</td><td>${s.jsAvg.toFixed(1)} / ${Math.round(s.jsWorst)} ms</td></tr>`;
+      const note = s.away > 0.05 ? `<br><b>Interrupted: page hidden ${s.away.toFixed(1)} s</b>` : s.paused ? `<br><b>Interrupted: game paused ${s.paused} frames</b>` : '';
+      if (note) out.interrupted = true;
+      html += `<tr><td>${label}${note}</td><td>${s.fps.toFixed(1)}</td><td>${s.hitches} (${s.perRound.join(' · ')})</td><td>${s.missed}</td><td>${Math.round(s.worst)} ms</td><td>${s.jsAvg.toFixed(1)} / ${Math.round(s.jsWorst)} ms</td></tr>`;
     }
-    html += '</tbody></table><p>Tap Copy, then paste the results into the chat with Claude.</p><button id="diag-copy">Copy results</button> <button id="diag-again">Run again</button>';
+    html += '</tbody></table>' + (out.interrupted ? '<p><b>Some rows were interrupted (another tab, the lock screen or a button press). Run again and leave the phone alone.</b></p>' : '') + '<p>Tap Copy, then paste the results into the chat with Claude.</p><button id="diag-copy">Copy results</button> <button id="diag-again">Run again</button>';
     panel.innerHTML = html;
     window.DIAG_RESULT = out;
     const text = JSON.stringify(out);
