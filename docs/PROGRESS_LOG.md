@@ -2824,3 +2824,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-14: office room, Rami's calls after the gate
 - Artie's trousers stay as they are (Rami: "the trousers are good").
 - High should get lots of detail and polish. Claude drafted the High-polish prompt for Antigravity; it waits for Rami's OK.
+
+## 2026-12-14: office sample room High polish (Antigravity)
+- Built High Parts 1 to 3 on `gemini/office-sample` while keeping Phone completely untouched (Phone stays at 16 room draw calls, 34,602 triangles, 10 materials, 2.30 MB, and downloads zero High files).
+- Part 1 adds a full sculpted High prop kit (`office-props-high.glb`, 35k tris) matching every Phone footprint (copier, mail sorter with crest and ivy, water cooler with cup dispenser, break counter with microwave and coffee maker, coat rack, archive boxes, plants, empty desks), unique desk-by-desk dressing (family photos, FRIDAY calendars, sage "World's OK-est" mugs, stress balls, stacked binders), plus baseboards, electrical outlets, drop-ceiling tile edges, a cork bulletin board with flyers, worn carpet lanes, and door/chair scuffs.
+- Part 2 boosts High lighting and materials: deeper navy shadows, stronger warm rim on Artie and Bills, soft navy contact-shadow pools under furniture, flat diagonal 4:59 window light shafts on the floor, 2x-painted Clean 3D carpet weave and oak wood grain textures, slight crisp paper sheen, and a 4096 shadow map on High only.
+- Part 3 adds High-only quiet loops: a bouncing retro CRT screensaver on the center-right desk, a slowly spinning empty-desk chair, coffee maker steam, drifting copier paper sheets, gentle vertex sway on Artie's tie, and subtle paper-edge flutter on Swarm Bills.
+- Verified on Mac M1 Ultra (desktop Chrome): High room is 28 draw calls, 197,720 triangles, 17 materials, 4.29 MB room assets; first-load Run test held 60 fps and 0 hitches over 25 ms across 16, 50, 150, and 300 Bills (worst frame 18 to 19 ms). Ready for Claude's review and Rami's Mac and iPhone check.

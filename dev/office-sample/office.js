@@ -1294,7 +1294,8 @@
     });
     const crtMesh = new T.Mesh(crtGeo, crtMat);
     const d4 = DESKS[4];
-    crtMesh.position.set(d4.x - 0.05, 0.985, d4.z + 0.125);
+    crtMesh.position.set(d4.x - 0.05, 0.99, d4.z + 0.155);
+    crtMesh.rotation.x = -0.09;
     crtMesh.renderOrder = 3;
     group.add(crtMesh);
     calls++; tris += 2;
@@ -1491,7 +1492,7 @@
       const [deskGltf, hiPropsGltf, hiDecalTex, hiCarpet, hiWood] = await Promise.all([
         new Promise((ok, fail) => loader.load('../look-diorama/models/desk-459.glb', ok, undefined, fail)),
         new Promise((ok, fail) => loader.load('models/office-props-high.glb', ok, undefined, fail)),
-        new Promise((ok, fail) => texLoader.load('textures/high-decals.png?v=1', ok, undefined, fail)),
+        new Promise((ok, fail) => texLoader.load('textures/high-decals.png?v=2', ok, undefined, fail)),
         new Promise((ok, fail) => texLoader.load('textures/high-carpet.png?v=1', ok, undefined, fail)),
         new Promise((ok, fail) => texLoader.load('textures/high-wood.png?v=1', ok, undefined, fail)),
       ]);
