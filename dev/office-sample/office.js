@@ -42,7 +42,8 @@
   const CORRIDOR = 2.6;                            // corridor behind the far-right wall
   const DOORS = [[-4.5, -2.5], [2.5, 4.5]];        // two 2.0 m doorways for a clean loop
 
-  const state = { n: 50, zoom: 'close' };
+  const state = { n: 50, zoom: 'close', finish: 'on' };
+  const uFinish = { value: 1.0 }; // Part C lighting finish uniform (1 = On, 0 = plain Soft)
   let yaw = -45, yawGoal = -45; // camera at near-left (-x, +z): windows far left, door wall far right
   let testing = false;
 
@@ -161,10 +162,46 @@
     mat_crt:         col(P.crt),
   };
 
+  // Part C lighting finish patch for MeshToonMaterial:
+  // - Navy-tinted shadows instead of grey (when direct sun light is shadowed)
+  // - Optional baked floor/crease darkening (aCrease vertex attribute on static room geometry)
+  // - Optional faint warm rim light on characters (Artie + Swarm Bills)
+  function patchCleanFinish(mat, opts = {}) {
+    const prev = mat.onBeforeCompile;
+    const tag = 'clean-finish-' + (opts.crease ? 'c' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
+    mat.onBeforeCompile = sh => {
+      if (prev) prev(sh);
+      sh.uniforms.uFinish = uFinish;
+      if (opts.crease) {
+        sh.vertexShader = 'attribute float aCrease;\nvarying float vCrease;\n' +
+          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrease = aCrease;');
+        sh.fragmentShader = 'uniform float uFinish;\nvarying float vCrease;\n' +
+          sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, vCrease, uFinish);');
+      } else {
+        sh.fragmentShader = 'uniform float uFinish;\n' + sh.fragmentShader;
+      }
+      // Shift shadowed toon fill toward deep devlog navy instead of flat grey (+ optional faint warm rim on characters)
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        float msShadow = 1.0 - smoothstep(0.02, 0.22, dot(reflectedLight.directDiffuse, vec3(0.3333)));
+        vec3 msNavyTint = vec3(0.56, 0.66, 1.12);
+        reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, reflectedLight.indirectDiffuse * msNavyTint, msShadow * uFinish * 0.78);` +
+        (opts.rim
+          ? `\n        float msNdv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+        float msRim = smoothstep(0.45, 0.78, 1.0 - msNdv) * smoothstep(-0.15, 0.55, normal.y + 0.35);
+        reflectedLight.directDiffuse += vec3(0.95, 0.88, 0.68) * msRim * 0.26 * uFinish;`
+          : '')
+      );
+    };
+    mat.customProgramCacheKey = () => tag;
+    return mat;
+  }
+
   // Room material set (total = 7 materials, well under the 12-material limit!)
-  const solidRoomMat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps });
+  const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, key: 'room' });
   const waterMat = new T.MeshToonMaterial({ color: col(P.water), gradientMap: toonSteps, transparent: true, opacity: 0.50 });
-  const carpetMat = new T.MeshToonMaterial({ color: col(P.carpet), gradientMap: toonSteps });
+  const carpetMat = patchCleanFinish(new T.MeshToonMaterial({ color: col(P.carpet), gradientMap: toonSteps }), { key: 'carpet' });
   const edgeMat = new T.LineBasicMaterial({ color: col(P.navy) });
 
   function checkerTexture(a, b) {
@@ -185,11 +222,22 @@
   // Static geometry merger: packs ALL opaque room/desk/landmark geometry into 1 vertex-colored draw call,
   // walk-through floor clutter (no outline, no shadow) into 1 draw call, water/glass into 1, and navy edge lines into 1.
   function makeMerger() {
-    const opaqueP = [], opaqueN = [], opaqueC = [];
-    const walkP = [], walkN = [], walkC = [];
+    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [];
+    const walkP = [], walkN = [], walkC = [], walkA = [];
     const waterP = [], waterN = [];
     const edgePos = [];
     const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
+
+    function creaseAt(vy, ny) {
+      if (vy < -0.02) return 1.0; // floor slab plinth stays clean
+      let ao = 1.0;
+      if (vy < 0.32) {
+        const t = Math.max(0, vy / 0.32);
+        ao = 0.70 + 0.30 * (t * t * (3 - 2 * t));
+      }
+      if (ny < -0.35 && vy > 0.35 && vy < 0.78) ao *= 0.84; // recessed desk/counter undersides
+      return ao;
+    }
 
     function addGeo(geo, matKey, matrix, opts = {}) {
       const isWater = matKey === 'mat_water';
@@ -210,10 +258,12 @@
           walkP.push(v.x, v.y, v.z);
           walkN.push(n.x, n.y, n.z);
           walkC.push(c.r, c.g, c.b);
+          walkA.push(1.0);
         } else {
           opaqueP.push(v.x, v.y, v.z);
           opaqueN.push(n.x, n.y, n.z);
           opaqueC.push(c.r, c.g, c.b);
+          opaqueA.push(creaseAt(v.y, n.y));
         }
       };
       if (idx) {
@@ -265,6 +315,7 @@
         geo.setAttribute('position', new T.Float32BufferAttribute(opaqueP, 3));
         geo.setAttribute('normal', new T.Float32BufferAttribute(opaqueN, 3));
         geo.setAttribute('color', new T.Float32BufferAttribute(opaqueC, 3));
+        geo.setAttribute('aCrease', new T.Float32BufferAttribute(opaqueA, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -278,6 +329,7 @@
         geo.setAttribute('position', new T.Float32BufferAttribute(walkP, 3));
         geo.setAttribute('normal', new T.Float32BufferAttribute(walkN, 3));
         geo.setAttribute('color', new T.Float32BufferAttribute(walkC, 3));
+        geo.setAttribute('aCrease', new T.Float32BufferAttribute(walkA, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = false;
         mesh.receiveShadow = true;
@@ -569,7 +621,7 @@
     corGeo.translate(ROOM.x1 + CORRIDOR / 2, 0, 0);
     const chk = checkerTexture('#83a89a', '#fff0cf');
     chk.repeat.set(CORRIDOR / 0.65, D / 0.65);
-    const corMat = new T.MeshToonMaterial({ map: chk, gradientMap: toonSteps });
+    const corMat = patchCleanFinish(new T.MeshToonMaterial({ map: chk, gradientMap: toonSteps }), { key: 'corridor' });
     const cor = new T.Mesh(corGeo, corMat);
     cor.receiveShadow = true;
     cor.castShadow = false;
@@ -776,7 +828,10 @@
       o.frustumCulled = false;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach(m => { if (m.map) m.map.encoding = T.sRGBEncoding; });
-      const toon = mats.map(m => toonOf(m, { skinning: !!o.isSkinnedMesh }));
+      const toon = mats.map((m, idx) => patchCleanFinish(toonOf(m, { skinning: !!o.isSkinnedMesh }), {
+        rim: true,
+        key: 'artie-' + (o.isSkinnedMesh ? 's' : 'r') + (m.map ? 'm' : 'c') + idx,
+      }));
       o.material = Array.isArray(o.material) ? toon : toon[0];
     });
     scene.add(a);
@@ -793,11 +848,11 @@
     for (let i = 0; i < MAX_BILLS; i++) phase[i] = Math.random();
     geo.setAttribute('aBillPhase', new T.InstancedBufferAttribute(phase, 1));
     const u = { time: M.swarmTime, mode: M.swarmMode };
-    const mat = BillSwarmMotion.makeMaterial(T, new T.MeshToonMaterial({
+    const mat = patchCleanFinish(BillSwarmMotion.makeMaterial(T, new T.MeshToonMaterial({
       vertexColors: true,
       side: T.DoubleSide,
       gradientMap: toonSteps,
-    }), u);
+    }), u), { rim: true, key: 'bill-swarm-r128-v2' });
     const im = new T.InstancedMesh(geo, mat, MAX_BILLS);
     im.customDepthMaterial = BillSwarmMotion.makeMaterial(T, new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), u);
     const box = new T.Box3().setFromBufferAttribute(geo.attributes.position);
@@ -1143,11 +1198,14 @@
     Object.assign(state, opts);
     press('[data-n]', 'n', state.n);
     press('[data-zoom]', 'zoom', state.zoom);
+    press('[data-finish]', 'finish', state.finish);
+    uFinish.value = state.finish === 'on' ? 1.0 : 0.0;
     if (opts.n !== undefined && ready) spawn(state.n);
     if (zoomChanged || !lastBufW) resize();
   }
   $$('[data-n]').forEach(b => b.onclick = () => set({ n: +b.dataset.n }));
   $$('[data-zoom]').forEach(b => b.onclick = () => set({ zoom: b.dataset.zoom }));
+  $$('[data-finish]').forEach(b => b.onclick = () => set({ finish: b.dataset.finish }));
   $('#turn-l').onclick = () => { yawGoal -= 45; };
   $('#turn-r').onclick = () => { yawGoal += 45; };
   new ResizeObserver(() => renderer && resize()).observe(stage);
