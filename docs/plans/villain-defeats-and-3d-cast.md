@@ -49,5 +49,5 @@ Goal: the first five years of a run (ages 40 to 45) fully in 3D, so Rami can pla
 
 ## Decisions to bring Rami, one at a time
 1. ~~Which Bill defeat feels best~~ **Decided Dec 14: Bill's mix.**
-2. The character order above.
+2. ~~The character order~~ **Decided Dec 14: Late Fee, then Spam Likely.** The rest of the order stays a draft.
 3. Who builds (Codex for crowd villains) and when to send the first ChatGPT look brief.
