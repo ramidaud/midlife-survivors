@@ -1,3 +1,58 @@
+## 2026-12-14 · Codex · Indie diorama pass
+
+`codex/play-3d-diorama` from `origin/main` at `61d530af`. Claude reviews and merges after Rami's OK. **The physical iPhone gate is pending.**
+
+### Try it
+
+- Start at `dev/play-3d/?lens=now&tilt=1`. Both settings are the defaults for this branch. Use `tilt=0` for the original direct render. Tune `OFFICE.tiltStrength` in `data.js` from 0 to 1 (currently 0.86).
+- The original camera is orthographic. It already has parallel sightlines. The new `long` and `longer` lenses introduce mild perspective at 64 and 112 metres respectively. Each derives its vertical field of view from the current zoom and viewport, preserving the scale at the aim point. The longer lens comes closer to the parallel view.
+- Both tiers keep the antialiased scene, copy display color to an 8-bit RGB texture, blur at half width and height with five samples and composite once. The sharp band follows Artie's torso, with separate falloff to each edge. No depth sampling, offscreen MSAA, float buffers, extra grading or changes to office lighting. A failed first color copy leaves the direct view in place and flags the diagnostic.
+- One short rising word per pulse, five small stars confined to the two big pulses, a single floor ring and no camera kick. Coffee droplets, paper scraps and falling spreadsheet tiles share the existing tear and paper pools. Bill's pieces are smaller with lower arcs. The mix, timings and movement are unchanged.
+
+### Phone impacts
+
+Left is the original effect with tilt off. Right is this branch with tilt on. Each side is 390 × 844 CSS pixels, six frames after the first hit at a fixed 60 Hz. The capture harness staged six Bills in the atrium with a seeded random sequence, hid the meter and hint and used the original effect files for the left side. Coffee stayed equipped.
+
+| Coffee Splash | Dad Joke | The Word “No.” |
+|---|---|---|
+| [Before and after](../../dev/play-3d/review/diorama/coffee.png) | [Before and after](../../dev/play-3d/review/diorama/joke.png) | [Before and after](../../dev/play-3d/review/diorama/no.png) |
+
+| Remote | Spreadsheet | Podcast |
+|---|---|---|
+| [Before and after](../../dev/play-3d/review/diorama/remote.png) | [Before and after](../../dev/play-3d/review/diorama/cell.png) | [Before and after](../../dev/play-3d/review/diorama/pod.png) |
+
+### Lens comparisons
+
+Accounts Payable, close zoom, same staged frame. Phone at 390 × 844 and High at 1280 × 720 CSS pixels, both rendered at 2×.
+
+| Lens | Phone off | Phone on | High off | High on |
+|---|---|---|---|---|
+| now | [Phone 0](../../dev/play-3d/review/diorama/phone-now-0.png) | [Phone 1](../../dev/play-3d/review/diorama/phone-now-1.png) | [High 0](../../dev/play-3d/review/diorama/high-now-0.png) | [High 1](../../dev/play-3d/review/diorama/high-now-1.png) |
+| long | [Phone 0](../../dev/play-3d/review/diorama/phone-long-0.png) | [Phone 1](../../dev/play-3d/review/diorama/phone-long-1.png) | [High 0](../../dev/play-3d/review/diorama/high-long-0.png) | [High 1](../../dev/play-3d/review/diorama/high-long-1.png) |
+| longer | [Phone 0](../../dev/play-3d/review/diorama/phone-longer-0.png) | [Phone 1](../../dev/play-3d/review/diorama/phone-longer-1.png) | [High 0](../../dev/play-3d/review/diorama/high-longer-0.png) | [High 1](../../dev/play-3d/review/diorama/high-longer-1.png) |
+
+### Performance
+
+Chrome on Apple M1 Ultra, ANGLE Metal. Phone is a 780 × 1688 drawing buffer on this Mac. High is 2560 × 1440. Used `?meter=1&spot=busy&weapons=all&bills=300` with the listed counts, default lens and close zoom. Three alternating pairs of 60-frame blocks per count, measuring the last 48 frames in each block. Calls are peak meter draws. JS is simulation plus draw time. GPU is median scene-through-composite time from WebGL2 disjoint timer queries (143 or 144 samples per setting). The last column subtracts the two medians.
+
+| Tier | Bills | Calls off / on | Mean JS off / on (ms) | Peak JS on (ms) | GPU off / on (ms) | Tilt GPU (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| Phone | 16 | 36 / 38 | 1.15 / 1.09 | 2.5 | 0.744 / 0.916 | +0.172 |
+| Phone | 150 | 36 / 38 | 0.82 / 0.83 | 2.9 | 0.904 / 1.098 | +0.194 |
+| Phone | 300 | 36 / 38 | 1.07 / 1.06 | 3.7 | 1.082 / 1.289 | +0.207 |
+| High | 16 | 42 / 44 | 0.85 / 1.37 | 4.5 | 1.169 / 1.589 | +0.420 |
+| High | 150 | 42 / 44 | 1.09 / 0.88 | 1.9 | 1.360 / 1.776 | +0.416 |
+| High | 300 | 42 / 44 | 1.50 / 1.83 | 7.4 | 1.584 / 2.022 | +0.438 |
+
+The final Phone benchmark stayed below 4 ms at 300. High averaged below 4 ms but had individual spikes over it. Earlier Phone experiments with a different render path also had spikes up to 5.6 ms. The variation in JS includes scheduling and scene changes. All six final samples added two calls and recorded zero frames over 25 ms in the measured windows.
+
+### Verification
+
+- Both repository checks passed, covering 100 decks, weapon behavior and routes at all three radii.
+- Checked 504 padded chunk boxes against the active camera frustum across all lenses, both zooms, both tiers and six spots. Zero mismatches. Shadow targeting stayed within the existing snap tolerance. Reviewed the shelf fade at Records. The centered 1.75 m height changed by less than 0.4 CSS px between lenses. Off-center perspective varies slightly near walls.
+- Run `dev/play-3d/?diag=1&spot=busy` on Rami's iPhone. Both Normal totals must be at or below Empty screen in the same uninterrupted run. Tilt off isolates the cost. The report includes lens, actual tilt availability and the gate verdict. Check for shimmer, flicker and floor smears while moving as well. If Phone fails, keep tilt on High and disable it by default on Phone before merge.
+- Mac quick diagnostic only, three rounds of all eight conditions. Normal hidden, Normal with meter, Tilt off and Empty screen all had zero frames over 25 ms. Average JS was 1.24, 1.33, 1.19 and 0.82 ms respectively. The report correctly labeled this as a quick test.
+
 ## 2026-12-14 · Step 4 · First 3D weapons
 
 Branch `codex/play-3d-weapons` from `origin/main` at `7aaf9df1`. Claude reviews and merges after Rami's OK. The iPhone gate is pending.

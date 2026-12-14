@@ -1,10 +1,10 @@
 // Step 4. Three outlined solid batches plus one shared sprite sheet.
 // All geometry, texture, hit records and transform scratch live for the run.
-window.createWeaponFX=function(room,rig,h) {
+window.createWeaponFX=function(room,rig,h,effects) {
   const T=THREE, {scene,camera,col,toonSteps}=room, tau=Math.PI*2;
   const mug=rig.root.getObjectByName('MugSocket'), hand=new T.Vector3();
   const dummy=new T.Object3D(), mat=new T.Matrix4();
-  const ink=0x10142a, cream=0xfff0cf, orange=0xef9347, mint=0x6fd9c4;
+  const ink=0x10142a, cream=0xfff0cf, orange=0xef9347, mint=0x88bfaf;
   const batches=[];
   function batch(geo,material,n) {
     const m=new T.InstancedMesh(geo,material,n);
@@ -46,7 +46,7 @@ window.createWeaponFX=function(room,rig,h) {
 
   const sheet=document.createElement('canvas'), ctx=sheet.getContext('2d');
   sheet.width=sheet.height=1024;
-  const palette=['#ef9347','#e6c84f','#6fd9c4','#b8c0d4','#83d6a8','#b499ff'];
+  const palette=['#e48d50','#dbc474','#88bfaf','#b8c0d4','#83b69e','#ab9ccc'];
   const coffee=0,joke=1,no=2,tv=3,grid=4,pod=5,ha=6,word=7,wave=8,star=9,chip=10,bean=11;
   const ids={coffee,joke,no,remote:tv,cell:grid,pod};
   const dark='#10142a', paper='#fff0cf';
@@ -115,38 +115,28 @@ window.createWeaponFX=function(room,rig,h) {
     mat.scale(dummy.scale.set(size,size,1)); mat.setPosition(x,y,z);
     sprites.setMatrixAt(i,mat); sprites.count++;
   }
-  const pool=Array.from({length:240},()=>({id:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0,life:0,size:0,a:0}));
-  let cursor=0,time=0,words=0;
-  function emit(id,x,y,z,size,life,vx=0,vy=0,vz=0,a=0) {
+  const pool=Array.from({length:320},()=>({id:0,x:0,y:0,z:0,t:0,life:0,size:0}));
+  let cursor=0,time=0;
+  function emit(id,x,y,z,size,life) {
     const p=pool[cursor]; cursor=(cursor+1)%pool.length;
     p.id=id;p.x=x;p.y=y;p.z=z;p.size=size;p.life=life;p.t=0;
-    p.vx=vx;p.vy=vy;p.vz=vz;p.a=a;
   }
-  // Reserve pulse records independently of the confetti budget.
+  // One reserved word per pulse, independent of the number of contacts.
   const big=[{t:1,id:joke},{t:1,id:no}];
   function fire(kind,radius) {
     const id=ids[kind];
-    emit(id,0,0,0,.82,.21); emit(star,0,0,0,.58,.15);
-    if (!radius) return;
-    if (id===joke) words=3; // 2D blast.has: keep lettering sparse in a crowd.
+    if (!radius) return emit(id,0,0,0,.49,.13);
     const b=big[id-1];
     b.x=h.x;b.z=h.z;b.r=radius;b.t=0;
   }
   function hit(kind,x,z,dx,dz) {
     const id=ids[kind];
-    if (id===joke && words>0) {
-      words--;
-      emit(ha,x,1,z,.88,.44,dx*.65,1.5,dz*.65,(Math.random()-.5)*.65);
-    }
-    else if (id===no || id===pod || id===joke) {
-      emit(id,x,.7,z,1.03,.28);
-      if (id===pod) emit(id,x,.7,z,.65,.35);
-    } else {
-      for (let i=0;i<5;i++) {
-        const a=i*tau/5+time, v=1.1+Math.random();
-        emit(id===coffee?bean:id===grid?chip:star,x,.73,z,.16+Math.random()*.14,.23+Math.random()*.14,
-          dx*.45+v*Math.cos(a),.85+Math.random()*1.7,dz*.45+v*Math.sin(a),a);
-      }
+    emit(id,x,.78,z,.62,.17);
+    if (id===joke || id===no || id===pod) return;
+    const speed=id===coffee?.86:2.3;
+    for (let i=0;i<3;i++) {
+      const a=time+i*tau/3;
+      effects.fragment(kind,x,z,dx*.35+speed*Math.cos(a),dz*.35+speed*Math.sin(a),i/3);
     }
   }
   function tick(dt) {
@@ -155,19 +145,16 @@ window.createWeaponFX=function(room,rig,h) {
     big[0].t+=dt; big[1].t+=dt;
   }
   function blast(b) {
-    if (b.t>=.52) return;
-    const t=Math.min(1,b.t/.34),d=2.22*b.r*(1-(1-t)**3);
-    sprite(b.id,b.x,.18,b.z,d,0,1-t*t,true);
-    sprite(b.id,b.x,.23,b.z,d*.87,0,.65*(1-t),true);
-    // Camera-facing punch centred on Artie, without moving the camera.
-    if (b.t<.17) sprite(b.id,b.x,1,b.z,.95+11*b.t,0,.85*(1-b.t/.17));
-    if (b.id===joke) {
-      for (let i=0;i<12;i++) {
-        const a=i*tau/12;
-        sprite(star,b.x+Math.cos(a)*d*.41,.52,b.z+Math.sin(a)*d*.41,.32*(1-t),a);
+    if (b.t>=.32) return;
+    const t=Math.min(1,b.t/.23),d=2.22*b.r*(1-(1-t)**3);
+    if (t<1) {
+      sprite(b.id,b.x,.12,b.z,d,0,.76*(1-t*t),true);
+      for (let i=0;i<5;i++) {
+        const a=i*tau/5;
+        sprite(star,b.x+Math.cos(a)*d*.41,.52,b.z+Math.sin(a)*d*.41,.19*(1-t),a);
       }
     }
-    sprite(b.id===joke?ha:word,b.x,1.95+b.t*.92,b.z,1.22+.18*Math.sin(t*Math.PI),b.id===joke?.22:-.1,Math.min(1,(.52-b.t)*6));
+    sprite(b.id===joke?ha:word,b.x,1.93+b.t*.76,b.z,.68,0,Math.min(1,(.32-b.t)*7));
   }
   let cold=true;
   function draw(shots) {
@@ -176,7 +163,7 @@ window.createWeaponFX=function(room,rig,h) {
     if (cold) {
       cold=false;
       drop(0,0,0,0,0,1,1); remote(0,0,0,0,0,1,1); cell(0,0,0,0,0,1,1);
-      sprite(star,0,0,0,1);
+      sprite(coffee,0,0,0,1);
     }
     mug.getWorldPosition(hand);
     // Lift the firing spark towards the lens so it clears the cup rim.
@@ -185,35 +172,29 @@ window.createWeaponFX=function(room,rig,h) {
       const p=pool[i],t=p.t;
       if (t>=p.life) continue;
       const f=t/p.life;
-      if (!p.y) sprite(p.id,hand.x,hand.y+.12,hand.z,p.size*(p.id===star?1-f:.4+f),t*5,1-f*f);
-      else if (p.id<6) sprite(p.id,p.x,p.y,p.z,p.size*(.25+f),0,1-f);
-      else {
-        const text=p.id===ha;
-        sprite(p.id,p.x+p.vx*t,p.y+p.vy*t-(text?0:6*t*t),p.z+p.vz*t,
-          p.size*(text?1+.2*Math.sin(f*Math.PI):1-f*f),p.a+(text?0:t*9),Math.min(1,3-3*f));
-      }
+      if (!p.y) sprite(p.id,hand.x,hand.y+.12,hand.z,p.size*(.55+.5*f),0,1-f*f);
+      else sprite(p.id,p.x,p.y,p.z,p.size*(.25+f),0,1-f);
     }
     blast(big[0]); blast(big[1]);
     for (let i=0;i<shots.length;i++) {
       const p=shots[i],k=p.kind;
       if (!k) continue;
       const a=Math.atan2((p.dx-p.dz)*.643,p.dx+p.dz), t=p.age;
-      const y=.78+.065*Math.sin(t*12+i);
+      const y=.78+.032*Math.sin(t*12+i);
       if (k==='cell') {
-        const size=Math.min(1,t*9);
+        const size=.5+.5*Math.min(1,t*9);
         cell(p.x,y,p.z,.16*Math.sin(t*5+i),.24*Math.cos(t*6+i),size,size);
         sprite(chip,p.x-p.dz*.24,y,p.z+p.dx*.24,.13,3*t,.63);
       } else if (k==='remote') {
         remote(p.x,y,p.z,14*t,.37*Math.sin(8*t),1,1);
         const d=p.back?1:-1;
         sprite(tv,p.x+d*p.dx*.21,y,p.z+d*p.dz*.21,.31,0,.65);
-        sprite(star,p.x+d*p.dx*.4,y,p.z+d*p.dz*.4,.17,t*4);
       } else if (k==='pod') {
         for (let j=2;j>=0;j--) sprite(wave,p.x-j*p.dx*.28,y,p.z-j*p.dz*.28,
-          .84+.09*Math.sin(20*t)-.16*j,a,1-.34*j);
+          .76+.045*Math.sin(20*t)-.16*j,a,1-.34*j);
       } else {
-        const stretch=.12*Math.sin(t*23);
-        drop(p.x,y,p.z,a,0,1.12+stretch,1-stretch);
+        const stretch=.06*Math.sin(t*23);
+        drop(p.x,y,p.z,a,0,1.06+stretch,1-stretch);
         for (let j=1;j<=3;j++) sprite(bean,p.x-j*p.dx*.17,y+.045*j,p.z-j*p.dz*.17,.28-.058*j,a);
       }
     }

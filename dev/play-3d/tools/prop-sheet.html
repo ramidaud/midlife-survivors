@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>High Prop Sheet beside 4:59 Desk</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;background:#10142a;overflow:hidden;font:700 13px/1.2 system-ui,sans-serif;color:#fff0cf}
+  #hdr{position:fixed;left:20px;top:14px;z-index:10;background:rgba(23,28,53,.92);padding:8px 14px;border-radius:8px;border:2px solid #3e7775}
+  #hdr small{display:block;color:#b8c0d4;font-weight:500;margin-top:2px}
+  .tag{position:fixed;transform:translate(-50%,0);background:rgba(23,28,53,.88);color:#f2d7a1;padding:2px 7px;border-radius:4px;font-size:12px;white-space:nowrap;border:1px solid #526078}
+</style>
+</head>
+<body>
+<div id="hdr">BLENDER MINIATURE WORKSHOP: 12 HIGH PROPS BESIDE THE FULL 4:59 DESK
+  <small>Rendered in Clean 3D (3 toon steps, dark outlines, crisp shadows, devlog palette)</small>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../GLTFLoader.js"></script>
+<script src="../meshopt_decoder.js"></script>
+<script>
+(async () => {
+  const T = THREE;
+  const P = { navy:0x171c35, slate:0x303750, slateLight:0x526078, sage:0x83a89a, teal:0x3e7775, oak:0xa88b70, paper:0xfff0cf, cream:0xf2d7a1, russet:0x874c3b, crt:0x6fa87a };
+  const col = n => new T.Color(n).convertSRGBToLinear();
+  const MAT_COL = { mat_navy:col(P.navy), mat_slate:col(P.slate), mat_slate_light:col(P.slateLight), mat_sage:col(P.sage), mat_teal:col(P.teal), mat_oak:col(P.oak), mat_paper:col(P.paper), mat_cream:col(P.cream), mat_russet:col(P.russet), mat_crt:col(P.crt) };
+
+  const renderer = new T.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(P.navy);
+
+  const aspect = innerWidth / innerHeight;
+  const halfH = 5.4;
+  const camera = new T.OrthographicCamera(-halfH * aspect, halfH * aspect, halfH, -halfH, 1, 100);
+  const S = Math.SQRT1_2, elev = 40 * Math.PI / 180;
+  camera.position.set(-28 * Math.cos(elev) * S, 0.7 + 28 * Math.sin(elev), 28 * Math.cos(elev) * S);
+  camera.lookAt(0, 0.55, 0);
+
+  const toonSteps = new T.DataTexture(new Uint8Array([108,108,108,255, 192,192,192,255, 255,255,255,255]), 3, 1, T.RGBAFormat);
+  toonSteps.minFilter = toonSteps.magFilter = T.NearestFilter; toonSteps.needsUpdate = true;
+
+  scene.add(new T.AmbientLight(0xffffff, 0.195));
+  scene.add(new T.HemisphereLight(col(P.paper), col(P.slateLight), 0.46));
+  const sun = new T.DirectionalLight(0xfff4e0, 0.76);
+  sun.position.set(-10, 22, -12);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+  Object.assign(sun.shadow.camera, { left:-14, right:14, top:12, bottom:-12, near:4, far:50 });
+  scene.add(sun);
+
+  const floor = new T.Mesh(new T.PlaneGeometry(34, 34).rotateX(-Math.PI/2),
+    new T.MeshToonMaterial({ color: col(0x456070), gradientMap: toonSteps }));
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  await MeshoptDecoder.ready;
+  const loader = new T.GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  const [deskG, highG] = await Promise.all([
+    loader.loadAsync('../models/desk-459.glb'),
+    loader.loadAsync('../models/real-campus-high.glb'),
+  ]);
+
+  const edgeMat = new T.LineBasicMaterial({ color: col(P.navy) });
+  function stylize(grp, isDesk = false) {
+    grp.traverse(o => {
+      if (!o.isMesh) return;
+      if (isDesk) {
+        if (o.material.map) o.material.map.encoding = T.sRGBEncoding;
+        o.material = new T.MeshToonMaterial({ color: o.material.color, map: o.material.map, gradientMap: toonSteps });
+      } else {
+        const mKey = (o.material && o.material.name ? o.material.name : '').replace(/\.\d+$/, '');
+        const c = MAT_COL[mKey] || MAT_COL.mat_cream;
+        o.material = new T.MeshToonMaterial({ color: c, gradientMap: toonSteps });
+        const eg = new T.EdgesGeometry(o.geometry, 34);
+        o.add(new T.LineSegments(eg, edgeMat));
+      }
+      o.castShadow = o.receiveShadow = true;
+    });
+  }
+
+  // Group High Workshop props by key
+  const groups = {};
+  highG.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const k = o.name.replace(/_(navy|slate_light|slate|sage|teal|oak|paper|cream|russet|crt)(\.\d+)?$/, '');
+    (groups[k] ||= new T.Group()).add(o.clone());
+  });
+
+  // Lay out along camera-aligned grid: screen right = (+1, 0, +1)*S, screen down = (-1, 0, +1)*S
+  const ITEMS = [
+    ['__desk__',             '4:59 DESK REF (28k)', 0, 0],
+    ['server_rack',          'Server Rack (4.0k)',  1, 0],
+    ['executive_desk',       'Exec Desk (4.1k)',    2, 0],
+    ['exec_credenza',        'Credenza (2.4k)',     3, 0],
+    ['reception_counter',    'Reception (3.5k)',    4, 0],
+    ['conference_table',     'Conf Table (3.1k)',   0, 1],
+    ['car_compact_campus',   'Compact Car (1.7k)',  1, 1],
+    ['ticket_booth',         'Ticket Booth (1.5k)', 2, 1],
+    ['vending_machine',      'Vending (3.4k)',      3, 1],
+    ['coffee_cart',          'Coffee Cart (1.9k)',  4, 1],
+    ['wellness_quiet_pod',   'Quiet Pod (1.9k)',    1, 2],
+    ['wellness_massage_chair','Massage (1.6k)',     2, 2],
+    ['wellness_zen_fountain','Zen Fountain (0.9k)', 3, 2],
+  ];
+
+  const labels = [];
+  for (const [key, label, colI, rowI] of ITEMS) {
+    const u = (colI - 2.0) * 3.15;
+    const v = (rowI - 1.0) * 3.75;
+    const wx = (u - v) * S;
+    const wz = (u + v) * S;
+    let obj;
+    if (key === '__desk__') {
+      obj = deskG.scene.clone(true);
+      obj.scale.set(1.2, 1.488, 1.06);
+      stylize(obj, true);
+    } else {
+      obj = groups[key];
+      if (!obj) continue;
+      stylize(obj, false);
+    }
+    obj.position.set(wx, 0, wz);
+    scene.add(obj);
+    labels.push({ label, wx, wz });
+  }
+
+  renderer.render(scene, camera);
+
+  // Project crisp HTML labels under each prop
+  const pv = new T.Vector3();
+  for (const l of labels) {
+    pv.set(l.wx, -0.05, l.wz).project(camera);
+    const el = document.createElement('div');
+    el.className = 'tag';
+    el.textContent = l.label;
+    el.style.left = ((pv.x * 0.5 + 0.5) * innerWidth) + 'px';
+    el.style.top = ((-pv.y * 0.5 + 0.5) * innerHeight + 16) + 'px';
+    document.body.appendChild(el);
+  }
+  window.__PROP_SHEET_READY = true;
+})();
+</script>
+</body></html>

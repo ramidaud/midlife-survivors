@@ -23,6 +23,7 @@
     location.href=url;
   };
   const room=createOffice(stage,quality);
+  const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   const {scene,camera,renderer,bounds}=room;
   const loader=new T.GLTFLoader();
   const [game,swarm]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
@@ -53,7 +54,7 @@
     const unit=view[zoom]/Math.sqrt(w*h);
     camera.right=w*unit/2; camera.left=-camera.right;
     camera.top=h*unit/2; camera.bottom=-camera.top;
-    camera.updateProjectionMatrix();
+    look.project(); // Diorama
   }
   function aim(dt) {
     // Project the four viewport corners onto the floor. Stop tracking at the walls,
@@ -70,8 +71,7 @@
     cx+=(hero.x+S*(side-depth)-cx)*k;
     cz+=(hero.z+S*(side+depth)-cz)*k;
     const y=body.hero*.44;
-    camera.position.set(cx-60*cos*S,y+60*sin,cz+60*cos*S);
-    camera.lookAt(cx,y,cz);
+    look.follow(cx,y,cz,sin,cos); // Diorama
     room.updateSkyParallax(cx);
     room.follow(hero.x,hero.z);
   }
@@ -396,6 +396,13 @@
     aim(dt);
     // Step 3 clock uses active wall time, independent of the physics step cap.
     if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
+    // Age gates (Claude, Dec 14): open each door at its birthday, then let Bills route through.
+    let opened=false;
+    for (const g of room.gates||[]) {
+      if (!g.open && !g._opening && run.age>=g.age) room.openGate(g.id);
+      if (g.open && !g._routed) g._routed=opened=true;
+    }
+    if (opened) crowd.refresh();
     crowd.chase(dt); combat(dt);
     // Step 4: refill simultaneous defeats in fixed-count benchmarks only.
     for (let i=bills.length;i<test;i++) spawnBill(true);
@@ -404,7 +411,7 @@
   }
   function draw() {
     crowd.draw();drawLoot();
-    renderer.render(D.blank?empty:scene,camera);
+    look.render(D.blank?empty:scene,hero,D); // Diorama
   }
   const hp=$('#hp'), lvl=$('#level'), count=$('#count'), bar=$('#xp i');
   let oldHp,oldLevel,oldCount,oldXp;

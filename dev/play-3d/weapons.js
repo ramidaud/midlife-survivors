@@ -1,7 +1,7 @@
 // Step 4. Timings and reach from src/data/weapons.js, contact windows from
 // src/weapons_extra.js. The simulation uses metres and seconds.
 window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
-  const {pixels,coffee,mix}=OFFICE, h=hero, fx=createWeaponFX(room,rig,hero);
+  const {pixels,coffee,mix}=OFFICE, h=hero, fx=createWeaponFX(room,rig,hero,effects);
   const tau=2*Math.PI;
   let now=0, angle=0, heading=Math.PI/2, cells=0;
   // Stagger pre-equipped opening cues. New cards still fire on pickup.
