@@ -6,7 +6,7 @@
   const layers = { title: ['title'], run: ['hud'], swarm: ['hud'], levelup: ['levelup'], pause: ['pause'], results: ['results'], settings: ['settings'] };
   const dims = { pause: 1, settings: 1 };
   const pics = { title: 'office', run: 'office', levelup: 'office', swarm: 'swarm', results: 'swarm' };
-  let current = 'title', before = 'title', t = 0, xp = 0, hp = 100, timer = 0, swarmDeath = 0;
+  let score = 0, current = 'title', before = 'title', t = 0, xp = 0, hp = 100, timer = 0, swarmDeath = 0;
   const S = { haptics: true, motion: false, lefty: false };
 
   const NOTES = {
@@ -15,14 +15,14 @@
       '<b>One orange button.</b> PUNCH IN is 56 px tall, right above the home bar.',
       '<b>Today\'s shift is one row:</b> stage, ages and employee. Tap it to change.',
       '<b>Same bottom bar as the 2D game</b> (step B5).',
-      '<b>Add to Home Screen</b> runs it full screen with no Safari bars. That alone feels more like an app.'],
+      '<b>Add to Home Screen</b> (Rami: yes, Dec 14). In Safari tap Share, then Add to Home Screen: this mockup opens full screen with no Safari bars.'],
     run: ['<b>Corners only.</b> Age and timer top left (what you glance at), pause top right. The middle of the screen belongs to Artie.',
       '<b>XP is a thin line</b> just under the Dynamic Island.',
       '<b>Health lives under Artie</b> in the world, so your eyes never leave him.',
       '<b>Touch anywhere low, with either thumb.</b> The stick appears under your thumb. Direction is thumb vs. the stick, never vs. Artie or the middle of the screen.', '<b>The stick follows your thumb.</b> Slide past the rim and the base trails behind, so you never run out of stick.', '<b>A faint ring rests low in the middle</b> so you always know where to start. The words under it show in your first run only.',
       '<b>Ticker sits above the home bar,</b> never under the thumb for long.',
       '<b>One orange edge arrow</b> for anything off screen.',
-      '<b>Proposal:</b> score leaves the HUD and moves to pause and results.'],
+      '<b>Score stays on the HUD</b> (Rami, Dec 14), small and quiet under the clock, so age is still the first thing you read.'],
     swarm: ['<b>Bills are cream paper, the same color as our text.</b> So every word sits on a navy plate, never straight on the floor.',
       '<b>Artie gets an orange ring</b> on the floor, plus an outline that shows through the crowd (one extra draw).',
       '<b>Alarms go in the headline slot</b> under the HUD, far from the hero.',
@@ -34,7 +34,7 @@
     pause: ['<b>Pauses itself</b> when you switch apps, take a call or pull down Control Center.',
       '<b>The 3D world stops drawing</b> while paused. Saves battery and heat.',
       '<b>RESUME is in the thumb zone.</b> End shift asks twice.',
-      '<b>Score lives here now,</b> with age and coins.'],
+      '<b>Age, Bills and coins</b> at a glance.'],
     results: ['<b>The camera pulls up and away</b> from where you fell. The death joke comes first, numbers second.',
       '<b>The pay stub</b> is a paper card (the Memo part).',
       '<b>RETRY is under your thumb.</b> No loading screen: the office is already loaded.',
@@ -77,7 +77,7 @@
   }
   function restart(el) { el.querySelectorAll('.sheet,.card,.lv-head,.res-top,.stub,.actions,.ticker,.headline,.title-top,.title-bottom').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; }); }
 
-  function reset() { t = 0; xp = 0; hp = 100; timer = 0; swarmDeath = 0; $('#age').textContent = '40'; $('#coins').textContent = '0'; $('#slot2').hidden = true; $('#headline').hidden = true; setHp(); setTicker('TIP', 'Coffee fires by itself. You just walk.'); }
+  function reset() { t = 0; xp = 0; hp = 100; timer = 0; swarmDeath = 0; $('#age').textContent = '40'; $('#coins').textContent = '0'; score = 0; $('#score').textContent = '0'; $('#slot2').hidden = true; $('#headline').hidden = true; setHp(); setTicker('TIP', 'Coffee fires by itself. You just walk.'); }
   function setHp() { $('#herohp').style.setProperty('--hp', hp + '%'); $('#herohp').classList.toggle('low', hp < 35); screen.classList.toggle('hurt', hp < 35 && current !== 'results'); }
   function setTicker(tag, text) { const tk = $('#ticker'); tk.querySelector('.tag').textContent = tag; $('#tickertext').textContent = text; tk.style.animation = 'none'; void tk.offsetWidth; tk.style.animation = ''; }
 
@@ -161,6 +161,7 @@
     $('#clock').textContent = m + ':' + s;
     const age = 40 + Math.floor(t / 90);
     if ($('#age').textContent !== String(age)) { $('#age').textContent = age; $('#p-age').textContent = age; const a = $('.age'); a.classList.remove('bump'); void a.offsetWidth; a.classList.add('bump'); }
+    score += 40 + Math.floor(t / 2); $('#score').textContent = score.toLocaleString('en-US'); $('#r-score').textContent = score.toLocaleString('en-US');
     if (t % 3 === 0) { const c = $('#coins'); c.textContent = (parseInt(c.textContent) || 0) + 2 + 'K'; c.parentElement.classList.remove('pulse'); void c.offsetWidth; c.parentElement.classList.add('pulse'); }
     if (current === 'run') {
       xp = Math.min(100, xp + 18); $('#xpfill').style.width = xp + '%';

@@ -2875,3 +2875,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami asked for one page that lists every dev page in order. `midlifesurvivors.com/dev/` now groups them: Play, Rooms, UI, Characters and effects, Phone tests, and Decided.
 - Each page has a status chip (Building, Finished, Mockup, Decided...) and small buttons that open it with a test option already set, like Phone or High quality, the hitch test or a starting area.
 - A jump bar at the top sticks while you scroll, and every button is at least 44 px tall for the phone.
+
+## 2026-12-14: score stays, and the mockup installs (Claude, Rami)
+- Rami's calls: **score always stays on the HUD**, and **yes to Add to Home Screen** now.
+- The mockup now shows score under the clock and on the pay stub, and installs to the iPhone home screen (full screen, no Safari bars).

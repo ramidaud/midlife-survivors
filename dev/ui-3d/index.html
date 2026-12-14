@@ -5,6 +5,11 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Midlife 3D UI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#10142A">
 <title>3D UI mockup · Midlife Survivors</title>
 <link rel="icon" href="data:,">
@@ -59,6 +64,7 @@
           <div class="age-block">
             <div class="age"><span class="k">AGE</span> <span id="age">40</span></div>
             <div class="clock" id="clock">00:00</div>
+            <div class="score"><span>SCORE</span> <b id="score">0</b></div>
             <div class="slots"><span class="slot s-coffee"></span><span class="slot s-sticky" id="slot2" hidden></span></div>
           </div>
           <div class="hud-right">
@@ -113,6 +119,7 @@
         </div>
         <div class="stub">
           <p class="memo"><b>PAYROLL · RE:</b> Your pay stub</p>
+          <div class="stub-row"><span>Score</span><b id="r-score">0</b></div>
           <div class="stub-row"><span>Age reached</span><b>47</b></div>
           <div class="stub-row"><span>Bills paid</span><b>318</b></div>
           <div class="stub-row"><span>Best weapon</span><b>Coffee Splash</b></div>

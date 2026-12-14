@@ -14,7 +14,7 @@ Status: **draft for Rami.** A thinking pass, nothing built in the game. Mockup: 
 | Screen | Today (2D) | Keep | Change for 3D |
 |---|---|---|---|
 | Title | Logo art, memo strip, PUNCH IN, shift row, employee cards, bottom bar (B5) | One orange button, shift row, bottom bar | Live 3D office drifting behind it instead of a painting. Employee pick moves into the shift row's sheet |
-| HUD | Score, coins, AGE + timer, XP bar, weapon slots, pause, sound, minimap | Age first, 44 px buttons, owned slots only | Corners only. Score moves to pause and results. Health moves under Artie in the world. Minimap later (step 2 campus) |
+| HUD | Score, coins, AGE + timer, XP bar, weapon slots, pause, sound, minimap | Age first, 44 px buttons, owned slots only | Corners only. Score sits small under the clock (Rami). Health moves under Artie in the world. Minimap later (step 2 campus) |
 | Messages | Router: headline under HUD, ticker at bottom, status chips (A1-A8) | All of it | Nothing. It already fits the iPhone |
 | Level-up | Sheet + 3 cards, tap then PICK, SKIP heals (B1) | Two-tap pick, one orange button | Time ramps to a stop, camera pushes in on Artie's Level-up move, cards rise into the thumb zone, a 0.45 s tap guard |
 | Pause | Sheet: resume, summary, three rows (B2) | Same shape | Auto-pause when the app is hidden. 3D stops drawing while paused |
@@ -60,6 +60,6 @@ The 3D dev page (`dev/play-3d/`) today has a test HUD (HP, LV, Bills), Close/Wid
 
 ## 3. Decisions (one at a time)
 1. **Menus: HTML or Phaser?** **Decided Dec 14 (Rami): HTML on top of the 3D view.** The 3D page doesn't load Phaser; adding it means a second engine and a second drawing surface. HTML text stays sharp (Clean 3D rule), VoiceOver can read it, and the design system is already CSS.
-2. Score off the HUD (moves to pause and results)?
-3. Floating stick as the default?
-4. Add to Home Screen (web app manifest) now or at the 3D playtest?
+2. ~~Score off the HUD?~~ **Decided Dec 14 (Rami): score always stays on the HUD**, small under the clock.
+3. ~~Floating stick as the default?~~ **Decided Dec 14 (Rami): the touch-zone stick**, brief handed to the 3D thread.
+4. ~~Add to Home Screen?~~ **Decided Dec 14 (Rami): yes, now.** The mockup installs today; the 3D play pages get the same manifest when they're touched next.
