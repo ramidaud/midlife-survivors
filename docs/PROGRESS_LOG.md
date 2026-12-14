@@ -2765,3 +2765,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Still not steady enough on the phone, so Rami picked **Clean 3D plus the diorama's warmth, no blur**. Added it to the test page as "Warm Clean": toon steps and outlines, plus the navy model base, a warmer sun and softer shadow edges.
 - Rami still saw blocky dark smears on the floor in Warm Clean. Fix: Artie and the Bills no longer cast sun shadows (they get a soft blob shadow each, all drawn at once), and the furniture's shadows are drawn once instead of every frame. Nothing moving touches the shadow map now, so it can't smear, flicker or crawl.
 - Rami: the glitching was still about as bad, so **plain Clean 3D for now** and revisit later. Diorama and Warm Clean are parked, and CLAUDE.md doesn't change. The Antigravity brief is rewritten for plain Clean 3D (the paintings set layout, props and humor) and waits for Rami's review.
+
+## 2026-12-14: Codex's cinematic Artie gets a job (Rami, Claude)
+- Codex built "Cinema IV", a close-up Artie with yarn-textured hair and beard, 16 facial reactions and a short acting test. The files live on Rami's Mac in `studio/3d/Artie-Cinema-04/`.
+- It's the same Artie design as v07, but softer than Clean 3D, about twice as heavy, and without a mug.
+- Rami's pick: **Cinema IV is for social and devlog renders only.** v07 stays the close-up Artie in the game, so the mug grip and gameplay Artie work carry on unchanged.
