@@ -53,6 +53,8 @@ window.OFFICE = {
   tiltStrength: .86, // 0 to 1, maximum edge softness on both tiers
   phonePixelRatio: 2, // office-sample resize cap, High uses native resolution
   view: {close:7.2, wide:11.0, elevation:40, follow:.13, stick:44, deadZone:.25},
+  phoneMotion: {creepCycle:.225, dashCycle:.46, lift:.032, runLift:.068, creepLean:.15, dashLean:.44,
+    rattles:7, hops:3, hop:.072, chips:6, chipSize:.19, mark:1.53, ringVoices:3},
   navigation: {cell:.25, push:.8, turn:Math.PI*2, blend:.045},
   timing: {settle:2500, hitch:25, maxStep:.05}, // office-sample warm-up and brief
 };

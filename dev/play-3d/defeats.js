@@ -18,6 +18,9 @@ window.createDefeats = function({scene, P, col}) {
       float t = uTime - start;
       // Negative seeds mark weapon fragments. Run their arcs faster, then
       // let the tiles rest briefly. Positive seeds retain Bill's timeline.
+      // Values in [1,2) select a phone chip or the right half of the stamp atlas.
+      bool phone = seed >= 1.0;
+      if (phone) seed -= 1.0;
       bool impact = seed < 0.0;
       seed = abs(seed);
       if (!impact && MODE != 3) size *= 0.87;
@@ -25,6 +28,17 @@ window.createDefeats = function({scene, P, col}) {
       if (t < 0.0 || t > life) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }   // asleep: pushed off screen
       vec3 p = aOrigin; vec3 sc = vec3(size); mat3 R = mat3(1.0); float u = t / life;
     #if MODE == 0
+      if (phone) {
+        float flight=(aVel.y+sqrt(aVel.y*aVel.y+19.6*aOrigin.y))/9.8;
+        float t1=min(t,flight);
+        p+=aVel*t1;
+        p.y=max(.035,p.y-4.9*t1*t1);
+        R=rotY(seed*6.28+t1*9.)*rotX(t<flight?t*14.:-1.5708);
+        sc*=1.-smoothstep(.7,1.,u);
+      } else {
+      // Only the front face of the shared box is paper.
+      if(normal.z<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
+      sc.z=0.;
       // paper scrap: flung out, air drag, drifts down at a slow top speed while fluttering, then lies flat and shrinks away
       if (impact) t *= 3.0;
       float k = 7.0, e = (1.0 - exp(-k * t)) / k;
@@ -35,6 +49,7 @@ window.createDefeats = function({scene, P, col}) {
       if (y > floorY) R = rotY(seed * 6.3 + t * 2.0) * rotX(t * (6.0 + seed * 8.0)) * rotZ(t * 5.0 * (seed - 0.5));
       else R = rotY(seed * 6.3) * rotX(-1.5708);
       sc *= smoothstep(-0.02, 0.015, t) * (1.0 - smoothstep(0.75, 1.0, u));
+      }
     #elif MODE == 1
       // tear drop: a little arc, then a flat puddle that dries up
       if (impact) { t *= 2.8; life *= 2.8; }
@@ -48,6 +63,7 @@ window.createDefeats = function({scene, P, col}) {
       p += aVel * e + vec3(0.0, 0.35 * t, 0.0);
       sc *= pow(sin(3.14159 * min(u * 1.1, 1.0)), 0.6) * (0.7 + 0.6 * u);
     #else
+      vUv.x=(uv.x+(phone?1.:0.))*.5;
       // PAID stamp: slams down big, settles, sits on the carpet, fades at the end
       R = rotY(-0.785 + (seed - 0.5) * 0.6) * rotX(-1.5708);   // tilted a little, reads upright on screen
       p.y = 0.016 + seed * 0.008;
@@ -109,16 +125,20 @@ window.createDefeats = function({scene, P, col}) {
   }
   // ---------------------------------------------------------------- PAID stamp texture
   function stampTexture() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
     const g = c.getContext('2d');
     g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 10;
     g.strokeRect(12, 12, 232, 104);
     g.font = '64px Silkscreen, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('PAID', 128, 68);
+    g.strokeRect(268, 12, 232, 104);
+    g.font='bold 49px Arial, sans-serif';
+    g.fillText('CALL',384,46);
+    g.fillText('ENDED',384,90);
     // rub out a few specks so it reads as ink, not a sticker
     g.globalCompositeOperation = 'destination-out';
     let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 90; i++) { g.beginPath(); g.arc(r() * 256, r() * 128, 1 + r() * 3.5, 0, 6.3); g.fill(); }
+    for (let i = 0; i < 180; i++) { g.beginPath(); g.arc(r() * 512, r() * 128, 1 + r() * 3.5, 0, 6.3); g.fill(); }
     const t = new T.CanvasTexture(c); t.anisotropy = 4; return t;
   }
 
@@ -152,6 +172,29 @@ window.createDefeats = function({scene, P, col}) {
     osc.frequency.exponentialRampToValueAtTime(to,t+duration*.65);
     voice(osc,t,volume,duration);
   }
+  // A short, interruptible double trill. Bound simultaneous calls even in a wall event.
+  const calls=new Map();
+  function ring(b,on) {
+    if (!ac) return;
+    const previous=calls.get(b), t=ac.currentTime;
+    if (previous) {
+      previous.stop(t);
+      calls.delete(b);
+    }
+    if (!on || calls.size>=OFFICE.phoneMotion.ringVoices) return;
+    const osc=ac.createOscillator(), gain=ac.createGain();
+    osc.type='triangle';
+    const duration=OFFICE.spamCall.ringPauseMs/1000;
+    for (let i=0;i<12;i++) {
+      const start=t+duration*i/12;
+      osc.frequency.setValueAtTime(i%2?1046:784,start);
+      gain.gain.setValueAtTime(i===5?0:.045,start);
+    }
+    osc.connect(gain).connect(ac.destination);
+    calls.set(b,osc);
+    osc.onended=()=>{if(calls.get(b)===osc) calls.delete(b);gain.disconnect();};
+    osc.start(t);osc.stop(t+duration);
+  }
   function pop(count) {
     if (!ac) return;
     const t=ac.currentTime;
@@ -181,7 +224,7 @@ window.createDefeats = function({scene, P, col}) {
   }
 
     // the four pools
-    const scrap = new T.PlaneGeometry(1, 0.72);
+    const scrap = new T.BoxGeometry(1, 0.72, .34);
     const drop = new T.IcosahedronGeometry(1, 0);
     const pools = {
       paper: makePool(scrap, 512, 0),
@@ -195,10 +238,23 @@ window.createDefeats = function({scene, P, col}) {
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   function defeat(b) {
+    if (b.kind==='spamCall') ring(b,false);
     b.dying=true; b.t=0;
     b.x=b.px; b.z=b.pz;
   }
   function finish(b,count) {
+    if (b.kind==='spamCall') {
+      const M=OFFICE.phoneMotion;
+      for (let i=0;i<M.chips;i++) {
+        const a=(i+Math.random()*.5)*2*Math.PI/M.chips, speed=rnd(1.1,2.5);
+        emit(pools.paper,b.x,.48,b.z,Math.cos(a)*speed,rnd(1,2.4),Math.sin(a)*speed,
+          now,rnd(.73,.95),M.chipSize*rnd(.8,1.25),1+Math.random(),i%3?C.slateLight:C.sage);
+      }
+      burstPuff(b,3,.13,.8);
+      emit(pools.stamp,b.x,0,b.z,0,0,0,now+mix.stamp-mix.pop,mix.ink,
+        M.mark,1+Math.random(),C.stampInk);
+      return;
+    }
     // Step 3. Pinwheel scraps reuse both existing paper and puff pools.
     if (b.fee) {
       burstPaper(b,8,.7);
@@ -243,7 +299,7 @@ window.createDefeats = function({scene, P, col}) {
       coffee?coffeeInk:tile?cellInk:C.cream);
   }
 
-  return {fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
+  return {ring, fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
     uTime.value = now += dt;
     for (const k in pools) flush(pools[k]);
   }};

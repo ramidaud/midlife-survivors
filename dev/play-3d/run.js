@@ -49,11 +49,20 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
     b.orbit=Math.hypot(hero.x-b.x,hero.z-b.z);
     b.nextPing=OFFICE.groupChat.fireEveryMs*(.5+.5*b.phase);
   }
+  // ?meter=1&bills=300&spam=1 keeps a reproducible half-phone stress mix.
+  const mixed=test && params.get('spam')==='1';
   function kindForSpawn() {
+    if (mixed) {
+      // Replacing only fallen Bills must not turn the entire test into phones.
+      let phones=0;
+      for (const b of bills) if (b.kind==='spamCall') phones++;
+      return phones*2<bills.length ? 'spamCall' : 'bill';
+    }
     return test && age===44 && bills.length%3===0 ? 'lateFee' : roll();
   }
   function spawn(b,kind) {
     init(b,kind);
+    if (mixed && kind==='spamCall') b.life=Math.random()*(OFFICE.spamCall.ringAfterMs+OFFICE.spamCall.ringPauseMs);
     if (test) b.born-=Math.random()*(b.fee ? 6 : overdue.overdueAfterMs/1000);
   }
   const {camera,bounds}=room, S=Math.SQRT1_2;
@@ -127,6 +136,11 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
     for (let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
       if (b.dying) continue;
+      if (mixed) {
+        // Recycle completed dashes for sustained stress without changing real waves.
+        if (b.kind==='spamCall' && b.spent) init(b,b.kind);
+        continue;
+      }
       const life=seconds-b.born;
       if (b.fee && test && life>=6) {
         const kind=roll();
