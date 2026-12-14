@@ -304,7 +304,7 @@
     sticky1:      [8,   616, 240, 240],
     sticky2:      [264, 616, 240, 240],
     sticky3:      [520, 616, 240, 240],
-    sticky4:      [776, 616, 240, 240],
+    microSign:    [776, 616, 240, 240],
     floorMemo:    [8,   872, 240, 144],
   };
 
@@ -355,48 +355,49 @@
       addSticker(key, w, h, wx, ly, wz, lrx, desk.ry + lry, lrz);
     }
 
-    // 1. Every desk gets its green CRT screen glow + 4:59 digital desk clock face + lived-in sticky notes
+    // 1. Fewer, bolder, phone-readable stickers (about 2x larger for 440 px phone Close view)
     for (let i = 0; i < DESKS.length; i++) {
       const d = DESKS[i];
-      // CRT screen glow (front screen face is at local z = +0.073 -> lift to +0.089)
-      addDeskSticker(d, 'crtScreen', 0.34, 0.24, -0.10, 1.042, 0.089, 0, 0, 0);
-      // 4:59 digital desk clock face (local clock face at (-0.60, 0.818, -0.119) rotY=+0.18 -> lift 15 mm along normal)
-      addDeskSticker(d, 'deskClock', 0.148, 0.076, -0.597, 0.818, -0.102, 0, 0.18, 0);
+      // Crisp green CRT screen glow on every occupied workstation
+      addDeskSticker(d, 'crtScreen', 0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
 
       if (d.hero) {
-        // Hero 4:59 workstation: "DO NOT TOUCH MY MUG" sign, coffee ring stain, and 2 sticky notes
-        addDeskSticker(d, 'mugSign',    0.31, 0.31,  0.36, 1.01, -0.344, 0, 0, -0.04);
-        addDeskSticker(d, 'sticky4',    0.15, 0.15, -0.52, 1.04, -0.344, 0, 0,  0.08);
-        addDeskSticker(d, 'sticky2',    0.14, 0.14,  0.67, 1.05, -0.344, 0, 0, -0.09);
-        addDeskSticker(d, 'coffeeRing', 0.20, 0.20,  0.68, 0.772, 0.20, -Math.PI / 2, 0, 0.4);
-      } else if (i % 2 === 1) {
-        addDeskSticker(d, 'sticky1',    0.15, 0.15,  0.42, 1.03, -0.344, 0, 0,  0.07);
-        addDeskSticker(d, 'sticky2',    0.14, 0.14, -0.54, 1.01, -0.344, 0, 0, -0.06);
-      } else {
-        addDeskSticker(d, 'sticky4',    0.15, 0.15,  0.38, 1.02, -0.344, 0, 0, -0.08);
-        addDeskSticker(d, 'coffeeRing', 0.18, 0.18,  0.65, 0.772, 0.18, -Math.PI / 2, 0, 1.2);
+        // Hero 4:59 desk: bold phone-readable desk clock, big "NO TOUCH MY MUG!" sign, big coffee ring
+        addDeskSticker(d, 'deskClock',  0.30, 0.16, -0.58, 0.90, -0.10, 0, 0.18, 0);
+        addDeskSticker(d, 'mugSign',    0.52, 0.50,  0.42, 1.06, -0.34, 0, 0, -0.04);
+        addDeskSticker(d, 'coffeeRing', 0.32, 0.32,  0.64, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
+      } else if (i === 1) {
+        // Mid-left island front desk: one bold "4:59!" sticky
+        addDeskSticker(d, 'sticky1',    0.28, 0.28,  0.44, 1.05, -0.34, 0, 0,  0.06);
+      } else if (i === 4) {
+        // Center-right island front desk: bold checklist sticky + coffee ring
+        addDeskSticker(d, 'sticky2',    0.28, 0.28,  0.44, 1.05, -0.34, 0, 0, -0.07);
+        addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 1.1);
+      } else if (i === 6) {
+        // Far-right desk: bold "4:59!" sticky
+        addDeskSticker(d, 'sticky1',    0.28, 0.28, -0.54, 1.05, -0.34, 0, 0, -0.05);
       }
     }
 
-    // 2. "OUT OF TONER" sticky note on the jammed copier (copier body left face x = 2.79, lift 15 mm to x = 2.775)
-    addSticker('sticky3', 0.20, 0.20, 2.775, 0.68, 4.44, 0, -Math.PI / 2, -0.09);
+    // 2. Bold "JAM!" sticky note on the jammed copier (left face facing camera)
+    addSticker('sticky3', 0.36, 0.36, 2.775, 0.68, 4.44, 0, -Math.PI / 2, -0.08);
 
-    // 3. 4:59 Wall Clock on the far-right wall above the water cooler (wall inner face x = 10.0, lift 15 mm to 9.985)
-    addSticker('wallClock', 0.64, 0.64, 9.985, 2.02, 0.0, 0, -Math.PI / 2, 0);
+    // 3. HERO 4:59 WALL CLOCK: big and readable even in Whole room view (far-right wall, above water cooler)
+    addSticker('wallClock', 1.12, 1.12, 9.985, 1.98, -0.55, 0, -Math.PI / 2, 0);
 
-    // 4. Framed Hallway Prints (far-right office wall + corridor back wall, lifted 15 mm)
-    addSticker('printMtn',     0.96, 0.65, 9.985,  1.72,  1.45, 0, -Math.PI / 2, 0);
-    addSticker('printSkyline', 1.08, 0.72, 9.985,  1.72, -5.72, 0, -Math.PI / 2, 0);
-    addSticker('printSkyline', 1.56, 1.04, 12.585, 1.72,  0.0,  0, -Math.PI / 2, 0);
-    addSticker('printMtn',     0.98, 0.66, 12.585, 1.72, -3.50, 0, -Math.PI / 2, 0);
-    addSticker('printMtn',     0.98, 0.66, 12.585, 1.72,  3.50, 0, -Math.PI / 2, 0);
+    // 4. Framed Hallway Prints (bold scale on main far-right wall + corridor back wall)
+    addSticker('printMtn',     1.12, 0.76, 9.985,  1.76,  1.45, 0, -Math.PI / 2, 0);
+    addSticker('printSkyline', 1.24, 0.84, 9.985,  1.76, -5.72, 0, -Math.PI / 2, 0);
+    addSticker('printSkyline', 1.72, 1.15, 12.585, 1.76,  0.0,  0, -Math.PI / 2, 0);
+    addSticker('printMtn',     1.12, 0.76, 12.585, 1.76, -3.50, 0, -Math.PI / 2, 0);
+    addSticker('printMtn',     1.12, 0.76, 12.585, 1.76,  3.50, 0, -Math.PI / 2, 0);
 
     // 5. Walk-through floor memos near the jammed copier (flat, no outline, no shadow, lifted 12 mm + polygonOffset)
     const memos = [
-      [2.15, 5.45, 0.26, 0.18,  0.35],
-      [3.92, 5.88, 0.24, 0.16, -0.55],
-      [2.62, 6.18, 0.25, 0.17,  0.88],
-      [-5.55, 5.38, 0.22, 0.15,  0.28],
+      [2.15, 5.45, 0.34, 0.23,  0.35],
+      [3.92, 5.88, 0.32, 0.22, -0.55],
+      [2.62, 6.18, 0.33, 0.22,  0.88],
+      [-5.55, 5.38, 0.30, 0.20,  0.28],
     ];
     for (let i = 0; i < memos.length; i++) {
       const m = memos[i];
@@ -757,7 +758,7 @@
     return Promise.all([
       loadGLB('models/desk-459-light.glb', 'desk'),
       loadGLB('models/office-props.glb', 'props'),
-      loadTex('textures/decal-atlas.png?v=3', 'decals'),
+      loadTex('textures/decal-atlas.png?v=4', 'decals'),
       loadTex('textures/skyline-layers.png?v=3', 'skyline'),
       loadGLB('../stress-3d/models/artie.glb', 'artie'),
       loadGLB('../stress-3d/models/bill-swarm.glb', 'bill'),
