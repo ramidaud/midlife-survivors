@@ -32,17 +32,15 @@ window.createCrowd = function(room, src, hero, bills) {
   }
   flood();
   // Route 1 gait. Only forward travel advances a foot, never time or a sideways shove.
-  const u = {time:{value:0}, mode:{value:1}};
   let mesh;
   src.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
   const geo = mesh.geometry.clone();
-  const phase = new T.InstancedBufferAttribute(new Float32Array(MAX_BILLS),1).setUsage(T.DynamicDrawUsage);
-  geo.setAttribute('aBillPhase',phase);
-  const mat = patchCleanFinish(BillSwarmMotion.makeMaterial(T, new T.MeshToonMaterial({
+  const gait=createWalk(T,geo,MAX_BILLS);
+  const mat = patchCleanFinish(gait.material(new T.MeshToonMaterial({
     vertexColors:true, side:T.DoubleSide, gradientMap:toonSteps
-  }),u), {rim:true,key:'bill-walk'});
+  })), {rim:true,key:'bill-table-walk'});
   const billMesh = new T.InstancedMesh(geo,mat,MAX_BILLS);
-  billMesh.customDepthMaterial = BillSwarmMotion.makeMaterial(T,new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}),u);
+  billMesh.customDepthMaterial = gait.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
   const box = new T.Box3().setFromBufferAttribute(geo.attributes.position);
   const swarmScale = BILL_H/(box.max.y-box.min.y);
   const walk = BillSwarmMotion.settings.walk, cycle = swarmScale*walk.stride/walk.duty;
@@ -109,7 +107,7 @@ window.createCrowd = function(room, src, hero, bills) {
   function draw() {
     for (let i = 0; i < bills.length; i++) {
       const b = bills[i];
-      phase.setX(i,b.phase);
+      gait.pose(i,b.phase);
       tint.copy(b.flash>0 ? hit : white);
       let scale = swarmScale;
       if (b.dying) {
@@ -125,7 +123,8 @@ window.createCrowd = function(room, src, hero, bills) {
       billMesh.setColorAt(i,tint);
     }
     billMesh.count=bills.length;
-    phase.needsUpdate=billMesh.instanceMatrix.needsUpdate=billMesh.instanceColor.needsUpdate=true;
+    gait.upload(bills.length);
+    billMesh.instanceMatrix.needsUpdate=billMesh.instanceColor.needsUpdate=true;
   }
   billMesh.setColorAt(0,white);
   billMesh.instanceColor.setUsage(T.DynamicDrawUsage);

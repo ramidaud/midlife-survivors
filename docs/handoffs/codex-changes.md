@@ -148,4 +148,10 @@ ready for Rami
 - Restored the office sample's 2× canvas cap on Phone. High keeps native resolution. Verified both quality switches in Chrome at 440 × 760 (3×) and 1366 × 768 (1×). The second iPhone run held 150 Bills for 30.019 seconds at 60.0 fps, but five frames exceeded 25 ms, worst 30 ms.
 - With chase warm-up and simpler Bill transforms (47c13791), Rami's iPhone held 150 Bills for 30.003 seconds at 60.0 fps. One 34 ms frame at 9.085 seconds missed the gate. The preceding game update and render submission took 7 ms. Cause unconfirmed. Leave unmerged.
 
+## 2026-12-14 · Swarm walk rendering (Codex)
+
+- Repeat run of 47c13791 at 150 Bills averaged 59.5 fps. All 13 hitches fell between 12.334 and 15.659 seconds, worst 42 ms. The preceding frame's update and submission took 5 to 7 ms. The earlier 9-second hitch did not repeat. Cause unknown.
+- Precomputed 512 samples of the approved walk. Both the visible crowd and its shadows use the same sample per Bill, selected by distance walked. Phone and High keep their resolution and the full 150 Bills.
+- Chrome compared 12 poses against the original and checked both layouts with no console errors. The physical iPhone gate is still open.
+
 ready for Rami
