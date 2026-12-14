@@ -3,15 +3,17 @@
   const T=THREE, $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
   const {pixels,player,coffee,gem,level,spawn,body,view,mix,timing}=OFFICE;
   const params=new URLSearchParams(location.search);
+  // Step 7. URL overrides win over saved display preferences.
+  const prefs=shiftPreferences(params);
   const start=campusStart(params);
   const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches;
   let quality=['phone','high'].includes(params.get('q')) ? params.get('q') :
-    touch || innerWidth<1024 ? 'phone' : 'high';
-  const meter=$('#meter'), stage=$('#stage'), hint=$('#hint'), sheet=$('dialog');
+    prefs.quality || (touch || innerWidth<1024 ? 'phone' : 'high');
+  const meter=$('#meter'), stage=$('#stage'), hint=$('#hint');
   meter.hidden=params.get('meter')!=='1';
   const test=meter.hidden ? 0 : T.MathUtils.clamp(parseInt(params.get('bills'),10)||0,0,spawn.max);
   const stressPhones=test && params.get('spam')==='1';
-  const preview=params.get('payoff')==='1';
+  const preview=params.get('dev')==='1' && params.get('payoff')==='1';
   const mode=$('#mode'), pay=$('#pay');
   document.body.classList.toggle('touch',touch);
   document.body.classList.toggle('preview',preview);
@@ -25,20 +27,25 @@
   };
   const room=createOffice(stage,quality);
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
+  look.setTilt(prefs.tilt);
   const {scene,camera,renderer,bounds}=room;
   const loader=new T.GLTFLoader();
   const [game,swarm,phone]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
     loader.loadAsync('models/bill-swarm.glb'),loader.loadAsync('models/spam-likely.glb'),room.load(),document.fonts.load('16px Silkscreen')]);
+  const resetGates=captureDoors(room);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
     walking:false,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[];
   const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,swarm.scene,hero,bills,phone.scene,effects);
+  if (!prefs.sound) effects.sound(false);
+  const fresh={...hero};
   let elapsed=0, playing=false, celebration=0;
   const clamp=T.MathUtils.clamp, S=Math.SQRT1_2;
   const elevation=view.elevation*Math.PI/180, sin=Math.sin(elevation), cos=Math.cos(elevation);
   let cx=start.x, cz=start.z, zoom='close';
   // Diagnostic switches (diag.js, ?diag=1). All off in normal play.
   const D={ratio:0, noEvents:false, blank:false}, empty=new T.Scene();
+  let ui;
   function resize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if (!w || !h) return;
@@ -55,6 +62,7 @@
     const unit=view[zoom]/Math.sqrt(w*h);
     camera.right=w*unit/2; camera.left=-camera.right;
     camera.top=h*unit/2; camera.bottom=-camera.top;
+    ui?.invalidate();
     look.project(); // Diorama
   }
   function aim(dt) {
@@ -80,8 +88,8 @@
     for (const b of all('[data-'+attr+']')) b.setAttribute('aria-pressed',b.dataset[attr]===value);
   }
   pressed('quality',quality);
-  for (const b of all('[data-quality]')) b.onclick=async()=>{
-    const q=b.dataset.quality;
+  for (const b of all('[data-quality]')) b.onclick=()=>ui.quality(b.dataset.quality);
+  async function changeQuality(q){
     if (!playing || quality===q) return;
     playing=false;
     $('#curtain').hidden=false;
@@ -94,7 +102,8 @@
       url.searchParams.set('q',q);
       history.replaceState(null,'',url);
       renderer.compile(scene,camera);
-      draw(); await frame(); draw(); await frame();
+      draw(); await frame();
+      return true;
     } catch (error) {
       console.error(error);
       hint.hidden=false;hint.textContent="Could not switch quality. Check your connection.";
@@ -114,82 +123,51 @@
   // the lower 70%. Direction is thumb vs. the stick's own base, and the base
   // trails the thumb past the rim so turning around is instant.
   const keys=new Set(), stick=$('#stick'), knob=$('#stick i'), rest=$('#rest');
-  let pointer=null, ox,oy,sx=0,sy=0, padLatch=false;
+  let pointer=null, ox,oy,sx=0,sy=0;
   function release() { pointer=null; sx=sy=0; stick.hidden=true; rest.classList.remove('steering'); }
   stage.onpointerdown=e=>{
-    if (preview || !playing || pointer!==null || e.clientY<innerHeight*.3) return;
+    if (preview || !playing || !ui.running || celebration>0 || pointer!==null || e.clientY<innerHeight*.3) return;
+    // Step 7. A fixed base stays anchored when the thumb leaves the rim.
+    const fixed=prefs.stick==='fixed';
+    if (fixed) {
+      const r=rest.getBoundingClientRect();
+      ox=r.left+r.width/2; oy=r.top+r.height/2;
+      if (Math.hypot(e.clientX-ox,e.clientY-oy)>view.stick*2) return;
+    }
     pointer=e.pointerId; stage.setPointerCapture(pointer);
-    ox=e.clientX; oy=e.clientY;
-    stick.style.left=ox+'px'; stick.style.top=oy+'px';
-    knob.style.left=knob.style.top='50%'; stick.hidden=false;
-    rest.classList.add('steering');
+    if (!fixed) {ox=e.clientX; oy=e.clientY;}
+    stick.style.transform='translate('+ox+'px,'+oy+'px) translate(-50%,-50%)';
+    stick.hidden=false;
+    rest.classList.add('steering'); stage.onpointermove(e);
   };
   stage.onpointermove=e=>{
     if (pointer!==e.pointerId) return;
     let x=e.clientX-ox,y=e.clientY-oy;
     const d=Math.hypot(x,y),r=view.stick;
     if (d>r) {
-      ox=e.clientX-x/d*r; oy=e.clientY-y/d*r; x=x/d*r; y=y/d*r;
-      stick.style.left=ox+'px'; stick.style.top=oy+'px';
+      if (prefs.stick!=='fixed') {ox=e.clientX-x/d*r; oy=e.clientY-y/d*r;} x=x/d*r; y=y/d*r;
+      stick.style.transform='translate('+ox+'px,'+oy+'px) translate(-50%,-50%)';
     }
     sx=x/r; sy=y/r;
-    knob.style.left=50+50*sx+'%'; knob.style.top=50+50*sy+'%';
+    knob.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
   };
   stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>{if(pointer===e.pointerId) release();};
   addEventListener('blur',()=>{keys.clear();release();});
   addEventListener('pointerdown',effects.audioInit,{once:true});
   addEventListener('keydown',effects.audioInit,{once:true});
-  const cards=all('#cards button'), again=$('#again');
-  // Step 4: keep the sheet and its input bindings.
-  const deck=createDeck(hero,params);
+  // Step 7. The UI owns menu navigation, the guard and the shift lifecycle.
+  let deck=createDeck(hero,params);
   function showChoices(ended,killer) {
-    release(); keys.clear();
-    if (ended) run.result(killer); // Step 3 terminal sheet
-    else if (!deck.deal(cards)) return;
-    else $('h1').textContent='Level '+hero.level;
-    $('#cards').hidden=ended; again.hidden=!ended;
-    sheet.showModal();
-    (ended?again:cards.find(b=>!b.disabled)).focus();
+    if (ended) ui.finish(killer);
+    else ui.promote(deck);
   }
-  sheet.oncancel=e=>e.preventDefault();
-  cards.forEach((button,i)=>button.onclick=()=>{
-    deck.pick(i);
-    sheet.close(); stage.focus();
-  });
-  function select(dir) {
-    const available=cards.filter(b=>!b.disabled);
-    if (again.hidden) available[(available.indexOf(document.activeElement)+dir+available.length)%available.length].focus();
-  }
-  addEventListener('keydown',e=>{
-    const key=e.key.toLowerCase();
-    if (sheet.open) {
-      if (e.repeat) {e.preventDefault();return;}
-      if (key.startsWith('arrow')) {e.preventDefault();select(['arrowup','arrowleft'].includes(key)?-1:1);}
-      if (again.hidden && /^[123]$/.test(key)) cards[+key-1].click();
-    } else if (key.startsWith('arrow') || ['w','a','s','d'].includes(key)) {
-      e.preventDefault();keys.add(key);
-    }
-  });
   addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
   function input(dt) {
     let x=+ (keys.has('d')||keys.has('arrowright')) - (keys.has('a')||keys.has('arrowleft'));
     let y=+ (keys.has('s')||keys.has('arrowdown')) - (keys.has('w')||keys.has('arrowup'));
     if (pointer!==null) {x=sx;y=sy;}
-    const pads=navigator.getGamepads?.();
-    for(let i=0;pads && i<pads.length;i++) {
-      const g=pads[i]; if (!g) continue;
-      const ax=g.axes[0]||0,ay=g.axes[1]||0, press=g.buttons[0]?.pressed;
-      const left=g.buttons[14]?.pressed||g.buttons[12]?.pressed||ax<-.6||ay<-.6;
-      const right=g.buttons[15]?.pressed||g.buttons[13]?.pressed||ax>.6||ay>.6;
-      if (sheet.open && !padLatch) {
-        if (press) document.activeElement.click();
-        else if (left||right) select(left?-1:1);
-      }
-      padLatch=left||right||press;
-      if (Math.hypot(ax,ay)>view.deadZone) {x=ax;y=ay;}
-      break;
-    }
-    if (sheet.open || celebration>0) return;
+    if (ui.padMoving) {x=ui.x;y=ui.y;}
+    if (!ui.running || celebration>0) return;
     const length=Math.hypot(x,y), px=hero.x,pz=hero.z;
     if (length>view.deadZone) {
       const step=hero.speed*run.slow/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow
@@ -308,7 +286,7 @@
         hero.xp-=hero.need;hero.level++;
         hero.need=Math.round(hero.need*level.growth)+level.step;
         hero.walking=false;hero.face=-Math.PI/4;
-        rig.play('Level-up');celebration=rig.duration;
+        rig.play('Level-up');celebration=rig.duration; ui.beginPromotion();
         break;
       }
     }
@@ -375,11 +353,12 @@
       return;
     }
     input(dt);
-    if (sheet.open) return;
+    if (!ui.running) return;
     if (celebration>0) {
-      rig.tick(hero,dt,true);
+      ui.push(1-celebration/rig.duration);
+      rig.tick(hero,dt*(1-(1-celebration/rig.duration)**3),true);
       celebration-=dt;
-      if (celebration<=0) showChoices(false);
+      if (celebration<=0) {ui.push(1);showChoices(false);}
       return;
     }
     elapsed+=dt;
@@ -410,37 +389,19 @@
     crowd.draw();drawLoot();
     look.render(D.blank?empty:scene,hero,D); // Diorama
   }
-  const hp=$('#hp'), lvl=$('#level'), count=$('#count'), bar=$('#xp i');
-  let oldHp,oldLevel,oldCount,oldXp;
-  const areaLabel=$("#area");
-  let area,until=0;
-  function locationCue() {
-    let a;
-    for (let i=0;i<OFFICE_LAYOUT.departments.length;i++) {
-      const d=OFFICE_LAYOUT.departments[i];
-      if (Math.abs(hero.x*pixels-d.x)<=d.width/2 && Math.abs(hero.z*pixels-d.y)<=d.height/2) {a=d;break;}
-    }
-    if(a!==area){
-      area=a;
-      if(a){
-        areaLabel.replaceChildren();
-        const b=document.createElement('b');
-        b.textContent=a.name;
-        areaLabel.append(b,' · ',a.joke);
-        areaLabel.hidden=false;until=elapsed+4;
-      }
-    }
-    if(elapsed>until && !areaLabel.hidden)areaLabel.hidden=true;
+  // Step 7. Reset mutable run state without creating a second renderer or scene.
+  function retry() {
+    while (bills.length) {const b=bills.pop();effects.ring(b,false);reserve.push(b);}
+    while (gems.length) spareGems.push(gems.pop());
+    for (const key in hero) if (!(key in fresh)) delete hero[key];
+    Object.assign(hero,fresh);
+    for (const p of hero.pings) p.left=0;
+    deck=createDeck(hero,params);
+    resetGates(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
-  function hud() {
-    run.displayAge();
-    if(!test && !preview && !run.doors.speaking) locationCue(); // Step 6 ticker priority
-    if (oldHp!==hero.hp) {oldHp=hero.hp;hp.textContent='HP '+hero.hp+'/'+player.hp;}
-    if (oldLevel!==hero.level) {oldLevel=hero.level;lvl.textContent='Lv '+hero.level;}
-    if (oldCount!==bills.length) {oldCount=bills.length;count.textContent=bills.length+(bills.length===1?' Bill':' Bills');}
-    if (oldXp!==hero.xp) {oldXp=hero.xp;bar.style.transform='scaleX('+hero.xp/hero.need+')';}
-    if (!hint.hidden && (run.doors.speaking || hero.walking || elapsed>5 || test)) hint.hidden=true;
-  }
+  ui=createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
+    keys,release,retry,aim,stage,preview,test,resetTime(){last=performance.now();}});
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
   for (let i=0;i<spawn.max;i++) spawnBill(true);
@@ -467,21 +428,27 @@
   if (!preview) for (let i=0;i<test;i++) spawnBill(true);
   draw();
   await frame();
-  hint.textContent=touch?'Drag anywhere low on the screen to walk. Coffee fires automatically.':'Move with WASD, arrows or a stick. Coffee fires automatically.';
   let work=0; // Step 4: same simulation + render interval as diag.js.
   let last=await frame(), since=last,frames=0,hitches=0,worst=0;
   if (preview) {hint.hidden=true;arrange(1);}
-  playing=true; hud(); $('#curtain').hidden=true;
+  playing=true; ui.start(); $('#curtain').hidden=true;
   document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=work=0;});
   function loop(now) {
     const ms=Math.max(0,now-last);last=now;
     if (playing && !document.hidden) {
       const t0=performance.now();
-      simulate(Math.min(timing.maxStep,ms/1000),ms/1000);
+      const dt=Math.min(timing.maxStep,ms/1000);
+      ui.poll();
+      const active=ui.running;
+      if (active) simulate(dt,ms/1000);
+      else if (!ui.animate(dt)) {
+        if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
+        requestAnimationFrame(loop);return;
+      }
       const t1=performance.now();
       draw();
       const t2=performance.now();
-      hud();
+      ui.hud();
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;

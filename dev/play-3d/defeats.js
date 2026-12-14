@@ -146,11 +146,20 @@ window.createDefeats = function({scene, P, col}) {
   // Group simultaneous hits into one chord and one short rising run.
   // Keep the voice count bounded even when 50 gems reach Artie together.
   let ac, noise, lastPop=-10, lastGem=-10, streak=0, note=0;
+  // Step 7. Muting the bus also silences already scheduled rings.
+  let muted=false,bus;
+  function sound(on) {
+    muted=!on;
+    if (on) audioInit();
+    if (bus) bus.gain.value=on?1:0;
+  }
   function audioInit() {
+    if (muted) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!ac) {
       ac = new AC();
+      bus=ac.createGain(); bus.connect(ac.destination);
       noise = ac.createBuffer(1, Math.ceil(ac.sampleRate*.09), ac.sampleRate);
       const d=noise.getChannelData(0);
       for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
@@ -162,7 +171,7 @@ window.createDefeats = function({scene, P, col}) {
     gain.gain.setValueAtTime(0,t);
     gain.gain.linearRampToValueAtTime(peak,t+.003);
     gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    node.connect(gain).connect(ac.destination);
+    node.connect(gain).connect(bus);
     node.start(t);node.stop(t+duration);
   }
   function tone(t,from,to,volume,duration,type='sine') {
@@ -190,7 +199,7 @@ window.createDefeats = function({scene, P, col}) {
       osc.frequency.setValueAtTime(i%2?1046:784,start);
       gain.gain.setValueAtTime(i===5?0:.045,start);
     }
-    osc.connect(gain).connect(ac.destination);
+    osc.connect(gain).connect(bus);
     calls.set(b,osc);
     osc.onended=()=>{if(calls.get(b)===osc) calls.delete(b);gain.disconnect();};
     osc.start(t);osc.stop(t+duration);
@@ -299,7 +308,7 @@ window.createDefeats = function({scene, P, col}) {
       coffee?coffeeInk:tile?cellInk:C.cream);
   }
 
-  return {ring, fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
+  return {sound,ring, fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
     uTime.value = now += dt;
     for (const k in pools) flush(pools[k]);
   }};

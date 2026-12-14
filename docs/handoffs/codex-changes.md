@@ -429,3 +429,33 @@ ready for Rami
 - Export uses only the six requested character colors plus exact magenta. Each occupied view is 100 pixels high, starts at row 6 and ends at row 105. The enlargement repeats each logical pixel in a 4x4 block.
 - Claude next: inspect the illustrated anatomy and base width against the brief, strip magenta, and package in `art/merch/` for Kevin. Baseline and outer height are normalized; exact head/body proportions, disc geometry, profile consistency and printability are not certified by this image export. The supplied Meshy GLB was left unchanged.
 - Art handoff only. No game run, telemetry, code, runtime version or loader BUILD changes. Fold this art status into ROADMAP, PROGRESS_LOG, GAME_DESIGN and LEARNING_NOTES as relevant when accepting the handoff.
+
+## 2026-12-14 | Step 7, the 3D run UI (Codex)
+
+Branch `codex/play-3d-ui` from `d9f32cbe`. Claude reviews and merges after Rami's OK. The lighting checkout and the protected office, campus, model and texture files are untouched.
+
+- PUNCH IN starts in the live office. The HUD tracks age, clock, score, XP and owned weapons. The ring and heartbeat bar follow Artie's projected feet. A skinned rim draws through the crowd. Swarm headlines and door or area stories use separate slots.
+- Level-up slows the pose into a close-up. Pick a card and confirm with PICK after the 450 ms guard, or SKIP to heal 2 HP. Pause stops drawing after the sheet frame. Settings save locally. Results and RETRY reuse the loaded office and reset the route map, gates, deck, effects and combat pools.
+- The 3D run has one shift and no shop inventory, coin ledger or reroll entitlement. The shift and shop rows explain availability. Scores shows the local best. Extras opens controls. The pay stub uses actual stats. Scoring uses the Midlife year, annual payoff cap, perk bonus and Retirement bonus. No leaderboard writes.
+- Use `?dev=1` for Close/Wide, Phone/High and Try payoffs. The diagnostic skips the title. The manifest and Apple icon are local.
+
+### Checks
+
+Chrome on M1 Ultra Metal, 390 × 844, Phone, 150 Bills, busy spot. Timed controller polling and HUD JavaScript averaged **0.037 ms/frame** over 600 frames, p95 **0.10 ms**. From PUNCH IN in a normal lobby run, 300 frames averaged **0.069 ms** with a **0.20 ms** p95. This excludes browser compositing and GPU work. Paired renders of the same frame showed **30 calls without the rim, 31 with it** including tilt. Effect counts vary during a run. The quick diagnostic showed zero frames over 25 ms across all nine rows in all three rounds.
+
+Checked all eight screens at 390 × 844, 430 × 932, 820 × 1180, 1180 × 820, 1366 × 768 and short 844 × 390. Used emulated touch, keyboard and simulated Gamepad API inputs. Verified fixed and floating sticks, 2 HP skip, two-tap and keyboard picks, hidden-page pause, idle renderer, quality swaps, age override, retry and payoff controls. All four local gameplay checks passed. Screenshots use the real renderer with controlled crowd, HP, XP, clock and end conditions for repeatable coverage.
+
+Rami still needs to check physical iPhone haptics, Home Screen launch, a hardware controller and the full `dev/play-3d/?diag=1&spot=busy` gate. Compare both Normal rows with Empty, then play from PUNCH IN through RETRY.
+
+| Screen | 390 × 844 | 1366 × 768 |
+|---|---|---|
+| Title | [Phone](../../dev/play-3d/review/ui/phone-title.png) | [Desktop](../../dev/play-3d/review/ui/desktop-title.png) |
+| HUD in a swarm | [Phone](../../dev/play-3d/review/ui/phone-swarm.png) | [Desktop](../../dev/play-3d/review/ui/desktop-swarm.png) |
+| Low health | [Phone](../../dev/play-3d/review/ui/phone-low.png) | [Desktop](../../dev/play-3d/review/ui/desktop-low.png) |
+| Level-up | [Phone](../../dev/play-3d/review/ui/phone-levelup.png) | [Desktop](../../dev/play-3d/review/ui/desktop-levelup.png) |
+| Pause | [Phone](../../dev/play-3d/review/ui/phone-pause.png) | [Desktop](../../dev/play-3d/review/ui/desktop-pause.png) |
+| Settings | [Phone](../../dev/play-3d/review/ui/phone-settings.png) | [Desktop](../../dev/play-3d/review/ui/desktop-settings.png) |
+| Death | [Phone](../../dev/play-3d/review/ui/phone-death.png) | [Desktop](../../dev/play-3d/review/ui/desktop-death.png) |
+| Retirement | [Phone](../../dev/play-3d/review/ui/phone-retirement.png) | [Desktop](../../dev/play-3d/review/ui/desktop-retirement.png) |
+
+ready for Rami

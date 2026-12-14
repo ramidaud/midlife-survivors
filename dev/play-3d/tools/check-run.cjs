@@ -45,11 +45,13 @@ for(let t=1;t<=1125;t++) {
 }
 assert.deepEqual(floods,[2,4,5,6]);
 assert.equal(new Set(stories).size,6);
-run.result();
-assert.match(nodes['#summary'].textContent,/65.0 · 18:45/);
+assert.equal(run.age,65);
+assert.equal(run.seconds,1125);
+assert.equal(run.score,50000);
+assert.match(run.result(),/five/);
 for (const kind of kinds) {
-  run.result(kind);
-  assert.ok(DEATHS[kind].some(s=>nodes['#line'].textContent.endsWith(s)));
+  const line=run.result(kind);
+  assert.ok(DEATHS[kind].some(s=>line.endsWith(s)));
 }
 const jump=game('speed=10');
 assert.equal(jump.run.tick(112.5,noop),true);
@@ -131,3 +133,17 @@ for (let i=0;i<300;i++) assert.ok(place().x<5);
 assert.equal(place(),undefined);
 assert.equal(bills.length,300);
 console.log('Blocked formation rejected, slots recycled, hard cap held.');
+
+// Step 7. Retry clears clock, rewards, payoff score and both message slots.
+run.reset();
+assert.equal(run.age,40);
+assert.equal(run.score,0);
+assert.equal(nodes['#area'].hidden,true);
+assert.equal(nodes['#alarm'].hidden,true);
+run.pay({fee:true});
+assert.equal(run.paid,0);
+for(let i=0;i<404;i++)run.pay({fee:false});
+assert.equal(run.score,801);
+run.reset();
+assert.equal(run.paid,0);
+assert.equal(run.score,0);

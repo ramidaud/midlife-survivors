@@ -4,26 +4,146 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>4:59 · Midlife Survivors</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Midlife 3D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#10142A">
+<title>Midlife Survivors 3D</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ms-tokens.css">
-<link rel="stylesheet" href="play.css">
-<link rel="stylesheet" href="run.css">
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
-<main id="stage" tabindex="-1" aria-label="Office"></main>
-<header>
-  <div id="hud"><span id="age"></span><b id="hp"></b><span id="level"></span><span id="count"></span>
-    <div id="xp"><i></i></div>
-  </div>
-  <aside id="alarm" role="status" hidden><b></b><span></span></aside>
-  <button id="mode">Try payoffs</button>
-  <output id="meter" hidden></output>
-</header>
-<div id="stick" hidden><i></i></div>
-<div id="rest" aria-hidden="true"></div>
-<aside id="area" role="status" aria-live="polite" hidden></aside>
-<footer>
+<div id="screen">
+  <main id="stage" tabindex="-1" aria-label="Office"></main>
+  <div id="marker" hidden aria-hidden="true"><div id="beacon"></div><div id="herohp"><i></i></div></div>
+  <div id="lowhp" aria-hidden="true"></div>
+      <!-- TITLE -->
+      <section class="layer" id="title">
+        <div class="title-top">
+          <p class="memo"><b>INTERNAL MEMO · RE:</b> Surviving 40 to 65</p>
+          <h1 class="logo">MIDLIFE<br>SURVIVORS</h1>
+          <p class="sub">Survive from 40 to 65. Retirement is waiting.</p>
+        </div>
+        <div class="title-bottom">
+          <button class="row shift" data-go="shift">
+            <span class="row-ico ico-desk"></span>
+            <span class="row-text"><b>The Office · Ages 40 to 65</b><small>The 9-to-5er. Starts with Coffee Splash.</small></span>
+            <span class="chev"></span>
+          </button>
+          <button class="btn primary big" data-go="run">PUNCH IN</button>
+          <nav class="bar">
+            <button data-go="shop"><span class="ico ico-coin"></span>SHOP</button>
+            <button data-go="scores"><span class="ico ico-cup"></span>SCORES</button>
+            <button data-go="help"><span class="ico ico-star"></span>EXTRAS</button>
+            <button data-go="settings"><span class="ico ico-gear"></span>SETTINGS</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- HUD -->
+      <section class="layer" id="hud">
+        <div class="xp"><i id="xpfill"></i></div>
+        <div class="hud-row">
+          <div class="age-block">
+            <div class="age"><span class="k">AGE</span> <span id="age">40</span></div>
+            <div class="clock" id="clock">00:00</div>
+            <div class="score"><span>SCORE</span> <b id="score">0</b></div>
+            <div class="slots" aria-label="Owned weapons"></div>
+          </div>
+          <div class="hud-right">
+            <button class="round" data-go="pause" aria-label="Pause"><span class="ico-pause"></span></button>
+          </div>
+        </div>
+        <aside class="headline" id="alarm" role="alert" hidden><b></b><span></span></aside>
+        <aside class="ticker" id="area" role="status" hidden></aside>
+        <div id="rest" aria-hidden="true"></div>
+        <div id="stick" hidden><i></i></div>
+        <p id="hint" hidden></p>
+      </section>
+
+      <!-- LEVEL-UP -->
+      <section class="layer" id="levelup">
+        <div class="spot" aria-hidden="true"></div>
+        <div class="lv-head"><p class="kicker">PROMOTION · LEVEL 3</p><h2>Pick a perk</h2></div>
+        <div class="sheet">
+          <div class="cards" id="cards">
+            <button class="card"><b></b><small></small></button>
+            <button class="card"><b></b><small></small></button>
+            <button class="card"><b></b><small></small></button>
+          </div>
+          <div class="actions">
+
+            <button class="btn quiet" id="skip">SKIP · +2 HP</button>
+            <button class="btn primary" id="pick" disabled>PICK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE -->
+      <section class="layer" id="pause">
+        <div class="sheet tall">
+          <p class="memo"><b>HR · RE:</b> Coffee break</p>
+          <h2>Paused</h2>
+          <div class="stats"><div><b id="p-age">42</b><small>AGE</small></div><div><b id="p-paid"></b><small>BILLS PAID</small></div><div><b id="p-level"></b><small>LEVEL</small></div></div>
+          <button class="row" data-go="settings"><span class="row-ico ico-gear"></span><span class="row-text"><b>Settings</b><small>Sound, haptics, stick, quality</small></span><span class="chev"></span></button>
+          <button class="row" data-go="help"><span class="row-ico ico-star"></span><span class="row-text"><b>How to play</b><small>Walk. Everything else is automatic.</small></span><span class="chev"></span></button>
+          <button class="row danger" id="endshift"><span class="row-ico ico-door"></span><span class="row-text"><b>End shift</b><small id="endshift-help">Clock out now.</small></span><span class="chev"></span></button>
+          <div class="actions"><button class="btn primary big" data-go="back">RESUME</button></div>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section class="layer" id="results">
+        <div class="res-top">
+          <p class="kicker">END OF SHIFT</p>
+          <h2 class="death"></h2>
+          <p class="joke"></p>
+        </div>
+        <div class="stub">
+          <p class="memo"><b>PAYROLL · RE:</b> Your pay stub</p>
+          <div class="stub-row"><span>Score</span><b id="r-score"></b></div>
+          <div class="stub-row"><span>Age reached</span><b id="r-age"></b></div>
+          <div class="stub-row"><span>Bills paid</span><b id="r-paid"></b></div>
+          <div class="stub-row"><span>Time on shift</span><b id="r-time"></b></div>
+          <div class="stub-row total"><span>Level</span><b id="r-level"></b></div>
+        </div>
+        <div class="actions col">
+          <button class="btn primary big" id="again">RETRY</button>
+          <div class="two"><button class="btn secondary" data-go="title">CHANGE SHIFT</button></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="layer" id="settings">
+        <div class="sheet tall">
+          <p class="memo"><b>IT · RE:</b> Your preferences</p>
+          <h2>Settings</h2>
+          <div class="options">
+          <button class="row" data-toggle="sound"><span class="row-text"><b>Sound</b><small>Coffee, calls and payoffs.</small></span><span class="switch"></span></button>
+          <button class="row" data-toggle="tilt"><span class="row-text"><b>Tilt-shift</b><small>Soften the far edges of the office.</small></span><span class="switch"></span></button>
+          <button class="row" data-toggle="haptics"><span class="row-text"><b>Haptics</b><small>A light tap on picks and buttons.</small></span><span class="switch on" id="sw-haptics"></span></button>
+          <button class="row" data-toggle="motion"><span class="row-text"><b>Reduce motion</b><small>Fades instead of slides and shakes.</small></span><span class="switch" id="sw-motion"></span></button>
+          <div class="row"><span class="row-text"><b>Look</b><small>Phone saves battery. High adds detail.</small></span><span class="seg" data-setting="quality"><button>PHONE</button><button>HIGH</button></span></div>
+          <div class="row"><span class="row-text"><b>Stick</b><small>Touch-zone follows your thumb.</small></span><span class="seg" data-setting="stick"><button>ZONE</button><button>FIXED</button></span></div>
+          <button class="row" data-toggle="lefty"><span class="row-text"><b>Left-handed</b><small>Mirror the HUD and fixed stick.</small></span><span class="switch" id="sw-lefty"></span></button>
+          </div>
+          <div class="actions"><button class="btn primary big" data-go="back">DONE</button></div>
+        </div>
+      </section>
+
+      <section class="layer" id="info">
+        <div class="sheet tall">
+          <p class="memo">INTERNAL MEMO</p><h2></h2><p id="detail"></p>
+          <button class="btn primary big" data-go="back">DONE</button>
+        </div>
+      </section>
+      <div id="tools" hidden>
+        <button id="mode"></button>
+        <footer>
   <div><button data-zoom="close" aria-pressed="true">Close</button><button data-zoom="wide">Wide</button></div>
   <div><button data-quality="phone">Phone</button><button data-quality="high">High</button></div>
 </footer>
@@ -31,17 +151,11 @@
   <button data-size="1">1</button><button data-size="10">10</button><button data-size="50">50</button>
   <button id="pay">Pay off</button>
 </section>
-<p id="hint"></p>
-<dialog aria-labelledby="heading"><h1 id="heading"></h1>
-  <div id="result" hidden><div id="summary"></div><p id="line"></p><p id="loadout"></p></div>
-  <div id="cards">
-    <button><span></span><small></small></button>
-    <button><span></span><small></small></button>
-    <button><span></span><small></small></button>
-  </div>
-  <button id="again">Play again</button>
-</dialog>
-<div id="curtain">Getting ready...</div>
+      </div>
+      <output id="meter" hidden></output>
+      <div id="curtain">Getting ready...</div>
+</div>
+<label id="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="data.js"></script><script src="midlife.js"></script><script src="events.js"></script>
@@ -51,5 +165,5 @@
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js"></script><script src="motion.js"></script><script src="SpamSwarmMotion.js"></script><script src="crowd.js"></script>
 <script src="cards.js"></script><script src="fx.js"></script><script src="weapons.js"></script>
-<script src="defeats.js"></script><script src="diag.js"></script><script src="run.js"></script><script src="look.js"></script><script src="play.js"></script>
+<script src="defeats.js"></script><script src="diag.js"></script><script src="run.js"></script><script src="look.js"></script><script src="ui.js"></script><script src="play.js"></script>
 </body></html>

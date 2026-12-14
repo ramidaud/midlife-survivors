@@ -1,6 +1,42 @@
+// Step 7. One headline, one ticker. Door stories outrank location cues.
+// All holds use run time, so reading a sheet never consumes a message.
+window.createMessageRouter=function(){
+  const headline=document.querySelector('#alarm'),ticker=document.querySelector('#area');
+  let alarmUntil=0,storyUntil=0,previous;
+  const last=new Map();
+  function story(name,text,now){
+    const b=document.createElement('b');
+    b.textContent=name;ticker.replaceChildren(b,' · '+text);
+    ticker.hidden=false;storyUntil=now+4;
+  }
+  return {
+    alarm(event,now){
+      if(alarmUntil && now<alarmUntil+1.2)return;
+      headline.firstElementChild.textContent=event.badge;
+      headline.lastElementChild.textContent=event.text;
+      headline.hidden=false;alarmUntil=now+4.5;
+    },
+    story,
+    location(d,now){
+      if(!d){previous=null;return;}
+      if(d===previous||now<storyUntil+.8&&storyUntil>0)return;
+      previous=d;
+      if(now-(last.get(d)??-Infinity)<60)return;
+      last.set(d,now);story(d.name,d.joke,now);
+    },
+    tick(now){
+      if(now>=alarmUntil&&!headline.hidden)headline.hidden=true;
+      if(now>=storyUntil&&!ticker.hidden)ticker.hidden=true;
+    },
+    reset(){
+      alarmUntil=storyUntil=0;previous=null;last.clear();headline.hidden=ticker.hidden=true;
+    }
+  };
+};
+
 // Step 6. Gate stories borrow the existing ticker. A pair of birthdays gets
 // two turns in the slot, with the door nearest Artie speaking first.
-window.createDoorStories=function(room,crowd,hero,start,test,diag) {
+window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createMessageRouter()) {
   const lines={
     'parking-access':'Your badge works here now. Your car is still out there.',
     'break-access':'Someone saved you the corner piece.',
@@ -9,7 +45,7 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag) {
     'executive-return':'Your old desk plant made it up here first.',
     'wellness-conference':'Take a breath. The fern can cover for you.'
   };
-  const ticker=document.querySelector('#area'), queue=[], gates=room.gates;
+  const queue=[], gates=room.gates;
   let until=0, speaking=false;
   const distance=g=>(hero.x-g.x)**2+(hero.z-g.z)**2;
   // A late test start has already earned earlier birthdays.
@@ -48,12 +84,11 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag) {
     if (seconds<until) return;
     if (queue.length) {
       if (queue.length>1 && distance(queue[1])<distance(queue[0])) queue.reverse();
-      const g=queue.shift(), title=document.createElement('b');
-      title.textContent=g.name.toUpperCase();
-      ticker.replaceChildren(title,' · Age '+g.age+'. '+lines[g.id]);
-      ticker.hidden=false; speaking=true; until=seconds+4;
-    } else if (speaking) {
-      speaking=false; ticker.hidden=true;
+      const g=queue.shift();
+      router.story(g.name.toUpperCase(),'Age '+g.age+'. '+lines[g.id],seconds);
+      speaking=true;until=seconds+4.8;
+    } else if(speaking) {
+      speaking=false;
     }
   }
   return {tick,get speaking(){return speaking;}};
@@ -61,10 +96,8 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag) {
 
 // src/main.js spawnSwarm. Fold off-screen positions onto reachable office
 // floor in spawnBill, preserving order along a wall and around a ring.
-window.createSwarms=function({camera},hero) {
+window.createSwarms=function({camera},hero,router=createMessageRouter()) {
   const {events,pixels,intensity}=OFFICE;
-  const alarm=document.querySelector('#alarm');
-  let until=0;
   function fire(age,now,spawn,space) {
     let total=0;
     for (let i=0;i<events.length;i++) if (events[i].minAge<=age) total+=events[i].weight;
@@ -90,9 +123,7 @@ window.createSwarms=function({camera},hero) {
       }
       spawn(false,ev.kind,hero.x+x,hero.z+z,ev.pattern==='pack'?1:0);
     }
-    alarm.firstElementChild.textContent=ev.badge;
-    alarm.lastElementChild.textContent=ev.text;
-    alarm.hidden=false; until=now+4.5;
+    router.alarm(ev,now);
   }
-  return {fire,tick(now){if (now>=until && !alarm.hidden) alarm.hidden=true;}};
+  return {fire,tick:router.tick};
 };
