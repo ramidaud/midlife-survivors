@@ -2901,3 +2901,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Compared the two leftover branches with main. `codex/take-five` (the quiet patio prototype) stays as it is until Rami decides on Take Five.
 - From the Nov 9 desktop backup, rescued the only two things main was missing: Codex's Discord server setup notes (`docs/handoffs/codex-discord-setup.md`) and the finished Medical Bill turnaround for Kevin's merch.
 - The rest of that backup was Finder duplicates, drafts and re-saves. The branch gets deleted once this is merged.
+
+## 2026-12-14: Codex wins the house art, lamps light the office (Codex, Antigravity, Claude, Rami)
+- House lamps passed Rami's iPhone: 60 fps, 0 hitches, no extra draw calls.
+- Bake-off verdict: both sofas came back painted. Rami picked **Codex** for the house art: cleaner shapes and readable props on fewer triangles.
+- Codex's first living-room kit (sofa, recliner, fireplace, TV, coffee table, lamps) is live on the house page, baked into one texture for Phone and one for High (`?kit=0` shows the old set). Phone stays under budget.
+- Antigravity brought the lamp kit to the 3D office (93 lamp spots). Rami's iPhone test passed: 0 slow frames with lamps on, with lamps off and on the empty screen.
