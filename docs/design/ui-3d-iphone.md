@@ -33,7 +33,7 @@ The 3D dev page (`dev/play-3d/`) today has a test HUD (HP, LV, Bills), Close/Wid
 
 **Thumb zones**
 - Read up top, tap down low. Logo, age and headlines live high. Every button you press in a menu lives in the bottom 40%.
-- The stick appears where the thumb lands (lower 70% of the screen). A breathing ring shows where in the first run only. Fixed stick and left-handed are settings.
+- **Touch-zone stick** (Dec 14, after Ben's playtest): touch anywhere in the lower 70% with either thumb and the stick appears under it. Direction is thumb vs. the stick, never vs. Artie or the screen center. Past the rim the base follows the thumb, so the stick never runs out. A faint ring rests low in the middle; the words under it show in the first run only. Brief for play-3d: `docs/handoffs/claude-to-play-3d-touch-stick.md`. Fixed stick and left-handed are settings.
 - Pause stays top right: rare, so a stretch is fine, and the app also pauses itself.
 
 **Haptics**
