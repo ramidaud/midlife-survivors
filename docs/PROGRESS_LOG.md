@@ -2794,3 +2794,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-14: Phone and High quality levels (Rami's OK)
 - Rami missed the detail of ChatGPT's full desk, so 3D scenes will come in two levels: Phone (the default on phones, inside the budget, and the gate for shipping) and High (the default on desktops, with heavier models like the 28k desk). Same room and gameplay in both.
 - Added to CLAUDE.md under Tech decisions. The Antigravity "finish the office" prompt has it as Part E.
+
+## 2026-12-14: how villains go down, and who's next in 3D (Rami, Claude)
+- Rami wants defeats to be a big part of the fun: splats, poofs, tears. New dev page: midlifesurvivors.com/dev/defeats/ (Swarm Bill with five defeat styles, Shred, Slow motion and a phone test).
+- Every scrap, tear, puff and stamp lives in four shared pools moved by the graphics chip, so all defeats together cost 4 draw calls, even at 300 Bills.
+- Proposal (not decided yet): a defeat recipe per villain and an order for the next 3D characters, starting with Late Fee and Spam Likely. In `docs/plans/villain-defeats-and-3d-cast.md`, waiting on Rami one decision at a time.
