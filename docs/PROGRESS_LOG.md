@@ -2810,3 +2810,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Claude checked the comparison page at laptop and phone sizes: both rigs load and stay in sync, no errors. Close-up hands and face are a little simpler on the gameplay one, as expected.
 - Still waiting on Rami: the side-by-side motion approval. Nothing is merged yet.
 - Rami OK'd putting only the comparison page live: midlifesurvivors.com/dev/stress-3d/artie.html (plus the 300-Bill link `?route=1&artie=game`). Claude checked both and the old route 1 and 3 views: no errors.
+
+## 2026-12-14: gameplay Artie's motion approved (Rami)
+- Rami checked the side-by-side page on his iPhone: "looks good to me!" The walk and idle pass.
+- Next for Codex: Hurt and Level-up moves on `codex/game-artie`, with the same v07 quality rule. The prompt is in the project's briefs folder. The branch stays unmerged.
