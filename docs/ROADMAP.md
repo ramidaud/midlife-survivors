@@ -236,6 +236,7 @@ V. 2.0 shipped Nov 4: playable start to finish, a hero and a mode to unlock, art
 - [ ] Rami replies to Kevin's "what were you thinking": keychains, magnets and stickers first; bobbleheads and fidget toys later
 - [ ] Settle with Kevin who covers material and shipping before any batch becomes a Ko-fi reward
 - [ ] Ask Kevin his build-plate size and whether he wants STL or 3MF (only matters if Claude ends up generating models)
+- [x] Route 1 prototype (Dec 13, Codex) matched Swarm Bill’s walk to 84 px/s. [Four-corner review](handoffs/codex-changes.md) pending approval.
 - [x] First 3D test: Kevin ran the sprites through Meshy Pro (Nov 7). Medical Bill came out great, if a little Disney. GLB saved in `art/merch/3d/`
 - [ ] Kevin builds a Meshy agent ("sixteen-bit-to-voxel-3d") tuned to the game's style; Rami collabs to learn it
 - [ ] Feed the agent front/left/right/back views instead of one sprite (Kevin's suggestion; the bobblehead turnaround prompt already does this)

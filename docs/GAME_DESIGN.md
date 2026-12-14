@@ -808,3 +808,6 @@ Art proposals retain the glasses push, coffee sip and notebook check, plus a flo
 - While a player carries only Coffee (every run, for everyone; Rami, Nov 16), one of the three level-up cards is always a weapon that deals damage (Dad Joke, TV Remote, Spreadsheet, Podcast, Office Chair, Reply-All, Sticky Notes). It sits first and carries a GOOD FIRST PICK note.
 - It's a nudge, not a rule: the other two cards are the normal shuffle and SKIP still works. It stops at two weapons. Chests and Performance Bonus picks are untouched.
 - Numbers and words: `FIRST_MINUTE.firstPicks` in `src/data/first-minute.js`.
+
+## 2026-12-13: Route 1 walk test (Codex)
+At 36 pixels tall, Swarm Bill takes four steps per second at his base speed of 84 pixels per second. The crowd uses the walk for pursuit. Reserve Stomp for the attack lunge. This test changes no combat values.

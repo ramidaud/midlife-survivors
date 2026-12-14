@@ -275,7 +275,18 @@
         if (e > 0 && e < sep) { dx += ex / e * .8; dy += ey / e * .8; }
       }
       const m = Math.hypot(dx, dy) || 1;
+      const oldX = b.x, oldY = b.y;
       move(b, billFp, dx / m * BILL_SPEED * dt, dy / m * BILL_SPEED * dt);
+      if (state.chars === 'swarm' && REAL.swarm && REAL.swarmMode.value === 1) {
+        // Measure after collision and separation. Backpedal on a reversal instead
+        // of spinning twice when two neighbours push against one another.
+        const x = b.x - oldX, y = b.y - oldY, distance = Math.hypot(x, y);
+        if (distance > 0) {
+          const sign = x * (hero.x - oldX) + y * (hero.y - oldY) < 0 ? -1 : 1;
+          b.heading = Math.atan2(sign * x, sign * y);
+          b.travel = ((b.travel || 0) + sign * distance) % REAL.cyclePx;
+        }
+      }
     }
   }
   function draw() {
@@ -371,13 +382,15 @@
   function swarmBill(src) {
     let mesh = null; src.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
     const geo = mesh.geometry.clone();
-    const phase = new Float32Array(300); for (let i = 0; i < 300; i++) phase[i] = Math.random();
-    geo.setAttribute('aBillPhase', new T.InstancedBufferAttribute(phase, 1));
+    const phase = new Float32Array(300);
+    geo.setAttribute('aBillPhase', new T.InstancedBufferAttribute(phase, 1).setUsage(T.DynamicDrawUsage));
     const uniforms = { time: REAL.swarmTime, mode: REAL.swarmMode };
     const material = BillSwarmMotion.makeMaterial(T, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), uniforms);
     const im = new T.InstancedMesh(geo, material, 300);
     im.customDepthMaterial = BillSwarmMotion.makeMaterial(T, new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), uniforms);
     const box = new T.Box3().setFromBufferAttribute(geo.attributes.position); REAL.swarmScale = 36 / (box.max.y - box.min.y);
+    const walk = BillSwarmMotion.settings.walk;
+    REAL.cyclePx = REAL.swarmScale * walk.stride / walk.duty;
     im.count = 0; im.castShadow = true; im.frustumCulled = false; im.visible = false;
     return im;
   }
@@ -411,7 +424,9 @@
       if (REAL.artieAct) REAL.artieActs[REAL.artieAct].crossFadeTo(next, .2, false);
       REAL.artieAct = want;
     }
-    REAL.artieMixer.update(dt); REAL.swarmTime.value += dt;
+    REAL.artieMixer.update(dt);
+    // Walk uses distance alone. Preserve the time-driven Stomp for lunges.
+    REAL.swarmTime.value = REAL.swarmMode.value === 2 ? REAL.swarmTime.value + dt : 0;
     if (state.chars === 'animated') for (let i = 0; i < bills.length && i < REAL.clones.length; i++) REAL.clones[i].mixer.update(dt);
   }
   function placeReal() {
@@ -421,10 +436,16 @@
     if (state.chars === 'animated') bills.forEach((b, i) => { const c = REAL.clones[i]; if (c) { c.root.position.set(b.x, 0, b.y); c.root.rotation.y = face(b); } });
     else {
       const im = state.chars === 'swarm' ? REAL.swarm : REAL.frozen, sc = state.chars === 'swarm' ? REAL.swarmScale : REAL.billScale;
+      const phase = im.geometry.attributes.aBillPhase;
+      const walking = phase && REAL.swarmMode.value === 1;
       bills.forEach((b, i) => {
-        dummy.position.set(b.x, 0, b.y); dummy.rotation.set(0, face(b), 0); dummy.scale.setScalar(sc); dummy.updateMatrix();
+        // Keep the same stagger across respawns and share it with the depth pass.
+        if (phase) phase.setX(i, (i * .61803398875) % 1 + (walking ? (b.travel || 0) / REAL.cyclePx : 0));
+        const heading = walking && b.heading !== undefined ? b.heading : face(b);
+        dummy.position.set(b.x, 0, b.y); dummy.rotation.set(0, heading, 0); dummy.scale.setScalar(sc); dummy.updateMatrix();
         im.setMatrixAt(i, dummy.matrix);
       });
+      if (phase) phase.needsUpdate = true;
       im.instanceMatrix.needsUpdate = true;
     }
   }

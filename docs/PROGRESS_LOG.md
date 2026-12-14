@@ -2747,3 +2747,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami OK'd merging ChatGPT's handoff branch with two fixes. Its docs now live in `docs/handoffs/character-production/` on `main`.
 - Its uncorrected prompt kit copy became a pointer to the corrected one, so there's only one kit.
 - Its status table is current: mug grip back for smoothing, gameplay Artie and Swarm Bill's walk with Codex, route 1 in Clean 3D.
+
+## 2026-12-13: Swarm Bill gait review (Codex)
+- Matched the route 1 walk to 84 world pixels per second. Slower travel now slows the steps.
+- Checked all four corners at Close 2× and ran 300 Bills on the Mac. [Stills and notes](handoffs/codex-changes.md).
+- Awaiting review on `codex/swarm-bill-gait`. The 2D game's movement is unchanged.

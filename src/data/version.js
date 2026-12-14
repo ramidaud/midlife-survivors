@@ -2,12 +2,19 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.46.4",
-  displayVersion: "V. 2.46.4",
-  lastUpdated: "Dec 11, 2026",
+  version: "2.46.5",
+  displayVersion: "V. 2.46.5",
+  lastUpdated: "Dec 13, 2026",
   codename: "Version Two",
-  build: 393,
+  build: 394,
   changelog: [
+    {
+      ver: "V. 2.46.5", date: "Dec 13, 2026", title: "Version Two",
+      teaser: "Bill found his footing in the 3D test room.",
+      highlights: [
+        "In the Route 1 preview, each Bill steps according to how far he moves. The 2D game plays the same."
+      ]
+    },
     {
       ver: "V. 2.46.4", date: "Dec 11, 2026", title: "Version Two",
       teaser: "Middle management stopped taking turns. Now you get both.",
