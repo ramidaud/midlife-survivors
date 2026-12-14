@@ -2754,4 +2754,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Nano Banana 3 (Dec 8) can split pictures into layers, make transparent PNGs and upscale to 8K. Since the game is 3D, it's for concept paintings, decals, window views and model reference sheets, not cut-up room pieces.
 - Who gives the orders (Rami's pick): ChatGPT sets the look, Claude writes the brief with the phone limits, Antigravity builds on its own branch. Codex stays on Artie and Bill.
 - Room (Rami's pick): **the office**, the game's main setting, so every work level can copy it.
-- Drafted both briefs for Rami's review: the look for ChatGPT and the build for Antigravity. Nobody is briefed until Rami says go.
+- Drafted both briefs for Rami's review: the look for ChatGPT and the build for Antigravity. Rami said go on the ChatGPT brief (Dec 14); the Antigravity brief waits for his picks from ChatGPT's paintings.
