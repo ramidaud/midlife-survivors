@@ -52,7 +52,8 @@
 
   const state = { n: 50, zoom: 'close', finish: 'on', quality: detectQuality() };
   const uFinish = { value: 1.0 };     // Part C lighting finish uniform (1 = On, 0 = plain Soft)
-  const uHighBoost = { value: 0.0 };  // High Part 2 lighting & material boost (1 = High, 0 = Phone)
+  const uHighBoost = { value: 0.0 };  // High Part 2/3 lighting, material & life boost (1 = High, 0 = Phone)
+  const uArtieWalk = { value: 0.0 };  // High Part 3 Artie walking blend (0 = idle, 1 = walking) for subtle tie sway
   const uLoopTime = { value: 0.0 };   // Part D shared quiet-office animation clock (zero extra draw calls)
   const dummyWhiteTex = (() => {
     const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, T.RGBAFormat);
@@ -197,15 +198,17 @@
     const tag = 'clean-finish-' +
       (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.rim ? 'r' : '') +
       (opts.roomTex ? 't' : '') + (opts.deskWood ? 'd' : '') + (opts.paperSheen ? 'p' : '') +
+      (opts.artieTie ? 'a' : '') + (opts.billFlutter ? 'b' : '') +
       (opts.key || 'std');
     mat.onBeforeCompile = sh => {
       if (prev) prev(sh);
       sh.uniforms.uFinish = uFinish;
       sh.uniforms.uHighBoost = uHighBoost;
-      if (opts.motion) sh.uniforms.uLoopTime = uLoopTime;
+      if (opts.motion || opts.artieTie || opts.billFlutter) sh.uniforms.uLoopTime = uLoopTime;
+      if (opts.artieTie) sh.uniforms.uArtieWalk = uArtieWalk;
       if (opts.roomTex || opts.deskWood) sh.uniforms.uHighWoodTex = uHighWoodTex;
 
-      if (opts.crease || opts.motion || opts.roomTex || opts.deskWood) {
+      if (opts.crease || opts.motion || opts.roomTex || opts.deskWood || opts.artieTie || opts.billFlutter) {
         let vDecl = '';
         let vBody = '';
         if (opts.crease) {
@@ -230,6 +233,29 @@
             transformed.y += tw * 0.45;
           } else if (aMotion > 1.5) {
             transformed.z += sin(uLoopTime * 1.25 + transformed.x * 0.52) * 0.016;
+          }`;
+        }
+        if (opts.artieTie) {
+          // High Part 3: gentle vertex sway strictly on the hanging front blade of Artie's tie (zero change to shirt or trousers!)
+          vDecl += 'uniform float uLoopTime;\nuniform float uHighBoost;\nuniform float uArtieWalk;\n';
+          vBody += `\nif (uHighBoost > 0.5) {
+            float tieMask = smoothstep(0.068, 0.022, abs(position.x))
+              * smoothstep(0.86, 0.96, position.y) * smoothstep(1.25, 1.02, position.y)
+              * smoothstep(0.16, 0.20, position.z);
+            float tieAmp = mix(0.011, 0.025, uArtieWalk);
+            float tieFreq = mix(2.3, 6.4, uArtieWalk);
+            transformed.x += sin(uLoopTime * tieFreq) * tieAmp * tieMask;
+            transformed.z += (0.5 + 0.5 * cos(uLoopTime * tieFreq * 1.3)) * (tieAmp * 0.55) * tieMask;
+          }`;
+        }
+        if (opts.billFlutter) {
+          // High Part 3: gentle paper-edge corner flutter on Swarm Bills (0 extra draw calls, High only!)
+          vDecl += 'uniform float uLoopTime;\nuniform float uHighBoost;\n';
+          vBody += `\nif (uHighBoost > 0.5) {
+            float edgeMask = smoothstep(0.08, 0.34, abs(position.x)) * smoothstep(0.15, 0.72, position.y);
+            float fl = sin(uLoopTime * 9.5 + aBillPhase * 25.13 + position.x * 7.0 + position.y * 5.0);
+            transformed.z += fl * 0.024 * edgeMask;
+            transformed.y += abs(fl) * 0.008 * edgeMask;
           }`;
         }
         sh.vertexShader = vDecl + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + vBody);
@@ -1228,6 +1254,159 @@
     return { mesh, tris: pos.length / 9 };
   }
 
+  // High Part 3: extra quiet life loops (CRT screensaver, break coffee maker steam, drifting copier paper — 3 draw calls!)
+  function buildHighLifeLoops() {
+    const group = new T.Group();
+    let calls = 0, tris = 0;
+
+    // 1. Bouncing retro CRT screensaver on Desk 4 (front center-right desk at 1.6, 0, -0.18)
+    const crtGeo = new T.PlaneGeometry(0.32, 0.22);
+    const crtMat = new T.ShaderMaterial({
+      uniforms: { uLoopTime },
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uLoopTime; varying vec2 vUv;
+        void main(){
+          // Dark CRT phosphor background with crisp scanlines
+          vec3 bg = vec3(0.03, 0.11, 0.08);
+          float scan = 0.88 + 0.12 * step(0.5, fract(vUv.y * 22.0));
+          // Triangle-wave bouncing corporate logo block + corner ping highlight
+          vec2 pos = abs(fract(vec2(uLoopTime * 0.23, uLoopTime * 0.17) + vec2(0.15, 0.35)) * 2.0 - 1.0);
+          vec2 boxCenter = 0.16 + pos * 0.68;
+          vec2 d = abs(vUv - boxCenter);
+          float box = step(d.x, 0.13) * step(d.y, 0.10);
+          float inner = step(d.x, 0.09) * step(d.y, 0.06);
+          // Trailing echo dot behind the block
+          vec2 pos2 = abs(fract(vec2((uLoopTime - 0.18) * 0.23, (uLoopTime - 0.18) * 0.17) + vec2(0.15, 0.35)) * 2.0 - 1.0);
+          vec2 d2 = abs(vUv - (0.16 + pos2 * 0.68));
+          float trail = step(d2.x, 0.05) * step(d2.y, 0.04) * 0.55;
+          vec3 col = bg * scan;
+          col = mix(col, vec3(0.44, 0.66, 0.48), trail);
+          col = mix(col, vec3(0.44, 0.66, 0.48), box);
+          col = mix(col, vec3(1.0, 0.94, 0.81), inner);
+          // Subtle bezel border
+          vec2 bd = abs(vUv - 0.5) * 2.0;
+          if (max(bd.x, bd.y) > 0.92) col = vec3(0.08, 0.12, 0.21);
+          gl_FragColor = vec4(col, 1.0);
+        }`,
+    });
+    const crtMesh = new T.Mesh(crtGeo, crtMat);
+    const d4 = DESKS[4];
+    crtMesh.position.set(d4.x - 0.05, 0.985, d4.z + 0.125);
+    crtMesh.renderOrder = 3;
+    group.add(crtMesh);
+    calls++; tris += 2;
+
+    // 2. Coffee maker curling steam puffs rising from break-area brewer at (9.48, 1.31, 0.21)
+    const pGeoSrc = new T.SphereGeometry(0.042, 7, 5);
+    const sPos = [], sOff = [], sPhase = [];
+    const sSpecs = [
+      [ 0.00,  0.00, 0.00], [ 0.02, -0.02, 0.17], [-0.02,  0.02, 0.33],
+      [ 0.01,  0.02, 0.50], [-0.02, -0.01, 0.67], [ 0.02,  0.01, 0.83],
+    ];
+    const sp = pGeoSrc.attributes.position, si = pGeoSrc.index;
+    for (let pi = 0; pi < sSpecs.length; pi++) {
+      const spc = sSpecs[pi];
+      for (let k = 0; k < si.count; k++) {
+        const vi = si.getX(k);
+        sPos.push(sp.getX(vi), sp.getY(vi), sp.getZ(vi));
+        sOff.push(spc[0], spc[1], 0);
+        sPhase.push(spc[2]);
+      }
+    }
+    pGeoSrc.dispose();
+    const steamGeo = new T.BufferGeometry();
+    steamGeo.setAttribute('position', new T.Float32BufferAttribute(sPos, 3));
+    steamGeo.setAttribute('aOff', new T.Float32BufferAttribute(sOff, 3));
+    steamGeo.setAttribute('aPhase', new T.Float32BufferAttribute(sPhase, 1));
+    const steamMat = new T.ShaderMaterial({
+      uniforms: { uLoopTime },
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `attribute vec3 aOff; attribute float aPhase; uniform float uLoopTime; varying float vFade;
+        void main(){
+          float t = fract(uLoopTime * 0.28 + aPhase);
+          vFade = smoothstep(0.0, 0.18, t) * (1.0 - smoothstep(0.65, 1.0, t));
+          float grow = 0.65 + t * 1.15;
+          float curlX = sin(t * 7.5 + aPhase * 18.0) * 0.045 * t;
+          float curlZ = cos(t * 6.2 + aPhase * 14.0) * 0.040 * t;
+          vec3 p = position * grow + vec3(aOff.x + curlX, t * 0.46, aOff.y + curlZ);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: `varying float vFade; void main(){ gl_FragColor = vec4(0.99, 0.96, 0.88, 0.48 * vFade); }`,
+    });
+    const steamMesh = new T.Mesh(steamGeo, steamMat);
+    steamMesh.position.set(9.48, 1.31, 0.21);
+    steamMesh.renderOrder = 3;
+    group.add(steamMesh);
+    calls++; tris += sPos.length / 9;
+
+    // 3. Occasional crisp sheet of paper drifting off the jammed copier (3.2, 0.88, 4.4) onto the floor mat
+    const drPos = [], drUv = [], drPhase = [];
+    for (let sheet = 0; sheet < 2; sheet++) {
+      const ph = sheet * 0.5;
+      const hw = 0.115, hd = 0.15;
+      const c = [
+        [-hw, 0, -hd, 0, 0], [hw, 0, -hd, 1, 0],
+        [ hw, 0,  hd, 1, 1], [-hw, 0,  hd, 0, 1],
+      ];
+      for (const k of [0, 2, 1, 0, 3, 2]) {
+        drPos.push(c[k][0], c[k][1], c[k][2]);
+        drUv.push(c[k][3], c[k][4]);
+        drPhase.push(ph);
+      }
+    }
+    const drGeo = new T.BufferGeometry();
+    drGeo.setAttribute('position', new T.Float32BufferAttribute(drPos, 3));
+    drGeo.setAttribute('uv', new T.Float32BufferAttribute(drUv, 2));
+    drGeo.setAttribute('aPhase', new T.Float32BufferAttribute(drPhase, 1));
+    const drMat = new T.ShaderMaterial({
+      uniforms: { uLoopTime },
+      side: T.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `attribute float aPhase; uniform float uLoopTime; varying float vFade; varying vec2 vUv;
+        void main(){
+          vUv = uv;
+          float cyc = fract(uLoopTime * 0.14 + aPhase);
+          // Drift down during 0.0..0.52, rest on floor 0.52..0.72, fade cleanly 0.72..0.85, hidden until next cycle
+          float fall = clamp(cyc / 0.52, 0.0, 1.0);
+          vFade = smoothstep(0.0, 0.06, cyc) * (1.0 - smoothstep(0.70, 0.84, cyc));
+          float sway = sin(fall * 10.5 + aPhase * 6.28) * 0.24 * (1.0 - fall * 0.45);
+          float tilt = cos(fall * 10.5 + aPhase * 6.28) * 0.52 * (1.0 - fall);
+          float ct = cos(tilt), st = sin(tilt);
+          vec3 p = position;
+          // Slight paper curl while drifting
+          p.y += sin(uv.x * 3.14159) * 0.022 * (1.0 - fall);
+          p = vec3(p.x * ct - p.y * st, p.x * st + p.y * ct, p.z);
+          float dropY = mix(0.88, 0.022, fall * fall * 0.35 + fall * 0.65);
+          float outZ = 0.46 + fall * 0.56;
+          float outX = -0.08 + sway + aPhase * 0.22;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p + vec3(outX, dropY, outZ), 1.0);
+        }`,
+      fragmentShader: `varying float vFade; varying vec2 vUv;
+        void main(){
+          if (vFade < 0.02) discard;
+          vec3 paper = vec3(1.0, 0.94, 0.81);
+          // Crisp printed memo bars + navy edge border
+          float border = step(0.92, max(abs(vUv.x - 0.5) * 2.0, abs(vUv.y - 0.5) * 2.0));
+          float lines = step(0.18, vUv.x) * step(vUv.x, 0.82) * step(0.25, vUv.y) * step(vUv.y, 0.78) * step(0.68, fract(vUv.y * 8.0));
+          vec3 col = mix(paper, vec3(0.32, 0.38, 0.47), lines * 0.55);
+          col = mix(col, vec3(0.09, 0.11, 0.21), border);
+          gl_FragColor = vec4(col, vFade);
+        }`,
+    });
+    const drMesh = new T.Mesh(drGeo, drMat);
+    drMesh.position.set(3.2, 0, 4.4);
+    drMesh.renderOrder = 3;
+    group.add(drMesh);
+    calls++; tris += 4;
+
+    return { group, calls, tris: Math.round(tris), materials: 3 };
+  }
+
   // Lazy-build ONLY the active quality level (Phone never downloads any High GLB/texture, High never downloads Phone-only GLBs!)
   async function ensureQuality(q) {
     if (qualityGroups[q]) return qualityGroups[q];
@@ -1506,15 +1685,19 @@
       const hiWinLight = buildHighWindowLight();
       grp.add(hiWinLight.mesh);
 
+      // 6. High Part 3: extra quiet life loops (CRT screensaver, coffee maker steam, drifting copier paper)
+      const hiLife = buildHighLifeLoops();
+      grp.add(hiLife.group);
+
       grp.visible = false;
       scene.add(grp);
       const triPerDesk = srcMesh.geometry.index ? (srcMesh.geometry.index.count / 3) : (srcMesh.geometry.attributes.position.count / 3);
       qualityGroups.high = grp;
       qualityStats.high = {
-        calls: occupied.length + built.calls + spinCalls + 3,
-        tris: Math.round(triPerDesk * occupied.length) + built.tris + spinTris + hiDecals.tris + hiContact.tris + hiWinLight.tris,
-        extraMats: 4,
-        mb: '4.52',
+        calls: occupied.length + built.calls + spinCalls + 3 + hiLife.calls,
+        tris: Math.round(triPerDesk * occupied.length) + built.tris + spinTris + hiDecals.tris + hiContact.tris + hiWinLight.tris + hiLife.tris,
+        extraMats: 4 + hiLife.materials,
+        mb: '4.29',
         objects: 72,
       };
       return grp;
@@ -1600,9 +1783,11 @@
       o.frustumCulled = false;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach(m => { if (m.map) m.map.encoding = T.sRGBEncoding; });
+      const isBody = o.name === 'Artie_RigidBody';
       const toon = mats.map((m, idx) => patchCleanFinish(toonOf(m, { skinning: !!o.isSkinnedMesh }), {
         rim: true,
-        key: 'artie-' + (o.isSkinnedMesh ? 's' : 'r') + (m.map ? 'm' : 'c') + idx,
+        artieTie: isBody,
+        key: 'artie-' + (isBody ? 'body-' : '') + (o.isSkinnedMesh ? 's' : 'r') + (m.map ? 'm' : 'c') + idx,
       }));
       o.material = Array.isArray(o.material) ? toon : toon[0];
     });
@@ -1624,7 +1809,7 @@
       vertexColors: true,
       side: T.DoubleSide,
       gradientMap: toonSteps,
-    }), u), { rim: true, paperSheen: true, key: 'bill-swarm-r128-v2' });
+    }), u), { rim: true, paperSheen: true, billFlutter: true, key: 'bill-swarm-r128-v2' });
     const im = new T.InstancedMesh(geo, mat, MAX_BILLS);
     im.customDepthMaterial = BillSwarmMotion.makeMaterial(T, new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), u);
     const box = new T.Box3().setFromBufferAttribute(geo.attributes.position);
@@ -1904,8 +2089,14 @@
       M.act = want;
     }
     if (!HUNT.artieStill) M.mixer.update(dt);
+    const walking = (inp.x || inp.z) ? 1.0 : 0.0;
+    uArtieWalk.value += (walking - uArtieWalk.value) * Math.min(1, dt * 8.0);
     M.swarmTime.value += dt;
     uLoopTime.value += dt;
+    // High Part 3: slowly spinning empty-desk rolling chair (back-left window desk)
+    if (highSpinChair && state.quality === 'high') {
+      highSpinChair.rotation.y = DESKS[3].ry + uLoopTime.value * 0.52;
+    }
     // Wall clock second hand: ticks 56s -> 57s -> 58s -> 59s, strains toward 12, then snaps back to 56s (never hits 5:00!)
     if (clockHandMesh) {
       const cyc = uLoopTime.value % 4.0;
