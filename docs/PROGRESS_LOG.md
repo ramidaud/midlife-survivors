@@ -2875,3 +2875,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami asked for one page that lists every dev page in order. `midlifesurvivors.com/dev/` now groups them: Play, Rooms, UI, Characters and effects, Phone tests, and Decided.
 - Each page has a status chip (Building, Finished, Mockup, Decided...) and small buttons that open it with a test option already set, like Phone or High quality, the hitch test or a starting area.
 - A jump bar at the top sticks while you scroll, and every button is at least 44 px tall for the phone.
+
+## 2026-12-14: Spam Likely's look approved, Codex brief drafted (Rami, Claude)
+- ChatGPT's Spam Likely turnaround and poses came back (slate phone, angry eyes, no orange, ring and dash poses). Rami approved the look.
+- Claude drafted Codex's build brief: one light crowd model, creep, ring and dash in the shader, and a CALL ENDED defeat using the existing effect pools. `docs/handoffs/claude-to-codex-spam-likely-3d.md`, waiting on Rami's read.
