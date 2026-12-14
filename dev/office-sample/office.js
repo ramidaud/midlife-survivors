@@ -9,9 +9,13 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const stage = $('#stage'), budgetNote = $('#budget-note');
+  const stage = $('#stage'), budgetNote = $('#budget-note'), curtain = $('#curtain');
   const mStatus = $('#m-status'), mWorst = $('#m-worst'), mCalls = $('#m-calls'), mTris = $('#m-tris');
-  if (!window.THREE) { mStatus.textContent = 'three.js could not load. Check the connection and reload.'; return; }
+  if (!window.THREE) {
+    mStatus.textContent = 'three.js could not load. Check the connection and reload.';
+    if (curtain) curtain.textContent = mStatus.textContent;
+    return;
+  }
   const T = THREE;
 
   // Devlog palette (coffee orange stays with Artie's mug only)
@@ -743,7 +747,9 @@
     const total = 231800 + 304000 + 470000 + 1048000 + 15310492 + 38120;
     const note = () => {
       const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576;
-      mStatus.textContent = `Loading office kit and characters... ${mb.toFixed(1)} of ${(total / 1048576).toFixed(1)} MB`;
+      const msg = `Getting ready... (${mb.toFixed(1)} of ${(total / 1048576).toFixed(1)} MB)`;
+      mStatus.textContent = msg;
+      if (curtain) curtain.textContent = msg;
     };
     const loadGLB = (url, key) => new Promise((ok, fail) => gltfLoader.load(url, ok, e => { got[key] = e.loaded; note(); }, fail));
     const loadTex = (url, key) => new Promise((ok, fail) => texLoader.load(url, t => { got[key] = 500000; note(); ok(t); }, undefined, fail));
@@ -759,12 +765,71 @@
       buildRoomShellAndProps(desk.scene, props.scene, decalTex, skyTex);
       placeArtie(artie);
       makeSwarm(bill.scene);
-      // Pre-compile all shaders and upload shadow/swarm buffers up front so no late compile hitch occurs
-      spawn(MAX_BILLS);
-      draw();
-      renderer.compile(scene, camera);
-      renderer.render(scene, camera);
     });
+  }
+
+  // Part 0 warm-up: compile shaders, upload textures, and draw hidden frames behind the curtain with
+  // Artie playing both Idle and Walking, full 300 Swarm Bills, shadow map, city skyline, and stickers.
+  async function warmUp() {
+    if (curtain) curtain.textContent = 'Getting ready...';
+    mStatus.textContent = 'Getting ready...';
+    const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+
+    resize();
+    spawn(MAX_BILLS);
+    aim();
+    renderer.compile(scene, camera);
+
+    const idleClip = M.acts.Idle || Object.values(M.acts)[0];
+    const walkClip = M.acts.Walking || M.acts.Running || idleClip;
+
+    // 1. Warm up Idle + 300 Bills + shadow map + decals + city (6 frames)
+    if (idleClip) { idleClip.reset().play(); M.act = 'Idle'; }
+    for (let i = 0; i < 6; i++) {
+      step(0.016);
+      if (M.mixer) M.mixer.update(0.016);
+      M.swarmTime.value += 0.016;
+      draw();
+      await nextFrame();
+    }
+
+    // 2. Warm up Walking clip + crossfade + full swarm (5 frames)
+    if (walkClip && walkClip !== idleClip) {
+      walkClip.reset().play();
+      if (idleClip) idleClip.crossFadeTo(walkClip, 0.2, false);
+      M.act = M.acts.Walking ? 'Walking' : 'Running';
+    }
+    for (let i = 0; i < 5; i++) {
+      step(0.016);
+      if (M.mixer) M.mixer.update(0.016);
+      M.swarmTime.value += 0.016;
+      draw();
+      await nextFrame();
+    }
+
+    // 3. Warm up Whole room camera framing + parallax update (2 frames)
+    state.zoom = 'wide';
+    resize();
+    for (let i = 0; i < 2; i++) {
+      yaw = -45 + i * 5;
+      draw();
+      await nextFrame();
+    }
+
+    // Restore initial play state cleanly before revealing the room
+    yaw = -45; yawGoal = -45;
+    state.zoom = 'close';
+    hero.x = -1.4; hero.z = 1.2; hero.face = 0.4;
+    if (idleClip) {
+      if (M.mixer) M.mixer.stopAllAction();
+      idleClip.reset().play();
+      M.act = 'Idle';
+      if (M.mixer) M.mixer.update(0.016);
+    }
+    spawn(state.n);
+    resize();
+    draw();
+    await nextFrame();
   }
 
   // ---------------------------------------------------------------- zero-allocation swarm simulation
@@ -1110,18 +1175,22 @@
   // ---------------------------------------------------------------- start
   buildBaseScene();
   set({});
-  requestAnimationFrame(frame);
-  loadModels().then(() => {
+  loadModels().then(() => warmUp()).then(() => {
     ready = true;
+    if (curtain) curtain.hidden = true;
+    $('#run-btn').disabled = false;
+    if (huntBtn) huntBtn.disabled = false;
     mWorst.hidden = false;
     mCalls.hidden = false;
     mTris.hidden = false;
-    spawn(state.n);
-    resize();
     ringCount = 0; ringIdx = 0;
-    updateMeter(performance.now());
+    last = performance.now();
+    meterAt = last;
+    requestAnimationFrame(frame);
   }).catch(e => {
-    mStatus.textContent = 'The models could not load: ' + e.message;
+    const msg = 'The models could not load: ' + e.message;
+    mStatus.textContent = msg;
+    if (curtain) curtain.textContent = msg;
     console.error(e);
   });
 

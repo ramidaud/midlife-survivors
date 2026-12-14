@@ -35,6 +35,8 @@
     #meter b { font-size: var(--ms-body-l); }
     #meter .ok { color: var(--ms-ok); } #meter .warn { color: var(--ms-paper); } #meter .bad { color: var(--ms-accent); }
     #meter .row { display: block; white-space: nowrap; }
+    #curtain { position: absolute; inset: 0; z-index: calc(var(--ms-z-hud) + 1); display: flex; align-items: center; justify-content: center;
+      background: var(--ms-bg); color: var(--ms-paper); font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); }
     .card { background: var(--ms-surface); border: var(--ms-border-w) solid var(--ms-border); border-radius: var(--ms-radius-l); padding: var(--ms-space-3) var(--ms-space-4); margin-top: var(--ms-space-3); }
     .card h2 { font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-paper); margin: 0 0 var(--ms-space-2); }
     table { width: 100%; border-collapse: collapse; font-size: var(--ms-body-s); }
@@ -61,12 +63,13 @@
     <button id="turn-l">Turn left</button><button id="turn-r">Turn right</button>
   </div>
   <div class="bar">
-    <button id="run-btn" class="primary">Run test</button>
+    <button id="run-btn" class="primary" disabled>Run test</button>
   </div>
 
   <div id="stage" tabindex="0" aria-label="3D office sample room. Use WASD, arrow keys, or drag to walk.">
+    <div id="curtain" aria-live="polite">Getting ready...</div>
     <div id="meter" aria-live="off">
-      <span class="row" id="m-status">Loading three.js...</span>
+      <span class="row" id="m-status">Getting ready...</span>
       <span class="row" id="m-worst" hidden></span>
       <span class="row" id="m-calls" hidden></span>
       <span class="row" id="m-tris" hidden></span>
@@ -86,7 +89,7 @@
   <section class="card" aria-labelledby="hunt-h">
     <h2 id="hunt-h">HITCH HUNT</h2>
     <p>On your iPhone: tap once and keep the phone still for about 75 seconds. Rows switch one thing off at 150 Bills, with "Everything on" repeated in between. If a row is 0 while the "Everything on" rows around it keep showing hitches, that thing is the cause.</p>
-    <div class="bar"><button id="hunt-btn" class="primary">Hunt the hitch</button></div>
+    <div class="bar"><button id="hunt-btn" class="primary" disabled>Hunt the hitch</button></div>
     <table id="hunt"><thead><tr><th>SWITCHED OFF</th><th>HITCHES &gt; 25 MS</th><th>WORST FRAME</th></tr></thead><tbody></tbody></table>
   </section>
 
@@ -101,6 +104,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../stress-3d/GLTFLoader.js"></script>
 <script src="../stress-3d/BillSwarmMotion.js"></script>
-<script src="office.js?v=5"></script>
+<script src="office.js?v=6"></script>
 </body>
 </html>
