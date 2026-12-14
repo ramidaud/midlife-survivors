@@ -27,12 +27,24 @@
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   const {scene,camera,renderer,bounds}=room;
   const loader=new T.GLTFLoader();
-  const [game,swarm,phone]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
-    loader.loadAsync('models/bill-swarm.glb'),loader.loadAsync('models/spam-likely.glb'),room.load(),document.fonts.load('16px Silkscreen')]);
+  const crowdModels=new Map();
+  async function loadCrowd(q) {
+    if (!crowdModels.has(q)) {
+      const suffix=q==='high'?'-high':'';
+      const models=await Promise.all(['bill-swarm','spam-likely'].map(async name=>{
+        const glb=await loader.loadAsync('models/'+name+suffix+'.glb');
+        return glb.scene.getObjectByProperty('isMesh',true).geometry;
+      }));
+      crowdModels.set(q,models);
+    }
+    return crowdModels.get(q);
+  }
+  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
+    loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
     walking:false,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[];
-  const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,swarm.scene,hero,bills,phone.scene,effects);
+  const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
   let elapsed=0, playing=false, celebration=0;
   const clamp=T.MathUtils.clamp, S=Math.SQRT1_2;
   const elevation=view.elevation*Math.PI/180, sin=Math.sin(elevation), cos=Math.cos(elevation);
@@ -86,7 +98,9 @@
     playing=false;
     $('#curtain').hidden=false;
     try {
+      const nextModels=await loadCrowd(q);
       await room.setQuality(q);
+      crowd.setModels(nextModels);
       quality=q;
       resize();
       pressed('quality',q);

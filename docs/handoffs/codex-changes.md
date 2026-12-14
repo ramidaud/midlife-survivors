@@ -1,3 +1,20 @@
+## 2026-12-14 · Codex · High crowds under the office lamps
+
+`codex/crowd-high` combines main 2f6f571a and Gemini's lamp commit af51effd. Claude reviews and opens the PR. No edits to LightKit, anchors, Phone GLBs, defeats or stress pages. Editable Phone and High collections and recipes live in `studio/3d/Workshop/assets/crowd-high/` beside the repo. Run Blender on build.py to export from bill.py and spam.py.
+
+- Bill has a curled dark-edged sheet, a folded crease, a $4.59 total, red cheeks, knuckles and upturned toes. Spam Likely has a rounded bezel, raised call keys, speaker grille, side switches, twin lenses and flash. High adds at most 0.6 mm to Bill's bound differences and 9.6 mm to Spam's. Heights match exactly. One primitive and one vertex-color material each.
+- The first switch loads the other pair, then reuses both pairs. High to Phone to High preserved both meshes, matrices, instance colors and pose attributes. The two motion shaders and depth materials are unchanged. Both Node checks passed, including mask and bounds checks on all four files. Ten simultaneous PAID and ten CALL ENDED payoffs verified on each tier.
+- [Desk comparison](../../dev/play-3d/review/crowd-high/review.png) and [High crowd](../../dev/play-3d/review/crowd-high/high.png). [Busy](../../dev/play-3d/review/crowd-high/busy.png) / [off](../../dev/play-3d/review/crowd-high/busy-off.png) and [server](../../dev/play-3d/review/crowd-high/server.png) / [off](../../dev/play-3d/review/crowd-high/server-off.png). Warm pools brighten the paper substantially. Cool rims and sage trim separate the slate backs from the floor. No unintended flashes observed.
+
+Chrome Metal on M1 Ultra, 1280 × 800, 180 frames after 60 warmup frames, `?q=high&meter=1&bills=300&spam=1` and variants. The meter flag enables stress mode and was hidden in the captures. 150 of each enemy. The existing `lights=off` leaves three zero-intensity slots because LightKit defaults a zero pool to three. It measures dark lamps with that shader cost. Physical iPhone gate pending.
+
+| Lobby | FPS | Calls | Triangles | Bill / Spam tris |
+|---|---:|---:|---:|---:|
+| Main Phone | 60 | 27 | 440,900 | 1,074 / 982 |
+| Phone with lamps | 60 | 27 | 440,900 | 1,074 / 982 |
+| High with lamps | 60 | 27 | 1,078,932 | 3,326 / 2,806 |
+| High lamps off | 60 | 27 | 1,078,932 | 3,326 / 2,806 |
+
 ## 2026-12-14 · Codex · Step 6 · Midlife in the real office
 
 `codex/play-3d-full-run` from `origin/main` at `dd001329`. Claude reviews and merges after Rami's OK. **Physical iPhone diagnostic and normal-speed playthrough pending.**

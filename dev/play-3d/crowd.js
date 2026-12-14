@@ -1,5 +1,5 @@
 // One shared route map. Flood from Artie's cell only when he crosses a grid line.
-window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
+window.createCrowd = function(room, [geo,phones], hero, bills, effects) {
   const {scene, bounds, free, move, patchCleanFinish, toonSteps} = room;
   const {body, navigation:nav, spawn, pixels} = OFFICE;
   const T = THREE, MAX_BILLS = spawn.max, BILL_H = body.bill, BILL_R = body.billRadius;
@@ -36,9 +36,6 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
   }
   flood();
   // Route 1 gait. Only forward travel advances a foot, never time or a sideways shove.
-  let mesh;
-  src.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
-  const geo = mesh.geometry.clone();
   const gait=createWalk(T,geo,MAX_BILLS);
   const mat = patchCleanFinish(gait.material(new T.MeshToonMaterial({
     vertexColors:true, side:T.DoubleSide, gradientMap:toonSteps
@@ -50,7 +47,6 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
   const walk = BillSwarmMotion.settings.walk, cycle = swarmScale*walk.stride/walk.duty;
   billMesh.castShadow = true;
   billMesh.frustumCulled = false;
-  const phones=phoneSrc.children[0].geometry;
   const spam=createSpamMotion(T,phones,MAX_BILLS);
   const phoneMesh=new T.InstancedMesh(phones,patchCleanFinish(spam.material(new T.MeshToonMaterial({
     vertexColors:true,side:T.DoubleSide,gradientMap:toonSteps
@@ -196,6 +192,17 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
     batch.instanceColor.setUsage(T.DynamicDrawUsage);
     batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
   }
+  // Reuse the motion buffers owned by the pose writers, including the depth pass.
+  // Both tiers have identical heights and pivots, so scale and stride stay fixed.
+  function setModels(models) {
+    [billMesh,phoneMesh].forEach((batch,i)=>{
+      const next=models[i];
+      for (const [name,attr] of Object.entries(batch.geometry.attributes)) {
+        if (attr.isInstancedBufferAttribute) next.setAttribute(name,attr);
+      }
+      batch.geometry=next;
+    });
+  }
   // An opened age gate frees new floor: rebuild the open map and re-flood (Claude, Dec 14).
   function refresh() {
     // Only gate rectangles can change. Recheck their padded cells together.
@@ -211,5 +218,5 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
     }
     target = -1; flood();
   }
-  return {mesh: group, draw, chase, refresh, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
+  return {mesh: group, setModels, draw, chase, refresh, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
 };
