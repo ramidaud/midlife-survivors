@@ -1,8 +1,8 @@
 // Step 7. The office owns simulation. This layer owns navigation and presentation.
-function shiftPreferences(params) {
+function shiftPreferences(params,meta) {
   const prefs={sound:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
     lefty:false,stick:'zone',tilt:true};
-  try {Object.assign(prefs,JSON.parse(localStorage.getItem('midlife.3d.settings')));} catch {}
+  Object.assign(prefs,meta.settings3d);
   if (params.has('tilt')) prefs.tilt=params.get('tilt')!=='0';
   if (params.get('diag')==='1' && !params.has('tilt')) prefs.tilt=true;
   return prefs;
@@ -65,7 +65,7 @@ function crowdOutline(root,crowd,renderer) {
 }
 
 function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
-                         keys,release,retry,aim,stage,preview,test,resetTime}) {
+                         keys,release,retry,career,punchIn,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),bar=$('#herohp'),age=$('#age'),clock=$('#clock'),
     score=$('#score'),xp=$('#xpfill'),hint=$('#hint');
@@ -90,14 +90,32 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
   let pull=0,old={},hintUntil=0,padHeld=false;
-  let best=0,seen=false;
-  try {best=Number(localStorage.getItem('midlife.3d.best'))||0;seen=!!localStorage.getItem('midlife.3d.walked');} catch {}
+  let seen=career.meta.walked3d||career.meta.runsPlayed>0;
+  const reroll=$('#reroll');
+  const best=()=>career.latest().bestScore; // Step 9: the 3D career file
   const pad={x:0,y:0};
   const info={
-    shift:['The Office','The 9-to-5er · Ages 40 to 65\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
-    shop:['Shop','The office shop is closed for this shift. Pick up gems to earn perks while you work.'],
-    help:['How to play','Drag low on the screen, hold and drag the mouse, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause: Esc, P or Start. Camera: C, mouse wheel or Y. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age 65.']
+    shift:['The Office','The 9-to-5er · Ages 40 to {age}\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
+    help:['How to play','Drag low on the screen, hold and drag the mouse, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause: Esc, P or Start. Camera: C, mouse wheel or Y. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age {age}.']
   };
+  function shop(focus){
+    const m=career.latest(),list=$('#benefits');
+    $('#shop .balance').textContent=formatter.format(m.coins)+'k';
+    list.innerHTML=META_SHOP.map(item=>{
+      const rank=m.ranks[item.id]||0,locked=shopItemLocked(item,m),maxed=rank>=item.maxRank;
+      const cost=shopPrice(item,m),disabled=locked||maxed||cost>m.coins;
+      const pips=Array.from({length:item.maxRank},(_,i)=>'<i class="'+(i<rank?'on':'')+'"></i>').join('');
+      return `<button class="row" data-shop="${item.id}" data-price="${cost}" aria-disabled="${disabled}">
+        <span class="row-text"><b>${item.name}</b>
+          <span class="pips" role="img" aria-label="Level ${rank} of ${item.maxRank}">${pips}</span>
+          <small>${locked?item.lockedDesc:item.desc}</small></span>
+        <span class="price">${locked?'LOCKED':maxed?'MAXED':cost+'k<br>BUY'}</span></button>`;
+    }).join('')+SHOP_COMING_SOON.map(c=>`<div class="row mystery" tabindex="0">
+      <span class="row-text"><b>Classified benefit</b><small>${c.hint}</small></span>
+      <span class="price">SOON</span></div>`).join('');
+    if(focus)list.querySelector('[data-shop="'+focus+'"]').focus({preventScroll:true});
+    else list.scrollTop=0;
+  }
   function settings(){
     document.body.classList.toggle('calm',prefs.motion);
     screen.classList.toggle('lefty',prefs.lefty);
@@ -113,21 +131,22 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);
     }
   }
-  function save(){
-    try {localStorage.setItem('midlife.3d.settings',JSON.stringify(prefs));} catch {}
+  function save(key){
+    career.settings({[key]:prefs[key]});
     settings();
   }
-  function setCamera(value){prefs.camera=value;lens.set(value);save();}
+  function setCamera(value){prefs.camera=value;lens.set(value);save('camera');}
   function toggleCamera(){setCamera(lens.get()==='wide'?'close':'wide');}
   // Confirm: the focused button, or the screen's one primary button.
   function activate(){
     const f=document.activeElement;
+    if(f?.matches('.mystery'))return;
     if(f&&f.matches('.layer.on button:not(:disabled)'))return f.click();
     all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
   }
   async function setQuality(value){
     if (value===quality || await changeQuality(value)){
-      prefs.quality=quality=value;save();
+      prefs.quality=quality=value;save('quality');
     } else $('#settings h2').textContent='Could not load quality';
   }
   settings();
@@ -138,6 +157,10 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function show(next){
     release();keys.clear();disarm();
     state=screen.dataset.screen=next;
+    if(state==='title'){
+      const age=retirementAge(career.latest());
+      for(const el of all('.retirement'))el.textContent=age;
+    }
     const running=state==='run';
     for (const el of all('.layer')) el.classList.toggle('on',el.id===(running?'hud':state));
     screen.classList.remove('hurt');
@@ -148,7 +171,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       old.hp=undefined;stage.focus({preventScroll:true});resetTime();
     } else {
       const layer=$('#'+state);
-      const focus=state==='levelup'?cards[0]:layer.querySelector('.primary');
+      const focus=state==='levelup'?cards[0]:state==='shop'?layer.querySelector('[data-shop]'):layer.querySelector('.primary');
       layer.scrollTop=0;
       focus?.focus({preventScroll:true});
     }
@@ -160,11 +183,11 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     show('pause');
   }
   function begin(){
+    if(!test&&!diag&&!preview)punchIn();
     if(!seen&&!diag&&!test&&!preview){
       hint.textContent=document.body.classList.contains('touch')?
         (prefs.stick==='fixed'?'Drag the ring to walk.':'Drag anywhere low to walk.'):'Move with WASD, arrows or a stick.';
       hint.hidden=false;hintUntil=run.seconds+5;seen=true;
-      try{localStorage.setItem('midlife.3d.walked','1');}catch{}
     }
     camera.zoom=1;look.project();aim(10);slots();show('run');
   }
@@ -176,20 +199,23 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       promoting=false;
       retry();old={};hint.hidden=true;
       camera.zoom=1;look.project();aim(10);
-      if(reverse){show('title');return title.open(begin,best,'back');} // Step 8
+      if(reverse){show('title');return title.open(begin,best(),'back');} // Step 8
     }
+    if(to==='shop'){parent=state;shop();}
     if(to==='settings'||info[to]||to==='scores'){
       parent=state;
       if(to!=='settings'){
-        const [title,text]=info[to]||['Scores','Best on this device · '+formatter.format(best)];
-        $('#info h2').textContent=title;$('#detail').textContent=text;to='info';
+        const [title,text]=info[to]||['Scores','Best on this device · '+formatter.format(career.latest().bestScore)];
+        $('#info h2').textContent=title;$('#detail').textContent=text.replace('{age}',retirementAge(career.meta));to='info';
       }
     }
     show(to);
   }
   const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
   function finish(killer){
-    const retired=!killer;
+    if(state==='results')return;
+    const retired=!killer,L=run.ledger;
+    L.settle(run.age);
     const points=formatter.format(run.score);
     $('#results .kicker').textContent=retired?'RETIREMENT':'END OF SHIFT';
     $('.death').textContent=points+' points · Age '+Math.floor(run.age);
@@ -197,20 +223,25 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     $('#r-score').textContent=points;$('#r-age').textContent=run.age.toFixed(1);
     $('#r-paid').textContent=run.paid;$('#r-level').textContent=hero.level;
     $('#r-time').textContent=time(Math.floor(run.seconds));
-    if(!test&&!diag&&run.score>best){
-      best=run.score;
-      try{localStorage.setItem('midlife.3d.best',best);}catch{}
-    }
-    if(!test&&!diag)title.menu.record(run.age);
+    const m=!test&&!diag&&!preview?career.finish(run,killer):career.meta;
+    const rows=[['Paycheck',L.paycheck],['Coins (enemy drops)',L.drops],
+      ['Coins (elite/bonus)',L.bonus],['Birthday dividends',L.dividends],['Hustle Bonus',L.hustle]];
+    $('#earnings').innerHTML=rows.filter(([,n],i)=>i<2||n).map(([label,n])=>
+      `<div class="stub-row"><span>${label}</span><b>+${n}k</b></div>`).join('');
+    $('#balance').textContent=formatter.format(m.coins)+'k';
+    title.menu.refresh(); // Step 9: title counters come from the career file
     pull=0;show('results');
   }
-  function promote(d){
+  function promote(d,swap=false){
     deck=d;chosen=-1;pick.disabled=true;
     for(const card of cards){
       card.querySelector('svg')?.remove();
       card.classList.remove('sel');card.setAttribute('aria-pressed',false);
     }
-    deck.deal(cards);
+    deck.deal(cards,swap);
+    reroll.hidden=!hero.rerolls;
+    reroll.textContent='REROLL · '+hero.rerolls;
+    reroll.setAttribute('aria-label','Reroll. Sleep on it. '+hero.rerolls+' left.');
     for(const card of cards){
       if(card.hidden)continue;
       const title=card.firstChild.textContent;
@@ -230,21 +261,28 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     const b=e.target.closest('button');
     if(!b||b.disabled||!$('#curtain').hidden)return;
     if(state==='levelup'&&performance.now()<armedAt)return;
+    if(b.getAttribute('aria-disabled')==='true')return;
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       if(navigator.vibrate)navigator.vibrate(8);else $('#hapt').click();
     }
+    if(b.dataset.shop){
+      career.buy(META_SHOP.find(i=>i.id===b.dataset.shop),Number(b.dataset.price));
+      title.menu.refresh(); // Step 9: coin chip and dot
+      return shop(b.dataset.shop);
+    }
+    if(b===reroll&&hero.rerolls>0){hero.rerolls--;return promote(deck,true);}
     if(b.dataset.go)return navigate(b.dataset.go);
     if(b.dataset.toggle){
       const k=b.dataset.toggle;prefs[k]=!prefs[k];
       if(k==='sound')effects.sound(prefs.sound);
       if(k==='tilt'){look.setTilt(prefs.tilt);dirty=true;}
-      save();
+      save(k);
     } else if(b.closest('.seg')){
       const value=b.textContent.toLowerCase();
       const key=b.parentElement.dataset.setting;
       if(key==='quality')return setQuality(value);
       if(key==='camera')return setCamera(value);
-      prefs[key]=value;save();
+      prefs[key]=value;save(key);
     } else if(cards.includes(b)){
       chosen=cards.indexOf(b);
       cards.forEach((c,i)=>{c.classList.toggle('sel',i===chosen);c.setAttribute('aria-pressed',i===chosen);});
@@ -253,7 +291,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     } else if(b===pick&&chosen>=0){
       deck.pick(chosen);resumePerk();
     } else if(b===skip){
-      hero.hp=Math.min(OFFICE.player.hp,hero.hp+2);resumePerk();
+      hero.hp=Math.min(hero.maxHp||OFFICE.player.hp,hero.hp+2);resumePerk();
     } else if(b===end){
       if(performance.now()<confirmUntil)return finish('quit');
       confirmUntil=performance.now()+3000;end.classList.add('armed');
@@ -274,13 +312,13 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(lens.get()!==want)setCamera(want);
   },{passive:true});
   function move(dir){
-    const buttons=all('.layer.on button:not(:disabled)').filter(b=>!b.hidden);
+    const buttons=all('.layer.on button:not(:disabled),.layer.on .mystery').filter(b=>!b.hidden);
     const index=buttons.indexOf(document.activeElement);
     buttons[(index+dir+buttons.length)%buttons.length]?.focus();
   }
   function back(){
     if(state==='run')pause();
-    else if(['info','settings','pause'].includes(state))navigate('back');
+    else if(['info','settings','pause','shop'].includes(state))navigate('back');
   }
   addEventListener('keydown',e=>{
     if(!state||preview||!$('#curtain').hidden)return;
@@ -301,6 +339,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(e.repeat){e.preventDefault();return;}
     if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){move(['arrowleft','arrowup','a','w'].includes(k)?-1:1);e.preventDefault();}
     if(k==='enter'||k===' '){activate();e.preventDefault();}
+    if(state==='levelup'&&k==='r')reroll.click();
     if(state==='levelup'&&/^[123]$/.test(k))cards[+k-1].click();
   });
   function poll(){
@@ -316,7 +355,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       }
       const prev=hit(14)||hit(12)||pad.x<-.6||pad.y<-.6;
       const next=hit(15)||hit(13)||pad.x>.6||pad.y>.6;
-      const held=(state!=='run'&&(prev||next))||hit(0)||hit(1)||hit(3)||hit(9);
+      const held=(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
       if(held&&!padHeld){
         if(state==='run'){
           if(hit(9))back();else if(hit(3))toggleCamera();
@@ -324,6 +363,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
           screen.classList.add('nav');
           if(state==='title'&&!hit(3))title.menu.control(hit(1)?'back':hit(9)||hit(0)?'accept':
           (prev?-1:1)*(hit(14)||hit(15)||Math.abs(pad.x)>.6?2:1));
+          else if(state==='levelup'&&hit(2))reroll.click();
           else if(hit(0))activate();
           else if(hit(9)||hit(1))back();
           else if(prev||next)move(prev?-1:1);
@@ -372,7 +412,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       xp.style.transform='scaleX('+Math.min(1,hero.xp/hero.need)+')';old.xp=hero.xp;old.need=hero.need;
     }
     if(hero.hp!==old.hp){
-      const f=hero.hp/OFFICE.player.hp;old.hp=hero.hp;
+      const f=hero.hp/(hero.maxHp||OFFICE.player.hp);old.hp=hero.hp;
       bar.firstElementChild.style.transform='scaleX('+f+')';
       bar.classList.toggle('low',f<.35);screen.classList.toggle('hurt',f<.35);
     }
@@ -386,10 +426,10 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   }
   return {start(){
       if(diag||preview||test||params.get('title')==='0')begin();
-      else {show('title');title.open(begin,best);}
+      else {show('title');title.open(begin,best());}
     },
     diagnoseTitle(key){
-      if(key==='title'||key==='punch'){show('title');title.open(begin,best,key);}
+      if(key==='title'||key==='punch'){show('title');title.open(begin,best(),key);}
       else if(title.active){title.leave();begin();}
     },quality:setQuality,
     get running(){return state==='run';},get x(){return pad.x;},get y(){return pad.y;},

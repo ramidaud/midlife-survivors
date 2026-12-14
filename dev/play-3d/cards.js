@@ -1,11 +1,12 @@
 // Step 4. Self-contained subset of src/data/upgrades.js. Keep pixel rounding
 // between ranks, then convert only at the physics boundary.
-window.createDeck=function(hero,params) {
+window.createDeck=function(hero,params,meta) {
   const s=hero, round=Math.round;
   Object.assign(s,{range:OFFICE.coffee.range,magnet:OFFICE.gem.radius,cd:1,
     jokeMs:2200,jokeRadius:130,jokeDamage:2,noRadius:140,noPush:110,noDamage:1,
     remoteMs:1900,remoteRange:300,remoteDamage:2,remoteCount:1,
     sheetCount:2,sheetRadius:78,sheetDamage:1,podMs:1400,podDamage:2,pierce:3});
+  if(meta)applyBenefits(s,meta);
   const pool=[], ranks=Object.create(null), weapons=Object.create(null);
   function card(id,name,text,max,needs,apply) {
     ranks[id]=0;
@@ -69,20 +70,25 @@ window.createDeck=function(hero,params) {
   // Step 6: repeatable local rewards after the final ranked card.
   s.score=0;
   const rewards=[
-    {name:'Desk Salad',text:'Recover 2 HP.',apply:()=>s.hp=Math.min(OFFICE.player.hp,s.hp+2)},
+    {name:'Desk Salad',text:'Recover 2 HP.',apply:()=>s.hp=Math.min(s.maxHp||OFFICE.player.hp,s.hp+2)},
     {name:'Signing Bonus',text:'Bank 500 bonus points this run.',apply:()=>s.score+=500}
   ];
   const picks=[];
-  function deal(buttons) {
+  function deal(buttons,reroll=false) {
     const choices=pool.filter(eligible);
     const maxed=!choices.length;
     if (maxed) choices.push(...rewards);
-    const first=!Object.keys(weapons).some(key=>s[key]);
+    if(reroll){
+      const fresh=choices.filter(c=>!picks.includes(c));
+      if(fresh.length>=3)choices.splice(0,choices.length,...fresh);
+    }
+    const starter=c=>c.max===1 && c!==weapons.wordNo;
+    const first=!Object.keys(weapons).some(key=>s[key]) && choices.some(starter);
     picks.length=0;
     buttons.forEach((button,i)=>{
       button.disabled=button.hidden=!choices.length;
       if (!choices.length) return;
-      const options=first && !i ? choices.filter(c=>c.max===1 && c!==weapons.wordNo) : choices;
+      const options=first && !i ? choices.filter(starter) : choices;
       const c=options[Math.floor(Math.random()*options.length)];
       choices.splice(choices.indexOf(c),1); picks.push(c);
       button.firstChild.textContent=c.name;

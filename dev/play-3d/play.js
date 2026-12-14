@@ -4,7 +4,8 @@
   const {pixels,player,coffee,gem,level,spawn,body,view,mix,timing}=OFFICE;
   const params=new URLSearchParams(location.search);
   // Step 7. URL overrides win over saved display preferences.
-  const prefs=shiftPreferences(params);
+  const career=openCareer(params);
+  const prefs=shiftPreferences(params,career.meta);
   const start=campusStart(params);
   const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches;
   let quality=['phone','high'].includes(params.get('q')) ? params.get('q') :
@@ -200,27 +201,42 @@
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.walking=hero.x!==px||hero.z!==pz;
-    if (hero.walking) hero.face=Math.atan2(hero.x-px,hero.z-pz);
+    if (hero.walking) {
+      hero.face=Math.atan2(hero.x-px,hero.z-pz);
+      if(run.age<OFFICE.hustle.bonusUntilAge)run.ledger.walk(Math.hypot(hero.x-px,hero.z-pz)*pixels);
+    }
   }
 
   // Reuse slots for the entire run. At capacity, bank additional XP in an existing gem.
   const reserve=Array.from({length:spawn.max},()=>({}));
   // Step 6: one clock and spawn pool for all office enemies.
-  const run=createRun({params,hero,bills,reserve,room,crowd,test});
-  const spareGems=Array.from({length:spawn.max},()=>({}));
+  const run=createRun({params,hero,bills,reserve,room,crowd,test,endAge:retirementAge(career.meta)});
+  function punchIn(){
+    const m=career.latest();
+    run.setEndAge(retirementAge(m));
+    hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;
+    deck=createDeck(hero,params,m);
+  }
+  // Preserve the original XP pool limit and reserve separate space for coins.
+  const capacity=spawn.max*2;
+  let looseGems=0;
+  const spareGems=Array.from({length:capacity},()=>({}));
   // Step 4: shared combat and rendering pools.
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects);
-  function instances(shape,color,capacity) {
-    const mesh=new T.InstancedMesh(shape,new T.MeshToonMaterial({color:room.col(color),
-      gradientMap:room.toonSteps,emissive:room.col(color),emissiveIntensity:.55}),capacity);
-    mesh.frustumCulled=false; mesh.count=0;
-    scene.add(mesh); return mesh;
-  }
-  const stones=instances(new T.OctahedronGeometry(gem.size/pixels),gem.color,spawn.max);
+  const stones=new T.InstancedMesh(new T.OctahedronGeometry(gem.size/pixels),
+    new T.MeshToonMaterial({gradientMap:room.toonSteps}),capacity);
+  stones.frustumCulled=false;stones.count=0;
+  scene.add(stones);
   // r128 sizes lazy color buffers from the current draw count, initially zero.
-  stones.instanceColor=new T.InstancedBufferAttribute(new Float32Array(spawn.max*3),3).setUsage(T.DynamicDrawUsage);
+  stones.instanceColor=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(T.DynamicDrawUsage);
   const dummy=new T.Object3D();
-  const glint=new T.Color(4,4,4), blue=new T.Color(1,1,1);
+  const glint=new T.Color(4,4,4),blue=room.col(gem.color);
+  // Share the gem draw. Use white material so instance colors can also produce gold.
+  const gold=room.col(OFFICE.coin.color);
+  stones.material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
+      '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .55;');
+  };
   function drawLoot() {
     let visible=0;
     for (let i=0;i<gems.length;i++) {
@@ -229,8 +245,9 @@
       const jump=Math.sin(Math.PI*Math.min(1,g.age/mix.jump));
       dummy.position.set(g.x,.21+.035*Math.sin(elapsed*5+i)+jump*.48,g.z);
       dummy.rotation.set(0,elapsed*2+i,0);
-      dummy.scale.set(1,1.4,1).multiplyScalar(1+.65*jump);
-      stones.setColorAt(visible,g.age<mix.flash ? glint : blue);
+      if(g.coin)dummy.scale.set(1.3,1.3,.42);else dummy.scale.set(1,1.4,1);
+      dummy.scale.multiplyScalar(1+.65*jump);
+      stones.setColorAt(visible,g.age<mix.flash ? glint : g.coin ? gold : blue);
       dummy.updateMatrix();stones.setMatrixAt(visible++,dummy.matrix);
     }
     stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
@@ -262,14 +279,27 @@
       const b=bills[i];
       if (!b.dying || b.t<b.popAt) continue;
       effects.finish(b,popped);
-      const g=spareGems.pop();
-      if (g) {
-        g.x=b.x; g.z=b.z; g.value=gem.xp; g.pulled=false;
-        g.age=b.t-mix.gem-dt;
-        gems.push(g);
-      } else gems[0].value+=gem.xp;
+      drop(b,dt,0,0);
+      if(!test&&!preview){
+        if(b.kind==='officeGossip'){
+          drop(b,dt,1,-8);drop(b,dt,2,8);
+        }else if(Math.random()<OFFICE.coin.dropChance)drop(b,dt,1,10);
+      }
       remove(bills,i,reserve);
     }
+  }
+  function drop(b,dt,coin,offset){
+    if(!coin&&looseGems>=spawn.max){
+      // At capacity keep XP on an existing gem, never on an expiring coin.
+      for(const other of gems)if(!other.coin){other.value+=gem.xp;break;}
+      return;
+    }
+    const g=spareGems.pop();
+    if(!g)return;
+    if(!coin)looseGems++;
+    g.x=b.x+offset/pixels;g.z=b.z+(coin?10/pixels:0);
+    g.value=gem.xp;g.coin=coin;g.pulled=false;g.age=b.t-mix.gem-dt;
+    gems.push(g);
   }
   // Step 6: pings and contact share the same mercy interval and death attribution.
   const ping={kind:'groupChat'};
@@ -277,6 +307,9 @@
     if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
     hero.mercy=player.mercy/1000;
     rig.play('Hurt');
+    if(hero.hp<=0&&hero.revives>0){
+      hero.revives--;hero.hp=Math.ceil(hero.maxHp/2);hero.mercy+=1.5;
+    }
     if (hero.hp<=0) {showChoices(true,b.kind);return true;}
     return false;
   }
@@ -300,13 +333,20 @@
     for (let i=gems.length-1;i>=0;i--) {
       const g=gems[i], dx=hero.x-g.x,dz=hero.z-g.z,d=Math.hypot(dx,dz);
       g.age+=dt;
+      if(g.coin&&g.age>=OFFICE.coinLife){remove(gems,i,spareGems);continue;}
       if (g.age<mix.flash) continue;
       if (preview ? g.age>=mix.pull : d<hero.magnet/pixels) g.pulled=true;
       if (!g.pulled) continue;
       const step=dt*gem.speed/pixels;
       if (d>Math.max(step,player.size/(2*pixels))) {g.x+=dx*step/d;g.z+=dz*step/d;continue;}
       effects.ding();
-      if (!test && !preview) hero.xp+=g.value;
+      if(g.coin)run.ledger.collect(g.coin,run.age);
+      else if (!test && !preview){
+        hero.xpFrac+=g.value*hero.xpMult;
+        const whole=Math.floor(hero.xpFrac);
+        hero.xp+=whole;hero.xpFrac-=whole;
+      }
+      if(!g.coin)looseGems--;
       remove(gems,i,spareGems);
       if (hero.xp>=hero.need) {
         hero.xp-=hero.need;hero.level++;
@@ -325,6 +365,7 @@
     pressed('size',String(n));
     while (bills.length) reserve.push(bills.pop());
     while (gems.length) spareGems.push(gems.pop());
+    looseGems=0;
     const positions=[];
     const hx=(hero.x-cx+hero.z-cz)*S, hz=(hero.z-cz-hero.x+cx)*S;
     for (let spacing=.83;positions.length<n;spacing*=.85) {
@@ -419,6 +460,7 @@
   function retry() {
     while (bills.length) {const b=bills.pop();effects.ring(b,false);reserve.push(b);}
     while (gems.length) spareGems.push(gems.pop());
+    looseGems=0;
     for (const key in hero) if (!(key in fresh)) delete hero[key];
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
@@ -432,7 +474,8 @@
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
-    keys,release,retry,aim,stage,preview,test,resetTime(){last=performance.now();}});
+    keys,release,retry,career,punchIn,aim,stage,preview,test,resetTime(){last=performance.now();}});
+  title.menu.useCareer(career); // Step 9
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
   for (let i=0;i<spawn.max;i++) spawnBill(true);

@@ -32,7 +32,7 @@
       <span class="badge" id="f-badge">40</span>
       <span class="chip-text"><b id="f-hello">Welcome, new hire.</b><small id="f-sub">Your first shift</small></span>
     </button>
-    <button class="chip coin-chip" data-sheet="shop" aria-label="401(k) shop">
+    <button class="chip coin-chip" data-go="shop" aria-label="401(k) shop">
       <span class="coin" aria-hidden="true"></span><b id="f-coins">—</b><i class="dot" id="shop-dot" aria-label="Something new to buy"></i>
     </button>
   </header>
@@ -40,7 +40,7 @@
   <!-- LOGO -->
   <div id="brand">
     <h1 class="logo">MIDLIFE<br>SURVIVORS</h1>
-    <p class="sub">Survive from 40 to 65. Retirement is waiting.</p>
+    <p class="sub">Survive from 40 to <span class="retirement">65</span>. Retirement is waiting.</p>
     <button class="ver" data-sheet="news"><span class="new">NEW</span> V2.46.5 · Clock in from your home screen</button>
     <!-- The devlog memo: a slim strip on phones, pinned paper on wide -->
     <button id="memo" data-sheet="memo" aria-label="Latest devlog memo">
@@ -74,7 +74,7 @@
   <footer id="bottom">
     <button class="timecard" data-sheet="shift" aria-label="Change today's shift">
       <span class="tc-slot"><small>STAGE</small><b>The Office</b></span>
-      <span class="tc-slot"><small>SHIFT</small><b id="tc-mode">Midlife 40-65</b></span>
+      <span class="tc-slot"><small>SHIFT</small><b id="tc-mode">Midlife 40-<span class="retirement">65</span></b></span>
       <span class="tc-slot"><small>TAX</small><b id="tc-tax">0</b></span>
       <span class="chev" aria-hidden="true"></span>
     </button>
@@ -83,7 +83,7 @@
       <button class="btn primary" id="punch"><span class="punch-label">PUNCH IN</span><span class="stamp" aria-hidden="true">IN · 4:59</span></button>
     </div>
     <nav class="tabs" aria-label="More">
-      <button data-sheet="shop"><span class="i i-coin"></span>SHOP</button>
+      <button data-go="shop"><span class="i i-coin"></span>SHOP</button>
       <button data-sheet="scores"><span class="i i-cup"></span>SCORES</button>
       <button data-sheet="file" class="phone-only"><span class="i i-file"></span>FILE</button>
       <button data-sheet="extras"><span class="i i-star"></span>EXTRAS</button>
@@ -103,6 +103,23 @@
 
   <div id="shutter"></div>
 </section>
+
+      <section class="layer" id="shop" aria-labelledby="shop-title">
+        <div class="sheet">
+          <header>
+            <p class="memo"><b>BENEFITS</b> · Your 401(k)</p>
+            <h2 id="shop-title">401(K) SHOP</h2>
+            <strong class="balance" aria-live="polite"></strong>
+          </header>
+          <p class="shop-help">Permanent upgrades. They carry into every run. Tap one to buy it.</p>
+          <div id="benefits"></div>
+          <div class="actions">
+            <span class="kicker">Enter / A · Buy<br>Esc / B · Back</span>
+            <button class="btn primary" data-go="back">BACK</button>
+          </div>
+        </div>
+      </section>
+
       <!-- HUD -->
       <section class="layer" id="hud">
         <div class="xp"><i id="xpfill"></i></div>
@@ -136,6 +153,7 @@
           </div>
           <div class="actions">
 
+            <button class="btn secondary" id="reroll" hidden></button>
             <button class="btn quiet" id="skip">SKIP · +2 HP</button>
             <button class="btn primary" id="pick" disabled>PICK</button>
           </div>
@@ -168,7 +186,9 @@
           <div class="stub-row"><span>Age reached</span><b id="r-age"></b></div>
           <div class="stub-row"><span>Bills paid</span><b id="r-paid"></b></div>
           <div class="stub-row"><span>Time on shift</span><b id="r-time"></b></div>
-          <div class="stub-row total"><span>Level</span><b id="r-level"></b></div>
+          <div class="stub-row"><span>Level</span><b id="r-level"></b></div>
+          <div id="earnings"></div>
+          <div class="stub-row total"><span>Your 401(k)</span><b id="balance"></b></div>
         </div>
         <div class="actions col">
           <button class="btn primary big" id="again">RETRY</button>
@@ -218,7 +238,7 @@
 <label id="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
-<script src="data.js"></script><script src="midlife.js"></script><script src="events.js"></script>
+<script src="data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="career.js"></script><script src="events.js"></script>
 <script src="office-layout.js"></script><script src="campus.js"></script>
 <script src="lightkit.js"></script>
 <script src="office.js"></script>
