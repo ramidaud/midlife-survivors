@@ -1,6 +1,6 @@
 # Artie's moves: jog, sprint and silly idles
 
-**Date:** 14 December 2026 · **Asked by:** Rami · **Status:** plan, waiting on Rami's OK for the numbers and the Codex jobs
+**Date:** 14 December 2026 · **Asked by:** Rami · **Status:** job 1 done (Jog live in the 3D game, Dec 14); job 2 next after Rami plays it
 **Where it lands:** the 3D game (`dev/play-3d/`) first. The 2D game keeps its sprites.
 
 ## What Rami asked for
