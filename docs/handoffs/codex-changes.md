@@ -153,5 +153,6 @@ ready for Rami
 - Repeat run of 47c13791 at 150 Bills averaged 59.5 fps. All 13 hitches fell between 12.334 and 15.659 seconds, worst 42 ms. The preceding frame's update and submission took 5 to 7 ms. The earlier 9-second hitch did not repeat. Cause unknown.
 - Precomputed 512 samples of the approved walk. Both the visible crowd and its shadows use the same sample per Bill, selected by distance walked. Phone and High keep their resolution and the full 150 Bills.
 - Chrome compared 12 poses against the original and checked both layouts with no console errors. The physical iPhone gate is still open.
+- Walk test on Rami's iPhone (9ef27a0a) held 150 Bills for 30.019 s at 60.0 fps rounded. Four hitches occurred at 1.796, 3.796, 15.700 and 26.169 s (30, 30, 32 and 50 ms). Prior update and render submission took 2, 5, 6 and 6 ms respectively. The timing data alone cannot isolate the cause.
 
 ready for Rami
