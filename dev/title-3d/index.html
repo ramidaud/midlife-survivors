@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10142A">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Title screen 3D (mockup)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ms-tokens.css">
+<link rel="stylesheet" href="title.css">
+</head>
+<body>
+<div id="app" class="loading">
+  <div id="stage" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <!-- TOP: who you are, what you have, what's new -->
+  <header id="top">
+    <button class="chip file-chip" data-sheet="file" aria-label="Your employee file">
+      <span class="badge" id="f-badge">104</span>
+      <span class="chip-text"><b id="f-hello">Welcome back, Rami.</b><small id="f-sub">63 shifts · best 1,676,400</small></span>
+    </button>
+    <button class="chip coin-chip" data-sheet="shop" aria-label="401(k) shop">
+      <span class="coin" aria-hidden="true"></span><b id="f-coins">432,278k</b><i class="dot" id="shop-dot" aria-label="Something new to buy"></i>
+    </button>
+  </header>
+
+  <!-- LOGO -->
+  <div id="brand">
+    <h1 class="logo">MIDLIFE<br>SURVIVORS</h1>
+    <p class="sub">Survive from 40 to 65. Retirement is waiting.</p>
+    <button class="ver" data-sheet="news"><span class="new">NEW</span> V2.46.5 · Clock in from your home screen</button>
+    <!-- The devlog memo: a slim strip on phones, pinned paper on wide -->
+    <button id="memo" data-sheet="memo" aria-label="Latest devlog memo">
+      <span class="pin" aria-hidden="true"></span>
+      <span class="memo-no">MEMO 14 · RE:</span>
+      <span class="memo-title">Achievement Unlocked: Gaussian Splatting</span>
+      <span class="memo-sum">212 photos, a 3D scene I can fly a camera through, and a prompt so you can try it.</span>
+      <span class="memo-go">READ IT</span>
+    </button>
+  </div>
+
+  <!-- WIDE ONLY: the employee file, open on the desk -->
+  <aside class="panel" id="file-panel" aria-label="Your employee file">
+    <p class="tag">YOUR EMPLOYEE FILE</p>
+    <div class="file-body"></div>
+  </aside>
+
+  <!-- HERO PICKER: lives on the stage -->
+  <div id="picker">
+    <button class="arrow prev" aria-label="Previous employee"></button>
+    <div class="plate" aria-live="polite">
+      <p class="kicker" id="h-code">EMPLOYEE 1 OF 4</p>
+      <p class="name" id="h-name">THE 9-TO-5ER</p>
+      <p class="line" id="h-line">Starts with Coffee Splash.</p>
+    </div>
+    <button class="arrow next" aria-label="Next employee"></button>
+    <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- THUMB ZONE -->
+  <footer id="bottom">
+    <button class="timecard" data-sheet="shift" aria-label="Change today's shift">
+      <span class="tc-slot"><small>STAGE</small><b>The Office</b></span>
+      <span class="tc-slot"><small>SHIFT</small><b id="tc-mode">Midlife 40-65</b></span>
+      <span class="tc-slot"><small>TAX</small><b id="tc-tax">0</b></span>
+      <span class="chev" aria-hidden="true"></span>
+    </button>
+    <div class="go">
+      <button class="btn secondary" id="continue"><span>CONTINUE</span><small>Age 52 · level 14</small></button>
+      <button class="btn primary" id="punch"><span class="punch-label">PUNCH IN</span><span class="stamp" aria-hidden="true">IN · 4:59</span></button>
+    </div>
+    <nav class="tabs" aria-label="More">
+      <button data-sheet="shop"><span class="i i-coin"></span>SHOP</button>
+      <button data-sheet="scores"><span class="i i-cup"></span>SCORES</button>
+      <button data-sheet="file" class="phone-only"><span class="i i-file"></span>FILE</button>
+      <button data-sheet="extras"><span class="i i-star"></span>EXTRAS</button>
+      <button data-sheet="settings"><span class="i i-gear"></span>SETTINGS</button>
+    </nav>
+  </footer>
+
+  <!-- SHEETS -->
+  <div id="scrim" hidden></div>
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <p class="tag" id="sheet-tag">HR</p>
+    <h2 id="sheet-h">Sheet</h2>
+    <div id="sheet-body"></div>
+    <button class="btn quiet close" id="sheet-close">CLOSE</button>
+  </section>
+
+  <!-- PUNCH-IN PAYOFF (mockup only) -->
+  <section id="run" hidden>
+    <div class="hud"><span class="k">AGE</span> <b>40</b><span class="clock">00:00</span><span class="score">SCORE 0</span></div>
+    <div class="note">
+      <p class="kicker">MOCKUP</p>
+      <p>In the game the run starts right here: same camera, same room, no loading screen.</p>
+      <button class="btn secondary" id="back">BACK TO TITLE</button>
+    </div>
+  </section>
+
+  <div id="loader" aria-live="polite"><p class="logo small">MIDLIFE<br>SURVIVORS</p><p class="kicker">CLOCKING IN…</p></div>
+  <label id="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="ArtieLook.js"></script>
+<script src="ArtieCarry.js"></script>
+<script src="scene.js"></script>
+<script src="title.js"></script>
+</body>
+</html>

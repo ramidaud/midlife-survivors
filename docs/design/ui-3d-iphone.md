@@ -63,3 +63,26 @@ The 3D dev page (`dev/play-3d/`) today has a test HUD (HP, LV, Bills), Close/Wid
 2. ~~Score off the HUD?~~ **Decided Dec 14 (Rami): score always stays on the HUD**, small under the clock.
 3. ~~Floating stick as the default?~~ **Decided Dec 14 (Rami): the touch-zone stick**, brief handed to the 3D thread.
 4. ~~Add to Home Screen?~~ **Decided Dec 14 (Rami): yes, now.** The mockup installs today; the 3D play pages get the same manifest when they're touched next.
+
+## 4. The title screen (Dec 14, Rami: "with all our 3d assets we should be able to do something cool")
+Mockup: `dev/title-3d/` (real three.js, the game's own models). `?new=1` shows a first-time player.
+
+**The idea: a stage, not a menu.** Artie stands on a spotlit rug in the office at 4:59 (the wall clock is stuck there). The 4:59 desk glows behind him, and Bills, Spam Likely phones and Late-Night Donuts wait at the edge of the light, hopping in place. The camera drifts slowly; on a laptop it follows the mouse a little. Tap Artie and he does his level-up cheer.
+
+**Punch In is one shot.** The button stamps "IN · 4:59", the menus slide away, the camera swoops up to the game's view and the swarm closes in. No loading screen between title and run.
+
+**Where the old opener's things went**
+| 2D opener | 3D title (phone) | 3D title (wide) |
+|---|---|---|
+| Logo, tagline | Top, over the dark wall | Same |
+| What's new toast, version | "NEW" chip under the tagline, opens a sheet | Same |
+| Employee file: welcome, feed, stats, achievements, clock in | Chip top left (oldest age, shifts, best), opens a File sheet; also a FILE tab | Open on the left, always visible |
+| 401(k) | Coin chip top right, dot when you can afford something; opens the shop | Same |
+| Today's shift (4 employees) | On the stage: arrows or swipe; others are cardboard stand-ins until their 3D models exist | Same |
+| Stage, mode, tax | One "timecard" row above Punch In, opens a sheet | Same |
+| Continue saved run | Second button beside Punch In | Same |
+| Devlog memo | Paper strip under the logo | Pinned paper on the right |
+| Shop, Scores, Extras, Settings | Tab bar at the bottom | Same |
+| Discord, buy the dev a coffee, credits, achievements | Inside Extras | Same |
+
+**Budget:** about 37 to 60 draw calls on a phone frame, one shadow from the spotlight. Checked headless at phone, iPad, laptop, ultrawide and sideways.

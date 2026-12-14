@@ -2907,3 +2907,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Bake-off verdict: both sofas came back painted. Rami picked **Codex** for the house art: cleaner shapes and readable props on fewer triangles.
 - Codex's first living-room kit (sofa, recliner, fireplace, TV, coffee table, lamps) is live on the house page, baked into one texture for Phone and one for High (`?kit=0` shows the old set). Phone stays under budget.
 - Antigravity brought the lamp kit to the 3D office (93 lamp spots). Rami's iPhone test passed: 0 slow frames with lamps on, with lamps off and on the empty screen.
+
+## Dec 14: 3D title screen mockup
+- New dev page `dev/title-3d/`: Artie on a spotlit rug at 4:59, the swarm waiting in the dark, built from the game's own 3D models.
+- Everything from the 2D opener has a home: employee file, 401(k), what's new, devlog memo, employee pick, shift and tax, continue, shop, scores, extras, settings.
+- Punch In is one camera move from title to run, no loading screen.
+- Waiting on Rami's take before a Codex brief for play-3d.
