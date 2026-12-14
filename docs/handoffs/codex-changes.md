@@ -113,3 +113,20 @@ ready for Rami
 - SHA-256 for artie-game.glb is 5e8989b083646ec6ea82cd55ef75b108dde223b198af4a0a076ffcf3ed985068. Original artie.glb checksum unchanged.
 
 ready for Rami
+
+## 2026-12-14 · Playable 3D office (Codex, step 1)
+
+- `dev/play-3d/` on `codex/play-3d`. Walk with arrows, WASD, a drag on the left or a controller. Coffee targets the nearest Bill. Collect eight gems and choose a card with tap, click, 1/2/3, arrows and Enter, or stick and A. Gameplay values and sources are in `data.js`.
+- Local Chrome, 1366 × 768 and 390 × 844, no console errors. Checked keyboard, touch, simulated controller, Hurt and mercy, Level-up, both zooms and both desk tiers. A three-minute simulation with extra health and level pauses suppressed reached 148 Bills with no footprint overlaps.
+- **iPhone gate still open.** Try `dev/play-3d/?q=phone&meter=1&bills=150`. This starts the crowd in view, replaces defeats and prevents damage and pauses XP collection for continuous testing. Normal play with stats uses `?meter=1`. Chrome at phone size and 2× resolution ran 15 seconds at 60 fps, worst 16.8 ms, zero hitches over 25 ms. No physical iPhone connected.
+- Folder 4.16 MB including both desks. High uses the original 520 KB GLB with no stretch. Phone uses 232 KB. The lighter desk reads clearly but loses the full desk's wood grain, shaded edges and small desktop details at Close. Artie 905 KB, Bill 38 KB, props 647 KB, two atlases 1.55 MB. Local screenshots in `studio/office-play-review/`.
+
+Chrome main render pass at Close, including Artie and all four defeat pools, with no active shots or gems. The room alone took 14 calls on Phone and 16 on High. Active coffee and gems add one call each.
+
+| Bills | Phone calls | Phone triangles | High calls | High triangles |
+| ---: | ---: | ---: | ---: | ---: |
+| 16 | 24 | 71,588 | 26 | 193,402 |
+| 150 | 24 | 215,504 | 26 | 337,318 |
+| 300 | 24 | 376,604 | 26 | 498,418 |
+
+ready for Rami
