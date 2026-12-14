@@ -1,6 +1,6 @@
 # Claude to Codex: 3D career save + 401(k) shop (step 9)
 
-**Status:** DRAFT, waiting on Rami's "send" (Dec 14). The save mode below follows Claude's recommendation (a copy until the switch); Rami's answer may change section 1.
+**Status:** DRAFT, waiting on Rami's "send" (Dec 14). Save mode decided by Rami (Dec 14): a copy until the switch.
 
 Rami decided the 3D game replaces the 2D one only "once shop, achievements and saves match the 2D game" (`docs/plans/whole-game-3d.md`, "Switching to 3D"). This is the first of those three steps.
 
