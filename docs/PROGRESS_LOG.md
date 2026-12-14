@@ -2846,3 +2846,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Claude reviewed it and built a hands-off hitch test (`dev/play-3d/?diag=1`): seven conditions, three rounds, every frame kept. The page is live as a dev page.
 - Rami's iPhone: the full game ran 60 fps with zero slow frames for 60 s. The only 3 slow frames came while doing less work, so they're the phone's own noise, not the game.
 - Rami picked a **noise-aware gate**: a step passes at 60 fps when the full game has no more slow frames than the phone's own noise in the same hitch test. **Step 1 passed.** Next: step 2 (age clock and waves).
+
+## 2026-12-14: thinking through the 3D game's UI (Claude)
+- Rami asked for the 3D game's UI with the polish of a top iPhone app, built from what the 2D game already has.
+- Audit: the 2D design system (tokens, eight parts, message router, size classes) already fits; the 3D game keeps it.
+- Draft direction in `docs/design/ui-3d-iphone.md`: the 3D world behind every menu, safe areas, a floating stick, a ring and outline so Artie shows in a crowd, camera moves as motion, and a UI budget for 60 fps.
+- Tap-through mockup at `dev/ui-3d/` with a WHY button on every screen. First decision for Rami: menus in HTML (recommended) or Phaser.
