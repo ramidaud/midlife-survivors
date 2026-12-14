@@ -2918,3 +2918,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami loved the 3D title mockup and wants cut-scene quality flowing into gameplay.
 - Codex step 8 brief drafted: title staged at the run's start spot in the real office, a first-launch cold open, and Punch In as one camera move into the game camera.
 - High uses the close-up v07 Artie, desk-459 and the painted kit; Phone uses the game models with the same shots. Waiting on Rami's "send".
+
+## Dec 14: Artie's jog, sprint and silly idles (plan) and coffee from the cup
+- Rami asked for a jog after walking clean, an energy-drink sprint with a surprised face, more idles and level-ups, and silly show-off moves for standing still in the zone.
+- Plan in `docs/plans/artie-moves.md`: rules and numbers, then three Codex jobs, one at a time (jog and sprint first).
+- Fixed now in the 3D game: coffee drops start at the mug, not Artie's middle, so every future arm pose shoots from the cup.
+- Waiting on Rami: send the Codex job 1 prompt, and two calls (is the jog a speed boost? are the show-off triggers right?).

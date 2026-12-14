@@ -185,7 +185,9 @@ window.createWeaponFX=function(room,rig,h,effects) {
       const p=shots[i],k=p.kind;
       if (!k) continue;
       const a=Math.atan2((p.dx-p.dz)*.643,p.dx+p.dz), t=p.age;
-      const y=.78+.032*Math.sin(t*12+i);
+      let y=.78+.032*Math.sin(t*12+i);
+      // Drops start at the cup rim and settle to flight height in 0.15 s.
+      if (p.y0 && t<.15) y+=(p.y0-.78)*(1-t/.15)**2;
       if (k==='cell') {
         const size=.5+.5*Math.min(1,t*9);
         cell(p.x,y,p.z,.16*Math.sin(t*5+i),.24*Math.cos(t*6+i),size,size);

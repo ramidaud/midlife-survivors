@@ -924,3 +924,6 @@ A draw call is one "go draw this" order the game sends to the graphics chip. Eac
 
 ## 2026-12-13: Keeping a foot planted (Codex)
 Bill travels 21 pixels in a quarter second. His planted shoe travels 21 pixels backward relative to his body, so it stays on the same floor tile. Measuring what he actually traveled keeps that balance when a desk slows him down.
+
+## Sockets: where things come from (Dec 14, coffee from the cup)
+A socket is an invisible point glued to a bone, like a little hook in Artie's hand. The mug hangs on one called MugSocket, so wherever the arm goes, the mug goes. The coffee drops used to start at Artie's middle, which looked fine until the arm moved. Now each drop asks the socket "where are you right now?" and starts there, so a jog, a sprint or a finger-gun aim all shoot from the cup with no extra work.
