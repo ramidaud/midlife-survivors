@@ -19,7 +19,7 @@
     run: ['<b>Corners only.</b> Age and timer top left (what you glance at), pause top right. The middle of the screen belongs to Artie.',
       '<b>XP is a thin line</b> just under the Dynamic Island.',
       '<b>Health lives under Artie</b> in the world, so your eyes never leave him.',
-      '<b>The stick appears where your thumb lands</b> anywhere in the lower part. The ring hint shows only in your first run. Try dragging.',
+      '<b>Touch anywhere low, with either thumb.</b> The stick appears under your thumb. Direction is thumb vs. the stick, never vs. Artie or the middle of the screen.', '<b>The stick follows your thumb.</b> Slide past the rim and the base trails behind, so you never run out of stick.', '<b>A faint ring rests low in the middle</b> so you always know where to start. The words under it show in your first run only.',
       '<b>Ticker sits above the home bar,</b> never under the thumb for long.',
       '<b>One orange edge arrow</b> for anything off screen.',
       '<b>Proposal:</b> score leaves the HUD and moves to pause and results.'],
@@ -77,7 +77,7 @@
   }
   function restart(el) { el.querySelectorAll('.sheet,.card,.lv-head,.res-top,.stub,.actions,.ticker,.headline,.title-top,.title-bottom').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; }); }
 
-  function reset() { t = 0; xp = 0; hp = 100; timer = 0; swarmDeath = 0; $('#age').textContent = '40'; $('#coins').textContent = '0'; $('#slot2').hidden = true; $('#headline').hidden = true; setHp(); setTicker('TIP', 'Coffee fires by itself. You just walk.'); $('#stickhint').hidden = false; }
+  function reset() { t = 0; xp = 0; hp = 100; timer = 0; swarmDeath = 0; $('#age').textContent = '40'; $('#coins').textContent = '0'; $('#slot2').hidden = true; $('#headline').hidden = true; setHp(); setTicker('TIP', 'Coffee fires by itself. You just walk.'); }
   function setHp() { $('#herohp').style.setProperty('--hp', hp + '%'); $('#herohp').classList.toggle('low', hp < 35); screen.classList.toggle('hurt', hp < 35 && current !== 'results'); }
   function setTicker(tag, text) { const tk = $('#ticker'); tk.querySelector('.tag').textContent = tag; $('#tickertext').textContent = text; tk.style.animation = 'none'; void tk.offsetWidth; tk.style.animation = ''; }
 
@@ -125,26 +125,29 @@
   });
   $('#why').addEventListener('click', () => { document.body.classList.toggle('why'); tick(); });
 
-  // Floating stick: appears where the thumb lands, the world slides a little to fake the camera follow.
+  // Touch-zone stick (Dec 14, from Ben's playtest): touch anywhere in the lower 70%, either thumb.
+  // Direction is always thumb vs. the stick's own base, never vs. Artie or the screen center.
+  // If the thumb wanders past the rim, the base slides along behind it, so you never run out of stick.
+  // At rest, a faint ring sits low in the middle so you always know where to put your thumb.
   const stick = $('#stick'), knob = stick.querySelector('i'), world = $('#world');
-  let origin = null, pan = { x: 0, y: 0 };
+  let origin = null, pid = null;
   screen.addEventListener('pointerdown', e => {
-    if (!['run', 'swarm'].includes(current) || e.target.closest('button,.ticker')) return;
+    if (pid !== null || !['run', 'swarm'].includes(current) || e.target.closest('button,.ticker')) return;
     const r = screen.getBoundingClientRect(), y = e.clientY - r.top;
     if (y < r.height * 0.3) return;
-    origin = { x: e.clientX - r.left, y };
+    pid = e.pointerId; origin = { x: e.clientX - r.left, y };
     stick.style.left = origin.x + 'px'; stick.style.top = origin.y + 'px'; stick.hidden = false; knob.style.transform = '';
-    $('#stickhint').hidden = true; screen.setPointerCapture(e.pointerId);
+    screen.classList.add('steering'); screen.setPointerCapture(e.pointerId);
   });
   screen.addEventListener('pointermove', e => {
-    if (!origin) return;
-    const r = screen.getBoundingClientRect();
-    let dx = e.clientX - r.left - origin.x, dy = e.clientY - r.top - origin.y; const d = Math.hypot(dx, dy), m = 36;
-    if (d > m) { dx *= m / d; dy *= m / d; }
+    if (e.pointerId !== pid) return;
+    const r = screen.getBoundingClientRect(), tx = e.clientX - r.left, ty = e.clientY - r.top;
+    let dx = tx - origin.x, dy = ty - origin.y; const d = Math.hypot(dx, dy), m = 40;
+    if (d > m) { origin.x = tx - dx * m / d; origin.y = ty - dy * m / d; dx *= m / d; dy *= m / d; stick.style.left = origin.x + 'px'; stick.style.top = origin.y + 'px'; }
     knob.style.transform = `translate(${dx}px,${dy}px)`;
-    pan = { x: -dx * 0.5, y: -dy * 0.5 }; world.style.transform = `translate(${pan.x}px,${pan.y}px)`;
+    world.style.transform = `translate(${-dx * 0.5}px,${-dy * 0.5}px)`;
   });
-  const up = () => { if (!origin) return; origin = null; stick.hidden = true; world.style.transform = ''; };
+  const up = e => { if (e.pointerId !== pid) return; pid = null; origin = null; stick.hidden = true; world.style.transform = ''; screen.classList.remove('steering'); };
   screen.addEventListener('pointerup', up); screen.addEventListener('pointercancel', up);
 
   // Auto-pause when the app is hidden (call, app switch, Control Center).

@@ -2859,3 +2859,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Draft direction in `docs/design/ui-3d-iphone.md`: the 3D world behind every menu, safe areas, a floating stick, a ring and outline so Artie shows in a crowd, camera moves as motion, and a UI budget for 60 fps.
 - Tap-through mockup at `dev/ui-3d/` with a WHY button on every screen. First decision for Rami: menus in HTML (recommended) or Phaser.
 - Rami's call: the 3D game's menus are **HTML on top of the 3D view** (open question 2 in the 3D plan is closed).
+
+## 2026-12-14: touch-zone stick, from Ben's playtest (Claude)
+- Ben (via Rami): in the 3D office the place to touch stays in the middle even after Artie walks off. He pointed at Mr Autofire's controls.
+- The play page only listens on the left half and its stick never moves. The mockup (`dev/ui-3d/`) now shows the fix: touch anywhere low with either thumb, the stick follows your thumb past its rim, and a faint ring shows where to start.
+- Brief for the play page in `docs/handoffs/claude-to-play-3d-touch-stick.md`, waiting on Rami's OK.
