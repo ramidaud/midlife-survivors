@@ -123,7 +123,73 @@ window.createOffice = function(stage, quality) {
   }
 
   // ---------------------------------------------------------------- three.js Soft Clean 3D setup
-  let renderer, scene, camera, sun, hemi, ambient, floorMesh;
+  let renderer, scene, camera, sun, hemi, ambient, floorMesh, lamps = null;
+  const lampsOff = urlParams.get('lights') === 'off';
+  let lampsEnabled = !lampsOff;
+  let focusX = 0, focusZ = 0;
+
+  // Build LightKit anchors automatically from the placed campus props, desks, windows, and gates
+  function buildCampusLightAnchors() {
+    const anchors = [];
+    const warm = 0xffd49a, parkWarm = 0xffdfad, screen = 0x9fcfff;
+    const serverCol = 0x68d8e8, fridgeCol = 0xd4f0ff, day = 0xdfeaff;
+    const vendTeal = 0x7ce6d4, vendCoral = 0xffb48a;
+
+    for (const c of plan.chunks) {
+      // Bullpen desks: warm desk lamp at shade (+0.58, 1.38, -0.22) + alternating cool CRT screen faces
+      for (let i = 0; i < c.desks.length; i++) {
+        const d = c.desks[i];
+        anchors.push({ kind: 'lamp', x: d.x + 0.58, y: 1.38, z: d.z - 0.22, color: warm, intensity: 1.75, distance: 4.5, flicker: 0 });
+        if (i % 2 === 0) {
+          anchors.push({ kind: 'screen', x: d.x - 0.10, y: 1.24, z: d.z + 0.22, color: screen, intensity: 1.45, distance: 3.8, flicker: 0.30 });
+        }
+      }
+
+      // Placed district props
+      for (const p of c.props) {
+        const k = p.key;
+        if (k === 'wellness_sad_lamp' || k === 'offline_lamp') {
+          anchors.push({ kind: 'lamp', x: p.x, y: 1.65, z: p.z, color: warm, intensity: 1.9, distance: 4.8, flicker: 0 });
+        } else if (k === 'parking_light') {
+          anchors.push({ kind: 'lamp', x: p.x, y: 2.35, z: p.z, color: parkWarm, intensity: 2.0, distance: 5.2, flicker: 0 });
+        } else if (k === 'executive_desk' || k === 'reception_counter' || k === 'ticket_booth') {
+          anchors.push({ kind: 'lamp', x: p.x + 0.48, y: 1.45, z: p.z + 0.18, color: warm, intensity: 1.85, distance: 4.6, flicker: 0 });
+        } else if (k === 'projector_screen') {
+          anchors.push({ kind: 'screen', x: p.x, y: 1.65, z: p.z + 0.55, color: screen, intensity: 1.85, distance: 5.0, flicker: 0.25 });
+        } else if (k === 'server_crash_cart') {
+          anchors.push({ kind: 'screen', x: p.x, y: 1.25, z: p.z + 0.35, color: screen, intensity: 1.5, distance: 3.8, flicker: 0.35 });
+        } else if (k === 'vending_machine') {
+          const fx = p.x + Math.sin(p.ry || 0) * 0.52;
+          const fz = p.z + Math.cos(p.ry || 0) * 0.52;
+          const colHex = (p.variant % 2 === 1) ? vendCoral : vendTeal;
+          anchors.push({ kind: 'vending', x: fx, y: 1.32, z: fz, color: colHex, intensity: 1.75, distance: 4.4, flicker: 0.12 });
+        } else if (k === 'server_rack') {
+          anchors.push({ kind: 'server', x: p.x, y: 1.45, z: p.z + 0.45, color: serverCol, intensity: 1.75, distance: 4.4, flicker: 0.25 });
+        } else if (k === 'fridge_note') {
+          anchors.push({ kind: 'breakroom', x: p.x, y: 1.35, z: p.z + 0.55, color: fridgeCol, intensity: 1.65, distance: 4.2, flicker: 0 });
+        } else if (k === 'kitchen_counter' || k === 'coffee_cart' || (k === 'table_round' && c.id === 'breakroom')) {
+          anchors.push({ kind: 'breakroom', x: p.x, y: 2.25, z: p.z, color: warm, intensity: 1.85, distance: 4.8, flicker: 0 });
+        }
+      }
+
+      // Wall-mounted skyline windows
+      for (const dec of c.decals || []) {
+        if (dec.prop === 'skyline_window') {
+          anchors.push({ kind: 'window', x: dec.x, y: 1.60, z: dec.z + 0.55, color: day, intensity: 1.65, distance: 5.0, flicker: 0 });
+        }
+      }
+    }
+
+    // Executive Corner Office panoramic windows (north & east)
+    anchors.push({ kind: 'window', x: 50.60, y: 1.60, z: -27.45, color: day, intensity: 1.75, distance: 5.2, flicker: 0 });
+    anchors.push({ kind: 'window', x: 53.55, y: 1.60, z: -18.20, color: day, intensity: 1.75, distance: 5.2, flicker: 0 });
+
+    // Six age-gated doorway light spills
+    for (const g of gates) {
+      anchors.push({ kind: 'window', x: g.x, y: 1.85, z: g.z, color: day, intensity: 1.50, distance: 4.6, flicker: 0 });
+    }
+    return anchors;
+  }
 
   const toonSteps = (() => {
     const d = new Uint8Array([108, 108, 108, 255, 192, 192, 192, 255, 255, 255, 255, 255]);
@@ -1093,14 +1159,14 @@ window.createOffice = function(stage, quality) {
 
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 15, 150);
 
-    // Part D: dial whole office down ~10% for richer Clean 3D contrast; ?light=old restores previous brightness
+    // Lower ambient and hemisphere slightly when lamps are active so lit areas stand out; ?light=old restores previous brightness
     const oldLight = urlParams.get('light') === 'old';
-    ambient = new T.AmbientLight(0xffffff, oldLight ? 0.22 : 0.195);
+    ambient = new T.AmbientLight(0xffffff, oldLight ? 0.22 : 0.145);
     scene.add(ambient);
-    hemi = new T.HemisphereLight(col(P.paper), col(P.slateLight), oldLight ? 0.52 : 0.46);
+    hemi = new T.HemisphereLight(col(P.paper), col(P.slateLight), oldLight ? 0.52 : 0.37);
     scene.add(hemi);
 
-    sun = new T.DirectionalLight(0xfff4e0, oldLight ? 0.85 : 0.76);
+    sun = new T.DirectionalLight(0xfff4e0, oldLight ? 0.85 : 0.72);
     sun.position.set(-10, 24, -14);
     sun.target.position.set(0, 0, 0);
     sun.castShadow = true;
@@ -1110,6 +1176,12 @@ window.createOffice = function(stage, quality) {
     Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 16, bottom: -16, near: 6, far: 64 });
     scene.add(sun);
     scene.add(sun.target);
+
+    // Shared LightKit: fixed pool of unshadowed point lights (3 Phone, 8 High; 0 if ?lights=off)
+    if (window.LightKit) {
+      const anchors = buildCampusLightAnchors();
+      lamps = LightKit.create(T, scene, anchors, { pool: lampsOff ? 0 : (quality === 'high' ? 8 : 3) });
+    }
 
     // One shared floor plane covering exact campus bounds (negative space is painted deep navy)
     const W = plan.bounds.x1 - plan.bounds.x0;
@@ -1313,6 +1385,7 @@ window.createOffice = function(stage, quality) {
   const frustum = new T.Frustum(), vp = new T.Matrix4(), padded = new T.Box3();
   const gateBox = new T.Box3();
   function follow(x, z) {
+    focusX = x; focusZ = z;
     uHeroPos.value.set(x, 0.90, z);
     const sx = Math.round(x * 64) / 64, sz = Math.round(z * 64) / 64;
     sun.position.set(sx - 12, 26, sz - 16);
@@ -1371,6 +1444,7 @@ window.createOffice = function(stage, quality) {
 
   function tick(dt) {
     uLoopTime.value += dt;
+    if (lamps && lampsEnabled) lamps.update(dt, focusX, focusZ);
     // Animate any opening gate door over 320 ms (release collision after final frame)
     for (let i = 0; i < gates.length; i++) {
       const g = gates[i];
@@ -1391,11 +1465,24 @@ window.createOffice = function(stage, quality) {
     }
   }
 
+  function setLampsEnabled(on) {
+    if (!lamps || lampsOff) return;
+    const want = !!on;
+    if (lampsEnabled === want) return;
+    lampsEnabled = want;
+    lamps.setPool(want ? (quality === 'high' ? 8 : 3) : 0);
+    if (want) lamps.update(0.35, focusX, focusZ);
+  }
+
   async function setQuality(q) {
     const next = await ensureQuality(q);
     qualityGroups[quality].visible = false;
     next.visible = true;
     quality = q;
+    if (lamps && lampsEnabled) {
+      lamps.setPool(lampsOff ? 0 : (q === 'high' ? 8 : 3));
+      lamps.update(0.35, focusX, focusZ);
+    }
     // Refresh floor crispness for High vs Phone
     if (carpetMat.map) carpetMat.map.dispose();
     carpetMat.map = campusFloor(T, OFFICE_LAYOUT, q === 'high');
@@ -1405,5 +1492,6 @@ window.createOffice = function(stage, quality) {
   return {
     plan, gates, openGate, follow, scene, camera, renderer, tick, load, setQuality,
     free, move, bounds, updateSkyParallax, toonSteps, patchCleanFinish, yaw, col, P,
+    lamps, setLampsEnabled,
   };
 };
