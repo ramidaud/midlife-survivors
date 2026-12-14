@@ -80,13 +80,13 @@ const COLORS = {
 
 const TOUR = {
   lobby: [0, -296],
-  bullpen: [2672, -218],
-  parking: [-2016, -1200],
-  breakroom: [-1792, 80],
-  server: [320, -1696],
-  conference: [3272, 1480],
-  executive: [3888, -1696],
-  wellness: [752, 1360],
+  bullpen: [1880, -240],
+  parking: [-1520, -1120],
+  breakroom: [-2040, 180],
+  server: [360, -1960],
+  conference: [3272, 1980],
+  executive: [3920, -1840],
+  wellness: [560, 1280],
   closet: [-540, 224],
   busy: [2040, -192], // Bullpen Accounting/HR/Commons hub (always open at age 40 for ?diag=1&spot=busy)
 };

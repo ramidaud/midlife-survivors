@@ -371,7 +371,7 @@ window.createOffice = function(stage, quality) {
       const remap = opts.remap;
       root.traverse(o => {
         if (!o.isMesh) return;
-        const rawName = o.material && o.material.name ? o.material.name : '';
+        const rawName = (o.material && o.material.name ? o.material.name : '').replace(/\.\d+$/, '');
         let mname = (rawName === 'mat_water' || rawName === 'mat_glass' || MAT_COLORS[rawName])
           ? rawName : 'mat_cream';
         if (remap && remap[mname]) mname = remap[mname];
