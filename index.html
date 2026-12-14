@@ -61,6 +61,13 @@ if (!gcSkip && !window.TELEMETRY_OFF && !/[?&]nostats=1/.test(location.search)) 
 </script>
 <link rel="icon" href="favicon.png?v=clock-1" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=clock-1">
+<!-- Dec 14 (Rami's OK): Add to Home Screen opens the game full screen, no Safari bars. Safe areas are already handled. -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Midlife">
+<meta name="theme-color" content="#10142A">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
