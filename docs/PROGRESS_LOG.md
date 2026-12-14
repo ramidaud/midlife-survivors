@@ -2765,18 +2765,28 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Still not steady enough on the phone, so Rami picked **Clean 3D plus the diorama's warmth, no blur**. Added it to the test page as "Warm Clean": toon steps and outlines, plus the navy model base, a warmer sun and softer shadow edges.
 - Rami still saw blocky dark smears on the floor in Warm Clean. Fix: Artie and the Bills no longer cast sun shadows (they get a soft blob shadow each, all drawn at once), and the furniture's shadows are drawn once instead of every frame. Nothing moving touches the shadow map now, so it can't smear, flicker or crawl.
 - Rami: the glitching was still about as bad, so **plain Clean 3D for now** and revisit later. Diorama and Warm Clean are parked, and CLAUDE.md doesn't change. The Antigravity brief is rewritten for plain Clean 3D (the paintings set layout, props and humor) and waits for Rami's review.
+- Rami said go on the Antigravity brief (Dec 14).
 
 ## 2026-12-14: office sample room, first pass (Antigravity)
-- Built Step 1 of `dev/office-sample/` on branch `gemini/office-sample` (listed in `dev/index.html`, no changes to the game): a 20 by 14 m office shell in plain Clean 3D with a window bank and blinds on the far-left wall, a teal-and-cream far-right wall with two 2 m doorways into a checkered corridor, wide lanes (3 m+ main aisles), Artie v07, up to 300 Swarm Bills, and a Run test button.
-- Modeled a light 4:59 desk in Blender (`desk-459-light.glb`: **3,720 triangles**, **226 KB**, reused for all 7 desks, orange kept off the desk) plus a shared modular landmarks kit (`office-props.glb`: **4,884 triangles**, **297 KB** covering the jammed copier with zigzag paper spill, tall mail sorter, water cooler with spare jug, wilted desk plant, potted plants and archive box stacks).
-- Measured room totals (all under budget): **15 draw calls** (limit 30, merged by material with one merged line-outline pass and zero offscreen blur buffers), **32,672 triangles** (limit 150,000), **12 materials** (limit 12), and **0.51 MB** for the room models (limit 5 MB). Verified at 60 fps with 300 Bills (40 total draw calls, 18 to 20 ms worst frame) across desktop and iPhone-sized viewports with zero console errors.
-- Next: pause here for Rami's iPhone steadiness check next to `dev/stress-3d/?route=1`. Once it passes, Step 2 adds the shared decal sheet (4:59 clock, mug sign, CRT screen, sticky notes, coffee stain, hallway prints) and the 3-layer parallax window skyline.
+- Antigravity built Step 1 of `dev/office-sample/`: the 20 by 14 m office in plain Clean 3D, windows on the far-left wall, a teal-and-cream wall with two doorways into a checkered corridor, wide lanes, Artie v07, up to 300 Swarm Bills and a Run test button. No game files touched.
+- A light 4:59 desk (3,720 triangles, reused for all 7 desks) and one shared kit for the landmarks: jammed copier with a paper spill, mail sorter, water cooler, plants and archive boxes.
+- Room totals are under budget: 15 draw calls (limit 30), about 33k triangles (limit 150k), 12 materials (the limit), 0.5 MB of models (limit 5 MB).
+- Claude checked it at laptop and phone sizes (no errors, same numbers) and put it live at midlifesurvivors.com/dev/office-sample/. The room reads clean but empty for now; decals, the window skyline and more props come in Step 2, after Rami's iPhone steadiness check.
+- Rami's iPhone check: steady, no flicker (flat 60 fps; a regular ~36 ms hiccup to find in Step 2). iPhone Safari holds web pages to 60 fps unless a hidden setting is changed, so 60 is the target.
+- Rami compared Soft and Punchy shading with a toggle on the page and picked **Soft** (accurate palette color, slightly warm sun). The Step 2 prompt for Antigravity is ready: sticker sheet, city skyline, floor contrast, and the hiccup fix.
 
-## 2026-12-14: office sample room, Step 2 decals, skyline, floor contrast and hitch fix (Antigravity)
-- Merged `origin/main` into `gemini/office-sample`, locked Soft Clean 3D shading (removed the Soft/Punchy toggle), raised floor contrast with a slate-teal carpet and lighter perimeter slab edge, and merged all opaque room geometry into one vertex-colored Clean 3D pass.
-- Added one shared 1024x1024 sticker sheet (`textures/decal-atlas.png`, 459 KB, 1 draw call, lifted off surfaces with polygon offset) covering the 4:59 wall and desk clocks, mug sign, CRT glow, four sticky notes, coffee ring, hallway prints and floor memos, plus a 3-layer parallax 4:59 city skyline behind the left windows (`textures/skyline-layers.png`, 1.0 MB, 3 flat cards, neutral white balance).
-- Fixed the likely 36 ms iPhone hitch sources by removing per-frame garbage collection (flat typed-array spatial grid and frame ring buffer), switching the HUD meter to static text nodes updated every 500 ms (paused during Run test), skipping redundant canvas resizes, pre-compiling shaders on load, and adding a "Hitches > 25 ms" column to the results table.
-- Measured on Mac M1 Ultra desktop browser (not yet tested on iPhone): **9 room draw calls** (limit 30), **32,800 room triangles** (limit 150,000), **7 room materials** (limit 12), **1.98 MB** room models and textures (limit 5 MB), and **60 fps with 0 hitches over 25 ms** across 16, 50, 150 and 300 Bills (worst frame 18 to 20 ms, 34 total draw calls).
-- Pushed `gemini/office-sample` for Claude to review and publish for Rami's iPhone check before Step 3 (lighting finish toggle).
+## 2026-12-14: Codex's cinematic Artie gets a job (Rami, Claude)
+- Codex built "Cinema IV", a close-up Artie with yarn-textured hair and beard, 16 facial reactions and a short acting test. The files live on Rami's Mac in `studio/3d/Artie-Cinema-04/`.
+- It's the same Artie design as v07, but softer than Clean 3D, about twice as heavy, and without a mug.
+- Rami's pick: **Cinema IV is for social and devlog renders only.** v07 stays the close-up Artie in the game, so the mug grip and gameplay Artie work carry on unchanged.
 
+## 2026-12-14: Swarm Bill walks without skating or spinning (Codex, Rami, Claude)
+- Codex's fixes for the 3D test page: Bill now steps by how far he actually moves (four steps a second at full speed), so his shoes stay planted, and he slows his steps when a desk blocks him.
+- He faces Artie with a turn limit and ignores neighbours' shoves, so packed crowds stop spinning in place.
+- Claude reviewed it and Rami said land it. Test page only, so no game version bump. Next: Rami checks it on his iPhone at midlifesurvivors.com/dev/stress-3d/?route=1 (Swarm Bill, Clean 3D, Close 2×).
 
+## 2026-12-14: office sample room, Step 2 (Antigravity)
+- Antigravity added one shared sticker sheet (4:59 clocks, mug sign, CRT glow, sticky notes, coffee ring, hallway prints), a 3-layer city skyline outside the windows, and a slate-teal floor that stands out from the dark background. Soft shading is locked in.
+- It also went after the 36 ms hiccup (no new objects every frame, a calmer meter, shaders prepared at load) and added a "hitches over 25 ms" column to the Run test.
+- Room is now 9 draw calls, about 33k triangles, 7 materials and 2 MB. Claude checked it at laptop and phone sizes and put it live at midlifesurvivors.com/dev/office-sample/. Next: Rami's iPhone check of the hitch count.
+- Hitch hunt on Rami's iPhone: a one-tap test on the page switches Artie, shadows, city and stickers off one at a time. The first run only hiccuped at the start; the re-run was all zeros. So the hiccup is warm-up right after loading, not steady cost. The Antigravity "finish the office" prompt now starts with a warm-up fix, and devlog notes for a future memo are in `devlog/notes/19-office-look-and-hitch-hunt.md`.

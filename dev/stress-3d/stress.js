@@ -275,7 +275,33 @@
         if (e > 0 && e < sep) { dx += ex / e * .8; dy += ey / e * .8; }
       }
       const m = Math.hypot(dx, dy) || 1;
+      const oldX = b.x, oldY = b.y;
       move(b, billFp, dx / m * BILL_SPEED * dt, dy / m * BILL_SPEED * dt);
+      if (state.chars === 'swarm' && REAL.swarm) updateSwarmPose(b, oldX, oldY, dt);
+      else b.pose = null;
+    }
+  }
+
+  // Separation can reverse direction every frame. Filter just the displayed
+  // position, leaving collision and chase coordinates alone.
+  function updateSwarmPose(b, x, y, dt) {
+    const pose = b.pose || (b.pose = { x, y, heading: Math.atan2(hero.x - x, hero.y - y), travel: 0 });
+    const blend = 1 - Math.exp(-dt / .045);
+    const dx = (b.x - pose.x) * blend, dy = (b.y - pose.y) * blend;
+    pose.x += dx; pose.y += dy;
+
+    // Look at Artie, never at a neighbour's shove. Hold direction at overlap
+    // and limit turns when Artie walks straight through a packed crowd.
+    const hx = hero.x - pose.x, hy = hero.y - pose.y;
+    if (hx * hx + hy * hy > 6 * 6) {
+      const diff = Math.atan2(hx, hy) - pose.heading;
+      const turn = Math.atan2(Math.sin(diff), Math.cos(diff));
+      const limit = 2 * Math.PI * dt;
+      pose.heading += Math.max(-limit, Math.min(limit, turn * blend));
+    }
+    if (REAL.swarmMode.value === 1) {
+      const forward = dx * Math.sin(pose.heading) + dy * Math.cos(pose.heading);
+      pose.travel = (pose.travel + forward) % REAL.cyclePx;
     }
   }
   function draw() {
@@ -371,13 +397,15 @@
   function swarmBill(src) {
     let mesh = null; src.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
     const geo = mesh.geometry.clone();
-    const phase = new Float32Array(300); for (let i = 0; i < 300; i++) phase[i] = Math.random();
-    geo.setAttribute('aBillPhase', new T.InstancedBufferAttribute(phase, 1));
+    const phase = new Float32Array(300);
+    geo.setAttribute('aBillPhase', new T.InstancedBufferAttribute(phase, 1).setUsage(T.DynamicDrawUsage));
     const uniforms = { time: REAL.swarmTime, mode: REAL.swarmMode };
     const material = BillSwarmMotion.makeMaterial(T, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), uniforms);
     const im = new T.InstancedMesh(geo, material, 300);
     im.customDepthMaterial = BillSwarmMotion.makeMaterial(T, new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), uniforms);
     const box = new T.Box3().setFromBufferAttribute(geo.attributes.position); REAL.swarmScale = 36 / (box.max.y - box.min.y);
+    const walk = BillSwarmMotion.settings.walk;
+    REAL.cyclePx = REAL.swarmScale * walk.stride / walk.duty;
     im.count = 0; im.castShadow = true; im.frustumCulled = false; im.visible = false;
     return im;
   }
@@ -411,7 +439,9 @@
       if (REAL.artieAct) REAL.artieActs[REAL.artieAct].crossFadeTo(next, .2, false);
       REAL.artieAct = want;
     }
-    REAL.artieMixer.update(dt); REAL.swarmTime.value += dt;
+    REAL.artieMixer.update(dt);
+    // Walk uses distance alone. Preserve the time-driven Stomp for lunges.
+    REAL.swarmTime.value = REAL.swarmMode.value === 2 ? REAL.swarmTime.value + dt : 0;
     if (state.chars === 'animated') for (let i = 0; i < bills.length && i < REAL.clones.length; i++) REAL.clones[i].mixer.update(dt);
   }
   function placeReal() {
@@ -421,10 +451,17 @@
     if (state.chars === 'animated') bills.forEach((b, i) => { const c = REAL.clones[i]; if (c) { c.root.position.set(b.x, 0, b.y); c.root.rotation.y = face(b); } });
     else {
       const im = state.chars === 'swarm' ? REAL.swarm : REAL.frozen, sc = state.chars === 'swarm' ? REAL.swarmScale : REAL.billScale;
+      const phase = im.geometry.attributes.aBillPhase;
+      const walking = phase && REAL.swarmMode.value === 1;
       bills.forEach((b, i) => {
-        dummy.position.set(b.x, 0, b.y); dummy.rotation.set(0, face(b), 0); dummy.scale.setScalar(sc); dummy.updateMatrix();
+        // Keep the same stagger across respawns and share it with the depth pass.
+        const pose = phase && b.pose;
+        if (phase) phase.setX(i, (i * .61803398875) % 1 + (walking && pose ? pose.travel / REAL.cyclePx : 0));
+        const pos = pose || b;
+        dummy.position.set(pos.x, 0, pos.y); dummy.rotation.set(0, pose ? pose.heading : face(b), 0); dummy.scale.setScalar(sc); dummy.updateMatrix();
         im.setMatrixAt(i, dummy.matrix);
       });
+      if (phase) phase.needsUpdate = true;
       im.instanceMatrix.needsUpdate = true;
     }
   }
