@@ -1,6 +1,6 @@
 # Claude to Codex: "Zoom Out" opening and the opening rotation (step 8b)
 
-**Status:** DRAFT, waiting on Rami's "send" (Dec 14).
+**Status:** APPROVED, Rami said go (Dec 14).
 
 Next job, in two stages (test shot first, see section 0): a studio-quality cinematic opening for the 3D title, plus a small system so several openings can take turns. Rami looked at five storyboards and picked **idea 5, "Zoom Out"**: "I think idea 5 but I wouldn't object to creating all of them and having them rotate." Build Zoom Out to the full polish bar now and the rotation it plugs into. The other four come later as one job each, on the same bar.
 
@@ -19,6 +19,17 @@ How to make it feel high end with the models we have:
 - **Polish comes from timing, camera, light and sound,** not more triangles. Ease every move, hold poses, overshoot and settle, and time the cuts to the music and sound cues.
 - **Stage around the weak spots.** Faces are our weakest part, so no long close-ups of a moving mouth. Read the glasses close-up through the reflection and a single blink. After that, use medium-wide shots and body acting: shoulders, mug, posture.
 - Make **one Phone version and one High version** of the test, and report draw calls and JS ms for both.
+
+**Full rigging (Rami: "Ask for full rigging").** Make the acting good enough to hold close-ups.
+- **Artie close-up (High):** work on a working copy of v07 (`models/artie-closeup.glb`) and leave the masters untouched.
+  - **Face:** blink and lids, brows (each side), eye look, cheeks, smile and frown, jaw, and the basic mouth shapes for talking. Shape keys or bones, whichever exports cleanly to three.js r128.
+  - **Hands:** full finger controls, so the mug grip and gestures read.
+  - **Secondary bones:** tie and hair, with a little follow-through.
+  - The mug grip and the gameplay skeleton names stay compatible, so the swap to `artie-game.glb` in step 8 still works.
+- **Villains (High):** give Bill a face rig (brows, eyes, mouth) and arm and leg bones, so the statue freeze and the creep can act. Spam Likely and Donut get at least eyes and a squash bone.
+- **Phone** keeps the game rigs and the instanced swarm. Rigs are for the opening and title only, and never enter the run's crowd.
+- In the test shot, use the rig for one blink, a glance toward the creeping Bills, and a small tired exhale with the shoulders.
+- Report triangle counts, bone counts, shape-key counts and file sizes.
 
 
 | Time | What happens |
