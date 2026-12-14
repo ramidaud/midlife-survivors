@@ -4,6 +4,14 @@ Review `codex/opening-desk-film` from `eacfc61e` at `dev/play-3d/?intro=desk-cod
 
 [Landscape MP4](../../dev/play-3d/desk-codex/landscape.mp4) · [Portrait MP4](../../dev/play-3d/desk-codex/portrait.mp4) · [Landscape WebM](../../dev/play-3d/desk-codex/landscape.webm) · [Portrait WebM](../../dev/play-3d/desk-codex/portrait.webm)
 
+### Coffee pickup revision
+
+Rami flagged the right arm and hand. At contact in the first cut, the wrist goal exceeded the two arm segments’ combined rest length by about 15 cm. The original solver clamped the elbow chain and kept the hand on its own path. That produced the straight forearm and abrupt wrist angle.
+
+Frames 147–234 now use a shoulder-led reach, a non-stretching two-bone IK chain and a hand attached to the wrist. A separate 17-bone hand rig drives a continuous palm, 15 phalanges and support at the thumb base. The thumb settles over the handle as the fingers curl in sequence. The elbow bends about 51° at frame 192. The mug lifts after the grip closes. An 8° adjustment at the peak of the camera arc keeps the lamp clear of the fingers. The original cameras resume before the sip.
+
+[Compare the original and revised reach](../../dev/play-3d/review/desk-codex/reach.jpg). The Workshop also has a half-speed comparison in `reach/Coffee reach.mp4`. Open `Reach-L.blend` or `Reach-P.blend` to edit the pickup. The wrist stayed within 0.01 mm of its goal across the 88 Blender frames at both aspects. The fingers use posed contact with slight overlap at the ceramic. The rest of the film uses the original source frames. The title player and controls are unchanged.
+
 ### The take
 
 Artie watches the last minute of his shift, plants his hands, stands and collects the mug. He gets one sip before the entire office catches up with him. The camera cranes over the swarm, then comes back down to the title angle. Read each strip across, starting in the top left.
@@ -37,7 +45,7 @@ Blender 5.3, Cycles Metal, M1 Ultra, five samples with denoising. Editable sourc
 | Desk source / staged | 28,402 / 22,835 |
 | Bill / Spam Likely / Donut High sources | 3,326 / 2,806 / 3,106 |
 | Two optical surfaces | 1,536 |
-| Evaluated viewport geometry at frame 190, excluding render-hidden objects | 361,422 |
+| Evaluated viewport geometry at frame 190, excluding render-hidden objects | 400,442 |
 
 ### Camera and playback
 
@@ -58,10 +66,12 @@ Both editions run 12.00 seconds at 30 fps, 360 frames each, with no audio. H.264
 
 | Edition | MP4 bytes | WebM bytes |
 | --- | ---: | ---: |
-| 1920 × 1080 | 3,829,804 | 3,480,534 |
-| 1080 × 1920 | 3,835,889 | 3,572,491 |
+| 1920 × 1080 | 3,829,106 | 3,482,319 |
+| 1080 × 1920 | 3,874,405 | 3,591,510 |
 
 The close-up pass took 179 s for both formats. The landscape continuation took 279 s. The first portrait continuation ran 135 s before cancellation when cached textures disappeared. A fresh session rendered frames 111–352 correctly in 233 s. A separate 72 s pickup smoothed the first Bill’s entrance. Timings are elapsed per batch, with some overlap, excluding look development and encoding.
+
+The revised reach took 148 s for desktop and 183 s for phone. The thumb correction took 75 s and 73 s respectively. The two render jobs overlapped.
 
 Every completed Blender frame passed the missing-texture scan. FFprobe counted 360 frames in each of the four files. FFmpeg decoded all four without detecting a black frame or an unexpected freeze.
 
