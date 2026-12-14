@@ -128,6 +128,374 @@ window.createOffice = function(stage, quality) {
   let lampsEnabled = !lampsOff;
   let focusX = 0, focusZ = 0;
 
+  const surfaces = urlParams.get('surfaces') !== '0';
+  const decor = urlParams.get('decor') !== '0';
+  const mood = urlParams.get('mood') !== '0';
+
+  // Kit 3 placements hug existing boundaries. No addition to plan.solids.
+  // [mesh, x, z, yaw, height above floor, scale]
+  const dressing = {
+    lobby: [['lost', 5.2,-10.19], ['balloon',5.76,-10.19], ['recycle',-6.2,-10.19],
+      ['plant_dead',-9.19,-2.4], ['moving',-4.1,8.59], ['trash',10.8,4.19]],
+    bullpen: [['whiteboard',21,-12.59], ['moving',22,-12.59], ['monitors',22.65,-12.59],
+      ['heater',21.9,9.99], ['recycle',33.3,9.99], ['balloon',49,-10.19],
+      ['trash',51.99,-3.6,-1.57], ['moving',45,6.19], ['plant_dead',45.6,6.19]],
+    parking: [['cones',-37.59,-22.7,-1.57], ['cones',-37.59,-12.2,-1.57], ['trash',-37.59,-10.4]],
+    breakroom: [['notes',-16.35,-.295,0,.42], ['mop',-19,-1.39], ['trash',-19.55,-1.39],
+      ['recycle',-32.9,-1.39], ['balloon',-28.4,20.19], ['moving',-14,20.19]],
+    server: [['fan',-1.14,-27.68,1.17], ['monitors',-4.5,-27.79], ['moving',-3.87,-27.79]],
+    conference: [['pizza',41.8,12.01], ['pizza',42.39,12.01,.08], ['balloon',42.93,12.01],
+      ['whiteboard',53.99,16.5,-1.57], ['trash',53.99,27.9,-1.57], ['recycle',31,31.39],
+      ['moving',49.6,31.39], ['plant_dead',31.6,14.41]],
+    executive: [['clubs',49.4,-27.79], ['heater',53.99,-19.4,-1.57], ['plant_dead',47.6,-27.79]],
+    wellness: [['beanbag',15.55,21.8,0,0,.87]],
+  };
+  const districts = Object.keys(dressing);
+  const tileOf = c => Math.max(0, districts.indexOf(c.id));
+  const sheet = { value: null }, ink = { value: null }, lighting = { value: null };
+  const { x0, z0, x1, z1 } = plan.bounds;
+  const campusUV = new T.Vector4(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0));
+
+  function canvasLayer(width) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = Math.round(width * (z1 - z0) / (x1 - x0));
+    return canvas;
+  }
+
+  function worldContext(canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.scale(canvas.width / (x1 - x0), canvas.height / (z1 - z0));
+    ctx.translate(-x0, -z0);
+    return ctx;
+  }
+
+  function pool(ctx, x, z, w, d, color) {
+    ctx.save();
+    ctx.translate(x,z);
+    ctx.scale(w,d);
+    const g = ctx.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0, color);
+    g.addColorStop(1, color.slice(0,7)+'00');
+    ctx.fillStyle = g;
+    ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+  }
+
+  // Static RGB light map. R stores contact darkening, G warm and B cool light.
+  // Sample the same projection on desktops, without the floor occlusion.
+  function bakeLight() {
+    const canvas = canvasLayer(1024);
+    const ctx = worldContext(canvas);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x0,z0,x1-x0,z1-z0);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const c of plan.chunks) {
+      for (const w of c.walls) {
+        for (let s = -.5; s < .5; s += .4 / Math.max(w.w,w.d)) {
+          pool(ctx,w.x + (w.w>w.d ? s*w.w : 0),w.z + (w.d>w.w ? s*w.d : 0),1,1,'#540000');
+        }
+      }
+      for (const p of [...c.props,...c.desks]) {
+        if (p.flat) continue;
+        const foot = plan.solids.find(a => Math.abs(a.x-p.x)+Math.abs(a.z-p.z)<.02);
+        const w = p.style ? 1.5 : (foot?.w || .65)*.76+.41;
+        const d = p.style ? 1 : (foot?.d || .65)*.73+.34;
+        pool(ctx,p.x,p.z,w,d,'#ff0000');
+        pool(ctx,p.x,p.z,w*1.35,d*1.35,'#860000');
+      }
+      if (decor) for (const [key,x,z] of dressing[c.id] || []) {
+        if (key !== 'notes') pool(ctx,x,z,.75,.66,'#ff0000');
+      }
+    }
+    for (const a of buildCampusLightAnchors()) {
+      if (a.kind === 'window') {
+        ctx.save();
+        ctx.translate(a.x,a.z);
+        // Project along the sun. Start inside the east window reveal.
+        if (a.x > 53) ctx.translate(-1.6,-1);
+        ctx.rotate(-Math.atan2(12,16));
+        for (let i=0;i<3;i++) {
+          const g = ctx.createLinearGradient(0,0,0,4);
+          g.addColorStop(0,'#0091bb');
+          g.addColorStop(1,'#000000');
+          ctx.fillStyle = g;
+          ctx.fillRect(i*.78-1.14,0,.72,4);
+        }
+        ctx.restore();
+      } else {
+        const warm = a.kind === 'lamp' || a.color === 0xffd49a;
+        pool(ctx,a.x,a.z,1.86,1.86,warm ? '#00ac00' : '#000083');
+        if (warm) pool(ctx,a.x,a.z,.94,.94,'#006d00');
+      }
+    }
+    lighting.value = new T.CanvasTexture(canvas);
+    lighting.value.flipY = false;
+  }
+
+  function flatDetail(ctx, key, x, z, angle) {
+    ctx.save();
+    ctx.translate(x,z);
+    ctx.rotate(angle);
+    const navy = '#222c43', cream = '#f1dfb9';
+    function rect(color,x,y,w,h) {
+      ctx.fillStyle=color;
+      ctx.fillRect(x,y,w,h);
+    }
+    function arc(color,r,start,end,width) {
+      ctx.beginPath();
+      ctx.arc(0,0,r,start,end);
+      ctx.lineWidth=width;
+      ctx.strokeStyle=color;
+      ctx.stroke();
+    }
+    if (key === 'paper') {
+      for (let i=0;i<3;i++) {
+        ctx.translate(.16,.08);
+        ctx.rotate(.43);
+        rect(i===1?'#91b4ae':cream,-.15,-.2,.3,.4);
+        for (let j=0;j<3;j++) rect('#677685',-.1,-.14+j*.066,.18,.026);
+      }
+    } else if (key === 'lanyard') {
+      ctx.scale(.54,1);
+      arc('#983f54',.29,0,6.29,.069);
+      rect(cream,-.22,.25,.44,.28);
+      rect('#40767e',-.2,.29,.4,.07);
+    } else if (key === 'cable') {
+      for (let j=0;j<2;j++) {
+        ctx.beginPath();
+        ctx.moveTo(-1.14,0);
+        ctx.bezierCurveTo(-.3,.51,.19,-.38,1.14,.14);
+        ctx.strokeStyle=j?navy:'#394e5c';
+        ctx.lineWidth=.057;
+        ctx.stroke();
+        ctx.translate(0,.079);
+      }
+      for (const i of [-.74,.68]) rect('#b0b4ad',i,-.23,.168,.346);
+    } else if (key === 'wet') {
+      arc('#c7dfdaac',.67,.15,6.14,.044);
+      rect('#d5bf75',-.54,-.14,1.08,.28);
+      ctx.fillStyle=navy;
+      ctx.textAlign='center';
+      ctx.font='bold .17px monospace';
+      ctx.fillText('WET FLOOR',0,.06);
+    } else if (key === 'sticker') {
+      arc('#e5ce959a',.26,0,6.29,.054);
+      ctx.rotate(.75);
+      rect(cream,-.12,-.12,.24,.064);
+      rect(cream,.06,-.12,.06,.24);
+    } else if (key === 'rug') {
+      rect('#385961',-1.41,-.81,2.82,1.62);
+      rect('#acb5a1',-1.33,-.73,2.66,1.46);
+      rect('#477878',-1.26,-.66,2.52,1.32);
+      for (const i of [-1,1]) rect('#9bb5a0',i*1.08,-.64,.046,1.28);
+    } else {
+      for (let i=0;i<4;i++) arc('#212b423d',.46+i*.059,i*.9,i*.9+1.15,.043);
+    }
+    ctx.restore();
+  }
+
+  function floorArt(high) {
+    const original = surfaces ? null : campusFloor(T, OFFICE_LAYOUT, high);
+    if (original && !decor) return original;
+    const canvas = original?.image || canvasLayer(high ? 4096 : 2048);
+    const ctx = worldContext(canvas);
+    if (surfaces) {
+      for (const d of OFFICE_LAYOUT.floorDecor) {
+        const x=d.x/80, z=d.y/80, w=d.width/80, h=d.height/80;
+        ctx.lineWidth=.058;
+        ctx.strokeStyle='#f7e6bc80';
+        if (decor && (d.kind==='team-rug' || (d.kind==='rug' && w>5 && w<10))) {
+          ctx.fillStyle = x>45 ? '#7a42438c' : '#24455464';
+          ctx.fillRect(x+.14,z+.14,w-.28,h-.28);
+          ctx.strokeRect(x+.24,z+.24,w-.48,h-.48);
+          ctx.strokeStyle='#faf0cc46';
+          ctx.strokeRect(x+.37,z+.37,w-.74,h-.74);
+        }
+        if (d.kind.endsWith('bay')) ctx.strokeRect(x,z,w,h);
+        if (d.kind==='crosswalk' || d.kind==='road-dashes' || d.kind==='circuit-tape') {
+          ctx.fillStyle='#f7e6bc60';
+          const n=d.kind==='crosswalk'?6:1;
+          for (let i=0;i<n;i++) ctx.fillRect(x+i*w/n,z,w/(n===1?1:2*n),h);
+        }
+      }
+      for (const g of gates) pool(ctx,g.x,g.z,g.w+2,g.d+2,'#f5deac4d');
+      for (const f of plan.floorRects) {
+        const horizontal=f.w>f.d;
+        pool(ctx,f.cx,f.cz,horizontal?f.w*.62:1.65,horizontal?1.65:f.d*.62,'#e8c99632');
+      }
+      for (const c of plan.chunks) for (const p of c.props) {
+        if (/printer|coffee|vending/.test(p.key)) {
+          pool(ctx,p.x+Math.sin(p.ry),p.z+Math.cos(p.ry),1.25,1.08,'#e6c89b68');
+        }
+      }
+    }
+    if (decor) {
+      // Seeded spacing leaves the fighting centres quiet. All marks are
+      // composited into floor ink, with no geometry or shadow pass.
+      let seed=459;
+      const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+      for (const c of plan.chunks) {
+        const area=plan.areas.find(a=>a.id===c.id);
+        if (!area) continue;
+        const marks=['scuff','paper','scuff','sticker','lanyard','scuff',
+          c.id==='server'?'cable':'paper', 'scuff', c.id==='parking'?'sticker':'scuff'];
+        for (const f of c.floors) {
+          for (let i=0;i<Math.floor(f.w/2.6);i++) for (let j=0;j<Math.floor(f.d/2.6);j++) {
+            const x=f.x0+(i+.32+random()*.36)*f.w/Math.floor(f.w/2.6);
+            const z=f.z0+(j+.32+random()*.36)*f.d/Math.floor(f.d/2.6);
+            if (Math.hypot(x-area.tour[0]/80,z-area.tour[1]/80)<2.8 || !free(x,z,.54)) continue;
+            flatDetail(ctx,marks[Math.floor(random()*marks.length)],x,z,random()*6);
+          }
+        }
+        for (const d of c.desks) flatDetail(ctx,'scuff',d.x,d.z+.85,random()*4);
+      }
+      for (const [key,x,z,a=0] of [
+        ['rug',-3.46,-4.67],['rug',8,13.87],['rug',40,20],
+        ['wet',-19.1,.02],['wet',-21.6,7.6],['paper',28.9,-10.79],
+        ['cable',-.94,-27.12,.18],['cable',5.5,-26.6],['lanyard',1.4,-4.4],['cable',22,-12.17],['paper',41.7,12.77],
+      ]) flatDetail(ctx,key,x,z,a);
+    }
+    if (original) return original;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillStyle='#fff0cfc2';
+    ctx.font='700 .49px Silkscreen, monospace';
+    for (const a of plan.areas) ctx.fillText(a.shortName.toUpperCase(),a.tour[0]/80,(a.tour[1]+125)/80);
+    ctx.font='700 .30px Silkscreen, monospace';
+    for (const l of OFFICE_LAYOUT.labels) ctx.fillText(l.text.replace(/\n/g,' '),l.x/80,l.y/80);
+    const tex=new T.CanvasTexture(canvas);
+    tex.flipY=false;
+    return tex;
+  }
+
+  async function refreshFloor(q) {
+    if (!surfaces) {
+      carpetMat.map?.dispose();
+      carpetMat.map = floorArt(q === 'high');
+      carpetMat.needsUpdate = true;
+      return;
+    }
+    const tex = await new T.TextureLoader().loadAsync('textures/office-surfaces-' + q + '.jpg');
+    tex.flipY = false;
+    sheet.value?.dispose();
+    sheet.value = tex;
+    ink.value?.dispose();
+    ink.value = floorArt(q === 'high');
+  }
+
+  function finishRoom(sh, opts) {
+    const room = surfaces && opts.key === 'room';
+    const light = mood && (opts.tallFade || opts.key === 'high-desk-28k' || opts.key === 'carpet');
+    if (!room && !light) return;
+    sh.uniforms.uCampus = { value: campusUV };
+    let decl = 'varying vec3 vRoomPos; uniform vec4 uCampus;\n';
+    let body = 'vRoomPos = (modelMatrix * vec4(transformed,1.)).xyz;';
+    if (room) {
+      decl += 'varying vec3 vTile;\n';
+      sh.vertexShader = 'attribute vec3 aTile;\n' + sh.vertexShader;
+      body += 'vTile = aTile;';
+      sh.uniforms.uSheet = sheet;
+      sh.uniforms.uInk = ink;
+      sh.fragmentShader = 'uniform sampler2D uSheet, uInk;\n' + sh.fragmentShader;
+    }
+    sh.vertexShader = decl + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n'+body);
+    let code = 'vec2 roomUV = (vRoomPos.xz-uCampus.xy)*uCampus.zw;';
+    if (room) code += `
+      if (vTile.z > .5) {
+        float id = floor(vTile.z-.5);
+        vec2 origin = vec2(mod(id,4.),floor(id/4.))*512.;
+        vec2 span = vec2(480.,id<8.?480.:336.);
+        vec2 pad = vec2(16.);
+        if (id>=16.) {
+          // Baseboard, chair rail, metal frame and five wall inserts.
+          float cell = id<19. ? 8. : id-11.;
+          origin = vec2(mod(cell,4.),floor(cell/4.))*512.;
+          pad = vec2(id==16.?12.:id==17.?140.:id==18.?396.:268.,380.);
+          span = vec2(104.,120.);
+        }
+        vec2 st = (origin+pad+fract(vTile.xy)*span)/2048.;
+        #if __VERSION__ >= 300
+          vec3 paint = textureGrad(uSheet, st, dFdx(vTile.xy)*span/2048., dFdy(vTile.xy)*span/2048.).rgb;
+        #else
+          vec3 paint = texture2D(uSheet, st).rgb;
+        #endif
+        if (id<8.) {
+          vec4 ink = texture2D(uInk,roomUV);
+          paint = mix(paint,ink.rgb,ink.a);
+        }
+        diffuseColor.rgb = sRGBToLinear(vec4(paint,1.)).rgb;
+        ` + (mood ? `
+        float zone = mod(id,8.);
+        vec3 tint = zone==0. ? vec3(1.13,1.13,1.11) :
+                    zone==1. ? vec3(1.09,1.,.94) :
+                    zone==4. ? vec3(.62,.88,.86) :
+                    zone==6. ? vec3(1.13,1.,.95) :
+                    zone==7. ? vec3(1.04,1.09,1.08) : vec3(1.);
+        if (id<16.) diffuseColor.rgb *= mix(vec3(1.),tint,uFinish);` : '') + '\n}';
+    if (light) {
+      sh.uniforms.uLightPaint = lighting;
+      sh.fragmentShader = 'uniform sampler2D uLightPaint;\n' + sh.fragmentShader;
+      code += `
+        vec3 pools = texture2D(uLightPaint,roomUV).rgb*uFinish;
+        float ground = 1.-smoothstep(.01,.26,vRoomPos.y);
+        // Keep the shadow side of the desk and dark chair legs dark.
+        float receiver = ground + .52*smoothstep(.68,.86,vRoomPos.y)*(1.-smoothstep(.96,1.25,vRoomPos.y));
+        vec3 spill = pools.g*vec3(.32,.177,.061) + pools.b*vec3(.025,.126,.177);
+        diffuseColor.rgb += spill*receiver*(.24+min(vec3(.55),diffuseColor.rgb*1.6));
+        diffuseColor.rgb *= 1.-.58*ground*pools.r;`;
+    }
+    sh.fragmentShader = decl + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n'+code);
+  }
+
+  // Clip the layout rectangles to their union. Districts own the threshold
+  // where a corridor extends into a room, even when the two share a height.
+  function floorPieces(c) {
+    const pieces = [];
+    for (const f of c.floors) {
+      let pending = [f];
+      for (const other of plan.floorRects) {
+        if (other === f) continue;
+        if (other.district !== f.district && c.id !== 'corridors') continue;
+        if (other.district === f.district && c.floors.indexOf(other) > c.floors.indexOf(f)) continue;
+        pending = pending.flatMap(r => {
+          const l=Math.max(r.x0,other.x0), t=Math.max(r.z0,other.z0);
+          const h=Math.min(r.x1,other.x1), b=Math.min(r.z1,other.z1);
+          if (h<=l || b<=t) return [r];
+          return [{...r,x1:l},{...r,x0:h},{x0:l,x1:h,z0:r.z0,z1:t},{x0:l,x1:h,z0:b,z1:r.z1}]
+            .filter(a=>a.x1-a.x0>.001 && a.z1-a.z0>.001);
+        });
+      }
+      pieces.push(...pending);
+    }
+    return pieces;
+  }
+
+  function paintedWall(merge,w,id,index) {
+    const cut = w.side === 's' || w.side === 'w';
+    const h = cut ? .36 : 2.65, horizontal = w.w >= w.d;
+    const span = horizontal ? w.w : w.d;
+    const strip = (at,height,extra,tile) => merge.addBox(w.w+extra,height,w.d+extra,
+      w.x,at,w.z,'mat_paper',{tile,tall:!cut});
+    strip(0,h,0,8+id);
+    strip(0,.148,.065,16);
+    strip(cut ? h : .96,.079,.052,17);
+    for (const side of [-1,1]) {
+      const u = side*(span-.085)*.5;
+      merge.addBox(horizontal ? .085 : w.w+.07,h,horizontal?w.d+.07:.085,
+        w.x+(horizontal?u:0),0,w.z+(horizontal?0:u),'mat_slate',{tile:18,tall:!cut});
+    }
+    if (cut || span<2) return;
+    for (let u=1;u<span-.6;u+=3.6) {
+      const detail=(index+Math.floor(u/3.6))%5;
+      const size=[.19,.21,.35,.29,.48][detail];
+      const dx=horizontal?u-span/2:-w.w/2-.018;
+      const dz=horizontal?w.d/2+.018:u-span/2;
+      merge.addBox(horizontal?size:.032,size,horizontal ? .032 : size,w.x+dx,
+        [.28,1.14,1.54,1.26,1.98][detail],w.z+dz,'mat_paper',{tile:19+detail,tall:true,outline:false});
+    }
+  }
+
   // Build LightKit anchors automatically from the placed campus props, desks, windows, and gates
   function buildCampusLightAnchors() {
     const anchors = [];
@@ -221,6 +589,7 @@ window.createOffice = function(stage, quality) {
     const tag = 'clean-real-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.tallFade ? 't' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
     mat.onBeforeCompile = sh => {
       if (prev) prev(sh);
+      finishRoom(sh, opts);
       sh.uniforms.uFinish = uFinish;
       if (opts.motion) sh.uniforms.uLoopTime = uLoopTime;
       if (opts.tallFade) sh.uniforms.uHeroPos = uHeroPos;
@@ -351,7 +720,7 @@ window.createOffice = function(stage, quality) {
   function makeMerger(paintMat) {
     const paintBounds = [];
     const paintedP = [], paintedN = [], paintedUV = [], paintedT = [], paintedKit = [], paintedMotion = [];
-    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [], opaqueT = [];
+    const tiles = [], opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [], opaqueT = [];
     const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [], walkT = [];
     const waterP = [], waterN = [];
     const glassP = [], glassN = [];
@@ -399,7 +768,7 @@ window.createOffice = function(stage, quality) {
           paintedUV.push(geo.attributes.uv.getX(i) + (shift ? shift[0] : 0),
             geo.attributes.uv.getY(i) + (shift ? shift[1] : 0));
           paintedT.push(tall);
-          paintedKit.push(opts.secondAtlas ? 1 : 0);
+          paintedKit.push(opts.atlas || 0);
           // The rack status lens and the offline lamp diffuser use the existing LED pulse.
           const status = opts.rack && pos.getZ(i) > 0.377 && pos.getX(i) > 0.16 &&
             Math.abs(pos.getY(i) - 1.45) < 0.025;
@@ -412,6 +781,15 @@ window.createOffice = function(stage, quality) {
           walkP.push(v.x, v.y, v.z); walkN.push(n.x, n.y, n.z);
           walkC.push(c.r, c.g, c.b); walkA.push(1.0); walkM.push(0.0); walkT.push(0.0);
         } else {
+          if (surfaces) {
+            const tile = opts.tile ?? -1;
+            const u = Math.abs(n.x) > .5 ? v.z : v.x;
+            const uv = geo.attributes.uv;
+            if (tile < 8) tiles.push(v.x/3.6,v.z/3.6,tile+1);
+            else if (tile < 16) tiles.push(u/3.6,.998-v.y*.375,tile+1);
+            else if (tile < 19) tiles.push(u,.995-uv.getY(i)*.99,tile+1);
+            else tiles.push(.005+uv.getX(i)*.99,.995-uv.getY(i)*.99,tile+1);
+          }
           opaqueP.push(v.x, v.y, v.z); opaqueN.push(n.x, n.y, n.z);
           opaqueC.push(c.r, c.g, c.b); opaqueA.push(creaseAt(v.y, n.y));
           opaqueM.push(motion); opaqueT.push(tall);
@@ -467,7 +845,7 @@ window.createOffice = function(stage, quality) {
         m.multiplyMatrices(placeMatrix, o.matrixWorld);
         addGeo(o.geometry, mname, m, {
           painted: opts.painted,
-          secondAtlas: o.userData.secondAtlas,
+          atlas: o.userData.atlas,
           panelStart: o.userData.panelStart,
           panelUV: o.userData.panelUV?.[opts.style],
           rack: opts.rack,
@@ -504,6 +882,7 @@ window.createOffice = function(stage, quality) {
         const geo = new T.BufferGeometry();
         geo.setAttribute('position', new T.Float32BufferAttribute(opaqueP, 3));
         geo.setAttribute('normal', new T.Float32BufferAttribute(opaqueN, 3));
+        if (surfaces) geo.setAttribute('aTile', new T.Float32BufferAttribute(tiles, 3));
         geo.setAttribute('color', new T.Float32BufferAttribute(opaqueC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(opaqueA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(opaqueM, 1));
@@ -518,6 +897,7 @@ window.createOffice = function(stage, quality) {
         const geo = new T.BufferGeometry();
         geo.setAttribute('position', new T.Float32BufferAttribute(walkP, 3));
         geo.setAttribute('normal', new T.Float32BufferAttribute(walkN, 3));
+        if (surfaces) geo.setAttribute('aTile', new T.BufferAttribute(new Float32Array(walkP.length), 3));
         geo.setAttribute('color', new T.Float32BufferAttribute(walkC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(walkA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(walkM, 1));
@@ -813,7 +1193,7 @@ window.createOffice = function(stage, quality) {
     lift:      { base: 'mat_slate',      top: 'mat_slate_light', cap: 'mat_cream' },
   };
 
-  function addWallToMerger(merge, w) {
+  function addWallToMerger(merge, w, id, index) {
     if (w.style === 'glass') {
       const h = 2.40;
       const longX = w.w >= w.d;
@@ -821,19 +1201,19 @@ window.createOffice = function(stage, quality) {
       const t = 0.10;
       // Glass pane + bottom rail + top rail + vertical mullions
       merge.addBox(longX ? span : t, h - 0.30, longX ? t : span, w.x, 0.20, w.z, 'mat_glass', { outline: false });
-      merge.addBox(w.w, 0.20, w.d, w.x, 0, w.z, 'mat_slate', { tall: false });
-      merge.addBox(w.w, 0.12, w.d, w.x, h - 0.12, w.z, 'mat_slate', { tall: true });
+      merge.addBox(w.w, 0.20, w.d, w.x, 0, w.z, 'mat_slate', { tile: surfaces ? 18 : -1, tall: false });
+      merge.addBox(w.w, 0.12, w.d, w.x, h - 0.12, w.z, 'mat_slate', { tile: surfaces ? 18 : -1, tall: true });
       const posts = Math.max(2, Math.round(span / 1.4) + 1);
       for (let i = 0; i < posts; i++) {
         const u = -span * 0.5 + (span * i) / (posts - 1);
-        merge.addBox(0.09, h, 0.09, w.x + (longX ? u : 0), 0, w.z + (longX ? 0 : u), 'mat_slate', { tall: true });
+        merge.addBox(0.09, h, 0.09, w.x + (longX ? u : 0), 0, w.z + (longX ? 0 : u), 'mat_slate', { tile: surfaces ? 18 : -1, tall: true });
       }
       return;
     }
 
     if (w.style === 'lift') {
       // Twin metallic elevator doors on Lobby north wall
-      merge.addBox(w.w, 2.65, w.d, w.x, 0, w.z, 'mat_slate', { tall: true });
+      merge.addBox(w.w, 2.65, w.d, w.x, 0, w.z, 'mat_slate', { tile: surfaces ? 18 : -1, tall: true });
       for (const offset of [-1.4, 1.4]) {
         merge.addBox(1.50, 2.20, 0.08, w.x + offset, 0, w.z + w.d * 0.5 + 0.02, 'mat_slate_light', { tall: true });
         merge.addBox(0.05, 2.20, 0.10, w.x + offset, 0, w.z + w.d * 0.5 + 0.03, 'mat_navy', { tall: true });
@@ -842,6 +1222,7 @@ window.createOffice = function(stage, quality) {
       return;
     }
 
+    if (surfaces) return paintedWall(merge,w,id,index);
     const pal = WALL_PALETTE[w.style] || WALL_PALETTE.office;
     const isNearCutaway = w.side === 's' || w.side === 'w';
     if (isNearCutaway) {
@@ -1227,7 +1608,8 @@ window.createOffice = function(stage, quality) {
       lamps = LightKit.create(T, scene, anchors, { pool: lampsOff ? 0 : (quality === 'high' ? 8 : 3) });
     }
 
-    // One shared floor plane covering exact campus bounds (negative space is painted deep navy)
+    if (surfaces) return;
+    // Legacy comparison plane covering exact campus bounds (negative space is painted deep navy)
     const W = plan.bounds.x1 - plan.bounds.x0;
     const D = plan.bounds.z1 - plan.bounds.z0;
     const floorGeo = new T.PlaneGeometry(W, D);
@@ -1312,20 +1694,20 @@ window.createOffice = function(stage, quality) {
     mesh.geometry.computeBoundingSphere();
   }
 
-  // Both atlases stay at their native resolution. The material selects a tile
+  // All three atlases stay at their native resolution. The material selects a tile
   // per triangle, so a district can reuse kit 1 furniture without a second batch.
   async function loadPaint(loader, q) {
     const nodes = new Map();
     if (urlParams.get('paint') === '0') return { nodes };
-    const maps = await Promise.all([1, 2].map(async id => {
+    const maps = await Promise.all((decor ? [1, 2, 3] : [1, 2]).map(async id => {
       try {
         const kit = await loader.loadAsync('models/office-kit-' + id + '-' + q + '.glb');
         let map;
         for (const o of kit.scene.children) {
           if (!o.isMesh || !o.geometry.attributes.uv || !o.material.map) continue;
           map = o.material.map;
-          o.userData.secondAtlas = id === 2;
-          nodes.set(o.name, o);
+          o.userData.atlas = id - 1;
+          nodes.set(id === 3 ? 'decor_' + o.name : o.name, o);
         }
         if (map) {
           map.encoding = T.sRGBEncoding;
@@ -1339,19 +1721,20 @@ window.createOffice = function(stage, quality) {
     const map = maps[0] || maps[1];
     if (!map) return { nodes };
     const material = new T.MeshToonMaterial({ map, gradientMap: toonSteps });
-    if (maps[0] && maps[1]) {
+    if (maps[1] || maps[2]) {
       material.onBeforeCompile = sh => {
-        sh.uniforms.uKit2 = { value: maps[1] };
+        sh.uniforms.uKit2 = { value: maps[1] || map };
+        if (maps[2]) sh.uniforms.uKit3 = { value: maps[2] };
         sh.vertexShader = 'attribute float aKit; varying float vKit;\n' +
           sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKit = aKit;');
-        sh.fragmentShader = 'uniform sampler2D uKit2; varying float vKit;\n' +
+        sh.fragmentShader = (maps[2] ? 'uniform sampler2D uKit3; ' : '') + 'uniform sampler2D uKit2; varying float vKit;\n' +
           sh.fragmentShader.replace('#include <map_fragment>', `
-            vec4 texel = mix(texture2D(map, vUv), texture2D(uKit2, vUv), vKit);
+            vec4 texel = vKit < .5 ? texture2D(map,vUv) : ${maps[2] ? 'vKit > 1.5 ? texture2D(uKit3,vUv) :' : ''} texture2D(uKit2,vUv);
             diffuseColor *= mapTexelToLinear(texel);`);
       };
     }
     patchCleanFinish(material, { tallFade: true, motion: true,
-      key: maps[0] && maps[1] ? 'painted-both' : 'painted-single' });
+      key: 'painted-' + maps.map(Boolean).join('-') });
     return { nodes, material };
   }
 
@@ -1423,13 +1806,27 @@ window.createOffice = function(stage, quality) {
       const chunk = new T.Group();
       chunk.name = c.id;
 
-      // 1. Floor slab plinths (under y = -0.06 so they frame each wing over the dark navy void)
-      for (const f of c.floors) {
+      // 1. Floor triangles ride in the opaque room batch.
+      if (surfaces) {
+        for (const f of floorPieces(c)) {
+          const g = new T.PlaneGeometry(f.x1-f.x0,f.z1-f.z0);
+          g.rotateX(-Math.PI/2);
+          merge.addGeo(g,'mat_paper',transform((f.x0+f.x1)/2,0,(f.z0+f.z1)/2,0),
+            {tile:tileOf(c),outline:false});
+          g.dispose();
+        }
+      } else for (const f of c.floors) {
         merge.addBox(f.w + 0.36, 0.36, f.d + 0.36, f.cx, -0.44, f.cz, 'mat_slate', { outline: false });
       }
 
       // 2. Real merged walls + glass walls
-      for (const w of c.walls) addWallToMerger(merge, w);
+      c.walls.forEach((w,i) => addWallToMerger(merge,w,tileOf(c),i));
+      if (decor) for (const [key,x,z,yaw=0,y=0,scale=1] of dressing[c.id] || []) {
+        const node = painted.nodes.get('decor_' + key);
+        if (node?.userData.atlas === 2) {
+          merge.addObject(node, transform(x,y,z,yaw,scale), {painted:true,tall:true});
+        }
+      }
 
       // 3. Server Room overhead cable trays
       for (const t of c.trays || []) {
@@ -1579,7 +1976,8 @@ window.createOffice = function(stage, quality) {
       textures.loadAsync('textures/decal-atlas.png?v=2'),
       document.fonts.load('24px Silkscreen'),
     ]);
-    carpetMat.map = campusFloor(T, OFFICE_LAYOUT, quality === 'high');
+    if (mood) bakeLight();
+    await refreshFloor(quality);
     catalog = collect(props.scene, [
       'landmark_copier_paper', 'landmark_copier', 'landmark_mailsorter', 'landmark_cooler',
       'prop_plant', 'prop_dead_plant', 'prop_wilted_plant', 'prop_paper_pile',
@@ -1632,10 +2030,7 @@ window.createOffice = function(stage, quality) {
       lamps.setPool(lampsOff ? 0 : (q === 'high' ? 8 : 3));
       lamps.update(0.35, focusX, focusZ);
     }
-    // Refresh floor crispness for High vs Phone
-    if (carpetMat.map) carpetMat.map.dispose();
-    carpetMat.map = campusFloor(T, OFFICE_LAYOUT, q === 'high');
-    carpetMat.needsUpdate = true;
+    await refreshFloor(q);
   }
 
   return {
