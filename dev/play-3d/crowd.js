@@ -1,5 +1,5 @@
 // One shared route map. Flood from Artie's cell only when he crosses a grid line.
-window.createCrowd = function(room, src, hero, bills) {
+window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
   const {scene, bounds, free, move, patchCleanFinish, toonSteps} = room;
   const {body, navigation:nav, spawn, pixels} = OFFICE;
   const T = THREE, MAX_BILLS = spawn.max, BILL_H = body.bill, BILL_R = body.billRadius;
@@ -50,7 +50,20 @@ window.createCrowd = function(room, src, hero, bills) {
   const walk = BillSwarmMotion.settings.walk, cycle = swarmScale*walk.stride/walk.duty;
   billMesh.castShadow = true;
   billMesh.frustumCulled = false;
-  scene.add(billMesh);
+  const phones=phoneSrc.children[0].geometry;
+  const spam=createSpamMotion(T,phones,MAX_BILLS);
+  const phoneMesh=new T.InstancedMesh(phones,patchCleanFinish(spam.material(new T.MeshToonMaterial({
+    vertexColors:true,side:T.DoubleSide,gradientMap:toonSteps
+  })),{rim:true,key:'spam-motion'}),MAX_BILLS);
+  phoneMesh.customDepthMaterial=spam.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
+  phoneMesh.castShadow=true;
+  phoneMesh.frustumCulled=false;
+  const group=new T.Group();
+  group.add(billMesh,phoneMesh);
+  scene.add(group);
+  const M=OFFICE.phoneMotion;
+  // The source GLB is already shorter. Normalize before applying the gameplay size.
+  const phoneScale=BILL_H/new T.Box3().setFromBufferAttribute(phones.attributes.position).max.y;
   const motion=createOfficeMotion(room,hero);
   const head = new Int32Array(w*h), next = new Int16Array(MAX_BILLS);
   const reach = Math.ceil(body.spacing/cell);
@@ -85,7 +98,9 @@ window.createCrowd = function(room, src, hero, bills) {
       }
       const dist = Math.sqrt(dx*dx+dz*dz);
       if (dist>BILL_R) { dx/=dist; dz/=dist; } else { dx=dz=0; }
+      const phone=b.kind==='spamCall', wasRinging=b.ringing;
       motion.steer(b,dt,dx,dz);
+      if (phone && wasRinging!==b.ringing) effects.ring(b,b.ringing);
       dx=b.vx;dz=b.vz;
       const gx=a%w, gz=Math.floor(a/w);
       for (let z=Math.max(0,gz-reach);z<=Math.min(h-1,gz+reach);z++)
@@ -98,6 +113,8 @@ window.createCrowd = function(room, src, hero, bills) {
               dx+=ex*push; dz+=ez*push;
             }
           }
+      // The telegraphed line is locked even when the crowd pushes sideways.
+      if (phone && b.charge) {dx=b.vx; dz=b.vz;}
       const scale=dt*b.stride/pixels/Math.max(1,Math.sqrt(dx*dx+dz*dz));
       // Step 4: stagger through the normal gait and collision path.
       if (b.stagger>0 && b.staggerBorn===b.born) {
@@ -111,56 +128,74 @@ window.createCrowd = function(room, src, hero, bills) {
           b.spent=true;b.charge=false;b.orbit=0;
         }
       }
-      const mx=(b.x-b.px)*blend, mz=(b.z-b.pz)*blend;
+      const follow=b.ringing ? 1 : blend;
+      const mx=(b.x-b.px)*follow, mz=(b.z-b.pz)*follow;
       b.px+=mx; b.pz+=mz;
       const hx=hero.x-b.px,hz=hero.z-b.pz;
-      if (hx*hx+hz*hz>BILL_R*BILL_R) {
+      if (phone && (b.charge || b.ringing)) b.face=Math.PI/2-b.angle;
+      else if (hx*hx+hz*hz>BILL_R*BILL_R) {
         // Shortest turn without three extra trig evaluations per enemy.
         const diff=Math.atan2(hx,hz)-b.face, limit=nav.turn*dt;
         const turn=diff-2*Math.PI*Math.round(diff/(2*Math.PI));
         b.face+=T.MathUtils.clamp(turn*blend,-limit,limit);
       }
-      b.phase=(b.phase+(mx*Math.sin(b.face)+mz*Math.cos(b.face))/(cycle*b.size))%1;
+      const travel=mx*Math.sin(b.face)+mz*Math.cos(b.face);
+      const period=phone ? phoneScale*(b.charge?M.dashCycle:M.creepCycle) : cycle;
+      if (!b.ringing) b.phase=(b.phase+(phone?Math.max(0,travel):travel)/(period*b.size))%1;
       b.flash-=dt;
     }
   }
   const transform = new T.Matrix4(), tint = new T.Color(), white = new T.Color(1, 1, 1), hit = new T.Color(1, 0.55, 0.48);
-  // Step 3. One shared mesh, including splits and pinwheel defeats.
+  // Pack each species densely, independent of the order of the simulation slots.
   const colors={bill:white,lateFee:room.col(room.P.russet)};
   for (const wave of spawn.waves) for (const [kind] of wave.mix) {
     if (!colors[kind]) colors[kind]=room.col(OFFICE[kind].tint);
   }
   const ghost=room.col(0x526078), warning=room.col(0xf2d7a1);
   function draw() {
+    let n=0,m=0;
     for (let i = 0; i < bills.length; i++) {
       const b = bills[i];
-      gait.pose(i,b.phase);
-      tint.copy(b.flash>0 ? hit : b.ghost ? ghost : b.typing||b.ringing ? warning : colors[b.kind]);
-      let scale = swarmScale*b.size;
+      const phone=b.kind==='spamCall', slot=phone?m++:n++, target=phone?phoneMesh:billMesh;
+      if (phone) spam.pose(slot,b);
+      else gait.pose(slot,b.phase);
+      tint.copy(b.flash>0 ? hit : phone ? white : b.ghost ? ghost : b.typing||b.ringing ? warning : colors[b.kind]);
+      let scale = (phone?phoneScale:swarmScale)*b.size;
       if (b.dying && !b.fee) {
         const {pop,swell}=OFFICE.mix;
         const rise=T.MathUtils.clamp((b.t-swell)/(pop-swell),0,1);
         scale*=1+.32*rise;
-        tint.setScalar(12);
+        if (!phone) tint.setScalar(12);
       }
       // Keep the simple yaw path except when rolling around the body centre.
       const c=Math.cos(b.face)*scale, s=Math.sin(b.face)*scale;
       const roll=b.dying ? (b.fee ? 2*Math.PI*b.t/b.popAt : 0) : b.roll;
-      if (roll) {
+      if (phone && b.dying) {
+        const squash=1-.27*Math.sin(Math.PI*b.t/b.popAt);
+        transform.set(c,0,s,b.px, 0,scale*squash,0,0, -s,0,c,b.pz, 0,0,0,1);
+      } else if (roll) {
         const x=Math.cos(roll), y=Math.sin(roll), h=BILL_H*b.size/2;
         transform.set(c*x,-c*y,s,b.px+c/scale*y*h,
           scale*y,scale*x,0,h*(1-x), -s*x,s*y,c,b.pz-s/scale*y*h, 0,0,0,1);
       } else transform.set(c,0,s,b.px, 0,scale,0,0, -s,0,c,b.pz, 0,0,0,1);
-      billMesh.setMatrixAt(i,transform);
-      billMesh.setColorAt(i,tint);
+      target.setMatrixAt(slot,transform);
+      target.setColorAt(slot,tint);
     }
-    billMesh.count=bills.length;
-    gait.upload(bills.length);
-    billMesh.instanceMatrix.needsUpdate=billMesh.instanceColor.needsUpdate=true;
+    upload(billMesh,gait,n);
+    upload(phoneMesh,spam,m);
   }
-  billMesh.setColorAt(0,white);
-  billMesh.instanceColor.setUsage(T.DynamicDrawUsage);
-  billMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  function upload(batch,motion,count) {
+    batch.count=count;
+    batch.visible=count>0;
+    if (!count) return;
+    motion.upload(count);
+    batch.instanceMatrix.needsUpdate=batch.instanceColor.needsUpdate=true;
+  }
+  for(const batch of [billMesh,phoneMesh]) {
+    batch.setColorAt(0,white);
+    batch.instanceColor.setUsage(T.DynamicDrawUsage);
+    batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  }
   // An opened age gate frees new floor: rebuild the open map and re-flood (Claude, Dec 14).
   function refresh() {
     // Only gate rectangles can change. Recheck their padded cells together.
@@ -176,5 +211,5 @@ window.createCrowd = function(room, src, hero, bills) {
     }
     target = -1; flood();
   }
-  return {mesh: billMesh, draw, chase, refresh, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
+  return {mesh: group, draw, chase, refresh, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
 };

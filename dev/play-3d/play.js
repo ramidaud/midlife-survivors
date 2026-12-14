@@ -10,6 +10,7 @@
   const meter=$('#meter'), stage=$('#stage'), hint=$('#hint'), sheet=$('dialog');
   meter.hidden=params.get('meter')!=='1';
   const test=meter.hidden ? 0 : T.MathUtils.clamp(parseInt(params.get('bills'),10)||0,0,spawn.max);
+  const stressPhones=test && params.get('spam')==='1';
   const preview=params.get('payoff')==='1';
   const mode=$('#mode'), pay=$('#pay');
   document.body.classList.toggle('touch',touch);
@@ -26,12 +27,12 @@
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   const {scene,camera,renderer,bounds}=room;
   const loader=new T.GLTFLoader();
-  const [game,swarm]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
-    loader.loadAsync('models/bill-swarm.glb'),room.load(),document.fonts.load('16px Silkscreen')]);
+  const [game,swarm,phone]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
+    loader.loadAsync('models/bill-swarm.glb'),loader.loadAsync('models/spam-likely.glb'),room.load(),document.fonts.load('16px Silkscreen')]);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
     walking:false,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[];
-  const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,swarm.scene,hero,bills);
+  const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,swarm.scene,hero,bills,phone.scene,effects);
   let elapsed=0, playing=false, celebration=0;
   const clamp=T.MathUtils.clamp, S=Math.SQRT1_2;
   const elevation=view.elevation*Math.PI/180, sin=Math.sin(elevation), cos=Math.cos(elevation);
@@ -338,7 +339,7 @@
     for (const {x,z} of positions.slice(0,n)) {
       const b=reserve.pop();
       b.x=x; b.z=z; b.face=-Math.PI/4+(hero.x-x)*.13;
-      run.init(b,'bill');
+      run.init(b,params.get('spam')==='1'?'spamCall':'bill');
       bills.push(b);
     }
     pay.textContent='Pay off '+bills.length;
@@ -386,6 +387,20 @@
     // Step 6: run.tick opens doors and refreshes routes before retirement.
     if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
     crowd.chase(dt); combat(dt);
+    // In the mixed stress test replace dashes that leave the camera, so
+    // offscreen phones cannot quietly thin out the benchmark.
+    if (stressPhones) {
+      for (let i=bills.length-1;i>=0;i--) {
+        const b=bills[i];
+        if (b.dying) continue;
+        const dx=b.px-cx, dz=b.pz-cz;
+        const y=(dz-dx)*S*sin+(body.hero*.44-body.bill*b.size*.5)*cos;
+        if (Math.abs((dx+dz)*S)>camera.right || Math.abs(y)>camera.top) {
+          if (b.ringing) effects.ring(b,false);
+          remove(bills,i,reserve);
+        }
+      }
+    }
     // Step 4: refill simultaneous defeats in fixed-count benchmarks only.
     for (let i=bills.length;i<test;i++) spawnBill(true);
     effects.tick(dt);room.tick(dt);
@@ -429,6 +444,7 @@
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
   for (let i=0;i<spawn.max;i++) spawnBill(true);
+  if (bills.length) run.init(bills[0],'spamCall'); // warm both crowd passes
   gems.push({x:0,z:0,age:0});
   renderer.compile(scene,camera);
   for (const name of ['Idle','Walking','Hurt','Level-up','Idle']) {

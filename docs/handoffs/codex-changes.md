@@ -400,3 +400,17 @@ Chrome, local pinned Three.js r128, 390 × 844 at x −17.5 m and z −2 m. Samp
 **Rami's iPhone gate is pending.** Run `dev/play-3d/?diag=1&spot=busy` on Phone. At 60 fps compare frames over 25 ms in both Normal rows with Empty screen and the lighter rows in that run. Then play from 40 to 45 to compare the pressure with 2D. Claude reviews and merges after Rami's OK.
 
 ready for Rami
+
+## 2026-12-14 · Spam Likely crowd model for review (Codex)
+
+- Built the Blender candidate on Rami's Mac in `studio/3d/Workshop/assets/spam-likely/`. The editable source and recipe stay there. See `build/review.png` at equal pixel heights and `build/Phone.png` for the 22/24 size comparison and four corners.
+- Checked the exported GLB against Swarm Bill. Height 0.4125 m, 958 triangles, 1,326 exported vertices, 60,104 bytes. One mesh, primitive and material. Six vertex colors, no textures, skins, morphs or clips. UV0 matches Bill's limb sides and reserves ID 5 for the navy screen.
+- Waiting for Rami's model review before bringing the GLB into the play page. Motion, CALL ENDED and the iPhone performance check are pending.
+
+## 2026-12-14 · Spam Likely in the 3D office (Codex)
+
+- Rami approved the model with a contrast fix. Sage back and bumper, cream bevels, slate sides and navy screen. The GLB remains 958 triangles and 60,104 bytes with one mesh, primitive and material. Editable source stays in the Workshop.
+- Distance drives the planted steps. Each phone rattles, lights up and dashes on its own timer. A lethal hit interrupts its trill, flashes and cracks the case, then scatters six chips and stamps CALL ENDED using the existing pools. Up to three calls sound at once.
+- See `dev/play-3d/review/spam-likely/` for the carpet comparison, exported models, staged gameplay poses and mixed crowd. The phone test is `dev/play-3d/?q=phone&meter=1&bills=300&spam=1`. Use `?payoff=1&spam=1` to repeat the defeat.
+- Chrome on M1 Ultra Metal at 390 × 844, 2×, Phone quality, 150 phones + 150 Bills. Measured 60 fps over 720 frames, worst 16.8 ms. The cumulative meter also showed one 300 ms hitch outside the sample. Checked 1280 × 800 too. Two extra draws including shadow. Route, run, weapons, GLB, stance, independent poses and ringtone stop checks passed.
+- Claude and Rami still need to verify 60 fps and no hitches after warm-up on the actual iPhone. No merge to main.
