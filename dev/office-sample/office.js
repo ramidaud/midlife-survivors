@@ -1918,13 +1918,25 @@
     // 4. Settle (Claude, Dec 14): keep playing normally behind the curtain for 2.5 s. On Rami's iPhone the first
     // seconds after loading still hitched (likely the browser cleaning up after the 15 MB model load), so let
     // that happen here instead of in the first Run test step.
-    const t0 = performance.now();
-    while (performance.now() - t0 < 2500) {
-      step(1 / 60);
-      animate(1 / 60);
-      draw();
-      await nextFrame();
+    // Longer settle + Bill-count prewarm (Claude, Dec 14, after the High merge): a warm Run test is a flat 17 ms on
+    // Rami's iPhone, but a fresh load still hitched, so play through every Run test count (300, 150, 50, 16) for
+    // 1.2 s each, then the starting count for 1.5 s more. Same frames the player would see, just behind the curtain.
+    const settle = async ms => {
+      const t0 = performance.now();
+      while (performance.now() - t0 < ms) {
+        step(1 / 60);
+        animate(1 / 60);
+        draw();
+        await nextFrame();
+      }
+    };
+    const startN = state.n;
+    for (const n of [300, 150, 50, 16]) {
+      spawn(n);
+      await settle(1200);
     }
+    spawn(startN);
+    await settle(1500);
   }
 
   // ---------------------------------------------------------------- zero-allocation swarm simulation
