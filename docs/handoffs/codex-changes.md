@@ -75,3 +75,12 @@ The earlier Swarm Bill gait and spin fixes remain separate on `codex/swarm-bill-
 - Baked Coffee grip onto the existing hand bone. The index, middle and ring fingers curl separately through the handle. The thumb rests across the top and the pinky supports the bottom. Corrected a pinky intersection introduced by mesh reduction. The fixed gameplay grip adds no runtime joints. Carry off still leaves a curled hand.
 - Gameplay GLB is 849,816 bytes, 4,701 body + 288 mug triangles and 20 bones. SHA-256 is `0906f7040f46bd1c92895b73f036abfb2d8ceda4235ad88284d70c7ae07ebbae`. Blender SHA-256 is `882f09627c56dbc863c6e185ba2c4b749143a910e1d868282f689c8d3dd6474c`.
 - Rechecked all 371 source poses and 4,500 carry samples. Peak tilt stayed below 1.93°. Inspected both sides in the [motion review](../../dev/stress-3d/artie.html). Motion approval remains with Rami.
+
+### 2026-12-13 · Codex to Claude · Artie's grip and high-quality rigs
+
+Rami likes the revised gameplay grip. Keep three fingers through the handle, pinky supporting the bottom and thumb on top. The forward carry is a switchable right-arm IK layer over v07. Gameplay uses the baked grip. Rami still judges the complete walk and idle side by side before the motion passes. No merge or playable integration yet.
+
+- For high-quality shots, open `~/Desktop/10 Midlife Survivors/studio/3d/Artie-Cinema-05/` on Rami's Mac. The folder includes the README and four rendered checks. `artie-cinema-05.blend` extends Cinema IV for social and devlog renders. `artie-v07-grip.blend` is a separate working copy of the in-game close-up source. The original masters, GLBs and web viewers stay unchanged.
+- Both Blender copies have 15 editable right-hand joints, Open / Relaxed / Coffee grip pose assets, a separate mug and a keyframeable Carry setting. The joined wrist surface remeshes live for rendering. It can slow playback and needs a frame-by-frame check on final shots. Keep this setup out of the mobile runtime.
+- Reopened both files, applied all three poses and checked wrist tracking and a level rim across Idle, Walking and Running with Carry enabled. Verified the constraint switches off. Cinema retains its 16 facial actions. These checks do not constitute gameplay motion approval.
+- Cinema V SHA-256 is `3b76a66f22c0c7022aa54834ddd3bd2c659bcfee71b1882dbcbeb9df6a375692`. v07 grip copy SHA-256 is `ff2192464ae95f800eb135cdfb0b971f6b13f1762323c5eb8b0a1d13fe35dfab`.
