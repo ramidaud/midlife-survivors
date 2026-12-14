@@ -2930,3 +2930,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Punch In is one camera move into the game. The title set hides when the run starts, so run draw calls are the same as before (29 to 32).
 - High uses the close-up v07 Artie with the mug and cheer. Phone uses the game models (48 calls at the peak).
 - New diag rows: Title and Punch In. The iPhone gate is next milestone.
+
+## Dec 14: cast comparison page
+- New dev page `dev/characters/`: each character's 2D sprite (with older versions) next to its 3D Phone and High models, every animation, camera angles and slow motion.
+- Inspired by Rami's ChatGPT Artie motion demo. It reads the models straight from the 3D dev pages, so it updates itself as new models land.
+- Adding a character is one entry in `dev/characters/cast.js`.
