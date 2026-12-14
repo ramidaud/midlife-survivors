@@ -2732,3 +2732,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - CLAUDE.md now has three.js as the 3D engine (crowd enemies one piece, close-up models separate), and the pixel rules stay for the 2D game.
 - Rami picked **Clean 3D** for the look. New "Clean 3D rules" section in CLAUDE.md sits beside the pixel rules.
 - Work moved from the claude.ai chat to Claude Code project threads. Next decision: the light gameplay Artie brief for Codex.
+
+## 2026-12-14: gameplay Artie brief for Codex (Rami, Claude)
+- Rami said yes to a light gameplay Artie (about 3,000 to 5,000 triangles, under 1 MB, mug as its own piece), with one hard rule: the animation has to stay as solid as v07's.
+- So Codex retargets v07's walk and idle instead of animating from scratch, and the job only passes when Rami compares the two side by side.
+- Brief: `docs/handoffs/claude-to-codex-game-artie.md`. Close-up Artie v07 stays as it is.
