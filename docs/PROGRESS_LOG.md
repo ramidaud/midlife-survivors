@@ -2830,3 +2830,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Still on budget: 4,999 triangles, 20 bones, 905 KB. Walk and idle unchanged; v07 untouched.
 - Claude checked the comparison page at laptop and phone sizes: no errors. Up close the gameplay hair is spikier than v07's; at game size it reads the same.
 - Rami approved Hurt, Level-up and the faces. The comparison page on the live site now has Hurt, Level-up and a Face camera.
+
+## 2026-12-14: the whole game goes 3D (Rami, Claude)
+- Rami's call: **the whole game moves to 3D**, not only special levels. The 2D game keeps getting fixes and stays the official playtest until the 3D version is playable.
+- Plan in `docs/plans/whole-game-3d.md`: seven small playable steps, from an office slice to a 3D playtest of ages 40 to 45 beside the 2D game. The iPhone at 60 fps is the gate for each one.
+- Step 1 is the office slice: Artie walks, Bills chase, Coffee Splash, Bill's mix defeats, XP and level-up. Codex brief drafted (`docs/handoffs/claude-to-codex-play-3d.md`), waiting on Rami's OK.

@@ -1,0 +1,41 @@
+# Moving the whole game to 3D (plan, Dec 14)
+
+Status: **Rami decided the whole game goes 3D** (route 1, Clean 3D, movable iso camera). The steps below are a **draft order**. Each step is its own decision: finish it, Rami plays it, then the next one starts.
+
+## How we'll do it
+- **Small playable steps.** Every step ends with something Rami can play on his iPhone at a midlifesurvivors.com/dev/ address.
+- **The 2D game stays the official playtest** and keeps getting fixes until the 3D version is playable and Rami says switch.
+- **The iPhone is the gate.** Phone quality, 60 fps, 0 hitches after "Getting ready...", on Rami's iPhone, before a step counts as done. High quality on the Mac comes along for free.
+- **Same numbers as the 2D game.** Speeds, health and timings come from the `src/data/*.js` lists. One conversion: **80 px in 2D = 1 m in 3D** (Bill: 84 px/s becomes 1.05 m/s).
+- **Reuse what's already built.** Gameplay Artie (walk, idle, Hurt, Level-up), Swarm Bill (300 at 60 fps), the defeat pools (Bill's mix) and the office room (Phone and High).
+- **Characters get a polish pass later.** Don't stop a step to perfect a model.
+
+## The steps
+
+| # | Step | What Rami plays | Who builds |
+|---|---|---|---|
+| **1** | **Office slice** | Artie walks the office, Bills chase him, Coffee Splash fires by itself, Bills go down with Bill's mix, XP gems drop, the bar fills, level-up offers 3 choices. | Codex |
+| 2 | Age clock and waves | The run counts from 40 to 45 with the real wave list, Bills split into Late Fees, health, death screen with a death joke. | Codex or Claude |
+| 3 | First weapons | The weapons a new player meets before 45, with their level-ups (evolutions wait). | Codex or Claude |
+| 4 | New villains | Late Fee, Spam Likely, Late-Night Donut, Calendar Invite, as their models land (order in `villain-defeats-and-3d-cast.md`). | Codex |
+| 5 | First boss | The Annual Performance Review at 45, with the boss defeat. | Codex |
+| 6 | Menus around the 3D run | Title, pause, level-up sheet and results in the design system (Buttons, Cards, Sheets), saves and 401(k) coins. | Claude |
+| 7 | 3D playtest beside the 2D game | A full early game (40 to 45) at its own address next to the 2D game. | Claude |
+
+After step 7: the rest of the core run (45 to 65), the other stages (home, Maple Hollow, Part-Time Job), then Full Life.
+
+## Step 1 in detail: the office slice
+- **Where:** a new dev page, `dev/play-3d/`, self-contained in its folder (dev page rules), on a `codex/play-3d` branch. Claude reviews, checks laptop and phone sizes, and puts it live after Rami's OK.
+- **Room:** the finished office (`dev/office-sample/`), Phone and High, with its desk footprints as walls.
+- **Hero:** gameplay Artie. Walks with keys, a touch thumbstick and a controller. Hurt plays when a Bill touches him, Level-up when he levels.
+- **Camera:** iso, follows Artie smoothly, with Close and Wide zoom.
+- **Bills:** Swarm Bill crowd, spawning off screen and chasing, with the no-skate, no-spin walk. Bill's numbers from `src/data/enemies.js` (3 hits, 84 px/s).
+- **Weapon:** Coffee Splash only, aimed at the nearest Bill, numbers from `src/data/weapons.js`.
+- **Defeats:** Bill's mix from `dev/defeats/` (flinch, flatten, paper poof, PAID stamp, about 1 in 4 cry).
+- **XP:** gems drop, drift to Artie when close, fill a bar. Level-up pauses the game and shows 3 cards (simple boosts for now: faster coffee, more damage, faster walk).
+- **Done when:** Rami's iPhone holds 60 fps with 0 hitches at 150 Bills on Phone, and he says it feels like the game.
+
+## Open questions (one at a time, later)
+1. Where the 3D game lives once it outgrows a dev page (before step 7).
+2. Menus: plain HTML in the design system, or Phaser on top of the 3D view (before step 6).
+3. When the 3D game replaces the 2D one at midlifesurvivors.com.
