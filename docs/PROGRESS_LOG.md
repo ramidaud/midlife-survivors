@@ -2799,3 +2799,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami wants defeats to be a big part of the fun: splats, poofs, tears. New dev page: midlifesurvivors.com/dev/defeats/ (Swarm Bill with five defeat styles, Shred, Slow motion and a phone test).
 - Every scrap, tear, puff and stamp lives in four shared pools moved by the graphics chip, so all defeats together cost 4 draw calls, even at 300 Bills.
 - Proposal (not decided yet): a defeat recipe per villain and an order for the next 3D characters, starting with Late Fee and Spam Likely. In `docs/plans/villain-defeats-and-3d-cast.md`, waiting on Rami one decision at a time.
+- Rami picked **Bill's mix** for how Bills go down (flinch, flatten, paper poof, PAID stamp, about 1 in 4 cry first).

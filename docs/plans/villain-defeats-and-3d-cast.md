@@ -16,7 +16,7 @@ Try it first: midlifesurvivors.com/dev/defeats/ (Swarm Bill, five defeat styles,
 
 | Villain | Goes down how | Pools |
 |---|---|---|
-| **Bill** | Flinch, flatten, paper poof, red PAID stamp. About 1 in 4 cries first. | scraps, puffs, marks, drops |
+| **Bill** (DECIDED Dec 14, Rami: Bill's mix) | Flinch, flatten, paper poof, red PAID stamp. About 1 in 4 cries first. | scraps, puffs, marks, drops |
 | **Late Fee** | Spins like a pinwheel and pops into small russet scraps. | scraps, puffs |
 | **Spam Likely** | Ringtone cuts off mid-ring, case cracks into plastic chips, CALL ENDED mark. | scraps, marks |
 | **Calendar Invite** | Rips in half, pages flap away, DECLINED stamp. | scraps, marks |
@@ -48,6 +48,6 @@ Goal: the first five years of a run (ages 40 to 45) fully in 3D, so Rami can pla
 - ChatGPT can paint Spam Likely's look while Codex is still on Artie, so nothing waits.
 
 ## Decisions to bring Rami, one at a time
-1. Which Bill defeat feels best (after playing the dev page).
+1. ~~Which Bill defeat feels best~~ **Decided Dec 14: Bill's mix.**
 2. The character order above.
 3. Who builds (Codex for crowd villains) and when to send the first ChatGPT look brief.
