@@ -1,46 +1,112 @@
-// Room, desk footprints and lighting from office-sample. Both tiers share one collision map.
+// Real 93.2 x 62.8 m 3D office campus (eight districts, six animated age-gated doors, Supply Closet).
+// Chunked by district so Phone stays under ~30 room draw calls everywhere on campus.
 window.createOffice = function(stage, quality) {
   'use strict';
   const T = THREE;
-  // Devlog palette (coffee orange stays with Artie's mug only)
+  const urlParams = new URLSearchParams(location.search);
+
+  // Devlog palette (coffee orange stays with Artie's mug and weapons only)
   const P = {
-    navy: 0x171c35,
-    slate: 0x303750,
+    navy:       0x171c35,
+    slate:      0x303750,
     slateLight: 0x526078,
-    carpet: 0x456070,      // calm slate-teal carpet: clearly distinct from navy void, low-contrast for 300 Bills
-    slabEdge: 0x6f8d96,    // lighter sage-slate top lip on the floor slab so the room silhouette pops
-    teal: 0x3e7775,
-    sage: 0x83a89a,
-    oak: 0xa88b70,
-    cream: 0xf2d7a1,
-    paper: 0xfff0cf,
-    russet: 0x874c3b,
-    crt: 0x6fa87a,
-    water: 0x5a9db8,
+    carpet:     0x456070,
+    slabEdge:   0x6f8d96,
+    teal:       0x3e7775,
+    sage:       0x83a89a,
+    oak:        0xa88b70,
+    cream:      0xf2d7a1,
+    paper:      0xfff0cf,
+    russet:     0x874c3b,
+    crt:        0x6fa87a,
+    water:      0x5a9db8,
   };
 
   const plan = planCampus(OFFICE_LAYOUT, OFFICE.pixels);
-  const ROOM = {x0:-plan.X, x1:plan.X, z0:-plan.Z, z1:plan.Z};
+  const bounds = {
+    x0: plan.bounds.x0 + 0.35,
+    x1: plan.bounds.x1 - 0.35,
+    z0: plan.bounds.z0 + 0.35,
+    z1: plan.bounds.z1 - 0.35,
+  };
   const yaw = -45;
-  const uFinish = { value: 1.0 };   // Part C lighting finish uniform (1 = On, 0 = plain Soft)
-  const uLoopTime = { value: 0.0 }; // Part D shared quiet-office animation clock (zero extra draw calls)
-  const uHeroPos = { value: new T.Vector3(0, 0.90, 0) }; // Part D hero position for tall-blocker dither fade
-  let clockHandMesh = null;
+  const uFinish = { value: 1.0 };
+  const uLoopTime = { value: 0.0 };
+  const uHeroPos = { value: new T.Vector3(0, 0.90, 0) };
+
   let sharedDecalMat = null;
-  let catalog;
+  let richSignsMat = { phone: null, high: null };
+  let execSkylineMat = { phone: null, high: null };
+  let catalog = {};
   const qualityGroups = { phone: null, high: null };
-  // ---------------------------------------------------------------- campus collision, shared by both tiers
-  const blockerX0 = [], blockerX1 = [], blockerZ0 = [], blockerZ1 = [];
-  function block(x0, x1, z0, z1) {
-    blockerX0.push(x0); blockerX1.push(x1); blockerZ0.push(z0); blockerZ1.push(z1);
+  const gateVisuals = new Map();
+
+  // ---------------------------------------------------------------- fast spatial-hashed collision + dynamic gates
+  const CELL = 4.0;
+  const gridX0 = plan.bounds.x0 - 2.0, gridZ0 = plan.bounds.z0 - 2.0;
+  const gridW = Math.ceil((plan.bounds.x1 - plan.bounds.x0 + 4.0) / CELL) + 1;
+  const gridH = Math.ceil((plan.bounds.z1 - plan.bounds.z0 + 4.0) / CELL) + 1;
+  const buckets = Array.from({ length: gridW * gridH }, () => []);
+  const sx0 = [], sx1 = [], sz0 = [], sz1 = [];
+
+  for (let i = 0; i < plan.solids.length; i++) {
+    const s = plan.solids[i];
+    const x0 = s.x - s.w * 0.5, x1 = s.x + s.w * 0.5;
+    const z0 = s.z - s.d * 0.5, z1 = s.z + s.d * 0.5;
+    sx0.push(x0); sx1.push(x1); sz0.push(z0); sz1.push(z1);
+    const cx0 = Math.max(0, Math.floor((x0 - 1.0 - gridX0) / CELL));
+    const cx1 = Math.min(gridW - 1, Math.floor((x1 + 1.0 - gridX0) / CELL));
+    const cz0 = Math.max(0, Math.floor((z0 - 1.0 - gridZ0) / CELL));
+    const cz1 = Math.min(gridH - 1, Math.floor((z1 + 1.0 - gridZ0) / CELL));
+    for (let cz = cz0; cz <= cz1; cz++) {
+      for (let cx = cx0; cx <= cx1; cx++) buckets[cx + cz * gridW].push(i);
+    }
   }
+
+  // Exported gates list + animated openGate(id) hook for Claude's age clock
+  const gates = plan.gates.map(g => ({
+    id: g.id,
+    name: g.name,
+    sign: g.sign,
+    age: g.age,
+    x: g.x,
+    z: g.z,
+    w: g.w,
+    d: g.d,
+    fromDistrict: g.fromDistrict,
+    toDistrict: g.toDistrict,
+    open: g.open,
+    _anim: g.open ? 1 : 0,
+    _opening: false,
+  }));
+
+  const fRects = plan.floorRects;
+  function inFloor(x, z) {
+    for (let i = 0, len = fRects.length; i < len; i++) {
+      const f = fRects[i];
+      if (x >= f.x0 - 0.08 && x <= f.x1 + 0.08 && z >= f.z0 - 0.08 && z <= f.z1 + 0.08) return true;
+    }
+    return false;
+  }
+
   function free(x, z, r) {
-    for (let i = 0, len = blockerX0.length; i < len; i++) {
-      if (x + r > blockerX0[i] && x - r < blockerX1[i] && z + r > blockerZ0[i] && z - r < blockerZ1[i]) return false;
+    if (!inFloor(x, z)) return false;
+    // Check 6 age-gated doors first (closed doors block until open animation completes)
+    for (let i = 0, len = gates.length; i < len; i++) {
+      const g = gates[i];
+      if (!g.open && x + r > g.x - g.w * 0.5 && x - r < g.x + g.w * 0.5 &&
+          z + r > g.z - g.d * 0.5 && z - r < g.z + g.d * 0.5) return false;
+    }
+    const cx = Math.floor((x - gridX0) / CELL);
+    const cz = Math.floor((z - gridZ0) / CELL);
+    if (cx < 0 || cx >= gridW || cz < 0 || cz >= gridH) return false;
+    const list = buckets[cx + cz * gridW];
+    for (let k = 0, len = list.length; k < len; k++) {
+      const i = list[k];
+      if (x + r > sx0[i] && x - r < sx1[i] && z + r > sz0[i] && z - r < sz1[i]) return false;
     }
     return true;
   }
-  const bounds = { x0: ROOM.x0 + 0.4, x1: ROOM.x1 - 0.4, z0: ROOM.z0 + 0.4, z1: ROOM.z1 - 0.4 };
 
   function move(a, r, dx, dz) {
     if (dx && free(a.x + dx, a.z, r)) a.x += dx;
@@ -49,12 +115,16 @@ window.createOffice = function(stage, quality) {
     if (a.z < bounds.z0) a.z = bounds.z0; else if (a.z > bounds.z1) a.z = bounds.z1;
   }
 
-  for (const b of plan.solids) block(b.x-b.w/2,b.x+b.w/2,b.z-b.d/2,b.z+b.d/2);
+  function openGate(id) {
+    const g = gates.find(item => item.id === id);
+    if (!g || g.open || g._opening) return false;
+    g._opening = true;
+    return true;
+  }
 
   // ---------------------------------------------------------------- three.js Soft Clean 3D setup
-  let renderer, scene, camera, sun, hemi, ambient;
+  let renderer, scene, camera, sun, hemi, ambient, floorMesh;
 
-  // Three hard toon steps (exact Clean 3D gradient)
   const toonSteps = (() => {
     const d = new Uint8Array([108, 108, 108, 255, 192, 192, 192, 255, 255, 255, 255, 255]);
     const t = new T.DataTexture(d, 3, 1, T.RGBAFormat);
@@ -64,10 +134,8 @@ window.createOffice = function(stage, quality) {
     return t;
   })();
 
-  // Convert sRGB palette hex to linear for Three.js sRGBEncoding output (Soft shading, Rami's pick)
   const col = n => new T.Color(n).convertSRGBToLinear();
 
-  // Named color table for Blender GLB materials -> merged into ONE vertex-colored opaque toon material!
   const MAT_COLORS = {
     mat_oak:         col(P.oak),
     mat_sage:        col(P.sage),
@@ -82,13 +150,9 @@ window.createOffice = function(stage, quality) {
     mat_crt:         col(P.crt),
   };
 
-  // Part C lighting finish patch for MeshToonMaterial:
-  // - Navy-tinted shadows instead of grey (when direct sun light is shadowed)
-  // - Optional baked floor/crease darkening (aCrease vertex attribute on static room geometry)
-  // - Optional faint warm rim light on characters (Artie + Swarm Bills)
   function patchCleanFinish(mat, opts = {}) {
     const prev = mat.onBeforeCompile;
-    const tag = 'clean-finish-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.tallFade ? 't' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
+    const tag = 'clean-real-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.tallFade ? 't' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
     mat.onBeforeCompile = sh => {
       if (prev) prev(sh);
       sh.uniforms.uFinish = uFinish;
@@ -106,15 +170,14 @@ window.createOffice = function(stage, quality) {
           vBody += '\nvTall = aTall;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;';
         }
         if (opts.motion) {
-          vDecl += 'attribute float aMotion;\nuniform float uLoopTime;\n';
-          // aMotion == 1.0: jammed copier zigzag paper occasional subtle twitch
-          // aMotion == 2.0: window venetian blinds gentle AC breeze sway
-          vBody += `\nif (aMotion > 0.5 && aMotion < 1.5) {
+          vDecl += 'attribute float aMotion;\nvarying float vMotion;\nuniform float uLoopTime;\n';
+          vBody += `\nvMotion = aMotion;
+          if (aMotion > 0.5 && aMotion < 1.5) {
             float burst = smoothstep(0.62, 0.96, sin(uLoopTime * 1.15));
             float tw = sin(uLoopTime * 19.0 + transformed.z * 10.0) * 0.011 * burst * smoothstep(0.04, 0.65, transformed.y);
             transformed.x += tw;
             transformed.y += tw * 0.45;
-          } else if (aMotion > 1.5) {
+          } else if (aMotion > 1.5 && aMotion < 2.5) {
             transformed.z += sin(uLoopTime * 1.25 + transformed.x * 0.52) * 0.016;
           }`;
         }
@@ -126,8 +189,10 @@ window.createOffice = function(stage, quality) {
         fDecl += 'varying float vCrease;\n';
         fColor += '\ndiffuseColor.rgb *= mix(1.0, vCrease, uFinish);';
       }
+      if (opts.motion) {
+        fDecl += 'uniform float uLoopTime;\nvarying float vMotion;\n';
+      }
       if (opts.tallFade) {
-        // Screen-door 4x4 Bayer dither fade (~28% opacity) whenever a tall piece sits between camera and Artie
         fDecl += `uniform vec3 uHeroPos;\nvarying float vTall;\nvarying vec3 vWPos;\n
         float msBayer4(vec2 p) {
           vec2 m = mod(floor(p), 4.0);
@@ -156,13 +221,17 @@ window.createOffice = function(stage, quality) {
       sh.fragmentShader = fDecl + (fColor
         ? sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + fColor)
         : sh.fragmentShader);
-      // Shift shadowed toon fill toward deep devlog navy instead of flat grey (+ optional faint warm rim on characters)
       sh.fragmentShader = sh.fragmentShader.replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
         float msShadow = 1.0 - smoothstep(0.02, 0.22, dot(reflectedLight.directDiffuse, vec3(0.3333)));
         vec3 msNavyTint = vec3(0.56, 0.66, 1.12);
         reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, reflectedLight.indirectDiffuse * msNavyTint, msShadow * uFinish * 0.78);` +
+        (opts.motion && opts.tallFade
+          ? `\n        if (vMotion > 2.5) {
+            float blink = step(0.45, fract(uLoopTime * 1.45 + vWPos.x * 1.7 + vWPos.y * 4.3 + vWPos.z * 1.3));
+            reflectedLight.directDiffuse += mix(vec3(0.08, 0.22, 0.18), vec3(0.36, 0.88, 0.72), blink);
+          }` : '') +
         (opts.rim
           ? `\n        float msNdv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
         float msRim = smoothstep(0.45, 0.78, 1.0 - msNdv) * smoothstep(-0.15, 0.55, normal.y + 0.35);
@@ -174,10 +243,11 @@ window.createOffice = function(stage, quality) {
     return mat;
   }
 
-  // Share materials across areas and tiers.
+  // Shared materials (kept tiny for Phone's <= 12 materials budget)
   const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, motion: true, tallFade: true, key: 'room' });
   const waterMat = new T.MeshToonMaterial({ color: col(P.water), gradientMap: toonSteps, transparent: true, opacity: 0.50 });
-  const carpetMat = patchCleanFinish(new T.MeshToonMaterial({ color: col(P.carpet), gradientMap: toonSteps }), { key: 'carpet' });
+  const glassMat = new T.MeshToonMaterial({ color: col(P.sage), gradientMap: toonSteps, transparent: true, opacity: 0.30, depthWrite: false, side: T.DoubleSide });
+  const carpetMat = patchCleanFinish(new T.MeshToonMaterial({ color: 0xffffff, gradientMap: toonSteps }), { key: 'carpet' });
   const edgeMat = new T.LineBasicMaterial({ color: col(P.navy) });
   edgeMat.onBeforeCompile = sh => {
     sh.uniforms.uHeroPos = uHeroPos;
@@ -210,28 +280,30 @@ window.createOffice = function(stage, quality) {
       }`
     );
   };
-  edgeMat.customProgramCacheKey = () => 'edge-tall-fade';
+  edgeMat.customProgramCacheKey = () => 'edge-tall-fade-real';
 
   function makeMerger() {
     const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [], opaqueT = [];
     const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [], walkT = [];
     const waterP = [], waterN = [];
+    const glassP = [], glassN = [];
     const edgePos = [], edgeTall = [];
     const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
 
     function creaseAt(vy, ny) {
-      if (vy < -0.02) return 1.0; // floor slab plinth stays clean
+      if (vy < -0.02) return 1.0;
       let ao = 1.0;
       if (vy < 0.32) {
         const t = Math.max(0, vy / 0.32);
-        ao = 0.70 + 0.30 * (t * t * (3 - 2 * t));
+        ao = 0.72 + 0.28 * (t * t * (3 - 2 * t));
       }
-      if (ny < -0.35 && vy > 0.35 && vy < 0.78) ao *= 0.84; // recessed desk/counter undersides
+      if (ny < -0.35 && vy > 0.35 && vy < 0.78) ao *= 0.85;
       return ao;
     }
 
     function addGeo(geo, matKey, matrix, opts = {}) {
       const isWater = matKey === 'mat_water';
+      const isGlass = matKey === 'mat_glass';
       const isWalk = !!opts.walkthrough;
       const motion = opts.motion || 0;
       const tall = opts.tall ? 1.0 : 0.0;
@@ -245,22 +317,16 @@ window.createOffice = function(stage, quality) {
         v.fromBufferAttribute(pos, i).applyMatrix4(matrix);
         n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize();
         if (isWater) {
-          waterP.push(v.x, v.y, v.z);
-          waterN.push(n.x, n.y, n.z);
+          waterP.push(v.x, v.y, v.z); waterN.push(n.x, n.y, n.z);
+        } else if (isGlass) {
+          glassP.push(v.x, v.y, v.z); glassN.push(n.x, n.y, n.z);
         } else if (isWalk) {
-          walkP.push(v.x, v.y, v.z);
-          walkN.push(n.x, n.y, n.z);
-          walkC.push(c.r, c.g, c.b);
-          walkA.push(1.0);
-          walkM.push(0.0);
-          walkT.push(0.0);
+          walkP.push(v.x, v.y, v.z); walkN.push(n.x, n.y, n.z);
+          walkC.push(c.r, c.g, c.b); walkA.push(1.0); walkM.push(0.0); walkT.push(0.0);
         } else {
-          opaqueP.push(v.x, v.y, v.z);
-          opaqueN.push(n.x, n.y, n.z);
-          opaqueC.push(c.r, c.g, c.b);
-          opaqueA.push(creaseAt(v.y, n.y));
-          opaqueM.push(motion);
-          opaqueT.push(tall);
+          opaqueP.push(v.x, v.y, v.z); opaqueN.push(n.x, n.y, n.z);
+          opaqueC.push(c.r, c.g, c.b); opaqueA.push(creaseAt(v.y, n.y));
+          opaqueM.push(motion); opaqueT.push(tall);
         }
       };
       if (idx) {
@@ -269,7 +335,7 @@ window.createOffice = function(stage, quality) {
         for (let i = 0; i < pos.count; i++) pushVert(i);
       }
 
-      if (!isWalk && opts.outline !== false) {
+      if (!isWalk && !isGlass && opts.outline !== false) {
         const eg = new T.EdgesGeometry(geo, opts.edgeAngle ?? 34);
         const ep = eg.attributes.position;
         for (let i = 0; i < ep.count; i++) {
@@ -283,22 +349,37 @@ window.createOffice = function(stage, quality) {
 
     function addBox(w, h, d, x, y, z, matKey, opts = {}) {
       const g = new T.BoxGeometry(w, h, d);
-      const m = new T.Matrix4().makeTranslation(x, y + h / 2, z);
+      const m = new T.Matrix4();
+      if (opts.ry) m.makeRotationY(opts.ry);
+      m.setPosition(x, y + h * 0.5, z);
+      addGeo(g, matKey, m, opts);
+      g.dispose();
+    }
+
+    function addLocalBox(parentMat, w, h, d, lx, ly, lz, matKey, opts = {}) {
+      const g = new T.BoxGeometry(w, h, d);
+      const local = new T.Matrix4().makeTranslation(lx, ly + h * 0.5, lz);
+      const m = new T.Matrix4().multiplyMatrices(parentMat, local);
       addGeo(g, matKey, m, opts);
       g.dispose();
     }
 
     function addObject(root, placeMatrix, opts = {}) {
+      if (!root) return;
       root.updateMatrixWorld(true);
       const m = new T.Matrix4();
+      const remap = opts.remap;
       root.traverse(o => {
         if (!o.isMesh) return;
-        const mname = (o.material && o.material.name && (o.material.name === 'mat_water' || MAT_COLORS[o.material.name]))
-          ? o.material.name : 'mat_cream';
+        const rawName = (o.material && o.material.name ? o.material.name : '').replace(/\.\d+$/, '');
+        let mname = (rawName === 'mat_water' || rawName === 'mat_glass' || MAT_COLORS[rawName])
+          ? rawName : 'mat_cream';
+        if (remap && remap[mname]) mname = remap[mname];
+        const ledMotion = opts.ledBlink && mname === 'mat_crt' ? 3 : (opts.motion || 0);
         m.multiplyMatrices(placeMatrix, o.matrixWorld);
         addGeo(o.geometry, mname, m, {
           walkthrough: !!opts.walkthrough,
-          motion: opts.motion || 0,
+          motion: ledMotion,
           tall: !!opts.tall,
           outline: opts.outline !== false,
           edgeAngle: opts.edgeAngle ?? 34,
@@ -322,11 +403,9 @@ window.createOffice = function(stage, quality) {
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         group.add(mesh);
-        calls++;
-        tris += opaqueP.length / 9;
+        calls++; tris += opaqueP.length / 9;
       }
       if (walkP.length) {
-        // Walk-through world rule: flat on ground, NO outline, NO shadow cast
         const geo = new T.BufferGeometry();
         geo.setAttribute('position', new T.Float32BufferAttribute(walkP, 3));
         geo.setAttribute('normal', new T.Float32BufferAttribute(walkN, 3));
@@ -338,8 +417,7 @@ window.createOffice = function(stage, quality) {
         mesh.castShadow = false;
         mesh.receiveShadow = true;
         group.add(mesh);
-        calls++;
-        tris += walkP.length / 9;
+        calls++; tris += walkP.length / 9;
       }
       if (waterP.length) {
         const geo = new T.BufferGeometry();
@@ -349,8 +427,18 @@ window.createOffice = function(stage, quality) {
         mesh.castShadow = false;
         mesh.receiveShadow = true;
         group.add(mesh);
-        calls++;
-        tris += waterP.length / 9;
+        calls++; tris += waterP.length / 9;
+      }
+      if (glassP.length) {
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(glassP, 3));
+        geo.setAttribute('normal', new T.Float32BufferAttribute(glassN, 3));
+        const mesh = new T.Mesh(geo, glassMat);
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
+        mesh.renderOrder = 3;
+        group.add(mesh);
+        calls++; tris += glassP.length / 9;
       }
       if (edgePos.length) {
         const eGeo = new T.BufferGeometry();
@@ -365,37 +453,33 @@ window.createOffice = function(stage, quality) {
       return { group, calls, tris: Math.round(tris) };
     }
 
-    return { addGeo, addBox, addObject, finalize };
+    return { addGeo, addBox, addLocalBox, addObject, finalize };
   }
 
-  // ---------------------------------------------------------------- shared sticker sheet (2048x2048 decal atlas: 1 material!)
-  // Top-down pixel rects inside textures/decal-atlas.png (2048x2048)
+  // ---------------------------------------------------------------- shared sticker atlas (2048x2048)
   const ATLAS = {
-    // Original sample-room stickers in top-left 1024x1024 quadrant
-    wallClock:    [8,    8,    240, 240],
-    deskClock:    [264,  8,    240, 112],
-    crtScreen:    [264,  136,  240, 112],
-    mugSign:      [520,  8,    240, 240],
-    coffeeRing:   [776,  8,    240, 240],
-    printSkyline: [8,    264,  496, 336],
-    printMtn:     [520,  264,  496, 336],
-    sticky1:      [8,    616,  240, 240],
-    sticky2:      [264,  616,  240, 240],
-    sticky3:      [520,  616,  240, 240],
-    microSign:    [776,  616,  240, 240],
-    floorMemo:    [8,    872,  240, 144],
-    kbKeys:       [264,  872,  240, 144],
-    notepadLines: [520,  872,  240, 144],
-    // Campus wayfinding plaques (top-right quadrant)
-    signAtrium:    [1032, 8,   496, 240],
-    signAccounts:  [1544, 8,   496, 240],
-    signQuiet:     [1032, 264, 496, 240],
-    signBreakroom: [1544, 264, 496, 240],
-    signWellness:  [1032, 520, 496, 240],
-    signArchives:  [1544, 520, 496, 240],
-    signMeeting:   [1032, 776, 496, 240],
-    signClub:      [1544, 776, 496, 240],
-    // Campus family photo + area joke badges + floor scuff (bottom half)
+    wallClock:     [8,    8,    240, 240],
+    deskClock:     [264,  8,    240, 112],
+    crtScreen:     [264,  136,  240, 112],
+    mugSign:       [520,  8,    240, 240],
+    coffeeRing:    [776,  8,    240, 240],
+    printSkyline:  [8,    264,  496, 336],
+    printMtn:      [520,  264,  496, 336],
+    sticky1:       [8,    616,  240, 240],
+    sticky2:       [264,  616,  240, 240],
+    sticky3:       [520,  616,  240, 240],
+    microSign:     [776,  616,  240, 240],
+    floorMemo:     [8,    872,  240, 144],
+    kbKeys:        [264,  872,  240, 144],
+    notepadLines:  [520,  872,  240, 144],
+    signAtrium:    [1032, 8,    496, 240],
+    signAccounts:  [1544, 8,    496, 240],
+    signQuiet:     [1032, 264,  496, 240],
+    signBreakroom: [1544, 264,  496, 240],
+    signWellness:  [1032, 520,  496, 240],
+    signArchives:  [1544, 520,  496, 240],
+    signMeeting:   [1032, 776,  496, 240],
+    signClub:      [1544, 776,  496, 240],
     familyPhoto:   [8,    1032, 240, 240],
     jokeUrgent:    [264,  1032, 240, 240],
     jokeShhh:      [520,  1032, 240, 240],
@@ -409,23 +493,43 @@ window.createOffice = function(stage, quality) {
     floorScuff:    [520,  1288, 496, 240],
   };
 
-  function makeDecalBuilder() {
+  // 4x4 grid coordinates inside rich-signs-{phone,high}.png (Nano Banana 3 illustrations)
+  const RICH_ATLAS = {
+    nbHangCat:      [0,    0,    512, 512],
+    nbMandatoryFun: [512,  0,    512, 512],
+    nbFounder:      [1024, 0,    512, 512],
+    nbNoFish:       [1536, 0,    512, 512],
+    nbServerScreen: [0,    512,  512, 512],
+    nbSynergySlide: [512,  512,  512, 512],
+    nbMoraleGauge:  [1024, 512,  512, 512],
+    nbMugSign:      [1536, 512,  512, 512],
+    nbWallClock:    [0,    1024, 512, 512],
+    nbLobbyCrest:   [512,  1024, 512, 512],
+    nbLabelFood:    [1024, 1024, 512, 512],
+    nbCouldBeEmail: [1536, 1024, 512, 512],
+    nbSupplyCloset: [0,    1536, 512, 512],
+    nbTicketBooth:  [512,  1536, 512, 512],
+    nbExecSuite:    [1024, 1536, 512, 512],
+    nbOutOfOrder:   [1536, 1536, 512, 512],
+  };
+
+  function makeDecalBuilder(atlasMap = ATLAS, size = 2048) {
     const pos = [], nor = [], uv = [];
     const mat4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
     const tv = new T.Vector3(), tn = new T.Vector3(), nm = new T.Matrix3();
     const euler = new T.Euler(0, 0, 0, 'YXZ');
 
     function addSticker(key, w, h, x, y, z, rx, ry, rz) {
-      const r = ATLAS[key];
-      const u0 = r[0] / 2048, u1 = (r[0] + r[2]) / 2048;
-      const v1 = 1 - r[1] / 2048, v0 = 1 - (r[1] + r[3]) / 2048;
+      const r = atlasMap[key];
+      if (!r) return;
+      const u0 = r[0] / size, u1 = (r[0] + r[2]) / size;
+      const v1 = 1 - r[1] / size, v0 = 1 - (r[1] + r[3]) / size;
       const hw = w * 0.5, hh = h * 0.5;
       euler.set(rx, ry, rz, 'YXZ');
       q.setFromEuler(euler);
       mat4.compose(tv.set(x, y, z), q, sc);
       nm.getNormalMatrix(mat4);
       tn.set(0, 0, 1).applyMatrix3(nm).normalize();
-
       const corners = [
         [-hw, -hh, u0, v0],
         [ hw, -hh, u1, v0],
@@ -466,14 +570,11 @@ window.createOffice = function(stage, quality) {
     return { addSticker, addDeskSticker, toMesh };
   }
 
-  function buildDecals(decalTex) {
+  function setupDecalMaterial(decalTex) {
     decalTex.encoding = T.sRGBEncoding;
     decalTex.anisotropy = 4;
     decalTex.minFilter = T.LinearMipMapLinearFilter;
     decalTex.magFilter = T.LinearFilter;
-
-    // Lifted off surfaces + polygonOffset guarantees zero z-fighting / zero flicker on iPhone
-    // Blink the CRT cursor sub-rect inside the shared decal shader (0 extra draw calls!)
     sharedDecalMat = new T.MeshBasicMaterial({
       map: decalTex,
       transparent: true,
@@ -493,221 +594,492 @@ window.createOffice = function(stage, quality) {
         }`
       );
     };
-    sharedDecalMat.customProgramCacheKey = () => 'decal-atlas-crt-blink-v2';
-
-    // Shared perimeter wall hero decals (visible from every chunk & wide view)
-    const b = makeDecalBuilder();
-    const east = ROOM.x1 - 0.015;
-    const north = ROOM.z0 + 0.015;
-    // HERO 4:59 WALL CLOCKS (big & readable even in Wide view!)
-    b.addSticker('wallClock', 1.38, 1.38, east, 1.90, -2.4, 0, -Math.PI / 2, 0);
-    b.addSticker('wallClock', 1.24, 1.24, east, 1.90,  5.6, 0, -Math.PI / 2, 0);
-    // Framed hallway prints + perimeter area wayfinding plaques along East wall & North sill
-    b.addSticker('printSkyline', 1.56, 1.05, east, 1.84, -9.8, 0, -Math.PI / 2, 0);
-    b.addSticker('printMtn',     1.56, 1.05, east, 1.84, -5.8, 0, -Math.PI / 2, 0);
-    b.addSticker('signMeeting',  1.42, 0.68, east, 2.02,  2.4, 0, -Math.PI / 2, 0);
-    b.addSticker('printMtn',     1.56, 1.05, east, 1.84,  8.6, 0, -Math.PI / 2, 0);
-    b.addSticker('signClub',     1.24, 0.60, east, 1.84, 11.2, 0, -Math.PI / 2, 0);
-    // Bold area signs mounted low along the North window sill (below the 0.88 m oak sill, facing +Z into the room)
-    b.addSticker('signAccounts', 1.36, 0.65, -9.0, 0.50, north, 0, 0, 0);
-    b.addSticker('signAtrium',   1.36, 0.65,  0.0, 0.50, north, 0, 0, 0);
-    b.addSticker('signQuiet',    1.36, 0.65,  7.8, 0.50, north, 0, 0, 0);
-    const res = b.toMesh(sharedDecalMat);
-    scene.add(res.mesh);
-    return { tris: res.tris };
+    sharedDecalMat.customProgramCacheKey = () => 'decal-atlas-crt-blink-real';
   }
 
-  // Per-chunk decals (ONE merged mesh per area using sharedDecalMat -> culled off-screen, 0 extra materials!)
+  // ---------------------------------------------------------------- build 6 real animated age-gated doors
+  function makeGateSignCanvas(label, age) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 176;
+    const ctx = c.getContext('2d');
+    // Layered riveted enamel gate header with caution stripes & bold age badge
+    ctx.fillStyle = '#171C35';
+    ctx.fillRect(0, 0, 512, 176);
+    // Caution stripe trim along top & bottom
+    ctx.fillStyle = '#303750';
+    ctx.fillRect(8, 8, 496, 160);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(12, 12, 488, 16); ctx.clip();
+    ctx.fillStyle = '#F2D7A1';
+    for (let x = -24; x < 530; x += 28) {
+      ctx.beginPath(); ctx.moveTo(x, 28); ctx.lineTo(x + 14, 28); ctx.lineTo(x + 24, 12); ctx.lineTo(x + 10, 12); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    // Main teal header + cream title panel
+    ctx.fillStyle = '#3E7775';
+    ctx.fillRect(14, 30, 484, 46);
+    ctx.fillStyle = '#FFF0CF';
+    ctx.fillRect(14, 80, 484, 82);
+    // Crisp dark navy rules & thick outer frame
+    ctx.strokeStyle = '#171C35';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, 504, 168);
+    ctx.strokeStyle = '#F2D7A1';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(10, 10, 492, 156);
+    // Corner rivets
+    for (const [rx, ry] of [[24, 46], [488, 46], [24, 148], [488, 148]]) {
+      ctx.fillStyle = '#171C35'; ctx.beginPath(); ctx.arc(rx, ry, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F2D7A1'; ctx.beginPath(); ctx.arc(rx - 1, ry - 1, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFF0CF';
+    ctx.font = '700 28px Silkscreen, monospace';
+    ctx.fillText(`AGE ${age} SECURITY DOOR`, 256, 54);
+    ctx.fillStyle = '#171C35';
+    ctx.font = '700 46px Silkscreen, monospace';
+    ctx.fillText(label, 256, 123, 456);
+    const tex = new T.CanvasTexture(c);
+    tex.encoding = T.sRGBEncoding;
+    return tex;
+  }
+
+  function buildGateDoors() {
+    for (const g of gates) {
+      const group = new T.Group();
+      group.position.set(g.x, 0, g.z);
+      const frameMerge = makeMerger();
+      // Door jambs on north & south of the 2.80 m corridor + overhead transom header
+      const halfD = g.d * 0.5;
+      frameMerge.addBox(0.32, 2.72, 0.24, 0, 0, -halfD + 0.12, 'mat_slate', { tall: true });
+      frameMerge.addBox(0.32, 2.72, 0.24, 0, 0,  halfD - 0.12, 'mat_slate', { tall: true });
+      frameMerge.addBox(0.40, 0.44, g.d,  0, 2.28, 0, 'mat_navy', { tall: true });
+      frameMerge.addBox(0.44, 0.08, g.d + 0.04, 0, 2.70, 0, 'mat_cream', { tall: true });
+      group.add(frameMerge.finalize().group);
+
+      // Two sliding security door leaves (north leaf slides -Z, south leaf slides +Z on openGate)
+      const leafW = 0.16, leafH = 2.26, leafD = (g.d - 0.50) * 0.5;
+      const makeLeaf = (sign) => {
+        const lm = makeMerger();
+        lm.addBox(leafW, leafH, leafD, 0, 0, 0, 'mat_slate_light', { tall: true });
+        lm.addBox(leafW + 0.03, 0.72, leafD * 0.65, 0, 1.24, 0, 'mat_glass', { outline: false });
+        lm.addBox(leafW + 0.04, 0.14, leafD - 0.08, 0, 0.04, 0, 'mat_slate', { tall: true });
+        lm.addBox(leafW + 0.05, 0.34, 0.07, 0, 0.96, -sign * (leafD * 0.38), 'mat_cream', { tall: true });
+        const grp = lm.finalize().group;
+        grp.position.z = sign * (leafD * 0.5 + (g.open ? leafD * 0.88 : 0));
+        return grp;
+      };
+      const northLeaf = makeLeaf(-1);
+      const southLeaf = makeLeaf(+1);
+      group.add(northLeaf, southLeaf);
+
+      // Status strip on header (russet locked -> sage unlocked)
+      const statusMat = new T.MeshBasicMaterial({ color: g.open ? P.sage : P.russet });
+      const statusBar = new T.Mesh(new T.BoxGeometry(0.46, 0.10, 1.50), statusMat);
+      statusBar.position.set(0, 2.33, 0);
+      group.add(statusBar);
+
+      // Bold overhead sign readable from both sides of the doorway
+      const signTex = makeGateSignCanvas(g.sign, g.age);
+      const signMat = new T.MeshBasicMaterial({ map: signTex, side: T.DoubleSide });
+      const signBoard = new T.Mesh(new T.PlaneGeometry(1.90, 0.60), signMat);
+      signBoard.position.set(0, 2.98, 0);
+      signBoard.rotation.y = -Math.PI / 2;
+      group.add(signBoard);
+
+      scene.add(group);
+      gateVisuals.set(g.id, { group, northLeaf, southLeaf, leafD, statusMat });
+    }
+  }
+
+  // ---------------------------------------------------------------- build walls & kit props inside chunk merger
+  const WALL_PALETTE = {
+    office:    { base: 'mat_teal',       top: 'mat_cream',       cap: 'mat_slate_light' },
+    parking:   { base: 'mat_slate',      top: 'mat_slate_light', cap: 'mat_cream' },
+    kitchen:   { base: 'mat_teal',       top: 'mat_paper',       cap: 'mat_oak' },
+    server:    { base: 'mat_navy',       top: 'mat_slate',       cap: 'mat_sage' },
+    executive: { base: 'mat_russet',     top: 'mat_oak',         cap: 'mat_cream' },
+    wellness:  { base: 'mat_sage',       top: 'mat_cream',       cap: 'mat_oak' },
+    lift:      { base: 'mat_slate',      top: 'mat_slate_light', cap: 'mat_cream' },
+  };
+
+  function addWallToMerger(merge, w) {
+    if (w.style === 'glass') {
+      const h = 2.40;
+      const longX = w.w >= w.d;
+      const span = longX ? w.w : w.d;
+      const t = 0.10;
+      // Glass pane + bottom rail + top rail + vertical mullions
+      merge.addBox(longX ? span : t, h - 0.30, longX ? t : span, w.x, 0.20, w.z, 'mat_glass', { outline: false });
+      merge.addBox(w.w, 0.20, w.d, w.x, 0, w.z, 'mat_slate', { tall: false });
+      merge.addBox(w.w, 0.12, w.d, w.x, h - 0.12, w.z, 'mat_slate', { tall: true });
+      const posts = Math.max(2, Math.round(span / 1.4) + 1);
+      for (let i = 0; i < posts; i++) {
+        const u = -span * 0.5 + (span * i) / (posts - 1);
+        merge.addBox(0.09, h, 0.09, w.x + (longX ? u : 0), 0, w.z + (longX ? 0 : u), 'mat_slate', { tall: true });
+      }
+      return;
+    }
+
+    if (w.style === 'lift') {
+      // Twin metallic elevator doors on Lobby north wall
+      merge.addBox(w.w, 2.65, w.d, w.x, 0, w.z, 'mat_slate', { tall: true });
+      for (const offset of [-1.4, 1.4]) {
+        merge.addBox(1.50, 2.20, 0.08, w.x + offset, 0, w.z + w.d * 0.5 + 0.02, 'mat_slate_light', { tall: true });
+        merge.addBox(0.05, 2.20, 0.10, w.x + offset, 0, w.z + w.d * 0.5 + 0.03, 'mat_navy', { tall: true });
+        merge.addBox(0.50, 0.16, 0.09, w.x + offset, 2.32, w.z + w.d * 0.5 + 0.03, 'mat_cream', { tall: true });
+      }
+      return;
+    }
+
+    const pal = WALL_PALETTE[w.style] || WALL_PALETTE.office;
+    const isNearCutaway = w.side === 's' || w.side === 'w';
+    if (isNearCutaway) {
+      // Clean architectural cutaway curb on south/west walls so rooms never block camera view
+      merge.addBox(w.w, 0.36, w.d, w.x, 0, w.z, pal.base, { tall: false });
+      merge.addBox(w.w + 0.04, 0.07, w.d + 0.04, w.x, 0.36, w.z, pal.cap, { tall: false });
+    } else {
+      // Full 2.65 m north/east walls with two-tone wainscoting + rail + baseboard
+      const interiorTall = true;
+      merge.addBox(w.w, 0.96, w.d, w.x, 0, w.z, pal.base, { tall: interiorTall });
+      merge.addBox(w.w + 0.04, 0.07, w.d + 0.04, w.x, 0.96, w.z, pal.cap, { tall: interiorTall });
+      merge.addBox(w.w, 1.62, w.d, w.x, 1.03, w.z, pal.top, { tall: interiorTall });
+    }
+  }
+
+  // Handcrafted procedural Clean 3D fallback for every district prop (upgraded automatically when Workshop GLBs load!)
+  const CAR_COLORS = ['mat_teal', 'mat_russet', 'mat_sage', 'mat_slate_light', 'mat_oak'];
+  function addProceduralProp(merge, p, mat) {
+    const B = (w, h, d, lx, ly, lz, m, o = {}) => merge.addLocalBox(mat, w, h, d, lx, ly, lz, m, { tall: p.tall, walkthrough: p.flat, ...o });
+    switch (p.key) {
+      case 'curb_island':
+        B(1, 0.72, 1, 0, 0, 0, 'mat_slate_light');
+        B(0.86, 0.30, 0.78, 0, 0.72, 0, 'mat_sage');
+        break;
+      case 'server_rack':
+        B(0.82, 2.08, 0.70, 0, 0, 0, 'mat_navy');
+        B(0.76, 1.92, 0.06, 0, 0.08, 0.34, 'mat_slate');
+        // Blinking LED rows (aMotion = 3.0 -> zero extra draw calls!)
+        for (let y = 0.32; y <= 1.76; y += 0.36) {
+          B(0.64, 0.14, 0.05, 0, y, 0.36, 'mat_slate_light');
+          B(0.18, 0.05, 0.06, -0.18, y + 0.05, 0.37, 'mat_crt', { motion: 3, outline: false });
+          B(0.12, 0.05, 0.06,  0.18, y + 0.05, 0.37, 'mat_sage', { motion: 3, outline: false });
+        }
+        B(0.86, 0.08, 0.74, 0, 2.08, 0, 'mat_slate_light');
+        break;
+      case 'cable_waterfall':
+        B(1.18, 2.25, 0.38, 0, 0, 0, 'mat_slate');
+        for (let i = -3; i <= 3; i++) {
+          const cm = i === 0 ? 'mat_cream' : (i % 2 ? 'mat_teal' : 'mat_russet');
+          B(0.08, 2.18, 0.12, i * 0.14, 0.04, 0.18, cm);
+        }
+        break;
+      case 'server_crash_cart':
+        B(0.82, 0.88, 0.56, 0, 0.08, 0, 'mat_slate_light');
+        B(0.86, 0.06, 0.60, 0, 0.94, 0, 'mat_cream');
+        B(0.46, 0.40, 0.38, 0, 1.00, -0.04, 'mat_paper');
+        B(0.36, 0.26, 0.05, 0, 1.07, 0.14, 'mat_crt', { motion: 3, outline: false });
+        break;
+      case 'car_compact_campus': {
+        const bodyMat = CAR_COLORS[p.variant % CAR_COLORS.length];
+        B(1.42, 0.44, 0.82, 0, 0.22, 0, bodyMat);
+        B(0.84, 0.38, 0.72, -0.06, 0.64, 0, bodyMat);
+        B(0.88, 0.24, 0.66, -0.06, 0.70, 0, 'mat_navy');
+        for (const wx of [-0.46, 0.46]) for (const wz of [-0.38, 0.38]) B(0.28, 0.28, 0.12, wx, 0, wz, 'mat_navy');
+        B(0.08, 0.12, 0.18, 0.70, 0.36, -0.24, 'mat_paper', { outline: false });
+        B(0.08, 0.12, 0.18, 0.70, 0.36,  0.24, 'mat_paper', { outline: false });
+        break;
+      }
+      case 'ticket_booth':
+        B(1.12, 2.15, 1.05, 0, 0, 0, 'mat_slate');
+        B(1.06, 0.82, 0.98, 0, 1.05, 0, 'mat_glass', { outline: false });
+        B(1.36, 0.16, 1.28, 0, 2.14, 0, 'mat_teal');
+        B(1.40, 0.06, 1.32, 0, 2.30, 0, 'mat_cream');
+        // Striped barrier arm extending across parking lane edge
+        B(0.16, 0.95, 0.16, 0.66, 0, 0.42, 'mat_russet');
+        B(0.09, 0.09, 1.45, 0.66, 0.84, 1.15, 'mat_paper');
+        break;
+      case 'parking_light':
+        B(0.24, 0.32, 0.24, 0, 0, 0, 'mat_slate');
+        B(0.10, 2.45, 0.10, 0, 0.32, 0, 'mat_slate_light');
+        B(0.55, 0.10, 0.24, 0.22, 2.72, 0, 'mat_cream');
+        break;
+      case 'cart_corral':
+        for (const side of [-0.48, 0.48]) B(0.08, 0.92, 1.15, side, 0, 0, 'mat_slate_light');
+        B(1.02, 0.08, 0.08, 0, 0.88, -0.54, 'mat_cream');
+        B(0.52, 0.62, 0.62, 0, 0.06, -0.10, 'mat_teal');
+        break;
+      case 'vending_machine':
+        B(0.84, 1.88, 0.64, 0, 0, 0, p.variant % 2 ? 'mat_russet' : 'mat_teal');
+        B(0.54, 1.12, 0.06, -0.09, 0.56, 0.31, 'mat_paper');
+        B(0.16, 0.44, 0.06, 0.28, 0.94, 0.31, 'mat_navy');
+        B(0.54, 0.24, 0.08, -0.09, 0.18, 0.31, 'mat_navy');
+        B(0.86, 0.06, 0.66, 0, 1.88, 0, 'mat_cream');
+        break;
+      case 'executive_desk':
+        B(2.20, 0.82, 0.92, 0, 0, 0, 'mat_russet');
+        B(2.30, 0.08, 1.00, 0, 0.82, 0, 'mat_oak');
+        B(0.95, 0.02, 0.54, 0, 0.90, 0.06, 'mat_navy');
+        B(0.32, 0.14, 0.12, 0.66, 0.90, -0.22, 'mat_cream');
+        B(0.68, 1.18, 0.64, 0, 0, -0.82, 'mat_russet');
+        break;
+      case 'exec_credenza':
+        B(1.76, 0.82, 0.52, 0, 0, 0, 'mat_russet');
+        B(1.82, 0.07, 0.56, 0, 0.82, 0, 'mat_oak');
+        // Crystal butterscotch candy bowl + acrylic award stars
+        B(0.24, 0.16, 0.24, -0.46, 0.89, 0, 'mat_cream');
+        B(0.18, 0.34, 0.10, 0.42, 0.89, 0, 'mat_paper');
+        B(0.14, 0.26, 0.10, 0.62, 0.89, 0.04, 'mat_sage');
+        break;
+      case 'reception_counter':
+        B(3.10, 1.08, 0.78, 0, 0, 0, 'mat_oak');
+        B(3.18, 0.08, 0.84, 0, 1.08, 0, 'mat_cream');
+        B(0.46, 0.36, 0.34, -0.70, 1.16, -0.10, 'mat_paper');
+        B(0.46, 0.36, 0.34,  0.55, 1.16, -0.10, 'mat_paper');
+        B(0.16, 0.09, 0.16,  0.00, 1.16, 0.22, 'mat_cream');
+        break;
+      case 'conference_table':
+        B(2.40, 0.76, 1.08, 0, 0, 0, 'mat_slate');
+        B(2.54, 0.09, 1.18, 0, 0.76, 0, 'mat_oak');
+        B(0.32, 0.06, 0.26, 0, 0.85, 0, 'mat_navy');
+        for (const cx of [-0.82, 0, 0.82]) for (const cz of [-0.74, 0.74]) {
+          B(0.46, 0.48, 0.44, cx, 0, cz, 'mat_slate');
+          B(0.46, 0.42, 0.10, cx, 0.48, cz + (cz > 0 ? 0.18 : -0.18), 'mat_russet');
+        }
+        break;
+      case 'projector_screen':
+        B(2.40, 0.14, 0.14, 0, 2.36, 0, 'mat_slate');
+        B(2.26, 1.24, 0.05, 0, 1.12, 0, 'mat_paper');
+        B(2.30, 0.08, 0.08, 0, 1.06, 0, 'mat_navy');
+        break;
+      case 'coffee_cart':
+        B(1.16, 0.86, 0.56, 0, 0.08, 0, 'mat_oak');
+        B(1.20, 0.06, 0.60, 0, 0.94, 0, 'mat_cream');
+        B(0.38, 0.42, 0.34, -0.32, 1.00, 0, 'mat_slate');
+        B(0.28, 0.26, 0.28, 0.24, 1.00, 0, 'mat_paper');
+        break;
+      case 'kitchen_counter':
+        B(2.15, 0.88, 0.62, 0, 0, 0, 'mat_teal');
+        B(2.20, 0.07, 0.66, 0, 0.88, 0, 'mat_cream');
+        B(0.58, 0.36, 0.42, -0.58, 0.95, 0, 'mat_paper');
+        B(0.36, 0.42, 0.34, 0.48, 0.95, 0, 'mat_slate');
+        break;
+      case 'sofa':
+        B(1.45, 0.44, 0.66, 0, 0, 0, 'mat_teal');
+        B(1.45, 0.48, 0.18, 0, 0.44, -0.24, 'mat_sage');
+        B(0.18, 0.28, 0.66, -0.64, 0.44, 0, 'mat_teal');
+        B(0.18, 0.28, 0.66,  0.64, 0.44, 0, 'mat_teal');
+        break;
+      case 'table_round':
+        B(0.24, 0.72, 0.24, 0, 0, 0, 'mat_slate');
+        B(1.06, 0.08, 1.06, 0, 0.72, 0, 'mat_oak');
+        break;
+      case 'visitor_chair':
+        B(0.56, 0.44, 0.52, 0, 0, 0, 'mat_russet');
+        B(0.56, 0.44, 0.14, 0, 0.44, -0.20, 'mat_russet');
+        B(0.58, 0.06, 0.54, 0, 0.44, 0, 'mat_cream');
+        break;
+      case 'wellness_quiet_pod':
+        B(1.32, 2.02, 1.02, 0, 0, 0, 'mat_sage');
+        B(1.16, 1.78, 0.88, 0, 0.08, 0.12, 'mat_navy');
+        B(0.92, 0.44, 0.52, 0, 0.08, 0.06, 'mat_cream');
+        B(1.36, 0.10, 1.06, 0, 2.02, 0, 'mat_oak');
+        break;
+      case 'wellness_massage_chair':
+        B(0.84, 0.52, 0.96, 0, 0, 0, 'mat_slate');
+        B(0.80, 0.68, 0.28, 0, 0.48, -0.34, 'mat_russet');
+        B(0.74, 0.18, 0.42, 0, 0.30, 0.34, 'mat_cream');
+        break;
+      case 'wellness_puzzle_table':
+        B(1.62, 0.74, 0.86, 0, 0, 0, 'mat_oak');
+        B(1.36, 0.03, 0.64, 0, 0.75, 0, 'mat_paper');
+        B(0.46, 0.04, 0.36, -0.18, 0.77, 0, 'mat_teal', { outline: false });
+        B(0.32, 0.04, 0.26,  0.24, 0.77, 0.08, 'mat_sage', { outline: false });
+        break;
+      case 'wellness_nap_pod':
+        B(1.68, 0.58, 0.82, 0, 0, 0, 'mat_paper');
+        B(1.24, 0.54, 0.74, -0.16, 0.56, 0, 'mat_sage');
+        B(0.42, 0.14, 0.58, 0.46, 0.58, 0, 'mat_russet');
+        break;
+      case 'wellness_zen_fountain':
+        B(0.76, 0.42, 0.58, 0, 0, 0, 'mat_slate');
+        B(0.66, 0.08, 0.48, 0, 0.40, 0, 'mat_water', { outline: false });
+        B(0.38, 0.52, 0.26, 0, 0.42, -0.10, 'mat_slate_light');
+        B(0.10, 0.32, 0.10, 0, 0.92, -0.10, 'mat_oak');
+        break;
+      case 'wellness_sad_lamp':
+      case 'offline_lamp':
+        B(0.32, 0.10, 0.32, 0, 0, 0, 'mat_slate');
+        B(0.08, 1.48, 0.08, 0, 0.10, 0, 'mat_slate_light');
+        B(0.34, 0.32, 0.18, 0, 1.56, 0, 'mat_paper', { motion: p.key === 'offline_lamp' ? 3 : 0 });
+        break;
+      case 'gate_hidden_cabinet':
+        B(1.06, 1.88, 0.54, 0, 0, 0, 'mat_slate');
+        for (let y = 0.18; y <= 1.44; y += 0.42) {
+          B(0.92, 0.34, 0.06, 0, y, 0.26, 'mat_teal');
+          B(0.24, 0.06, 0.08, 0, y + 0.14, 0.28, 'mat_cream');
+        }
+        break;
+      case 'fruit_tree':
+        B(0.24, 1.25, 0.24, 0, 0, 0, 'mat_russet');
+        B(1.22, 0.95, 1.18, 0, 1.15, 0, 'mat_sage');
+        B(0.86, 0.56, 0.84, 0.10, 1.98, 0.05, 'mat_crt');
+        break;
+      case 'trash_recycle':
+        B(0.30, 0.54, 0.28, -0.16, 0, 0, 'mat_slate');
+        B(0.30, 0.54, 0.28,  0.16, 0, 0, 'mat_teal');
+        B(0.64, 0.05, 0.30,  0, 0.54, 0, 'mat_cream');
+        break;
+      case 'lost_found':
+        B(0.72, 0.44, 0.42, 0, 0, 0, 'mat_oak');
+        B(0.74, 0.06, 0.44, 0, 0.44, 0, 'mat_cream');
+        break;
+      case 'roadmap_whiteboard':
+      case 'parking_whiteboard':
+        B(1.32, 1.65, 0.10, 0, 0.36, 0, 'mat_slate');
+        B(1.20, 0.96, 0.12, 0, 0.96, 0, 'mat_paper');
+        B(0.10, 1.82, 0.44, -0.64, 0, 0, 'mat_slate_light');
+        B(0.10, 1.82, 0.44,  0.64, 0, 0, 'mat_slate_light');
+        break;
+      case 'hard_stop':
+        B(0.10, 1.25, 0.10, 0, 0, 0, 'mat_slate_light');
+        B(0.54, 0.54, 0.08, 0, 1.22, 0, 'mat_russet');
+        B(0.42, 0.12, 0.10, 0, 1.42, 0, 'mat_paper');
+        break;
+      case 'goal_dollies':
+        B(1.18, 0.14, 0.64, 0, 0.08, 0, 'mat_oak');
+        B(0.10, 1.25, 0.10, -0.50, 0.22, 0, 'mat_cream');
+        B(0.10, 1.25, 0.10,  0.50, 0.22, 0, 'mat_cream');
+        B(1.10, 0.10, 0.10,  0, 1.42, 0, 'mat_cream');
+        break;
+      case 'ocean_pot':
+        B(0.64, 0.42, 0.64, 0, 0, 0, 'mat_slate');
+        B(0.56, 0.08, 0.56, 0, 0.42, 0, 'mat_water', { outline: false });
+        break;
+      case 'cake_slice':
+        B(0.28, 0.12, 0.24, 0, 0, 0, 'mat_paper');
+        B(0.22, 0.10, 0.18, 0, 0.12, 0, 'mat_cream');
+        break;
+      case 'award_trophy':
+        B(0.18, 0.08, 0.18, 0, 0, 0, 'mat_navy');
+        B(0.14, 0.30, 0.08, 0, 0.08, 0, 'mat_cream');
+        break;
+      case 'wellness_yoga_mat':
+        B(0.68, 0.02, 1.72, 0, 0, 0, 'mat_sage', { walkthrough: true, outline: false });
+        break;
+      case 'putting_mat':
+        B(1.80, 0.02, 0.68, 0, 0, 0, 'mat_crt', { walkthrough: true, outline: false });
+        B(0.14, 0.03, 0.14, 0.64, 0.01, 0, 'mat_navy', { walkthrough: true, outline: false });
+        break;
+      case 'paper_drift':
+        B(0.42, 0.02, 0.32, 0, 0, 0, 'mat_paper', { walkthrough: true, outline: false });
+        break;
+      case 'baseball_base':
+        B(0.44, 0.03, 0.44, 0, 0, 0, 'mat_paper', { walkthrough: true, outline: false });
+        break;
+      case 'wheel_boot':
+        B(0.32, 0.28, 0.16, 0, 0, 0, 'mat_cream', { walkthrough: true, outline: false });
+        break;
+      case 'giant_logo':
+        B(1.80, 0.02, 0.65, 0, 0, 0, 'mat_teal', { walkthrough: true, outline: false });
+        break;
+      default:
+        B(0.50, 0.60, 0.50, 0, 0, 0, 'mat_cream');
+        break;
+    }
+  }
+
+  // Per-chunk decals: desk stickers (sharedDecalMat) + rich Nano Banana 3 signs/posters/screens (richSignsMat)
   function buildChunkDecals(chunk, high) {
-    const b = makeDecalBuilder();
-    const DESKS = chunk.desks;
-    for (let i = 0; i < DESKS.length; i++) {
-      const d = DESKS[i];
+    const b = makeDecalBuilder(ATLAS, 2048);
+    const r = makeDecalBuilder(RICH_ATLAS, 2048);
+
+    for (let i = 0; i < chunk.desks.length; i++) {
+      const d = chunk.desks[i];
       if (!high) {
-        // Phone light desk gets its crisp CRT glow (blinking cursor), keyboard keys, and notepad from the atlas
         b.addDeskSticker(d, 'crtScreen',    0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
         b.addDeskSticker(d, 'kbKeys',       0.40, 0.145, -0.10, 0.805, 0.20, -Math.PI / 2 + 0.07, 0.03, 0);
         b.addDeskSticker(d, 'notepadLines', 0.18, 0.23,   0.46, 0.788, 0.16, -Math.PI / 2, -0.16, 0);
       }
-      // Sample-room bold phone-readable desk stickers on BOTH Phone & High (mugs, family photos, desk clocks, stickies!)
       if (d.hero) {
-        b.addDeskSticker(d, 'mugSign',    0.50, 0.48,  0.44, 1.05, -0.34, 0, 0, -0.04);
+        r.addDeskSticker(d, 'nbMugSign',  0.54, 0.54,  0.44, 1.06, -0.34, 0, 0, -0.04);
         b.addDeskSticker(d, 'deskClock',  0.30, 0.16, -0.56, 0.90, -0.10, 0, 0.18, 0);
         b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
       } else if (d.style.startsWith('family')) {
-        b.addDeskSticker(d, 'familyPhoto', 0.38, 0.38, 0.45, 1.04, -0.34, 0, 0, d.style === 'family_0' ? -0.05 : 0.06);
-        b.addDeskSticker(d, 'jokeCalendar', 0.30, 0.30, -0.52, 1.04, -0.34, 0, 0, 0.04);
+        b.addDeskSticker(d, 'familyPhoto',  0.38, 0.38,  0.45, 1.04, -0.34, 0, 0, -0.04);
+        b.addDeskSticker(d, 'jokeCalendar', 0.30, 0.30, -0.52, 1.04, -0.34, 0, 0,  0.04);
       } else if (d.style.startsWith('sticky')) {
-        b.addDeskSticker(d, d.style === 'sticky_1' ? 'sticky2' : 'sticky1', 0.34, 0.34, 0.45, 1.04, -0.34, 0, 0, -0.07);
+        b.addDeskSticker(d, d.style === 'sticky_1' ? 'sticky2' : 'sticky1', 0.34, 0.34, 0.45, 1.04, -0.34, 0, 0, -0.06);
         b.addDeskSticker(d, 'deskClock', 0.28, 0.15, -0.54, 0.90, -0.10, 0, 0.14, 0);
       } else if (d.style === 'y2009_0' || d.style === 'paperwork') {
         b.addDeskSticker(d, 'jokeUrgent', 0.36, 0.36, 0.45, 1.04, -0.34, 0, 0, 0.05);
         b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30, 0.60, 0.772, 0.18, -Math.PI / 2, 0, 1.1);
       } else if (d.style === 'lunch') {
         b.addDeskSticker(d, 'jokeOkMug',  0.36, 0.36, 0.45, 1.04, -0.34, 0, 0, -0.04);
-        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30, 0.58, 0.772, 0.18, -Math.PI / 2, 0, 0.7);
       } else {
         b.addDeskSticker(d, (i % 2) ? 'sticky2' : 'sticky1', 0.32, 0.32, 0.45, 1.04, -0.34, 0, 0, 0.05);
       }
     }
 
-    // Area-matched wayfinding signs, sample-room jokes, floor memos & scuffs per chunk!
-    switch (chunk.id) {
-      case 'atrium':
-        b.addSticker('signAtrium',  1.40, 0.68,  0.0,  0.015, -0.82, -Math.PI / 2, 0, 0);
-        b.addSticker('floorScuff',  1.45, 0.85,  0.0,  0.013, -1.95, -Math.PI / 2, 0, 0.12);
-        b.addSticker('floorMemo',   0.42, 0.28, -1.65, 0.015,  1.25, -Math.PI / 2, 0, 0.35);
-        b.addSticker('floorMemo',   0.40, 0.26,  1.80, 0.015, -0.75, -Math.PI / 2, 0, -0.45);
-        break;
-      case 'accounts':
-        b.addSticker('signAccounts', 1.36, 0.65, -9.0,  0.015, -6.00, -Math.PI / 2, 0, 0);
-        b.addSticker('sticky3',      0.40, 0.40, -12.46, 0.76, -7.66, 0, Math.PI / 2, -0.06);
-        b.addSticker('jokeUrgent',   0.44, 0.44, -12.90, 1.12, -7.19, 0, 0, 0.05);
-        b.addSticker('floorMemo',    0.42, 0.28, -12.60, 0.015, -6.10, -Math.PI / 2, 0, 0.38);
-        b.addSticker('floorMemo',    0.40, 0.26, -13.45, 0.015, -6.55, -Math.PI / 2, 0, -0.52);
-        b.addSticker('floorScuff',   1.35, 0.80, -6.60, 0.013, -6.00, -Math.PI / 2, 0, 0);
-        break;
-      case 'quiet':
-        b.addSticker('signQuiet',   1.36, 0.65,  7.8,  0.015, -6.00, -Math.PI / 2, 0, 0);
-        b.addSticker('jokeShhh',    0.46, 0.46, 12.60, 0.82, -7.80, 0, -Math.PI / 2, -0.05);
-        b.addSticker('sticky3',     0.38, 0.38, 13.05, 0.74, -7.42, 0, 0, 0.08);
-        b.addSticker('floorMemo',   0.42, 0.28, 12.10, 0.015, -7.85, -Math.PI / 2, 0, 0.22);
-        b.addSticker('floorMemo',   0.40, 0.26, 11.95, 0.015, -6.30, -Math.PI / 2, 0, -0.35);
-        b.addSticker('floorScuff',  1.35, 0.80,  5.40, 0.013, -6.00, -Math.PI / 2, 0, 0);
-        break;
-      case 'breakroom':
-        b.addSticker('signBreakroom', 1.38, 0.66, -10.85, 0.015, 5.80, -Math.PI / 2, 0, 0);
-        // Fridge jokes (front face at z = 4.35, facing +Z, plus east face at x = -8.75)
-        b.addSticker('mugSign',     0.46, 0.46, -9.20, 1.62, 4.35, 0, 0, -0.04);
-        b.addSticker('jokePizza',   0.44, 0.44, -9.20, 1.06, 4.35, 0, 0, 0.06);
-        b.addSticker('microSign',   0.52, 0.52, -8.75, 1.38, 3.88, 0, Math.PI / 2, 0);
-        // Break counter signs ("PLEASE CLEAN MICRO!" & "NO FISH IN THE MICRO!")
-        b.addSticker('jokeNoFish',  0.44, 0.44, -9.63, 0.62, 7.52, 0, -Math.PI / 2, -0.05);
-        b.addSticker('microSign',   0.46, 0.46, -8.77, 0.62, 7.52, 0, Math.PI / 2, 0.04);
-        b.addSticker('coffeeRing',  0.34, 0.34, -9.15, 0.855, 7.12, -Math.PI / 2, 0, 0.5);
-        b.addSticker('floorScuff',  1.35, 0.80, -7.50, 0.013, 5.80, -Math.PI / 2, 0, 0.08);
-        break;
-      case 'wellness':
-        b.addSticker('signWellness', 1.38, 0.66, 8.85, 0.015, 7.25, -Math.PI / 2, 0, 0);
-        b.addSticker('jokeFern',    0.44, 0.44,  8.90, 0.016, 4.66, -Math.PI / 2, 0, -0.08);
-        b.addSticker('floorMemo',   0.40, 0.26,  7.45, 0.015, 5.65, -Math.PI / 2, 0, 0.42);
-        b.addSticker('floorScuff',  1.30, 0.78,  7.20, 0.013, 6.20, -Math.PI / 2, 0, 0);
-        break;
-      case 'archives':
-        b.addSticker('signArchives', 1.38, 0.66, -17.05, 0.015, 0.15, -Math.PI / 2, Math.PI / 2, 0);
-        b.addSticker('jokeLost',    0.48, 0.48, -18.58, 1.46, -2.20, 0, Math.PI / 2, -0.05);
-        b.addSticker('jokeUrgent',  0.46, 0.46, -18.58, 1.46,  0.20, 0, Math.PI / 2, 0.06);
-        b.addSticker('sticky3',     0.42, 0.42, -15.52, 0.74, -2.40, 0, Math.PI / 2, -0.08);
-        b.addSticker('floorMemo',   0.42, 0.28, -16.20, 0.015, -1.25, -Math.PI / 2, 0, 0.55);
-        b.addSticker('floorMemo',   0.40, 0.26, -17.35, 0.015,  1.65, -Math.PI / 2, 0, -0.40);
-        b.addSticker('floorMemo',   0.40, 0.26, -15.05, 0.015,  2.15, -Math.PI / 2, 0, 0.20);
-        b.addSticker('floorScuff',  1.35, 0.80, -17.05, 0.013, -1.60, -Math.PI / 2, Math.PI / 2, 0);
-        break;
-      case 'meeting':
-        b.addSticker('signMeeting', 1.38, 0.66, 16.20, 0.015, -1.35, -Math.PI / 2, 0, 0);
-        b.addSticker('jokeRoom404', 0.46, 0.46, 18.64, 1.44, 0.82, 0, -Math.PI / 2, -0.05);
-        b.addSticker('sticky1',     0.36, 0.36, 18.64, 1.44, -0.34, 0, -Math.PI / 2, 0.08);
-        b.addSticker('coffeeRing',  0.30, 0.30, 16.02, 0.815, 0.15, -Math.PI / 2, 0, 0.4);
-        b.addSticker('floorMemo',   0.40, 0.26, 17.55, 0.015, 1.55, -Math.PI / 2, 0, -0.30);
-        b.addSticker('floorScuff',  1.35, 0.80, 14.95, 0.013, 0.30, -Math.PI / 2, Math.PI / 2, 0);
-        break;
+    // Wall-mounted Nano Banana 3 illustrated posters, screens, clocks & badges
+    for (const dec of chunk.decals || []) {
+      const zFace = dec.z + 0.24;
+      if (dec.prop === 'birthday_banner') r.addSticker('nbLobbyCrest', 1.60, 1.60, dec.x, 1.72, zFace, 0, 0, 0);
+      else if (dec.prop === 'hang_cat_high') r.addSticker('nbHangCat', 1.55, 1.55, dec.x, 1.72, zFace, 0, 0, 0);
+      else if (dec.prop === 'kpi_frame') r.addSticker('nbMoraleGauge', 1.55, 1.55, dec.x, 1.72, zFace, 0, 0, 0);
+      else if (dec.prop === 'gauge') r.addSticker('nbWallClock', 1.52, 1.52, dec.x, 1.76, zFace, 0, 0, 0);
+      else if (dec.prop === 'founder_portrait') r.addSticker('nbFounder', 1.48, 1.48, dec.x, 1.72, zFace, 0, 0, 0);
+      else if (dec.prop === 'wellness_fun_banner') r.addSticker('nbMandatoryFun', 1.95, 1.65, dec.x, 1.76, zFace, 0, 0, 0);
     }
 
-    const res = b.toMesh(sharedDecalMat);
-    return res;
-  }
-
-  // ---------------------------------------------------------------- Part D: quiet office ambient loops
-  // Wall clock second hand that ticks toward 5:00 and snaps back, forever stuck at 4:59 (1 draw call, 2 tris)
-  function buildClock() {
-    const handGeo = new T.PlaneGeometry(0.032, 0.52);
-    handGeo.translate(0, 0.20, 0); // pivot near bottom end so tip reaches toward clock rim
-    handGeo.rotateY(-Math.PI / 2); // face -X into the room
-    const handMat = new T.MeshBasicMaterial({
-      color: col(P.russet),
-      polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -3,
-    });
-    clockHandMesh = new T.Mesh(handGeo, handMat);
-    clockHandMesh.position.set(ROOM.x1 - 0.032, 1.90, -2.4);
-    clockHandMesh.renderOrder = 3;
-    scene.add(clockHandMesh);
-  }
-
-  // ---------------------------------------------------------------- 3-layer parallax city skyline outside left windows
-  const skyLayers = []; // { uvAttr, v0, v1, spanU, factor, baseU }
-  let lastParallaxKey = 99999;
-
-  function buildSkyline(skyTex) {
-    skyTex.encoding = T.sRGBEncoding;
-    skyTex.wrapS = T.RepeatWrapping;
-    skyTex.wrapT = T.ClampToEdgeWrapping;
-    skyTex.minFilter = T.LinearMipMapLinearFilter;
-    skyTex.magFilter = T.LinearFilter;
-    skyTex.anisotropy = 4;
-
-    // One shared material for all 3 flat cards (far, middle, near) = 1 material, 3 draw calls, 6 triangles
-    const skyMat = new T.MeshBasicMaterial({
-      map: skyTex,
-      transparent: true,
-      alphaTest: 0.08,
-      depthWrite: true,
-    });
-
-    // 3 horizontal bands in skyline-layers.png (1024x1024):
-    //   Band 0 (FAR):  v = 0.674 .. 0.996 (sky + clouds + distant silhouette)
-    //   Band 1 (MID):  v = 0.338 .. 0.660 (mid-rise teal/slate office towers)
-    //   Band 2 (NEAR): v = 0.004 .. 0.326 (near corporate rooftops + water tower)
-    // Stagger depth behind the full north window bank.
-    const specs = [
-      { name: 'far',  z: ROOM.z0-.56, y0: 0.89, y1: 2.26, v0: 0.674, v1: 0.996, spanU: 1.55, factor: 0.06, baseU: 0.0,  ro: -3 },
-      { name: 'mid',  z: ROOM.z0-.42, y0: 0.89, y1: 2.02, v0: 0.338, v1: 0.660, spanU: 1.75, factor: 0.22, baseU: 0.12, ro: -2 },
-      { name: 'near', z: ROOM.z0-.29, y0: 0.89, y1: 1.78, v0: 0.004, v1: 0.326, spanU: 1.90, factor: 0.48, baseU: 0.04, ro: -1 },
-    ];
-    const w = (ROOM.x1 - ROOM.x0) - 0.16;
-
-    for (let i = 0; i < specs.length; i++) {
-      const s = specs[i];
-      s.spanU *= 1.92;
-      const h = s.y1 - s.y0;
-      const geo = new T.PlaneGeometry(w, h);
-      geo.translate(0, s.y0 + h * 0.5, s.z);
-      const uvAttr = geo.attributes.uv;
-      uvAttr.setXY(0, s.baseU,           s.v1);
-      uvAttr.setXY(1, s.baseU + s.spanU, s.v1);
-      uvAttr.setXY(2, s.baseU,           s.v0);
-      uvAttr.setXY(3, s.baseU + s.spanU, s.v0);
-      uvAttr.needsUpdate = true;
-      const mesh = new T.Mesh(geo, skyMat);
-      mesh.castShadow = false;
-      mesh.receiveShadow = false;
-      mesh.renderOrder = s.ro;
-      scene.add(mesh);
-      skyLayers.push({ uvAttr, v0: s.v0, v1: s.v1, spanU: s.spanU, factor: s.factor, baseU: s.baseU });
+    // Signature district Nano Banana 3 hero artwork (bold, high-contrast, phone-readable at Close!)
+    if (chunk.id === 'lobby') {
+      r.addSticker('nbLobbyCrest',   1.65, 1.65,  4.90, 1.76, -10.52, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.56, 1.56,  8.60, 1.78, -10.52, 0, 0, 0);
+      r.addSticker('nbSupplyCloset', 0.92, 0.92, -8.30, 1.48,   2.80, 0, Math.PI / 2, 0);
+    } else if (chunk.id === 'bullpen') {
+      r.addSticker('nbWallClock',    1.54, 1.54, 52.16, 1.78,  -4.50, 0, -Math.PI / 2, 0);
+      r.addSticker('nbHangCat',      1.48, 1.48, 52.16, 1.72,   1.80, 0, -Math.PI / 2, 0);
+      r.addSticker('nbCouldBeEmail', 1.38, 1.38, 41.20, 1.74, -12.76, 0, 0, 0);
+    } else if (chunk.id === 'parking') {
+      r.addSticker('nbTicketBooth',  1.10, 1.10, -14.10, 1.60, -7.75, 0, 0, 0);
+      r.addSticker('nbCouldBeEmail', 1.25, 1.25, -16.30, 1.44, -13.70, 0, 0, 0);
+    } else if (chunk.id === 'breakroom') {
+      r.addSticker('nbNoFish',       1.46, 1.46, -29.60, 1.74, -1.76, 0, 0, 0);
+      r.addSticker('nbLabelFood',    1.46, 1.46, -16.40, 1.74, -1.76, 0, 0, 0);
+      r.addSticker('nbMugSign',      1.38, 1.38, -22.60, 1.74, -1.76, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.44, 1.44, -14.62, 1.78,  4.80, 0, -Math.PI / 2, 0);
+    } else if (chunk.id === 'server') {
+      // Glowing retro Server Room diagnostic terminals + hero clock
+      r.addSticker('nbServerScreen', 1.68, 1.48, -1.20, 1.72, -28.14, 0, 0, 0);
+      r.addSticker('nbServerScreen', 1.68, 1.48,  6.40, 1.72, -28.14, 0, 0, 0);
+      r.addSticker('nbServerScreen', 1.68, 1.48, 14.20, 1.72, -28.14, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.46, 1.46,  2.80, 1.78, -28.14, 0, 0, 0);
+    } else if (chunk.id === 'conference') {
+      // Q4 SYNERGY projector slides directly onto all three glass-pod projector screens!
+      for (const pxCenter of [32.0, 41.0, 50.0]) {
+        r.addSticker('nbSynergySlide', 2.16, 1.20, pxCenter, 1.74, 22.30, 0, 0, 0);
+      }
+      r.addSticker('nbCouldBeEmail', 1.52, 1.52, 45.40, 1.76, 11.66, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.52, 1.52, 54.16, 1.78, 17.50, 0, -Math.PI / 2, 0);
+    } else if (chunk.id === 'executive') {
+      r.addSticker('nbExecSuite',    1.42, 1.42, 32.00, 1.76, -28.14, 0, 0, 0);
+      r.addSticker('nbMoraleGauge',  1.46, 1.46, 39.20, 1.74, -28.14, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.46, 1.46, 54.16, 1.78, -22.20, 0, -Math.PI / 2, 0);
+    } else if (chunk.id === 'wellness') {
+      r.addSticker('nbOutOfOrder',   1.22, 1.22, 14.30, 1.74, 12.64, 0, 0, 0);
+      r.addSticker('nbHangCat',      1.42, 1.42,  2.60, 1.74, 12.64, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.42, 1.42, 21.74, 1.78, 16.40, 0, -Math.PI / 2, 0);
     }
+
+    return {
+      std: b.toMesh(sharedDecalMat),
+      rich: r.toMesh(richSignsMat[high ? 'high' : 'phone']),
+    };
   }
 
-  // Zero-allocation subtle parallax shift when camera turns or Artie walks along the window wall
-  function updateSkyParallax(camX) {
-    if (!skyLayers.length) return;
-    // Combine camera turn (yaw relative to default -45 deg) + subtle camera X travel
-    const shift = (yaw + 45) * 0.0045 + camX * 0.012;
-    if (Math.abs(shift - lastParallaxKey) < 0.0002) return;
-    lastParallaxKey = shift;
-    for (let i = 0; i < skyLayers.length; i++) {
-      const l = skyLayers[i];
-      const u0 = l.baseU + shift * l.factor;
-      const u1 = u0 + l.spanU;
-      l.uvAttr.setXY(0, u0, l.v1);
-      l.uvAttr.setXY(1, u1, l.v1);
-      l.uvAttr.setXY(2, u0, l.v0);
-      l.uvAttr.setXY(3, u1, l.v0);
-      l.uvAttr.needsUpdate = true;
-    }
-  }
-
-  // ---------------------------------------------------------------- base scene & room shell
+  // ---------------------------------------------------------------- base scene & lighting
   function buildBaseScene() {
     renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(1);
@@ -719,127 +1091,62 @@ window.createOffice = function(stage, quality) {
     scene = new T.Scene();
     scene.background = new T.Color(P.navy);
 
-    camera = new T.OrthographicCamera(-1, 1, 1, -1, 15, 130);
+    camera = new T.OrthographicCamera(-1, 1, 1, -1, 15, 150);
 
-    // Soft Clean 3D lighting (Rami's Dec 14 pick): warm sun from above, cool floor bounce, 2048 shadow map
-    ambient = new T.AmbientLight(0xffffff, 0.22);
+    // Part D: dial whole office down ~10% for richer Clean 3D contrast; ?light=old restores previous brightness
+    const oldLight = urlParams.get('light') === 'old';
+    ambient = new T.AmbientLight(0xffffff, oldLight ? 0.22 : 0.195);
     scene.add(ambient);
-    hemi = new T.HemisphereLight(col(P.paper), col(P.slateLight), 0.52);
+    hemi = new T.HemisphereLight(col(P.paper), col(P.slateLight), oldLight ? 0.52 : 0.46);
     scene.add(hemi);
 
-    const midX = (ROOM.x0 + ROOM.x1) / 2;
-    sun = new T.DirectionalLight(0xfff4e0, 0.85);
-    sun.position.set(midX - 10, 24, -14);
-    sun.target.position.set(midX, 0, 0);
+    sun = new T.DirectionalLight(0xfff4e0, oldLight ? 0.85 : 0.76);
+    sun.position.set(-10, 24, -14);
+    sun.target.position.set(0, 0, 0);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.03;
-    Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 15, bottom: -15, near: 6, far: 58 });
+    Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 16, bottom: -16, near: 6, far: 64 });
     scene.add(sun);
     scene.add(sun.target);
 
-    // The carpet carries the walk-through lane markings.
-    const W = ROOM.x1 - ROOM.x0, D = ROOM.z1 - ROOM.z0;
+    // One shared floor plane covering exact campus bounds (negative space is painted deep navy)
+    const W = plan.bounds.x1 - plan.bounds.x0;
+    const D = plan.bounds.z1 - plan.bounds.z0;
     const floorGeo = new T.PlaneGeometry(W, D);
     floorGeo.rotateX(-Math.PI / 2);
-
-    carpetMat.color.setRGB(1,1,1);
-    const floor = new T.Mesh(floorGeo, carpetMat);
-    floor.receiveShadow = true;
-    floor.castShadow = false;
-    scene.add(floor);
-
+    floorMesh = new T.Mesh(floorGeo, carpetMat);
+    floorMesh.position.set((plan.bounds.x0 + plan.bounds.x1) * 0.5, 0, (plan.bounds.z0 + plan.bounds.z1) * 0.5);
+    floorMesh.receiveShadow = true;
+    floorMesh.castShadow = false;
+    scene.add(floorMesh);
   }
 
-  function buildRoomShellAndProps(propsScene, decalTex, skyTex) {
-    const merger = makeMerger();
-    const W = ROOM.x1 - ROOM.x0, D = ROOM.z1 - ROOM.z0;
-    const wallT = 0.24, wallH = 2.65;
-
-    // Close the cutaway at every zoom. Back walls continue up as recessed
-    // panels and the near walls continue down, all in the existing room batch.
-    // Exclude extensions from the sun pass so the room keeps its window light.
-    const trim = {walkthrough:true};
-    const end = ROOM.x1, left = ROOM.x0, back = ROOM.z0, front = ROOM.z1;
-    const span = W;
-    const depth = 48;
-    merger.addBox(span + wallT, depth, wallT, 0, wallH, back - wallT/2, 'mat_navy',trim);
-    merger.addBox(wallT, depth, D+wallT, end+wallT/2, wallH, 0,'mat_navy',trim);
-    merger.addBox(span+wallT,depth,wallT,0,-depth-.44,front+wallT/2,'mat_navy',trim);
-    merger.addBox(wallT,depth,D+wallT,left-wallT/2,-depth-.44,0,'mat_navy',trim);
-    for (let x=left;x<end;x+=2.5) {
-      merger.addBox(.055,depth,.04,x,wallH,back,'mat_slate',trim);
-      merger.addBox(.055,depth,.04,x,-depth-.44,front+wallT,'mat_slate',trim);
-    }
-    for (let z=back;z<front;z+=2.5) {
-      merger.addBox(.04,depth,.055,end,wallH,z,'mat_slate',trim);
-      merger.addBox(.04,depth,.055,left-wallT,-depth-.44,z,'mat_slate',trim);
-    }
-
-    // Corner returns at the two extreme ends of the projected floor.
-    merger.addBox(depth,depth*2,wallT,left-depth/2,-depth,back-wallT/2,'mat_navy',trim);
-    merger.addBox(wallT,depth*2,depth,end+wallT/2,-depth,front+depth/2,'mat_navy',trim);
-
-    // 0. Floor slab plinth (well below y=0 so it never fights or shadows the floor) + lighter perimeter rim outside the walls
-    const slabW = W + wallT * 2 + 0.24;
-    const slabD = D + wallT * 2 + 0.24;
-    const slabCX = 0;
-    merger.addBox(slabW, 0.36, slabD, slabCX, -0.44, 0, 'mat_slate', { outline: true });
-    // Lighter top edge border strips sitting strictly OUTSIDE the carpet/corridor footprint (zero overlap under y=0!)
-    const rimT = 0.14, rimH = 0.08, rimY = -0.08;
-    merger.addBox(slabW + 0.04, rimH, rimT, slabCX, rimY, ROOM.z1 + wallT + rimT * 0.5, 'mat_slab_edge', { outline: true });
-    merger.addBox(slabW + 0.04, rimH, rimT, slabCX, rimY, ROOM.z0 - wallT - rimT * 0.5, 'mat_slab_edge', { outline: true });
-    merger.addBox(rimT, rimH, D + wallT * 2, ROOM.x0 - wallT - rimT * 0.5, rimY, 0, 'mat_slab_edge', { outline: true });
-    merger.addBox(rimT, rimH, D + wallT * 2, ROOM.x1 + wallT + rimT * 0.5, rimY, 0, 'mat_slab_edge', { outline: true });
-
-    // Far-left wall: low sill, window bank with mullions, blinds, header beam
-    merger.addBox(W + wallT, 0.88, wallT, 0, 0, ROOM.z0 - wallT / 2, 'mat_slate_light');
-    merger.addBox(W + wallT, 0.06, wallT + 0.08, 0, 0.88, ROOM.z0 - wallT / 2, 'mat_oak');
-    merger.addBox(W + wallT, wallH - 2.25, wallT, 0, 2.25, ROOM.z0 - wallT / 2, 'mat_slate_light');
-    for (let x = ROOM.x0; x <= ROOM.x1 + 0.01; x += 2.5) {
-      merger.addBox(0.14, 1.37, wallT + 0.02, x, 0.88, ROOM.z0 - wallT / 2, 'mat_slate_light');
-    }
-    // Tilted venetian blinds along top band of window bay (motion=2 for gentle Part D AC breeze sway)
-    for (let y = 1.92; y < 2.22; y += 0.14) {
-      merger.addBox(W - 0.16, 0.025, 0.05, 0, y, ROOM.z0 + 0.01, 'mat_cream', { outline: false, motion: 2 });
-    }
-    block(ROOM.x0 - 1, ROOM.x1 + 1, ROOM.z0 - 1, ROOM.z0);
-
-    // The two near walls are cut away above the curb.
-    merger.addBox(wallT,1.02,D,ROOM.x1+wallT/2,0,0,'mat_teal');
-    merger.addBox(wallT+.04,.06,D,ROOM.x1+wallT/2,1.02,0,'mat_slate_light');
-    merger.addBox(wallT,wallH-1.08,D,ROOM.x1+wallT/2,1.08,0,'mat_cream');
-    const curbH = 0.20;
-    merger.addBox(W + wallT * 2, curbH, wallT, 0, 0, ROOM.z1 + wallT / 2, 'mat_slate_light');
-    merger.addBox(W + wallT * 2, 0.04, wallT + 0.04, 0, curbH, ROOM.z1 + wallT / 2, 'mat_slab_edge');
-    merger.addBox(wallT, curbH, D + wallT * 2, ROOM.x0 - wallT / 2, 0, 0, 'mat_slate_light');
-    merger.addBox(wallT + 0.04, 0.04, D + wallT * 2, ROOM.x0 - wallT / 2, curbH, 0, 'mat_slab_edge');
-    block(ROOM.x1, ROOM.x1 + 1, ROOM.z0 - 1, ROOM.z1 + 1);
-
-    scene.add(merger.finalize().group);
-    catalog = collect(propsScene, [
-      'landmark_copier_paper','landmark_copier','landmark_mailsorter','landmark_cooler',
-      'prop_plant','prop_dead_plant','prop_wilted_plant','prop_paper_pile',
-      'prop_break_counter','prop_boxes_tall','prop_boxes','prop_coat_rack',
-      'prop_empty_desk','walk_cables',
-    ]);
-    buildDecals(decalTex);
-    buildSkyline(skyTex);
-    buildClock();
-  }
-
-  function collect(src,keys) {
-    const groups={};
-    src.traverse(o=>{
+  function collect(src, keys) {
+    const groups = {};
+    if (!src) return groups;
+    src.traverse(o => {
       if (!o.isMesh) return;
-      const k=keys ? keys.find(k=>o.name.startsWith(k+'_')) : o.name.split('_')[0];
+      const k = keys
+        ? keys.find(k => o.name.startsWith(k + '_'))
+        : o.name.replace(/_(navy|slate_light|slate|sage|teal|oak|paper|cream|russet|crt)(\.\d+)?$/, '');
       if (k) (groups[k] ||= new T.Group()).add(o.clone());
     });
     return groups;
   }
 
-  // Dynamically load Meshopt decoder ONLY if High quality is requested (Phone never downloads it!)
+  function collectCampusKit(src) {
+    const groups = {};
+    if (!src) return groups;
+    src.traverse(o => {
+      if (!o.isMesh) return;
+      const k = o.name.split('_')[0];
+      if (k) (groups[k] ||= new T.Group()).add(o.clone());
+    });
+    return groups;
+  }
+
   let meshoptPromise = null;
   function loadMeshopt() {
     if (meshoptPromise) return meshoptPromise;
@@ -854,99 +1161,180 @@ window.createOffice = function(stage, quality) {
     return meshoptPromise;
   }
 
-  // Keep each area together. Phone folds desks, trim and props into one
-  // vertex-colored batch plus ink. High preserves the textured desk nodes.
+  // Map START_AREA_LAYOUT prop names to GLB assets (Workshop GLBs override procedural fallbacks when present!)
+  const PROP_ALIAS = {
+    plant: 'prop_plant',
+    coat_rack: 'prop_coat_rack',
+    water_cooler: 'cooler',
+    fridge_note: 'fridge',
+    printer: 'landmark_copier',
+    cabinet: 'files',
+  };
+
   async function ensureQuality(q) {
     if (qualityGroups[q]) return qualityGroups[q];
-    const high=q==='high',loader=new T.GLTFLoader();
-    if(high){await loadMeshopt();loader.setMeshoptDecoder(MeshoptDecoder);}
-    const [kit,desk]=await Promise.all([
-      loader.loadAsync('models/campus-'+q+'.glb'),
-      loader.loadAsync('models/desk-459'+(high?'':'-light')+'.glb')
+    const high = q === 'high';
+    const loader = new T.GLTFLoader();
+    if (high) { await loadMeshopt(); loader.setMeshoptDecoder(MeshoptDecoder); }
+
+    const texLoader = new T.TextureLoader();
+    const [kit, desk, richTex, skyTex] = await Promise.all([
+      loader.loadAsync('models/campus-' + q + '.glb'),
+      loader.loadAsync('models/desk-459' + (high ? '' : '-light') + '.glb'),
+      texLoader.loadAsync('textures/rich-signs-' + q + '.png'),
+      texLoader.loadAsync('textures/exec-skyline-' + q + '.jpg'),
     ]);
-    const props={...catalog,...collect(kit.scene)};
-    if(high) desk.scene.traverse(o=>{
-      if(!o.isMesh) return;
-      if(o.material.map) o.material.map.encoding=T.sRGBEncoding;
-      o.material=patchCleanFinish(toonOf(o.material),{key:'high-desk-28k'});
-      o.castShadow=o.receiveShadow=true;
+    richTex.encoding = T.sRGBEncoding;
+    richTex.anisotropy = 4;
+    richSignsMat[q] = new T.MeshBasicMaterial({
+      map: richTex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     });
-    const root=new T.Group();
-    const transform=(x,y,z,ry,scale=1)=>new T.Matrix4().makeRotationY(ry)
-      .scale(new T.Vector3(scale,scale,scale)).setPosition(x,y,z);
-    for(const c of plan.chunks){
-      const merge=makeMerger(),chunk=new T.Group();
-      chunk.name=c.id;
-      for(const p of c.props){
+    skyTex.encoding = T.sRGBEncoding;
+    skyTex.anisotropy = 4;
+    execSkylineMat[q] = new T.MeshBasicMaterial({ map: skyTex });
+
+    // Optional Workshop hero props pack (built in Part B)
+    let workshopProps = {};
+    try {
+      const ws = await loader.loadAsync('models/real-campus-' + q + '.glb');
+      workshopProps = collect(ws.scene);
+    } catch (_) {
+      // Part A runs cleanly with procedural fallback until Part B exports real-campus-*.glb
+    }
+
+    const props = { ...catalog, ...collectCampusKit(kit.scene), ...workshopProps };
+    if (high) desk.scene.traverse(o => {
+      if (!o.isMesh) return;
+      if (o.material.map) o.material.map.encoding = T.sRGBEncoding;
+      o.material = patchCleanFinish(toonOf(o.material), { key: 'high-desk-28k' });
+      o.castShadow = o.receiveShadow = true;
+    });
+
+    const root = new T.Group();
+    const transform = (x, y, z, ry, sx = 1, sy = sx, sz = sx) =>
+      new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(sx, sy, sz)).setPosition(x, y, z);
+
+    for (const c of plan.chunks) {
+      const merge = makeMerger();
+      const chunk = new T.Group();
+      chunk.name = c.id;
+
+      // 1. Floor slab plinths (under y = -0.06 so they frame each wing over the dark navy void)
+      for (const f of c.floors) {
+        merge.addBox(f.w + 0.36, 0.36, f.d + 0.36, f.cx, -0.44, f.cz, 'mat_slate', { outline: false });
+      }
+
+      // 2. Real merged walls + glass walls
+      for (const w of c.walls) addWallToMerger(merge, w);
+
+      // 3. Server Room overhead cable trays
+      for (const t of c.trays || []) {
+        merge.addBox(t.w, 0.08, t.d, t.x, t.y, t.z, 'mat_slate_light', { tall: true });
+        merge.addBox(t.w - 0.12, 0.05, t.d * 0.45, t.x, t.y + 0.06, t.z, 'mat_teal', { tall: true, outline: false });
+      }
+
+      // 4. All district props (Workshop GLB > existing GLB > handcrafted procedural Clean 3D kit)
+      for (const p of c.props) {
         const sx = p.sx ?? p.scale ?? 1, sy = p.sy ?? p.scale ?? 1, sz = p.sz ?? p.scale ?? 1;
-        const m = new T.Matrix4().makeRotationY(p.ry).scale(new T.Vector3(sx, sy, sz)).setPosition(p.x, p.y, p.z);
-        merge.addObject(props[p.key], m,
-          {walkthrough:p.flat,tall:!!p.tall,motion:p.key==='landmark_copier_paper'?1:0});
+        const m = transform(p.x, p.y, p.z, p.ry, sx, sy, sz);
+        const directGlb = props[p.key];
+        const aliasGlb = !directGlb && PROP_ALIAS[p.key] ? props[PROP_ALIAS[p.key]] : null;
+        if (directGlb) {
+          let remap = null;
+          if (p.key === 'car_compact_campus') remap = { mat_teal: CAR_COLORS[p.variant % CAR_COLORS.length] };
+          else if (p.key === 'vending_machine' && (p.variant % 2 === 1)) remap = { mat_teal: 'mat_russet' };
+          merge.addObject(directGlb, m, { walkthrough: p.flat, tall: !!p.tall, ledBlink: p.key === 'server_rack', remap });
+        } else if (aliasGlb) {
+          merge.addObject(aliasGlb, m, { walkthrough: p.flat, tall: !!p.tall });
+        } else {
+          addProceduralProp(merge, p, m);
+        }
       }
-      for(const [x,z] of c.bridges){
-        merge.addBox(.24,.888,.84,x,0,z-.23,'mat_slate_light');
-        merge.addBox(.25,.048,.86,x,.888,z-.23,'mat_oak');
+
+      // 5. Bullpen desk bridges & 1.2x desks (Phone merged light desk, High full 28k desk)
+      for (const [bx, bz] of c.bridges) {
+        merge.addBox(0.24, 0.888, 0.84, bx, 0, bz - 0.23, 'mat_slate_light');
+        merge.addBox(0.25, 0.048, 0.86, bx, 0.888, bz - 0.23, 'mat_oak');
       }
-      for(const d of c.desks){
-        if(high){
-          const copy=desk.scene.clone(true);
-          // 1.2x game-scale desks matching Phone height (0.58 * 1.488 = 0.86 m desktop) and 2.16 x 1.44 m footprint
-          copy.scale.set(1.2,1.488,1.06);
-          copy.position.set(d.x,0,d.z+.016);
+      for (const d of c.desks) {
+        if (high) {
+          const copy = desk.scene.clone(true);
+          copy.scale.set(1.2, 1.488, 1.06);
+          copy.position.set(d.x, 0, d.z + 0.016);
           chunk.add(copy);
-        }else{
-          const m=transform(d.x,0,d.z-.245*1.06,0).scale(new T.Vector3(1.2,1.2,1.06));
-          merge.addObject(desk.scene,m,{edgeAngle:35});
+        } else {
+          const m = transform(d.x, 0, d.z - 0.245 * 1.06, 0, 1.2, 1.2, 1.06);
+          merge.addObject(desk.scene, m, { edgeAngle: 35 });
         }
-        const dy = high ? .87 : .92;
-        if(d.style==='paperwork'||d.hero){
-          merge.addObject(props.prop_paper_pile,transform(d.x-.79,dy,d.z-.31,.12,.82));
+        const dy = high ? 0.87 : 0.92;
+        if (d.style === 'paperwork' || d.hero) {
+          merge.addObject(props.prop_paper_pile, transform(d.x - 0.79, dy, d.z - 0.31, 0.12, 0.82));
         }
-        if(d.style==='lunch')merge.addObject(props.pizza,transform(d.x+.66,dy+.01,d.z-.15,-.09,.75));
-        if(d.style==='tidy'||d.style==='family_0')merge.addObject(props.prop_wilted_plant,transform(d.x-.72,dy,d.z-.22,.4,.85));
-        if(d.style==='sticky_0'||d.style==='sticky_1'||d.style==='sticky_2'){
-          merge.addObject(props.prop_paper_pile,transform(d.x-.74,dy,d.z-.28,-.18,.78));
+        if (d.style === 'lunch' && props.pizza) {
+          merge.addObject(props.pizza, transform(d.x + 0.66, dy + 0.01, d.z - 0.15, -0.09, 0.75));
         }
-        // Pin tiny accents to the rear divider, leaving the CRT and hands clear.
-        if(high && (d.style.startsWith('family') || d.style.startsWith('sticky'))){
-          const family=d.style.startsWith('family');
-          const x=d.x+.56, z=d.z-.35;
-          merge.addBox(.26,.20,.028,x,.92,z,family?'mat_oak':'mat_cream');
-          merge.addBox(.22,.14,.012,x,.95,z+.018,family?'mat_sage':'mat_paper');
-          merge.addBox(.07,.064,.01,x-.046,.98,z+.028,family?'mat_cream':'mat_russet');
-          merge.addBox(.084,.044,.01,x+.042,.96,z+.028,'mat_teal');
+        if ((d.style === 'tidy' || d.style === 'family_0') && props.prop_wilted_plant) {
+          merge.addObject(props.prop_wilted_plant, transform(d.x - 0.72, dy, d.z - 0.22, 0.4, 0.85));
         }
-        if(d.style==='y2009_0')merge.addObject(props.prop_paper_pile,transform(d.x+.56,dy,d.z-.21,-.13,.84));
-        // Flat cable bundle under every desk (walk-through, no outline/shadow per World Rules)
-        merge.addObject(props.walk_cables,transform(d.x,0,d.z+.06,((d.x*7+d.z*3)%2)*0.18,1.15),{walkthrough:true});
+        if (props.walk_cables) {
+          merge.addObject(props.walk_cables, transform(d.x, 0, d.z + 0.06, ((d.x * 7 + d.z * 3) % 2) * 0.18, 1.15), { walkthrough: true });
+        }
       }
+
       chunk.add(merge.finalize().group);
       const chunkDecals = buildChunkDecals(c, high);
-      if (chunkDecals.tris > 0) chunk.add(chunkDecals.mesh);
-      chunk.userData.box=new T.Box3().setFromObject(chunk);
+      if (chunkDecals.std.tris > 0) chunk.add(chunkDecals.std.mesh);
+      if (chunkDecals.rich.tris > 0) chunk.add(chunkDecals.rich.mesh);
+      // Executive Corner Office panoramic skyline window (Nano Banana 3 high-res view!)
+      if (c.id === 'executive') {
+        const win = new T.Mesh(new T.PlaneGeometry(4.80, 2.10), execSkylineMat[q]);
+        win.position.set(50.60, 1.56, -28.08);
+        chunk.add(win);
+        const winE = new T.Mesh(new T.PlaneGeometry(4.40, 2.10), execSkylineMat[q]);
+        winE.position.set(54.18, 1.56, -18.20);
+        winE.rotation.y = -Math.PI / 2;
+        chunk.add(winE);
+      }
+      chunk.userData.box = new T.Box3().setFromObject(chunk);
       root.add(chunk);
     }
-    root.visible=false;
+
+    root.visible = false;
     scene.add(root);
-    qualityGroups[q]=root;
+    qualityGroups[q] = root;
     return root;
   }
 
-  const frustum=new T.Frustum(),vp=new T.Matrix4(),padded=new T.Box3();
-  function follow(x,z) {
-    // Update hero torso world pos for Part D tall-blocker dither fade (zero allocations)
+  const frustum = new T.Frustum(), vp = new T.Matrix4(), padded = new T.Box3();
+  const gateBox = new T.Box3();
+  function follow(x, z) {
     uHeroPos.value.set(x, 0.90, z);
-    // Snap the light to a fine grid to limit shadow crawl. Keep the sun
-    // direction fixed. A padded caster test retains shadows across boundaries.
-    const sx=Math.round(x*64)/64,sz=Math.round(z*64)/64;
-    sun.position.set(sx-10,24,sz-14);
-    sun.target.position.set(sx,0,sz);
+    const sx = Math.round(x * 64) / 64, sz = Math.round(z * 64) / 64;
+    sun.position.set(sx - 12, 26, sz - 16);
+    sun.target.position.set(sx, 0, sz);
     camera.updateMatrixWorld();
-    frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-    for(const chunk of qualityGroups[quality].children){
-      chunk.visible=frustum.intersectsBox(padded.copy(chunk.userData.box).expandByScalar(.85));
+    frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const qg = qualityGroups[quality];
+    if (qg) {
+      for (const chunk of qg.children) {
+        chunk.visible = frustum.intersectsBox(padded.copy(chunk.userData.box).expandByScalar(1.1));
+      }
+    }
+    for (const g of gates) {
+      const vis = gateVisuals.get(g.id);
+      if (!vis) continue;
+      gateBox.min.set(g.x - 1.5, 0, g.z - 2.0);
+      gateBox.max.set(g.x + 1.5, 3.4, g.z + 2.0);
+      vis.group.visible = frustum.intersectsBox(gateBox);
     }
   }
+
+  function updateSkyParallax() {}
 
   function toonOf(m, extra = {}) {
     return new T.MeshToonMaterial(Object.assign({
@@ -960,45 +1348,62 @@ window.createOffice = function(stage, quality) {
     }, extra));
   }
 
-
   buildBaseScene();
+
   async function load() {
     const textures = new T.TextureLoader();
-    const [props, decals, sky] = await Promise.all([
+    const [props, decals] = await Promise.all([
       new T.GLTFLoader().loadAsync('models/office-props.glb'),
       textures.loadAsync('textures/decal-atlas.png?v=2'),
-      textures.loadAsync('textures/skyline-layers.png'),
       document.fonts.load('24px Silkscreen'),
     ]);
-    carpetMat.map = campusFloor(T, OFFICE_LAYOUT);
-    buildRoomShellAndProps(props.scene, decals, sky);
+    carpetMat.map = campusFloor(T, OFFICE_LAYOUT, quality === 'high');
+    catalog = collect(props.scene, [
+      'landmark_copier_paper', 'landmark_copier', 'landmark_mailsorter', 'landmark_cooler',
+      'prop_plant', 'prop_dead_plant', 'prop_wilted_plant', 'prop_paper_pile',
+      'prop_break_counter', 'prop_boxes_tall', 'prop_boxes', 'prop_coat_rack',
+      'prop_empty_desk', 'walk_cables',
+    ]);
+    setupDecalMaterial(decals);
+    buildGateDoors();
     (await ensureQuality(quality)).visible = true;
   }
+
   function tick(dt) {
     uLoopTime.value += dt;
-    // Wall clock second hand: ticks 56s -> 57s -> 58s -> 59s, strains toward 12, then snaps back to 56s (never hits 5:00!)
-    if (clockHandMesh) {
-      const cyc = uLoopTime.value % 4.0;
-      const stepSec = Math.floor(cyc);
-      const frac = cyc - stepSec;
-      let sec = 56 + stepSec;
-      if (stepSec === 3) {
-        // Strains slightly past 59 then recoils back toward 56
-        sec = frac < 0.55 ? 59.0 + Math.sin(frac * 14.0) * 0.18 : 59.0 - ((frac - 0.55) / 0.45) * 3.0;
-      } else {
-        sec += Math.min(1, frac * 6.0) * 0.08;
+    // Animate any opening gate door over 320 ms (release collision after final frame)
+    for (let i = 0; i < gates.length; i++) {
+      const g = gates[i];
+      if (!g._opening) continue;
+      g._anim = Math.min(1, g._anim + dt / 0.32);
+      const vis = gateVisuals.get(g.id);
+      if (vis) {
+        const ease = 1 - Math.pow(1 - g._anim, 3);
+        const shift = vis.leafD * 0.88 * ease;
+        vis.northLeaf.position.z = -(vis.leafD * 0.5 + shift);
+        vis.southLeaf.position.z =  (vis.leafD * 0.5 + shift);
+        if (g._anim >= 1) vis.statusMat.color.setHex(P.sage);
       }
-      // Rotate around X axis (since clock faces -X): 60s = 0 rad (straight up), 56s = +24 deg toward -Z
-      clockHandMesh.rotation.x = (60.0 - sec) * (Math.PI / 30.0);
+      if (g._anim >= 1) {
+        g._opening = false;
+        g.open = true;
+      }
     }
-
   }
+
   async function setQuality(q) {
     const next = await ensureQuality(q);
     qualityGroups[quality].visible = false;
     next.visible = true;
     quality = q;
+    // Refresh floor crispness for High vs Phone
+    if (carpetMat.map) carpetMat.map.dispose();
+    carpetMat.map = campusFloor(T, OFFICE_LAYOUT, q === 'high');
+    carpetMat.needsUpdate = true;
   }
-  return {plan, follow, scene, camera, renderer, tick, load, setQuality, free, move, bounds, updateSkyParallax,
-          toonSteps, patchCleanFinish, yaw, col, P};
+
+  return {
+    plan, gates, openGate, follow, scene, camera, renderer, tick, load, setQuality,
+    free, move, bounds, updateSkyParallax, toonSteps, patchCleanFinish, yaw, col, P,
+  };
 };

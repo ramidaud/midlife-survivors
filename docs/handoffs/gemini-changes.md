@@ -315,3 +315,87 @@ Total `#meter` calls include ~6 character/FX calls (Artie 3 meshes, Bills instan
 - **Phone room assets downloaded:** **2.83 MB** (`office-props.glb` 631 KB, `campus-phone.glb` 326 KB, `desk-459-light.glb` 226 KB, `decal-atlas.png` 676 KB, `skyline-layers.png` 1,038 KB) plus 0.90 MB shared characters (`artie-game.glb`, `bill-swarm.glb`). Confirmed via Network panel that Phone never requests `campus-high.glb`, `desk-459.glb`, or `meshopt_decoder.js`.
 - **High room assets downloaded:** **3.63 MB** (`office-props.glb`, `campus-high.glb` 845 KB, `desk-459.glb` 508 KB, `decal-atlas.png`, `skyline-layers.png`, `meshopt_decoder.js` 22 KB) plus 0.90 MB shared characters.
 - **Diagnostics untouched:** `diag.js`, movement, Bills, coffee, and payoffs were not changed; zero console errors and zero failed network requests across all views.
+
+
+---
+
+## 2026-12-14: Real 93.2 x 62.8 m 3D office campus, Workshop High props, Nano Banana 3 signs, and -10% lighting (Antigravity)
+
+**Branch:** `gemini/office-real-rooms` (committed part by part A through E plus this review log, not merged to `main`).
+**Summary:** Rebuilt `dev/play-3d/` from the real 2D `START_AREA_LAYOUT` (`campus-age60-slice`, 93.2 x 62.8 m at 80 px = 1 m) with all eight age-gated districts, six animated security doors (`?gates=open` supported), and the hidden Supply Closet. Crafted 12 handcrafted miniature props through the Blender Miniature Workshop (`real-campus-phone.glb` 219 KB, `real-campus-high.glb` 1.93 MB), painted bold Nano Banana 3 posters, screens, enamel signs, and a panoramic Executive skyline window, and dialed down whole-office lighting ~10% with `?light=old` for side-by-side checks. Phone stays at **14 to 25 room draw calls** across all eight districts with zero High files downloaded on Phone, and zero gameplay files (`play.js`, `run.js`, `weapons.js`, `cards.js`, `fx.js`, `crowd.js`, `diag.js`, `artie.js`) were touched.
+
+### Commits on `gemini/office-real-rooms`
+- **Part A (`48fbeb5e`):** Built `tools/build-real-layout.cjs` to sync `src/data/start-area.js` into `dev/play-3d/office-layout.js`, rebuilt `campus.js` and `office.js` for all eight real districts (Lobby and Reception, The Bullpen, The Parking Lot, Break Room and Water Cooler, Server Room, Conference Rooms, Executive Wing, Wellness Corner) plus the Supply Closet, added six animated age-gated doors (ages 45, 45, 50, 50, 55, 60) with `?gates=open`, added spatial-hashed collision (`4 m` grid) and 9-chunk frustum culling, and updated `tools/check-routes.cjs`.
+- **Part B (`4b3d01b9`):** Crafted 12 hero props in `studio/3d/Workshop/` using Blender 5.3 and `export.py` (every Phone mesh under 600 tris, High 872 to 4,052 beveled tris, footprints matched within 2 cm, devlog `mat_` palette): Server Rack, Executive Desk, Executive Credenza (with crystal butterscotch candy bowl and trophies), Compact Car, Ticket Booth, Vending Machine (with stuck snack), Conference Table, Reception Desk, Wellness Quiet Pod, Massage Chair, Zen Fountain, and Coffee Cart. Packed into `models/real-campus-phone.glb` and `models/real-campus-high.glb`.
+- **Part C (`eb4d8ecf`):** Created bold Nano Banana 3 illustrated posters, screens, circular 4:59 industrial wall clock, riveted enamel signs, and panoramic Executive Corner Office skyline (`textures/rich-signs-{phone,high}.png`, `textures/exec-skyline-{phone,high}.jpg`; 4K/master copies kept in `studio/3d/office-real-rooms-art/`). Upgraded all six age-gated door headers to riveted metallic enamel security signs with caution trim.
+- **Part D (`57d21907`):** Dialed default lighting down ~10% (`sun 0.76`, `hemi 0.46`, `ambient 0.195`) while keeping Soft Clean 3D three-step toon shading and two-tone light; `?light=old` restores `sun 0.85`, `hemi 0.52`, `ambient 0.22`.
+- **Part E (`3fb8ad59` + partition width fix):** Stripped Blender `.001` material suffixes so all 12 Workshop props render in full devlog palette, fixed `p.w`/`p.h` partition dimensions for Lobby Elevators and Bullpen Manager glass walls, added `tools/prop-sheet.html`, and verified all eight rooms Phone vs High plus 300-Bills JS ms.
+
+### Integration notes for Claude (gameplay files untouched)
+- **Age-gated door API on `room`:**
+  - `room.gates` exports `{ id, name, sign, age, x, z, w, d, fromDistrict, toDistrict, open }` for all six gates (`parking-access` 45, `break-access` 45, `server-return` 50, `conference-return` 50, `executive-return` 55, `wellness-conference` 60).
+  - `room.openGate(id)` runs a 320 ms cubic-eased double-leaf slide animation, flips the overhead status bar from russet to sage, and releases collision on completion. `?gates=open` starts all six doors open for immediate exploration.
+- **Important `crowd.js` note for the 93.2 x 62.8 m floor:**
+  - `crowd.js` allocates `route = new Int16Array(w*h)` and `queue = new Int16Array(w*h)` (max signed value 32,767). At `OFFICE.navigation.cell = 0.25`, a 93.2 x 62.8 m grid has `373 x 252 = 93,996` cells, which overflows `Int16Array`.
+  - Without touching `crowd.js`, `campus.js` currently guards this by raising `OFFICE.navigation.cell` to `0.45` (`208 x 140 = 29,120 < 32,767`), which keeps BFS fast (`0.78 to 0.93 ms JS` at 300 Bills on Mac M1 Ultra Chrome). If you want `0.25 m` nav cells later, switching `route`/`queue` in `crowd.js` to `Int32Array` plus exposing a small `crowd.refreshOpen()` hook when `room.openGate(id)` completes will let newly unlocked wings accept Bills immediately.
+- **New `spot=busy` for `?diag=1&spot=busy`:** Moved `spot=busy` to Bullpen Accounting/HR/Commons hub `(2040, -192)` px = `(25.5, -2.4)` m, which is always unlocked at age 40 (even with closed gates) and frames dense 1.2x desks, props, and open 300-Bill lanes.
+
+### 1. Top-down map with all eight districts and six age gates
+![Real 93.2 x 62.8 m top-down campus map with 8 districts and 6 age gates](office-real-rooms/top-down-map.png)
+
+### 2. All eight rooms at phone size (440x900 Close), Phone and High
+![Eight real rooms Phone vs High part 1: Lobby, Bullpen, Parking, Break Room](office-real-rooms/rooms-phone-vs-high-1.png)
+
+![Eight real rooms Phone vs High part 2: Server Room, Conference Rooms, Executive Wing, Wellness Corner](office-real-rooms/rooms-phone-vs-high-2.png)
+
+### 3. High prop sheet beside the full 4:59 desk, and full-size Nano Banana 3 signs
+![12 Blender Miniature Workshop High props rendered beside the full 4:59 desk in Clean 3D](office-real-rooms/high-prop-sheet-beside-desk.png)
+
+![Full-size Nano Banana 3 office signs, posters, screens, badges, and panoramic Executive skyline](office-real-rooms/new-signs-fullsize.png)
+
+![Part D lighting comparison ?light=old vs new -10% default and High 300 Bills busiest view](office-real-rooms/light-and-busy.png)
+
+### 4. Budget note
+All live FPS, draw-call, triangle, and JS ms readings below were measured on **Mac M1 Ultra Chrome** (440x900 for Phone checks and phone-size room shots, 1280x900 for High busiest view, **not** an iPhone result; iPhone gate runs on Rami's iPhone via `dev/play-3d/?diag=1&spot=busy`).
+
+#### All eight rooms at Close (`440x900`, `?gates=open&meter=1&bills=0`, Mac M1 Ultra Chrome)
+Total `#meter` calls include ~6 character/FX calls (Artie 3 meshes, Bills instanced mesh, loot/shots), so **Phone room calls stay at 15 to 25 everywhere on campus** (well under the ~30 room-call cap):
+
+| District | Phone total calls | Est. Phone room calls | Phone tris | High total calls | High tris |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lobby and Reception | 25 | ~19 | 42,782 | 25 | 145,150 |
+| The Bullpen | 31 | ~25 | 141,180 | 40 | 367,916 |
+| The Parking Lot | 25 | ~19 | 49,236 | 25 | 181,800 |
+| Break Room and Water Cooler | 23 | ~17 | 43,444 | 23 | 112,684 |
+| Server Room | 22 | ~16 | 46,152 | 24 | 161,456 |
+| Conference Rooms | 21 | ~15 | 114,246 | 21 | 56,494 |
+| Executive Wing | 27 | ~21 | 120,822 | 27 | 60,440 |
+| Wellness Corner | 29 | ~23 | 131,766 | 29 | 86,772 |
+
+#### Crowd JS ms at 300 Bills (`?spot=busy&meter=1&bills=300`, Mac M1 Ultra Chrome)
+
+| Tier | Before calls / tris / JS ms (38x26 m) | After calls / tris / JS ms (93.2x62.8 m) | After FPS / worst (Mac) |
+| --- | --- | --- | --- |
+| Phone (`440x900`) | 29 calls / 385,540 tris / **0.73 ms JS** | 29 calls (~23 room) / 461,668 tris / **0.93 ms JS** | 60 fps / 17.7 ms / 0 hitches |
+| High (`1280x900`) | 32 calls / 493,304 tris / **0.91 ms JS** | 32 calls / 620,230 tris / **0.78 ms JS** | 60 fps / 17.7 ms / 0 hitches |
+
+#### Workshop prop triangle counts (verified by `studio/3d/Workshop/export.py`)
+All 12 props passed `Z=0` feet, devlog `mat_` palette, `< 2,000` Phone tris, and Phone/High footprints matching within 2 cm:
+- `server-rack`: 432 Phone / 4,020 High
+- `exec-desk`: 236 Phone / 4,052 High
+- `exec-credenza`: 456 Phone / 2,432 High
+- `parking-car`: 376 Phone / 1,708 High
+- `ticket-booth`: 204 Phone / 1,488 High
+- `vending-machine`: 132 Phone / 3,432 High
+- `conference-table`: 600 Phone / 3,084 High
+- `reception-desk`: 180 Phone / 3,492 High
+- `wellness-pod`: 96 Phone / 1,872 High
+- `massage-chair`: 144 Phone / 1,632 High
+- `zen-fountain`: 132 Phone / 872 High
+- `coffee-cart`: 428 Phone / 1,880 High
+
+#### Folder size, tier downloads, and route checks
+- **Whole `dev/play-3d/` folder size:** **14 MB** (`models/` 5.5 MB, `textures/` 8.3 MB).
+- **Phone room assets downloaded:** **3.46 MB** (`office-props.glb` 631 KB, `campus-phone.glb` 326 KB, `desk-459-light.glb` 226 KB, `real-campus-phone.glb` 219 KB, `decal-atlas.png` 676 KB, `rich-signs-phone.png` 1,346 KB, `exec-skyline-phone.jpg` 118 KB) plus 0.90 MB shared characters. Confirmed via isolated Network log that Phone never downloads any High GLB, High texture, or `meshopt_decoder.js`.
+- **High room assets downloaded:** **9.67 MB** (including `real-campus-high.glb` 1,933 KB, `rich-signs-high.png` 4,874 KB, `exec-skyline-high.jpg` 408 KB, `desk-459.glb` 508 KB) plus 0.90 MB shared characters.
+- **`node dev/play-3d/tools/check-routes.cjs`:** Passed closed-gate seal test (Lobby, Bullpen, and `spot=busy` open; all 6 age-gated wings sealed) and open-gate flood tests across all 8 districts at `0.22 m` (81,521 cells), `0.30 m` (80,002 cells), and `0.58 m` (70,036 cells).

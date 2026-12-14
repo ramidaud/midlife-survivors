@@ -1,253 +1,444 @@
-// Pixel centers are relative to the atrium. All distances below are metres.
+// Real 2D-to-3D office campus planner (93.2 x 62.8 m at 80 px = 1 m).
+// Converts START_AREA_LAYOUT districts, walls, gates, structures, desks, and placements
+// into 9 frustum-culled district chunks so Phone stays under ~30 room draw calls everywhere.
+
+// Guard crowd.js Int16Array(w*h) limit (max 32,767 cells) on the 93.2 x 62.8 m floor
+// without modifying crowd.js: 208 x 140 = 29,120 cells at 0.45 m cell size.
+if (window.OFFICE && OFFICE.navigation && OFFICE.navigation.cell < 0.45) {
+  OFFICE.navigation.cell = 0.45;
+}
+
 window.planCampus = function(layout, px) {
-  const areas = layout.departments, chunks = [], solids = [];
-  const X = layout.width/(2*px), Z = layout.height/(2*px);
-  const box = (x,z,w,d) => solids.push({x,z,w,d});
+  const b = layout.bounds || { x: -layout.width / 2, y: -layout.height / 2, width: layout.width, height: layout.height };
+  const x0 = b.x / px, x1 = (b.x + b.width) / px;
+  const z0 = b.y / px, z1 = (b.y + b.height) / px;
+  const areas = layout.departments || [];
+  const solids = [];
+  const floorRects = [];
+  const gates = [];
+  const chunks = [];
   const byId = {};
+
   for (const a of areas) {
-    const c = {id:a.id, props:[], desks:[], bridges:[]};
-    byId[c.id]=c;
+    const c = { id: a.id, props: [], desks: [], bridges: [], walls: [], floors: [], decals: [], trays: [] };
+    byId[c.id] = c;
     chunks.push(c);
-    const eq = (a, b) => Math.abs(a - b) < 0.01;
-    const PITCH = 2.4; // 1.2x game-scale desks (2.16 m wide, 0.24 m closed bridge)
-    for (const [u,v,style] of a.desks) {
-      const x=u/px, z=v/px;
-      c.desks.push({x,z,style,ry:0,hero:style==='y2009_1'});
-      if (c.desks.some(d=>eq(d.x,x-PITCH) && eq(d.z,z))) c.bridges.push([x-PITCH/2,z]);
-    }
-    // Close the 24 cm slots between adjoining 1.2x desks (2.16 x 1.44 m). Leave >= 1.36 m between rows.
-    for (const d of c.desks) {
-      if (c.desks.some(p=>eq(p.x,d.x-PITCH) && eq(p.z,d.z))) continue;
-      let end=d.x;
-      while(c.desks.some(p=>eq(p.x,end+PITCH) && eq(p.z,d.z))) end+=PITCH;
-      box((d.x+end)/2,d.z,end-d.x+2.16,1.44);
-    }
   }
-  function place(id,key,x,z,w=0,d=0,ry=0,y=0,scale=1,extra={}) {
-    const flat = extra.flat ?? (key==='welcome'||key==='yoga'||key==='walk_cables');
-    byId[id].props.push({key,x,z,ry,y,scale,sx:extra.sx,sy:extra.sy,sz:extra.sz,flat,tall:!!extra.tall});
-    if (w) box(x,z,w,d);
+  const corrChunk = { id: 'corridors', props: [], desks: [], bridges: [], walls: [], floors: [], decals: [], trays: [] };
+  byId.corridors = corrChunk;
+  chunks.push(corrChunk);
+
+  const box = (x, z, w, d, tag = 'prop') => {
+    if (w > 0.01 && d > 0.01) solids.push({ x, z, w, d, tag });
+  };
+
+  function ownerOf(mx, mz, hint) {
+    if (hint && byId[hint]) return hint;
+    for (const a of areas) {
+      const ax0 = (a.x - a.width / 2) / px - 0.8, ax1 = (a.x + a.width / 2) / px + 0.8;
+      const az0 = (a.y - a.height / 2) / px - 0.8, az1 = (a.y + a.height / 2) / px + 0.8;
+      if (mx >= ax0 && mx <= ax1 && mz >= az0 && mz <= az1) return a.id;
+    }
+    return 'corridors';
   }
+
+  // 1. Real 31 floor rectangles (all walkable territory; outside is dark navy void)
+  for (const f of layout.floors || []) {
+    const fx0 = f.x / px, fz0 = f.y / px, fw = f.width / px, fd = f.height / px;
+    const rect = { x0: fx0, z0: fz0, x1: fx0 + fw, z1: fz0 + fd, w: fw, d: fd, cx: fx0 + fw / 2, cz: fz0 + fd / 2, material: f.material, district: f.district || 'corridors' };
+    floorRects.push(rect);
+    (byId[rect.district] || corrChunk).floors.push(rect);
+  }
+
+  // 2. Real merged walls (north/east walls full height 2.65 m; south/west cutaway 0.42 m; glass 2.40 m)
+  for (const w of layout.walls || []) {
+    const wx = (w.x + w.width / 2) / px;
+    const wz = (w.y + w.height / 2) / px;
+    const ww = Math.max(0.18, w.width / px);
+    const wd = Math.max(0.18, w.height / px);
+    const chunkId = ownerOf(wx, wz, w.style === 'kitchen' ? 'breakroom' : w.style === 'parking' ? 'parking' : w.style === 'server' ? 'server' : w.style === 'executive' ? 'executive' : w.style === 'wellness' ? 'wellness' : null);
+    const wallRec = { x: wx, z: wz, w: ww, d: wd, axis: w.axis, side: w.side, style: w.style || 'office' };
+    byId[chunkId].walls.push(wallRec);
+    box(wx, wz, ww, wd, 'wall');
+  }
+
+  // 2b. Bullpen Manager glass office & Lobby Elevator bank partitions
+  for (const p of layout.partitions || []) {
+    if (!p.glass && !p.lift) continue;
+    const pw = p.w ?? p.width ?? 16, ph = p.h ?? p.height ?? 16;
+    const wx = (p.x + pw / 2) / px;
+    const wz = (p.y + ph / 2) / px;
+    const ww = Math.max(0.18, pw / px);
+    const wd = Math.max(0.18, ph / px);
+    const chunkId = p.lift ? 'lobby' : 'bullpen';
+    byId[chunkId].walls.push({ x: wx, z: wz, w: ww, d: wd, axis: ww >= wd ? 'x' : 'y', side: 'interior', style: p.lift ? 'lift' : 'glass' });
+    box(wx, wz, ww, wd, 'wall');
+  }
+
+  // 3. Structures (Parking Lot landscaped curb islands)
+  for (const s of layout.structures || []) {
+    const sx = (s.x + s.width / 2) / px;
+    const sz = (s.y + s.height / 2) / px;
+    const sw = s.width / px, sd = s.height / px;
+    byId.parking.props.push({ key: 'curb_island', x: sx, z: sz, ry: 0, y: 0, sx: sw, sy: 0.22, sz: sd, flat: false, tall: false });
+    box(sx, sz, sw, sd, 'structure');
+  }
+
+  // 4. Six age-gated doors (real closed blocking doors with overhead signs; ?gates=open unlocks all)
+  const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+  const forceOpen = params.get('gates') === 'open';
+  for (const g of layout.gates || []) {
+    const gx = (g.x + g.width / 2) / px;
+    const gz = (g.y + g.height / 2) / px;
+    const gw = g.width / px;
+    const gd = g.height / px;
+    gates.push({
+      id: g.id,
+      name: g.name,
+      sign: g.sign,
+      age: g.age,
+      x: gx,
+      z: gz,
+      w: gw,
+      d: gd,
+      fromDistrict: g.fromDistrict,
+      toDistrict: g.toDistrict,
+      caption: g.caption || '',
+      open: forceOpen,
+    });
+  }
+
+  // 5. Bullpen 1.2x desks (2.16 x 1.44 m footprint, 2.40 m pitch, 1.36 m clear row gap)
+  const eq = (a, b) => Math.abs(a - b) < 0.01;
+  const PITCH = 2.4;
   for (const a of areas) {
-    const x=a.propAt[0]/px, z=a.propAt[1]/px;
-    const add=(...args)=>place(a.id,...args);
-    switch(a.id) {
-      case 'atrium':
-        add('welcome',0,.475);
-        add('palm',x,z,.74,.74,0,0,1,{tall:true});
-        // Coat rack flush west of the NW atrium plant (-2.0, -1.6)
-        add('prop_coat_rack',-2.52,-1.60,.56,.56,.3,0,1,{tall:true});
-        // Archive box cluster framing the SW atrium corner (wide 3 m spine stays open)
-        add('prop_boxes_tall',-2.15,1.75,0,0,.08,0,1,{tall:true});
-        add('prop_boxes',-2.68,1.75,0,0,-.12);
-        box(-2.42,1.75,1.08,.58);
-        // Low cream-topped box flush east of SE atrium plant (2.0, 1.6)
-        add('prop_boxes',2.48,1.60,.48,.48,.15);
-        // Flat walk-through floor clutter (no outline, no shadow)
-        add('walk_cables',0,-1.65,0,0,0,0,1.1,{flat:true});
-        add('prop_paper_pile',-1.45,1.95,0,0,.4,0,.62,{flat:true});
-        break;
-      case 'accounts':
-        // Printer and mail sorter form a closed extension flush against the west end of the 1.2x north desk bank.
-        add('landmark_copier',-12.90,-7.66,0,0,Math.PI);
-        add('landmark_copier_paper',-12.90,-7.66,0,0,Math.PI);
-        add('tower',-12.90,-7.67,0,0,0,1.32,.62);
-        add('landmark_mailsorter',-13.72,-7.66,0,0,0,0,.43,{tall:true});
-        box(-13.31,-7.66,1.66,.92);
-        // South bank west end: archive box + dead plant flush to desk edge (-12.48)
-        add('prop_boxes',-12.74,-4.86,0,0,.06);
-        add('prop_dead_plant',-12.80,-4.34,0,0,.35);
-        box(-12.78,-4.60,.60,1.08);
-        // South bank east end: coat rack flush to desk edge (-5.52)
-        add('prop_coat_rack',-5.24,-4.60,.56,.56,-.25,0,1,{tall:true});
-        // Archive boxes stacked against the north window wall (flush to z = -12.80)
-        add('prop_boxes_tall',-11.40,-12.50,0,0,.04,0,1,{tall:true});
-        add('prop_boxes',-10.86,-12.54,0,0,-.08);
-        box(-11.13,-12.50,1.12,.60);
-        add('prop_boxes',-6.40,-12.52,.56,.56,.1);
-        // Flat copier cable mat
-        add('walk_cables',-13.20,-6.95,0,0,.2,0,1.0,{flat:true});
-        break;
-      case 'quiet':
-        // Loudest printer + archive stack cleanly east of the 1.2x north bank (z=-7.40 leaves 1.26 m to south bank).
-        add('printer',13.05,-7.80);
-        add('files',12.99,-7.13);
-        box(13.05,-7.40,.94,1.64);
-        // Empty desk with personality #1 flush east of south Quiet Zone bank (x=11.28..13.44, gap 1.26 m to printer)
-        add('prop_empty_desk',12.36,-4.60,2.16,1.44,0,0,1,{sx:1.2,sy:1.2,sz:1.0});
-        // Tall archive stack + low box flush west of north bank (x=4.32)
-        add('prop_boxes_tall',4.04,-7.68,0,0,.05,0,1,{tall:true});
-        add('prop_boxes',4.04,-7.12,0,0,-.1);
-        box(4.04,-7.40,.56,1.12);
-        // Dead plant flush west of south bank (x=4.32)
-        add('prop_dead_plant',4.02,-4.60,.60,.56,.5);
-        // Archive boxes stacked along north wall (flush to z = -12.80)
-        add('prop_boxes_tall',5.40,-12.50,0,0,-.06,0,1,{tall:true});
-        add('prop_boxes',5.94,-12.54,0,0,.1);
-        box(5.67,-12.50,1.12,.60);
-        add('prop_boxes',9.80,-12.52,.56,.56,-.08);
-        // Flat cable bundle under loud printer
-        add('walk_cables',13.05,-6.40,0,0,Math.PI/2,0,.9,{flat:true});
-        break;
-      case 'breakroom':
-        // Coat rack + fridge + water cooler paired cleanly on the north break island.
-        add('prop_coat_rack',-9.20,3.18,0,0,.2,0,1,{tall:true});
-        add('fridge',-9.20,3.88,0,0,0,0,1,{tall:true});
-        add('cooler',-9.20,4.66,0,0,0,0,1,{tall:true});
-        box(-9.20,3.96,.88,2.12);
-        // Messy break counter with coffee maker, microwave, mug tower, pizza & napkins + box flush south
-        add('prop_break_counter',-9.20,7.52,0,0,-Math.PI/2);
-        add('pizza',-9.20,7.83,0,0,0,1.02);
-        add('tower',-9.18,7.02,0,0,.2,1.02,.42);
-        add('prop_paper_pile',-9.22,7.38,0,0,.35,1.02,.52);
-        add('prop_boxes',-9.20,8.60,0,0,-.08);
-        box(-9.20,7.77,.84,2.16);
-        // Dead plant flush west of SW lunch desk (-13.08), archive box flush east of SE lunch desk (-5.32)
-        add('prop_dead_plant',-13.38,7.60,.60,.56,-.4);
-        add('prop_boxes',-5.07,7.60,.50,.50,.12);
-        // Archive boxes along south wall (flush to z = 12.80)
-        add('prop_boxes_tall',-11.60,12.50,0,0,.08,0,1,{tall:true});
-        add('prop_boxes',-11.06,12.54,0,0,-.05);
-        box(-11.33,12.50,1.12,.60);
-        add('prop_boxes',-7.00,12.52,.56,.56,.06);
-        // Flat floor spills / cable near counter
-        add('walk_cables',-9.20,5.85,0,0,Math.PI/2,0,.9,{flat:true});
-        add('prop_paper_pile',-8.35,7.95,0,0,.7,0,.58,{flat:true});
-        break;
-      case 'wellness':
-        // Emotional-support fern paired flush with an ironic dead plant on its north face
-        add('fern',8.90,4.00,0,0);
-        add('prop_dead_plant',8.90,3.40,0,0,.3);
-        box(8.90,3.73,.66,1.20);
-        add('yoga',8.30,5.80); add('yoga',9.40,5.80);
-        // Water cooler flush west of NW Wellness desk (x=5.12)
-        add('landmark_cooler',4.86,4.00,.52,.88,Math.PI/2,0,1,{tall:true});
-        // Coat rack flush east of SE Wellness desk (x=12.68)
-        add('prop_coat_rack',12.96,7.60,.56,.56,-.3,0,1,{tall:true});
-        // Archive boxes along south wall (flush to z = 12.80)
-        add('prop_boxes_tall',6.20,12.50,0,0,-.05,0,1,{tall:true});
-        add('prop_boxes',6.74,12.54,0,0,.1);
-        box(6.47,12.50,1.12,.60);
-        add('prop_boxes',11.40,12.52,.56,.56,.08);
-        break;
-      case 'archives':
-        // Copier hub with coat rack flush north, archive box flush west, dead plant flush east
-        add('landmark_copier',x,z,0,0);
-        add('landmark_copier_paper',x,z);
-        add('prop_coat_rack',x,z-.74,0,0,.25,0,1,{tall:true});
-        add('prop_boxes',x-.72,z,0,0,.1);
-        add('prop_dead_plant',x+.74,z,0,0,-.3);
-        box(x,z-.28,1.98,1.46);
-        // West wall archive vault (flush to x = -19.20): 3 tall 2.2 m shelves + files + tall/low archive boxes
-        add('shelf',-18.9,-2.2,0,0,Math.PI/2,0,1,{tall:true});
-        add('files',-18.9,-1.0,0,0,Math.PI/2);
-        add('shelf',-18.9,.2,0,0,Math.PI/2,0,1,{tall:true});
-        add('shelf',-18.9,1.85,0,0,Math.PI/2,0,1,{tall:true});
-        add('prop_boxes_tall',-18.9,2.95,0,0,.05,0,1,{tall:true});
-        add('prop_boxes',-18.9,3.50,0,0,-.1);
-        box(-18.9,.45,.60,6.80);
-        // Freestanding 2.2 m shelf island in Records Annex (creates authentic aisle + tall-occluder fade test!)
-        add('prop_boxes_tall',-15.50,.85,0,0,.08,0,1,{tall:true});
-        add('shelf',-15.50,1.90,0,0,Math.PI/2,0,1,{tall:true});
-        add('files',-15.50,2.95,0,0,0);
-        box(-15.50,1.90,.62,2.75);
-        // Empty desk with personality #2 tucked flush against west wall north of archive shelves
-        add('prop_empty_desk',-18.48,-6.20,1.44,2.16,Math.PI/2,0,1,{sx:1.2,sy:1.2,sz:1.0});
-        // Flat floor cables & spilled papers in the annex aisle
-        add('walk_cables',-17.4,-1.2,0,0,Math.PI/2,0,1.1,{flat:true});
-        add('prop_paper_pile',-17.3,2.3,0,0,.45,0,.62,{flat:true});
-        break;
-      case 'meeting':
-        // 1.2x game-scale meeting table and chairs; presentation screen against the east wall.
-        add('table',16.2,.3,0,0,0,0,.984);
-        add('prop_paper_pile',16.15,.55,0,0,.22,.91,.62);
-        add('prop_wilted_plant',16.25,-.12,0,0,.4,.91,.78);
-        for (const sign of [-1,1]) for (const side of [-1,1])
-          add('chair',16.2+.73*sign,.3+.42*side,0,0,-sign*Math.PI/2,0,1.056);
-        box(16.2,.3,2.06,1.68);
-        add('screen',18.935,.26,.53,1.55,-Math.PI/2,0,1,{tall:true});
-        add('prop_plant',15.08,-3.00,.48,.48,0,0,.88);
-        // Coat rack flush west of south Meeting Wing desk (16.4 - 1.08 = 15.32)
-        add('prop_coat_rack',15.04,3.60,.56,.56,.18,0,1,{tall:true});
-        // Archive stacks along east wall cleanly clear of Meeting desks (flush to x = 19.20)
-        add('prop_boxes_tall',18.92,-5.45,0,0,-.06,0,1,{tall:true});
-        add('prop_boxes',18.92,-6.00,0,0,.1);
-        box(18.92,-5.72,.56,1.12);
-        add('prop_boxes_tall',18.92,6.05,0,0,.05,0,1,{tall:true});
-        add('prop_boxes',18.92,6.60,0,0,-.12);
-        box(18.92,6.32,.56,1.12);
-        // Flat floor cables under meeting table
-        add('walk_cables',16.2,.3,0,0,Math.PI/2,0,1.15,{flat:true});
-        break;
+    const c = byId[a.id];
+    for (const [u, v, style] of a.desks || []) {
+      const x = u / px, z = v / px;
+      c.desks.push({ x, z, style, ry: 0, hero: style === 'y2009_1' });
+      if (c.desks.some(d => eq(d.x, x - PITCH) && eq(d.z, z))) c.bridges.push([x - PITCH / 2, z]);
+    }
+    for (const d of c.desks) {
+      if (c.desks.some(p => eq(p.x, d.x - PITCH) && eq(p.z, d.z))) continue;
+      let end = d.x;
+      while (c.desks.some(p => eq(p.x, end + PITCH) && eq(p.z, d.z))) end += PITCH;
+      box((d.x + end) / 2, d.z, end - d.x + 2.16, 1.44, 'desk');
     }
   }
-  // Cabinets are part of the archive and accounts banks. Snap nearby pots
-  // to their host islands so small art gaps never become pathfinding traps.
-  for (const p of layout.environmentProps) {
-    if (p.id!=='plant') continue;
-    const x=p.x/px,z=p.y/px;
-    if (x>15) {
-      place('meeting','prop_plant',17.72,z<0?-3.00:3.60,.48,.48);
-    } else if(x>5) {
-      place('wellness','prop_plant',x>10?12.92:4.88,x>10?4.00:7.60,.48,.48);
-    } else {
-      place(x< -4?'accounts':'atrium','prop_plant',x< -4?-5.28:x,x< -4?-7.40:z,.48,.48);
-    }
+
+  // Helper to place props cleanly into a district chunk
+  function addProp(chunkId, key, x, z, w = 0, d = 0, ry = 0, y = 0, scale = 1, extra = {}) {
+    const c = byId[chunkId] || corrChunk;
+    const flat = !!extra.flat;
+    const tall = !!extra.tall;
+    c.props.push({ key, x, z, ry, y, scale, sx: extra.sx, sy: extra.sy, sz: extra.sz, flat, tall, variant: extra.variant || 0 });
+    if (w > 0 && d > 0) box(x, z, w, d, 'prop');
   }
-  return {areas,chunks,solids,X,Z};
+
+  const TALL_KEYS = new Set([
+    'server_rack', 'vending_machine', 'fridge_note', 'coat_rack', 'parking_light',
+    'fruit_tree', 'wellness_quiet_pod', 'cable_waterfall', 'gate_hidden_cabinet',
+    'ticket_booth', 'cabinet', 'water_cooler', 'offline_lamp', 'wellness_sad_lamp',
+    'prop_boxes_tall', 'prop_coat_rack', 'landmark_mailsorter', 'shelf', 'fridge',
+  ]);
+  const FLAT_KEYS = new Set([
+    'paper_drift', 'wellness_yoga_mat', 'putting_mat', 'baseball_base', 'wheel_boot',
+    'giant_logo', 'walk_cables', 'welcome', 'yoga',
+  ]);
+  const WALL_DECAL_KEYS = new Set([
+    'birthday_banner', 'hang_cat_high', 'kpi_frame', 'gauge', 'skyline_window',
+    'founder_portrait', 'wellness_fun_banner',
+  ]);
+
+  // 6. Convert all 208 placements from START_AREA_LAYOUT at 80 px = 1 m
+  const specs = layout.assetSpecs || {};
+  for (const p of layout.placements || []) {
+    const mx = p.x / px, mz = p.y / px;
+    const spec = specs[p.prop] || { solid: false, mount: 'floor', fp: [0, 0, 0] };
+    const chunkId = ownerOf(mx, mz, p.district);
+    const mount = p.mount || spec.mount || 'floor';
+
+    // Wall-mounted posters/windows go into the chunk's decal list
+    if (WALL_DECAL_KEYS.has(p.prop) || mount === 'wall') {
+      byId[chunkId].decals.push({ prop: p.prop, x: mx, z: mz, variant: p.variant || 0 });
+      continue;
+    }
+
+    // Tabletop ornaments sit elevated above their host table
+    if (mount === 'tabletop') {
+      const ty = p.prop === 'cake_slice' ? 0.88 : 0.92;
+      addProp(chunkId, p.prop, mx, mz, 0, 0, (p.variant || 0) * 0.4, ty, 1, { flat: false, tall: false, variant: p.variant });
+      continue;
+    }
+
+    const solid = p.solid !== undefined ? !!p.solid : !!spec.solid;
+    const [fpW, fpBack, fpFront] = spec.fp || [0, 0, 0];
+    let colW = solid ? fpW / px : 0;
+    let colD = solid ? (fpBack + fpFront) / px : 0;
+    const colZ = solid ? mz - (fpBack - fpFront) / (2 * px) : mz;
+
+    // Orient props cleanly to match their district architecture
+    let ry = 0;
+    if (p.prop === 'car_compact_campus') {
+      // Dave's famous diagonal car (#64 in 2D) is parked askew across two spaces!
+      ry = p.id === 'car_compact_campus-64' ? 0.34 : (p.y < -1500 ? 0 : Math.PI);
+    } else if (p.prop === 'sofa' && chunkId === 'lobby' && mx > -2.5) {
+      ry = -Math.PI / 2;
+    } else if (p.prop === 'exec_credenza') {
+      ry = -Math.PI / 2;
+    } else if (p.prop === 'cart_corral') {
+      ry = Math.PI / 2;
+    } else if (p.prop === 'vending_machine' && mx < -30) {
+      ry = Math.PI / 2;
+    } else if (p.prop === 'vending_machine' && mx > 40) {
+      ry = -Math.PI / 2;
+    }
+
+    // Game-scale 1.2x on sit-at furniture (tables, sofas, chairs, desks)
+    const sitAt = p.prop === 'conference_table' || p.prop === 'table_round' || p.prop === 'sofa' ||
+      p.prop === 'visitor_chair' || p.prop === 'executive_desk' || p.prop === 'reception_counter';
+    const scale = sitAt ? 1.12 : 1.0;
+
+    // Keep collision footprints compact enough that all 2D-validated routes stay >= 1.2 m open
+    if (solid) {
+      colW = Math.min(colW, 2.8);
+      colD = Math.min(colD, 1.45);
+    }
+
+    addProp(chunkId, p.prop, mx, colZ, colW, colD, ry, 0, scale, {
+      flat: FLAT_KEYS.has(p.prop),
+      tall: TALL_KEYS.has(p.prop),
+      variant: p.variant || 0,
+    });
+  }
+
+  // 7. Signature architectural additions requested for each district:
+  // Lobby Reception Desk (from officeLoop.workstations 'reception' at x=392, y=-498)
+  addProp('lobby', 'reception_counter', 4.90, -6.22, 3.60, 0.90, 0, 0, 1.12, { tall: false });
+  // Lobby welcome mat + Supply Closet accent boxes near hidden cabinet (-8.85, 2.80)
+  addProp('lobby', 'welcome', 0.0, -3.70, 0, 0, 0, 0, 1.0, { flat: true });
+  addProp('lobby', 'prop_coat_rack', -8.85, 1.65, 0.45, 0.45, 0.2, 0, 1.0, { tall: true });
+
+  // Parking Lot Ticket Booth right inside the Parking entrance (clear of gate at -12.0, -9.0)
+  addProp('parking', 'ticket_booth', -14.10, -8.35, 1.15, 1.15, Math.PI / 2, 0, 1.0, { tall: true });
+
+  // Server Room overhead cable trays (non-blocking visual landmarks above the rack aisles!)
+  byId.server.trays.push(
+    { x: 5.5, z: -26.2, w: 22.0, d: 0.45, y: 2.30 },
+    { x: 5.5, z: -22.2, w: 22.0, d: 0.45, y: 2.30 },
+    { x: 5.5, z: -18.2, w: 18.0, d: 0.45, y: 2.30 },
+    { x: 1.5, z: -22.2, w: 0.45, d: 9.2, y: 2.30 },
+    { x: 11.5, z: -22.2, w: 0.45, d: 9.2, y: 2.30 }
+  );
+
+  // Conference Rooms: 3 mounted projector screens inside SYNERGY, BANDWIDTH, ALIGNMENT pods
+  for (const pxCenter of [32.0, 41.0, 50.0]) {
+    addProp('conference', 'projector_screen', pxCenter, 22.25, 0, 0, 0, 0, 1.0, { tall: true });
+  }
+
+  // Bullpen clutter: cable bundles under pods + archive stacks by north wall
+  addProp('bullpen', 'prop_boxes_tall', 26.2, -12.55, 0.56, 0.56, 0.06, 0, 1.0, { tall: true });
+  addProp('bullpen', 'prop_boxes', 26.8, -12.55, 0.48, 0.48, -0.08, 0, 1.0);
+  addProp('bullpen', 'prop_coat_rack', 17.0, -12.50, 0.52, 0.52, 0.3, 0, 1.0, { tall: true });
+
+  // Break Room clutter: extra archive box & paper drift near kitchenette
+  addProp('breakroom', 'prop_boxes', -26.0, -0.60, 0.50, 0.50, 0.1, 0, 1.0);
+
+  return {
+    areas,
+    chunks,
+    solids,
+    floorRects,
+    gates,
+    bounds: { x0, x1, z0, z1 },
+    X: Math.max(Math.abs(x0), Math.abs(x1)),
+    Z: Math.max(Math.abs(z0), Math.abs(z1)),
+  };
 };
 
-// One shared carpet. Paint only flat markings here, never obstacles.
-window.campusFloor = function(T,layout) {
-  const canvas=document.createElement('canvas');
-  canvas.width=layout.width;canvas.height=layout.height;
-  const ctx=canvas.getContext('2d');
-  ctx.translate(canvas.width/2,canvas.height/2);
-  ctx.fillStyle='#456070';
-  ctx.fillRect(-layout.width/2,-layout.height/2,layout.width,layout.height);
-  for (const a of layout.departments){
-    ctx.fillStyle='#'+a.color.toString(16).padStart(6,'0')+'52';
-    ctx.fillRect(a.x-a.width/2,a.y-a.height/2,a.width,a.height);
-  }
-  for(const c of layout.corridors){
-    ctx.fillStyle='#506D79';
-    ctx.fillRect(c.x-c.width/2,c.y-c.height/2,c.width,c.height);
-  }
-  for(const a of layout.departments){
+// Shared campus floor canvas: paints ONLY the 31 real floor rectangles with district-specific
+// Clean 3D textures (vinyl, carpet, asphalt bays, kitchen tiles, server grid + circuit tape,
+// oak parquet, cork) while leaving negative space between wings in deep devlog navy.
+window.campusFloor = function(T, layout, high = false) {
+  const b = layout.bounds;
+  const cw = high ? 4096 : 2048;
+  const ch = Math.round(cw * (b.height / b.width));
+  const sx = cw / b.width;
+  const sy = ch / b.height;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext('2d');
+
+  // Deep navy void outside floor polygons
+  ctx.fillStyle = '#171C35';
+  ctx.fillRect(0, 0, cw, ch);
+
+  const tx = x => (x - b.x) * sx;
+  const ty = y => (y - b.y) * sy;
+
+  const MAT_FILL = {
+    vinyl:      '#546D7A',
+    carpet:     '#435D6C',
+    asphalt:    '#2A3244',
+    kitchen:    '#6A7D7B',
+    server:     '#222E40',
+    conference: '#396166',
+    executive:  '#6A5342',
+    wellness:   '#7F745C',
+    wood:       '#7B6550',
+  };
+
+  // 1. Paint each of the 31 real floor rectangles + crisp subtle architectural tile grid
+  for (const f of layout.floors || []) {
+    const x = tx(f.x), y = ty(f.y), w = f.width * sx, h = f.height * sy;
+    ctx.fillStyle = MAT_FILL[f.material] || '#456070';
+    ctx.fillRect(x, y, w, h);
+
     ctx.save();
-    ctx.translate(a.x,a.y);
-    if(a.id==='archives'||a.id==='meeting')ctx.rotate(Math.PI/2);
-    const y=a.id==='atrium'?151:a.id==='meeting'?183:a.id==='archives'?-72:a.id==='wellness'?210:0;
-    ctx.fillStyle='#BDD0BF';
-    ctx.font='24px Silkscreen';
-    ctx.textAlign='center';
-    ctx.fillText(a.name,0,y,330);
-    for(const side of [-1,1])ctx.fillRect(side*191-11,y-12,22,4);
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    if (f.material === 'kitchen') {
+      // Subtle ceramic checkerboard
+      const step = 48 * sx;
+      ctx.fillStyle = 'rgba(242, 215, 161, 0.08)';
+      for (let gx = x; gx < x + w; gx += step) {
+        for (let gy = y; gy < y + h; gy += step) {
+          if ((Math.floor((gx - x) / step) + Math.floor((gy - y) / step)) % 2 === 0) {
+            ctx.fillRect(gx, gy, step, step);
+          }
+        }
+      }
+    } else if (f.material === 'server') {
+      // Raised cool server floor tiles
+      const step = 64 * sx;
+      ctx.strokeStyle = 'rgba(131, 168, 154, 0.18)';
+      ctx.lineWidth = Math.max(1, 1.5 * sx);
+      for (let gx = x; gx < x + w; gx += step) {
+        ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
+      }
+      for (let gy = y; gy < y + h; gy += step) {
+        ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+      }
+    } else if (f.material === 'executive' || f.material === 'wood') {
+      // Warm oak plank lines
+      const step = 36 * sy;
+      ctx.strokeStyle = 'rgba(23, 28, 53, 0.16)';
+      ctx.lineWidth = Math.max(1, 1.2 * sx);
+      for (let gy = y; gy < y + h; gy += step) {
+        ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+      }
+    } else if (f.material === 'wellness') {
+      // Warm cork tile speckles
+      const step = 64 * sx;
+      ctx.strokeStyle = 'rgba(242, 215, 161, 0.12)';
+      ctx.lineWidth = Math.max(1, 1.2 * sx);
+      for (let gx = x; gx < x + w; gx += step) {
+        ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
+      }
+      for (let gy = y; gy < y + h; gy += step) {
+        ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+      }
+    } else if (f.material === 'vinyl' || f.material === 'carpet' || f.material === 'conference') {
+      const step = 96 * sx;
+      ctx.strokeStyle = 'rgba(255, 240, 207, 0.06)';
+      ctx.lineWidth = Math.max(1, 1.2 * sx);
+      for (let gx = x; gx < x + w; gx += step) {
+        ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
+      }
+      for (let gy = y; gy < y + h; gy += step) {
+        ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+      }
+    }
     ctx.restore();
   }
-  // A discovery is ink on the carpet, with no reward or collision in this step.
-  for(const d of layout.discoveries){
-    ctx.save();
-    ctx.translate(d.x,d.y);
-    ctx.rotate(-.2);
-    ctx.fillStyle='#FFF0CF';
-    ctx.fillRect(-15,-14,30,28);
-    ctx.fillStyle='#874C3B';
-    ctx.textAlign='center';
-    ctx.font='bold 22px sans-serif';
-    ctx.fillText(d.glyph,0,8);
-    ctx.restore();
+
+  // 2. Paint all 135 floorDecor markings (parking bays, crosswalks, server circuit tape, rugs, etc.)
+  for (const d of layout.floorDecor || []) {
+    const x = tx(d.x), y = ty(d.y), w = (d.width || 64) * sx, h = (d.height || 64) * sy;
+    if (d.kind === 'parking-bay' || d.kind === 'reserved-bay') {
+      ctx.strokeStyle = d.kind === 'reserved-bay' ? '#F2D7A1' : 'rgba(255, 240, 207, 0.65)';
+      ctx.lineWidth = Math.max(1.5, 4 * sx);
+      ctx.strokeRect(x, y, w, h);
+    } else if (d.kind === 'road-dashes') {
+      ctx.fillStyle = 'rgba(242, 215, 161, 0.65)';
+      ctx.fillRect(x, y, w, Math.max(2, h));
+    } else if (d.kind === 'crosswalk') {
+      ctx.fillStyle = 'rgba(255, 240, 207, 0.65)';
+      const stripes = 6, sw = w / (stripes * 2);
+      for (let i = 0; i < stripes; i++) ctx.fillRect(x + i * sw * 2, y, sw, h);
+    } else if (d.kind === 'lane-arrow') {
+      ctx.fillStyle = 'rgba(242, 215, 161, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(x, y + h * 0.5);
+      ctx.lineTo(x + w * 0.65, y);
+      ctx.lineTo(x + w * 0.65, y + h);
+      ctx.closePath();
+      ctx.fill();
+    } else if (d.kind === 'circuit-tape' || d.kind === 'server-light') {
+      ctx.fillStyle = d.kind === 'server-light' ? 'rgba(111, 168, 122, 0.42)' : 'rgba(131, 168, 154, 0.45)';
+      ctx.fillRect(x, y, Math.max(2, w), Math.max(2, h));
+    } else if (d.kind === 'rug' || d.kind === 'team-rug' || d.kind === 'welcome-rug' || d.kind === 'wellness-island') {
+      ctx.fillStyle = d.kind === 'wellness-island' ? 'rgba(131, 168, 154, 0.35)' :
+        d.kind === 'welcome-rug' ? 'rgba(48, 55, 80, 0.55)' : 'rgba(62, 119, 117, 0.32)';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(242, 215, 161, 0.45)';
+      ctx.lineWidth = Math.max(1.5, 3 * sx);
+      ctx.strokeRect(x, y, w, h);
+    } else if (d.kind === 'staff-tape' || d.kind === 'cable-cover' || d.kind === 'microwave-queue') {
+      ctx.fillStyle = d.kind === 'staff-tape' ? 'rgba(242, 215, 161, 0.5)' : 'rgba(23, 28, 53, 0.42)';
+      ctx.fillRect(x, y, Math.max(2, w), Math.max(2, h));
+    } else if (d.kind === 'light-pool' || d.kind === 'window-shape') {
+      ctx.fillStyle = 'rgba(255, 240, 207, 0.10)';
+      ctx.fillRect(x, y, w, h);
+    }
   }
-  const map=new T.CanvasTexture(canvas);
-  map.encoding=T.sRGBEncoding;
-  map.anisotropy=4;
+
+  // Executive Corner Office plush russet rug + putting green strip
+  ctx.fillStyle = 'rgba(135, 76, 59, 0.48)';
+  ctx.fillRect(tx(3700), ty(-2150), 580 * sx, 680 * sy);
+  ctx.strokeStyle = 'rgba(242, 215, 161, 0.55)';
+  ctx.lineWidth = Math.max(2, 4 * sx);
+  ctx.strokeRect(tx(3700), ty(-2150), 580 * sx, 680 * sy);
+
+  // 3. Crisp painted district names on the floor (quiet sage-cream so Bills still pop on top)
+  ctx.fillStyle = 'rgba(255, 240, 207, 0.55)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const fontPx = Math.max(11, Math.round(34 * sx));
+  ctx.font = `700 ${fontPx}px Silkscreen, monospace`;
+  for (const a of layout.departments || []) {
+    const cx = tx(a.tour ? a.tour[0] : a.x);
+    const cy = ty((a.tour ? a.tour[1] : a.y) + 125);
+    ctx.fillText(a.shortName.toUpperCase(), cx, cy);
+  }
+
+  // 4. Crisp short floor labels from layout.labels (e.g. ONE WAY?, SYNERGY, BANDWIDTH, ALIGNMENT, LIFTS)
+  const smallPx = Math.max(8, Math.round(20 * sx));
+  ctx.font = `700 ${smallPx}px Silkscreen, monospace`;
+  ctx.fillStyle = 'rgba(242, 215, 161, 0.72)';
+  for (const l of layout.labels || []) {
+    const text = (l.text || '').replace(/\n/g, ' ');
+    if (!text) continue;
+    ctx.fillText(text, tx(l.x), ty(l.y));
+  }
+
+  const map = new T.CanvasTexture(canvas);
+  map.encoding = T.sRGBEncoding;
+  map.anisotropy = 4;
   return map;
 };
 
 window.campusStart = function(params) {
-  const id=params.get('spot') || (params.get('diag')==='1'?'busy':'atrium');
-  const a=OFFICE_LAYOUT.departments.find(d=>d.id===id);
-  // Close portrait scan, 25 cm spacing. Records looks into the Accounts desk bank.
-  const [x,z]=id==='busy'?[-1400,-160]:a?.tour||OFFICE_LAYOUT.spawn;
-  return {x:x/OFFICE.pixels,z:z/OFFICE.pixels,face:OFFICE.start.face};
+  const spot = params.get('spot') || (params.get('diag') === '1' ? 'busy' : 'lobby');
+  const tour = OFFICE_LAYOUT.tour || {};
+  let pt = tour[spot];
+  if (!pt) {
+    const d = (OFFICE_LAYOUT.departments || []).find(a => a.id === spot);
+    pt = d ? d.tour : OFFICE_LAYOUT.spawn;
+  }
+  return { x: pt[0] / OFFICE.pixels, z: pt[1] / OFFICE.pixels, face: OFFICE.start.face };
 };
