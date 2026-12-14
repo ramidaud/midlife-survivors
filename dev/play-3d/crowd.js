@@ -197,11 +197,11 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
     batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
   }
   // An opened age gate frees new floor: rebuild the open map and re-flood (Claude, Dec 14).
-  function refresh() {
+  function refresh(reset=false) {
     // Only gate rectangles can change. Recheck their padded cells together.
     for (let j=0;j<room.gates.length;j++) {
       const g=room.gates[j];
-      if (!g.open || g._routed) continue;
+      if (!reset && (!g.open || g._routed)) continue;
       const x0=Math.floor((g.x-g.w/2-BILL_R-left)/cell), x1=Math.ceil((g.x+g.w/2+BILL_R-left)/cell);
       const z0=Math.floor((g.z-g.d/2-BILL_R-top)/cell), z1=Math.ceil((g.z+g.d/2+BILL_R-top)/cell);
       for (let z=z0;z<=z1;z++) for (let x=x0;x<=x1;x++) {

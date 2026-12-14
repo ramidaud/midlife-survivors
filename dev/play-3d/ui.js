@@ -1,0 +1,360 @@
+// Step 7. The office owns simulation. This layer owns navigation and presentation.
+function shiftPreferences(params) {
+  const prefs={sound:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+    lefty:false,stick:'zone',tilt:true};
+  try {Object.assign(prefs,JSON.parse(localStorage.getItem('midlife.3d.settings')));} catch {}
+  if (params.has('tilt')) prefs.tilt=params.get('tilt')!=='0';
+  if (params.get('diag')==='1' && !params.has('tilt')) prefs.tilt=true;
+  return prefs;
+}
+
+// Store the original gate state before createRun applies an age override.
+// Rewind leaves through the office's own slide code. Preserve ?gates=open.
+function captureDoors(room) {
+  const initial=room.gates.map(g=>g.open);
+  const indicators=[];
+  room.scene.traverse(o=>{
+    if (o.isMesh && o.position.y===2.33 && o.parent &&
+        room.gates.some(g=>g.x===o.parent.position.x && g.z===o.parent.position.z))
+      indicators.push([o.material,o.material.color.clone()]);
+  });
+  return ()=>{
+    room.gates.forEach((g,i)=>{
+      g._routed=g.open=initial[i];g._anim=g.open?1:0;g._opening=true;
+    });
+    room.tick(0);
+    for (const g of room.gates) g._opening=false;
+    for (const [mat,color] of indicators) mat.color.copy(color);
+  };
+}
+
+// Use the body skin once more, drawing only grazing angles behind opaque geometry.
+function crowdOutline(root,crowd,renderer) {
+  const T=THREE;
+  let body;
+  root.traverse(o=>{
+    if (o.isSkinnedMesh && o.material.side===T.DoubleSide &&
+        (!body || o.geometry.attributes.position.count>body.geometry.attributes.position.count)) body=o;
+  });
+  if (!body) return;
+  const ink=new T.MeshBasicMaterial({color:getComputedStyle(document.body).getPropertyValue('--ms-accent').trim(),
+    transparent:true,depthWrite:false,depthFunc:T.GreaterDepth,skinning:true,morphTargets:!!body.morphTargetInfluences});
+  ink.onBeforeCompile=s=>{
+    s.vertexShader='varying float rim;\n'+s.vertexShader.replace('#ifdef USE_ENVMAP','#if 1')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normal*.016;')
+      .replace('#include <project_vertex>','#include <project_vertex>\nrim=abs(normalize(normalMatrix*objectNormal).z);');
+    s.fragmentShader='varying float rim;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',
+      '#include <clipping_planes_fragment>\nif(rim>.48)discard;');
+  };
+  // Where available, stencil isolates crowd pixels from the rig's own depth.
+  if(renderer.getContext().getContextAttributes().stencil){
+    const mark=ref=>o=>{
+      if(o.isMesh)Object.assign(o.material,{stencilWrite:true,stencilRef:ref,stencilZPass:T.ReplaceStencilOp});
+    };
+    crowd.mesh.traverse(mark(1));
+    root.traverse(mark(0));
+    Object.assign(ink,{stencilWrite:true,stencilRef:1,stencilFunc:T.EqualStencilFunc,stencilWriteMask:0});
+  }
+  const outline=new T.SkinnedMesh(body.geometry,ink);
+  outline.bind(body.skeleton,body.bindMatrix);
+  outline.morphTargetInfluences=body.morphTargetInfluences;
+  outline.frustumCulled=false;
+  outline.name='Crowd rim';
+  body.add(outline);
+  return outline;
+}
+
+function createShiftUI({room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
+                         keys,release,retry,aim,stage,preview,test,resetTime}) {
+  const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+  const screen=$('#screen'),marker=$('#marker'),bar=$('#herohp'),age=$('#age'),clock=$('#clock'),
+    score=$('#score'),xp=$('#xpfill'),hint=$('#hint');
+  const {camera}=room,point=new THREE.Vector3(),diag=params.get('diag')==='1';
+  const outline=crowdOutline(rig.root,crowd,room.renderer);
+  const cards=all('#cards button'),pick=$('#pick'),skip=$('#skip'),end=$('#endshift');
+  const formatter=new Intl.NumberFormat('en-US');
+  const weapons=[
+    ['coffee','Coffee Splash','M4 7h13v9l-3 4H7l-3-4z M17 9h4v5h-4 M8 2v2m5-2v2'],
+    ['dadJoke','Dad Joke','M3 3h18v13H11l-5 5v-5H3z M7 9q5 8 10 0'],
+    ['wordNo','The Word “No.”','M12 2a10 10 0 1 1-.01 0 M5 5l14 14'],
+    ['remote','TV Remote','M6 2h12v20H6z M9 6h2m2 0h2m-6 5h6m-6 5h6'],
+    ['spreadsheet','Spreadsheet','M2 3h20v18H2z M2 9h20M2 15h20M9 3v18M16 3v18'],
+    ['podcast','Podcast at 2x','M9 4q3-4 6 0v8q-3 4-6 0z M5 10q0 15 14 0M12 18v4']
+  ];
+  function icon(path) {
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="'+path+'"/></svg>';
+  }
+  function slots(){
+    $('.slots').innerHTML=weapons.filter(([k])=>k==='coffee'||hero[k]).map(([,name,path])=>
+      '<span class="slot" role="img" aria-label="'+name+'" title="'+name+'">'+icon(path)+'</span>').join('');
+  }
+  let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
+  let drift=0,pull=0,old={},hintUntil=0,padHeld=false;
+  let best=0,seen=false;
+  try {best=Number(localStorage.getItem('midlife.3d.best'))||0;seen=!!localStorage.getItem('midlife.3d.walked');} catch {}
+  const pad={x:0,y:0};
+  const info={
+    shift:['The Office','The 9-to-5er · Ages 40 to 65\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
+    shop:['Shop','The office shop is closed for this shift. Pick up gems to earn perks while you work.'],
+    help:['How to play','Drag low on the screen or move with WASD, arrow keys or a stick. Coffee fires by itself.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age 65.']
+  };
+  function settings(){
+    document.body.classList.toggle('calm',prefs.motion);
+    screen.classList.toggle('lefty',prefs.lefty);
+    screen.classList.toggle('fixed',prefs.stick==='fixed');
+    for(const b of all('[data-toggle]')){
+      const on=prefs[b.dataset.toggle];
+      b.setAttribute('aria-pressed',on);b.querySelector('.switch').classList.toggle('on',on);
+    }
+    for(const b of all('.seg button')){
+      const key=b.parentElement.dataset.setting;
+      const on=(key==='quality'?quality:prefs[key])===b.textContent.toLowerCase();
+      b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);
+    }
+  }
+  function save(){
+    try {localStorage.setItem('midlife.3d.settings',JSON.stringify(prefs));} catch {}
+    settings();
+  }
+  async function setQuality(value){
+    if (value===quality || await changeQuality(value)){
+      prefs.quality=quality=value;save();
+    } else $('#settings h2').textContent='Could not load quality';
+  }
+  settings();
+  $('#tools').hidden=params.get('dev')!=='1'||diag;
+  function disarm(){
+    confirmUntil=0;end.classList.remove('armed');$('#endshift-help').textContent='Clock out now.';
+  }
+  function show(next){
+    release();keys.clear();disarm();
+    state=screen.dataset.screen=next;
+    const running=state==='run';
+    for (const el of all('.layer')) el.classList.toggle('on',el.id===(running?'hud':state));
+    screen.classList.remove('hurt');
+    marker.hidden=!running||preview||promoting;
+    if (outline) outline.visible=running;
+    dirty=true;
+    if (running) {
+      old.hp=undefined;stage.focus({preventScroll:true});resetTime();
+    } else {
+      const layer=$('#'+state);
+      const focus=state==='levelup'?cards[0]:layer.querySelector('.primary');
+      layer.scrollTop=0;
+      focus?.focus({preventScroll:true});
+    }
+  }
+  function pause(){
+    if(state!=='run'||preview)return;
+    $('#p-age').textContent=Math.floor(run.age);
+    $('#p-paid').textContent=run.paid;$('#p-level').textContent=hero.level;
+    show('pause');
+  }
+  function begin(){
+    if(!seen&&!diag&&!test&&!preview){
+      hint.textContent=document.body.classList.contains('touch')?
+        (prefs.stick==='fixed'?'Drag the ring to walk.':'Drag anywhere low to walk.'):'Move with WASD, arrows or a stick.';
+      hint.hidden=false;hintUntil=run.seconds+5;seen=true;
+      try{localStorage.setItem('midlife.3d.walked','1');}catch{}
+    }
+    camera.zoom=1;look.project();aim(10);slots();show('run');
+  }
+  function navigate(to){
+    if(to==='back') to=state==='pause'?'run':parent;
+    if(to==='pause')return state==='run'?pause():show('pause');
+    if(to==='run')return state==='title'?begin():show('run');
+    if(to==='title'&&state==='results') {
+      promoting=false;
+      retry();old={};hint.hidden=true;
+      camera.zoom=1;look.project();aim(10);
+    }
+    if(to==='settings'||info[to]||to==='scores'){
+      parent=state;
+      if(to!=='settings'){
+        const [title,text]=info[to]||['Scores','Best on this device · '+formatter.format(best)];
+        $('#info h2').textContent=title;$('#detail').textContent=text;to='info';
+      }
+    }
+    show(to);
+  }
+  const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  function finish(killer){
+    const retired=!killer;
+    const points=formatter.format(run.score);
+    $('#results .kicker').textContent=retired?'RETIREMENT':'END OF SHIFT';
+    $('.death').textContent=points+' points · Age '+Math.floor(run.age);
+    $('.joke').textContent=run.result(killer);
+    $('#r-score').textContent=points;$('#r-age').textContent=run.age.toFixed(1);
+    $('#r-paid').textContent=run.paid;$('#r-level').textContent=hero.level;
+    $('#r-time').textContent=time(Math.floor(run.seconds));
+    if(!test&&!diag&&run.score>best){
+      best=run.score;
+      try{localStorage.setItem('midlife.3d.best',best);}catch{}
+    }
+    pull=0;show('results');
+  }
+  function promote(d){
+    deck=d;chosen=-1;pick.disabled=true;
+    for(const card of cards){
+      card.querySelector('svg')?.remove();
+      card.classList.remove('sel');card.setAttribute('aria-pressed',false);
+    }
+    deck.deal(cards);
+    for(const card of cards){
+      if(card.hidden)continue;
+      const title=card.firstChild.textContent;
+      const w=weapons.find(([,name])=>title.includes(name))||weapons[0];
+      card.insertAdjacentHTML('afterbegin',icon(w[2]));
+    }
+    $('#levelup .kicker').textContent='PROMOTION · LEVEL '+hero.level;
+    armedAt=performance.now()+450;
+    $('#levelup').classList.remove('armed');
+    setTimeout(()=>$('#levelup').classList.add('armed'),450);
+    show('levelup');
+  }
+  function resumePerk(){
+    promoting=false;camera.zoom=1;look.project();aim(10);slots();show('run');
+  }
+  function tap(e){
+    const b=e.target.closest('button');
+    if(!b||b.disabled||!$('#curtain').hidden)return;
+    if(state==='levelup'&&performance.now()<armedAt)return;
+    if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
+      if(navigator.vibrate)navigator.vibrate(8);else $('#hapt').click();
+    }
+    if(b.dataset.go)return navigate(b.dataset.go);
+    if(b.dataset.toggle){
+      const k=b.dataset.toggle;prefs[k]=!prefs[k];
+      if(k==='sound')effects.sound(prefs.sound);
+      if(k==='tilt'){look.setTilt(prefs.tilt);dirty=true;}
+      save();
+    } else if(b.closest('.seg')){
+      const value=b.textContent.toLowerCase();
+      if(b.parentElement.dataset.setting==='quality')return setQuality(value);
+      prefs.stick=value;save();
+    } else if(cards.includes(b)){
+      chosen=cards.indexOf(b);
+      cards.forEach((c,i)=>{c.classList.toggle('sel',i===chosen);c.setAttribute('aria-pressed',i===chosen);});
+      pick.disabled=false;
+      if(!e.detail)pick.focus();
+    } else if(b===pick&&chosen>=0){
+      deck.pick(chosen);resumePerk();
+    } else if(b===skip){
+      hero.hp=Math.min(OFFICE.player.hp,hero.hp+2);resumePerk();
+    } else if(b===end){
+      if(performance.now()<confirmUntil)return finish('quit');
+      confirmUntil=performance.now()+3000;end.classList.add('armed');
+      $('#endshift-help').textContent='Tap again to clock out.';
+      setTimeout(()=>{if(performance.now()>=confirmUntil)disarm();},3010);
+    } else if(b.id==='again'){
+      navigate('title');begin();
+    }
+  }
+  screen.addEventListener('click',tap);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  addEventListener('pagehide',pause);
+  addEventListener('pointerdown',()=>screen.classList.remove('nav'));
+  function move(dir){
+    const buttons=all('.layer.on button:not(:disabled)').filter(b=>!b.hidden);
+    const index=buttons.indexOf(document.activeElement);
+    buttons[(index+dir+buttons.length)%buttons.length]?.focus();
+  }
+  function back(){
+    if(state==='run')pause();
+    else if(['info','settings','pause'].includes(state))navigate('back');
+  }
+  addEventListener('keydown',e=>{
+    if(!state||preview||!$('#curtain').hidden)return;
+    const k=e.key.toLowerCase();
+    if(k==='escape'||k==='p'){if(!e.repeat)back();e.preventDefault();return;}
+    if(state==='run'){
+      if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){keys.add(k);e.preventDefault();}
+      return;
+    }
+    screen.classList.add('nav');
+    if(e.repeat){e.preventDefault();return;}
+    if(k.startsWith('arrow')){move(['arrowleft','arrowup'].includes(k)?-1:1);e.preventDefault();}
+    if(state==='levelup'&&/^[123]$/.test(k))cards[+k-1].click();
+  });
+  function poll(){
+    const pads=navigator.getGamepads?.();
+    pad.x=pad.y=0;
+    for(let i=0;pads&&i<pads.length;i++){
+      const g=pads[i];if(!g)continue;
+      const hit=i=>g.buttons[i]?.pressed;
+      pad.x=g.axes[0]||0;pad.y=g.axes[1]||0;
+      const prev=hit(14)||hit(12)||pad.x<-.6||pad.y<-.6;
+      const next=hit(15)||hit(13)||pad.x>.6||pad.y>.6;
+      const held=prev||next||hit(0)||hit(1)||hit(9);
+      if(held&&!padHeld){
+        screen.classList.add('nav');
+        if(hit(9)||hit(1))back();
+        else if(state!=='run'){
+          if(hit(0))document.activeElement?.click();else move(prev?-1:1);
+        }
+      }
+      padHeld=held;break;
+    }
+  }
+  // Only a title drift and a short results pull need more than one menu frame.
+  const angle=OFFICE.view.elevation*Math.PI/180;
+  function frame(zoom,lift,slide=0){
+    camera.zoom=zoom;look.project();
+    look.follow(hero.x+slide,lift,hero.z+slide,Math.sin(angle),Math.cos(angle));
+    room.follow(hero.x,hero.z);
+  }
+  function push(t){
+    const k=prefs.motion?1:1-(1-t)**3;
+    frame(1+.32*k,OFFICE.body.hero*.44-k*camera.top*.44);
+  }
+  function animate(dt){
+    const update=dirty;dirty=false;
+    if(state==='title'&&(!prefs.motion||update)){
+      drift+=dt;rig.tick(hero,dt,false);
+      frame(.87,.75,prefs.motion?0:Math.sin(drift*.24)*.58);
+      return true;
+    }
+    if(state==='results'&&(pull<1||update)){
+      pull=prefs.motion?1:Math.min(1,pull+dt/1.2);
+      frame(.72+.28*(1-pull)**3,.46);
+      return true;
+    }
+    if(state==='levelup'&&update)push(1);
+    return update;
+  }
+  function route(){
+    if(run.doors.speaking||test)return;
+    let here;
+    for(const d of OFFICE_LAYOUT.departments){
+      if(Math.abs(hero.x*OFFICE.pixels-d.x)<=d.width/2&&Math.abs(hero.z*OFFICE.pixels-d.y)<=d.height/2){here=d;break;}
+    }
+    run.router.location(here,run.seconds);
+  }
+  function hud(){
+    if(state!=='run'||preview){dirty=false;return;}
+    const year=Math.floor(run.age),second=Math.floor(run.seconds),points=run.score;
+    if(year!==old.age)age.textContent=old.age=year;
+    if(second!==old.second){clock.textContent=time(second);old.second=second;}
+    if(points!==old.score)score.textContent=formatter.format(old.score=points);
+    if(hero.xp!==old.xp||hero.need!==old.need){
+      xp.style.transform='scaleX('+Math.min(1,hero.xp/hero.need)+')';old.xp=hero.xp;old.need=hero.need;
+    }
+    if(hero.hp!==old.hp){
+      const f=hero.hp/OFFICE.player.hp;old.hp=hero.hp;
+      bar.firstElementChild.style.transform='scaleX('+f+')';
+      bar.classList.toggle('low',f<.35);screen.classList.toggle('hurt',f<.35);
+    }
+    if(!hint.hidden&&(hero.walking||run.seconds>hintUntil))hint.hidden=true;
+    route();
+    point.set(hero.x,0,hero.z).project(camera);
+    const x=Math.round((point.x+1)*innerWidth/2),y=Math.round((1-point.y)*innerHeight/2);
+    if(x!==old.x||y!==old.y){marker.style.transform='translate('+x+'px,'+y+'px)';old.x=x;old.y=y;}
+    const diameter=Math.round(innerWidth*.49*camera.zoom/camera.right);
+    if(diameter!==old.diameter){marker.style.setProperty('--diameter',diameter+'px');old.diameter=diameter;}
+  }
+  return {start(){if(diag||preview||test)begin();else show('title');},quality:setQuality,
+    get running(){return state==='run';},get x(){return pad.x;},get y(){return pad.y;},
+    get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
+    beginPromotion(){promoting=true;marker.hidden=true;release();keys.clear();},push,promote,finish,
+    invalidate(){dirty=true;},poll,hud,animate};
+}
