@@ -1,4 +1,5 @@
-// Step 8. Only 3D progress belongs here. Never import a 2D account or saved shift.
+// Step 8. Only 3D progress belongs here. Step 9: counters come from the 3D career file
+// (a copy seeded once from the 2D save, Rami's pick Dec 14). Never write the 2D save here.
 function titleMenu(app, stage, prefs) {
   const $=s=>app.querySelector(s), all=s=>Array.from(app.querySelectorAll(s));
   const fmt=n=>Number(n).toLocaleString('en-US');
@@ -6,34 +7,28 @@ function titleMenu(app, stage, prefs) {
   const row=(title,line,id,icon='star')=>`<button class="row" ${id?'data-sheet="'+id+'"':'disabled'}>
     <span class="r-ico ${icon}"></span><span class="r-text"><b>${title}</b><small>${line}</small></span>
     ${id?'<span class="chev"></span>':''}</button>`;
-  let shifts=0,oldest=40,best=0,source,employee=0;
-  try {
-    shifts=Number(localStorage.getItem('midlife.3d.shifts'))||0;
-    oldest=Number(localStorage.getItem('midlife.3d.oldest'))||40;
-  } catch {}
-  function record(age){
-    shifts++;oldest=Math.max(oldest,Math.floor(age));
-    try {
-      localStorage.setItem('midlife.3d.shifts',shifts);
-      localStorage.setItem('midlife.3d.oldest',oldest);
-    } catch {}
-  }
-  function refresh(score){
-    best=score;
+  let shifts=0,oldest=40,best=0,coins=0,earned=0,source,employee=0,career=null;
+  function refresh(){
+    if(career){
+      const m=career.latest();
+      shifts=m.runsPlayed;oldest=Math.floor(m.bestAge);best=m.bestScore;coins=m.coins;
+      earned=Object.keys(m.achievements?.unlocked||{}).length;
+      $('#f-coins').textContent=fmt(coins)+'k';
+      // The dot means something is affordable right now.
+      $('#shop-dot').hidden=!META_SHOP.some(i=>!shopItemLocked(i,m)&&(m.ranks[i.id]||0)<i.maxRank&&shopPrice(i,m)<=coins);
+    } else $('#shop-dot').hidden=true;
     $('#f-badge').textContent=oldest;
     $('#f-hello').textContent=shifts||best?'Welcome back.':'Welcome, new hire.';
     $('#f-sub').textContent=shifts+' shifts · best '+fmt(best);
-    $('#shop-dot').hidden=true; // No 3D purchases yet.
     $('#file-panel .file-body').innerHTML=`<p class="hello">${$('#f-hello').textContent}</p>
       <ul class="feed"><li class="news"><span class="ft">NEWS</span><button class="link" data-sheet="news">Clock in from your home screen</button></li>
-      <li class="todo"><span class="ft">TO-DO</span>Survive to retirement at 65.</li></ul>
+      <li class="todo"><span class="ft">TO-DO</span>Survive to retirement at ${career&&window.retirementAge?retirementAge(career.latest()):65}.</li></ul>
       <div class="stats"><div><b>${oldest}</b>oldest age</div><div><b>${fmt(best)}</b>best score</div>
-      <div><b>—</b>401(k)</div><button data-sheet="ach"><b>—</b>achievements</button></div>
+      <div><b>${career?fmt(coins)+'k':'—'}</b>401(k)</div><button data-sheet="ach"><b>${career?earned:'—'}</b>achievements</button></div>
       <p class="foot">${shifts} shifts worked on this device</p>${row('CLOCK IN','Cloud saves coming soon.',null,'cloud')}`;
   }
   const sheets={
     file:()=>['HR','Your employee file',$('#file-panel .file-body').innerHTML],
-    shop:()=>['BENEFITS','Your 401(k)','<p>Coming soon to 3D</p>'+row('Employer Match','+2 max HP')+row('Home Espresso','Faster movement and firing')+row('Sleep On It','Swap your level-up choices')],
     scores:()=>['HR','Scores','Your best on this device · '+fmt(best)+'<p>Online rankings coming soon.</p>'],
     extras:()=>['HR','Extras','<button class="row" id="replay">Watch intro</button>'+row('Achievements','Performance record','ach')+row('Devlog','Latest memo','memo','memo')+
       '<a class="row" target="_blank" rel="noopener" href="https://discord.gg/E6N9j5tZe">Discord</a><a class="row" target="_blank" rel="noopener" href="https://ko-fi.com/ramidaud">Buy the dev a coffee</a>'+row('Credits','Behind the game','credits')+'<button class="row" data-go="help">How to play</button>'],
@@ -103,5 +98,6 @@ function titleMenu(app, stage, prefs) {
     const list=all((sheet.hidden?'':'#sheet ')+':is(button:not(:disabled),a)').filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
     list[(list.indexOf(document.activeElement)+Math.sign(key)+list.length)%list.length]?.focus();
   }
-  return {control,refresh,record,close,reset(){close();pick(-employee);}};
+  return {control,refresh,close,reset(){close();pick(-employee);},
+    useCareer(c){career=c;refresh();}};
 }

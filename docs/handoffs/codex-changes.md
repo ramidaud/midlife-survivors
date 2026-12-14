@@ -1,3 +1,19 @@
+## 2026-12-14 · Codex · Step 9 · Career save and 401(k) Shop
+
+Review `codex/play-3d-shop` from `origin/main` at `1d999d43`. Claude merges. This base has the step 7 title. When bringing in the separate step 8 title, keep SHOP routed to the benefits sheet and use the career's runsPlayed, bestAge and bestScore for the title counters.
+
+| Headless Chrome | After buying Employer Match | Ranked shift | Pay stub |
+| --- | --- | --- | --- |
+| Phone · 390 × 844 | [Shop](../../dev/play-3d/review/shop/phone-shop.jpg) | [Run](../../dev/play-3d/review/shop/phone-run.jpg) | [Results](../../dev/play-3d/review/shop/phone-stub.jpg) |
+| High · 1440 × 900 | [Shop](../../dev/play-3d/review/shop/desktop-shop.jpg) | [Run](../../dev/play-3d/review/shop/desktop-run.jpg) | [Results](../../dev/play-3d/review/shop/desktop-stub.jpg) |
+
+- Open `dev/play-3d/` for a one-time copy of `midlife_survivors_save_v1` into `midlife_survivors_3d_save_v1`. The original stayed byte-for-byte unchanged. `SAVE_SHARED` in `career.js` stays false. Settings migrate to settings3d, with earlier bests and run counts retained. After initialization only settings, purchases and completed shifts write. `?save=fresh` runs entirely in memory.
+- The shots use a seeded career with Middle Management, accelerated years and extra Coffee and Reading Glasses. The test increased the drop chance and magnet range after the run shots to exercise collection. Employer Match raised HP from 12 to 14. R on keyboard and X on a simulated standard controller replaced all three cards. Reload retained the purchase, payouts and unrelated fields. Touch, mouse, keyboard and simulated pad checks passed without console errors.
+- A separate fresh test retired at 65 with 75k paycheck, 19k birthday dividends and 4k Hustle Bonus. Score was 50,515 with zero kills because the 5k held back by taper still counts. Employer Match cost 8k, then 17k. Retry kept 14 HP. One Delayed Retirement rank ended at 70. Second Opinion restored 8 of 16 HP on a lethal hit. Both sizes passed.
+- Matched busy office samples against the base used a fixed 60 Hz clock, 40× years, 60 warm-up frames and 120 measured frames. Phone peak calls stayed at 34 and High at 42. Mean simulation plus render JS went from 1.12 to 0.75 ms on Phone and 1.14 to 0.85 ms on High. Treat timing differences as noise. Coins share the gem draw. The next milestone is the physical iPhone diagnostic.
+- Run `node dev/play-3d/tools/check-career.cjs`, `check-run.cjs` and `check-weapons.cjs` from the same tools directory. All passed. Checks cover the source lists, price and lock parity, all nine ranks, safe writes, the 55+ taper, 25-second Overtime years, waves and swarm events through age 80.
+- The 3D office pays ordinary drops, both Reply-All coins, five-year dividends, the paycheck and pre-55 distance and district bonuses. No 3D sources yet for named elites, breakable plants, boss drops and bonus chests (including the maxed chest fallback), Gold Watch, errands, Overtime side events or achievement rewards. Workload, Sprint and tax modifiers, medical copays and Lounge spending also have no 3D equivalent. The age-80 retirement offer belongs to Full Life.
+
 ## 2026-12-14 · Codex · Painted campus round 2
 
 Review branch `codex/office-painted-2`. Claude reviews and merges. The real iPhone test follows the merge.

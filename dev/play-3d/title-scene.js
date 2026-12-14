@@ -105,7 +105,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
   });
   function open(begin,best,kind){
     loadDouble();extras(false);land=begin;diag=kind==='title'||kind==='punch';first=null;
-    menu.refresh(best);menu.reset();measure();
+    menu.refresh();menu.reset();measure();
     aim(10);
     if(kind==='back'){
       phase('back');
