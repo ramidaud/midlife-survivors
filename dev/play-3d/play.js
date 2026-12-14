@@ -30,13 +30,25 @@
   look.setTilt(prefs.tilt);
   const {scene,camera,renderer,bounds}=room;
   const loader=new T.GLTFLoader();
-  const [game,swarm,phone]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
-    loader.loadAsync('models/bill-swarm.glb'),loader.loadAsync('models/spam-likely.glb'),room.load(),document.fonts.load('16px Silkscreen')]);
+  const crowdModels=new Map();
+  async function loadCrowd(q) {
+    if (!crowdModels.has(q)) {
+      const suffix=q==='high'?'-high':'';
+      const models=await Promise.all(['bill-swarm','spam-likely','late-night-donut'].map(async name=>{
+        const glb=await loader.loadAsync('models/'+name+suffix+'.glb');
+        return glb.scene.getObjectByProperty('isMesh',true).geometry;
+      }));
+      crowdModels.set(q,models);
+    }
+    return crowdModels.get(q);
+  }
+  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
+    loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
   const resetGates=captureDoors(room);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
     walking:false,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[];
-  const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,swarm.scene,hero,bills,phone.scene,effects);
+  const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
   const fresh={...hero};
   let elapsed=0, playing=false, celebration=0;
@@ -94,7 +106,9 @@
     playing=false;
     $('#curtain').hidden=false;
     try {
+      const nextModels=await loadCrowd(q);
       await room.setQuality(q);
+      crowd.setModels(nextModels);
       quality=q;
       resize();
       pressed('quality',q);
@@ -317,7 +331,7 @@
     for (const {x,z} of positions.slice(0,n)) {
       const b=reserve.pop();
       b.x=x; b.z=z; b.face=-Math.PI/4+(hero.x-x)*.13;
-      run.init(b,params.get('spam')==='1'?'spamCall':'bill');
+      run.init(b,params.get('donut')==='1'?'snackAttack':params.get('spam')==='1'?'spamCall':'bill');
       bills.push(b);
     }
     pay.textContent='Pay off '+bills.length;
@@ -405,7 +419,8 @@
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
   for (let i=0;i<spawn.max;i++) spawnBill(true);
-  if (bills.length) run.init(bills[0],'spamCall'); // warm both crowd passes
+  if (bills.length) run.init(bills[0],'spamCall');
+  if (bills.length>1) run.init(bills[1],'snackAttack');
   gems.push({x:0,z:0,age:0});
   renderer.compile(scene,camera);
   for (const name of ['Idle','Walking','Hurt','Level-up','Idle']) {
