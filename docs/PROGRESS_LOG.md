@@ -2766,3 +2766,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami still saw blocky dark smears on the floor in Warm Clean. Fix: Artie and the Bills no longer cast sun shadows (they get a soft blob shadow each, all drawn at once), and the furniture's shadows are drawn once instead of every frame. Nothing moving touches the shadow map now, so it can't smear, flicker or crawl.
 - Rami: the glitching was still about as bad, so **plain Clean 3D for now** and revisit later. Diorama and Warm Clean are parked, and CLAUDE.md doesn't change. The Antigravity brief is rewritten for plain Clean 3D (the paintings set layout, props and humor) and waits for Rami's review.
 - Rami said go on the Antigravity brief (Dec 14).
+
+## 2026-12-14: office sample room, first pass (Antigravity)
+- Antigravity built Step 1 of `dev/office-sample/`: the 20 by 14 m office in plain Clean 3D, windows on the far-left wall, a teal-and-cream wall with two doorways into a checkered corridor, wide lanes, Artie v07, up to 300 Swarm Bills and a Run test button. No game files touched.
+- A light 4:59 desk (3,720 triangles, reused for all 7 desks) and one shared kit for the landmarks: jammed copier with a paper spill, mail sorter, water cooler, plants and archive boxes.
+- Room totals are under budget: 15 draw calls (limit 30), about 33k triangles (limit 150k), 12 materials (the limit), 0.5 MB of models (limit 5 MB).
+- Claude checked it at laptop and phone sizes (no errors, same numbers) and put it live at midlifesurvivors.com/dev/office-sample/. The room reads clean but empty for now; decals, the window skyline and more props come in Step 2, after Rami's iPhone steadiness check.
