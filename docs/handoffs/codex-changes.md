@@ -400,3 +400,9 @@ Chrome, local pinned Three.js r128, 390 × 844 at x −17.5 m and z −2 m. Samp
 **Rami's iPhone gate is pending.** Run `dev/play-3d/?diag=1&spot=busy` on Phone. At 60 fps compare frames over 25 ms in both Normal rows with Empty screen and the lighter rows in that run. Then play from 40 to 45 to compare the pressure with 2D. Claude reviews and merges after Rami's OK.
 
 ready for Rami
+
+## 2026-12-14 · Spam Likely crowd model for review (Codex)
+
+- Built the Blender candidate on Rami's Mac in `studio/3d/Workshop/assets/spam-likely/`. The editable source and recipe stay there. See `build/review.png` at equal pixel heights and `build/Phone.png` for the 22/24 size comparison and four corners.
+- Checked the exported GLB against Swarm Bill. Height 0.4125 m, 958 triangles, 1,326 exported vertices, 60,104 bytes. One mesh, primitive and material. Six vertex colors, no textures, skins, morphs or clips. UV0 matches Bill's limb sides and reserves ID 5 for the navy screen.
+- Waiting for Rami's model review before bringing the GLB into the play page. Motion, CALL ENDED and the iPhone performance check are pending.
