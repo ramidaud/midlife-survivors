@@ -1093,12 +1093,14 @@ window.createOffice = function(stage, quality) {
 
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 15, 150);
 
-    ambient = new T.AmbientLight(0xffffff, 0.22);
+    // Part D: dial whole office down ~10% for richer Clean 3D contrast; ?light=old restores previous brightness
+    const oldLight = urlParams.get('light') === 'old';
+    ambient = new T.AmbientLight(0xffffff, oldLight ? 0.22 : 0.195);
     scene.add(ambient);
-    hemi = new T.HemisphereLight(col(P.paper), col(P.slateLight), 0.52);
+    hemi = new T.HemisphereLight(col(P.paper), col(P.slateLight), oldLight ? 0.52 : 0.46);
     scene.add(hemi);
 
-    sun = new T.DirectionalLight(0xfff4e0, 0.85);
+    sun = new T.DirectionalLight(0xfff4e0, oldLight ? 0.85 : 0.76);
     sun.position.set(-10, 24, -14);
     sun.target.position.set(0, 0, 0);
     sun.castShadow = true;
