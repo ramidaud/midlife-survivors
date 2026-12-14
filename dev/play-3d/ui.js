@@ -90,6 +90,11 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
   let pull=0,old={},hintUntil=0,padHeld=false;
+  let controller=false;
+  function tickHaptic(){
+    if(navigator.vibrate)navigator.vibrate(8);else $('#hapt').click();
+  }
+  career.listen(def=>run.router.reward(def,()=>{if(prefs.haptics)tickHaptic();}));
   let seen=career.meta.walked3d||career.meta.runsPlayed>0;
   const reroll=$('#reroll');
   const best=()=>career.latest().bestScore; // Step 9: the 3D career file
@@ -140,7 +145,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   // Confirm: the focused button, or the screen's one primary button.
   function activate(){
     const f=document.activeElement;
-    if(f?.matches('.mystery'))return;
+    if(f?.matches('.mystery,#earned-lines p'))return;
     if(f&&f.matches('.layer.on button:not(:disabled)'))return f.click();
     all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
   }
@@ -157,6 +162,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function show(next){
     release();keys.clear();disarm();
     state=screen.dataset.screen=next;
+    run.router.screen(next);
     if(state==='title'){
       const age=retirementAge(career.latest());
       for(const el of all('.retirement'))el.textContent=age;
@@ -183,6 +189,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     show('pause');
   }
   function begin(){
+    controller=false;
     if(!test&&!diag&&!preview)punchIn();
     if(!seen&&!diag&&!test&&!preview){
       hint.textContent=document.body.classList.contains('touch')?
@@ -223,9 +230,15 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     $('#r-score').textContent=points;$('#r-age').textContent=run.age.toFixed(1);
     $('#r-paid').textContent=run.paid;$('#r-level').textContent=hero.level;
     $('#r-time').textContent=time(Math.floor(run.seconds));
-    const m=!test&&!diag&&!preview?career.finish(run,killer):career.meta;
+    const m=!test&&!diag&&!preview?career.finish(run,killer,controller):career.meta;
     const rows=[['Paycheck',L.paycheck],['Coins (enemy drops)',L.drops],
-      ['Coins (elite/bonus)',L.bonus],['Birthday dividends',L.dividends],['Hustle Bonus',L.hustle]];
+      ['Coins (elite/bonus)',L.bonus],['Birthday dividends',L.dividends],['Hustle Bonus',L.hustle],
+      ['Achievements',L.newly?.reduce((sum,a)=>sum+a.reward,0)]];
+    $('#earned-lines').innerHTML=(L.newly||[]).map(a=>{
+      const line=a.id==='retired'?'You earned 10k for reaching retirement. Full Life is coming to 3D.':
+        ACH_END_LINES[a.id]||a.endLine||a.desc;
+      return `<p tabindex="0"><b>${a.name}</b> ${line}</p>`;
+    }).join('');
     $('#earnings').innerHTML=rows.filter(([,n],i)=>i<2||n).map(([label,n])=>
       `<div class="stub-row"><span>${label}</span><b>+${n}k</b></div>`).join('');
     $('#balance').textContent=formatter.format(m.coins)+'k';
@@ -263,7 +276,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(state==='levelup'&&performance.now()<armedAt)return;
     if(b.getAttribute('aria-disabled')==='true')return;
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
-      if(navigator.vibrate)navigator.vibrate(8);else $('#hapt').click();
+      tickHaptic();
     }
     if(b.dataset.shop){
       career.buy(META_SHOP.find(i=>i.id===b.dataset.shop),Number(b.dataset.price));
@@ -312,7 +325,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(lens.get()!==want)setCamera(want);
   },{passive:true});
   function move(dir){
-    const buttons=all('.layer.on button:not(:disabled),.layer.on .mystery').filter(b=>!b.hidden);
+    const buttons=all('.layer.on button:not(:disabled),.layer.on .mystery,.layer.on #earned-lines p').filter(b=>!b.hidden);
     const index=buttons.indexOf(document.activeElement);
     buttons[(index+dir+buttons.length)%buttons.length]?.focus();
   }
@@ -348,6 +361,8 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     for(let i=0;pads&&i<pads.length;i++){
       const g=pads[i];if(!g)continue;
       const hit=i=>g.buttons[i]?.pressed;
+      if(!controller&&(state==='run'||state==='pause'||state==='levelup')&&
+        (g.buttons.some(b=>b?.pressed)||g.axes.some(a=>Math.abs(a)>.5)))controller=true;
       // Left stick or d-pad walks. Standard mapping: 0 A, 1 B, 3 Y, 9 Start.
       pad.x=g.axes[0]||0;pad.y=g.axes[1]||0;
       if(state==='run'&&Math.hypot(pad.x,pad.y)<OFFICE.view.deadZone){
