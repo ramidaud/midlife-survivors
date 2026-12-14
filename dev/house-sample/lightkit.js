@@ -74,7 +74,7 @@
         l.intensity = a.intensity * s.w * k;
       }
     }
-    setPool(opts.pool || 3);
+    setPool(opts.pool != null ? opts.pool : 3); // pool 0 is valid (?lights=off)
     return { update, setPool, get size() { return slots.length; }, anchors };
   }
   window.LightKit = { create };
