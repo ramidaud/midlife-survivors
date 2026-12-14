@@ -54,6 +54,7 @@
   const uFinish = { value: 1.0 };   // Part C lighting finish uniform (1 = On, 0 = plain Soft)
   const uLoopTime = { value: 0.0 }; // Part D shared quiet-office animation clock (zero extra draw calls)
   let clockHandMesh = null;
+  let highSpinChair = null;
   let sharedDecalMat = null;
   const qualityGroups = { phone: null, high: null };
   const qualityStats = { phone: null, high: null };
@@ -424,14 +425,26 @@
     notepadLines: [520, 872, 240, 144],
   };
 
-  function makeDecalBuilder() {
+  const HIGH_ATLAS = {
+    wornLane:    [16,  16,  992, 224],
+    doorScuff:   [16,  256, 480, 240],
+    chairScuff:  [528, 256, 480, 240],
+    calFriday:   [16,  528, 224, 224],
+    okMugBadge:  [272, 528, 224, 224],
+    familyPhoto: [528, 528, 224, 224],
+    flyer1:      [784, 528, 224, 224],
+    flyer2:      [16,  784, 224, 224],
+    flyer3:      [272, 784, 224, 224],
+  };
+
+  function makeDecalBuilder(atlasMap = ATLAS) {
     const pos = [], nor = [], uv = [];
     const mat4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
     const tv = new T.Vector3(), tn = new T.Vector3(), nm = new T.Matrix3();
     const euler = new T.Euler(0, 0, 0, 'YXZ');
 
     function addSticker(key, w, h, x, y, z, rx, ry, rz) {
-      const r = ATLAS[key];
+      const r = atlasMap[key];
       const u0 = r[0] / 1024, u1 = (r[0] + r[2]) / 1024;
       const v1 = 1 - r[1] / 1024, v0 = 1 - (r[1] + r[3]) / 1024;
       const hw = w * 0.5, hh = h * 0.5;
@@ -807,10 +820,64 @@
     scene.add(cor);
   }
 
-  function buildRoomShellAndProps(propsScene, decalTex, skyTex) {
+  // Shared collision layout (100% identical on Phone and High; High never blocks or narrows a lane)
+  function buildCollisions() {
+    const wallT = 0.24;
+    block(ROOM.x0 - 1, ROOM.x1 + CORRIDOR + 1, ROOM.z0 - 1, ROOM.z0);
+    const segs = [[ROOM.z0, DOORS[0][0]], [DOORS[0][1], DOORS[1][0]], [DOORS[1][1], ROOM.z1]];
+    for (const [a, b] of segs) block(ROOM.x1, ROOM.x1 + wallT, a, b);
+    block(ROOM.x1 + CORRIDOR, ROOM.x1 + CORRIDOR + 1, ROOM.z0 - 1, ROOM.z1 + 1);
+
+    for (let i = 0; i < DESKS.length; i++) {
+      const d = DESKS[i];
+      if (Math.abs(d.ry) < 0.1) block(d.x - 0.92, d.x + 0.92, d.z - 0.44, d.z + 0.88);
+      else block(d.x - 0.92, d.x + 0.92, d.z - 0.88, d.z + 0.44);
+    }
+
+    const footprints = [
+      [3.2,   4.4,  0.46, 0.42], // copier
+      [-8.35, -6.35, 0.88, 0.36], // mail sorter
+      [9.55,  -1.25, 0.30, 0.54], // water cooler
+      [9.52,   0.65, 0.38, 0.82], // break counter
+      [9.42,   5.25, 0.28, 0.28], // coat rack
+      [-4.85, -6.52, 0.34, 0.34], // tall archive stack 1
+      [6.85,  -6.52, 0.34, 0.34], // tall archive stack 2
+      [4.35,   4.35, 0.28, 0.25], // archive boxes 1
+      [2.25,  -6.52, 0.28, 0.25], // archive boxes 2
+      [8.85,  -6.25, 0.28, 0.25], // archive boxes 3
+      [9.35,  -5.55, 0.26, 0.26], // dead floor plant
+      [9.35,   6.25, 0.26, 0.26], // live plant 1
+      [11.40, -5.85, 0.26, 0.26], // live plant 2
+      [11.40,  5.85, 0.26, 0.26], // live plant 3
+    ];
+    for (let i = 0; i < footprints.length; i++) {
+      const f = footprints[i];
+      block(f[0] - f[2], f[0] + f[2], f[1] - f[3], f[1] + f[3]);
+    }
+  }
+
+  function extractPropGroups(rootScene, keys) {
+    const groups = {};
+    rootScene.traverse(o => {
+      if (!o.isMesh) return;
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        if (o.name.startsWith(key)) {
+          if (!groups[key]) groups[key] = new T.Group();
+          groups[key].add(o.clone());
+          break;
+        }
+      }
+    });
+    return groups;
+  }
+
+  function buildRoomShell(decalTex, skyTex) {
     const merger = makeMerger();
     const W = ROOM.x1 - ROOM.x0, D = ROOM.z1 - ROOM.z0;
     const wallT = 0.24, wallH = 2.65;
+
+    buildCollisions();
 
     // 0. Floor slab plinth (well below y=0 so it never fights or shadows the floor) + lighter perimeter rim outside the walls
     const slabW = W + CORRIDOR + wallT * 2 + 0.24;
@@ -835,7 +902,6 @@
     for (let y = 1.92; y < 2.22; y += 0.14) {
       merger.addBox(W - 0.16, 0.025, 0.05, 0, y, ROOM.z0 + 0.01, 'mat_cream', { outline: false, motion: 2 });
     }
-    block(ROOM.x0 - 1, ROOM.x1 + CORRIDOR + 1, ROOM.z0 - 1, ROOM.z0);
 
     // 2. Far-right wall (x = +10): teal wainscot below, chair rail, cream plaster above, 2 doorways
     const segs = [[ROOM.z0, DOORS[0][0]], [DOORS[0][1], DOORS[1][0]], [DOORS[1][1], ROOM.z1]];
@@ -844,7 +910,6 @@
       merger.addBox(wallT, 1.02, len, ROOM.x1 + wallT / 2, 0, mid, 'mat_teal');
       merger.addBox(wallT + 0.04, 0.06, len, ROOM.x1 + wallT / 2, 1.02, mid, 'mat_slate_light');
       merger.addBox(wallT, wallH - 1.08, len, ROOM.x1 + wallT / 2, 1.08, mid, 'mat_cream');
-      block(ROOM.x1, ROOM.x1 + wallT, a, b);
     }
     for (const [a, b] of DOORS) {
       const len = b - a, mid = (a + b) / 2;
@@ -866,110 +931,20 @@
     merger.addBox(W + CORRIDOR + wallT * 2, 0.04, wallT + 0.04, CORRIDOR / 2, curbH, ROOM.z1 + wallT / 2, 'mat_slab_edge');
     merger.addBox(wallT, curbH, D + wallT * 2, ROOM.x0 - wallT / 2, 0, 0, 'mat_slate_light');
     merger.addBox(wallT + 0.04, 0.04, D + wallT * 2, ROOM.x0 - wallT / 2, curbH, 0, 'mat_slab_edge');
-    block(ROOM.x1 + CORRIDOR, ROOM.x1 + CORRIDOR + 1, ROOM.z0 - 1, ROOM.z1 + 1);
-
-    // 4. Extract named modular prop groups from office-props.glb (order longest keys first so prefixes match cleanly!)
-    const PROP_KEYS = [
-      'landmark_copier_paper', 'landmark_copier', 'landmark_mailsorter', 'landmark_cooler',
-      'prop_wilted_plant', 'prop_dead_plant', 'prop_plant',
-      'prop_boxes_tall', 'prop_boxes',
-      'prop_break_counter', 'prop_coat_rack', 'prop_paper_pile', 'prop_empty_desk', 'walk_cables',
-    ];
-    const propGroups = {};
-    propsScene.traverse(o => {
-      if (!o.isMesh) return;
-      for (let i = 0; i < PROP_KEYS.length; i++) {
-        const key = PROP_KEYS[i];
-        if (o.name.startsWith(key)) {
-          if (!propGroups[key]) propGroups[key] = new T.Group();
-          propGroups[key].add(o.clone());
-          break;
-        }
-      }
-    });
-
-    const mat4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
-    const upAxis = new T.Vector3(0, 1, 0), posV = new T.Vector3();
-    let placedObjects = 0;
-
-    function placeProp(key, x, y, z, ry, fp, opts = {}) {
-      const grp = propGroups[key];
-      if (!grp) return;
-      q.setFromAxisAngle(upAxis, ry);
-      mat4.compose(posV.set(x, y, z), q, sc);
-      merger.addObject(grp, mat4, Object.assign({ edgeAngle: 35 }, opts));
-      if (fp) block(x - fp[0], x + fp[0], z - fp[1], z + fp[1]);
-      placedObjects++;
-    }
-
-    // 5. Place empty desks with personality + desk paper piles + floor cables + collision footprints for ALL 7 desks
-    // (Occupied desks are mounted dynamically by ensureQuality() so Phone never downloads the 28k desk!)
-    for (let i = 0; i < DESKS.length; i++) {
-      const d = DESKS[i];
-      if (Math.abs(d.ry) < 0.1) block(d.x - 0.92, d.x + 0.92, d.z - 0.44, d.z + 0.88);
-      else block(d.x - 0.92, d.x + 0.92, d.z - 0.88, d.z + 0.44);
-      placedObjects++;
-
-      if (d.empty && propGroups.prop_empty_desk) {
-        q.setFromAxisAngle(upAxis, d.ry);
-        mat4.compose(posV.set(d.x, 0, d.z), q, sc);
-        merger.addObject(propGroups.prop_empty_desk, mat4, { edgeAngle: 35 });
-      }
-      if (d.piles) {
-        const c = Math.cos(d.ry), s = Math.sin(d.ry);
-        placeProp('prop_paper_pile', d.x - 0.56 * c - 0.12 * s, 0.76, d.z + 0.56 * s - 0.12 * c, d.ry + 0.12, null);
-      }
-      if (d.hero || i === 1 || i === 4 || i === 6) {
-        placeProp('walk_cables', d.x + 0.08, 0, d.z + 0.04, d.ry + i * 0.4, null, { walkthrough: true, outline: false });
-      }
-    }
-
-    // 6. Place the 3 landmarks, messy break area, coat rack, archive stacks, plants & dead plant (World Rules!)
-    placeProp('prop_wilted_plant', -4.4 - 0.72, 0.76, 4.5 + 0.14, 0.3, null);
-    placeProp('landmark_copier',       3.2,  0,  4.4,  0,            [0.46, 0.42]);
-    placeProp('landmark_copier_paper', 3.2,  0,  4.4,  0,            null, { motion: 1 });
-    placeProp('landmark_mailsorter',  -8.35, 0, -6.35, 0,            [0.88, 0.36]);
-    placeProp('landmark_cooler',       9.55, 0, -1.25, -Math.PI / 2, [0.30, 0.54]);
-
-    // Messy break area (counter + coffee maker + microwave + tower of mugs) between the two doors
-    placeProp('prop_break_counter',    9.52, 0,  0.65, -Math.PI / 2, [0.38, 0.82]);
-
-    // Tall coat rack right beside the lower doorway (Wall rule: taller than Artie, outline + shadow + blocks)
-    placeProp('prop_coat_rack',        9.42, 0,  5.25,  0.4,         [0.28, 0.28]);
-
-    // Archive boxes stacked by the walls: tall Wall-rule stacks + low Breakable-rule stacks (cream lids)
-    placeProp('prop_boxes_tall',      -4.85, 0, -6.52,  0,           [0.34, 0.34]);
-    placeProp('prop_boxes_tall',       6.85, 0, -6.52,  0,           [0.34, 0.34]);
-    placeProp('prop_boxes',            4.35, 0,  4.35, -0.15,        [0.28, 0.25]);
-    placeProp('prop_boxes',            2.25, 0, -6.52,  0.12,        [0.28, 0.25]);
-    placeProp('prop_boxes',            8.85, 0, -6.25, -0.25,        [0.28, 0.25]);
-
-    // Dead floor plant + live potted plants (Breakable rule: cream pot rim highlight on top)
-    placeProp('prop_dead_plant',       9.35, 0, -5.55,  0.6,         [0.26, 0.26]);
-    placeProp('prop_plant',            9.35, 0,  6.25,  0.4,         [0.26, 0.26]);
-    placeProp('prop_plant',           11.40, 0, -5.85,  0.2,         [0.26, 0.26]);
-    placeProp('prop_plant',           11.40, 0,  5.85,  1.1,         [0.26, 0.26]);
-
-    // Flat walk-through floor mats at the break area and copier (NO outline, NO shadow, never blocks!)
-    merger.addBox(1.05, 0.008, 2.75, 8.65, 0.002, -0.25, 'mat_teal',  { walkthrough: true, outline: false });
-    merger.addBox(1.25, 0.008, 1.45, 3.20, 0.002,  5.10, 'mat_slate', { walkthrough: true, outline: false });
-    placedObjects += 2;
 
     const built = merger.finalize();
     scene.add(built.group);
 
-    // 7. Add shared sticker sheet (1 draw call), 3-layer parallax city skyline (3 draw calls), and Part D quiet loops (3 draw calls)
+    // 4. Add shared sticker sheet (1 draw call), 3-layer parallax city skyline (3 draw calls), and Part D quiet loops (3 draw calls)
     const decals = buildDecals(decalTex);
     buildSkyline(skyTex);
     const loops = buildQuietLoops();
 
-    const totalRoomObjects = placedObjects + 4;
-    const perScreen = Math.round((totalRoomObjects * 77) / 280);
     baseRoomStats.calls = built.calls + 2 + 1 + 3 + loops.calls;
     baseRoomStats.tris = built.tris + 4 + decals.tris + 6 + loops.tris;
     baseRoomStats.materials = 7 + loops.materials;
-    baseRoomStats.objects = totalRoomObjects;
-    baseRoomStats.perScreen = perScreen;
+    baseRoomStats.objects = 36;
+    baseRoomStats.perScreen = 10;
   }
 
   function updateBudgetNote() {
@@ -979,10 +954,10 @@
     roomMetrics.calls = baseRoomStats.calls + qs.calls;
     roomMetrics.tris = baseRoomStats.tris + qs.tris;
     roomMetrics.materials = baseRoomStats.materials + qs.extraMats;
-    roomMetrics.objects = baseRoomStats.objects;
-    roomMetrics.perScreen = baseRoomStats.perScreen;
+    roomMetrics.objects = qs.objects || baseRoomStats.objects;
+    roomMetrics.perScreen = Math.round((roomMetrics.objects * 77) / 280);
     const label = q === 'high' ? 'High (desktop)' : 'Phone';
-    const noteLimit = q === 'high' ? 'desktop tier' : 'limit 30 / 150k / 12 / 5 MB';
+    const noteLimit = q === 'high' ? 'limit 60 / 600k / 25 MB' : 'limit 30 / 150k / 12 / 5 MB';
     budgetNote.innerHTML =
       `<b>Room budget (${label}):</b> ${roomMetrics.calls} draw calls · ` +
       `${roomMetrics.tris.toLocaleString()} triangles · ` +
@@ -1005,7 +980,80 @@
     return meshoptPromise;
   }
 
-  // Lazy-build ONLY the active quality level's occupied desks (same layout, gaps, collisions)
+  // High-only decals: worn carpet paths, door & chair scuffs, FRIDAY calendar, WORLD'S OK-EST mug, family photo, bulletin flyers
+  function buildHighDecals(hiTex) {
+    hiTex.encoding = T.sRGBEncoding;
+    hiTex.anisotropy = 4;
+    hiTex.minFilter = T.LinearMipMapLinearFilter;
+    hiTex.magFilter = T.LinearFilter;
+    const mat = new T.MeshBasicMaterial({
+      map: hiTex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    const b = makeDecalBuilder(HIGH_ATLAS);
+
+    // 1. Worn carpet traffic paths along the 3 main lanes (flat on floor, low contrast, never competes with Bills)
+    b.addSticker('wornLane', 15.6, 2.05,  0.40, 0.008,  2.15, -Math.PI / 2, 0, 0);
+    b.addSticker('wornLane', 10.4, 1.85, -1.75, 0.008, -0.35, -Math.PI / 2, Math.PI / 2, 0);
+    b.addSticker('wornLane',  9.6, 1.75,  8.15, 0.008, -0.30, -Math.PI / 2, Math.PI / 2, 0);
+
+    // 2. Doorway & copier scuff marks
+    b.addSticker('doorScuff', 1.65, 1.10, 9.48, 0.010, -3.50, -Math.PI / 2, Math.PI / 2, 0);
+    b.addSticker('doorScuff', 1.65, 1.10, 9.48, 0.010,  3.50, -Math.PI / 2, Math.PI / 2, 0);
+    b.addSticker('doorScuff', 1.35, 0.90, 3.20, 0.010,  5.25, -Math.PI / 2, 0.15, 0);
+
+    // 3. Chair caster wear rings under every desk chair
+    for (let i = 0; i < DESKS.length; i++) {
+      const d = DESKS[i];
+      const c = Math.cos(d.ry), s = Math.sin(d.ry);
+      const cx = d.x + 0.14 * c + 0.64 * s;
+      const cz = d.z - 0.14 * s + 0.64 * c;
+      b.addSticker('chairScuff', 1.12, 0.92, cx, 0.009, cz, -Math.PI / 2, d.ry, 0);
+    }
+
+    // 4. Desk prop graphic faces (aligned onto FRIDAY calendars, WORLD'S OK-EST mugs, and framed family photos)
+    function addDeskPropFace(desk, px, py, pz, pry, key, w, h, slx, sly, slz, srx) {
+      const dc = Math.cos(desk.ry), ds = Math.sin(desk.ry);
+      const wx0 = desk.x + px * dc + pz * ds;
+      const wz0 = desk.z - px * ds + pz * dc;
+      const rotY = desk.ry + pry;
+      const pc = Math.cos(rotY), ps = Math.sin(rotY);
+      const wx = wx0 + slx * pc + slz * ps;
+      const wz = wz0 - slx * ps + slz * pc;
+      b.addSticker(key, w, h, wx, py + sly, wz, srx, rotY, 0);
+    }
+    // Calendars stuck on FRIDAY (Desks 0, 2, 5)
+    addDeskPropFace(DESKS[0],  0.54, 0.725, -0.04, -0.24, 'calFriday',   0.145, 0.118, 0, 0.072, 0.068, -0.22);
+    addDeskPropFace(DESKS[2],  0.62, 0.760,  0.12, -0.25, 'calFriday',   0.145, 0.118, 0, 0.072, 0.068, -0.22);
+    addDeskPropFace(DESKS[5], -0.58, 0.725,  0.08,  0.20, 'calFriday',   0.145, 0.118, 0, 0.072, 0.068, -0.22);
+    // "WORLD'S OK-EST EMPLOYEE" mug badges (Desks 0, 2, 4, 6)
+    addDeskPropFace(DESKS[0],  0.68, 0.725,  0.30, -0.45, 'okMugBadge',  0.072, 0.056, 0, 0.056, 0.062, 0);
+    addDeskPropFace(DESKS[2], -0.66, 0.760,  0.22,  0.40, 'okMugBadge',  0.072, 0.056, 0, 0.056, 0.062, 0);
+    addDeskPropFace(DESKS[4],  0.56, 0.725,  0.32,  0.25, 'okMugBadge',  0.072, 0.056, 0, 0.056, 0.062, 0);
+    addDeskPropFace(DESKS[6],  0.66, 0.725,  0.26, -0.20, 'okMugBadge',  0.072, 0.056, 0, 0.056, 0.062, 0);
+    // Stylized family portraits (Desks 0, 3, 4, 6)
+    addDeskPropFace(DESKS[0], -0.56, 0.725, -0.02,  0.22, 'familyPhoto', 0.092, 0.112, 0, 0.088, 0.023, -0.22);
+    addDeskPropFace(DESKS[3], -0.64, 0.760,  0.08,  0.35, 'familyPhoto', 0.092, 0.112, 0, 0.088, 0.023, -0.22);
+    addDeskPropFace(DESKS[4],  0.62, 0.725,  0.04, -0.30, 'familyPhoto', 0.092, 0.112, 0, 0.088, 0.023, -0.22);
+    addDeskPropFace(DESKS[6],  0.50, 0.725, -0.04, -0.22, 'familyPhoto', 0.092, 0.112, 0, 0.088, 0.023, -0.22);
+
+    // 5. Cork bulletin board flyers on far-right wall at (9.96, 1.76, 5.88), scale 0.90, facing -X
+    const bsc = 0.90;
+    b.addSticker('flyer1', 0.30 * bsc, 0.36 * bsc, 9.96 - 0.036 * bsc, 1.76 + 0.14 * bsc, 5.88 - 0.48 * bsc, 0, -Math.PI / 2,  0.06);
+    b.addSticker('flyer2', 0.34 * bsc, 0.42 * bsc, 9.96 - 0.040 * bsc, 1.76 + 0.10 * bsc, 5.88 - 0.08 * bsc, 0, -Math.PI / 2, -0.05);
+    b.addSticker('flyer3', 0.30 * bsc, 0.34 * bsc, 9.96 - 0.036 * bsc, 1.76 + 0.16 * bsc, 5.88 + 0.42 * bsc, 0, -Math.PI / 2,  0.08);
+
+    const res = b.toMesh(mat);
+    res.mesh.renderOrder = 1;
+    HUNT.stickers.push(res.mesh);
+    return res;
+  }
+
+  // Lazy-build ONLY the active quality level (Phone never downloads any High GLB/texture, High never downloads Phone-only GLBs!)
   async function ensureQuality(q) {
     if (qualityGroups[q]) return qualityGroups[q];
     const mat4 = new T.Matrix4(), quat = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
@@ -1013,42 +1061,99 @@
 
     if (q === 'phone') {
       const loader = new T.GLTFLoader();
-      const gltf = await new Promise((ok, fail) => loader.load('models/desk-459-light.glb', ok, undefined, fail));
+      const [propsGltf, deskGltf] = await Promise.all([
+        new Promise((ok, fail) => loader.load('models/office-props.glb', ok, undefined, fail)),
+        new Promise((ok, fail) => loader.load('models/desk-459-light.glb', ok, undefined, fail)),
+      ]);
+      const PROP_KEYS = [
+        'landmark_copier_paper', 'landmark_copier', 'landmark_mailsorter', 'landmark_cooler',
+        'prop_wilted_plant', 'prop_dead_plant', 'prop_plant',
+        'prop_boxes_tall', 'prop_boxes',
+        'prop_break_counter', 'prop_coat_rack', 'prop_paper_pile', 'prop_empty_desk', 'walk_cables',
+      ];
+      const propGroups = extractPropGroups(propsGltf.scene, PROP_KEYS);
       const merger = makeMerger();
+
+      function placePhone(key, x, y, z, ry, opts = {}) {
+        const grp = propGroups[key];
+        if (!grp) return;
+        quat.setFromAxisAngle(upAxis, ry);
+        mat4.compose(posV.set(x, y, z), quat, sc);
+        merger.addObject(grp, mat4, Object.assign({ edgeAngle: 35 }, opts));
+      }
+
+      // Occupied light desks + empty desks + desk piles + floor cables (exact Phone layout, zero change!)
       for (let i = 0; i < DESKS.length; i++) {
         const d = DESKS[i];
-        if (d.empty) continue;
         quat.setFromAxisAngle(upAxis, d.ry);
         mat4.compose(posV.set(d.x, 0, d.z), quat, sc);
-        merger.addObject(gltf.scene, mat4, { edgeAngle: 35 });
+        if (d.empty) {
+          if (propGroups.prop_empty_desk) merger.addObject(propGroups.prop_empty_desk, mat4, { edgeAngle: 35 });
+        } else {
+          merger.addObject(deskGltf.scene, mat4, { edgeAngle: 35 });
+        }
+        if (d.piles) {
+          const c = Math.cos(d.ry), s = Math.sin(d.ry);
+          placePhone('prop_paper_pile', d.x - 0.56 * c - 0.12 * s, 0.76, d.z + 0.56 * s - 0.12 * c, d.ry + 0.12);
+        }
+        if (d.hero || i === 1 || i === 4 || i === 6) {
+          placePhone('walk_cables', d.x + 0.08, 0, d.z + 0.04, d.ry + i * 0.4, { walkthrough: true, outline: false });
+        }
       }
+
+      placePhone('prop_wilted_plant', -4.4 - 0.72, 0.76, 4.5 + 0.14, 0.3);
+      placePhone('landmark_copier',       3.2,  0,  4.4,  0);
+      placePhone('landmark_copier_paper', 3.2,  0,  4.4,  0,            { motion: 1 });
+      placePhone('landmark_mailsorter',  -8.35, 0, -6.35, 0);
+      placePhone('landmark_cooler',       9.55, 0, -1.25, -Math.PI / 2);
+      placePhone('prop_break_counter',    9.52, 0,  0.65, -Math.PI / 2);
+      placePhone('prop_coat_rack',        9.42, 0,  5.25,  0.4);
+      placePhone('prop_boxes_tall',      -4.85, 0, -6.52,  0);
+      placePhone('prop_boxes_tall',       6.85, 0, -6.52,  0);
+      placePhone('prop_boxes',            4.35, 0,  4.35, -0.15);
+      placePhone('prop_boxes',            2.25, 0, -6.52,  0.12);
+      placePhone('prop_boxes',            8.85, 0, -6.25, -0.25);
+      placePhone('prop_dead_plant',       9.35, 0, -5.55,  0.6);
+      placePhone('prop_plant',            9.35, 0,  6.25,  0.4);
+      placePhone('prop_plant',           11.40, 0, -5.85,  0.2);
+      placePhone('prop_plant',           11.40, 0,  5.85,  1.1);
+      merger.addBox(1.05, 0.008, 2.75, 8.65, 0.002, -0.25, 'mat_teal',  { walkthrough: true, outline: false });
+      merger.addBox(1.25, 0.008, 1.45, 3.20, 0.002,  5.10, 'mat_slate', { walkthrough: true, outline: false });
+
       const built = merger.finalize();
       const decals = buildPhoneDeskDecals();
       built.group.add(decals.mesh);
       built.group.visible = false;
       scene.add(built.group);
       qualityGroups.phone = built.group;
-      // 2 draw calls for merged light desks (opaque + outlines) + 1 draw call for Phone desk stickers, 0 new materials
-      qualityStats.phone = { calls: built.calls + 1, tris: built.tris + decals.tris, extraMats: 0, mb: '2.30' };
+      // 4 draw calls for merged Phone props+desks (opaque + walk + water + edges) + 1 Phone desk decals = 5 (+ 11 base = 16 exact!)
+      qualityStats.phone = { calls: built.calls + 1, tris: built.tris + decals.tris, extraMats: 0, mb: '2.30', objects: 36 };
       return built.group;
     } else {
       await loadMeshopt();
       const loader = new T.GLTFLoader();
       loader.setMeshoptDecoder(MeshoptDecoder);
-      const gltf = await new Promise((ok, fail) => loader.load('../look-diorama/models/desk-459.glb', ok, undefined, fail));
-      gltf.scene.updateMatrixWorld(true);
+      const texLoader = new T.TextureLoader();
+      const [deskGltf, hiPropsGltf, hiDecalTex] = await Promise.all([
+        new Promise((ok, fail) => loader.load('../look-diorama/models/desk-459.glb', ok, undefined, fail)),
+        new Promise((ok, fail) => loader.load('models/office-props-high.glb', ok, undefined, fail)),
+        new Promise((ok, fail) => texLoader.load('textures/high-decals.png?v=1', ok, undefined, fail)),
+      ]);
+
+      const grp = new T.Group();
+
+      // 1. Five full 28k ChatGPT desks (cloned so KHR_mesh_quantization node transforms stay intact!)
+      deskGltf.scene.updateMatrixWorld(true);
       let srcMesh = null;
-      gltf.scene.traverse(o => { if (o.isMesh && !srcMesh) srcMesh = o; });
+      deskGltf.scene.traverse(o => { if (o.isMesh && !srcMesh) srcMesh = o; });
       const dm = srcMesh.material;
       if (dm.map) dm.map.encoding = T.sRGBEncoding;
       const highMat = patchCleanFinish(toonOf(dm), { key: 'high-desk-28k' });
 
-      // Clone gltf.scene per occupied desk so KHR_mesh_quantization node transforms stay 100% intact!
       const occupied = DESKS.filter(d => !d.empty);
-      const grp = new T.Group();
       for (let i = 0; i < occupied.length; i++) {
         const d = occupied[i];
-        const clone = gltf.scene.clone(true);
+        const clone = deskGltf.scene.clone(true);
         const c = Math.cos(d.ry), s = Math.sin(d.ry);
         const shiftZ = 0.26;
         clone.position.set(d.x + shiftZ * s, 0, d.z + shiftZ * c);
@@ -1062,11 +1167,162 @@
         });
         grp.add(clone);
       }
+
+      // 2. Sculpted High props + unique desk-by-desk dressing + wall/ceiling architectural detail (merged into 4 draw calls!)
+      const HI_KEYS = [
+        'hi_copier_paper', 'hi_copier', 'hi_mailsorter', 'hi_cooler', 'hi_break_counter',
+        'hi_coat_rack', 'hi_boxes_tall', 'hi_boxes', 'hi_wilted_plant', 'hi_dead_plant', 'hi_plant',
+        'hi_empty_desk', 'hi_spin_chair', 'hi_desk_photo', 'hi_desk_stress', 'hi_desk_okmug',
+        'hi_desk_calendar', 'hi_paper_pile', 'hi_bulletin_board', 'hi_outlet',
+      ];
+      const hiGroups = extractPropGroups(hiPropsGltf.scene, HI_KEYS);
+      const merger = makeMerger();
+      const scTmp = new T.Vector3(1, 1, 1);
+
+      function placeHi(key, x, y, z, ry, opts = {}) {
+        const g = hiGroups[key];
+        if (!g) return;
+        quat.setFromAxisAngle(upAxis, ry);
+        const s = opts.scale ?? 1;
+        scTmp.set(s, s, s);
+        mat4.compose(posV.set(x, y, z), quat, scTmp);
+        merger.addObject(g, mat4, Object.assign({ edgeAngle: 35 }, opts));
+      }
+
+      function placeOnDesk(desk, key, lx, ly, lz, lry = 0, opts = {}) {
+        const c = Math.cos(desk.ry), s = Math.sin(desk.ry);
+        const wx = desk.x + lx * c + lz * s;
+        const wz = desk.z - lx * s + lz * c;
+        placeHi(key, wx, ly, wz, desk.ry + lry, opts);
+      }
+
+      // Empty desks + chairs (DESKS[2] chair merged statically angled; DESKS[3] chair built as a separate pivot for Part 3 spinning!)
+      placeHi('hi_empty_desk', DESKS[2].x, 0, DESKS[2].z, DESKS[2].ry);
+      placeOnDesk(DESKS[2], 'hi_spin_chair', 0.22, 0, 0.66, 0.55);
+      placeHi('hi_empty_desk', DESKS[3].x, 0, DESKS[3].z, DESKS[3].ry);
+
+      // Unique desk-by-desk personality dressing (zero coffee orange!)
+      // Desk 0 (Hero 4:59 desk): wilted plant + framed family photo + "World's OK-est" sage mug + FRIDAY calendar
+      placeOnDesk(DESKS[0], 'hi_wilted_plant',  -0.72, 0.725,  0.24,  0.30);
+      placeOnDesk(DESKS[0], 'hi_desk_photo',    -0.56, 0.725, -0.02,  0.22);
+      placeOnDesk(DESKS[0], 'hi_desk_okmug',     0.68, 0.725,  0.30, -0.45);
+      placeOnDesk(DESKS[0], 'hi_desk_calendar',  0.54, 0.725, -0.04, -0.24);
+      // Desk 1 (Mid-left front): stacked binders & papers + squishy stress ball & stapler
+      placeOnDesk(DESKS[1], 'hi_paper_pile',    -0.58, 0.725,  0.06,  0.14);
+      placeOnDesk(DESKS[1], 'hi_desk_stress',    0.54, 0.725,  0.24,  0.20);
+      // Desk 2 (Mid-left back empty): abandoned FRIDAY calendar + OK-est mug
+      placeOnDesk(DESKS[2], 'hi_desk_calendar',  0.62, 0.760,  0.12, -0.25);
+      placeOnDesk(DESKS[2], 'hi_desk_okmug',    -0.66, 0.760,  0.22,  0.40);
+      // Desk 3 (Back-left window empty): abandoned stress ball + family photo
+      placeOnDesk(DESKS[3], 'hi_desk_stress',    0.56, 0.760,  0.16, -0.30);
+      placeOnDesk(DESKS[3], 'hi_desk_photo',    -0.64, 0.760,  0.08,  0.35);
+      // Desk 4 (Center-right front): stacked binders + family photo + OK-est mug
+      placeOnDesk(DESKS[4], 'hi_paper_pile',    -0.58, 0.725,  0.04, -0.10);
+      placeOnDesk(DESKS[4], 'hi_desk_photo',     0.62, 0.725,  0.04, -0.30);
+      placeOnDesk(DESKS[4], 'hi_desk_okmug',     0.56, 0.725,  0.32,  0.25);
+      // Desk 5 (Center-right back): FRIDAY calendar + stress ball + wilted plant
+      placeOnDesk(DESKS[5], 'hi_desk_calendar', -0.58, 0.725,  0.08,  0.20);
+      placeOnDesk(DESKS[5], 'hi_desk_stress',    0.54, 0.725,  0.24, -0.15);
+      placeOnDesk(DESKS[5], 'hi_wilted_plant',   0.72, 0.725, -0.02,  1.10);
+      // Desk 6 (Far-right): stacked binders + OK-est mug + family photo
+      placeOnDesk(DESKS[6], 'hi_paper_pile',    -0.58, 0.725,  0.06,  0.08);
+      placeOnDesk(DESKS[6], 'hi_desk_okmug',     0.66, 0.725,  0.26, -0.20);
+      placeOnDesk(DESKS[6], 'hi_desk_photo',     0.50, 0.725, -0.04, -0.22);
+
+      // Sculpted High landmarks & clutter at the EXACT same coordinates as Phone
+      placeHi('hi_copier',        3.2,  0,  4.4,  0);
+      placeHi('hi_copier_paper',  3.2,  0,  4.4,  0,            { motion: 1 });
+      placeHi('hi_mailsorter',   -8.35, 0, -6.35, 0);
+      placeHi('hi_cooler',        9.55, 0, -1.25, -Math.PI / 2);
+      placeHi('hi_break_counter', 9.52, 0,  0.65, -Math.PI / 2);
+      placeHi('hi_coat_rack',     9.42, 0,  5.25,  0.4);
+      placeHi('hi_boxes_tall',   -4.85, 0, -6.52,  0);
+      placeHi('hi_boxes_tall',    6.85, 0, -6.52,  0);
+      placeHi('hi_boxes',         4.35, 0,  4.35, -0.15);
+      placeHi('hi_boxes',         2.25, 0, -6.52,  0.12);
+      placeHi('hi_boxes',         8.85, 0, -6.25, -0.25);
+      placeHi('hi_dead_plant',    9.35, 0, -5.55,  0.6);
+      placeHi('hi_plant',         9.35, 0,  6.25,  0.4);
+      placeHi('hi_plant',        11.40, 0, -5.85,  0.2);
+      placeHi('hi_plant',        11.40, 0,  5.85,  1.1);
+
+      // Walk-through floor mats & flat under-desk power-strip cables (NO outline, NO shadow, never blocks!)
+      merger.addBox(1.05, 0.008, 2.75, 8.65, 0.002, -0.25, 'mat_teal',  { walkthrough: true, outline: false });
+      merger.addBox(1.25, 0.008, 1.45, 3.20, 0.002,  5.10, 'mat_slate', { walkthrough: true, outline: false });
+      for (let i = 0; i < DESKS.length; i++) {
+        if (DESKS[i].empty) continue;
+        const d = DESKS[i];
+        merger.addBox(0.30, 0.018, 0.08, d.x - 0.14, 0.002, d.z + 0.06, 'mat_cream', { walkthrough: true, outline: false });
+        merger.addBox(0.62, 0.012, 0.03, d.x + 0.12, 0.002, d.z + 0.14, 'mat_navy',  { walkthrough: true, outline: false });
+        merger.addBox(0.03, 0.012, 0.46, d.x - 0.02, 0.002, d.z - 0.06, 'mat_navy',  { walkthrough: true, outline: false });
+      }
+
+      // Wall & ceiling architectural detail (High-only, flush on walls, zero lane narrowing!)
+      const W = ROOM.x1 - ROOM.x0, D = ROOM.z1 - ROOM.z0, wallT = 0.24, wallH = 2.65;
+      // A) Navy baseboards flush along all full walls
+      merger.addBox(W, 0.11, 0.032, 0, 0, ROOM.z0 + 0.016, 'mat_navy', { outline: false });
+      const segs = [[ROOM.z0, DOORS[0][0]], [DOORS[0][1], DOORS[1][0]], [DOORS[1][1], ROOM.z1]];
+      for (const [a, b] of segs) {
+        merger.addBox(0.032, 0.11, b - a, ROOM.x1 - 0.016, 0, (a + b) / 2, 'mat_navy', { outline: false });
+        merger.addBox(0.032, 0.11, b - a, ROOM.x1 + wallT + 0.016, 0, (a + b) / 2, 'mat_navy', { outline: false });
+      }
+      merger.addBox(0.032, 0.11, D, ROOM.x1 + CORRIDOR - 0.016, 0, 0, 'mat_navy', { outline: false });
+      merger.addBox(CORRIDOR, 0.11, 0.032, ROOM.x1 + CORRIDOR / 2, 0, ROOM.z0 + 0.016, 'mat_navy', { outline: false });
+
+      // B) Recessed electrical outlets just above baseboards
+      for (const ox of [-6.2, -3.2, 0.4, 4.2, 8.2]) placeHi('hi_outlet', ox, 0.28, ROOM.z0 + 0.012, 0);
+      for (const oz of [-5.0, -0.1, 1.85, 5.8])     placeHi('hi_outlet', ROOM.x1 - 0.012, 0.28, oz, -Math.PI / 2);
+      for (const oz of [-2.2, 2.2])                 placeHi('hi_outlet', ROOM.x1 + CORRIDOR - 0.012, 0.28, oz, -Math.PI / 2);
+
+      // C) Drop-ceiling tile edges along top of visible tall walls (acoustic grid edge cap, never blocks view)
+      merger.addBox(W + CORRIDOR + wallT * 2, 0.075, wallT + 0.12, CORRIDOR / 2, wallH, ROOM.z0 - wallT / 2, 'mat_paper');
+      merger.addBox(wallT + 0.12, 0.075, D + wallT * 2, ROOM.x1 + wallT / 2, wallH, 0, 'mat_paper');
+      merger.addBox(wallT + 0.12, 0.075, D + wallT * 2, ROOM.x1 + CORRIDOR + wallT / 2, wallH, 0, 'mat_paper');
+      for (let x = ROOM.x0; x <= ROOM.x1 + CORRIDOR; x += 0.80) {
+        merger.addBox(0.036, 0.082, wallT + 0.14, x, wallH, ROOM.z0 - wallT / 2, 'mat_slate_light', { outline: false });
+      }
+      for (let z = ROOM.z0; z <= ROOM.z1; z += 0.80) {
+        merger.addBox(wallT + 0.14, 0.082, 0.036, ROOM.x1 + wallT / 2, wallH, z, 'mat_slate_light', { outline: false });
+        merger.addBox(wallT + 0.14, 0.082, 0.036, ROOM.x1 + CORRIDOR + wallT / 2, wallH, z, 'mat_slate_light', { outline: false });
+      }
+
+      // D) Cork bulletin board with 3D layered flyers & pushpins on far-right wall
+      placeHi('hi_bulletin_board', ROOM.x1 - 0.04, 1.76, 5.88, -Math.PI / 2, { scale: 0.90 });
+
+      const built = merger.finalize();
+      grp.add(built.group);
+
+      // 3. Separate spinning chair top at DESKS[3] (pivots smoothly in Part 3!)
+      let spinCalls = 0, spinTris = 0;
+      if (hiGroups.hi_spin_chair) {
+        const sm = makeMerger();
+        sm.addObject(hiGroups.hi_spin_chair, new T.Matrix4(), { edgeAngle: 35 });
+        const sb = sm.finalize();
+        const d3 = DESKS[3];
+        const c3 = Math.cos(d3.ry), s3 = Math.sin(d3.ry);
+        sb.group.position.set(d3.x + 0.22 * c3 + 0.66 * s3, 0, d3.z - 0.22 * s3 + 0.66 * c3);
+        sb.group.rotation.y = d3.ry + 0.35;
+        grp.add(sb.group);
+        highSpinChair = sb.group;
+        spinCalls = sb.calls;
+        spinTris = sb.tris;
+      }
+
+      // 4. High-only decal overlay mesh (worn carpet lanes, door & chair scuffs, FRIDAY calendar, OK-est mug, family photo, bulletin flyers)
+      const hiDecals = buildHighDecals(hiDecalTex);
+      grp.add(hiDecals.mesh);
+
       grp.visible = false;
       scene.add(grp);
       const triPerDesk = srcMesh.geometry.index ? (srcMesh.geometry.index.count / 3) : (srcMesh.geometry.attributes.position.count / 3);
       qualityGroups.high = grp;
-      qualityStats.high = { calls: occupied.length, tris: Math.round(triPerDesk * occupied.length), extraMats: 1, mb: '2.59' };
+      qualityStats.high = {
+        calls: occupied.length + built.calls + spinCalls + 1,
+        tris: Math.round(triPerDesk * occupied.length) + built.tris + spinTris + hiDecals.tris,
+        extraMats: 2,
+        mb: '4.44',
+        objects: 72,
+      };
       return grp;
     }
   }
@@ -1078,7 +1334,7 @@
     qBtns.forEach(b => b.disabled = true);
     try {
       if (!qualityGroups[q] && !isStartup) {
-        mStatus.textContent = q === 'high' ? 'Loading High desks...' : 'Loading Phone desks...';
+        mStatus.textContent = q === 'high' ? 'Loading High office...' : 'Loading Phone office...';
       }
       await ensureQuality(q);
       state.quality = q;
@@ -1167,8 +1423,8 @@
     const gltfLoader = new T.GLTFLoader();
     const texLoader = new T.TextureLoader();
     const got = {};
-    const deskBytes = state.quality === 'high' ? 520476 : 231800;
-    const total = deskBytes + 647000 + 487000 + 1048000 + 15310492 + 38120;
+    const tierBytes = state.quality === 'high' ? 2850000 : 878800;
+    const total = tierBytes + 487000 + 1048000 + 15310492 + 38120;
     const note = () => {
       const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576;
       const msg = `Getting ready... (${mb.toFixed(1)} of ${(total / 1048576).toFixed(1)} MB)`;
@@ -1179,16 +1435,15 @@
     const loadTex = (url, key) => new Promise((ok, fail) => texLoader.load(url, t => { got[key] = 500000; note(); ok(t); }, undefined, fail));
 
     return Promise.all([
-      loadGLB('models/office-props.glb', 'props'),
       loadTex('textures/decal-atlas.png?v=5', 'decals'),
       loadTex('textures/skyline-layers.png?v=3', 'skyline'),
       loadGLB('../stress-3d/models/artie.glb', 'artie'),
       loadGLB('../stress-3d/models/bill-swarm.glb', 'bill'),
-    ]).then(async ([props, decalTex, skyTex, artie, bill]) => {
-      buildRoomShellAndProps(props.scene, decalTex, skyTex);
+    ]).then(async ([decalTex, skyTex, artie, bill]) => {
+      buildRoomShell(decalTex, skyTex);
       placeArtie(artie);
       makeSwarm(bill.scene);
-      // Load ONLY the active quality level's desk model (Phone never downloads desk-459.glb!)
+      // Load ONLY the active quality tier's props, desks & textures (Phone never downloads High files!)
       await applyQuality(state.quality, true);
     });
   }
