@@ -2753,4 +2753,5 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - First step: one 3D sample room in the Clean 3D look (suggested: the Maple Hollow living room). Its rules then carry over to every other level.
 - Nano Banana 3 (Dec 8) can split pictures into layers, make transparent PNGs and upscale to 8K. Since the game is 3D, it's for concept paintings, decals, window views and model reference sheets, not cut-up room pieces.
 - Who gives the orders (Rami's pick): ChatGPT sets the look, Claude writes the brief with the phone limits, Antigravity builds on its own branch. Codex stays on Artie and Bill.
-- Next: pick the room, then the briefs. Nobody is briefed until Rami says go.
+- Room (Rami's pick): **the office**, the game's main setting, so every work level can copy it.
+- Drafted both briefs for Rami's review: the look for ChatGPT and the build for Antigravity. Nobody is briefed until Rami says go.
