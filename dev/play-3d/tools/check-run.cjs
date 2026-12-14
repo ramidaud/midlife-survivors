@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 global.window=global;
 for (const file of ['enemies','swarms','deaths','modes']) require('../../../src/data/'+file);
-for (const file of ['data','benefits','career','midlife','office-layout','events','run']) require('../'+file);
+for (const file of ['data','benefits','achievements','career','midlife','office-layout','events','run']) require('../'+file);
 assert.equal(OFFICE.secondsPerYear,RUN_MODES.midlife.secondsPerYear);
 assert.equal(OFFICE.endAge,RUN_MODES.midlife.endAge);
 assert.deepEqual(OFFICE.spawn.waves,SPAWNING.waves);

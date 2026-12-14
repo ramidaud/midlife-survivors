@@ -5,6 +5,15 @@ const WIRED_ACHIEVEMENTS=new Set([
   'showYourWork','hybridSchedule','remoteWorker','pluggedIn','gaussianSplatting','requiredReading',
   'middleManagement','retired','vested','taxSeason','shopRat'
 ]);
+// 3D-only achievements (not in the 2D list). Rami, Dec 14: the jog is earned.
+// Rami picked 10,000 steps across shifts (card, Dec 14). STEPS_FOR_JOG is the one number to tune.
+const STEPS_FOR_JOG=10000, METERS_PER_STEP=.75;
+window.ACHIEVEMENTS_3D_ONLY=['gettingYourStepsIn'];
+ACHIEVEMENTS.push({id:'gettingYourStepsIn',name:'Getting Your Steps In',
+  desc:'Walk '+STEPS_FOR_JOG.toLocaleString('en-US')+' steps across your shifts. Unlocks the jog.',reward:3,on:'steps',
+  test:(d,run,life)=>(life.steps||0)>=STEPS_FOR_JOG,
+  endLine:'Unlocks the jog. Walk clean for 4 seconds and Artie picks up the pace.'});
+WIRED_ACHIEVEMENTS.add('gettingYourStepsIn');
 function achievementDescription(def){
   return def.id==='retired'?'Reach your Retirement Party in Midlife. Full Life is coming to 3D.':def.desc;
 }
@@ -80,6 +89,11 @@ function openCareer(params) {
     current.walked3d=!!(current.walked3d||read('midlife.3d.walked'));
     persist();
   }
+  function bankSteps(m){
+    if(!shift||!shift.steps)return;
+    m.achievements.life.steps=Math.floor((m.achievements.life.steps||0)+shift.steps);
+    shift.steps=0;
+  }
   // Batch life counters until the next save. Reapply them when settings or
   // another tab cause us to refresh the file between events.
   function achieve(on,data={},settling=false){
@@ -115,7 +129,19 @@ function openCareer(params) {
       try{slugs=JSON.parse(read('devlog-read'));}catch{return;}
       if(Array.isArray(slugs)&&slugs.length)achieve('devlog',{read:slugs.length,slugs});
     },
-    begin(){shift={bills:0,kinds:{},newly:[]};},
+    begin(){shift={bills:0,kinds:{},newly:[],steps:0};},
+    unlocked(id){return !!current.achievements.unlocked[id];},
+    // Lifetime steps (3D only). Banked at the end of a shift, or as soon as
+    // the total reaches the jog threshold so the jog unlocks mid-shift.
+    walk(meters){
+      if(!enabled||!shift)return;
+      shift.steps+=meters/METERS_PER_STEP;
+      const {life,unlocked}=current.achievements;
+      if(!unlocked.gettingYourStepsIn&&(life.steps||0)+shift.steps>=STEPS_FOR_JOG){
+        bankSteps(latest());persist();
+        achieve('steps');
+      }
+    },
     latest,get meta(){return current;},
     settings(patch){
       const m=latest();
@@ -134,6 +160,7 @@ function openCareer(params) {
     },
     finish(run,killer,controller=false){
       const m=latest();
+      bankSteps(m);
       if(enabled){
         if(killer)achieve('death',{killer},true);
         else achieve('clear',{mode:'midlife',age:run.age,taxBracket:0},true);

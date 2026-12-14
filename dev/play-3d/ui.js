@@ -236,7 +236,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       ['Achievements',L.newly?.reduce((sum,a)=>sum+a.reward,0)]];
     $('#earned-lines').innerHTML=(L.newly||[]).map(a=>{
       const line=a.id==='retired'?'You earned 10k for reaching retirement. Full Life is coming to 3D.':
-        ACH_END_LINES[a.id]||a.desc;
+        ACH_END_LINES[a.id]||a.endLine||a.desc;
       return `<p tabindex="0"><b>${a.name}</b> ${line}</p>`;
     }).join('');
     $('#earnings').innerHTML=rows.filter(([,n],i)=>i<2||n).map(([label,n])=>

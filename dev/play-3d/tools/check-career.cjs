@@ -13,7 +13,11 @@ load(source,'../../../src/data',['achievements','meta','pickups','hustle','modes
 load(game,'..',['achievements','data','midlife','benefits','career','cards','office-layout']);
 const {OFFICE,openCareer,createDeck,retirementAge,createLedger}=game;
 const equal=(a,b)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)));
-for(const name of ['ACHIEVEMENTS','ACH_END_LINES','EGG_BONUS','COIN_ECONOMY','META_SHOP','SHOP_COMING_SOON','DEFAULT_CONTROLS','DEFAULT_ACCESSIBILITY'])
+// 3D-only achievements sit after the 2D list and are left out of the parity check.
+const only3d=new Set(game.ACHIEVEMENTS_3D_ONLY);
+equal(game.ACHIEVEMENTS.filter(a=>!only3d.has(a.id)),source.ACHIEVEMENTS);
+equal(game.ACHIEVEMENTS.slice(source.ACHIEVEMENTS.length).map(a=>a.id),[...only3d]);
+for(const name of ['ACH_END_LINES','EGG_BONUS','COIN_ECONOMY','META_SHOP','SHOP_COMING_SOON','DEFAULT_CONTROLS','DEFAULT_ACCESSIBILITY'])
   equal(game[name],source[name]);
 for(const [i,a] of source.ACHIEVEMENTS.entries())
   assert.equal(String(game.ACHIEVEMENTS[i].test),String(a.test),a.id);
@@ -140,7 +144,25 @@ office.finish({...stub(),age:80});
 equal(office.meta.played,{desktop:1,phone:1,tablet:1,controller:1});
 assert.equal(office.meta.achievements.unlocked.replyAll,1234);
 assert.equal(notifications.length,17);
-equal(Object.keys(office.meta.achievements.unlocked).sort(),vm.runInContext('[...WIRED_ACHIEVEMENTS].sort()',game));
+equal(Object.keys(office.meta.achievements.unlocked).sort(),vm.runInContext('[...WIRED_ACHIEVEMENTS].filter(id=>!ACHIEVEMENTS_3D_ONLY.includes(id)).sort()',game));
+// Getting Your Steps In: steps bank at the end of a shift and unlock the jog mid-shift.
+{
+  office.begin();
+  office.walk(1500);                       // 2,000 steps
+  assert.equal(office.unlocked('gettingYourStepsIn'),false);
+  office.finish(stub());
+  assert.equal(openCareer(params).meta.achievements.life.steps,2000);
+  office.begin();
+  office.walk(5999);                       // 9,998 total, still locked
+  assert.equal(office.unlocked('gettingYourStepsIn'),false);
+  const before=office.meta.coins;
+  office.walk(1.5);                        // 10,000: unlocks now, pays once
+  assert.equal(office.unlocked('gettingYourStepsIn'),true);
+  assert.equal(openCareer(params).meta.coins,before+3);
+  office.walk(750);
+  office.finish(stub());
+  assert.equal(openCareer(params).meta.achievements.life.steps,11000);
+}
 assert.equal(store[original],prior);
 for(const query of ['diag=1','meter=1','dev=1','dev=1&payoff=1','save=fresh&speed=10','give=coffee:5','weapons=all']){
   store[key]='{}';
