@@ -2889,3 +2889,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami's yes: the live game now has a web app manifest and iPhone tags, so Share, then Add to Home Screen opens it full screen with no Safari bars.
 - Same clock icon, plus 192 and 512 px versions for Android. Safe areas were already handled, so the HUD stays clear of the notch.
 - Checked at phone and laptop sizes: game loads, no errors. Rami checks it on his iPhone after merging.
+
+
+## 2026-12-14: house polish, lamp lighting and why the 4:59 desk looks better (Antigravity, Codex, Claude, Rami)
+- House polish (Antigravity): darker oak so Bills pop, a much more detailed High kit, bold Nano Banana 3 signs and autumn window views. Rami's iPhone: 60 fps, 0 hitches at every Bill count. Passed.
+- Bake-off: Codex and Antigravity each built the sofa corner. Rami liked neither. Why: the 4:59 desk wears one hand-painted texture (grain, stains, worn edges, shadow in the creases), and Workshop props are flat colors. Next: Codex adds a paint-and-bake step to the Workshop and redoes the sofa.
+- Lighting kit (Claude): a shared, phone-safe set of lamp lights (fireplace flicker, floor and table lamps, screens, pendants, door daylight) that follow Artie. Phone 3, High 8, the sun stays the only shadow. Live on the house; `?lights=off` compares. Next: Rami's iPhone check, then the office campus.
+- Removed the round ceiling-light shadow on the house floor (it read as a stain).
