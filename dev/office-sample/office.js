@@ -119,13 +119,13 @@
 
   // Desk placements: local +Z is front (chair side), -Z is divider back
   const DESKS = [
-    { x: -4.4, z: 4.5,   ry: 0,       hero: true }, // Front-left hero 4:59 desk
-    { x: -5.0, z: -0.38, ry: 0 },                   // Mid-left two-desk island
-    { x: -5.0, z: -1.22, ry: Math.PI },
-    { x: -1.6, z: -6.15, ry: 0 },                   // Back-left window desk
-    { x: 1.6,  z: -0.18, ry: 0 },                   // Center-right two-desk island
+    { x: -4.4, z: 4.5,   ry: 0,       hero: true },                 // Front-left hero 4:59 desk
+    { x: -5.0, z: -0.38, ry: 0,       piles: true },                // Mid-left two-desk island (front: occupied)
+    { x: -5.0, z: -1.22, ry: Math.PI, empty: true },                // Mid-left island back: empty desk with personality
+    { x: -1.6, z: -6.15, ry: 0,       empty: true },                // Back-left window desk: empty desk with personality
+    { x: 1.6,  z: -0.18, ry: 0,       piles: true },                // Center-right two-desk island
     { x: 1.6,  z: -1.02, ry: Math.PI },
-    { x: 6.4,  z: 0.2,   ry: 0 },                   // Far-right desk
+    { x: 6.2,  z: 0.2,   ry: 0,       piles: true },                // Far-right desk (leaves >2 m lane to break area)
   ];
 
   // ---------------------------------------------------------------- three.js Soft Clean 3D setup
@@ -182,16 +182,18 @@
     return t;
   }
 
-  // Static geometry merger: packs ALL opaque room/desk/landmark geometry into 1 single vertex-colored draw call,
-  // glass/water into 1 draw call, and all navy edge lines into 1 draw call (3 draw calls total!).
+  // Static geometry merger: packs ALL opaque room/desk/landmark geometry into 1 vertex-colored draw call,
+  // walk-through floor clutter (no outline, no shadow) into 1 draw call, water/glass into 1, and navy edge lines into 1.
   function makeMerger() {
     const opaqueP = [], opaqueN = [], opaqueC = [];
+    const walkP = [], walkN = [], walkC = [];
     const waterP = [], waterN = [];
     const edgePos = [];
     const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
 
     function addGeo(geo, matKey, matrix, opts = {}) {
       const isWater = matKey === 'mat_water';
+      const isWalk = !!opts.walkthrough;
       const c = MAT_COLORS[matKey] || MAT_COLORS.mat_cream;
       const pos = geo.attributes.position;
       const nor = geo.attributes.normal;
@@ -204,6 +206,10 @@
         if (isWater) {
           waterP.push(v.x, v.y, v.z);
           waterN.push(n.x, n.y, n.z);
+        } else if (isWalk) {
+          walkP.push(v.x, v.y, v.z);
+          walkN.push(n.x, n.y, n.z);
+          walkC.push(c.r, c.g, c.b);
         } else {
           opaqueP.push(v.x, v.y, v.z);
           opaqueN.push(n.x, n.y, n.z);
@@ -216,7 +222,7 @@
         for (let i = 0; i < pos.count; i++) pushVert(i);
       }
 
-      if (opts.outline !== false) {
+      if (!isWalk && opts.outline !== false) {
         const eg = new T.EdgesGeometry(geo, opts.edgeAngle ?? 34);
         const ep = eg.attributes.position;
         for (let i = 0; i < ep.count; i++) {
@@ -243,6 +249,7 @@
           ? o.material.name : 'mat_cream';
         m.multiplyMatrices(placeMatrix, o.matrixWorld);
         addGeo(o.geometry, mname, m, {
+          walkthrough: !!opts.walkthrough,
           outline: opts.outline !== false,
           edgeAngle: opts.edgeAngle ?? 34,
         });
@@ -264,6 +271,19 @@
         group.add(mesh);
         calls++;
         tris += opaqueP.length / 9;
+      }
+      if (walkP.length) {
+        // Walk-through world rule: flat on ground, NO outline, NO shadow cast
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(walkP, 3));
+        geo.setAttribute('normal', new T.Float32BufferAttribute(walkN, 3));
+        geo.setAttribute('color', new T.Float32BufferAttribute(walkC, 3));
+        const mesh = new T.Mesh(geo, solidRoomMat);
+        mesh.castShadow = false;
+        mesh.receiveShadow = true;
+        group.add(mesh);
+        calls++;
+        tris += walkP.length / 9;
       }
       if (waterP.length) {
         const geo = new T.BufferGeometry();
@@ -358,6 +378,11 @@
     // 1. Fewer, bolder, phone-readable stickers (about 2x larger for 440 px phone Close view)
     for (let i = 0; i < DESKS.length; i++) {
       const d = DESKS[i];
+      if (d.empty) {
+        // Empty desk with personality: one lone crooked "4:59!" sticky left behind on the divider
+        if (i === 3) addDeskSticker(d, 'sticky1', 0.28, 0.28, 0.44, 1.04, -0.34, 0, 0, -0.14);
+        continue;
+      }
       // Crisp green CRT screen glow on every occupied workstation
       addDeskSticker(d, 'crtScreen', 0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
 
@@ -367,14 +392,11 @@
         addDeskSticker(d, 'mugSign',    0.52, 0.50,  0.42, 1.06, -0.34, 0, 0, -0.04);
         addDeskSticker(d, 'coffeeRing', 0.32, 0.32,  0.64, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
       } else if (i === 1) {
-        // Mid-left island front desk: one bold "4:59!" sticky
         addDeskSticker(d, 'sticky1',    0.28, 0.28,  0.44, 1.05, -0.34, 0, 0,  0.06);
       } else if (i === 4) {
-        // Center-right island front desk: bold checklist sticky + coffee ring
         addDeskSticker(d, 'sticky2',    0.28, 0.28,  0.44, 1.05, -0.34, 0, 0, -0.07);
         addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 1.1);
       } else if (i === 6) {
-        // Far-right desk: bold "4:59!" sticky
         addDeskSticker(d, 'sticky1',    0.28, 0.28, -0.54, 1.05, -0.34, 0, 0, -0.05);
       }
     }
@@ -382,11 +404,11 @@
     // 2. Bold "JAM!" sticky note on the jammed copier (left face facing camera)
     addSticker('sticky3', 0.36, 0.36, 2.775, 0.68, 4.44, 0, -Math.PI / 2, -0.08);
 
-    // 3. HERO 4:59 WALL CLOCK: big and readable even in Whole room view (far-right wall, above water cooler)
-    addSticker('wallClock', 1.12, 1.12, 9.985, 1.98, -0.55, 0, -Math.PI / 2, 0);
+    // 3. HERO 4:59 WALL CLOCK (big and readable in Whole room view) + Break-area "PLEASE CLEAN MICRO!" sign
+    addSticker('wallClock', 1.12, 1.12, 9.985, 2.02, -0.95, 0, -Math.PI / 2, 0);
+    addSticker('microSign', 0.58, 0.58, 9.985, 1.76,  0.98, 0, -Math.PI / 2, 0);
 
     // 4. Framed Hallway Prints (bold scale on main far-right wall + corridor back wall)
-    addSticker('printMtn',     1.12, 0.76, 9.985,  1.76,  1.45, 0, -Math.PI / 2, 0);
     addSticker('printSkyline', 1.24, 0.84, 9.985,  1.76, -5.72, 0, -Math.PI / 2, 0);
     addSticker('printSkyline', 1.72, 1.15, 12.585, 1.76,  0.0,  0, -Math.PI / 2, 0);
     addSticker('printMtn',     1.12, 0.76, 12.585, 1.76, -3.50, 0, -Math.PI / 2, 0);
@@ -615,23 +637,18 @@
     merger.addBox(wallT + 0.04, 0.04, D + wallT * 2, ROOM.x0 - wallT / 2, curbH, 0, 'mat_slab_edge');
     block(ROOM.x1 + CORRIDOR, ROOM.x1 + CORRIDOR + 1, ROOM.z0 - 1, ROOM.z1 + 1);
 
-    // 4. Place all 7 light 4:59 desks
-    const mat4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
-    const upAxis = new T.Vector3(0, 1, 0), posV = new T.Vector3();
-    for (let i = 0; i < DESKS.length; i++) {
-      const d = DESKS[i];
-      q.setFromAxisAngle(upAxis, d.ry);
-      mat4.compose(posV.set(d.x, 0, d.z), q, sc);
-      merger.addObject(deskScene, mat4, { edgeAngle: 35 });
-      if (Math.abs(d.ry) < 0.1) block(d.x - 0.92, d.x + 0.92, d.z - 0.44, d.z + 0.88);
-      else block(d.x - 0.92, d.x + 0.92, d.z - 0.88, d.z + 0.44);
-    }
-
-    // 5. Place the 3 landmarks + hero wilted plant + breakable plants & archive boxes
+    // 4. Extract named modular prop groups from office-props.glb (order longest keys first so prefixes match cleanly!)
+    const PROP_KEYS = [
+      'landmark_copier_paper', 'landmark_copier', 'landmark_mailsorter', 'landmark_cooler',
+      'prop_wilted_plant', 'prop_dead_plant', 'prop_plant',
+      'prop_boxes_tall', 'prop_boxes',
+      'prop_break_counter', 'prop_coat_rack', 'prop_paper_pile', 'prop_empty_desk', 'walk_cables',
+    ];
     const propGroups = {};
     propsScene.traverse(o => {
       if (!o.isMesh) return;
-      for (const key of ['landmark_copier', 'landmark_mailsorter', 'landmark_cooler', 'prop_plant', 'prop_boxes', 'prop_wilted_plant']) {
+      for (let i = 0; i < PROP_KEYS.length; i++) {
+        const key = PROP_KEYS[i];
         if (o.name.startsWith(key)) {
           if (!propGroups[key]) propGroups[key] = new T.Group();
           propGroups[key].add(o.clone());
@@ -640,41 +657,93 @@
       }
     });
 
-    function placeProp(key, x, y, z, ry, fp) {
+    const mat4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
+    const upAxis = new T.Vector3(0, 1, 0), posV = new T.Vector3();
+    let placedObjects = 0;
+
+    function placeProp(key, x, y, z, ry, fp, opts = {}) {
       const grp = propGroups[key];
       if (!grp) return;
       q.setFromAxisAngle(upAxis, ry);
       mat4.compose(posV.set(x, y, z), q, sc);
-      merger.addObject(grp, mat4, { edgeAngle: 35 });
+      merger.addObject(grp, mat4, Object.assign({ edgeAngle: 35 }, opts));
       if (fp) block(x - fp[0], x + fp[0], z - fp[1], z + fp[1]);
+      placedObjects++;
     }
 
+    // 5. Place all 7 desks (5 occupied light 4:59 desks + 2 empty desks with personality) + paper piles + floor cables
+    for (let i = 0; i < DESKS.length; i++) {
+      const d = DESKS[i];
+      q.setFromAxisAngle(upAxis, d.ry);
+      mat4.compose(posV.set(d.x, 0, d.z), q, sc);
+      merger.addObject(d.empty && propGroups.prop_empty_desk ? propGroups.prop_empty_desk : deskScene, mat4, { edgeAngle: 35 });
+      if (Math.abs(d.ry) < 0.1) block(d.x - 0.92, d.x + 0.92, d.z - 0.44, d.z + 0.88);
+      else block(d.x - 0.92, d.x + 0.92, d.z - 0.88, d.z + 0.44);
+      placedObjects++;
+
+      // Desk paper piles & binders on busy desks
+      if (d.piles) {
+        const c = Math.cos(d.ry), s = Math.sin(d.ry);
+        placeProp('prop_paper_pile', d.x - 0.56 * c - 0.12 * s, 0.76, d.z + 0.56 * s - 0.12 * c, d.ry + 0.12, null);
+      }
+      // Flat walk-through cable bundles tucked under desks (NO outline, NO shadow, never blocks!)
+      if (d.hero || i === 1 || i === 4 || i === 6) {
+        placeProp('walk_cables', d.x + 0.08, 0, d.z + 0.04, d.ry + i * 0.4, null, { walkthrough: true, outline: false });
+      }
+    }
+
+    // 6. Place the 3 landmarks, messy break area, coat rack, archive stacks, plants & dead plant (World Rules!)
     placeProp('prop_wilted_plant', -4.4 - 0.72, 0.76, 4.5 + 0.14, 0.3, null);
-    placeProp('landmark_copier', 3.2, 0, 4.4, 0, [0.46, 0.42]);
-    placeProp('landmark_mailsorter', -8.35, 0, -6.35, 0, [0.88, 0.36]);
-    placeProp('landmark_cooler', 9.55, 0, 0.0, -Math.PI / 2, [0.30, 0.56]);
-    placeProp('prop_boxes', 4.35, 0, 4.35, -0.15, [0.28, 0.25]);
-    placeProp('prop_boxes', 4.6, 0, -6.35, 0.1, [0.28, 0.25]);
-    placeProp('prop_plant', 9.35, 0, 5.85, 0.4, [0.26, 0.26]);
-    placeProp('prop_plant', 11.4, 0, -5.85, 0.2, [0.26, 0.26]);
-    placeProp('prop_plant', 11.4, 0, 5.85, 1.1, [0.26, 0.26]);
+    placeProp('landmark_copier',       3.2,  0,  4.4,  0,            [0.46, 0.42]);
+    placeProp('landmark_copier_paper', 3.2,  0,  4.4,  0,            null);
+    placeProp('landmark_mailsorter',  -8.35, 0, -6.35, 0,            [0.88, 0.36]);
+    placeProp('landmark_cooler',       9.55, 0, -1.25, -Math.PI / 2, [0.30, 0.54]);
+
+    // Messy break area (counter + coffee maker + microwave + tower of mugs) between the two doors
+    placeProp('prop_break_counter',    9.52, 0,  0.65, -Math.PI / 2, [0.38, 0.82]);
+
+    // Tall coat rack right beside the lower doorway (Wall rule: taller than Artie, outline + shadow + blocks)
+    placeProp('prop_coat_rack',        9.42, 0,  5.25,  0.4,         [0.28, 0.28]);
+
+    // Archive boxes stacked by the walls: tall Wall-rule stacks + low Breakable-rule stacks (cream lids)
+    placeProp('prop_boxes_tall',      -4.85, 0, -6.52,  0,           [0.34, 0.34]);
+    placeProp('prop_boxes_tall',       6.85, 0, -6.52,  0,           [0.34, 0.34]);
+    placeProp('prop_boxes',            4.35, 0,  4.35, -0.15,        [0.28, 0.25]);
+    placeProp('prop_boxes',            2.25, 0, -6.52,  0.12,        [0.28, 0.25]);
+    placeProp('prop_boxes',            8.85, 0, -6.25, -0.25,        [0.28, 0.25]);
+
+    // Dead floor plant + live potted plants (Breakable rule: cream pot rim highlight on top)
+    placeProp('prop_dead_plant',       9.35, 0, -5.55,  0.6,         [0.26, 0.26]);
+    placeProp('prop_plant',            9.35, 0,  6.25,  0.4,         [0.26, 0.26]);
+    placeProp('prop_plant',           11.40, 0, -5.85,  0.2,         [0.26, 0.26]);
+    placeProp('prop_plant',           11.40, 0,  5.85,  1.1,         [0.26, 0.26]);
+
+    // Flat walk-through floor mats at the break area and copier (NO outline, NO shadow, never blocks!)
+    merger.addBox(1.05, 0.008, 2.75, 8.65, 0.002, -0.25, 'mat_teal',  { walkthrough: true, outline: false });
+    merger.addBox(1.25, 0.008, 1.45, 3.20, 0.002,  5.10, 'mat_slate', { walkthrough: true, outline: false });
+    placedObjects += 2;
 
     const built = merger.finalize();
     scene.add(built.group);
 
-    // 6. Add shared sticker sheet (1 draw call) and 3-layer parallax city skyline (3 draw calls)
+    // 7. Add shared sticker sheet (1 draw call) and 3-layer parallax city skyline (3 draw calls)
     const decals = buildDecals(decalTex);
     buildSkyline(skyTex);
 
-    // Room draw calls: built (3: opaque + water + edges) + 2 floors + 1 decals + 3 skyline = 9 draw calls!
-    // Room materials: 1 solid toon + 1 water + 1 edges + 1 carpet + 1 corridor checker + 1 decals + 1 skyline = 7 materials!
+    // Room draw calls: built (4: opaque + walkthrough + water + edges) + 2 floors + 1 decals + 3 skyline = 10 draw calls!
+    // Close screen covers ~77 m² of the 280 m² office (~27.5%), plus 4 floor memos
+    const totalRoomObjects = placedObjects + 4;
+    const perScreen = Math.round((totalRoomObjects * 77) / 280);
     roomMetrics.calls = built.calls + 2 + 1 + 3;
     roomMetrics.tris = built.tris + 4 + decals.tris + 6;
     roomMetrics.materials = 7;
+    roomMetrics.objects = totalRoomObjects;
+    roomMetrics.perScreen = perScreen;
     budgetNote.innerHTML =
       `<b>Room budget check:</b> ${roomMetrics.calls} draw calls (limit 30) · ` +
       `${roomMetrics.tris.toLocaleString()} triangles (limit 150,000) · ` +
-      `${roomMetrics.materials} materials (limit 12) · 1.98 MB models + textures (limit 5 MB).`;
+      `${roomMetrics.materials} materials (limit 12) · 2.30 MB models + textures (limit 5 MB) · ` +
+      `~${perScreen} objects/screen (${totalRoomObjects} total).`;
   }
 
   // ---------------------------------------------------------------- characters (Artie v07 + Swarm Bill)
@@ -745,7 +814,7 @@
     const gltfLoader = new T.GLTFLoader();
     const texLoader = new T.TextureLoader();
     const got = {};
-    const total = 231800 + 304000 + 470000 + 1048000 + 15310492 + 38120;
+    const total = 231800 + 647000 + 483000 + 1048000 + 15310492 + 38120;
     const note = () => {
       const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576;
       const msg = `Getting ready... (${mb.toFixed(1)} of ${(total / 1048576).toFixed(1)} MB)`;
