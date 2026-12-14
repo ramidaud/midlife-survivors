@@ -1,6 +1,6 @@
 # Brief for Codex: the full 3D office campus (step 2 of moving the game to 3D)
 
-**Status: DRAFT.** Codex starts only when Rami says go. Plan: `docs/plans/whole-game-3d.md`.
+**Status: approved by Rami (Dec 14), walled campus.** Codex can start. Plan: `docs/plans/whole-game-3d.md`.
 
 ## Goal
 Grow the step 1 office (one 20 x 14 m room) into the **whole office level at the 2D game's scale**, with the same detail and quality as the full 4:59 desk. Gameplay stays exactly as Rami approved it in step 1. Rami walks the full campus on his iPhone and it feels like the real level.

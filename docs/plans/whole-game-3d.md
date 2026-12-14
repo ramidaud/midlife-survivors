@@ -43,4 +43,4 @@ Added Dec 14 at Rami's ask: match the 2D level's scale with the detail we've bee
 1. Where the 3D game lives once it outgrows a dev page (before step 8).
 2. Menus: plain HTML in the design system, or Phaser on top of the 3D view (before step 7).
 3. When the 3D game replaces the 2D one at midlifesurvivors.com.
-4. The 2D office floor repeats forever. Does the 3D campus repeat too, or keep its walls?
+4. ~~Does the 3D campus repeat like the 2D floor?~~ **Decided Dec 14 (Rami): walled campus.**
