@@ -31,5 +31,5 @@ In the game a Bill moves at **84 world px per second** (`src/data/enemies.js`, `
 4. Hand back: the branch, a log entry, and stills showing planted feet.
 
 ## Later (not now)
-- A light **game Artie** for gameplay, same idea as Swarm Bill. Claude will write that brief after Rami's route decision.
+- A light **game Artie** for gameplay: brief is `docs/handoffs/claude-to-codex-game-artie.md` (Rami approved Dec 14).
 - The v07 walk and stomp proposal, and Artie's mug, wait for Rami.
