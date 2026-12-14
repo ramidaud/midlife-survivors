@@ -216,8 +216,9 @@
   // Reuse slots for the entire run. At capacity, bank additional XP in an existing gem.
   const reserve=Array.from({length:spawn.max},()=>({}));
   // Step 6: one clock and spawn pool for all office enemies.
-  const run=createRun({params,hero,bills,reserve,room,crowd,test,endAge:retirementAge(career.meta)});
+  const run=createRun({params,hero,bills,reserve,room,crowd,test,achieve:career.achieve,endAge:retirementAge(career.meta)});
   function punchIn(){
+    career.begin();
     const m=career.latest();
     run.setEndAge(retirementAge(m));
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;

@@ -727,3 +727,35 @@ ready for Rami
 ```
 
 ready for Rami
+
+## 2026-12-14 · Step 10 · 3D achievements
+
+Branch `codex/play-3d-achievements` from `2636cefc`. Open EXTRAS → Achievements or the achievement count on the employee file. Earned records keep their dates, including ones copied from the 2D save. Rewards go straight to the 3D 401(k). The pay stub lists them separately so clocking out never pays them again.
+
+| Screen | Phone · 390 × 844 | Desktop · 1440 × 900 |
+| --- | --- | --- |
+| Per My Last Email | [Toast](../../dev/play-3d/review/achievements/phone-toast.jpg) | [Toast](../../dev/play-3d/review/achievements/desktop-toast.jpg) |
+| Pay stub and next shift | [Results](../../dev/play-3d/review/achievements/phone-results.jpg) | [Results](../../dev/play-3d/review/achievements/desktop-results.jpg) |
+| Achievements | [Sheet](../../dev/play-3d/review/achievements/phone-sheet.jpg) | [Sheet](../../dev/play-3d/review/achievements/desktop-sheet.jpg) |
+
+**Wired (18)**
+
+`firstCoffee`, `overduePro`, `sockRisk`, `replyAll`, `solidAdvice`, `declineMeeting`, `muteFailed`, `showYourWork`, `hybridSchedule`, `remoteWorker`, `pluggedIn`, `gaussianSplatting`, `requiredReading`, `middleManagement`, `retired`, `vested`, `taxSeason`, `shopRat`.
+
+**Coming to 3D (38)**
+
+`sugarSidestep`, `q3Met`, `circleBack`, `leftEarly`, `orgSurvivor`, `enrolled`, `boxOfMemories`, `replyAllInPerson`, `legoStep`, `spareKey`, `grandparent`, `escrowHero`, `yellowNote`, `helpYourself`, `caughtInterns`, `earlyBird`, `closetBadge`, `fiveOClock`, `keepReceipt`, `couldBeAnEmail`, `keepTheSedan`, `carryTheOne`, `grassLegal`, `kitchenDink`, `centenarian`, `coldBrewed`, `punStorm`, `boundaries`, `smartTv`, `pivot`, `binge`, `allEvos`, `soccerDad`, `nightOwl`, `plantDad`, `auditSurvivor`, `auditTrail`, `fullAudit`.
+
+**What differs from 2D**
+
+- Retirement Plan pays 10k. Its display copy says Full Life is coming to 3D. The copied definitions, tests, end lines and egg bonus are unchanged. Middle Management uses its description as in 2D because it has no separate end line. Required Reading hires the Cowboy in the file. He remains a preview on the title.
+- Lifetime counter changes wait for the next save, including a reward or clock-out. Closing a tab mid-shift can discard unsaved splits. The game skips achievements and device counts in fresh saves, diagnostics, meter, dev and payoff modes, and runs with a forced loadout (`give` or `weapons=all`).
+- The local 3D career preserves imported device history. Cross-device sync is outside this step. The device checks used seeded history and simulated inputs.
+
+**Checks**
+
+All six `dev/play-3d/tools/check-*.cjs` scripts passed. Headless Chrome used local Three r128. The browser harness seeded Bills and a Dad Joke pulse through the real combat path. At both sizes, 42k became 45k on unlock and 49k with Hustle at clock-out. Reload and a second 50 Bills kept the original date and balance. The 2D file stayed byte-for-byte unchanged. No console errors. Also checked the devlog queue, maxing Employer Match, the employee file, tablet layouts in both orientations, controller navigation, retirement at 80 with three Delayed Retirement ranks, and buying eligibility for Sleep On It.
+
+Seeded busy scene, 120 frames after 60 warmup frames. Peak draw calls stayed at 34 on Phone and 42 on High. Median simulation plus draw JS was 0.8 ms on main and 0.7 ms on this branch at both sizes. Small timing differences are within run noise. The iPhone diagnostic stays at the next milestone.
+
+ready for Rami

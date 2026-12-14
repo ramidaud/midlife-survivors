@@ -9,12 +9,16 @@ function load(env,dir,files){
     vm.runInContext(fs.readFileSync(filename,'utf8'),env,{filename});
   }
 }
-load(source,'../../../src/data',['meta','pickups','hustle','modes','start-area']);
-load(game,'..',['data','midlife','benefits','career','cards','office-layout']);
+load(source,'../../../src/data',['achievements','meta','pickups','hustle','modes','start-area']);
+load(game,'..',['achievements','data','midlife','benefits','career','cards','office-layout']);
 const {OFFICE,openCareer,createDeck,retirementAge,createLedger}=game;
 const equal=(a,b)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)));
-for(const name of ['COIN_ECONOMY','META_SHOP','SHOP_COMING_SOON','DEFAULT_CONTROLS','DEFAULT_ACCESSIBILITY'])
+for(const name of ['ACHIEVEMENTS','ACH_END_LINES','EGG_BONUS','COIN_ECONOMY','META_SHOP','SHOP_COMING_SOON','DEFAULT_CONTROLS','DEFAULT_ACCESSIBILITY'])
   equal(game[name],source[name]);
+for(const [i,a] of source.ACHIEVEMENTS.entries())
+  assert.equal(String(game.ACHIEVEMENTS[i].test),String(a.test),a.id);
+game.navigator={maxTouchPoints:0};
+game.screen={width:1440,height:900};
 equal(OFFICE.coin,source.PICKUPS.coin401k);
 equal(game.OFFICE_LAYOUT.floors,source.START_AREA_LAYOUT.floors);
 assert.equal(OFFICE.coinLife*1000,source.FLOOR_LIMITS.coinLifeMs);
@@ -88,3 +92,64 @@ assert.equal(l.paycheck,11);
 assert.equal(l.hustle,1);
 assert.equal(l.total,14);
 console.log('2D benefits, prices, locks, ranks, storage isolation, fresh mode and coin ledger passed.');
+
+// Recreate a copied career with one prior unlock and an almost-maxed shop item.
+delete store[key];
+const prior=store[original]=JSON.stringify({coins:500,ranks:{compoundInterest:5},
+  achievements:{unlocked:{replyAll:1234},life:{splits:8}}});
+store['devlog-read']=JSON.stringify(['14-achievement-unlocked-gaussian-splatting',1,2,3,4,5,6,7,8,9]);
+const office=openCareer(params),notifications=[];
+office.listen(a=>notifications.push(a.id));
+assert.equal(office.meta.coins,513);
+assert.equal(office.meta.unlockedChars.coldWarCowboy,true);
+assert.ok(office.buy(match,game.shopPrice(match,office.meta)));
+assert.ok(office.meta.achievements.unlocked.shopRat);
+const stub=()=>({age:54,ledger:{total:0},score:100});
+office.begin();
+const start=writes;
+office.achieve('kill',{kind:'officeGossip'});
+office.achieve('split');
+office.latest();
+for(let i=0;i<49;i++)office.achieve('kill',{kind:'bill'});
+assert.equal(writes,start);
+office.finish(stub(),'bill');
+assert.equal(office.meta.achievements.life.splits,9);
+office.begin();
+office.achieve('split');
+const balance=office.meta.coins;
+for(let i=0;i<49;i++)office.achieve('kill',{kind:'bill'});
+assert.equal(office.meta.coins,balance);
+office.achieve('kill',{kind:'bill'});
+assert.equal(openCareer(params).meta.coins,balance+3);
+for(let i=0;i<20;i++)office.achieve('kill',{kind:'calendarInvite'});
+for(const kind of ['groupChat','mathWorksheet','threeAmThought'])office.achieve('kill',{kind});
+office.achieve('swarmSurvived',{id:'taxSeason'});
+office.achieve('age',{age:55});
+assert.equal(game.shopItemLocked(sleep,office.meta),false);
+game.navigator.maxTouchPoints=5;
+game.screen.width=390;
+const receipt=stub();
+office.finish(receipt,'backTwinge',true);
+equal(receipt.ledger.newly.map(a=>a.id),['overduePro','firstCoffee','declineMeeting','muteFailed',
+  'showYourWork','solidAdvice','taxSeason','middleManagement','sockRisk','hybridSchedule','pluggedIn']);
+assert.equal(office.meta.coins,balance-2+receipt.ledger.newly.reduce((n,a)=>n+a.reward,0));
+game.screen.width=820;
+office.begin();
+office.achieve('age',{age:80});
+office.finish({...stub(),age:80});
+equal(office.meta.played,{desktop:1,phone:1,tablet:1,controller:1});
+assert.equal(office.meta.achievements.unlocked.replyAll,1234);
+assert.equal(notifications.length,17);
+equal(Object.keys(office.meta.achievements.unlocked).sort(),vm.runInContext('[...WIRED_ACHIEVEMENTS].sort()',game));
+assert.equal(store[original],prior);
+for(const query of ['diag=1','meter=1','dev=1','dev=1&payoff=1','save=fresh&speed=10','give=coffee:5','weapons=all']){
+  store[key]='{}';
+  const blocked=openCareer(new URLSearchParams(query));
+  blocked.listen(()=>assert.fail(query));
+  blocked.begin();
+  blocked.achieve('age',{age:80});
+  blocked.finish(stub(),'backTwinge',true);
+  equal(blocked.meta.achievements.unlocked,{});
+  equal(blocked.meta.played,{});
+}
+console.log('Achievement data, tests, 18 wired IDs, shift resets, device history, rewards and exclusions passed.');

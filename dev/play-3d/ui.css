@@ -285,3 +285,19 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
   #shop h2,#shop .actions{margin:0}
   #results.on{align-content:safe center}
 }
+
+/* The router gives the ticker slot to rewards while the queue drains. */
+#reward{position:absolute;z-index:var(--ms-z-system);pointer-events:none;top:var(--st);
+  inset-inline:var(--ms-space-4);margin:auto;width:fit-content;max-width:min(calc(100% - var(--ms-space-6)),36rem);
+  border-color:var(--ms-accent);box-shadow:var(--ms-shadow-card);font-size:var(--ms-body-s)}
+#reward b{display:flex;align-items:center;padding:var(--ms-space-2);background:var(--ms-accent);color:var(--ms-bg);font:var(--ms-body-s) var(--ms-font-label)}
+#reward span{padding:var(--ms-space-2) var(--ms-space-3)}
+#reward strong{display:block;font-size:var(--ms-body)}
+#reward:not([hidden]) ~ #hud :is(#area,#hint){visibility:hidden}
+[data-screen=run] #reward{top:auto;bottom:calc(var(--sb) + var(--ms-space-4))}
+@media(min-height:500px){.touch [data-screen=run] #reward{bottom:calc(var(--sb) + 3 * var(--ms-touch))}}
+#results #reward{position:static;flex:none;grid-column:1/-1;align-self:center;margin:var(--ms-space-2) auto}
+.calm #reward{animation:none}
+#earned-lines p{border-top:var(--ms-border-w) solid var(--ms-line);padding-top:var(--ms-space-2);margin:var(--ms-space-2) 0 0;font-size:var(--ms-body-s)}
+#earned-lines b{display:block;font-size:var(--ms-body)}
+#earned-lines p:focus-visible{outline:var(--ms-border-w) solid var(--ms-bg)}

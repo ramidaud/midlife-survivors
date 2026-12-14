@@ -185,3 +185,32 @@ for (let i=0;i<12;i++) {
 for (let n=stressReserve.length;n>0;n--) assert.ok(stress.spawnBill(0,0,true));
 assert.equal(donutCount(),150);
 console.log('Donut stats, 1.4 second slow and mixed stress replacement passed.');
+
+// Achievement events come from the actual run clock and successful splits.
+const log=[],record=(on,data)=>log.push([on,data]),worker={x:0,z:0,level:1,hp:1};
+const wave=createSwarms(room,worker,{alarm:noop,tick:noop},record);
+wave.fire(43,1,noop,100);
+wave.tick(20.99);
+assert.equal(log.length,0);
+wave.tick(21);
+assert.deepEqual(log,[['swarmSurvived',{id:'taxSeason'}]]);
+wave.fire(43,22,noop,100);
+worker.hp=0;
+wave.tick(42);
+assert.equal(log.length,1);
+worker.hp=1;
+const overdue={},slots=[];
+const shift=createRun({room:{...floor,move:noop},crowd,hero:worker,bills:[overdue],reserve:slots,
+  params:new URLSearchParams('speed=100'),achieve:record,endAge:80});
+shift.init(overdue,'bill');
+shift.tick(12,noop);
+assert.equal(overdue.kind,'bill');
+slots.push({});
+shift.tick(1,noop);
+assert.equal(overdue.kind,'lateFee');
+shift.tick(2,noop);
+assert.equal(log.filter(([on])=>on==='split').length,1);
+assert.deepEqual(log.filter(([on])=>on==='age').map(([,d])=>d.age),Array.from({length:40},(_,i)=>41+i));
+for(const kind of kinds)shift.pay({kind,fee:kind==='lateFee'});
+assert.deepEqual(log.filter(([on])=>on==='kill').map(([,d])=>d.kind),kinds);
+console.log('Swarm survival, split capacity, birthdays and all ten kill events passed.');

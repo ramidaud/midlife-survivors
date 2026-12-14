@@ -1,14 +1,14 @@
 // Step 6. Midlife uses active seconds for combat and a separately scaled age clock.
 // TODO bosses: Performance Review 45, New Boss 48, Holiday Party 52, Reorg 56,
 // All-Hands 60, Gold Watch 63.5. Retirement ends the run directly.
-window.createRun=function({params,hero,bills,reserve,room,crowd,test,endAge=OFFICE.endAge}) {
+window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=>{},endAge=OFFICE.endAge}) {
   const {secondsPerYear,spawn:{waves},body,overdue,deaths,intensity:I}=OFFICE;
   const diag=params.get('diag')==='1', requested=Number(params.get('age'));
   let start=diag || (test&&!params.has('age')) ? 44 :
     Number.isFinite(requested) ? Math.max(40,Math.min(endAge,requested)) : 40;
   const speed=Number(params.get('speed'));
   const rate=Number.isFinite(speed)&&speed>0 ? speed : 1;
-  let slowUntil=0;
+  let slowUntil=0,nextBirthday=41;
   let age=start, seconds=0, paid=0, next=0, wave=0;
   let ledger=createLedger(start,hero);
   function curve(table) {
@@ -118,13 +118,14 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,endAge=OFFI
     if (!other) return;
     if (!test) bills.push(other);
     other.x=b.x; other.z=b.z; other.face=b.face;
+    achieve('split');
     init(b,'lateFee'); init(other,'lateFee');
     room.move(b,b.radius,-.32,-.32);
     room.move(other,other.radius,.32,.32);
   }
   const router=createMessageRouter();
   let doors=createDoorStories(room,crowd,hero,start,test,diag,router);
-  let swarms=createSwarms(room,hero,router);
+  let swarms=createSwarms(room,hero,router,achieve);
   let nextEvent=curve(I.eventEveryMsByAge)/1000;
   function tick(dt,spawnBill) {
     seconds+=dt;
@@ -132,6 +133,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,endAge=OFFI
       const elapsed=seconds*rate,regular=Math.max(0,OFFICE.endAge-start)*secondsPerYear;
       age=Math.min(endAge,start+Math.min(elapsed,regular)/secondsPerYear+
         Math.max(0,elapsed-regular)/OFFICE.lateSecondsPerYear);
+      while(nextBirthday<=age)achieve('age',{age:nextBirthday++});
       ledger.tick(age,seconds);
       updateWave();
     }
@@ -190,10 +192,10 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,endAge=OFFI
       return jokes ? OFFICE[killer].name+' · '+jokes[Math.floor(Math.random()*jokes.length)] : 'You clocked out early.';
     },
     reset(){
-      router.reset();
+      router.reset();nextBirthday=41;
       age=start=40; ledger=createLedger(start,hero); seconds=paid=next=wave=slowUntil=points=yearPaid=0; year=-1;
       doors=createDoorStories(room,crowd,hero,start,test,diag,router);
-      swarms=createSwarms(room,hero,router);
+      swarms=createSwarms(room,hero,router,achieve);
       nextEvent=curve(I.eventEveryMsByAge)/1000;
     },
     get slow(){return seconds<slowUntil ? OFFICE.snackAttack.slowFactor : 1;},
@@ -202,6 +204,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,endAge=OFFI
       return OFFICE[b.kind].damage+Math.round(curve(I.hitDamageByAge));
     },
     pay(b){
+      achieve('kill',{kind:b.kind});
       if (b.fee) return;
       paid++;
       if (year!==Math.floor(age)) {year=Math.floor(age);yearPaid=0;}
