@@ -1,3 +1,81 @@
+## 2026-12-14 · Codex · Painted campus round 2
+
+Review branch `codex/office-painted-2`. Claude reviews and merges. The real iPhone test follows the merge.
+
+The Phone desk has its wood-capped teal divider, clock, green CRT, keyboard, pad, 4:59 note and six panel sticker variations back in the kit 1 atlas. It uses 1,568 triangles. The Phone GLB is 1,609,072 bytes including a 466,736-byte JPEG. Kit 1 High and desk-459.glb are unchanged.
+
+Kit 2 covers the five remaining districts with 32 origin meshes per tier, including all five car finishes. The ticket booth includes its arm. The server status lens and offline lamp use the existing blink shader. The visitor seat reuses the kit 1 chair fitted to the original dimensions. Other shared props use kit 1 directly. Both JPEGs feed one shared toon material per tier with an atlas selector per vertex. Mixed districts still add only one painted mesh each. The camera tests padded prop bounds to skip entire batches outside the view. Navy edges stay in the existing pass. Missing kits fall back independently. `?paint=0` skips both requests.
+
+| Kit 2 | Triangles | JPEG | JPEG bytes | GLB bytes |
+| --- | ---: | --- | ---: | ---: |
+| Phone | 13,120 | 2048 × 2048 | 456,048 | 1,394,936 |
+| High | 54,100 | 4096 × 4096 | 2,330,656 | 6,585,116 |
+
+Local Workshop files are under `assets/office-kit-2/`. Open `review/index.html` for all the matched captures, `review/phone-desk.png` for the three-way comparison and `build/review.png` for each prop beside the full desk. The shots use the game camera, lamps on, gates open, room ticker hidden and matching player positions. The measurements use the actual named spots at 390 × 844 and 1280 × 800 in offline Chrome, DPR 1, tilt on, 3 and 8 lights respectively. They sample frame 12 after PLAY becomes available. Totals include nearby districts and transient effects. At Parking, Phone drew three painted districts and added two calls in total.
+
+Run `node tools/check-office-paint.cjs` from dev/play-3d to verify coverage, bounds, triangles, origins, UV counts, atlas dimensions and transfers. Largest measured difference in kit 2 is 1.1 cm. Route and run checks passed. All navigation, gameplay, lighting and UI sources are unchanged.
+
+Local quick diagnostic on the M1 Ultra with tilt on. Normal 59.96 fps (0 over 25 ms), meter 59.95 fps (0 over 25 ms), Empty 59.96 fps (0 over 25 ms). The physical iPhone gate is pending.
+
+### Phone with 150 Bills
+
+| Spot | Flat calls | Painted calls | Flat triangles | Painted triangles |
+| --- | ---: | ---: | ---: | ---: |
+| busy | 32 | 33 | 303,511 | 249,495 |
+| server | 26 | 27 | 209,605 | 201,503 |
+| conference | 22 | 23 | 277,105 | 196,953 |
+| executive | 28 | 28 | 284,977 | 242,541 |
+| wellness | 30 | 29 | 295,849 | 218,833 |
+| parking | 27 | 29 | 212,231 | 232,739 |
+
+### High with 150 Bills
+
+| Spot | Flat calls | Painted calls | Flat triangles | Painted triangles |
+| --- | ---: | ---: | ---: | ---: |
+| busy | 35 | 35 | 786,841 | 762,117 |
+| server | 26 | 27 | 649,657 | 608,243 |
+| conference | 22 | 23 | 544,133 | 547,265 |
+| executive | 27 | 27 | 548,547 | 546,057 |
+| wellness | 26 | 26 | 563,007 | 576,129 |
+| parking | 24 | 25 | 588,895 | 586,937 |
+
+### Kit 2 geometry
+
+| Node | Phone tris | High tris | Phone bytes | High bytes |
+| --- | ---: | ---: | ---: | ---: |
+| award_trophy | 148 | 380 | 10,744 | 27,368 |
+| baseball_base | 70 | 118 | 5,156 | 9,028 |
+| cable_waterfall | 782 | 2,870 | 52,180 | 195,012 |
+| car_compact_campus | 472 | 2,124 | 32,400 | 170,760 |
+| car_compact_campus_oak | 472 | 2,124 | 32,400 | 170,760 |
+| car_compact_campus_russet | 474 | 2,126 | 32,540 | 170,900 |
+| car_compact_campus_sage | 472 | 2,124 | 32,400 | 170,760 |
+| car_compact_campus_slate_light | 472 | 2,124 | 32,400 | 170,760 |
+| cart_corral | 676 | 2,740 | 44,760 | 187,512 |
+| conference_table | 1,346 | 4,622 | 98,316 | 386,772 |
+| curb_island | 182 | 326 | 13,508 | 24,548 |
+| exec_credenza | 566 | 2,542 | 42,692 | 219,860 |
+| executive_desk | 528 | 5,168 | 36,832 | 443,808 |
+| goal_dollies | 528 | 1,456 | 36,704 | 100,128 |
+| hard_stop | 82 | 210 | 5,996 | 15,212 |
+| ocean_pot | 148 | 324 | 10,872 | 23,448 |
+| offline_lamp | 232 | 600 | 16,688 | 41,232 |
+| parking_light | 288 | 656 | 19,392 | 42,720 |
+| parking_whiteboard | 266 | 810 | 19,644 | 59,836 |
+| projector_screen | 166 | 374 | 11,876 | 27,204 |
+| putting_mat | 168 | 280 | 10,992 | 17,040 |
+| server_crash_cart | 478 | 1,454 | 32,948 | 101,268 |
+| server_rack | 686 | 4,354 | 45,716 | 369,292 |
+| ticket_booth | 362 | 1,918 | 24,572 | 156,916 |
+| wellness_massage_chair | 506 | 2,474 | 34,716 | 202,556 |
+| wellness_nap_pod | 346 | 682 | 26,652 | 50,684 |
+| wellness_puzzle_table | 1,140 | 4,324 | 72,888 | 285,336 |
+| wellness_quiet_pod | 170 | 2,346 | 11,900 | 198,780 |
+| wellness_sad_lamp | 232 | 600 | 16,688 | 41,232 |
+| wellness_yoga_mat | 218 | 218 | 15,260 | 15,260 |
+| wellness_zen_fountain | 288 | 1,252 | 19,200 | 100,504 |
+| wheel_boot | 156 | 380 | 13,352 | 31,208 |
+
 ## 2026-12-14 · Codex · Step 8 · The 4:59 title
 
 Review `codex/play-3d-title` on top of `7463b52e`. Claude merges after Rami approves. Open `dev/play-3d/?intro=1` to force the cold open. Tap to skip, use Extras → Watch intro to replay, or use `?title=0` for a direct run.

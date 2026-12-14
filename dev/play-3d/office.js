@@ -349,7 +349,8 @@ window.createOffice = function(stage, quality) {
   edgeMat.customProgramCacheKey = () => 'edge-tall-fade-real';
 
   function makeMerger(paintMat) {
-    const paintedP = [], paintedN = [], paintedUV = [], paintedT = [];
+    const paintBounds = [];
+    const paintedP = [], paintedN = [], paintedUV = [], paintedT = [], paintedKit = [], paintedMotion = [];
     const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [], opaqueT = [];
     const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [], walkT = [];
     const waterP = [], waterN = [];
@@ -379,6 +380,14 @@ window.createOffice = function(stage, quality) {
       const nor = geo.attributes.normal;
       const idx = geo.index;
       nm.getNormalMatrix(matrix);
+      if (opts.painted) {
+        // One broad district sphere can intersect the camera even when every
+        // prop misses it. Keep small world boxes, padded for the sun shadow.
+        if (!geo.boundingBox) geo.computeBoundingBox();
+        const box = geo.boundingBox.clone().applyMatrix4(matrix);
+        box.min.y = Math.min(box.min.y, 0);
+        paintBounds.push(box.expandByScalar(2.5));
+      }
 
       const pushVert = i => {
         v.fromBufferAttribute(pos, i).applyMatrix4(matrix);
@@ -386,8 +395,15 @@ window.createOffice = function(stage, quality) {
         if (opts.painted) {
           paintedP.push(v.x, v.y, v.z);
           paintedN.push(n.x, n.y, n.z);
-          paintedUV.push(geo.attributes.uv.getX(i), geo.attributes.uv.getY(i));
+          const shift = opts.panelUV && i >= opts.panelStart ? opts.panelUV : null;
+          paintedUV.push(geo.attributes.uv.getX(i) + (shift ? shift[0] : 0),
+            geo.attributes.uv.getY(i) + (shift ? shift[1] : 0));
           paintedT.push(tall);
+          paintedKit.push(opts.secondAtlas ? 1 : 0);
+          // The rack status lens and the offline lamp diffuser use the existing LED pulse.
+          const status = opts.rack && pos.getZ(i) > 0.377 && pos.getX(i) > 0.16 &&
+            Math.abs(pos.getY(i) - 1.45) < 0.025;
+          paintedMotion.push(status || (opts.offline && pos.getY(i) > 1.53) ? 3 : 0);
         } else if (isWater) {
           waterP.push(v.x, v.y, v.z); waterN.push(n.x, n.y, n.z);
         } else if (isGlass) {
@@ -451,6 +467,11 @@ window.createOffice = function(stage, quality) {
         m.multiplyMatrices(placeMatrix, o.matrixWorld);
         addGeo(o.geometry, mname, m, {
           painted: opts.painted,
+          secondAtlas: o.userData.secondAtlas,
+          panelStart: o.userData.panelStart,
+          panelUV: o.userData.panelUV?.[opts.style],
+          rack: opts.rack,
+          offline: opts.offline,
           walkthrough: !!opts.walkthrough,
           motion: ledMotion,
           tall: !!opts.tall,
@@ -470,7 +491,11 @@ window.createOffice = function(stage, quality) {
         geo.setAttribute('normal', new T.Float32BufferAttribute(paintedN, 3));
         geo.setAttribute('uv', new T.Float32BufferAttribute(paintedUV, 2));
         geo.setAttribute('aTall', new T.Float32BufferAttribute(paintedT, 1));
+        geo.setAttribute('aKit', new T.Uint8BufferAttribute(paintedKit, 1));
+        geo.setAttribute('aMotion', new T.Uint8BufferAttribute(paintedMotion, 1));
         const mesh = new T.Mesh(geo, paintMat);
+        mesh.name = 'painted-office';
+        mesh.userData.bounds = paintBounds;
         mesh.castShadow = mesh.receiveShadow = true;
         group.add(mesh);
         calls++; tris += paintedP.length / 9;
@@ -1287,25 +1312,57 @@ window.createOffice = function(stage, quality) {
     mesh.geometry.computeBoundingSphere();
   }
 
+  // Both atlases stay at their native resolution. The material selects a tile
+  // per triangle, so a district can reuse kit 1 furniture without a second batch.
   async function loadPaint(loader, q) {
     const nodes = new Map();
-    if (urlParams.get('paint') !== '0') {
+    if (urlParams.get('paint') === '0') return { nodes };
+    const maps = await Promise.all([1, 2].map(async id => {
       try {
-        const kit = await loader.loadAsync('models/office-kit-1-' + q + '.glb');
+        const kit = await loader.loadAsync('models/office-kit-' + id + '-' + q + '.glb');
+        let map;
         for (const o of kit.scene.children) {
-          if (o.isMesh && o.geometry.attributes.uv && o.material.map) nodes.set(o.name, o);
+          if (!o.isMesh || !o.geometry.attributes.uv || !o.material.map) continue;
+          map = o.material.map;
+          o.userData.secondAtlas = id === 2;
+          nodes.set(o.name, o);
         }
+        if (map) {
+          map.encoding = T.sRGBEncoding;
+          map.anisotropy = 4;
+        }
+        return map;
       } catch (error) {
-        console.warn('Painted office unavailable, using original props', error);
+        console.warn('Painted office kit ' + id + ' unavailable, using original props', error);
       }
-    }
-    const map = nodes.values().next().value?.material.map;
+    }));
+    const map = maps[0] || maps[1];
     if (!map) return { nodes };
-    map.encoding = T.sRGBEncoding;
-    map.anisotropy = 4;
-    const material = patchCleanFinish(new T.MeshToonMaterial({ map, gradientMap: toonSteps }),
-      { tallFade: true, key: 'painted-office' });
+    const material = new T.MeshToonMaterial({ map, gradientMap: toonSteps });
+    if (maps[0] && maps[1]) {
+      material.onBeforeCompile = sh => {
+        sh.uniforms.uKit2 = { value: maps[1] };
+        sh.vertexShader = 'attribute float aKit; varying float vKit;\n' +
+          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKit = aKit;');
+        sh.fragmentShader = 'uniform sampler2D uKit2; varying float vKit;\n' +
+          sh.fragmentShader.replace('#include <map_fragment>', `
+            vec4 texel = mix(texture2D(map, vUv), texture2D(uKit2, vUv), vKit);
+            diffuseColor *= mapTexelToLinear(texel);`);
+      };
+    }
+    patchCleanFinish(material, { tallFade: true, motion: true,
+      key: maps[0] && maps[1] ? 'painted-both' : 'painted-single' });
     return { nodes, material };
+  }
+
+  function paintedKey(p) {
+    if (p.key === 'car_compact_campus') {
+      const color = CAR_COLORS[p.variant % CAR_COLORS.length];
+      return color === 'mat_teal' ? p.key : p.key + color.slice(3);
+    }
+    if (p.key === 'vending_machine' && p.variant % 2 === 1) return 'vending_machine_russet';
+    if (p.key === 'visitor_chair') return 'chair';
+    return p.key === 'cabinet' || p.key === 'coat_rack' ? PROP_ALIAS[p.key] : p.key;
   }
 
   async function ensureQuality(q) {
@@ -1362,7 +1419,6 @@ window.createOffice = function(stage, quality) {
 
     for (const c of plan.chunks) {
       const merge = makeMerger(painted.material);
-      const inKit = ['lobby', 'bullpen', 'breakroom'].includes(c.id);
       const paintedDesk = !high && painted.nodes.has('desk459');
       const chunk = new T.Group();
       chunk.name = c.id;
@@ -1385,10 +1441,14 @@ window.createOffice = function(stage, quality) {
       for (const p of c.props) {
         const sx = p.sx ?? p.scale ?? 1, sy = p.sy ?? p.scale ?? 1, sz = p.sz ?? p.scale ?? 1;
         const m = transform(p.x, p.y, p.z, p.ry, sx, sy, sz);
-        const key = p.key === 'vending_machine' && p.variant % 2 === 1 ? 'vending_machine_russet' : p.key;
-        const tile = inKit && painted.nodes.get(key);
+        const tile = painted.nodes.get(paintedKey(p));
         if (tile) {
-          merge.addObject(tile, m, { painted: true, walkthrough: p.flat, tall: p.tall });
+          if (p.key === 'visitor_chair') {
+            // Fit the kit 1 swivel chair into the original 0.58 x 0.88 x 0.54 visitor seat.
+            m.multiply(transform(0, -0.0075, 0.0064, 0, 1.082, 0.843, 1.067));
+          }
+          merge.addObject(tile, m, { painted: true, walkthrough: p.flat, tall: p.tall,
+            rack: p.key === 'server_rack', offline: p.key === 'offline_lamp' });
           continue;
         }
         const directGlb = props[p.key];
@@ -1411,6 +1471,7 @@ window.createOffice = function(stage, quality) {
         merge.addBox(0.25, 0.048, 0.86, bx, 0.888, bz - 0.23, 'mat_oak');
       }
       for (const d of c.desks) {
+        const style = d.style.split('_')[0];
         if (high) {
           const copy = desk.scene.clone(true);
           copy.scale.set(1.2, 1.488, 1.06);
@@ -1418,9 +1479,9 @@ window.createOffice = function(stage, quality) {
           chunk.add(copy);
         } else {
           const m = transform(d.x, 0, d.z - 0.245 * 1.06, 0, 1.2, 1.2, 1.06);
-          merge.addObject(paintedDesk ? desk : desk.scene, m, { painted: paintedDesk, edgeAngle: 35 });
+          merge.addObject(paintedDesk ? desk : desk.scene, m, { painted: paintedDesk, style, edgeAngle: 35 });
         }
-        const story = painted.nodes.get('top_' + d.style.split('_')[0]);
+        const story = painted.nodes.get('top_' + style);
         if (story) {
           merge.addObject(story, transform(d.x - 0.77, high ? 0.872 : 0.924, d.z - (high ? 0.025 : 0.19), 0.12), { painted: true });
         } else {
@@ -1441,7 +1502,9 @@ window.createOffice = function(stage, quality) {
         }
       }
 
-      chunk.add(merge.finalize().group);
+      const merged = merge.finalize().group;
+      chunk.add(merged);
+      chunk.userData.paintBatch = merged.getObjectByName('painted-office');
       const chunkDecals = buildChunkDecals(c, high, paintedDesk);
       if (chunkDecals.std.tris > 0) chunk.add(chunkDecals.std.mesh);
       if (chunkDecals.rich.tris > 0) chunk.add(chunkDecals.rich.mesh);
@@ -1467,6 +1530,7 @@ window.createOffice = function(stage, quality) {
 
   const frustum = new T.Frustum(), vp = new T.Matrix4(), padded = new T.Box3();
   const gateBox = new T.Box3();
+  const inView = box => frustum.intersectsBox(box);
   function follow(x, z) {
     focusX = x; focusZ = z;
     uHeroPos.value.set(x, 0.90, z);
@@ -1479,6 +1543,8 @@ window.createOffice = function(stage, quality) {
     if (qg) {
       for (const chunk of qg.children) {
         chunk.visible = frustum.intersectsBox(padded.copy(chunk.userData.box).expandByScalar(1.1));
+        const batch = chunk.userData.paintBatch;
+        if (chunk.visible && batch) batch.visible = batch.userData.bounds.some(inView);
       }
     }
     for (const g of gates) {
