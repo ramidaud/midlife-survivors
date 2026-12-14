@@ -2772,3 +2772,5 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - A light 4:59 desk (3,720 triangles, reused for all 7 desks) and one shared kit for the landmarks: jammed copier with a paper spill, mail sorter, water cooler, plants and archive boxes.
 - Room totals are under budget: 15 draw calls (limit 30), about 33k triangles (limit 150k), 12 materials (the limit), 0.5 MB of models (limit 5 MB).
 - Claude checked it at laptop and phone sizes (no errors, same numbers) and put it live at midlifesurvivors.com/dev/office-sample/. The room reads clean but empty for now; decals, the window skyline and more props come in Step 2, after Rami's iPhone steadiness check.
+- Rami's iPhone check: steady, no flicker (flat 60 fps; a regular ~36 ms hiccup to find in Step 2). iPhone Safari holds web pages to 60 fps unless a hidden setting is changed, so 60 is the target.
+- Rami compared Soft and Punchy shading with a toggle on the page and picked **Soft** (accurate palette color, slightly warm sun). The Step 2 prompt for Antigravity is ready: sticker sheet, city skyline, floor contrast, and the hiccup fix.
