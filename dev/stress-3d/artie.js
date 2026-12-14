@@ -20,7 +20,7 @@
   scene.add(floor);
   const loader = new T.GLTFLoader();
   const pair = await Promise.all(['artie','artie-game'].map(async name => {
-    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?grip=5' : ''));
+    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?grip=6' : ''));
     applyArtieLook(root);
     scene.add(root);
     return { root, animations, mixer: new T.AnimationMixer(root) };

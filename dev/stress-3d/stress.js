@@ -344,7 +344,7 @@
     const loader = new THREE.GLTFLoader(), got = {};
     const note = () => { const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1048576; meter.textContent = `Loading Artie and Bill… ${mb.toFixed(1)} MB`; };
     const load = (url, key) => new Promise((ok, fail) => loader.load(url, ok, e => { got[key] = e.loaded; note(); }, fail));
-    REAL.loading = Promise.all([load(GAME_ARTIE ? 'models/artie-game.glb?grip=5' : 'models/artie.glb', 'artie'), load('models/bill.glb', 'bill'), load('models/bill-swarm.glb', 'swarm')]).then(([a, b, sw]) => {
+    REAL.loading = Promise.all([load(GAME_ARTIE ? 'models/artie-game.glb?grip=6' : 'models/artie.glb', 'artie'), load('models/bill.glb', 'bill'), load('models/bill-swarm.glb', 'swarm')]).then(([a, b, sw]) => {
       const fit = (root, h) => { const box = new T.Box3().setFromObject(root); root.scale.setScalar(h / (box.max.y - box.min.y)); };
       REAL.artie = a.scene; fit(REAL.artie, 64);
       if (GAME_ARTIE) {

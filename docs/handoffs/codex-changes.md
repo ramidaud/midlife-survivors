@@ -68,3 +68,10 @@ The earlier Swarm Bill gait and spin fixes remain separate on `codex/swarm-bill-
 - Carry is on by default in the gameplay preview and the 300-Bill link. In the comparison, turn Carry off to judge the underlying v07 swing. Grip centers each wrist independently. Rami's motion approval is still pending.
 - Checked 4,500 samples at 120 Hz with root turns, game scale and both crossfades. Maximum rim tilt was 1.93° rounded up. Restoring the overlay returned all joint quaternions exactly. The local browser meter showed 100 fps and 25 scene draws with 300 Bills. Physical iPhone review remains pending.
 - Updated `artie-game.glb` is 850,224 bytes, 4,705 body + 288 mug triangles, 20 bones. SHA-256 is `09784a3c52a681392b00b7b5718955f90a9b109f5d941c1e2e5300b4824e40a8`. v07 source unchanged.
+
+### 2026-12-13 · Individual finger controls and grip (Codex)
+
+- Blender source lives alongside the repo at `studio/3d/Artie-Grip/Artie-Grip.blend`. The isolated right hand has three controls per digit and three pose assets with thumbnails (Open, Relaxed, Coffee grip). Reopened the file and tested each of the 15 joints separately. Each moved only its own digit.
+- Baked Coffee grip onto the existing hand bone. The index, middle and ring fingers curl separately through the handle. The thumb rests across the top and the pinky supports the bottom. Corrected a pinky intersection introduced by mesh reduction. The fixed gameplay grip adds no runtime joints. Carry off still leaves a curled hand.
+- Gameplay GLB is 849,816 bytes, 4,701 body + 288 mug triangles and 20 bones. SHA-256 is `0906f7040f46bd1c92895b73f036abfb2d8ceda4235ad88284d70c7ae07ebbae`. Blender SHA-256 is `882f09627c56dbc863c6e185ba2c4b749143a910e1d868282f689c8d3dd6474c`.
+- Rechecked all 371 source poses and 4,500 carry samples. Peak tilt stayed below 1.93°. Inspected both sides in the [motion review](../../dev/stress-3d/artie.html). Motion approval remains with Rami.
