@@ -65,10 +65,11 @@ window.planCampus = function(layout, px) {
   // 2b. Bullpen Manager glass office & Lobby Elevator bank partitions
   for (const p of layout.partitions || []) {
     if (!p.glass && !p.lift) continue;
-    const wx = (p.x + p.width / 2) / px;
-    const wz = (p.y + p.height / 2) / px;
-    const ww = Math.max(0.18, p.width / px);
-    const wd = Math.max(0.18, p.height / px);
+    const pw = p.w ?? p.width ?? 16, ph = p.h ?? p.height ?? 16;
+    const wx = (p.x + pw / 2) / px;
+    const wz = (p.y + ph / 2) / px;
+    const ww = Math.max(0.18, pw / px);
+    const wd = Math.max(0.18, ph / px);
     const chunkId = p.lift ? 'lobby' : 'bullpen';
     byId[chunkId].walls.push({ x: wx, z: wz, w: ww, d: wd, axis: ww >= wd ? 'x' : 'y', side: 'interior', style: p.lift ? 'lift' : 'glass' });
     box(wx, wz, ww, wd, 'wall');
