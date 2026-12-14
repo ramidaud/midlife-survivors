@@ -2883,3 +2883,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-14: score stays, and the mockup installs (Claude, Rami)
 - Rami's calls: **score always stays on the HUD**, and **yes to Add to Home Screen** now.
 - The mockup now shows score under the clock and on the pay stub, and installs to the iPhone home screen (full screen, no Safari bars).
+- Codex built the Spam Likely crowd model (958 triangles, 60 KB). Rami approved it with one fix: a lighter bumper so he doesn't vanish on the carpet at phone size. Then Codex moves on to creep, ring, dash and the CALL ENDED defeat.
