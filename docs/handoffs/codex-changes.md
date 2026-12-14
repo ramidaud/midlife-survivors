@@ -104,3 +104,12 @@ fd95a2ccac943fc26fd6ebd497fdf98581a8837f6114f7bf6e15714070ec0dc5  Level-up.blend
 ```
 
 ready for Rami
+
+### Gameplay Artie — facial reactions
+
+- Keyed v07 facial controls in local Blender copies Hurt-face.blend and Level-up-face.blend in studio/3d/Artie-Game-Moves. Transferred expression deltas onto the gameplay mesh with separate eyelid and face timing. A curved ten-triangle mouth surface adds the teeth and mouth interior during the smile.
+- Review in Face view at Hurt frame 3 and Level-up frame 15. The toon material and outline share morph weights. The face outline narrows at the eyelids and lips. No changes to body motion or original v07.
+- Checked all four clips at 121 samples each for neutral endpoints and correct peak weights, then reran Carry, walking hit and crossfade checks. 905,260 bytes, 4,999 triangles including mug, 20 bones.
+- SHA-256 for artie-game.glb is 5e8989b083646ec6ea82cd55ef75b108dde223b198af4a0a076ffcf3ed985068. Original artie.glb checksum unchanged.
+
+ready for Rami

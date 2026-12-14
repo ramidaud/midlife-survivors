@@ -20,7 +20,7 @@
   scene.add(floor);
   const loader = new T.GLTFLoader();
   const pair = await Promise.all(['artie','artie-game'].map(async name => {
-    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?moves=3' : ''));
+    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?moves=5' : ''));
     applyArtieLook(root);
     scene.add(root);
     return { root, animations, mixer: new T.AnimationMixer(root) };
@@ -65,13 +65,16 @@
     duration = animation.duration;
     slider.max = Math.round(duration * 30);
   }
-  let grip = false;
-  function view(near, hand = false) {
+  const heads = pair.map(({root}) => root.getObjectByName('mixamorigHead'));
+  let grip = false, face = false;
+  function view(near, hand = false, portrait = false) {
+    face = portrait;
     grip = hand;
     close = near;
-    yaw = hand ? -1.49 : close ? -.38 : -Math.PI / 4;
-    $('#iso').setAttribute('aria-pressed', !close && !hand);
-    $('#close').setAttribute('aria-pressed', close && !hand);
+    yaw = face ? 0 : hand ? -1.49 : close ? -.38 : -Math.PI / 4;
+    $('#iso').setAttribute('aria-pressed', !close && !hand && !face);
+    $('#close').setAttribute('aria-pressed', close && !hand && !face);
+    $('#face').setAttribute('aria-pressed', face);
     $('#hand').setAttribute('aria-pressed', hand);
   }
   function play(on) {
@@ -84,6 +87,7 @@
   $('#moving').onchange = () => { motion('Hurt'); play(true); };
   $('#iso').onclick = () => view(false);
   $('#close').onclick = () => view(true);
+  $('#face').onclick = () => view(true, false, true);
   $('#hand').onclick = () => view(true, true);
   $('#play').onclick = () => play(!running);
   $('#slow').onclick = e => e.target.setAttribute('aria-pressed', slow = !slow);
@@ -120,7 +124,7 @@
     slider.value = Math.round(seconds * slider.max / duration);
     $('#frame').textContent = slider.value + ' / ' + slider.max;
     const el = close ? .09 : Math.PI / 6;
-    const height = grip ? Math.max(.56, .56 * h / w) : Math.max(close ? 2.24 : Math.max(2.65, h * 1.9 / 181), 1.56 * h / w);
+    const height = face ? Math.max(.65, .54 * h / w) : grip ? Math.max(.56, .56 * h / w) : Math.max(close ? 2.24 : Math.max(2.65, h * 1.9 / 181), 1.56 * h / w);
     camera.top = height / 2;
     camera.bottom = -camera.top;
     camera.right = camera.top * w / h;
@@ -140,7 +144,11 @@
     renderer.clear();
     pair.forEach((_, i) => {
       pair.forEach(({root}, j) => root.visible = j === i);
-      if (grip) {
+      if (face) {
+        heads[i].localToWorld(target.set(0, .16, .07));
+        camera.position.setFromSphericalCoords(10, Math.PI / 2 - .06, yaw).add(target);
+        camera.lookAt(target);
+      } else if (grip) {
         if (i === 0) originalHand.getWorldPosition(target);
         else socket.getWorldPosition(target).lerp(socket.parent.getWorldPosition(palm), .5);
         camera.position.setFromSphericalCoords(10, Math.PI / 2 - .24, yaw).add(target);
