@@ -52,3 +52,5 @@ body.diag-running footer,body.diag-running #mode,body.diag-running #area{display
 body.touch #rest{display:block}
 #rest.steering,body.diag-running #rest,body.preview #rest{display:none!important}
 @keyframes rest-breathe{from{opacity:.2}to{opacity:.4}}
+#cards small{max-width:62%;text-align:left}
+@media(min-width:600px),(max-height:499px){#cards small{max-width:none;text-align:center}}
