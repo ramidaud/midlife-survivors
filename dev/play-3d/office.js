@@ -24,6 +24,7 @@ window.createOffice = function(stage, quality) {
   const yaw = -45;
   const uFinish = { value: 1.0 };   // Part C lighting finish uniform (1 = On, 0 = plain Soft)
   const uLoopTime = { value: 0.0 }; // Part D shared quiet-office animation clock (zero extra draw calls)
+  const uHeroPos = { value: new T.Vector3(0, 0.90, 0) }; // Part D hero position for tall-blocker dither fade
   let clockHandMesh = null;
   let sharedDecalMat = null;
   let catalog;
@@ -87,17 +88,22 @@ window.createOffice = function(stage, quality) {
   // - Optional faint warm rim light on characters (Artie + Swarm Bills)
   function patchCleanFinish(mat, opts = {}) {
     const prev = mat.onBeforeCompile;
-    const tag = 'clean-finish-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
+    const tag = 'clean-finish-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.tallFade ? 't' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
     mat.onBeforeCompile = sh => {
       if (prev) prev(sh);
       sh.uniforms.uFinish = uFinish;
       if (opts.motion) sh.uniforms.uLoopTime = uLoopTime;
-      if (opts.crease || opts.motion) {
+      if (opts.tallFade) sh.uniforms.uHeroPos = uHeroPos;
+      if (opts.crease || opts.motion || opts.tallFade) {
         let vDecl = '';
         let vBody = '';
         if (opts.crease) {
           vDecl += 'attribute float aCrease;\nvarying float vCrease;\n';
           vBody += '\nvCrease = aCrease;';
+        }
+        if (opts.tallFade) {
+          vDecl += 'attribute float aTall;\nvarying float vTall;\nvarying vec3 vWPos;\n';
+          vBody += '\nvTall = aTall;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;';
         }
         if (opts.motion) {
           vDecl += 'attribute float aMotion;\nuniform float uLoopTime;\n';
@@ -114,12 +120,42 @@ window.createOffice = function(stage, quality) {
         }
         sh.vertexShader = vDecl + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + vBody);
       }
+      let fDecl = 'uniform float uFinish;\n';
+      let fColor = '';
       if (opts.crease) {
-        sh.fragmentShader = 'uniform float uFinish;\nvarying float vCrease;\n' +
-          sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, vCrease, uFinish);');
-      } else {
-        sh.fragmentShader = 'uniform float uFinish;\n' + sh.fragmentShader;
+        fDecl += 'varying float vCrease;\n';
+        fColor += '\ndiffuseColor.rgb *= mix(1.0, vCrease, uFinish);';
       }
+      if (opts.tallFade) {
+        // Screen-door 4x4 Bayer dither fade (~28% opacity) whenever a tall piece sits between camera and Artie
+        fDecl += `uniform vec3 uHeroPos;\nvarying float vTall;\nvarying vec3 vWPos;\n
+        float msBayer4(vec2 p) {
+          vec2 m = mod(floor(p), 4.0);
+          float x = m.x, y = m.y;
+          float b = (y < 0.5) ? (x < 0.5 ? 0.0 : x < 1.5 ? 8.0 : x < 2.5 ? 2.0 : 10.0)
+                  : (y < 1.5) ? (x < 0.5 ? 12.0 : x < 1.5 ? 4.0 : x < 2.5 ? 14.0 : 6.0)
+                  : (y < 2.5) ? (x < 0.5 ? 3.0 : x < 1.5 ? 11.0 : x < 2.5 ? 1.0 : 9.0)
+                              : (x < 0.5 ? 15.0 : x < 1.5 ? 7.0 : x < 2.5 ? 13.0 : 5.0);
+          return (b + 0.5) / 16.0;
+        }\n`;
+        fColor += `\nif (vTall > 0.5 && vWPos.y > 0.35) {
+          vec3 msD = vWPos - uHeroPos;
+          vec3 msV = vec3(-0.5792, 0.5736, 0.5792);
+          float msAlong = dot(msD, msV);
+          if (msAlong > 0.05 && msAlong < 6.0) {
+            float msSX = abs(dot(msD, vec3(0.7071, 0.0, 0.7071)));
+            float msSY = abs(dot(msD, vec3(-0.4056, 0.8192, 0.4056)));
+            float msDist = length(vec2(msSX / 1.15, msSY / 1.35));
+            if (msDist < 1.0) {
+              float msKeep = mix(0.28, 1.0, smoothstep(0.62, 1.0, msDist));
+              if (msBayer4(gl_FragCoord.xy) > msKeep) discard;
+            }
+          }
+        }`;
+      }
+      sh.fragmentShader = fDecl + (fColor
+        ? sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + fColor)
+        : sh.fragmentShader);
       // Shift shadowed toon fill toward deep devlog navy instead of flat grey (+ optional faint warm rim on characters)
       sh.fragmentShader = sh.fragmentShader.replace(
         '#include <lights_fragment_end>',
@@ -139,16 +175,48 @@ window.createOffice = function(stage, quality) {
   }
 
   // Share materials across areas and tiers.
-  const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, motion: true, key: 'room' });
+  const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, motion: true, tallFade: true, key: 'room' });
   const waterMat = new T.MeshToonMaterial({ color: col(P.water), gradientMap: toonSteps, transparent: true, opacity: 0.50 });
   const carpetMat = patchCleanFinish(new T.MeshToonMaterial({ color: col(P.carpet), gradientMap: toonSteps }), { key: 'carpet' });
   const edgeMat = new T.LineBasicMaterial({ color: col(P.navy) });
+  edgeMat.onBeforeCompile = sh => {
+    sh.uniforms.uHeroPos = uHeroPos;
+    sh.vertexShader = 'attribute float aTall;\nvarying float vTall;\nvarying vec3 vWPos;\n' +
+      sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTall = aTall;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = `uniform vec3 uHeroPos;\nvarying float vTall;\nvarying vec3 vWPos;\n
+    float msBayer4(vec2 p) {
+      vec2 m = mod(floor(p), 4.0);
+      float x = m.x, y = m.y;
+      float b = (y < 0.5) ? (x < 0.5 ? 0.0 : x < 1.5 ? 8.0 : x < 2.5 ? 2.0 : 10.0)
+              : (y < 1.5) ? (x < 0.5 ? 12.0 : x < 1.5 ? 4.0 : x < 2.5 ? 14.0 : 6.0)
+              : (y < 2.5) ? (x < 0.5 ? 3.0 : x < 1.5 ? 11.0 : x < 2.5 ? 1.0 : 9.0)
+                          : (x < 0.5 ? 15.0 : x < 1.5 ? 7.0 : x < 2.5 ? 13.0 : 5.0);
+      return (b + 0.5) / 16.0;
+    }\n` + sh.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      if (vTall > 0.5 && vWPos.y > 0.35) {
+        vec3 msD = vWPos - uHeroPos;
+        float msAlong = dot(msD, vec3(-0.5792, 0.5736, 0.5792));
+        if (msAlong > 0.05 && msAlong < 6.0) {
+          float msSX = abs(dot(msD, vec3(0.7071, 0.0, 0.7071)));
+          float msSY = abs(dot(msD, vec3(-0.4056, 0.8192, 0.4056)));
+          float msDist = length(vec2(msSX / 1.15, msSY / 1.35));
+          if (msDist < 1.0) {
+            float msKeep = mix(0.28, 1.0, smoothstep(0.62, 1.0, msDist));
+            if (msBayer4(gl_FragCoord.xy) > msKeep) discard;
+          }
+        }
+      }`
+    );
+  };
+  edgeMat.customProgramCacheKey = () => 'edge-tall-fade';
 
   function makeMerger() {
-    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [];
-    const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [];
+    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [], opaqueT = [];
+    const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [], walkT = [];
     const waterP = [], waterN = [];
-    const edgePos = [];
+    const edgePos = [], edgeTall = [];
     const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
 
     function creaseAt(vy, ny) {
@@ -166,6 +234,7 @@ window.createOffice = function(stage, quality) {
       const isWater = matKey === 'mat_water';
       const isWalk = !!opts.walkthrough;
       const motion = opts.motion || 0;
+      const tall = opts.tall ? 1.0 : 0.0;
       const c = MAT_COLORS[matKey] || MAT_COLORS.mat_cream;
       const pos = geo.attributes.position;
       const nor = geo.attributes.normal;
@@ -184,12 +253,14 @@ window.createOffice = function(stage, quality) {
           walkC.push(c.r, c.g, c.b);
           walkA.push(1.0);
           walkM.push(0.0);
+          walkT.push(0.0);
         } else {
           opaqueP.push(v.x, v.y, v.z);
           opaqueN.push(n.x, n.y, n.z);
           opaqueC.push(c.r, c.g, c.b);
           opaqueA.push(creaseAt(v.y, n.y));
           opaqueM.push(motion);
+          opaqueT.push(tall);
         }
       };
       if (idx) {
@@ -204,6 +275,7 @@ window.createOffice = function(stage, quality) {
         for (let i = 0; i < ep.count; i++) {
           v.fromBufferAttribute(ep, i).applyMatrix4(matrix);
           edgePos.push(v.x, v.y, v.z);
+          edgeTall.push(tall);
         }
         eg.dispose();
       }
@@ -227,6 +299,7 @@ window.createOffice = function(stage, quality) {
         addGeo(o.geometry, mname, m, {
           walkthrough: !!opts.walkthrough,
           motion: opts.motion || 0,
+          tall: !!opts.tall,
           outline: opts.outline !== false,
           edgeAngle: opts.edgeAngle ?? 34,
         });
@@ -244,6 +317,7 @@ window.createOffice = function(stage, quality) {
         geo.setAttribute('color', new T.Float32BufferAttribute(opaqueC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(opaqueA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(opaqueM, 1));
+        geo.setAttribute('aTall', new T.Float32BufferAttribute(opaqueT, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -259,6 +333,7 @@ window.createOffice = function(stage, quality) {
         geo.setAttribute('color', new T.Float32BufferAttribute(walkC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(walkA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(walkM, 1));
+        geo.setAttribute('aTall', new T.Float32BufferAttribute(walkT, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = false;
         mesh.receiveShadow = true;
@@ -280,6 +355,7 @@ window.createOffice = function(stage, quality) {
       if (edgePos.length) {
         const eGeo = new T.BufferGeometry();
         eGeo.setAttribute('position', new T.Float32BufferAttribute(edgePos, 3));
+        eGeo.setAttribute('aTall', new T.Float32BufferAttribute(edgeTall, 1));
         const lines = new T.LineSegments(eGeo, edgeMat);
         lines.castShadow = false;
         lines.receiveShadow = false;
@@ -804,7 +880,7 @@ window.createOffice = function(stage, quality) {
         const sx = p.sx ?? p.scale ?? 1, sy = p.sy ?? p.scale ?? 1, sz = p.sz ?? p.scale ?? 1;
         const m = new T.Matrix4().makeRotationY(p.ry).scale(new T.Vector3(sx, sy, sz)).setPosition(p.x, p.y, p.z);
         merge.addObject(props[p.key], m,
-          {walkthrough:p.flat,motion:p.key==='landmark_copier_paper'?1:0});
+          {walkthrough:p.flat,tall:!!p.tall,motion:p.key==='landmark_copier_paper'?1:0});
       }
       for(const [x,z] of c.bridges){
         merge.addBox(.24,.888,.84,x,0,z-.23,'mat_slate_light');
@@ -857,6 +933,8 @@ window.createOffice = function(stage, quality) {
 
   const frustum=new T.Frustum(),vp=new T.Matrix4(),padded=new T.Box3();
   function follow(x,z) {
+    // Update hero torso world pos for Part D tall-blocker dither fade (zero allocations)
+    uHeroPos.value.set(x, 0.90, z);
     // Snap the light to a fine grid to limit shadow crawl. Keep the sun
     // direction fixed. A padded caster test retains shadows across boundaries.
     const sx=Math.round(x*64)/64,sz=Math.round(z*64)/64;

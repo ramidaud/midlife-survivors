@@ -34,7 +34,7 @@ window.planCampus = function(layout, px) {
     switch(a.id) {
       case 'atrium':
         add('welcome',0,.475);
-        add('palm',x,z,.74,.74);
+        add('palm',x,z,.74,.74,0,0,1,{tall:true});
         // Coat rack flush west of the NW atrium plant (-2.0, -1.6)
         add('prop_coat_rack',-2.52,-1.60,.56,.56,.3,0,1,{tall:true});
         // Archive box cluster framing the SW atrium corner (wide 3 m spine stays open)
@@ -93,7 +93,7 @@ window.planCampus = function(layout, px) {
         // Coat rack + fridge + water cooler paired cleanly on the north break island.
         add('prop_coat_rack',-9.20,3.18,0,0,.2,0,1,{tall:true});
         add('fridge',-9.20,3.88,0,0,0,0,1,{tall:true});
-        add('cooler',-9.20,4.66,0,0);
+        add('cooler',-9.20,4.66,0,0,0,0,1,{tall:true});
         box(-9.20,3.96,.88,2.12);
         // Messy break counter with coffee maker, microwave, mug tower, pizza & napkins + box flush south
         add('prop_break_counter',-9.20,7.52,0,0,-Math.PI/2);
@@ -121,7 +121,7 @@ window.planCampus = function(layout, px) {
         box(8.90,3.73,.66,1.20);
         add('yoga',8.30,5.80); add('yoga',9.40,5.80);
         // Water cooler flush west of NW Wellness desk (x=5.12)
-        add('landmark_cooler',4.86,4.00,.52,.88,Math.PI/2);
+        add('landmark_cooler',4.86,4.00,.52,.88,Math.PI/2,0,1,{tall:true});
         // Coat rack flush east of SE Wellness desk (x=12.68)
         add('prop_coat_rack',12.96,7.60,.56,.56,-.3,0,1,{tall:true});
         // Archive boxes along south wall (flush to z = 12.80)
