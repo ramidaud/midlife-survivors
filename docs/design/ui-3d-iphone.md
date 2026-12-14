@@ -5,7 +5,7 @@ Status: **draft for Rami.** A thinking pass, nothing built in the game. Mockup: 
 **The short version**
 - **Keep the design system v1.** Its eight parts, tokens, router and size classes already work. The 3D game reuses them; we don't start over.
 - **What's new is the iPhone polish:** the 3D world behind every menu, real safe areas, a floating stick, a hero you can always find in a crowd, camera moves as motion, and a tight 60 fps budget for the UI.
-- **First decision:** build the 3D game's menus in plain HTML (the design system's CSS) on top of the 3D view. Recommended.
+- **Decided (Dec 14):** the 3D game's menus are plain HTML (the design system's CSS) on top of the 3D view.
 
 ---
 
@@ -59,7 +59,7 @@ The 3D dev page (`dev/play-3d/`) today has a test HUD (HP, LV, Bills), Close/Wid
 - Target: under 1 ms of UI work per frame. The existing `?diag=1` hitch test is the gate, with the HUD on.
 
 ## 3. Decisions (one at a time)
-1. **Menus: HTML or Phaser?** Recommended: HTML. The 3D page doesn't load Phaser; adding it means a second engine and a second drawing surface. HTML text stays sharp (Clean 3D rule), VoiceOver can read it, and the design system is already CSS.
+1. **Menus: HTML or Phaser?** **Decided Dec 14 (Rami): HTML on top of the 3D view.** The 3D page doesn't load Phaser; adding it means a second engine and a second drawing surface. HTML text stays sharp (Clean 3D rule), VoiceOver can read it, and the design system is already CSS.
 2. Score off the HUD (moves to pause and results)?
 3. Floating stick as the default?
 4. Add to Home Screen (web app manifest) now or at the 3D playtest?

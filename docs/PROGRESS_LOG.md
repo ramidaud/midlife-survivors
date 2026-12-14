@@ -2852,3 +2852,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Audit: the 2D design system (tokens, eight parts, message router, size classes) already fits; the 3D game keeps it.
 - Draft direction in `docs/design/ui-3d-iphone.md`: the 3D world behind every menu, safe areas, a floating stick, a ring and outline so Artie shows in a crowd, camera moves as motion, and a UI budget for 60 fps.
 - Tap-through mockup at `dev/ui-3d/` with a WHY button on every screen. First decision for Rami: menus in HTML (recommended) or Phaser.
+- Rami's call: the 3D game's menus are **HTML on top of the 3D view** (open question 2 in the 3D plan is closed).
