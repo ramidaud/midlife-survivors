@@ -1,6 +1,6 @@
 # Antigravity brief: office campus fullness and scale pass
 
-Status: **DRAFT** (Dec 14). Scale fix decided by Rami: both (Artie 1.75 m, furniture 1.2x, camera in ~10%). Waiting on his OK to send. Paste copy: `/mnt/project-files/briefs/antigravity-office-campus-pass-PASTE.md`.
+Status: **Approved by Rami (Dec 14).** Scale fix decided by Rami: both (Artie 1.75 m, furniture 1.2x, camera in ~10%). Paste copy: `/mnt/project-files/briefs/antigravity-office-campus-pass-PASTE.md`.
 
 Big job: make the 3D office campus feel as full and right-sized as the office sample room you finished. Codex built the campus layout (seven walled areas, 38 x 26 m). Rami likes the layout but says it feels empty and "there's no way he could fit in those chairs." You did the sample room's dressing, so this pass is yours.
 
