@@ -17,7 +17,8 @@
   const ARTIE_H = 1.75, BILL_H = ARTIE_H * 36 / 64, PX = ARTIE_H / 64;
   const HERO_SPEED = 230 * PX, BILL_SPEED = 84 * PX;
   const ROOM = { x0: -10, x1: 10, z0: -7, z1: 7 };   // 20 x 14 m, the brief's room
-  const state = { look: 'diorama', n: 50, zoom: 'close' };
+  const state = { look: 'warm', n: 50, zoom: 'close' };
+  const NAMES = { diorama: 'Diorama', clean: 'Clean 3D', warm: 'Warm Clean' };
   let yaw = -45, yawGoal = -45;   // camera at the near-left corner: windows far left, the door wall far right, like the paintings
 
   // ---------------------------------------------------------------- input (screen directions turned onto the floor)
@@ -328,14 +329,16 @@
     Object.assign(camera, { left: -halfW, right: halfW, top: halfH, bottom: -halfH }); camera.updateProjectionMatrix();
   }
   function applyLook() {
-    const d = state.look === 'diorama';
+    // 'warm' = Clean 3D's toon steps and outlines, with the diorama's model base, warmer sun and softer shadow edge, no blur
+    const d = state.look === 'diorama', warm = state.look === 'warm';
     looks.forEach(l => l.mesh.material = d ? l.diorama : l.clean);
     outlines.forEach(o => o.visible = !d);
-    dioramaOnly.forEach(o => o.visible = d);
+    dioramaOnly.forEach(o => o.visible = d || warm);
     renderer.toneMapping = d ? T.ACESFilmicToneMapping : T.NoToneMapping; renderer.toneMappingExposure = d ? 1.25 : 1;
     // one shadow type for both looks (switching it rebuilds every shader); the diorama only widens the soft edge
-    sun.shadow.radius = d ? 3 : 1;
-    amb.intensity = d ? .1 : .15; hemi.intensity = d ? .5 : .4; sun.intensity = d ? 1.2 : .75;
+    sun.shadow.radius = d ? 3 : warm ? 2 : 1;
+    sun.color.set(warm ? 0xffe6c4 : 0xfff4e0);
+    amb.intensity = d ? .1 : .15; hemi.intensity = d ? .5 : warm ? .45 : .4; sun.intensity = d ? 1.2 : warm ? .85 : .75;
     scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); });
   }
   function draw() {
@@ -377,7 +380,7 @@
     if (recent.length < 2) return;
     const fps = 1000 / (recent.reduce((s, f) => s + f.dt, 0) / recent.length), worst = Math.max(...recent.map(f => f.dt));
     const cls = fps >= 55 ? 'ok' : fps >= 45 ? 'warn' : 'bad';
-    meter.innerHTML = `<b class="${cls}">${Math.round(fps)} fps</b> · ${state.look === 'diorama' ? 'Diorama' : 'Clean 3D'}<br>worst frame ${Math.round(worst)} ms<br>${bills.length} Bills · ${stats.calls} draw calls<br>${Math.round(stats.tris / 1000)}k triangles`;
+    meter.innerHTML = `<b class="${cls}">${Math.round(fps)} fps</b> · ${NAMES[state.look]}<br>worst frame ${Math.round(worst)} ms<br>${bills.length} Bills · ${stats.calls} draw calls<br>${Math.round(stats.tris / 1000)}k triangles`;
   }
   let last = performance.now(), meterAt = 0;
   function frame(now) {
@@ -410,15 +413,15 @@
     const btn = $('#run-btn'), before = { ...state }, tb = $('#res tbody');
     btn.disabled = true; tb.innerHTML = '';
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    for (const look of ['diorama', 'clean']) {
-      btn.textContent = `Testing ${look === 'diorama' ? 'Diorama' : 'Clean 3D'}…`;
+    for (const look of ['diorama', 'clean', 'warm']) {
+      btn.textContent = `Testing ${NAMES[look]}…`;
       hero.x = -1.5; hero.z = .2;
       set({ look, n: 300, zoom: 'close' });
       await wait(1500); stats.frames = [];
       await wait(5500);
       const fr = stats.frames, avg = 1000 / (fr.reduce((s, f) => s + f.dt, 0) / fr.length);
       const sorted = fr.map(f => f.dt).sort((a, b) => a - b), p99 = sorted[Math.floor(sorted.length * .99)] || 0;
-      tb.insertAdjacentHTML('beforeend', `<tr><td>${look === 'diorama' ? 'Diorama' : 'Clean 3D'}</td><td>${Math.round(avg)} fps</td><td>${Math.round(Math.max(...sorted))} ms (99% under ${Math.round(p99)} ms)</td><td>${stats.calls}</td><td>${Math.round(stats.tris / 1000)}k</td></tr>`);
+      tb.insertAdjacentHTML('beforeend', `<tr><td>${NAMES[look]}</td><td>${Math.round(avg)} fps</td><td>${Math.round(Math.max(...sorted))} ms (99% under ${Math.round(p99)} ms)</td><td>${stats.calls}</td><td>${Math.round(stats.tris / 1000)}k</td></tr>`);
     }
     set(before); btn.textContent = 'Run test again'; btn.disabled = false;
     const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');

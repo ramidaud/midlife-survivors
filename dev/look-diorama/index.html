@@ -49,11 +49,11 @@
 <main>
   <p class="eyebrow">DEV · LOOK TEST · DEC 14</p>
   <h1>Diorama or Clean 3D?</h1>
-  <p>The same office drawn two ways: <b>Diorama</b>, the miniature stop-motion look from ChatGPT's 4:59 paintings (soft light, real materials, tilt-shift edges), and <b>Clean 3D</b>, our current rule (three hard shading steps and outlines). It uses ChatGPT's real 4:59 desk, Artie v07 and Swarm Bills. Walls are simple blockouts; only the desks are finished models. Walk with WASD, the arrow keys or a drag.</p>
+  <p>The same office drawn three ways: <b>Warm Clean</b> (Clean 3D's toon steps and outlines, plus the diorama's navy model base and warmer light, with no blur), <b>Diorama</b>, the miniature stop-motion look from ChatGPT's 4:59 paintings (soft light, real materials, tilt-shift edges), and <b>Clean 3D</b>, our current rule (three hard shading steps and outlines). It uses ChatGPT's real 4:59 desk, Artie v07 and Swarm Bills. Walls are simple blockouts; only the desks are finished models. Walk with WASD, the arrow keys or a drag.</p>
 
   <div class="bar seg" role="group" aria-label="Look">
     <span class="label">LOOK</span>
-    <button data-look="diorama" aria-pressed="true">Diorama</button><button data-look="clean">Clean 3D</button>
+    <button data-look="warm" aria-pressed="true">Warm Clean</button><button data-look="clean">Clean 3D</button><button data-look="diorama">Diorama</button>
   </div>
   <div class="bar" role="group" aria-label="Swarm size">
     <span class="label">BILLS</span>
@@ -74,7 +74,7 @@
 
   <section class="card" aria-labelledby="res-h">
     <h2 id="res-h">TEST RESULTS</h2>
-    <p>Run test shows each look with 300 Bills for about 7 seconds, at the Close view, then puts things back. Keep the phone still while it runs, then send me a screenshot of this table.</p>
+    <p>Run test shows all three looks with 300 Bills for about 7 seconds, at the Close view, then puts things back. Keep the phone still while it runs, then send me a screenshot of this table.</p>
     <table id="res"><thead><tr><th>LOOK</th><th>AVERAGE</th><th>WORST FRAME</th><th>DRAW CALLS</th><th>TRIANGLES</th></tr></thead><tbody></tbody></table>
     <p id="device" style="margin-top:8px"></p>
   </section>
@@ -89,6 +89,6 @@
 <script src="meshopt_decoder.js"></script>
 <script src="../stress-3d/GLTFLoader.js"></script>
 <script src="../stress-3d/BillSwarmMotion.js"></script>
-<script src="look.js?v=3"></script>
+<script src="look.js?v=4"></script>
 </body>
 </html>
