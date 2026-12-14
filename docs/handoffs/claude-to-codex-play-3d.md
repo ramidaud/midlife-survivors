@@ -14,6 +14,7 @@ The first playable 3D Midlife Survivors: Artie walks the office, Bills chase him
 | Piece | Take it from |
 |---|---|
 | Office room, Phone and High, warm-up, desk footprints | `dev/office-sample/` |
+| **The desk Rami likes:** ChatGPT's full 4:59 desk (about 28k triangles) | `dev/look-diorama/models/desk-459.glb` (High uses it as is; `dev/office-sample/models/desk-459-light.glb` is the Phone copy) |
 | Gameplay Artie (walk, idle, Hurt, Level-up, mug carry) | `dev/stress-3d/models/artie-game.glb`, `artie.js`, `ArtieCarry.js` |
 | Swarm Bill crowd and walk (no skating, no spinning) | `dev/stress-3d/` route 1, `BillSwarmMotion.js`, `bill-swarm.glb` |
 | Bill's mix defeat (flinch, flatten, paper poof, PAID stamp, 1 in 4 cry) and the 4 shared pools | `dev/defeats/` |
@@ -27,6 +28,7 @@ The first playable 3D Midlife Survivors: Artie walks the office, Bills chase him
 6. **XP:** each defeated Bill drops a gem. Gems drift to Artie when he's close. A bar fills; on level-up the game pauses, Artie plays Level-up, and 3 cards appear: Faster coffee, Stronger coffee, Faster walk. Pick one with tap, click, keys or controller.
 7. **Simple HUD:** health, XP bar, level, a Bill count and an fps meter (fps meter hidden unless `?meter=1`). Fonts and colors from `assets/ui/ms-tokens.css` (copy the file into the folder). Tap targets 44 px or bigger.
 8. **Phone and High** quality, same as the office page (Phone default on phones).
+9. **The desk is the reference.** Rami loves the detail on ChatGPT's full 4:59 desk. Use it on High, keep the light copy on Phone, and match the room's other props to the full desk's look (colors, chunkiness, outlines), not the other way round. If the Phone desk looks clearly poorer than the full one at game zoom, say so in your log.
 
 ## Numbers
 - Put every number in one plain `data.js` list in the folder, copied from the 2D game with a note saying where each came from: Bill (`src/data/enemies.js`: speed 84, hp 3, damage 1), Coffee Splash (`src/data/weapons.js`: every 650 ms, speed 440, range 480, damage 1), player (`src/data/player.js`: speed 230, health 12, mercy 550 ms), first level XP (`LEVELING.firstLevelXp`).
