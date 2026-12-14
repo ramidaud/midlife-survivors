@@ -2810,3 +2810,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Claude checked the comparison page at laptop and phone sizes: both rigs load and stay in sync, no errors. Close-up hands and face are a little simpler on the gameplay one, as expected.
 - Still waiting on Rami: the side-by-side motion approval. Nothing is merged yet.
 - Rami OK'd putting only the comparison page live: midlifesurvivors.com/dev/stress-3d/artie.html (plus the 300-Bill link `?route=1&artie=game`). Claude checked both and the old route 1 and 3 views: no errors.
+
+## 2026-12-14: office sample room finished (Antigravity)
+- Antigravity built the whole finish in separate steps: a warm-up before play, bigger stickers with a big 4:59 wall clock, clutter from the paintings (break area, coat rack, archive boxes, empty desks), a lighting finish with an On/Off switch, six quiet office loops, and Phone/High quality.
+- Phone room: 16 draw calls, about 35k triangles, 10 materials, 2.3 MB. High swaps in ChatGPT's full 28k desk on computers; phones never download it.
+- Claude checked Phone and High at laptop and phone sizes (no errors) and put it live at midlifesurvivors.com/dev/office-sample/. Next: Rami's iPhone check on Phone, and High on his Mac.
