@@ -2896,3 +2896,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Bake-off: Codex and Antigravity each built the sofa corner. Rami liked neither. Why: the 4:59 desk wears one hand-painted texture (grain, stains, worn edges, shadow in the creases), and Workshop props are flat colors. Next: Codex adds a paint-and-bake step to the Workshop and redoes the sofa.
 - Lighting kit (Claude): a shared, phone-safe set of lamp lights (fireplace flicker, floor and table lamps, screens, pendants, door daylight) that follow Artie. Phone 3, High 8, the sun stays the only shadow. Live on the house; `?lights=off` compares. Next: Rami's iPhone check, then the office campus.
 - Removed the round ceiling-light shadow on the house floor (it read as a stain).
+
+## 2026-12-14: old branches checked, two things rescued (Claude, Rami)
+- Compared the two leftover branches with main. `codex/take-five` (the quiet patio prototype) stays as it is until Rami decides on Take Five.
+- From the Nov 9 desktop backup, rescued the only two things main was missing: Codex's Discord server setup notes (`docs/handoffs/codex-discord-setup.md`) and the finished Medical Bill turnaround for Kevin's merch.
+- The rest of that backup was Finder duplicates, drafts and re-saves. The branch gets deleted once this is merged.

@@ -414,3 +414,11 @@ ready for Rami
 - See `dev/play-3d/review/spam-likely/` for the carpet comparison, exported models, staged gameplay poses and mixed crowd. The phone test is `dev/play-3d/?q=phone&meter=1&bills=300&spam=1`. Use `?payoff=1&spam=1` to repeat the defeat.
 - Chrome on M1 Ultra Metal at 390 × 844, 2×, Phone quality, 150 phones + 150 Bills. Measured 60 fps over 720 frames, worst 16.8 ms. The cumulative meter also showed one 300 ms hitch outside the sample. Checked 1280 × 800 too. Two extra draws including shadow. Route, run, weapons, GLB, stance, independent poses and ringtone stop checks passed.
 - Claude and Rami still need to verify 60 fps and no hitches after warm-up on the actual iPhone. No merge to main.
+
+## 2026-11-08: Medical Bill turnaround (Codex) [done: rescued Dec 14 from the Nov 9 backup branch]
+
+- Built-in imagegen produced a five-view reference from `assets/enemies/medical-bill-v1.png`: front, left side, back, right side, three-quarter front. The corrected render makes the fifth view visibly turned.
+- Deliverables: `assets/characters/merch/medical-bill-turnaround-v1.png` (480x112), `medical-bill-turnaround-v1-4x.png` (1920x448), original generated source, prompt and checks JSON alongside them.
+- Export uses only the six requested character colors plus exact magenta. Each occupied view is 100 pixels high, starts at row 6 and ends at row 105. The enlargement repeats each logical pixel in a 4x4 block.
+- Claude next: inspect the illustrated anatomy and base width against the brief, strip magenta, and package in `art/merch/` for Kevin. Baseline and outer height are normalized; exact head/body proportions, disc geometry, profile consistency and printability are not certified by this image export. The supplied Meshy GLB was left unchanged.
+- Art handoff only. No game run, telemetry, code, runtime version or loader BUILD changes. Fold this art status into ROADMAP, PROGRESS_LOG, GAME_DESIGN and LEARNING_NOTES as relevant when accepting the handoff.
