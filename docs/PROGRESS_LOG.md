@@ -2801,3 +2801,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Proposal (not decided yet): a defeat recipe per villain and an order for the next 3D characters, starting with Late Fee and Spam Likely. In `docs/plans/villain-defeats-and-3d-cast.md`, waiting on Rami one decision at a time.
 - Rami picked **Bill's mix** for how Bills go down (flinch, flatten, paper poof, PAID stamp, about 1 in 4 cry first).
 - Next in 3D (Rami's pick): Late Fee, then **Spam Likely**.
+
+## 2026-12-14: Artie's mug grip approved; gameplay Artie ready to judge (Rami, Codex, Claude)
+- Rami approved the revised mug grip: Codex rebuilt the hand with each finger posed around the handle and a smooth wrist.
+- Codex's gameplay Artie: 20 bones, 4,989 triangles, 830 KB, with v07's walk and idle baked straight across, and a level forward carry layered on top.
+- Claude checked the comparison page at laptop and phone sizes: both rigs load and stay in sync, no errors. Close-up hands and face are a little simpler on the gameplay one, as expected.
+- Still waiting on Rami: the side-by-side motion approval. Nothing is merged yet.
