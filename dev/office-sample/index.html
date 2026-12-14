@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
   <link rel="stylesheet" href="../../assets/ui/ms-tokens.css">
   <title>Midlife Survivors | Office sample room (Clean 3D)</title>
-  <!-- Dev page (Dec 14, 2026): Step 1 of the 3D office sample room. Plain Clean 3D look (three hard toon steps,
-       navy outlines, warm light from above, cool bounce from the floor, 2048 shadow map), modular room shell,
-       light 4:59 desk (~3.7k triangles), three office landmarks, Artie v07 and up to 300 Swarm Bills. -->
+  <!-- Dev page (Dec 14, 2026): Step 2 of the 3D office sample room. Soft Clean 3D look, shared sticker sheet
+       (decal atlas), 3-layer parallax city skyline outside the left windows, higher-contrast slate-teal floor
+       with slab trim, and zero-allocation loop fixes for the 36 ms iPhone hitch. -->
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -31,9 +31,10 @@
     #stage { position: relative; width: 100%; height: min(64vh, 660px); min-height: 300px; border: var(--ms-border-w) solid var(--ms-line); background: var(--ms-bg); overflow: hidden; touch-action: none; }
     #stage canvas { display: block; image-rendering: auto; }
     #meter { position: absolute; left: var(--ms-space-2); top: var(--ms-space-2); z-index: var(--ms-z-hud); background: var(--ms-plate); padding: var(--ms-space-2) var(--ms-space-3);
-      border-radius: var(--ms-radius-m); font-size: var(--ms-body-s); pointer-events: none; min-width: 196px; }
+      border-radius: var(--ms-radius-m); font-size: var(--ms-body-s); pointer-events: none; min-width: 210px; contain: layout style paint; }
     #meter b { font-size: var(--ms-body-l); }
     #meter .ok { color: var(--ms-ok); } #meter .warn { color: var(--ms-paper); } #meter .bad { color: var(--ms-accent); }
+    #meter .row { display: block; white-space: nowrap; }
     .card { background: var(--ms-surface); border: var(--ms-border-w) solid var(--ms-border); border-radius: var(--ms-radius-l); padding: var(--ms-space-3) var(--ms-space-4); margin-top: var(--ms-space-3); }
     .card h2 { font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-paper); margin: 0 0 var(--ms-space-2); }
     table { width: 100%; border-collapse: collapse; font-size: var(--ms-body-s); }
@@ -46,9 +47,9 @@
 </head>
 <body>
 <main>
-  <p class="eyebrow">DEV · OFFICE SAMPLE ROOM · STEP 1</p>
+  <p class="eyebrow">DEV · OFFICE SAMPLE ROOM · STEP 2</p>
   <h1>Office at 4:59 (Clean 3D)</h1>
-  <p>Step 1 steadiness check: plain <b>Clean 3D</b> (three hard toon steps, navy edge outlines, warm sun from above, cool bounce from the floor, 2048 shadow map, zero blur). Built with the 20 by 14 m office shell, corridor loop with two doorways, our light 4:59 desk (~3.7k triangles, reused across all 7 desks), three office landmarks, Artie v07 and up to 300 Swarm Bills. Walk with WASD, arrow keys, a drag, or a controller.</p>
+  <p>Step 2: <b>Soft Clean 3D</b> (locked from your Step 1 pick), one shared sticker sheet (4:59 wall and desk clocks, mug sign, CRT glow, sticky notes, coffee ring, hallway prints), a 3-layer parallax city outside the left windows, higher-contrast slate-teal floor with a lighter slab edge, and zero-allocation frame-loop fixes for the 36 ms hitch. Walk with WASD, arrow keys, a drag, or a controller.</p>
 
   <div class="bar" role="group" aria-label="Swarm size">
     <span class="label">BILLS</span>
@@ -59,36 +60,40 @@
     <button data-zoom="close" aria-pressed="true">Close</button><button data-zoom="wide">Whole room</button>
     <button id="turn-l">Turn left</button><button id="turn-r">Turn right</button>
   </div>
-  <div class="bar" role="group" aria-label="Shading">
-    <span class="label">SHADING</span>
-    <button data-shade="soft" aria-pressed="true">1 Soft</button><button data-shade="punchy">2 Punchy</button>
-  </div>
   <div class="bar">
     <button id="run-btn" class="primary">Run test</button>
   </div>
 
   <div id="stage" tabindex="0" aria-label="3D office sample room. Use WASD, arrow keys, or drag to walk.">
-    <div id="meter" aria-live="off">Loading three.js...</div>
+    <div id="meter" aria-live="off">
+      <span class="row" id="m-status">Loading three.js...</span>
+      <span class="row" id="m-worst" hidden></span>
+      <span class="row" id="m-calls" hidden></span>
+      <span class="row" id="m-tris" hidden></span>
+    </div>
   </div>
 
   <section class="card" aria-labelledby="res-h">
     <h2 id="res-h">TEST RESULTS</h2>
-    <p>Run test steps through 16, 50, 150 and 300 Bills for about 7 seconds each at the Close view, then restores your setting. Keep the phone still while it runs.</p>
-    <table id="res"><thead><tr><th>BILLS</th><th>AVERAGE</th><th>WORST FRAME</th><th>DRAW CALLS</th><th>TRIANGLES</th></tr></thead><tbody></tbody></table>
+    <p>Run test steps through 16, 50, 150 and 300 Bills for about 7 seconds each at the Close view, then restores your setting. Keep the phone still while it runs. Watch <b>Hitches &gt; 25 ms</b> to confirm the 36 ms hiccup is gone.</p>
+    <table id="res">
+      <thead><tr><th>BILLS</th><th>AVERAGE</th><th>WORST FRAME</th><th>HITCHES &gt; 25 MS</th><th>DRAW CALLS</th><th>TRIANGLES</th></tr></thead>
+      <tbody></tbody>
+    </table>
     <p id="device" style="margin-top:8px"></p>
   </section>
 
   <section class="card" aria-labelledby="chk-h">
-    <h2 id="chk-h">STEADINESS CHECK</h2>
-    <p>Open this page on your iPhone next to <a href="../stress-3d/?route=1">Route 1 swarm test</a> and walk around. Watch for <b>no flicker, shimmer or blocky smears on the floor</b>. Every static wall, desk and landmark is merged by material into one draw call each, with crisp line outlines instead of doubled back-face meshes, and zero offscreen blur buffers.</p>
+    <h2 id="chk-h">STEP 2 CHECK</h2>
+    <p>Check that decals (4:59 clocks, mug sign, CRT screens, sticky notes, coffee stain, hallway prints) sit steady with <b>zero flicker</b> when walking or turning the camera, the 3-layer city shifts gently outside the windows when turning, the floor stands clearly off the navy background, and hitches over 25 ms stay at 0 (or near 0) on your iPhone.</p>
     <p id="budget-note">Measuring room budget...</p>
   </section>
 
-  <footer>Dev page: a test, not part of the game. Room kit: <code>models/desk-459-light.glb</code> and <code>models/office-props.glb</code> (Blender modular Clean 3D kit). Artie v07 and Swarm Bill come from the 3D swarm test folder. <a href="../">All dev pages</a> · <a href="../stress-3d/?route=1">Route 1 swarm test</a>.</footer>
+  <footer>Dev page: a test, not part of the game. Room kit: <code>models/desk-459-light.glb</code>, <code>models/office-props.glb</code>, <code>textures/decal-atlas.png</code>, and <code>textures/skyline-layers.png</code>. Artie v07 and Swarm Bill come from the 3D swarm test folder. <a href="../">All dev pages</a> · <a href="../stress-3d/?route=1">Route 1 swarm test</a>.</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../stress-3d/GLTFLoader.js"></script>
 <script src="../stress-3d/BillSwarmMotion.js"></script>
-<script src="office.js?v=2"></script>
+<script src="office.js?v=3"></script>
 </body>
 </html>
