@@ -1,3 +1,25 @@
+## 2026-12-14 · Codex · Step 8 · The 4:59 title
+
+Review `codex/play-3d-title` on top of `7463b52e`. Claude merges after Rami approves. Open `dev/play-3d/?intro=1` to force the cold open. Tap to skip, use Extras → Watch intro to replay, or use `?title=0` for a direct run.
+
+[Phone frame strip, 390 × 844](../../dev/play-3d/review/title/phone.jpg) · [High frame strip, 1440 × 900](../../dev/play-3d/review/title/high.jpg). Read across each row. The top row goes from clock to menu. The bottom row follows Punch In through the first coffee shot.
+
+| Chrome title loop | Peak calls | Mean JS per frame | Local resources | Title scripts, CSS and extra model |
+| --- | ---: | ---: | ---: | ---: |
+| Phone, 390 × 844 at 2× | 48 | 1.04 ms | 6.81 MB | 0.279 MB |
+| High, 1440 × 900 at 1× | 69 | 1.16 ms | 32.82 MB | 15.357 MB |
+
+120 settled frames per tier, simulation plus draw as measured by PLAY_FRAME. Decimal MB from local Resource Timing body sizes, excluding the shared Three.js CDN, HTML, and review images. The kit, props and High desk reuse downloaded buffers. Phone adds the 231,852-byte light desk. High adds the 15,310,492-byte v07 after the first frame.
+
+- v07 has neither a mug nor a Level-up clip. Its joints follow the equipped gameplay skeleton after IK, including the cheer. The real mug stays attached. The double drops out around 200 projected pixels or near the end of the move on large displays. Idle and a head lift replace a sip.
+- The title follows the run's actual campusStart (lobby or requested spot). It shares the floor, sun, LightKit, instanced villains and renderer. For the low shot the merged furnishings lower out of sight. The set dissolves as they rise. The preview swarm rushes in, then gives way to the normal age-40 pack of one Bill, placed in the approach lane. No extra attackers. The lens lands on the active Close or Wide view, including the optional perspective lenses.
+- Best score and settings use the existing save. Shifts and oldest age start tracking locally with this build. Continue, cloud, 401(k), upgrades, achievements, online scores, extra shifts, taxes and stand-in employees remain previews. The shop dot stays off until purchases exist.
+- Checked 390 × 844, 430 × 932, 820 × 1180, 1180 × 820, 1440 × 900 and 2560 × 1080 in Chrome. Tested touch, keyboard, emulated standard gamepad, skip, replay, same-day return, reduced motion, direct start, long lens, tilt/lights off and results return. Run, route, weapon and crowd checks passed.
+
+Switching Phone → High → Phone restored the correct body and draw count. The quick busy diagnostic ran three rounds with 150 Bills restored. Title, Punch In and Empty each had zero frames over 25 ms. Mean JS was 1.39, 1.21 and 0.61 ms respectively, with individual peaks of 7.4, 4.4 and 2.5 ms. Rami's physical iPhone gate is pending. Run `?diag=1&spot=busy` once at the milestone and compare both title rows with Empty.
+
+ready for Rami
+
 ## 2026-12-14 · Codex · Late-Night Donut in play-3d
 
 `codex/donut-3d` stacks on `codex/crowd-high` at 9abe1fac, including Gemini's lamp work. Claude reviews and opens the PR. Rami runs the iPhone meter before shipping.

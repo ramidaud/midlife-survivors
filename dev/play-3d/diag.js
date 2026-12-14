@@ -1,5 +1,5 @@
-// Hitch diagnostic (Claude, Dec 14). Open ?diag=1 on the phone and leave it alone for about 5 minutes.
-// It runs the 150-Bill test in nine conditions, three rounds each, in a rotating order, and records every
+// Hitch diagnostic (Claude, Dec 14). Open ?diag=1 on the phone and leave it alone for about 7 minutes.
+// It runs the 150-Bill test in twelve conditions, three rounds each, in a rotating order, and records every
 // frame. Nothing is hidden or dropped: every slow frame is counted in the row where it happened.
 (function () {
   'use strict';
@@ -22,6 +22,8 @@
     ['events', 'No weapons or payoffs'],
     ['lamps', 'Lamps off'],
     ['late', 'Age 58 crowd'],
+    ['title', 'Title'],
+    ['punch', 'Punch In'],
     ['blank', 'Empty screen'],
   ];
   function apply(P, key) {
@@ -34,6 +36,7 @@
     if (P.room && P.room.setLampsEnabled) P.room.setLampsEnabled(key !== 'lamps');
     P.D.noTilt = key === 'tilt';
     P.D.blank = key === 'blank';
+    P.diagnoseTitle(key);
     const ratio = key === 'res' ? 1.5 : 0;
     if (P.D.ratio !== ratio) { P.D.ratio = ratio; P.resize(); }
   }
@@ -42,7 +45,7 @@
     const P = window.PLAY, meter = document.querySelector('#meter');
     const panel = document.createElement('section');
     panel.id = 'diag';
-    panel.innerHTML = '<h1>Hitch test</h1><p id="diag-status">Put the phone down and don\'t touch it. About 5 minutes.</p>';
+    panel.innerHTML = '<h1>Hitch test</h1><p id="diag-status">Put the phone down and don\'t touch it. About 7 minutes.</p>';
     document.body.appendChild(panel);
     const status = panel.querySelector('#diag-status');
     document.body.classList.add('diag-running'); // no quality, zoom or mode buttons while testing
@@ -125,6 +128,11 @@
       out.tiltGate = quick ? 'quick test only' : passed ? 'pass' : 'fail';
       html = '<p><b>Tilt gate · ' + out.tiltGate + '</b><br>Normal ' + normal.hitches +
         ' · With meter ' + meter.hitches + ' · Empty ' + blank.hitches + ' over 25 ms</p>' + html;
+    }
+    if (!out.interrupted) {
+      const {title,punch,blank}=out.rows;
+      out.titleGate=quick?'quick test only':title.hitches<=blank.hitches&&punch.hitches<=blank.hitches?'pass':'fail';
+      html='<p><b>Title gate · '+out.titleGate+'</b></p>'+html;
     }
     panel.innerHTML = html;
     window.DIAG_RESULT = out;

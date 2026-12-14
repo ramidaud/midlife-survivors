@@ -160,16 +160,17 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
     if (!colors[kind]) colors[kind]=room.col(OFFICE[kind].tint);
   }
   const ghost=room.col(0x526078), warning=room.col(0xf2d7a1);
-  function draw() {
+  function draw(cast=bills) {
     let n=0,m=0,k=0;
-    for (let i = 0; i < bills.length; i++) {
-      const b = bills[i];
+    for (let i = 0; i < cast.length; i++) {
+      const b = cast[i];
       const phone=b.kind==='spamCall', snack=b.kind==='snackAttack';
       const slot=snack?k++:phone?m++:n++, target=snack?donutMesh:phone?phoneMesh:billMesh;
       if (snack) donut.pose(slot,b);
       else if (phone) spam.pose(slot,b);
       else gait.pose(slot,b.phase);
       tint.copy(b.flash>0 ? hit : phone || snack ? white : b.ghost ? ghost : b.typing||b.ringing ? warning : colors[b.kind]);
+      if(b.stageTint)tint.multiplyScalar(b.stageTint);
       let scale = (phone?phoneScale:swarmScale)*b.size;
       if (b.dying && !b.fee && !snack) {
         const {pop,swell}=OFFICE.mix;

@@ -1,0 +1,258 @@
+// Step 8. One RAF, room and renderer. The run camera remains the authoritative
+// endpoint, including wall clamping, zoom, alternate lenses and live resizes.
+function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill}){
+  const T=THREE,{scene,camera:game}=room;
+  const app=document.querySelector('#title'),hud=document.querySelector('#hud');
+  const shutter=document.querySelector('#shutter');
+  const camera=new T.PerspectiveCamera(),set=titleSet(room,loader,start,params);
+  // Keep the campus floor. Lower the merged furniture out of the sightline
+  // for the low shot, then reveal it as the removable flats go down.
+  function furniture(k){
+    for(const group of scene.children){
+      if(group.visible&&group.children[0]?.userData.box){
+        group.position.y=-4*(1-smooth(k,.19,.56));
+      }
+    }
+  }
+  const sun=scene.children.find(o=>o.isDirectionalLight);
+  const hemi=scene.children.find(o=>o.isHemisphereLight);
+  const daylight=sun.intensity,bounce=hemi.intensity;
+  const target=new T.Vector3(),end=new T.Vector3(),v=new T.Vector3();
+  const mix=T.MathUtils.lerp,smooth=T.MathUtils.smoothstep;
+  const close=new T.Color(0xffe4bd),rim=new T.Color(0xa0dfff),green=new T.Color(0x82ffdf);
+  const cast=[
+    [-1.04,-.45,'bill'],[1.08,-.68,'bill'],[.58,-1.65,'spamCall'],[-.55,-1.11,'snackAttack'],
+    [1.86,.41,'snackAttack'],[-2.07,.33,'spamCall'],[-2.6,-.64,'bill'],[2.58,-.49,'bill'],
+    [1.72,-1.34,'spamCall'],[-3.46,.1,'snackAttack'],[3.5,.38,'bill']
+  ].map(([x,z,kind])=>{
+    const b={x,z};run.init(b,kind);return b;
+  });
+  // Direct instanced meshes belong to the run's gem, weapon and payoff
+  // pools. The cast lives inside crowd.mesh and remains on camera.
+  const pools=scene.children.filter(o=>o.isInstancedMesh||o.geometry?.isInstancedBufferGeometry);
+  const masks=pools.map(o=>o.layers.mask);
+  function extras(on){
+    pools.forEach((o,i)=>o.layers.mask=on?masks[i]:0);
+    for(const batch of crowd.mesh.children){
+      batch.material.transparent=!on;
+      batch.material.opacity=1;
+      batch.castShadow=true;
+    }
+  }
+  let mode='',time=0,t=0,mouseX=0,mouseY=0,cheer=0,quality,double,loading;
+  const opening=[],empty=[];
+  let diag=false,land,menu,first,lights=[],last=0;
+  const head=rig.root.getObjectByName('mixamorigHead'),baseHead=new T.Quaternion();
+  let posed=false,space=.33,center=.5;
+  function measure(){
+    if(!app.classList.contains('on'))return;
+    const top=app.querySelector('#brand'),picker=app.querySelector('#picker');
+    if(innerHeight<500){center=.5;space=.47;return;}
+    const a=top.offsetTop+top.offsetHeight,b=picker.offsetTop;
+    center=(a+b)/2/innerHeight;
+    space=Math.max(.2,(b-a-18)/innerHeight);
+  }
+  addEventListener('resize',measure);
+  async function load(q){
+    if(q==='high')loader.setMeshoptDecoder(MeshoptDecoder);
+    quality=q;
+    if(!mode&&params.get('title')==='0'&&params.get('diag')!=='1')return;
+    await set.load(q);
+    if(mode)loadDouble();
+  }
+  function loadDouble(){
+    if(quality==='high'&&!loading){
+      loading=true;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        loading=loader.loadAsync('models/artie-closeup.glb').then(g=>{
+          double=titleDouble(rig,g.scene);double(false,0);
+        }).catch(e=>console.warn('Using equipped gameplay Artie',e));
+      }));
+    }
+  }
+  function phase(next){
+    mode=next;time=0;last=performance.now();
+    app.classList.toggle('loading',mode==='intro'||mode==='back');
+    app.classList.toggle('stamping',mode==='punch');
+    app.classList.remove('reveal','punching');
+    app.querySelector('#punch').focus({preventScroll:true});
+  }
+  function replay(){menu.reset();phase('intro');}
+  function punch(){
+    if(mode!=='loop')return;
+    phase('punch');
+    // Age 40 opens with one Bill. Pre-place exactly the normal first pack,
+    // without advancing the clock or adding the other preview enemies.
+    if(!diag&&run.age===40){
+      run.tick(0,(visible,kind)=>first=spawnBill(visible,kind,start.x+1.13,start.z-2.86));
+      opening[0]=first;
+    }
+  }
+  const api={
+    get busy(){return mode!=='loop';},
+    punch,replay,skip(){if(mode==='intro')phase('loop');},
+    pick:set.pick,cheer(){if(!set.stand.visible&&!cheer){rig.play('Level-up');cheer=rig.duration;}},
+    hit(x,y){
+      v.set(start.x,.95,start.z).project(camera);
+      return Math.abs(x-(1+v.x)*innerWidth/2)<innerHeight*.115&&Math.abs(y-(1-v.y)*innerHeight/2)<innerHeight*.18;
+    }
+  };
+  menu=titleMenu(app,api,prefs);
+  addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse'){
+      mouseX=e.clientX/innerWidth-.5;mouseY=e.clientY/innerHeight-.5;
+    }
+  });
+  function open(begin,best,kind){
+    loadDouble();extras(false);land=begin;diag=kind==='title'||kind==='punch';first=null;
+    menu.refresh(best);menu.reset();measure();
+    aim(10);
+    if(kind==='back'){
+      phase('back');
+      if(params.get('title')==='0')set.load(quality).catch(e=>console.warn('Title desk unavailable',e));
+    }
+    else{
+      let intro=params.get('intro')!=='0';
+      const day=new Date().toDateString();
+      if(!diag)try{
+        intro=intro&&(params.get('intro')==='1'||localStorage.getItem('midlife.3d.intro')!==day);
+        localStorage.setItem('midlife.3d.intro',day);
+      }catch{}
+      phase(!diag&&intro?'intro':'loop');
+      if(kind==='punch')punch();
+    }
+  }
+  function restore(){
+    if(posed){head.quaternion.copy(baseHead);posed=false;}
+  }
+  function leave(){
+    if(first)first.pz=first.z;
+    extras(true);furniture(1);restore();double?.(false,0);
+    rig.root.visible=true;rig.root.rotation.y=hero.face;
+    set.root.visible=false;sun.intensity=daylight;hemi.intensity=bounce;
+    room.tick(0);D.titleCamera=D.titleCast=null;D.titleTilt=undefined;
+    hud.classList.remove('landing');hud.style.opacity='';
+    shutter.style.opacity=0;mode='';cheer=0;
+  }
+  // Each LightKit update restores the actual lamp anchors before this blend.
+  function light(dt,k){
+    room.tick(dt);
+    sun.intensity=daylight*mix(.29,1,k);hemi.intensity=bounce*mix(.6,1,k);
+    if(lights.length!==room.lamps.size||(lights.length&&lights[0].parent!==scene))
+      lights=scene.children.filter(o=>o.isPointLight);
+    function slot(i,color,x,y,z,power,range){
+      const l=lights[i];if(!l)return;
+      l.color.lerp(color,1-k);l.intensity=mix(power,l.intensity,k);
+      l.distance=mix(range,l.distance,k);
+      l.position.lerp(v.set(start.x+x,y,start.z+z),1-k);
+    }
+    const blink=!prefs.motion&&t%7.2<.17 ? .82+.16*Math.sin(t*92):1;
+    slot(0,close,-.56,2.55,1.1,3.8,4.1);
+    slot(1,rim,1.3,1.85,-1.5,3.15,3.8);
+    slot(2,green,-1.03,1.15,-1.78,2.1*blink,1.8);
+  }
+  function shot(k){
+    const aspect=innerWidth/innerHeight,wide=innerWidth>=1024&&innerHeight>=600;
+    const span=Math.max(wide?4.75:5.25,2.65/aspect,1.75/space);
+    const a=mode!=='intro'?6:!prefs.motion?time:time<2?0:time<4?3.2:6;
+    const u=smooth(a,1,3.42),w=smooth(a,2.64,5.54);
+    const drift=prefs.motion?0:w*(1-k);
+    // Clock > CRT > portrait. The camera clears the desk before turning.
+    const x=mix(mix(1.04,-1.08,u),0,w),y=mix(mix(1.51,1.04,u), .875+span*(center-.5),w);
+    const z=mix(mix(-3.215,-2.24,u),0,w);
+    const distance=mix(mix(Math.max(2.85,2.29/aspect),Math.max(3.15,1.85/aspect),u),9.4,w);
+    const height=mix(mix(Math.max(1.41,1.16/aspect),Math.max(1.62,.98/aspect),u),span,w);
+    const angle=mix(.12,.19,u)*(1-w)+drift*(.047*Math.sin(t*.33)+mouseX*.1);
+    const pitch=mix(.025,.16,u)*(1-w)+w*.075+drift*(.008*Math.sin(t*.48)-mouseY*.034);
+    const d=game.isPerspectiveCamera?game.near+42:60;
+    game.getWorldDirection(end).multiplyScalar(d).add(game.position);
+    target.set(start.x+x,y,start.z+z).lerp(end,k);
+    const radius=mix(distance,d,k*(.25+.75*k)),yaw=mix(angle,-Math.PI/4,k);
+    const tilt=mix(pitch,OFFICE.view.elevation*Math.PI/180,k);
+    camera.position.set(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt))
+      .multiplyScalar(radius).add(target);
+    camera.lookAt(target);camera.updateMatrixWorld();
+    camera.aspect=aspect;
+    camera.fov=2*Math.atan(mix(height/2,game.top,k)/radius)*180/Math.PI;
+    camera.near=Math.max(.08,radius-mix(1.75+6*w,42,k));
+    camera.far=radius+mix(4.4,70,k);
+    camera.updateProjectionMatrix();
+    if(game.isOrthographicCamera&&k>.5){
+      // Normalize clip W on the focus plane before flattening the perspective.
+      const m=camera.projectionMatrix.elements,b=smooth(k,.5,1);
+      for(let i=0;i<16;i++)m[i]=mix(m[i]/radius,game.projectionMatrix.elements[i],b);
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
+    D.titleCamera=camera;D.titleTilt=smooth(k,.6,1);
+    return innerHeight*OFFICE.body.hero/mix(height,game.top*2,k);
+  }
+  function animate(dt){
+    const now=performance.now();
+    time+=Math.min(.25,(now-last)/1000);last=now;t+=dt;
+    if((mode==='intro'&&time>=6)||(mode==='back'&&time>=1.1))phase('loop');
+    const back=mode==='back',out=mode==='punch',intro=mode==='intro';
+    const progress=back?1-time/1.1:out?(time-.33)/1.67:0;
+    const k=prefs.motion?+(progress>.5):smooth(progress,0,1);
+    if(out&&time>=2){
+      if(diag){phase('loop');punch();return animate(0);}
+      leave();land();return true;
+    }
+    app.classList.toggle('reveal',intro&&time>5.04);
+    app.classList.toggle('punching',out&&time>.49);
+    const cut=prefs.motion?1-smooth(Math.min(Math.abs(time-2),Math.abs(time-4)),0,.19):0;
+    shutter.style.opacity=intro?Math.max(cut,1-smooth(time,0,.78)):
+      prefs.motion&&(back||out)?1-smooth(Math.abs(progress-.5),0,.16):0;
+    hud.classList.toggle('landing',out&&time>1.7);
+    if(out)hud.style.opacity=smooth(time,1.7,2);
+    const size=shot(k);
+    furniture(k);set.root.visible=true;
+    set.shadow.material.opacity=1-smooth(k,.4,.8);
+    set.mat.visible=k<.58;set.mat.material.opacity=1-smooth(k,.25,.58);
+    set.time(t,out?smooth(time,.18,.31):back?k:0);
+    set.reveal(1-smooth(k,.25,.58));
+    light(dt,smooth(k,.18,.96));
+    restore();
+    rig.tick(hero,dt,cheer>0);cheer=Math.max(0,cheer-dt);
+    rig.root.visible=!set.stand.visible;
+    rig.root.rotation.y=mix(.035*Math.sin(t*.49),hero.face,k);
+    const lift=(intro? smooth(time,3.5,4.64):1)*(1-smooth(k,0,.4));
+    if(head){
+      baseHead.copy(head.quaternion);posed=true;
+      head.rotateX(.16*(1-lift)*(1-k)-.058*lift);
+    }
+    // Large monitors can keep even the gameplay hero above 200 CSS px.
+    // In that case finish the pose-matched swap near the end of the crane.
+    const pixels=size*Math.cos(k*OFFICE.view.elevation*Math.PI/180);
+    double?.(quality==='high'&&pixels>200&&k<.91,lift);
+    // The waiting crowd rushes the light and dissolves as the campus
+    // comes up. The real first Bill advances out from behind the wall.
+    const fade=smooth(k,.26,.55);
+    for(const batch of crowd.mesh.children){
+      batch.material.opacity=fade===1?1:1-fade;
+      batch.castShadow=fade<.5;
+    }
+    if(fade===1){
+      if(first){
+        first.pz=first.z-1.3*(1-smooth(k,.55,1));
+        first.phase=(first.phase+dt)%1;
+        crowd.mesh.children[0].material.opacity=smooth(k,.55,.7);
+        crowd.mesh.children[0].castShadow=true;
+      }
+      D.titleCast=first?opening:empty;
+      return true;
+    }
+    for(let i=0;i<cast.length;i++){
+      const b=cast[i];
+      const surge=1+.064*Math.sin(t*1.6+i*3)-.28*smooth(progress,0,.41);
+      const f=smooth(k,.12,.48);
+      b.px=start.x+b.x*surge;
+      b.pz=start.z+b.z*surge;
+      b.phase=(b.phase+dt*(.64+.07*(i%4)+k))%1;
+      b.face=mix(-Math.sign(b.x)*.29,Math.atan2(-b.x,-b.z),f);
+      b.stageTint=mix(i<4 ? .49 : .32,1,smooth(k,.05,.6));
+    }
+    D.titleCast=cast;
+    return true;
+  }
+  return {open,load,animate,leave,menu,get active(){return !!mode;}};
+}
