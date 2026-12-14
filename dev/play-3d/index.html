@@ -24,14 +24,14 @@
       <!-- TITLE -->
       <section class="layer" id="title">
         <div class="title-top">
-          <p class="memo"><b>INTERNAL MEMO · RE:</b> Surviving 40 to 65</p>
+          <p class="memo"><b>INTERNAL MEMO · RE:</b> Surviving 40 to <span class="retirement">65</span></p>
           <h1 class="logo">MIDLIFE<br>SURVIVORS</h1>
-          <p class="sub">Survive from 40 to 65. Retirement is waiting.</p>
+          <p class="sub">Survive from 40 to <span class="retirement">65</span>. Retirement is waiting.</p>
         </div>
         <div class="title-bottom">
           <button class="row shift" data-go="shift">
             <span class="row-ico ico-desk"></span>
-            <span class="row-text"><b>The Office · Ages 40 to 65</b><small>The 9-to-5er. Starts with Coffee Splash.</small></span>
+            <span class="row-text"><b>The Office · Ages 40 to <span class="retirement">65</span></b><small>The 9-to-5er. Starts with Coffee Splash.</small></span>
             <span class="chev"></span>
           </button>
           <button class="btn primary big" data-go="run">PUNCH IN</button>
@@ -41,6 +41,22 @@
             <button data-go="help"><span class="ico ico-star"></span>EXTRAS</button>
             <button data-go="settings"><span class="ico ico-gear"></span>SETTINGS</button>
           </nav>
+        </div>
+      </section>
+
+      <section class="layer" id="shop" aria-labelledby="shop-title">
+        <div class="sheet">
+          <header>
+            <p class="memo"><b>BENEFITS</b> · Your 401(k)</p>
+            <h2 id="shop-title">401(K) SHOP</h2>
+            <strong class="balance" aria-live="polite"></strong>
+          </header>
+          <p class="shop-help">Permanent upgrades. They carry into every run. Tap one to buy it.</p>
+          <div id="benefits"></div>
+          <div class="actions">
+            <span class="kicker">Enter / A · Buy<br>Esc / B · Back</span>
+            <button class="btn primary" data-go="back">BACK</button>
+          </div>
         </div>
       </section>
 
@@ -77,6 +93,7 @@
           </div>
           <div class="actions">
 
+            <button class="btn secondary" id="reroll" hidden></button>
             <button class="btn quiet" id="skip">SKIP · +2 HP</button>
             <button class="btn primary" id="pick" disabled>PICK</button>
           </div>
@@ -109,7 +126,9 @@
           <div class="stub-row"><span>Age reached</span><b id="r-age"></b></div>
           <div class="stub-row"><span>Bills paid</span><b id="r-paid"></b></div>
           <div class="stub-row"><span>Time on shift</span><b id="r-time"></b></div>
-          <div class="stub-row total"><span>Level</span><b id="r-level"></b></div>
+          <div class="stub-row"><span>Level</span><b id="r-level"></b></div>
+          <div id="earnings"></div>
+          <div class="stub-row total"><span>Your 401(k)</span><b id="balance"></b></div>
         </div>
         <div class="actions col">
           <button class="btn primary big" id="again">RETRY</button>
@@ -159,7 +178,7 @@
 <label id="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
-<script src="data.js"></script><script src="midlife.js"></script><script src="events.js"></script>
+<script src="data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="career.js"></script><script src="events.js"></script>
 <script src="office-layout.js"></script><script src="campus.js"></script>
 <script src="lightkit.js"></script>
 <script src="office.js"></script>

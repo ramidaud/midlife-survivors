@@ -1,8 +1,8 @@
 // Step 6. Midlife uses active seconds for combat and a separately scaled age clock.
 // TODO bosses: Performance Review 45, New Boss 48, Holiday Party 52, Reorg 56,
-// All-Hands 60, Gold Watch 63.5. Retirement at 65 currently ends the run directly.
-window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
-  const {secondsPerYear,endAge,spawn:{waves},body,overdue,deaths,intensity:I}=OFFICE;
+// All-Hands 60, Gold Watch 63.5. Retirement ends the run directly.
+window.createRun=function({params,hero,bills,reserve,room,crowd,test,endAge=OFFICE.endAge}) {
+  const {secondsPerYear,spawn:{waves},body,overdue,deaths,intensity:I}=OFFICE;
   const diag=params.get('diag')==='1', requested=Number(params.get('age'));
   let start=diag || (test&&!params.has('age')) ? 44 :
     Number.isFinite(requested) ? Math.max(40,Math.min(endAge,requested)) : 40;
@@ -10,6 +10,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
   const rate=Number.isFinite(speed)&&speed>0 ? speed : 1;
   let slowUntil=0;
   let age=start, seconds=0, paid=0, next=0, wave=0;
+  let ledger=createLedger(start,hero);
   function curve(table) {
     for (let i=1;i<table.length;i++) {
       const a=table[i-1],b=table[i];
@@ -69,6 +70,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
   const elevation=OFFICE.view.elevation*Math.PI/180,sin=Math.sin(elevation),cos=Math.cos(elevation);
   // Step 6: test the actual footprint and route before committing a slot.
   function spawnBill(cx,cz,visible,kind=kindForSpawn(),x,z,spread=0) {
+    if(kind==='mixed')kind=roll();
     const b=reserve.pop();
     if (!b) return;
     const radius=body.billRadius*OFFICE[kind].size/OFFICE.bill.size;
@@ -127,7 +129,10 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
   function tick(dt,spawnBill) {
     seconds+=dt;
     if (!test) {
-      age=Math.min(endAge,start+seconds*rate/secondsPerYear);
+      const elapsed=seconds*rate,regular=Math.max(0,OFFICE.endAge-start)*secondsPerYear;
+      age=Math.min(endAge,start+Math.min(elapsed,regular)/secondsPerYear+
+        Math.max(0,elapsed-regular)/OFFICE.lateSecondsPerYear);
+      ledger.tick(age,seconds);
       updateWave();
     }
     // Refresh before spawning. On a jump to 65 finish any outstanding slides first.
@@ -176,9 +181,9 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
   }
   // Step 7. Score the existing run with the Midlife year, payoff and clear rules.
   let year=-1,yearPaid=0,points=0;
-  return {router,tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
+  return {router,get ledger(){return ledger;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
     get seconds(){return seconds;},get paid(){return paid;},
-    get score(){return Math.round((age-start)*1000+points+(hero.score||0)+(age>=endAge?25000:0));},
+    get score(){return Math.round((age-start)*1000+points+5*(ledger.total+ledger.tapered)+(hero.score||0)+(age>=endAge?25000:0));},
     result(killer){
       if (!killer) return 'You made it to five. Someone else can lock up.';
       const jokes=deaths[killer];
@@ -186,7 +191,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
     },
     reset(){
       router.reset();
-      age=start=40; seconds=paid=next=wave=slowUntil=points=yearPaid=0; year=-1;
+      age=start=40; ledger=createLedger(start,hero); seconds=paid=next=wave=slowUntil=points=yearPaid=0; year=-1;
       doors=createDoorStories(room,crowd,hero,start,test,diag,router);
       swarms=createSwarms(room,hero,router);
       nextEvent=curve(I.eventEveryMsByAge)/1000;

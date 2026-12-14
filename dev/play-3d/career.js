@@ -1,0 +1,145 @@
+// Until the switch, the original file is a seed only.
+const SAVE_SHARED=false;
+function openCareer(params) {
+  const original='midlife_survivors_save_v1';
+  const key=SAVE_SHARED?original:'midlife_survivors_3d_save_v1';
+  let memory=params.get('save')==='fresh', current;
+  function read(k){
+    if(memory)return null;
+    try{return localStorage.getItem(k);}catch{memory=true;return null;}
+  }
+  function parse(raw){
+    try{
+      const data=JSON.parse(raw);
+      if(data && typeof data==='object'&&!Array.isArray(data))return data;
+    }catch{}
+    return {};
+  }
+  function normalize(raw){
+    const m=parse(raw);
+    const ranks={...m.ranks};
+    for(const item of META_SHOP){
+      if(item.id in ranks)ranks[item.id]=Math.min(item.maxRank,Math.max(0,ranks[item.id]|0));
+    }
+    const achievements={unlocked:{},life:{splits:0,plants:0,evos:{}},...m.achievements};
+    const unlockedChars={...(m.unlockedChars||{officeWorker:true})};
+    if(achievements.unlocked?.requiredReading)unlockedChars.coldWarCowboy=true;
+    return Object.assign({selectedChar:'officeWorker',unlockedDecades:[40],startDecade:40,
+      selectedStage:'auto',tipsOff:false,runMode:'midlife',fullLifeUnlocked:false,taxBracket:0,
+      lastRun:null,played:{},settings3d:{}},m,{
+      ranks,achievements,unlockedChars,controls:{...DEFAULT_CONTROLS,...m.controls},
+      accessibility:{...DEFAULT_ACCESSIBILITY,...m.accessibility},
+      coins:Math.max(0,Number(m.coins)||0),bestScore:Number(m.bestScore)||0,
+      bestAge:Number(m.bestAge)||40,runsPlayed:Number(m.runsPlayed)||0
+    });
+  }
+  function persist(){
+    if(!memory)try{localStorage.setItem(key,JSON.stringify(current));}catch{memory=true;}
+    return current;
+  }
+  function latest(){
+    const raw=read(key);
+    if(!memory)current=normalize(raw);
+    return current;
+  }
+  const raw=read(key);
+  current=normalize(raw||(!SAVE_SHARED&&read(original)));
+  if(!raw&&!memory){
+    current.settings3d={...parse(read('midlife.3d.settings')),...current.settings3d};
+    current.bestScore=Math.max(current.bestScore,+read('midlife.3d.best')||0);
+    current.runsPlayed=Math.max(current.runsPlayed,+read('midlife.3d.shifts')||0);
+    current.bestAge=Math.max(current.bestAge,+read('midlife.3d.oldest')||40);
+    current.walked3d=!!(current.walked3d||read('midlife.3d.walked'));
+    persist();
+  }
+  return {
+    latest,get meta(){return current;},
+    settings(patch){
+      const m=latest();
+      m.settings3d={...m.settings3d,...patch};
+      persist();
+    },
+    buy(item,quoted){
+      const m=latest(),rank=m.ranks[item.id]||0,cost=shopPrice(item,m);
+      if(shopItemLocked(item,m)||rank>=item.maxRank||cost!==quoted||m.coins<cost)return false;
+      m.coins-=cost;
+      m.shopInflationPaid=(m.shopInflationPaid||0)+Math.max(0,cost-item.baseCost*(rank+1));
+      m.ranks[item.id]=rank+1;
+      persist();
+      return true;
+    },
+    finish(run,killer){
+      const m=latest();
+      m.coins+=run.ledger.total;
+      m.bestScore=Math.max(m.bestScore,run.score);
+      m.bestAge=Math.max(m.bestAge,run.age);
+      m.runsPlayed++;
+      m.walked3d=true;
+      m.lastRun={age:+run.age.toFixed(1),score:run.score,killer:OFFICE[killer]?.name||killer||null,
+        win:!killer,char:'officeWorker',at:Date.now()};
+      return persist();
+    }
+  };
+}
+
+function retirementAge(m){
+  return OFFICE.endAge+(m.ranks.delayedRetirement||0)*OFFICE.overtimeYearsPerRank;
+}
+function applyBenefits(s,m){
+  const r=m.ranks,espresso=r.espressoMachine||0;
+  s.hp=s.maxHp=OFFICE.player.hp+2*(r.compoundInterest||0);
+  s.speed=Math.round(s.speed*(1+espresso*.10));
+  s.cd*=.92**espresso;
+  s.magnet=Math.round(s.magnet*(1+(r.taxWriteOff||0)*.25));
+  for(const stat of ['damage','jokeDamage','noDamage','remoteDamage','sheetDamage','podDamage'])
+    s[stat]+=r.pensionPlan||0;
+  s.xpMult=1+(r.continuingEd||0)*.08;
+  s.xpFrac=0;
+  s.coinMult=1+(r.sideHustle||0)*.15;
+  s.revives=r.secondOpinion||0;
+  s.rerolls=shopItemLocked(META_SHOP.find(i=>i.id==='sleepOnIt'),m)?0:r.sleepOnIt||0;
+}
+
+// Only drops and birthday dividends share the fractional bank and taper.
+window.createLedger=function(start,hero){
+  const E=COIN_ECONOMY,C=OFFICE.coin,H=OFFICE.hustle;
+  const areas=new Set();
+  let fraction=0,distance=0,checkAt=0,next=(Math.floor(start/5)+1)*5;
+  const ledger={paycheck:0,hustle:0,drops:0,bonus:0,dividends:0,total:0,tapered:0};
+  function value(age){
+    let n=C.value;
+    for(const tier of C.compoundTiers)if(age>=tier.minAge)n=tier.value;
+    return n;
+  }
+  function bank(source,amount,age){
+    const raw=amount*C.bankMult*(hero.coinMult||1);
+    const t=Math.max(E.taperFloor,1-E.taperPerYear*Math.max(0,age-E.taperStartAge));
+    ledger.tapered+=raw*(1-t);
+    fraction+=raw*t;
+    const n=Math.floor(fraction);
+    fraction-=n;
+    ledger[source]+=n;
+    ledger.total+=n;
+  }
+  ledger.collect=(mult,age)=>bank(mult>1?'bonus':'drops',value(age)*mult,age);
+  ledger.walk=step=>{if(step>.6&&step<100)distance+=step;};
+  ledger.tick=(age,seconds)=>{
+    if(age<H.bonusUntilAge&&seconds>=checkAt){
+      checkAt=seconds+.5;
+      const x=hero.x*OFFICE.pixels,y=hero.z*OFFICE.pixels;
+      for(const f of OFFICE_LAYOUT.floors){
+        if(x>=f.x&&x<=f.x+f.width&&y>=f.y&&y<=f.y+f.height){areas.add(f.district);break;}
+      }
+    }
+    while(age>=next){
+      bank('dividends',2+2*((next-40)/5)+value(next),next);
+      next+=5;
+    }
+  };
+  ledger.settle=age=>{
+    ledger.paycheck=Math.round(E.paycheckPerYear*Math.max(0,age-start));
+    ledger.hustle=Math.min(H.bonusCap,Math.floor(distance/H.pxPerCoin)+areas.size*H.perNewArea);
+    ledger.total=ledger.paycheck+ledger.hustle+ledger.drops+ledger.bonus+ledger.dividends;
+  };
+  return ledger;
+};

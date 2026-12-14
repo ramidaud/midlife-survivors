@@ -3,11 +3,11 @@
 const assert=require('node:assert/strict');
 global.window=global;
 for (const file of ['enemies','swarms','deaths','modes']) require('../../../src/data/'+file);
-for (const file of ['data','midlife','office-layout','events','run']) require('../'+file);
+for (const file of ['data','benefits','career','midlife','office-layout','events','run']) require('../'+file);
 assert.equal(OFFICE.secondsPerYear,RUN_MODES.midlife.secondsPerYear);
 assert.equal(OFFICE.endAge,RUN_MODES.midlife.endAge);
 assert.deepEqual(OFFICE.spawn.waves,SPAWNING.waves);
-assert.deepEqual(OFFICE.events,SWARM_EVENTS.filter(e=>e.minAge<=65));
+assert.deepEqual(OFFICE.events,SWARM_EVENTS.filter(e=>e.minAge<=80));
 for (const [key,value] of Object.entries(OFFICE.intensity)) assert.deepEqual(value,INTENSITY[key]);
 const kinds=Object.keys(OFFICE.deaths);
 assert.equal(kinds.length,10);
@@ -47,12 +47,26 @@ assert.deepEqual(floods,[2,4,5,6]);
 assert.equal(new Set(stories).size,6);
 assert.equal(run.age,65);
 assert.equal(run.seconds,1125);
-assert.equal(run.score,50000);
+assert.equal(run.score,50120); // 24k before taper, including dividends at retirement
+assert.equal(run.ledger.dividends,19);
+assert.equal(run.ledger.tapered,5);
+run.ledger.settle(run.age);
+assert.equal(run.ledger.paycheck,75);
+assert.equal(run.ledger.hustle,4);
+assert.equal(run.score,50515);
 assert.match(run.result(),/five/);
 for (const kind of kinds) {
   const line=run.result(kind);
   assert.ok(DEATHS[kind].some(s=>line.endsWith(s)));
 }
+const overtime=game('').run;
+overtime.setEndAge(80);
+assert.equal(overtime.tick(1125,noop),false);
+assert.equal(overtime.age,65);
+assert.equal(overtime.tick(250,noop),false);
+assert.equal(overtime.age,75);
+assert.equal(overtime.tick(125,noop),true);
+assert.equal(overtime.age,80);
 const jump=game('speed=10');
 assert.equal(jump.run.tick(112.5,noop),true);
 assert.deepEqual(jump.floods,[6]);
@@ -62,7 +76,7 @@ const events=OFFICE.events;
 for (const event of events) {
   OFFICE.events=[event];
   const swarms=createSwarms(room,{x:0,z:0});
-  for (const age of [event.minAge,65]) {
+  for (const age of [event.minAge,80]) {
     let count=0;
     swarms.fire(age,0,(visible,kind,x,z)=>{
       assert.equal(kind,event.kind);assert.ok(Number.isFinite(x+z));count++;
@@ -72,7 +86,7 @@ for (const event of events) {
   }
 }
 OFFICE.events=events;
-console.log('Midlife clock, six doors, simultaneous retirement, 10 death pools, waves and nine event counts passed.');
+console.log('Midlife clock, six doors, simultaneous retirement, 10 death pools, waves and ten event counts passed.');
 
 // Drive timers directly. The mock projection holds Group Chat on screen.
 global.THREE={Vector3:class {
