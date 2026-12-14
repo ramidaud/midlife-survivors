@@ -8,7 +8,7 @@ window.createDefeats = function({scene, P, col}) {
   const POOL_VS = `
     attribute vec3 aOrigin; attribute vec3 aVel; attribute vec4 aTime; attribute vec3 aColor;
     uniform float uTime;
-    varying vec3 vColor; varying float vShade; varying vec2 vUv; varying float vAlpha;
+    varying vec3 vColor; varying float vShade; varying vec2 vUv; varying float vAlpha; varying float vGlaze;
     const vec3 LIGHT = normalize(vec3(-0.45, 1.0, -0.6));
     mat3 rotX(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0., 0.,c,s, 0.,-s,c);}
     mat3 rotY(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s, 0.,1.,0., s,0.,c);}
@@ -18,9 +18,13 @@ window.createDefeats = function({scene, P, col}) {
       float t = uTime - start;
       // Negative seeds mark weapon fragments. Run their arcs faster, then
       // let the tiles rest briefly. Positive seeds retain Bill's timeline.
-      // Values in [1,2) select a phone chip or the right half of the stamp atlas.
-      bool phone = seed >= 1.0;
-      if (phone) seed -= 1.0;
+      // Values in [1,2) select a phone chip or the upper-right stamp cell.
+      // 2 selects frosting or sprinkles, 3 selects baked crumbs.
+      bool donut = seed >= 2.0;
+      bool crumb = seed >= 3.0;
+      bool phone = seed >= 1.0 && !donut;
+      if (seed >= 1.0) seed = fract(seed);
+      vGlaze = -1.0;
       bool impact = seed < 0.0;
       seed = abs(seed);
       if (!impact && MODE != 3) size *= 0.87;
@@ -28,7 +32,8 @@ window.createDefeats = function({scene, P, col}) {
       if (t < 0.0 || t > life) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }   // asleep: pushed off screen
       vec3 p = aOrigin; vec3 sc = vec3(size); mat3 R = mat3(1.0); float u = t / life;
     #if MODE == 0
-      if (phone) {
+      if (phone || donut) {
+        if (donut) sc*=crumb?vec3(.64,.84,1.6):vec3(1.,.42,.92);
         float flight=(aVel.y+sqrt(aVel.y*aVel.y+19.6*aOrigin.y))/9.8;
         float t1=min(t,flight);
         p+=aVel*t1;
@@ -63,12 +68,19 @@ window.createDefeats = function({scene, P, col}) {
       p += aVel * e + vec3(0.0, 0.35 * t, 0.0);
       sc *= pow(sin(3.14159 * min(u * 1.1, 1.0)), 0.6) * (0.7 + 0.6 * u);
     #else
-      vUv.x=(uv.x+(phone?1.:0.))*.5;
+      vUv=vec2((uv.x+(phone?1.:0.))*.5,.75+uv.y*.25);
       // PAID stamp: slams down big, settles, sits on the carpet, fades at the end
       R = rotY(-0.785 + (seed - 0.5) * 0.6) * rotX(-1.5708);   // tilted a little, reads upright on screen
       p.y = 0.016 + seed * 0.008;
       sc *= vec3(1.0 + 0.36 * (1.0 - smoothstep(0.0, 0.075, t)), 1.0 + 0.36 * (1.0 - smoothstep(0.0, 0.075, t)), 1.0) * vec3(1.0, 0.5, 1.0);
       vAlpha = smoothstep(0.0, 0.012, t) * (1.0 - smoothstep(life - .55, life, t));
+      if (donut) {
+        // One slot per defeat. Crossfade the two lower atlas cells in place.
+        vGlaze=smoothstep(.26,.52,t);
+        vUv=.5*uv+vec2(0.,.25);
+        sc=vec3(size*(.7+.58*smoothstep(0.,.055,t)-.28*smoothstep(.055,.2,t)));
+        vAlpha=1.-smoothstep(.72,1.,u);
+      }
     #endif
       vec3 n = normalize(R * normal);
       vShade = abs(dot(n, LIGHT));
@@ -76,12 +88,16 @@ window.createDefeats = function({scene, P, col}) {
     }`;
   const POOL_FS = `
     uniform sampler2D uMap;
-    varying vec3 vColor; varying float vShade; varying vec2 vUv; varying float vAlpha;
+    varying vec3 vColor; varying float vShade; varying vec2 vUv; varying float vAlpha; varying float vGlaze;
     void main(){
     #if MODE == 3
       vec4 tx = texture2D(uMap, vUv);
+      if (vGlaze>=0.) {
+        vec4 puddle=texture2D(uMap,vUv+vec2(.5,0.));
+        tx=mix(tx,puddle,vGlaze);
+      }
       if (tx.a * vAlpha < 0.02) discard;
-      gl_FragColor = vec4(pow(vColor, vec3(1.0 / 2.2)), tx.a * vAlpha * 0.9);
+      gl_FragColor = vec4(tx.rgb*pow(vColor, vec3(1.0 / 2.2)), tx.a * vAlpha * 0.9);
     #else
       float s = vShade > 0.6 ? 1.0 : (vShade > 0.25 ? 0.75 : 0.42);     // the same three toon steps as everything else
       gl_FragColor = vec4(pow(vColor * (0.45 + 0.55 * s), vec3(1.0 / 2.2)), 1.0);
@@ -123,9 +139,48 @@ window.createDefeats = function({scene, P, col}) {
     for (const k in pool.a) { const at = pool.a[k]; at.updateRange.offset = lo * at.itemSize; at.updateRange.count = (hi - lo + 1) * at.itemSize; at.needsUpdate = true; }
     pool.lo = Infinity; pool.hi = -1; pool.wrapped = false;
   }
+  // Rounded lobes with an offset shadow, a thick lip and a few wet highlights.
+  function paintGlaze(g,x,y,puddle) {
+    g.save();
+    g.translate(x,y);
+    const path=new Path2D();
+    const radii=puddle?[90,82,86,69,89,76,83,66,87,75,90,67]:
+      [117,58,94,69,119,55,87,57,125,66,98,55,118,71,102,54,119,58,98,57,121,68,95,54];
+    const points=radii.map((r,i)=>{
+      const a=i*Math.PI*2/radii.length+.08;
+      return [r*Math.cos(a),r*Math.sin(a)*(puddle ? .82 : 1)];
+    });
+    points.forEach(([x,y],i)=>{
+      const [a,b]=points[(i+1)%points.length];
+      if (!i) path.moveTo((x+a)/2,(y+b)/2);
+      else path.quadraticCurveTo(x,y,(x+a)/2,(y+b)/2);
+    });
+    path.quadraticCurveTo(...points[0],(points[0][0]+points[1][0])/2,(points[0][1]+points[1][1])/2);
+    path.closePath();
+    function dot(x,y,r,c) {
+      g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+    }
+    g.globalAlpha=puddle ? .67 : 1;
+    g.lineWidth=8;g.strokeStyle='#171C35';g.stroke(path);
+    g.fillStyle='#D78195';g.fill(path);
+    g.save();g.clip(path);g.translate(0,-9);
+    g.fillStyle='#F1B5BF';g.fill(path);g.restore();
+    for (const [x,y,r] of [[-95,-60,10],[84,-76,7],[52,95,9],[-70,78,6]]) {
+      dot(x,y,r+3,'#171C35');dot(x,y,r,'#F1B5BF');dot(x-2,y-3,r*.38,'#FFF0CF');
+    }
+    g.lineCap='round';g.lineWidth=7;g.strokeStyle='#FFF0CF';
+    g.beginPath();g.moveTo(-48,-21);g.quadraticCurveTo(-44,-38,-25,-41);g.stroke();
+    dot(-12,-43,4,'#FFF0CF');
+    if (!puddle) {
+      for (const [x,y,a,c] of [[-32,29,.6,'#3E7775'],[25,-27,-.8,'#3E7775'],[37,16,1.2,'#F2D7A1'],[-12,-7,-.45,'#FFF0CF']]) {
+        g.strokeStyle=c;g.beginPath();g.moveTo(x,y);g.lineTo(x+17*Math.cos(a),y+17*Math.sin(a));g.stroke();
+      }
+    }
+    g.restore();
+  }
   // ---------------------------------------------------------------- PAID stamp texture
   function stampTexture() {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
     const g = c.getContext('2d');
     g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 10;
     g.strokeRect(12, 12, 232, 104);
@@ -139,6 +194,9 @@ window.createDefeats = function({scene, P, col}) {
     g.globalCompositeOperation = 'destination-out';
     let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 180; i++) { g.beginPath(); g.arc(r() * 512, r() * 128, 1 + r() * 3.5, 0, 6.3); g.fill(); }
+    g.globalCompositeOperation='source-over';
+    paintGlaze(g,128,256,false);
+    paintGlaze(g,384,256,true);
     const t = new T.CanvasTexture(c); t.anisotropy = 4; return t;
   }
 
@@ -246,12 +304,25 @@ window.createDefeats = function({scene, P, col}) {
   const C = { paper: col(P.paper), cream: col(P.cream), sage: col(P.sage), slateLight: col(P.slateLight), russet: col(P.russet), water: col(P.water), stampInk: col(0xe56a53) };
   const rnd = (a, b) => a + Math.random() * (b - a);
 
+  const sugar={white:col(0xffffff),teal:col(0x3e7775),dough:col(0xd3b78d),crust:col(0xa88b70)};
   function defeat(b) {
     if (b.kind==='spamCall') ring(b,false);
     b.dying=true; b.t=0;
     b.x=b.px; b.z=b.pz;
   }
   function finish(b,count) {
+    if (b.kind==='snackAttack') {
+      const pieces=count>10?8:16;
+      emit(pools.stamp,b.x,0,b.z,0,0,0,now,1.6,1.54,2+Math.random(),sugar.white);
+      for (let i=0;i<pieces;i++) {
+        const a=(i+Math.random()*.6)*2*Math.PI/pieces, speed=rnd(1.15,2.85);
+        const crumb=i%3===2;
+        emit(pools.paper,b.x,.14,b.z,Math.cos(a)*speed,rnd(1.4,3.2),Math.sin(a)*speed,
+          now+.035,rnd(.68,.94),crumb ? .133 : .175,(crumb?3:2)+Math.random(),
+          crumb ? (i%2?sugar.dough:sugar.crust) : (i%2?sugar.teal:C.cream));
+      }
+      return;
+    }
     if (b.kind==='spamCall') {
       const M=OFFICE.phoneMotion;
       for (let i=0;i<M.chips;i++) {

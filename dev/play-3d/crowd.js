@@ -1,5 +1,5 @@
 // One shared route map. Flood from Artie's cell only when he crosses a grid line.
-window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
+window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
   const {scene, bounds, free, move, patchCleanFinish, toonSteps} = room;
   const {body, navigation:nav, spawn, pixels} = OFFICE;
   const T = THREE, MAX_BILLS = spawn.max, BILL_H = body.bill, BILL_R = body.billRadius;
@@ -36,9 +36,6 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
   }
   flood();
   // Route 1 gait. Only forward travel advances a foot, never time or a sideways shove.
-  let mesh;
-  src.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
-  const geo = mesh.geometry.clone();
   const gait=createWalk(T,geo,MAX_BILLS);
   const mat = patchCleanFinish(gait.material(new T.MeshToonMaterial({
     vertexColors:true, side:T.DoubleSide, gradientMap:toonSteps
@@ -50,7 +47,6 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
   const walk = BillSwarmMotion.settings.walk, cycle = swarmScale*walk.stride/walk.duty;
   billMesh.castShadow = true;
   billMesh.frustumCulled = false;
-  const phones=phoneSrc.children[0].geometry;
   const spam=createSpamMotion(T,phones,MAX_BILLS);
   const phoneMesh=new T.InstancedMesh(phones,patchCleanFinish(spam.material(new T.MeshToonMaterial({
     vertexColors:true,side:T.DoubleSide,gradientMap:toonSteps
@@ -58,8 +54,15 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
   phoneMesh.customDepthMaterial=spam.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
   phoneMesh.castShadow=true;
   phoneMesh.frustumCulled=false;
+  const donut=createDonutMotion(T,donuts,MAX_BILLS);
+  const donutMesh=new T.InstancedMesh(donuts,patchCleanFinish(donut.material(new T.MeshToonMaterial({
+    vertexColors:true,side:T.DoubleSide,gradientMap:toonSteps
+  })),{key:'donut-motion'}),MAX_BILLS);
+  donutMesh.customDepthMaterial=donut.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
+  donutMesh.castShadow=true;
+  donutMesh.frustumCulled=false;
   const group=new T.Group();
-  group.add(billMesh,phoneMesh);
+  group.add(billMesh,phoneMesh,donutMesh);
   scene.add(group);
   const M=OFFICE.phoneMotion;
   // The source GLB is already shorter. Normalize before applying the gameplay size.
@@ -142,6 +145,11 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
       const travel=mx*Math.sin(b.face)+mz*Math.cos(b.face);
       const period=phone ? phoneScale*(b.charge?M.dashCycle:M.creepCycle) : cycle;
       if (!b.ringing) b.phase=(b.phase+(phone?Math.max(0,travel):travel)/(period*b.size))%1;
+      if (b.kind==='snackAttack') {
+        const d2=hx*hx+hz*hz;
+        if (d2>4) b.lunge=0;
+        else if (b.lunge>0 || d2<2.25) b.lunge=Math.min(.48,b.lunge+dt);
+      }
       b.flash-=dt;
     }
   }
@@ -153,15 +161,17 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
   }
   const ghost=room.col(0x526078), warning=room.col(0xf2d7a1);
   function draw() {
-    let n=0,m=0;
+    let n=0,m=0,k=0;
     for (let i = 0; i < bills.length; i++) {
       const b = bills[i];
-      const phone=b.kind==='spamCall', slot=phone?m++:n++, target=phone?phoneMesh:billMesh;
-      if (phone) spam.pose(slot,b);
+      const phone=b.kind==='spamCall', snack=b.kind==='snackAttack';
+      const slot=snack?k++:phone?m++:n++, target=snack?donutMesh:phone?phoneMesh:billMesh;
+      if (snack) donut.pose(slot,b);
+      else if (phone) spam.pose(slot,b);
       else gait.pose(slot,b.phase);
-      tint.copy(b.flash>0 ? hit : phone ? white : b.ghost ? ghost : b.typing||b.ringing ? warning : colors[b.kind]);
+      tint.copy(b.flash>0 ? hit : phone || snack ? white : b.ghost ? ghost : b.typing||b.ringing ? warning : colors[b.kind]);
       let scale = (phone?phoneScale:swarmScale)*b.size;
-      if (b.dying && !b.fee) {
+      if (b.dying && !b.fee && !snack) {
         const {pop,swell}=OFFICE.mix;
         const rise=T.MathUtils.clamp((b.t-swell)/(pop-swell),0,1);
         scale*=1+.32*rise;
@@ -183,6 +193,7 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
     }
     upload(billMesh,gait,n);
     upload(phoneMesh,spam,m);
+    upload(donutMesh,donut,k);
   }
   function upload(batch,motion,count) {
     batch.count=count;
@@ -191,10 +202,21 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
     motion.upload(count);
     batch.instanceMatrix.needsUpdate=batch.instanceColor.needsUpdate=true;
   }
-  for(const batch of [billMesh,phoneMesh]) {
+  for(const batch of group.children) {
     batch.setColorAt(0,white);
     batch.instanceColor.setUsage(T.DynamicDrawUsage);
     batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  }
+  // Reuse the motion buffers owned by the pose writers, including the depth pass.
+  // Both tiers have identical heights and pivots, so scale and stride stay fixed.
+  function setModels(models) {
+    group.children.forEach((batch,i)=>{
+      const next=models[i];
+      for (const [name,attr] of Object.entries(batch.geometry.attributes)) {
+        if (attr.isInstancedBufferAttribute) next.setAttribute(name,attr);
+      }
+      batch.geometry=next;
+    });
   }
   // An opened age gate frees new floor: rebuild the open map and re-flood (Claude, Dec 14).
   function refresh(reset=false) {
@@ -211,5 +233,5 @@ window.createCrowd = function(room, src, hero, bills, phoneSrc, effects) {
     }
     target = -1; flood();
   }
-  return {mesh: group, draw, chase, refresh, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
+  return {mesh: group, setModels, draw, chase, refresh, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
 };

@@ -1,3 +1,66 @@
+## 2026-12-14 · Codex · Late-Night Donut in play-3d
+
+`codex/donut-3d` stacks on `codex/crowd-high` at 9abe1fac, including Gemini's lamp work. Claude reviews and opens the PR. Rami runs the iPhone meter before shipping.
+
+- [Workshop comparison](../../dev/play-3d/review/donut/review.png) and [300 enemies](../../dev/play-3d/review/donut/high.png). Phone weighs 866 triangles and 33,284 bytes. High weighs 3,106 triangles and 104,336 bytes. Identical bounds, 45 cm tall, one vertex-color primitive each. The local Workshop asset is `studio/3d/Workshop/assets/late-night-donut/`. It includes source.blend with both collections, build.py, report in build/, review and QA scripts, the approved looks and 256 px transparent stickers. The bite mark is a spare sticker.
+- Both levels use DonutSwarmMotion in the color and shadow passes. UV part 0 is dough, 1 and 2 boots, 3 and 4 fists, 5 icing with wobble weight, 6 mouth. A wind-up inside 1.5 m changes the frown to a smirk, then springs forward visually. It rearms beyond 2 m. Collision and normal steering stay unchanged. Base speed 96 and 2 HP follow the existing age and level curves. Contact slows Artie to 0.68 for 1.4 seconds.
+- [Four defeat beats](../../dev/play-3d/review/donut/defeat.png). Squish for 160 ms, then the existing stamp pool crossfades a frosting splat into glaze in one slot. Crumbs and sprinkles share the existing scrap geometry. No new particle draw. Glaze is cosmetic and fades by 1.6 s after the pop. Test `?payoff=1&donut=1&spot=busy`. Bill and Spam Likely payoffs were also checked after the atlas change.
+- `?q=high&meter=1&bills=300&donut=1` keeps 150 Bills and 150 Donuts. The donut flag takes priority over spam in stress and payoff modes. The normal wave table starts Donuts at 42. Toggle High to Phone and back retained all three instance batches and their color and matrix buffers. Both Node checks passed. The run test covers slow expiry, the base stats and uneven kills.
+- High [busy](../../dev/play-3d/review/donut/busy.png) / [off](../../dev/play-3d/review/donut/busy-off.png) and [server](../../dev/play-3d/review/donut/server.png) / [off](../../dev/play-3d/review/donut/server-off.png). Phone [busy](../../dev/play-3d/review/donut/busy-phone.png) and [server](../../dev/play-3d/review/donut/server-phone.png). The Donut shader scales down overbright RGB together so stacked lamps preserve icing color. LightKit and its anchors are unchanged. The existing off switch leaves three zero-intensity lights.
+
+Chrome Metal on M1 Ultra at 1280 × 800, 180 measured frames after 60 warm-up frames. Most frequent lobby counts below. Transient effects can add one draw and four triangles. The physical iPhone diagnostic remains open.
+
+| Mix | Quality | Lamps | FPS | Calls | Triangles |
+|---|---|---|---:|---:|---:|
+| Donut | Phone | On | 60 | 27 | 423,500 |
+| Donut | High | On | 60 | 27 | 1,123,932 |
+| Donut | High | Off | 60 | 27 | 1,123,932 |
+| Spam Likely | Phone | On | 60 | 27 | 440,900 |
+| Spam Likely | High | On | 60 | 27 | 1,078,932 |
+
+## 2026-12-14 · Codex · Late-Night Donut look review
+
+Local branch `codex/donut-3d` starts at crowd-high 9abe1fac including the lamps. Rami approved the look on Dec 14. The build entry above follows that checkpoint.
+
+Workshop folder `studio/3d/Workshop/assets/late-night-donut/look/` contains 01-turnaround.png, 02-poses.png, 06-phone-high.png and game-size.html. The latter displays the small comparison at 36 CSS pixels. The sheets are generated concepts. Use the turnaround's game view for camera and the comparison for detailing. At 36 px the ring and hole read well, while the mouth is subtle. Check both models under lamps and away from them after approval.
+
+### Image generation prompts
+
+The turnaround used enemy-late-night-donut-source-v2.png, studio/spam-likely-review/turnaround.png and the High crowd capture. Both follow-up sheets used the color-corrected turnaround. The quality comparison also used the High crowd capture.
+
+#### Turnaround
+
+Late-Night Donut from Midlife Survivors. Chunky upright ring with a real generous see-through hole slightly above center, readable from above at 36 px. Khaki #D3B78D dough, warm brown #A88B70 baked sides, strawberry pink #F1B5BF icing ring with #E5A995 shaded drips, chunky sparse teal #3E7775 and cream #F2D7A1 rod sprinkles. Flat angry cream eyes with navy pupils and sharp inward navy brows entirely BELOW the hole on the exposed lower front dough, tiny crooked grumpy mouth. Two low stubby navy mitten fists and two chunky separated boots #171C35 and slate #303750. No orange on donut. Clean miniature 3D game render, three hard toon steps, crisp navy silhouette outlines, warm overhead key and cool floor bounce, neutral white balance, no sepia, haze or film tint, no photorealism. Transform the first reference sprite sheet into a polished 3:2 landscape 3D turnaround sheet. Match the second reference's exact layout, finish, pale cool-gray studio background, grounded contact shadows and small bold uppercase navy labels. Third reference is game crowd for context only. Top row of FOUR equally tall well spaced views of SAME donut, label FRONT, SIDE, BACK, GAME VIEW. True orthographic front, pure profile facing left, rear of plain baked dough with just two pink drips over top edge and NO face, then orthographic game camera 45 degrees around and 35 degrees down looking at the face, open hole. Bottom row lineup of FOUR standing on a common baseline, labels DONUT, SWARM BILL, SPAM LIKELY, ARTIE. Bill and donut equal height, Spam slightly shorter, Artie almost twice as tall. Preserve the three scale characters from second reference. Only labels, no heading, no extra props, no magenta.
+
+#### Dough color correction
+
+Color correction only. Preserve this exact turnaround sheet, labels, characters, layout, shadows, expressions, all poses and shapes, sprinkles, pink frosting, navy outlines. In ALL five views of the donut only, replace the orange dough with a much less saturated light beige khaki #D3B78D and muted taupe brown #A88B70 on the baked sides, including inside the hole and the face. Pale tan, like a sugar cookie. Remove all traces of orange hue on the donut. Keep Artie and his mug as is. Neutral white balance.
+
+#### Action poses
+
+Late-Night Donut from Midlife Survivors. Chunky upright ring with a real generous see-through hole slightly above center, readable from above at 36 px. Khaki #D3B78D dough, warm brown #A88B70 baked sides, strawberry pink #F1B5BF icing ring with #E5A995 shaded drips, chunky sparse teal #3E7775 and cream #F2D7A1 rod sprinkles. Flat angry cream eyes with navy pupils and sharp inward navy brows entirely BELOW the hole on the exposed lower front dough, tiny crooked grumpy mouth. Two low stubby navy mitten fists and two chunky separated boots #171C35 and slate #303750. No orange on donut. Clean miniature 3D game render, three hard toon steps, crisp navy silhouette outlines, warm overhead key and cool floor bounce, neutral white balance, no sepia, haze or film tint, no photorealism. Adapt the GAME VIEW model in the reference into an action study sheet, wide landscape 2:1. Only three large expressive full-body donuts spaced in one row on pale cool gray studio ground. Repeat the EXACT game view from top right, orthographic camera 45 degrees around and 35 degrees down, looking toward screen right. Keep the same muted light beige dough color. No other characters. Bold uppercase navy labels centered underneath, in order: ROLLING WALK, LUNGE, HIT. Left is mid-bounce, upright round ring with slight rolling tilt, one boot kicks forward, one back, shadow below, swinging fists. Middle compresses dramatically down to 60 percent height and broadens like a spring, both knees deeply bent, boots planted wide, fists drawn back, confident smirk, hole a horizontal oval. Right is knocked sharply sideways, ring squeezed narrower across its width and stretched vertically, squeezed shut eyes, both boots airborne, icing wobbling sideways with two tiny pink droplets whipping off, fists flung outward. Preserve one hole through each donut. Distinct physical poses, a few crisp curved accent lines emphasize motion. No additional text.
+
+#### Phone and High
+
+Late-Night Donut from Midlife Survivors. Chunky upright ring with a real generous see-through hole slightly above center, readable from above at 36 px. Khaki #D3B78D dough, warm brown #A88B70 baked sides, strawberry pink #F1B5BF icing ring with #E5A995 shaded drips, chunky sparse teal #3E7775 and cream #F2D7A1 rod sprinkles. Flat angry cream eyes with navy pupils and sharp inward navy brows entirely BELOW the hole on the exposed lower front dough, tiny crooked grumpy mouth. Two low stubby navy mitten fists and two chunky separated boots #171C35 and slate #303750. No orange on donut. Clean miniature 3D game render, three hard toon steps, crisp navy silhouette outlines, warm overhead key and cool floor bounce, neutral white balance, no sepia, haze or film tint, no photorealism. Transform the first reference's top right GAME VIEW into a two-column Phone versus High production comparison sheet. 3:2 landscape, pale cool gray studio background. Two large full body donuts with identical pose and silhouette, facing slightly toward screen right, game orthographic camera looking down 35 degrees around 45 degrees. Exact same size, distance, height, cream eyes, expression, muted light beige dough, hole, feet spacing and placement. Center bold uppercase navy labels above them PHONE on left and HIGH on right. PHONE is clean simplified slightly faceted crowd geometry, five flat sprinkle bars and simple pink glaze edge, blocky boots and fists. HIGH has rounder bevels and raised glossy pink icing with beautiful dimensional side drips, eight chunky raised teal and cream sprinkles, a thin darker baked crust ring around the side of the dough, a few tiny tan crumbs on boot toes, subtle knuckles. Preserve identical character and proportion. Bottom 18 percent of sheet is one clean solid slate teal #456070 carpet strip, matching the second reference's floor. Repeat the matching tiny figures on it directly below the large ones for a game-size comparison, each only 36 pixels tall (about 1/25 canvas height), centered, crisp silhouette and visible hole. No UI, no other characters, no actual phone, no other text.
+
+## 2026-12-14 · Codex · High crowds under the office lamps
+
+`codex/crowd-high` combines main 2f6f571a and Gemini's lamp commit af51effd. Claude reviews and opens the PR. No edits to LightKit, anchors, Phone GLBs, defeats or stress pages. Editable Phone and High collections and recipes live in `studio/3d/Workshop/assets/crowd-high/` beside the repo. Run Blender on build.py to export from bill.py and spam.py.
+
+- Bill has a curled dark-edged sheet, a folded crease, a $4.59 total, red cheeks, knuckles and upturned toes. Spam Likely has a rounded bezel, raised call keys, speaker grille, side switches, twin lenses and flash. High adds at most 0.6 mm to Bill's bound differences and 9.6 mm to Spam's. Heights match exactly. One primitive and one vertex-color material each.
+- The first switch loads the other pair, then reuses both pairs. High to Phone to High preserved both meshes, matrices, instance colors and pose attributes. The two motion shaders and depth materials are unchanged. Both Node checks passed, including mask and bounds checks on all four files. Ten simultaneous PAID and ten CALL ENDED payoffs verified on each tier.
+- [Desk comparison](../../dev/play-3d/review/crowd-high/review.png) and [High crowd](../../dev/play-3d/review/crowd-high/high.png). [Busy](../../dev/play-3d/review/crowd-high/busy.png) / [off](../../dev/play-3d/review/crowd-high/busy-off.png) and [server](../../dev/play-3d/review/crowd-high/server.png) / [off](../../dev/play-3d/review/crowd-high/server-off.png). Warm pools brighten the paper substantially. Cool rims and sage trim separate the slate backs from the floor. No unintended flashes observed.
+
+Chrome Metal on M1 Ultra, 1280 × 800, 180 frames after 60 warmup frames, `?q=high&meter=1&bills=300&spam=1` and variants. The meter flag enables stress mode and was hidden in the captures. 150 of each enemy. The existing `lights=off` leaves three zero-intensity slots because LightKit defaults a zero pool to three. It measures dark lamps with that shader cost. Physical iPhone gate pending.
+
+| Lobby | FPS | Calls | Triangles | Bill / Spam tris |
+|---|---:|---:|---:|---:|
+| Main Phone | 60 | 27 | 440,900 | 1,074 / 982 |
+| Phone with lamps | 60 | 27 | 440,900 | 1,074 / 982 |
+| High with lamps | 60 | 27 | 1,078,932 | 3,326 / 2,806 |
+| High lamps off | 60 | 27 | 1,078,932 | 3,326 / 2,806 |
+
 ## 2026-12-14 · Codex · Step 6 · Midlife in the real office
 
 `codex/play-3d-full-run` from `origin/main` at `dd001329`. Claude reviews and merges after Rami's OK. **Physical iPhone diagnostic and normal-speed playthrough pending.**
