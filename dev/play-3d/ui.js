@@ -325,6 +325,8 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     const k=e.key.toLowerCase();
     if(state==='title'){
       screen.classList.add('nav');
+      // PR 79. Any key consumes the opening, including unmapped keys.
+      if(title.intro){e.preventDefault();title.menu.control('back');return;}
       const key={a:-2,d:2,w:-1,s:1,arrowleft:-2,arrowright:2,arrowup:-1,arrowdown:1,escape:'back',enter:'accept',' ':'accept',tab:e.shiftKey?-1:1}[k];
       if(key){e.preventDefault();if(!e.repeat)title.menu.control(key);}
       return;
@@ -355,9 +357,12 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       }
       const prev=hit(14)||hit(12)||pad.x<-.6||pad.y<-.6;
       const next=hit(15)||hit(13)||pad.x>.6||pad.y>.6;
-      const held=(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
+      // PR 79. Include triggers, shoulders and stick buttons during the intro.
+      const skipIntro=state==='title'&&title.intro&&g.buttons.some(b=>b.pressed);
+      const held=skipIntro||(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
       if(held&&!padHeld){
-        if(state==='run'){
+        if(skipIntro)title.menu.control('back');
+        else if(state==='run'){
           if(hit(9))back();else if(hit(3))toggleCamera();
         } else {
           screen.classList.add('nav');
