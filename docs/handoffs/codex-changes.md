@@ -1,3 +1,73 @@
+## 2026-12-14 · Codex · Step 6 · Midlife in the real office
+
+`codex/play-3d-full-run` from `origin/main` at `dd001329`. Claude reviews and merges after Rami's OK. **Physical iPhone diagnostic and normal-speed playthrough pending.**
+
+### Play
+
+- `dev/play-3d/` runs 40 to 65 in 18:45 of active time. Level-up sheets and celebrations pause the clock. `?age=49.95` starts just before the second pair of gates. `?speed=10` takes 112.5 active seconds. Only age and the swarm schedule accelerate. Physics, ordinary spawn intervals, weapon cooldowns, overdue timers and the displayed elapsed time use real active seconds.
+- The closest door speaks first when two open together. During the 320 ms slide the door stays solid. The next simulation step updates only the changed gate cells, floods once for the pair and sends three Bills per door from the new side. Formation slots try nearby reachable positions and fall back to an accessible screen edge when walls get in the way. A jump to 65 finishes all pending gates and routing before the result.
+- The ordinary drip uses the 2D wave tickets, interpolated interval, pack size, level modifiers and age cap. The 300-slot hard limit also applies to splits and events. Swarms use the 2D eligibility, weights, counts and 3.5% growth per year, subject to free slots. Tax Season, Robocalls, Donut Drop, Past Due, Reply All, Back-to-Back, 3 AM and Homework can fire. Threw Out Back first qualifies at exactly 65, when Retirement takes priority. Boss ages are marked in `run.js`. Dynamic intensity modifiers and random elites are outside this pass.
+- After all 45 ranks, Desk Salad restores 2 HP and Signing Bonus banks 500 points shown on the results sheet. The current 2D source grants Seniority automatically on an empty deck. I used the requested two choices and picked a local score amount. No scores leave the dev page.
+- Play again clears the starting age and keeps other testing switches. The clock stays fixed when using `?meter=1&bills=150`, at 44 unless an age is supplied. The diagnostic always starts at 44, rerolls only the Age 58 crowd row and restores 44 afterward without changing the test floor.
+
+### Phone captures
+
+390 × 844 CSS px, Phone quality, Chrome on Mac. For doors the harness placed Artie beside the entrance and captured the sliding leaves at Wide zoom. Crowd shots use 42 fixed slots in the Bullpen. The alarm capture used an accelerated clock. The Retirement capture used `speed=55`, all weapons and max passives, simulated movement and level picks without health overrides. Its 0:20 is real active time. The separate death capture was a stationary 10× run that ended at 54, then restarted at 40.
+
+| Age | Door | Ticker |
+|---|---|---|
+| 45 | [Parking Lot](../../dev/play-3d/review/full-run/parking.png) | Your badge works here now. Your car is still out there. |
+| 45 | [Break Room](../../dev/play-3d/review/full-run/break.png) | Someone saved you the corner piece. |
+| 50 | [Server Room](../../dev/play-3d/review/full-run/server.png) | A whole room of fans. Finally. |
+| 50 | [Conference Rooms](../../dev/play-3d/review/full-run/conference.png) | They saved you a seat by the good outlet. |
+| 55 | [Executive Wing](../../dev/play-3d/review/full-run/executive.png) | Your old desk plant made it up here first. |
+| 60 | [Wellness Corner](../../dev/play-3d/review/full-run/wellness.png) | Take a breath. The fern can cover for you. |
+
+[Age 50](../../dev/play-3d/review/full-run/crowd-50.png) · [Age 60](../../dev/play-3d/review/full-run/crowd-60.png) · [Tax Season](../../dev/play-3d/review/full-run/alarm.png) · [Group Chat death](../../dev/play-3d/review/full-run/death.png) · [Retirement](../../dev/play-3d/review/full-run/retirement.png)
+
+### Shared crowd
+
+Tints multiply the existing paper mesh. Base speed is px/s at 80 px per metre. Sizes use the original data before the 2D sprite enlargement, relative to a 24 px Bill. HP and speed keep the slice formulas. Contact damage adds the rounded 2D age curve. Only regular Bills go overdue.
+
+| Kind | Tint | Speed / HP / damage / size | Movement and simplifications |
+|---|---|---|---|
+| Bill | #FFFFFF | 84 / 3 / 1 / 24 | Original chase and overdue split |
+| Late Fee | #874C3B | 125 / 1 / 1 / 18 | Fast chase and pinwheel |
+| Spam Likely | #AB9CCC | 56 / 2 / 1 / 22 | Locks at 1.45 s, turns cream for 620 ms, dashes at 275 |
+| Late-Night Donut | #E4A6B9 | 96 / 2 / 1 / 24 | Slows movement to 68% for 1.4 s |
+| Calendar Invite | #81B5E1 | 165 / 2 / 1 / 26 | Charges on its original heading |
+| Back Twinge | #C45C4B | 188 / 2 / 1 / 20 | Lunges 520 ms, rests 480 ms |
+| Reply-All Chain | #5A9DB8 | 75 / 7 / 2 / 34 | Larger chaser, no separate elite label |
+| 3 AM Thought | #827BB2 | 72 / 3 / 1 / 28 | Weaves, solid 1.8 s, phases 1.5 s at 125. Slate tint marks immunity and harmless contact |
+| Group Chat | #83A89A | 80 / 4 / 1 / 30 | Keeps distance, cream 850 ms typing cue, on-screen pings every 2.6 s at 190 for up to 3.2 s. 64 pooled atlas tiles stop at walls |
+| Math Homework | #E6C84F | 260 / 7 / 2 / 30 | Spirals at 1.6 rad/s, closes 34 px/s |
+
+Charges fall back to chase at obstructions or after 6.5 s of life. Blocked spirals also return to chase. All ten use one instanced crowd mesh and their own 2D death lines.
+
+### Mac measurements
+
+Chrome, Apple M1 Ultra, `?spot=busy&meter=1&weapons=all&age=44&bills=300` with the listed ages and counts. Default lens, tilt on, Close zoom. Phone buffer 780 × 1688, High 2560 × 1440. Peak meter draws, then mean / 95th percentile / peak simulation plus draw JS in milliseconds over 180 frames after 50 settling frames. All 18 samples held the requested count.
+
+| Age | Enemies | Phone calls | Phone JS | High calls | High JS |
+|---|---:|---:|---:|---:|---:|
+| 44 | 16 | 37 | 1.37 / 2.7 / 4.5 | 40 | 1.30 / 2.5 / 4.9 |
+| 44 | 150 | 37 | 1.33 / 2.5 / 3.6 | 40 | 1.34 / 2.8 / 7.2 |
+| 44 | 300 | 37 | 1.31 / 3.1 / 4.0 | 40 | 1.54 / 2.8 / 4.2 |
+| 52 | 16 | 37 | 1.79 / 2.9 / 5.9 | 40 | 1.71 / 2.6 / 9.6 |
+| 52 | 150 | 37 | 1.89 / 2.9 / 5.3 | 40 | 2.11 / 3.4 / 4.4 |
+| 52 | 300 | 37 | 2.26 / 3.6 / 5.1 | 40 | 1.83 / 2.8 / 3.6 |
+| 62 | 16 | 37 | 1.73 / 2.9 / 7.7 | 40 | 1.79 / 2.5 / 3.4 |
+| 62 | 150 | 37 | 1.70 / 2.7 / 4.4 | 40 | 2.06 / 3.4 / 6.8 |
+| 62 | 300 | 37 | 2.00 / 3.7 / 5.5 | 40 | 2.12 / 3.1 / 6.1 |
+
+The incoming build at age 44 and 300 Bills also peaked at 37 Phone draws. No new crowd draw. Both builds occasionally exceeded 4 ms JS, so the strict every-frame target remains unverified on iPhone and was exceeded on Mac. The incoming Phone sample had five JS frames above 4 ms out of 180. At 300 on this branch, the counts for 44 / 52 / 62 were 0 / 4 / 7 on Phone and 1 / 0 / 4 on High. Across all 18 samples, 1 of 3,240 frame intervals exceeded 25 ms.
+
+### Checks and gate
+
+- Timed the complete synchronous crowd refresh including padded gate-cell updates and flood on Mac at Phone size. The maximum measured at 45 was 2.8 ms, at 50 was 1.1 ms, at 55 was 0.3 ms and at 60 was 0.6 ms. A pair opening together shares one refresh. Verified the route map gained the expected districts only after the animation completed.
+- Run `node tools/check-run.cjs`, `node tools/check-routes.cjs` and `node tools/check-weapons.cjs` from `dev/play-3d/`. Passed source parity, 18:45 clock, retirement jump, nine swarm definitions and counts, motion, ten death pools, blocked spawn retries and cap, district checks at each unlock, 100 complete decks with repeatable rewards, and weapon checks.
+- A Mac quick diagnostic recorded zero frames over 25 ms in all nine rows across three rounds. Normal hidden averaged 1.44 ms JS, meter 1.56, Age 58 crowd 1.45 and Empty 0.76. Rami's actual gate is `dev/play-3d/?diag=1&spot=busy` on the iPhone. Both Normal totals must be no higher than Empty screen in the same uninterrupted run. Then play from 40 to 65 at the normal rate.
+
 ## 2026-12-14 · Codex · Indie diorama pass
 
 `codex/play-3d-diorama` from `origin/main` at `61d530af`. Claude reviews and merges after Rami's OK. **The physical iPhone gate is pending.**

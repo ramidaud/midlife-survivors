@@ -1,0 +1,133 @@
+// No browser required. Check the self-contained run against the source data
+// and drive the full clock with a tiny stand-in for animated doors.
+const assert=require('node:assert/strict');
+global.window=global;
+for (const file of ['enemies','swarms','deaths','modes']) require('../../../src/data/'+file);
+for (const file of ['data','midlife','office-layout','events','run']) require('../'+file);
+assert.equal(OFFICE.secondsPerYear,RUN_MODES.midlife.secondsPerYear);
+assert.equal(OFFICE.endAge,RUN_MODES.midlife.endAge);
+assert.deepEqual(OFFICE.spawn.waves,SPAWNING.waves);
+assert.deepEqual(OFFICE.events,SWARM_EVENTS.filter(e=>e.minAge<=65));
+for (const [key,value] of Object.entries(OFFICE.intensity)) assert.deepEqual(value,INTENSITY[key]);
+const kinds=Object.keys(OFFICE.deaths);
+assert.equal(kinds.length,10);
+for (const kind of kinds) {
+  const data=OFFICE[kind];
+  for (const key of Object.keys(data)) {
+    if (key==='tint') continue;
+    const value=key==='size'?Math.round(data.size*ENEMIES[kind].scale):data[key];
+    assert.equal(value,ENEMIES[kind][key],kind+' '+key);
+  }
+  assert.deepEqual(OFFICE.deaths[kind],DEATHS[kind]);
+}
+const nodes={},stories=[];
+global.document={
+  querySelector:key=>nodes[key]??={firstElementChild:{},lastElementChild:{},
+    replaceChildren(title){stories.push(title.textContent);}},
+  createElement:()=>({})
+};
+function game(query) {
+  const gates=OFFICE_LAYOUT.gates.map(g=>({...g,open:false,z:g.y}));
+  const room={gates,camera:{right:4,top:3},
+    openGate(id){const g=gates.find(g=>g.id===id);g._opening=true;return true;},
+    tick(dt){for (const g of gates) if (g._opening && dt>=.32) {g.open=true;g._opening=false;}}};
+  const floods=[];
+  const crowd={refresh(){floods.push(gates.filter(g=>g.open).length);}};
+  const run=createRun({params:new URLSearchParams(query),room,crowd,bills:[],reserve:Array(300),hero:{x:0,z:0,level:1}});
+  return {run,room,floods};
+}
+const noop=()=>{};
+const {run,room,floods}=game('');
+for(let t=1;t<=1125;t++) {
+  assert.equal(run.tick(1,noop),t===1125);
+  room.tick(1);
+  for (const gate of room.gates) assert.equal(gate.open,t>=(gate.age-40)*45);
+}
+assert.deepEqual(floods,[2,4,5,6]);
+assert.equal(new Set(stories).size,6);
+run.result();
+assert.match(nodes['#summary'].textContent,/65.0 · 18:45/);
+for (const kind of kinds) {
+  run.result(kind);
+  assert.ok(DEATHS[kind].some(s=>nodes['#line'].textContent.endsWith(s)));
+}
+const jump=game('speed=10');
+assert.equal(jump.run.tick(112.5,noop),true);
+assert.deepEqual(jump.floods,[6]);
+assert.equal(game('age=80').run.age,65);
+assert.equal(game('age=-5').run.age,40);
+const events=OFFICE.events;
+for (const event of events) {
+  OFFICE.events=[event];
+  const swarms=createSwarms(room,{x:0,z:0});
+  for (const age of [event.minAge,65]) {
+    let count=0;
+    swarms.fire(age,0,(visible,kind,x,z)=>{
+      assert.equal(kind,event.kind);assert.ok(Number.isFinite(x+z));count++;
+    },300);
+    assert.equal(count,Math.round(event.count*(1+(age-event.minAge)*.035)));
+    assert.equal(nodes['#alarm'].firstElementChild.textContent,event.badge);
+  }
+}
+OFFICE.events=events;
+console.log('Midlife clock, six doors, simultaneous retirement, 10 death pools, waves and nine event counts passed.');
+
+// Drive timers directly. The mock projection holds Group Chat on screen.
+global.THREE={Vector3:class {
+  set(){return this;}
+  project(){this.x=this.y=0;return this;}
+}};
+require('../motion');
+const h={x:0,z:0};
+room.free=()=>true;
+const motion=createOfficeMotion(room,h);
+function enemy(kind) {
+  const b={x:-2,z:0};
+  run.init(b,kind);
+  return b;
+}
+const phone=enemy('spamCall');
+motion.steer(phone,1.46,1,0);
+assert.equal(phone.stride,0);
+motion.steer(phone,.63,0,1);
+assert.equal(phone.stride,275);
+assert.equal(phone.vx,1);
+const back=enemy('backTwinge');
+motion.steer(back,.53,1,0);
+assert.equal(back.stride,0);
+motion.steer(back,.48,1,0);
+assert.equal(back.stride,back.speed);
+const thought=enemy('threeAmThought');
+motion.steer(thought,1.81,1,0);
+assert.equal(thought.ghost,true);
+motion.steer(thought,1.5,1,0);
+assert.equal(thought.ghost,false);
+const chat=enemy('groupChat');
+motion.steer(chat,2.61,1,0);
+assert.ok(h.pings[0].left>0);
+for (let i=0;i<20 && !h.messageHit;i++) motion.tick(.05);
+assert.equal(h.messageHit,true);
+assert.equal(run.damage(enemy('snackAttack')),4);
+assert.equal(run.slow,.68);
+console.log('Phone lock, lunge, ghost phase, chat ping, contact scaling and slow passed.');
+
+// Even a valid formation coordinate must be rejected if the current route
+// doesn't reach it. A failed search must return the unused slot.
+const reserve=Array.from({length:OFFICE.spawn.max},()=>({})),bills=[];
+let allowed=false,checks=0;
+const crowd={refresh(){},reachable(b,r){
+  assert.equal(r,OFFICE.body.billRadius*OFFICE.officeGossip.size/OFFICE.bill.size);
+  checks++;
+  return allowed && b.x<5;
+}};
+const floor={camera:room.camera,bounds:{x0:-50,x1:50,z0:-50,z1:50},gates:[],tick(){}};
+const placer=createRun({room:floor,crowd,bills,reserve,params:new URLSearchParams('age=52'),hero:{x:0,z:0,level:1}});
+const place=()=>placer.spawnBill(0,0,false,'officeGossip',20,20);
+assert.equal(place(),undefined);
+assert.equal(checks,100);
+assert.equal(reserve.length,300);
+allowed=true;
+for (let i=0;i<300;i++) assert.ok(place().x<5);
+assert.equal(place(),undefined);
+assert.equal(bills.length,300);
+console.log('Blocked formation rejected, slots recycled, hard cap held.');

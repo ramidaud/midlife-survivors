@@ -13,7 +13,11 @@ window.createCrowd = function(room, src, hero, bills) {
   let target = -1;
   function flood() {
     let start = index(hero);
-    if (!open[start]) start += dirs.find(d => open[start+d]) || 0;
+    if (!open[start]) {
+      for (let i=0;i<dirs.length;i++) {
+        if (open[start+dirs[i]]) {start+=dirs[i];break;}
+      }
+    }
     if (target === start) return;
     target = start;
     route.fill(-1);
@@ -47,22 +51,24 @@ window.createCrowd = function(room, src, hero, bills) {
   billMesh.castShadow = true;
   billMesh.frustumCulled = false;
   scene.add(billMesh);
+  const motion=createOfficeMotion(room,hero);
   const head = new Int32Array(w*h), next = new Int16Array(MAX_BILLS);
   const reach = Math.ceil(body.spacing/cell);
   function chase(dt) {
     flood();
+    motion.tick(dt);
     head.fill(-1);
     for (let i=0;i<bills.length;i++) {
       const b = bills[i];
       if (b.dying) continue;
       const a = index(b);
-      next[i] = head[a]; head[a] = i;
+      b.cell=a; next[i] = head[a]; head[a] = i;
     }
     const blend = 1-Math.exp(-dt/nav.blend);
     for (let i=0;i<bills.length;i++) {
       const b = bills[i];
       if (b.dying) continue;
-      const a = index(b);
+      const a = b.cell;
       let dest = route[a];
       if (dest<0) {
         // A continuous position can round onto a blocked cell.
@@ -77,8 +83,10 @@ window.createCrowd = function(room, src, hero, bills) {
         if (route[dest]-dest===dest-a) dest=route[dest];
         dx=xAt(dest)-b.x; dz=zAt(dest)-b.z;
       }
-      const dist = Math.hypot(dx,dz);
+      const dist = Math.sqrt(dx*dx+dz*dz);
       if (dist>BILL_R) { dx/=dist; dz/=dist; } else { dx=dz=0; }
+      motion.steer(b,dt,dx,dz);
+      dx=b.vx;dz=b.vz;
       const gx=a%w, gz=Math.floor(a/w);
       for (let z=Math.max(0,gz-reach);z<=Math.min(h-1,gz+reach);z++)
         for (let x=Math.max(0,gx-reach);x<=Math.min(w-1,gx+reach);x++)
@@ -90,18 +98,27 @@ window.createCrowd = function(room, src, hero, bills) {
               dx+=ex*push; dz+=ez*push;
             }
           }
-      const scale=dt*b.speed/pixels/Math.max(1,Math.hypot(dx,dz));
+      const scale=dt*b.stride/pixels/Math.max(1,Math.sqrt(dx*dx+dz*dz));
       // Step 4: stagger through the normal gait and collision path.
       if (b.stagger>0 && b.staggerBorn===b.born) {
         const t=Math.min(dt,b.stagger);
         move(b,b.radius,b.sx*t,b.sz*t); b.stagger-=t;
-      } else move(b,b.radius,dx*scale,dz*scale);
+      } else {
+        const ox=b.x,oz=b.z;
+        move(b,b.radius,dx*scale,dz*scale);
+        if ((b.charge || b.kind==='mathWorksheet') && scale>0 &&
+            ((b.x-ox)**2+(b.z-oz)**2<scale*scale*.12 || b.life>6500 && b.charge)) {
+          b.spent=true;b.charge=false;b.orbit=0;
+        }
+      }
       const mx=(b.x-b.px)*blend, mz=(b.z-b.pz)*blend;
       b.px+=mx; b.pz+=mz;
       const hx=hero.x-b.px,hz=hero.z-b.pz;
       if (hx*hx+hz*hz>BILL_R*BILL_R) {
+        // Shortest turn without three extra trig evaluations per enemy.
         const diff=Math.atan2(hx,hz)-b.face, limit=nav.turn*dt;
-        b.face+=T.MathUtils.clamp(Math.atan2(Math.sin(diff),Math.cos(diff))*blend,-limit,limit);
+        const turn=diff-2*Math.PI*Math.round(diff/(2*Math.PI));
+        b.face+=T.MathUtils.clamp(turn*blend,-limit,limit);
       }
       b.phase=(b.phase+(mx*Math.sin(b.face)+mz*Math.cos(b.face))/(cycle*b.size))%1;
       b.flash-=dt;
@@ -109,12 +126,16 @@ window.createCrowd = function(room, src, hero, bills) {
   }
   const transform = new T.Matrix4(), tint = new T.Color(), white = new T.Color(1, 1, 1), hit = new T.Color(1, 0.55, 0.48);
   // Step 3. One shared mesh, including splits and pinwheel defeats.
-  const russet=room.col(room.P.russet);
+  const colors={bill:white,lateFee:room.col(room.P.russet)};
+  for (const wave of spawn.waves) for (const [kind] of wave.mix) {
+    if (!colors[kind]) colors[kind]=room.col(OFFICE[kind].tint);
+  }
+  const ghost=room.col(0x526078), warning=room.col(0xf2d7a1);
   function draw() {
     for (let i = 0; i < bills.length; i++) {
       const b = bills[i];
       gait.pose(i,b.phase);
-      tint.copy(b.flash>0 ? hit : b.fee ? russet : white);
+      tint.copy(b.flash>0 ? hit : b.ghost ? ghost : b.typing||b.ringing ? warning : colors[b.kind]);
       let scale = swarmScale*b.size;
       if (b.dying && !b.fee) {
         const {pop,swell}=OFFICE.mix;
@@ -142,8 +163,18 @@ window.createCrowd = function(room, src, hero, bills) {
   billMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   // An opened age gate frees new floor: rebuild the open map and re-flood (Claude, Dec 14).
   function refresh() {
-    for (let i=0;i<open.length;i++) open[i] = free(xAt(i),zAt(i),BILL_R);
+    // Only gate rectangles can change. Recheck their padded cells together.
+    for (let j=0;j<room.gates.length;j++) {
+      const g=room.gates[j];
+      if (!g.open || g._routed) continue;
+      const x0=Math.floor((g.x-g.w/2-BILL_R-left)/cell), x1=Math.ceil((g.x+g.w/2+BILL_R-left)/cell);
+      const z0=Math.floor((g.z-g.d/2-BILL_R-top)/cell), z1=Math.ceil((g.z+g.d/2+BILL_R-top)/cell);
+      for (let z=z0;z<=z1;z++) for (let x=x0;x<=x1;x++) {
+        const i=z*w+x;
+        open[i]=free(xAt(i),zAt(i),BILL_R);
+      }
+    }
     target = -1; flood();
   }
-  return {mesh: billMesh, draw, chase, refresh, reachable: b => route[index(b)]>=0 && free(b.x,b.z,BILL_R)};
+  return {mesh: billMesh, draw, chase, refresh, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
 };

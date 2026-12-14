@@ -409,7 +409,8 @@
       const m = new T.Matrix4();
       root.traverse(o => {
         if (!o.isMesh) return;
-        const mname = (o.material && o.material.name && MAT_COLORS[o.material.name]) ? o.material.name : 'mat_cream';
+        const rawName = (o.material && o.material.name) ? o.material.name.replace(/\.\d+$/, '') : '';
+        const mname = MAT_COLORS[rawName] ? rawName : 'mat_cream';
         m.multiplyMatrices(placeMatrix, o.matrixWorld);
         addGeo(o.geometry, mname, m, {
           outline: opts.outline !== false,
@@ -523,19 +524,21 @@
     add('scuffs',       1.10, 0.78, 18.60, 0.009,  7.20, -Math.PI/2, 0,  1.20); // entry bench scuff
 
     // 2. Fridge notes & kids' abstract art on Fridge (08: x=14.5..15.45, front face at z=0.815!)
-    add('fridge-notes', 0.44, 0.44, 15.02, 1.56, 0.818, 0, 0,  0.04);
-    add('drawing',      0.38, 0.38, 14.96, 1.06, 0.818, 0, 0, -0.06);
+    if (!isHigh) {
+      add('fridge-notes', 0.56, 0.56, 14.98, 1.48, 0.818, 0, 0,  0.02);
+      add('drawing',      0.46, 0.46, 14.98, 0.94, 0.818, 0, 0, -0.04);
+    }
 
     // 3. Framed abstract wall prints on North wall & West wall (matching 01-wide.png!)
     add('frames', 1.15, 0.85,  0.025, 1.72,  0.90, 0, Math.PI/2, 0); // West NW
-    add('frames', 1.05, 0.78,  9.75,  1.78,  0.025, 0, 0, 0);        // North between plant & kitchen
+    if (!isHigh) {
+      add('frames', 1.05, 0.78,  9.75,  1.78,  0.025, 0, 0, 0);      // North between plant & kitchen (High puts LIVE LAUGH LAWN here!)
+    }
 
     // 4. High-only extra scatter from rows 3 & 4 of 05-manifest.json
     if (isHigh) {
       add('teal-brick',  0.34, 0.34,  9.65, 0.012, 12.55, -Math.PI/2, 0,  0.55);
       add('red-brick',   0.34, 0.34, 10.25, 0.012, 11.75, -Math.PI/2, 0, -0.80);
-      add('paper',       0.52, 0.52, 14.15, 0.012, 11.65, -Math.PI/2, 0, -0.25);
-      add('envelope',    0.50, 0.50, 17.45, 0.012,  9.85, -Math.PI/2, 0,  0.42);
       add('drawing-alt', 0.58, 0.58, 11.95, 0.012, 10.55, -Math.PI/2, 0, -0.50);
       add('frame',       0.56, 0.68,  0.025, 1.88,  2.85, 0, Math.PI/2, 0);
       add('scuff-alt',   1.15, 0.75,  6.45, 0.009, 13.15, -Math.PI/2, 0,  0.15); // open sofa corner traffic scuff
@@ -550,6 +553,88 @@
     mesh.castShadow = false;
     mesh.receiveShadow = false;
     mesh.renderOrder = 2;
+    return { mesh, tris: pos.length / 9 };
+  }
+
+  // High-only bold Nano Banana 3 signs, fridge collage, chore chart, lunch menu, OVERDUE bills, calendar, Live Laugh Lawn, cereal mascot, toy label & welcome mats (1 draw call, 1 material!)
+  const RICH_SIGN_UV = {
+    'live-laugh-lawn': [0.00, 0.00, 0.25, 0.50],
+    'fridge-collage':  [0.25, 0.00, 0.25, 0.50],
+    'bills-overdue':   [0.50, 0.00, 0.25, 0.50],
+    'family-calendar': [0.75, 0.00, 0.25, 0.50],
+    'cereal-front':    [0.00, 0.50, 0.25, 0.50],
+    'toys-label':      [0.25, 0.50, 0.25, 0.50],
+    'welcome-mat':     [0.50, 0.50, 0.25, 0.50],
+    'kids-wall-art':   [0.75, 0.50, 0.25, 0.50],
+  };
+
+  function buildHighRichSigns(richTex) {
+    richTex.encoding = T.sRGBEncoding;
+    richTex.anisotropy = 4;
+    richTex.minFilter = T.LinearMipMapLinearFilter;
+    richTex.magFilter = T.LinearFilter;
+    const mat = new T.MeshBasicMaterial({
+      map: richTex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+    });
+    const pos = [], nor = [], uv = [];
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
+    const tv = new T.Vector3(), tn = new T.Vector3(), nm = new T.Matrix3();
+    const euler = new T.Euler(0, 0, 0, 'YXZ');
+
+    function add(key, w, h, x, y, z, rx, ry, rz) {
+      const r = RICH_SIGN_UV[key];
+      const pad = 0.005;
+      const u0 = r[0] + pad, u1 = r[0] + r[2] - pad;
+      const v1 = 1 - (r[1] + pad), v0 = 1 - (r[1] + r[3] - pad);
+      const hw = w * 0.5, hh = h * 0.5;
+      euler.set(rx, ry, rz, 'YXZ');
+      q.setFromEuler(euler);
+      m4.compose(tv.set(x, y, z), q, sc);
+      nm.getNormalMatrix(m4);
+      tn.set(0, 0, 1).applyMatrix3(nm).normalize();
+      const corners = [[-hw, -hh, u0, v0], [hw, -hh, u1, v0], [hw, hh, u1, v1], [-hw, hh, u0, v1]];
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        const c = corners[k];
+        tv.set(c[0], c[1], 0).applyMatrix4(m4);
+        pos.push(tv.x, tv.y, tv.z);
+        nor.push(tn.x, tn.y, tn.z);
+        uv.push(c[2], c[3]);
+      }
+    }
+
+    // Hero "LIVE LAUGH LAWN" framed wall sign on North wall between dining & kitchen!
+    add('live-laugh-lawn', 1.15, 1.15,  9.68, 1.82, 0.032, 0, 0, 0);
+    // Dense Fridge Art Collage (CHORES, LUNCH, dinosaur & house drawings) covering French doors!
+    add('fridge-collage',  0.80, 0.80, 14.98, 1.44, 0.822, 0, 0, 0.01);
+    // Jam-packed Family Calendar on North command-center wall beside desk!
+    add('family-calendar', 0.88, 0.88,  5.28, 1.80, 0.032, 0, 0, 0);
+    // Kids' crayon art taped to walls (North wall beside fridge + West wall beside TV!)
+    add('kids-wall-art',   0.82, 0.66, 15.62, 1.66, 0.032, 0, 0, 0);
+    add('kids-wall-art',   0.92, 0.72,  0.032, 1.56, 2.38, 0, Math.PI / 2, 0);
+    // Bold "BILLS / OVERDUE" stacks on home-office desk, dining table & kitchen island!
+    add('bills-overdue',   0.46, 0.46,  6.56, 0.818, 0.56, -Math.PI / 2, 0,  0.18);
+    add('bills-overdue',   0.44, 0.44, 12.60, 0.952, 3.12, -Math.PI / 2, 0, -0.22);
+    // Goofy owl "CRUNCHY O's" cereal box front facing South on the kitchen island 3D cereal box!
+    add('cereal-front',    0.34, 0.38, 13.91, 1.11,  2.93,  0, 0, 0);
+    // Bold "TOYS" banner label on the front of the SW wooden toy box!
+    add('toys-label',      0.64, 0.36,  0.735, 0.24, 12.48, 0, Math.PI / 2, 0);
+    // Woven "WELCOME" doormats inside Front Door & Back Door!
+    add('welcome-mat',     1.50, 0.96, 17.40, 0.012, 0.72, -Math.PI / 2, 0, 0);
+    add('welcome-mat',     1.36, 0.88,  3.10, 0.012, 0.72, -Math.PI / 2, 0, 0);
+
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    const mesh = new T.Mesh(geo, mat);
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    mesh.renderOrder = 3;
     return { mesh, tris: pos.length / 9 };
   }
 
@@ -971,7 +1056,7 @@
   // High Part E: soft navy contact-shadow pools under every prop + daytime window sunlight patches (2 draw calls, 0 lights!)
   function buildHighContactAndSun() {
     const grp = new T.Group();
-    // 1. Contact pools
+    // 1. Contact pools + subtle geometric ceiling-light pendant ring shadows on the floor!
     const cPos = [], cUv = [];
     for (let i = 0; i < COLLIDERS.length; i++) {
       const b = COLLIDERS[i];
@@ -998,6 +1083,37 @@
     const cMesh = new T.Mesh(cGeo, cMat);
     cMesh.renderOrder = 0;
     grp.add(cMesh);
+
+    // 1b. Ceiling-light fixture shadow on the open floor (dining chandelier & SE living ceiling fan/pendant shadow, 1 call!)
+    const ceilPos = [], ceilUv = [];
+    for (const [cx, cz, rad] of [[13.2, 8.6, 2.3], [9.0, 4.4, 1.75]]) {
+      const y = 0.006;
+      const pts = [[cx - rad, y, cz - rad, 0, 0], [cx + rad, y, cz - rad, 1, 0], [cx + rad, y, cz + rad, 1, 1], [cx - rad, y, cz + rad, 0, 1]];
+      for (const k of [0, 2, 1, 0, 3, 2]) { ceilPos.push(pts[k][0], pts[k][1], pts[k][2]); ceilUv.push(pts[k][3], pts[k][4]); }
+    }
+    const ceilGeo = new T.BufferGeometry();
+    ceilGeo.setAttribute('position', new T.Float32BufferAttribute(ceilPos, 3));
+    ceilGeo.setAttribute('uv', new T.Float32BufferAttribute(ceilUv, 2));
+    const ceilMat = new T.ShaderMaterial({
+      uniforms: { uFinish },
+      transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uFinish; varying vec2 vUv;
+        void main(){
+          vec2 p = (vUv - 0.5) * 2.0;
+          float r = length(p);
+          // Crisp ring canopy + 4 soft spoke bars of an overhead ceiling light fixture
+          float hub = 1.0 - smoothstep(0.14, 0.22, r);
+          float ring = smoothstep(0.56, 0.62, r) * (1.0 - smoothstep(0.70, 0.78, r));
+          float spoke = (1.0 - smoothstep(0.05, 0.10, min(abs(p.x), abs(p.y)))) * step(r, 0.68);
+          float mask = clamp(hub * 0.65 + ring * 0.85 + spoke * 0.55, 0.0, 1.0);
+          float a = mask * 0.13 * uFinish;
+          gl_FragColor = vec4(0.06, 0.09, 0.20, a);
+        }`,
+    });
+    const ceilMesh = new T.Mesh(ceilGeo, ceilMat);
+    ceilMesh.renderOrder = 0;
+    grp.add(ceilMesh);
 
     // 2. Flat daytime sunlight shafts streaming diagonally from the 2 West windows and 1 North window!
     const sPos = [], sUv = [];
@@ -1030,7 +1146,7 @@
     sMesh.renderOrder = 1;
     grp.add(sMesh);
 
-    return { group: grp, calls: 2, tris: (cPos.length + sPos.length) / 9, materials: 2 };
+    return { group: grp, calls: 3, tris: (cPos.length + ceilPos.length + sPos.length) / 9, materials: 3 };
   }
 
   // Phone flat window glass (1 draw call, 0 textures!)
@@ -1073,8 +1189,8 @@
       // Phone downloads ONLY 3 files: house-props-phone.glb, phone/oak.png, phone/decals.png!
       const [propsGltf, oakTex, decalTex] = await Promise.all([
         loadGLB('models/house-props-phone.glb?v=2'),
-        loadTex('textures/phone/oak.png?v=1'),
-        loadTex('textures/phone/decals.png?v=1'),
+        loadTex('textures/phone/oak.png?v=3'),
+        loadTex('textures/phone/decals.png?v=3'),
       ]);
       oakTex.encoding = T.sRGBEncoding;
       oakTex.wrapS = oakTex.wrapT = T.RepeatWrapping;
@@ -1115,22 +1231,23 @@
         calls: built.calls + closet.calls + rugs.calls + glass.calls + 1 + fire.calls,
         tris: built.tris + closet.tris + rugs.tris + glass.tris + decals.tris + fire.tris,
         extraMats: 2 + glass.materials + 1 + fire.materials, // closetMat+closetEdge + glass + decal + fire = 5 (+3 base = 8 mats!)
-        mb: '1.82',
+        mb: '1.70',
         objects: 44,
       };
       return grp;
     } else {
-      const [propsGltf, oakTex, livTex, dinTex, runTex, fabTex, decTex, farTex, strTex, yrdTex] = await Promise.all([
-        loadGLB('models/house-props-high.glb?v=2'),
-        loadTex('textures/high/oak.png?v=1'),
-        loadTex('textures/high/living.png?v=1'),
-        loadTex('textures/high/dining.png?v=1'),
-        loadTex('textures/high/runner.png?v=1'),
-        loadTex('textures/high/fabric.png?v=1'),
-        loadTex('textures/high/decals.png?v=1'),
+      const [propsGltf, oakTex, livTex, dinTex, runTex, fabTex, decTex, richTex, farTex, strTex, yrdTex] = await Promise.all([
+        loadGLB('models/house-props-high.glb?v=3'),
+        loadTex('textures/high/oak.jpg?v=3'),
+        loadTex('textures/high/living.jpg?v=3'),
+        loadTex('textures/high/dining.jpg?v=3'),
+        loadTex('textures/high/runner.jpg?v=3'),
+        loadTex('textures/high/fabric.jpg?v=3'),
+        loadTex('textures/high/decals.png?v=3'),
+        loadTex('textures/high/rich-signs.png?v=3'),
         loadTex('textures/high/far-trees-sky.png?v=1'),
-        loadTex('textures/high/street.png?v=1'),
-        loadTex('textures/high/near-yard.png?v=1'),
+        loadTex('textures/high/street.png?v=3'),
+        loadTex('textures/high/near-yard.png?v=3'),
       ]);
       oakTex.encoding = T.sRGBEncoding;
       oakTex.wrapS = oakTex.wrapT = T.RepeatWrapping;
@@ -1145,10 +1262,13 @@
       uHighFabricTex.value = fabTex;
 
       const grp = new T.Group();
-      const keys = PROP_TAGS.map(k => 'hi_' + k);
+      const keys = PROP_TAGS.map(k => 'hi_' + k).concat(['hi_clutter_pack', 'hi_arch_trim']);
       const groups = extractGroups(propsGltf.scene, keys);
       const merger = makeMerger();
       populateProps(merger, groups, 'hi');
+      const idM4 = new T.Matrix4();
+      if (groups.hi_clutter_pack) merger.addObject(groups.hi_clutter_pack, idM4, { edgeAngle: 38 });
+      if (groups.hi_arch_trim)    merger.addObject(groups.hi_arch_trim,    idM4, { edgeAngle: 38 });
       const built = merger.finalize(true);
       grp.add(built.group);
 
@@ -1166,6 +1286,10 @@
       grp.add(decals.mesh);
       HUNT.stickers.push(decals.mesh);
 
+      const richSigns = buildHighRichSigns(richTex);
+      grp.add(richSigns.mesh);
+      HUNT.stickers.push(richSigns.mesh);
+
       const fire = buildFireplaceGlow(true);
       grp.add(fire.group);
 
@@ -1176,11 +1300,11 @@
       scene.add(grp);
       qualityGroups.high = grp;
       qualityStats.high = {
-        calls: built.calls + closet.calls + rugs.calls + win.calls + 1 + fire.calls + hiFX.calls,
-        tris: built.tris + closet.tris + rugs.tris + win.tris + decals.tris + fire.tris + hiFX.tris,
-        extraMats: 2 + rugs.materials + win.materials + 1 + fire.materials + hiFX.materials,
-        mb: '18.4',
-        objects: 52,
+        calls: built.calls + closet.calls + rugs.calls + win.calls + 2 + fire.calls + hiFX.calls,
+        tris: built.tris + closet.tris + rugs.tris + win.tris + decals.tris + richSigns.tris + fire.tris + hiFX.tris,
+        extraMats: 2 + rugs.materials + win.materials + 2 + fire.materials + hiFX.materials,
+        mb: '10.2',
+        objects: 88,
       };
       return grp;
     }

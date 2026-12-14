@@ -1,5 +1,5 @@
 // Hitch diagnostic (Claude, Dec 14). Open ?diag=1 on the phone and leave it alone for about 5 minutes.
-// It runs the 150-Bill test in eight conditions, three rounds each, in a rotating order, and records every
+// It runs the 150-Bill test in nine conditions, three rounds each, in a rotating order, and records every
 // frame. Nothing is hidden or dropped: every slow frame is counted in the row where it happened.
 (function () {
   'use strict';
@@ -20,9 +20,11 @@
     ['res', 'Lower resolution (1.5x)'],
     ['bills', 'Bills not drawn'],
     ['events', 'No weapons or payoffs'],
+    ['late', 'Age 58 crowd'],
     ['blank', 'Empty screen'],
   ];
   function apply(P, key) {
+    P.testAge(key === 'late' ? 58 : 44);
     const r = P.renderer;
     document.querySelector('#meter').hidden = key !== 'meter';
     r.shadowMap.autoUpdate = key !== 'shadows';

@@ -175,6 +175,11 @@ window.createWeaponFX=function(room,rig,h,effects) {
       if (!p.y) sprite(p.id,hand.x,hand.y+.12,hand.z,p.size*(.55+.5*f),0,1-f*f);
       else sprite(p.id,p.x,p.y,p.z,p.size*(.25+f),0,1-f);
     }
+    // Group Chat shares the existing atlas and sprite draw.
+    for (let i=0;i<h.pings.length;i++) {
+      const p=h.pings[i];
+      if (p.left>0) sprite(chip,p.x,.72,p.z,.25);
+    }
     blast(big[0]); blast(big[1]);
     for (let i=0;i<shots.length;i++) {
       const p=shots[i],k=p.kind;
