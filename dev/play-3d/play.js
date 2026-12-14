@@ -1,8 +1,9 @@
 (async () => {
   'use strict';
   const T=THREE, $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
-  const {pixels,player,bill,coffee,gem,level,boost,spawn,body,start,view,mix,timing}=OFFICE;
+  const {pixels,player,bill,coffee,gem,level,boost,spawn,body,view,mix,timing}=OFFICE;
   const params=new URLSearchParams(location.search);
+  const start=campusStart(params);
   const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches;
   let quality=['phone','high'].includes(params.get('q')) ? params.get('q') :
     touch || innerWidth<1024 ? 'phone' : 'high';
@@ -71,6 +72,7 @@
     camera.position.set(cx-60*cos*S,y+60*sin,cz+60*cos*S);
     camera.lookAt(cx,y,cz);
     room.updateSkyParallax(cx);
+    room.follow(hero.x,hero.z);
   }
   function pressed(attr,value) {
     for (const b of all('[data-'+attr+']')) b.setAttribute('aria-pressed',b.dataset[attr]===value);
@@ -424,7 +426,21 @@
   }
   const hp=$('#hp'), lvl=$('#level'), count=$('#count'), bar=$('#xp i');
   let oldHp,oldLevel,oldCount,oldXp;
+  const areaLabel=$("#area");
+  let area,until=0;
+  function locationCue() {
+    const a=OFFICE_LAYOUT.departments.find(d=>Math.abs(hero.x*pixels-d.x)<=d.width/2 && Math.abs(hero.z*pixels-d.y)<=d.height/2);
+    if(a!==area){
+      area=a;
+      if(a){
+        areaLabel.textContent=a.name+" · "+a.landmark+"\n"+a.joke;
+        areaLabel.hidden=false;until=elapsed+4;
+      }
+    }
+    if(elapsed>until && !areaLabel.hidden)areaLabel.hidden=true;
+  }
   function hud() {
+    if(!test && !preview) locationCue();
     if (oldHp!==hero.hp) {oldHp=hero.hp;hp.textContent='HP '+hero.hp+'/'+player.hp;}
     if (oldLevel!==hero.level) {oldLevel=hero.level;lvl.textContent='Lv '+hero.level;}
     if (oldCount!==bills.length) {oldCount=bills.length;count.textContent=bills.length+' Bills';}
@@ -486,7 +502,7 @@
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  window.PLAY={renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);
