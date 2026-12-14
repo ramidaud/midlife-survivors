@@ -47,7 +47,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
     fx.fire(kind,radius);
     for (let i=0;i<bills.length;i++) {
       const b=bills[i], dx=b.x-h.x,dz=b.z-h.z,d2=dx*dx+dz*dz;
-      if (b.dying || d2>radius*radius) continue;
+      if (b.dying || b.ghost || d2>radius*radius) continue;
       const d=Math.sqrt(d2);
       hit(b,kind,damage,d?dx/d:1,d?dz/d:0);
     }
@@ -102,7 +102,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
     for (let i=0;i<bills.length;i++) {
       const b=bills[i], dx=p.x-b.x,dz=p.z-b.z;
       const r=radius/pixels+(k==='coffee'?b.radius:b.size*OFFICE.bill.size/(2*pixels));
-      if (b.dying || dx*dx+dz*dz>r*r) continue;
+      if (b.dying || b.ghost || dx*dx+dz*dz>r*r) continue;
       const id=b.weaponSlot;
       if (p.until[id]>now && p.born[id]===b.born) continue;
       p.born[id]=b.born; p.until[id]=now+delay;

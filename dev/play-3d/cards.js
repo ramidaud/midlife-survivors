@@ -66,9 +66,17 @@ window.createDeck=function(hero,params) {
     const [id,n='1']=item.split(':');
     give(id,Math.floor(Number(n)));
   }
+  // Step 6: repeatable local rewards after the final ranked card.
+  s.score=0;
+  const rewards=[
+    {name:'Desk Salad',text:'Recover 2 HP.',apply:()=>s.hp=Math.min(OFFICE.player.hp,s.hp+2)},
+    {name:'Signing Bonus',text:'Bank 500 bonus points this run.',apply:()=>s.score+=500}
+  ];
   const picks=[];
   function deal(buttons) {
     const choices=pool.filter(eligible);
+    const maxed=!choices.length;
+    if (maxed) choices.push(...rewards);
     const first=!Object.keys(weapons).some(key=>s[key]);
     picks.length=0;
     buttons.forEach((button,i)=>{
@@ -78,10 +86,10 @@ window.createDeck=function(hero,params) {
       const c=options[Math.floor(Math.random()*options.length)];
       choices.splice(choices.indexOf(c),1); picks.push(c);
       button.firstChild.textContent=c.name;
-      button.querySelector('small').textContent=(c.max===1 ? first&&!i?'Good first pick':'New weapon' :
+      button.querySelector('small').textContent=maxed ? c.text : (c.max===1 ? first&&!i?'Good first pick':'New weapon' :
         'Rank '+(ranks[c.id]+1)+'/'+c.max)+' · '+c.text;
     });
     return picks.length;
   }
-  return {deal,pick:i=>take(picks[i])};
+  return {deal,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
 };

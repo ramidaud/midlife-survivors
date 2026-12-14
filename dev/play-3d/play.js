@@ -191,7 +191,7 @@
     if (sheet.open || celebration>0) return;
     const length=Math.hypot(x,y), px=hero.x,pz=hero.z;
     if (length>view.deadZone) {
-      const step=hero.speed/pixels*dt*S/Math.max(1,length);
+      const step=hero.speed*run.slow/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.walking=hero.x!==px||hero.z!==pz;
@@ -200,8 +200,8 @@
 
   // Reuse slots for the entire run. At capacity, bank additional XP in an existing gem.
   const reserve=Array.from({length:spawn.max},()=>({}));
-  // Step 3 uses the same pooled slots for Bills and Late Fees.
-  const run=createRun({params,hero,bills,reserve,room,test});
+  // Step 6: one clock and spawn pool for all office enemies.
+  const run=createRun({params,hero,bills,reserve,room,crowd,test});
   const spareGems=Array.from({length:spawn.max},()=>({}));
   // Step 4: shared combat and rendering pools.
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects);
@@ -231,25 +231,9 @@
     stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
     weapons.draw();
   }
-  function spawnBill(visible) {
-    const b=reserve.pop();
-    if (!b) return;
-    // Pick a point just outside one screen edge, then invert the iso projection.
-    const pad=visible ? -body.bill/2 : body.bill;
-    for (let n=0;n<100;n++) {
-      let u=Math.random()*2-1,v=Math.random()*2-1;
-      if (!visible) {
-        if (Math.random()<.5) u=Math.sign(u); else v=Math.sign(v);
-      }
-      u*=camera.right+pad;
-      v=(v*(camera.top+pad)-body.hero*.44*cos)/sin;
-      b.x=cx+(u-v)*S; b.z=cz+(u+v)*S;
-      if (b.x<bounds.x0 || b.x>bounds.x1 || b.z<bounds.z0 || b.z>bounds.z1 || !crowd.reachable(b)) continue;
-      run.spawn(b);
-      b.face=Math.atan2(hero.x-b.x,hero.z-b.z);
-      bills.push(b); return;
-    }
-    reserve.push(b);
+  // Step 6: pass the current view center to the shared formation placer.
+  function spawnBill(visible,kind,x,z,spread) {
+    return run.spawnBill(cx,cz,visible,kind,x,z,spread);
   }
   function remove(list,i,pool) {
     pool.push(list[i]);
@@ -282,21 +266,26 @@
       remove(bills,i,reserve);
     }
   }
+  // Step 6: pings and contact share the same mercy interval and death attribution.
+  const ping={kind:'groupChat'};
+  function hurt(b) {
+    if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
+    hero.mercy=player.mercy/1000;
+    rig.play('Hurt');
+    if (hero.hp<=0) {showChoices(true,b.kind);return true;}
+    return false;
+  }
   function combat(dt) {
     hero.mercy-=dt;
     payoffs(dt);
+    if (hero.messageHit && hero.mercy<=0 && hurt(ping)) return;
     let nearest=null, distance=Infinity;
     for(let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
-      if (b.dying) continue;
+      if (b.dying || b.ghost) continue; // Step 6: phased Thoughts
       const d=Math.hypot(hero.x-b.x,hero.z-b.z);
       if (d<=distance) {nearest=b;distance=d;}
-      if (d<body.heroRadius+b.radius && hero.mercy<=0) {
-        if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
-        hero.mercy=player.mercy/1000;
-        rig.play('Hurt');
-        if (hero.hp<=0) {showChoices(true,b.kind);return;}
-      }
+      if (d<body.heroRadius+b.radius && hero.mercy<=0 && hurt(b)) return;
     }
     // Step 4: all six attacks share the nearest-target scan.
     weapons.tick(dt,nearest,D.noEvents);
@@ -394,15 +383,8 @@
     }
     elapsed+=dt;
     aim(dt);
-    // Step 3 clock uses active wall time, independent of the physics step cap.
+    // Step 6: run.tick opens doors and refreshes routes before retirement.
     if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
-    // Age gates (Claude, Dec 14): open each door at its birthday, then let Bills route through.
-    let opened=false;
-    for (const g of room.gates||[]) {
-      if (!g.open && !g._opening && run.age>=g.age) room.openGate(g.id);
-      if (g.open && !g._routed) g._routed=opened=true;
-    }
-    if (opened) crowd.refresh();
     crowd.chase(dt); combat(dt);
     // Step 4: refill simultaneous defeats in fixed-count benchmarks only.
     for (let i=bills.length;i<test;i++) spawnBill(true);
@@ -418,7 +400,11 @@
   const areaLabel=$("#area");
   let area,until=0;
   function locationCue() {
-    const a=OFFICE_LAYOUT.departments.find(d=>Math.abs(hero.x*pixels-d.x)<=d.width/2 && Math.abs(hero.z*pixels-d.y)<=d.height/2);
+    let a;
+    for (let i=0;i<OFFICE_LAYOUT.departments.length;i++) {
+      const d=OFFICE_LAYOUT.departments[i];
+      if (Math.abs(hero.x*pixels-d.x)<=d.width/2 && Math.abs(hero.z*pixels-d.y)<=d.height/2) {a=d;break;}
+    }
     if(a!==area){
       area=a;
       if(a){
@@ -433,12 +419,12 @@
   }
   function hud() {
     run.displayAge();
-    if(!test && !preview) locationCue();
+    if(!test && !preview && !run.doors.speaking) locationCue(); // Step 6 ticker priority
     if (oldHp!==hero.hp) {oldHp=hero.hp;hp.textContent='HP '+hero.hp+'/'+player.hp;}
     if (oldLevel!==hero.level) {oldLevel=hero.level;lvl.textContent='Lv '+hero.level;}
-    if (oldCount!==bills.length) {oldCount=bills.length;count.textContent=bills.length+' Bills';}
+    if (oldCount!==bills.length) {oldCount=bills.length;count.textContent=bills.length+(bills.length===1?' Bill':' Bills');}
     if (oldXp!==hero.xp) {oldXp=hero.xp;bar.style.transform='scaleX('+hero.xp/hero.need+')';}
-    if (!hint.hidden && (hero.walking || elapsed>5 || test)) hint.hidden=true;
+    if (!hint.hidden && (run.doors.speaking || hero.walking || elapsed>5 || test)) hint.hidden=true;
   }
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
@@ -461,6 +447,7 @@
     draw(); await frame();
   }
   while (bills.length) reserve.push(bills.pop());
+  for (const p of hero.pings) p.left=0; // Step 6: discard practice messages as well.
   if (!preview) for (let i=0;i<test;i++) spawnBill(true);
   draw();
   await frame();
@@ -496,7 +483,7 @@
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  window.PLAY={get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

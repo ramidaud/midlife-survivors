@@ -12,12 +12,12 @@ const { areas, chunks, solids, floorRects, gates, bounds } = plan;
 assert.equal(areas.length, 8, 'Expected 8 real districts');
 assert.equal(gates.length, 6, 'Expected 6 age-gated doors');
 
-// Verify crowd.js Int16Array safety (w * h must stay under 32,767)
+// Verify crowd.js Int32Array safety (w * h must stay under 2,147,483,647)
 const navCell = OFFICE.navigation.cell;
 const nw = Math.floor((bounds.x1 - bounds.x0) / navCell) + 1;
 const nh = Math.floor((bounds.z1 - bounds.z0) / navCell) + 1;
-assert(nw * nh < 32767, `crowd.js Int16Array overflow: ${nw}x${nh}=${nw * nh} >= 32767`);
-console.log(`crowd.js nav grid: ${nw}x${nh} = ${nw * nh} cells at ${navCell} m (< 32767 OK)`);
+assert(nw * nh < 2147483647, `crowd.js Int32Array overflow: ${nw}x${nh}=${nw * nh} >= 2147483647`);
+console.log(`crowd.js nav grid: ${nw}x${nh} = ${nw * nh} cells at ${navCell} m (< 2147483647 OK)`);
 
 function inFloor(x, z, r) {
   // Point (plus small margin) must sit inside the union of the 31 real floor rectangles
@@ -29,7 +29,7 @@ function inFloor(x, z, r) {
   return false;
 }
 
-function testReachability(r, gatesOpen) {
+function testReachability(r, age) {
   const step = 0.20; // 20 cm offline grid over 93.2 x 62.8 m (467 x 315 = 147,105 cells)
   const w = Math.floor((bounds.x1 - bounds.x0) / step) + 1;
   const h = Math.floor((bounds.z1 - bounds.z0) / step) + 1;
@@ -37,9 +37,7 @@ function testReachability(r, gatesOpen) {
   const idx = (x, z) => Math.max(0, Math.min(w - 1, Math.round((x - bounds.x0) / step))) +
     w * Math.max(0, Math.min(h - 1, Math.round((z - bounds.z0) / step)));
 
-  const activeSolids = gatesOpen
-    ? solids
-    : solids.concat(gates.map(g => ({ x: g.x, z: g.z, w: g.w, d: g.d, tag: 'gate' })));
+  const activeSolids = solids.concat(gates.filter(g=>age<g.age).map(g => ({ x: g.x, z: g.z, w: g.w, d: g.d, tag: 'gate' })));
 
   // Spatial bucket grid (4 m) so offline check finishes in < 150 ms
   const bSize = 4, bw = Math.ceil((bounds.x1 - bounds.x0) / bSize) + 1;
@@ -101,29 +99,19 @@ function testReachability(r, gatesOpen) {
 
   const checkSpot = (name, x, z, expected) => {
     const reached = cells[idx(x, z)] === 2;
-    assert.equal(reached, expected, `${name} (${x.toFixed(2)}, ${z.toFixed(2)}) reached=${reached}, expected=${expected} (gatesOpen=${gatesOpen}, r=${r})`);
+    assert.equal(reached, expected, `${name} (${x.toFixed(2)}, ${z.toFixed(2)}) reached=${reached}, expected=${expected} (age=${age}, r=${r})`);
   };
 
-  if (gatesOpen) {
-    for (const a of areas) {
-      checkSpot(a.name, a.tour[0] / OFFICE.pixels, a.tour[1] / OFFICE.pixels, true);
-    }
-    const busy = campusStart(new URLSearchParams('spot=busy'));
-    checkSpot('spot=busy', busy.x, busy.z, true);
-    console.log(`OPEN gates | r=${r.toFixed(2)} m | ${qt}/${openCount} reachable cells | all 8 districts + busy PASSED`);
-  } else {
-    // Closed gates: Lobby, Bullpen, and spot=busy are open; gated rooms (age 45..60) stay locked!
-    for (const a of areas) {
-      const openAt40 = a.id === 'lobby' || a.id === 'bullpen';
-      checkSpot(a.name, a.tour[0] / OFFICE.pixels, a.tour[1] / OFFICE.pixels, openAt40);
-    }
-    const busy = campusStart(new URLSearchParams('spot=busy'));
-    checkSpot('spot=busy', busy.x, busy.z, true);
-    console.log(`CLOSED gates | r=${r.toFixed(2)} m | Lobby + Bullpen + busy open, 6 age-gated wings sealed PASSED`);
+  for (const a of areas) {
+    const gate=gates.find(g=>g.toDistrict===a.id);
+    checkSpot(a.name,a.tour[0]/OFFICE.pixels,a.tour[1]/OFFICE.pixels,!gate||age>=gate.age);
   }
+  const busy=campusStart(new URLSearchParams('spot=busy'));
+  checkSpot('spot=busy',busy.x,busy.z,true);
+  console.log(`Age ${age} | r=${r.toFixed(2)} m | ${qt}/${openCount} reachable cells | eight district checks + busy passed`);
 }
 
-testReachability(OFFICE.body.heroRadius, false);
-for (const r of [OFFICE.body.billRadius, OFFICE.body.heroRadius, 0.58]) {
-  testReachability(r, true);
+for (const age of [40,45,50,55,60]) {
+  for (const r of [OFFICE.body.billRadius,OFFICE.body.heroRadius]) testReachability(r,age);
 }
+testReachability(.58,60);

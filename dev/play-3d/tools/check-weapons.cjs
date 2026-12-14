@@ -20,14 +20,14 @@ function title(c) {
 }
 for (let trial=0;trial<100;trial++) {
   const h=newHero(), d=createDeck(h,new URLSearchParams());
-  const s={x:0,z:0,speed:230,fireEveryMs:w.coffeeSplash.fireEveryMs,damage:w.coffeeSplash.damage,
+  const s={score:0,x:0,z:0,speed:230,fireEveryMs:w.coffeeSplash.fireEveryMs,damage:w.coffeeSplash.damage,
     range:w.coffeeSplash.range,jokeEveryMs:w.dadJoke.fireEveryMs,jokeRadius:w.dadJoke.radius,
     jokeDamage:w.dadJoke.damage,noRadius:w.wordNo.radius,noPush:w.wordNo.pushPx,noDamage:w.wordNo.damage,
     remoteEveryMs:w.remote.fireEveryMs,remoteRange:w.remote.range,remoteDamage:w.remote.damage,remoteCount:1,
     sheetCount:w.spreadsheet.count,sheetRadius:w.spreadsheet.radius,sheetDamage:w.spreadsheet.damage,
     podEveryMs:w.podcast.fireEveryMs,podDamage:w.podcast.damage,podPierce:w.podcast.pierce,cooldownMult:1,magnetRadius:110};
   let picks=0;
-  while (d.deal(buttons)) {
+  while (picks<45 && d.deal(buttons)) {
     const legal=cards.filter(c=>c.when(s));
     const options=buttons.filter(b=>!b.disabled).map(b=>legal.find(c=>title(c)===b.firstChild.textContent));
     assert.equal(options.length,Math.min(3,legal.length));
@@ -39,6 +39,13 @@ for (let trial=0;trial<100;trial++) {
     for (const id of Object.keys(h)) assert.equal(h[id],s[names[id]||id],id);
   }
   assert.equal(picks,45);
+  h.hp=7;
+  assert.equal(d.deal(buttons),2);
+  d.pick(buttons.findIndex(b=>b.firstChild.textContent==='Desk Salad'));
+  assert.equal(h.hp,9);
+  assert.equal(d.deal(buttons),2);
+  d.pick(buttons.findIndex(b=>b.firstChild.textContent==='Signing Bonus'));
+  assert.equal(h.score,500);
 }
 
 function simulate(give,targets,frames,walking=false) {
