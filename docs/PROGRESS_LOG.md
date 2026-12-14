@@ -2790,3 +2790,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - It also went after the 36 ms hiccup (no new objects every frame, a calmer meter, shaders prepared at load) and added a "hitches over 25 ms" column to the Run test.
 - Room is now 9 draw calls, about 33k triangles, 7 materials and 2 MB. Claude checked it at laptop and phone sizes and put it live at midlifesurvivors.com/dev/office-sample/. Next: Rami's iPhone check of the hitch count.
 - Hitch hunt on Rami's iPhone: a one-tap test on the page switches Artie, shadows, city and stickers off one at a time. The first run only hiccuped at the start; the re-run was all zeros. So the hiccup is warm-up right after loading, not steady cost. The Antigravity "finish the office" prompt now starts with a warm-up fix, and devlog notes for a future memo are in `devlog/notes/19-office-look-and-hitch-hunt.md`.
+
+## 2026-12-14: Phone and High quality levels (Rami's OK)
+- Rami missed the detail of ChatGPT's full desk, so 3D scenes will come in two levels: Phone (the default on phones, inside the budget, and the gate for shipping) and High (the default on desktops, with heavier models like the 28k desk). Same room and gameplay in both.
+- Added to CLAUDE.md under Tech decisions. The Antigravity "finish the office" prompt has it as Part E.
