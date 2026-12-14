@@ -15,12 +15,12 @@ Branch `codex/play-3d-weapons` from `origin/main` at `7aaf9df1`. Claude reviews 
 
 | Weapon | Firing | Impact |
 |---|---|---|
-| Coffee Splash | [Fire](../../docs/handoffs/play-3d-weapons/coffee-fire.png) | [Hit](../../docs/handoffs/play-3d-weapons/coffee-hit.png) |
-| Dad Joke | [Fire](../../docs/handoffs/play-3d-weapons/joke-fire.png) | [Hit](../../docs/handoffs/play-3d-weapons/joke-hit.png) |
-| The Word “No.” | [Fire](../../docs/handoffs/play-3d-weapons/no-fire.png) | [Hit](../../docs/handoffs/play-3d-weapons/no-hit.png) |
-| The TV Remote | [Fire](../../docs/handoffs/play-3d-weapons/tv-fire.png) | [Hit](../../docs/handoffs/play-3d-weapons/tv-hit.png) |
-| Spreadsheet | [Fire](../../docs/handoffs/play-3d-weapons/cell-fire.png) | [Hit](../../docs/handoffs/play-3d-weapons/cell-hit.png) |
-| Podcast at 2x | [Fire](../../docs/handoffs/play-3d-weapons/pod-fire.png) | [Hit](../../docs/handoffs/play-3d-weapons/pod-hit.png) |
+| Coffee Splash | [Fire](play-3d-weapons/coffee-fire.png) | [Hit](play-3d-weapons/coffee-hit.png) |
+| Dad Joke | [Fire](play-3d-weapons/joke-fire.png) | [Hit](play-3d-weapons/joke-hit.png) |
+| The Word “No.” | [Fire](play-3d-weapons/no-fire.png) | [Hit](play-3d-weapons/no-hit.png) |
+| The TV Remote | [Fire](play-3d-weapons/tv-fire.png) | [Hit](play-3d-weapons/tv-hit.png) |
+| Spreadsheet | [Fire](play-3d-weapons/cell-fire.png) | [Hit](play-3d-weapons/cell-hit.png) |
+| Podcast at 2x | [Fire](play-3d-weapons/pod-fire.png) | [Hit](play-3d-weapons/pod-hit.png) |
 
 ### Busy view measurements
 
