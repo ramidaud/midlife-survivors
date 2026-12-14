@@ -1131,7 +1131,8 @@
     });
     const ceilMesh = new T.Mesh(ceilGeo, ceilMat);
     ceilMesh.renderOrder = 0;
-    grp.add(ceilMesh);
+    // Removed Dec 14 (Rami): with no fixture overhead, the ring read as a stain on the floor. Real lamp light comes from LightKit now.
+    void ceilMesh;
 
     // 2. Flat daytime sunlight shafts streaming diagonally from the 2 West windows and 1 North window!
     const sPos = [], sUv = [];
@@ -1164,7 +1165,7 @@
     sMesh.renderOrder = 1;
     grp.add(sMesh);
 
-    return { group: grp, calls: 3, tris: (cPos.length + ceilPos.length + sPos.length) / 9, materials: 3 };
+    return { group: grp, calls: 2, tris: (cPos.length + sPos.length) / 9, materials: 2 };
   }
 
   // Phone flat window glass (1 draw call, 0 textures!)
