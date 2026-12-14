@@ -16,11 +16,17 @@ window.createDefeats = function({scene, P, col}) {
     void main(){
       float start = aTime.x, life = aTime.y, size = aTime.z, seed = aTime.w;
       float t = uTime - start;
+      // Negative seeds mark weapon fragments. Run their arcs faster, then
+      // let the tiles rest briefly. Positive seeds retain Bill's timeline.
+      bool impact = seed < 0.0;
+      seed = abs(seed);
+      if (!impact && MODE != 3) size *= 0.87;
       vUv = uv; vColor = aColor; vAlpha = 1.0;
       if (t < 0.0 || t > life) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }   // asleep: pushed off screen
       vec3 p = aOrigin; vec3 sc = vec3(size); mat3 R = mat3(1.0); float u = t / life;
     #if MODE == 0
       // paper scrap: flung out, air drag, drifts down at a slow top speed while fluttering, then lies flat and shrinks away
+      if (impact) t *= 3.0;
       float k = 7.0, e = (1.0 - exp(-k * t)) / k;
       float floorY = 0.012 + seed * 0.01;
       float y = aOrigin.y + aVel.y * e - 1.55 * (t - e);
@@ -31,6 +37,7 @@ window.createDefeats = function({scene, P, col}) {
       sc *= smoothstep(-0.02, 0.015, t) * (1.0 - smoothstep(0.75, 1.0, u));
     #elif MODE == 1
       // tear drop: a little arc, then a flat puddle that dries up
+      if (impact) { t *= 2.8; life *= 2.8; }
       float tl = aVel.y / 4.9 * 0.5 + sqrt(max(0.0, aVel.y * aVel.y / 96.04 + aOrigin.y / 4.9));   // time to hit the floor
       if (t < tl) { p += vec3(aVel.x, 0.0, aVel.z) * t; p.y = aOrigin.y + aVel.y * t - 4.9 * t * t; sc *= vec3(0.8, 1.25, 0.8); }
       else { p += vec3(aVel.x, 0.0, aVel.z) * tl; p.y = 0.01 + seed * 0.004; float d = (t - tl) / max(0.01, life - tl);
@@ -44,7 +51,7 @@ window.createDefeats = function({scene, P, col}) {
       // PAID stamp: slams down big, settles, sits on the carpet, fades at the end
       R = rotY(-0.785 + (seed - 0.5) * 0.6) * rotX(-1.5708);   // tilted a little, reads upright on screen
       p.y = 0.016 + seed * 0.008;
-      sc *= vec3(1.0 + 0.6 * (1.0 - smoothstep(0.0, 0.075, t)), 1.0 + 0.6 * (1.0 - smoothstep(0.0, 0.075, t)), 1.0) * vec3(1.0, 0.5, 1.0);
+      sc *= vec3(1.0 + 0.36 * (1.0 - smoothstep(0.0, 0.075, t)), 1.0 + 0.36 * (1.0 - smoothstep(0.0, 0.075, t)), 1.0) * vec3(1.0, 0.5, 1.0);
       vAlpha = smoothstep(0.0, 0.012, t) * (1.0 - smoothstep(life - .55, life, t));
     #endif
       vec3 n = normalize(R * normal);
@@ -203,7 +210,7 @@ window.createDefeats = function({scene, P, col}) {
       for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 4; k++) {
         const v = rnd(1.0, 1.7);
         emit(pools.tears, b.x + sx * side * 0.12 + fx * 0.14, eyeY, b.z + sz * side * 0.12 + fz * 0.14,
-          sx * side * v + fx * 0.3, rnd(1.4, 2.2), sz * side * v + fz * 0.3, now + k * .012, .78, rnd(.045,.068), Math.random(), C.water);
+          sx * side * v + fx * 0.3, rnd(1.1, 1.8), sz * side * v + fz * 0.3, now + k * .012, .78, rnd(.045,.068), Math.random(), C.water);
       }
     }
     burstPaper(b,count>10 ? 7 : 12);
@@ -215,20 +222,28 @@ window.createDefeats = function({scene, P, col}) {
     power = power || 1;
     for (let k = 0; k < n; k++) {
       const a = Math.random() * 6.283, sp = rnd(2.8, 6.4) * power;
-      emit(pools.paper, b.x, rnd(0.25, 0.6), b.z, Math.cos(a) * sp, rnd(2.6, 5.6) * power, Math.sin(a) * sp, now, rnd(.62, .98), rnd(.13, .22)*power, Math.random(),
+      emit(pools.paper, b.x, rnd(0.25, 0.6), b.z, Math.cos(a) * sp, rnd(2.1, 4.5) * power, Math.sin(a) * sp, now, rnd(.62, .98), rnd(.13, .22)*power, Math.random(),
         b.fee ? C.russet : Math.random() < 0.8 ? C.paper : C.cream);
     }
   }
   function burstPuff(b, n, size, power) {
     for (let k = 0; k < n; k++) {
-      const a = k / n * 6.283 + Math.random() * 0.5, sp = rnd(1.4, 2.2) * power;
+      const a = k / n * 6.283 + Math.random() * 0.5, sp = rnd(1.1, 1.8) * power;
       emit(pools.puff, b.x, rnd(0.15, 0.45), b.z, Math.cos(a) * sp, rnd(0.2, 0.8), Math.sin(a) * sp, now, rnd(.13,.21), size * rnd(0.8, 1.3), Math.random(),
         Math.random() < 0.8 ? C.paper : C.cream);
     }
   }
 
 
-  return {audioInit, pop, ding, defeat, finish, tick(dt) {
+  const coffeeInk=col(0xe48d50), cellInk=col(0x83b69e);
+  function fragment(kind,x,z,vx,vz,seed) {
+    const coffee=kind==='coffee', tile=kind==='cell';
+    emit(coffee?pools.tears:pools.paper,x,.72,z,vx,coffee?1.3:.8,vz,now,
+      coffee?.21:tile?.32:.19,coffee?.063:tile?.18:.14,-(.01+.98*seed),
+      coffee?coffeeInk:tile?cellInk:C.cream);
+  }
+
+  return {fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
     uTime.value = now += dt;
     for (const k in pools) flush(pools[k]);
   }};

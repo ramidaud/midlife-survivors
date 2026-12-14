@@ -50,6 +50,7 @@ window.OFFICE = {
   mix: {cry:.25, flash:.1, swell:.04, pop:.08, stamp:.12, gem:.20, ink:1.4,
         jump:.28, pull:.45, reset:1.85, streak:.85},
   // Slice-only rendering, steering and test settings (no 2D equivalents).
+  tiltStrength: .86, // 0 to 1, maximum edge softness on both tiers
   phonePixelRatio: 2, // office-sample resize cap, High uses native resolution
   view: {close:7.2, wide:11.0, elevation:40, follow:.13, stick:44, deadZone:.25},
   navigation: {cell:.25, push:.8, turn:Math.PI*2, blend:.045},

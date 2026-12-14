@@ -1,5 +1,5 @@
 // Hitch diagnostic (Claude, Dec 14). Open ?diag=1 on the phone and leave it alone for about 5 minutes.
-// It runs the 150-Bill test in seven conditions, three rounds each, in a rotating order, and records every
+// It runs the 150-Bill test in eight conditions, three rounds each, in a rotating order, and records every
 // frame. Nothing is hidden or dropped: every slow frame is counted in the row where it happened.
 (function () {
   'use strict';
@@ -15,6 +15,7 @@
   const CONDITIONS = [
     ['normal', 'Normal, meter hidden'],
     ['meter', 'Normal with fps meter on (like earlier tests)'],
+    ['tilt', 'Tilt off'],
     ['shadows', 'Shadows frozen'],
     ['res', 'Lower resolution (1.5x)'],
     ['bills', 'Bills not drawn'],
@@ -27,6 +28,7 @@
     r.shadowMap.autoUpdate = key !== 'shadows';
     P.crowd.mesh.visible = key !== 'bills';
     P.D.noEvents = key === 'events';
+    P.D.noTilt = key === 'tilt';
     P.D.blank = key === 'blank';
     const ratio = key === 'res' ? 1.5 : 0;
     if (P.D.ratio !== ratio) { P.D.ratio = ratio; P.resize(); }
@@ -95,6 +97,7 @@
   function report(rows, panel, P) {
     const gl = P.renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const out = {
+      tilt: P.D.tilt, lens: params.get("lens") || "now",
       spot: params.get("spot") || "busy", when: new Date().toISOString(), ua: navigator.userAgent,
       gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'not reported',
       screen: `${screen.width}x${screen.height} @${devicePixelRatio}`, settleMs: SETTLE, measureMs: MEASURE, rounds: ROUNDS,
@@ -111,6 +114,14 @@
       html += `<tr><td>${label}${note}</td><td>${s.fps.toFixed(1)}</td><td>${s.hitches} (${s.perRound.join(' · ')})</td><td>${s.missed}</td><td>${Math.round(s.worst)} ms</td><td>${s.jsAvg.toFixed(1)} / ${Math.round(s.jsWorst)} ms</td></tr>`;
     }
     html += '</tbody></table>' + (out.interrupted ? '<p><b>Some rows were interrupted (another tab, the lock screen or a button press). Run again and leave the phone alone.</b></p>' : '') + '<p>Tap Copy, then paste the results into the chat with Claude.</p><button id="diag-copy">Copy results</button> <button id="diag-again">Run again</button>';
+    if (!out.tilt) html='<p><b>Tilt was off for every row. This run cannot verify tilt.</b></p>'+html;
+    if (out.tilt && !out.interrupted) {
+      const {normal, meter, blank} = out.rows;
+      const passed = normal.hitches <= blank.hitches && meter.hitches <= blank.hitches;
+      out.tiltGate = quick ? 'quick test only' : passed ? 'pass' : 'fail';
+      html = '<p><b>Tilt gate · ' + out.tiltGate + '</b><br>Normal ' + normal.hitches +
+        ' · With meter ' + meter.hitches + ' · Empty ' + blank.hitches + ' over 25 ms</p>' + html;
+    }
     panel.innerHTML = html;
     window.DIAG_RESULT = out;
     const text = JSON.stringify(out);

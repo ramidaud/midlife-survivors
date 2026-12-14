@@ -1,0 +1,100 @@
+// The office keeps a reference to its original camera for chunk culling.
+// Share the render lens's matrices with it, including after a zoom or rotation.
+window.createRunLook=function(room,params) {
+  const T=THREE, {renderer:r,camera:original}=room;
+  const lens=params.get('lens');
+  const distance=lens==='long'?64:lens==='longer'?112:60;
+  if (distance!==60) {
+    const c=room.camera=new T.PerspectiveCamera(10,1,distance-42,distance+70);
+    original.matrixAutoUpdate=false;
+    original.matrix=c.matrix;
+    original.projectionMatrix=c.projectionMatrix;
+  }
+  const camera=room.camera;
+  function project() {
+    if (camera!==original) {
+      camera.aspect=camera.right/camera.top;
+      camera.fov=2*Math.atan(camera.top/distance)*180/Math.PI;
+    }
+    camera.updateProjectionMatrix();
+  }
+  function follow(x,y,z,sin,cos) {
+    const side=distance*cos*Math.SQRT1_2;
+    camera.position.set(x-side,y+distance*sin,z+side);
+    camera.lookAt(x,y,z);
+    if (camera!==original) {
+      camera.updateMatrixWorld();
+      original.matrixWorldNeedsUpdate=true;
+    }
+  }
+
+  // Keep the original antialiased canvas and its display RGB. No depth
+  // capture, second scene render or multisampled offscreen framebuffer.
+  let enabled=params.get('tilt')!=='0', checked=false;
+  const origin=new T.Vector2();
+  const sharp=new T.DataTexture(null,1,1,T.RGBFormat,T.UnsignedByteType);
+  sharp.minFilter=sharp.magFilter=T.LinearFilter;
+  const soft=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType,depthBuffer:false});
+  const focus=new T.Vector3(), screen=new T.Camera(), quad=new T.PlaneGeometry(2,2);
+  const uniforms={sharp:{value:sharp},soft:{value:soft.texture},
+    stepUV:{value:new T.Vector2()},center:{value:.5},strength:{value:OFFICE.tiltStrength}};
+  function pass(fragmentShader) {
+    const scene=new T.Scene();
+    const mesh=new T.Mesh(quad,new T.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
+      vertexShader:'varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:'varying vec2 v;\n'+fragmentShader}));
+    mesh.frustumCulled=false;
+    scene.add(mesh);
+    return scene;
+  }
+  const blur=pass(`
+    uniform sampler2D sharp;
+    uniform vec2 stepUV;
+    void main(){
+      vec2 a=stepUV, b=vec2(a.x,-a.y);
+      vec3 s=texture2D(sharp,v).rgb*2.;
+      s+=texture2D(sharp,v+a).rgb+texture2D(sharp,v-a).rgb;
+      s+=texture2D(sharp,v+b).rgb+texture2D(sharp,v-b).rgb;
+      gl_FragColor=vec4(s/6.,1.);
+    }`);
+  const composite=pass(`
+    uniform sampler2D sharp,soft;
+    uniform float center,strength;
+    void main(){
+      float edge=v.y<center ? center : 1.-center;
+      float amount=strength*smoothstep(.145,max(.28,edge),abs(v.y-center));
+      gl_FragColor=vec4(mix(texture2D(sharp,v).rgb,texture2D(soft,v).rgb,amount),1.);
+    }`);
+  function render(scene,hero,D) {
+    D.tilt=enabled;
+    if (!enabled || D.noTilt || D.blank) return r.render(scene,camera);
+    const {width:w,height:h}=r.domElement;
+    sharp.image.width=w; sharp.image.height=h;
+    soft.setSize(Math.ceil(w/2),Math.ceil(h/2));
+    const radius=Math.max(1.4,h*.00165);
+    uniforms.stepUV.value.set(radius/w,radius/h);
+    focus.set(hero.x,OFFICE.body.hero*.44,hero.z).project(camera);
+    uniforms.center.value=.5+.5*focus.y;
+    r.render(scene,camera);
+    r.copyFramebufferToTexture(origin,sharp);
+    // Check the first copy behind the curtain only. If a driver rejects
+    // the canvas format, leave the original frame intact and flag the test.
+    if (!checked) {
+      checked=true;
+      const gl=r.getContext();
+      if (gl.getError()!==gl.NO_ERROR) {
+        console.warn('Tilt disabled: RGB canvas copy unavailable.');
+        D.tilt=enabled=false;
+        return;
+      }
+    }
+    // Keep the scene counters in the meter across both fullscreen draws.
+    r.info.autoReset=false;
+    r.setRenderTarget(soft);
+    r.render(blur,screen);
+    r.setRenderTarget(null);
+    r.render(composite,screen);
+    r.info.autoReset=true;
+  }
+  return {project,follow,render};
+};
