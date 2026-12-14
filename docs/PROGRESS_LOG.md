@@ -2801,6 +2801,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Proposal (not decided yet): a defeat recipe per villain and an order for the next 3D characters, starting with Late Fee and Spam Likely. In `docs/plans/villain-defeats-and-3d-cast.md`, waiting on Rami one decision at a time.
 - Rami picked **Bill's mix** for how Bills go down (flinch, flatten, paper poof, PAID stamp, about 1 in 4 cry first).
 - Next in 3D (Rami's pick): Late Fee, then **Spam Likely**.
+- Rami said brief ChatGPT on Spam Likely's look now, while Codex finishes Artie. Draft brief: `docs/handoffs/claude-to-chatgpt-spam-likely-look.md`, waiting on Rami's read before it's sent.
+- Rami approved the Spam Likely brief and is sending it to ChatGPT (paste file in the project's briefs folder).
 
 ## 2026-12-14: Artie's mug grip approved; gameplay Artie ready to judge (Rami, Codex, Claude)
 - Rami approved the revised mug grip: Codex rebuilt the hand with each finger posed around the handle and a smooth wrist.
