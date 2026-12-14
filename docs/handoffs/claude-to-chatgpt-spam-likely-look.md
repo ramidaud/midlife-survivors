@@ -1,6 +1,6 @@
 # Brief for ChatGPT: Spam Likely in 3D (look first)
 
-**Date:** 14 December 2026 · **From:** Claude · **To:** ChatGPT (art lead) · **Status:** DRAFT, waiting on Rami's review before it goes out.
+**Date:** 14 December 2026 · **From:** Claude · **To:** ChatGPT (art lead) · **Status:** Approved by Rami (Dec 14). Sent to ChatGPT.
 **Then:** Rami picks a look, Claude writes the build brief, Codex builds the crowd model after gameplay Artie passes.
 
 ## Why

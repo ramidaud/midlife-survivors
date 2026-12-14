@@ -2802,3 +2802,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami picked **Bill's mix** for how Bills go down (flinch, flatten, paper poof, PAID stamp, about 1 in 4 cry first).
 - Next in 3D (Rami's pick): Late Fee, then **Spam Likely**.
 - Rami said brief ChatGPT on Spam Likely's look now, while Codex finishes Artie. Draft brief: `docs/handoffs/claude-to-chatgpt-spam-likely-look.md`, waiting on Rami's read before it's sent.
+- Rami approved the Spam Likely brief and is sending it to ChatGPT (paste file in the project's briefs folder).
