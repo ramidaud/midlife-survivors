@@ -101,6 +101,27 @@ For 3D work (route 1). They sit beside the pixel rules and don't replace them. R
 - **Two-tone light:** warm from above, cool bounce from the floor. Shadows from one sun with a 2048 shadow map, no striping on flat faces.
 - **Colors** still come from the devlog palette, and coffee orange stays with the hero's mug and weapons.
 
+## Blender Miniature Workshop (Dec 14, Rami's OK)
+The standard way to make 3D environmental props: office upgrades, Maple Hollow, the neighborhood, furniture, landmarks, environmental storytelling. Codex set it up and tested it on Rami's Mac.
+- **Where:** `~/Desktop/10 Midlife Survivors/studio/3d/Workshop/`, beside the repo clone (`game.nosync`), not inside it. Read its `GUIDE.md` before making an asset. Blender 5.3 is at `/Applications/Blender.app/Contents/MacOS/Blender`.
+- **Commands** (run from the Workshop folder): `./workshop new <name>`, `./workshop edit <name>`, `./workshop build <name>`, `./workshop review <name>`. Rami can double-click `Miniature Workshop.command` for the same menu. It runs only on the Mac (from a cloud thread, use a Remote Control session there).
+- **What it gives you:** the full 4:59 desk as a locked scale reference, editable templates with Shared, Phone and High collections, the devlog `mat_` palette, automatic Phone and High GLB exports, triangle and size checks, a `review.png` beside the full desk, 390 x 844 phone previews in the office renderer, and a backup of the last good build. Worked example: `assets/returns/` (book cart with a cactus; Phone 872 triangles, High 4,804).
+- **Creative direction:** keep the indie dev miniature world vibe alive. The full 4:59 desk is the quality bar. Every prop is a handcrafted miniature from a living, slightly ridiculous world, and tells a tiny story: someone was just here.
+  - Chunky, recognizable silhouettes, small bevels and tactile details.
+  - Clean 3D rules apply: three hard toon steps, dark outlines, crisp shadows, neutral white balance.
+  - Warmth comes from materials and personality: slight imperfections, personal belongings, visual jokes.
+  - Quiet surfaces so gameplay stays readable. Coffee orange stays with Artie and his weapons.
+  - No generic low-poly filler. No photorealism, golden haze, tilt-shift or depth of field.
+- **Production rules:**
+  - Use local Blender and reusable Python scripts for 3D environmental assets wherever practical. Editable sources stay in the Workshop.
+  - Phone stays under 2,000 triangles per ordinary prop. High adds bevels, character and smaller details; the full desk's 28,402 triangles is a ceiling, not a target.
+  - Phone and High share placement and collision footprints (the build checks they match within 2 cm).
+  - Review each asset beside the full desk and at real phone size before integration.
+  - Keep the existing three.js rendering and batching setup. Check performance in the actual game before shipping.
+  - Private photos and raw Blender files (`.blend`) never enter Git. Only approved runtime assets (the GLBs Rami picked) come into the repo.
+  - Character rigs and animation keep their own separate workflow for now.
+- **Who does what:** Claude leads integration, gameplay and merges. Codex handles Blender modeling, procedural asset generation, optimization, visual comparisons and runtime asset prep.
+
 ## World rules: what blocks, what breaks, what you walk through (Nov 11, Rami's OK)
 - **Three kinds of object, and the art shows which is which.**
   - **Wall:** taller than the hero, full dark outline, heavy shadow. Never passable; you can walk behind its top part. Trees, fences, hedges, cars, big furniture.

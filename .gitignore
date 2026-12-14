@@ -7,3 +7,7 @@ private/
 # Mac hidden files from external drives (exFAT) and Finder (Nov 12)
 ._*
 .DS_Store
+
+# Blender sources stay in ~/Desktop/10 Midlife Survivors/studio/3d/Workshop, never in Git (Dec 14)
+*.blend
+*.blend1
