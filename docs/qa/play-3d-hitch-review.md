@@ -50,4 +50,4 @@ Not proven yet. If the Empty screen row also shows slow frames, the phone produc
 
 ## What this means for the gate
 - At one random slow frame every ~70 s, a strict "zero in 30 s" test still fails about 1 run in 3 with nothing wrong in the game. Codex's earlier misses fit that pattern (1 to 4 per run, scattered or in one burst).
-- Proposal for Rami (not decided): a step passes when the hitch test shows 60 fps and the Normal rows have no more slow frames than the phone's own noise (the Empty screen row and the other rows in the same run). The target itself (60 fps, nothing over 25 ms from the game) stays.
+- **Decided Dec 14 (Rami): noise-aware gate.** A step passes when the hitch test shows 60 fps and the Normal rows have no more slow frames than the phone's own noise (the Empty screen row and the other rows in the same run). The target itself (60 fps, nothing over 25 ms from the game) stays. Step 1 passed.
