@@ -100,6 +100,7 @@ For 3D work (route 1). They sit beside the pixel rules and don't replace them. R
 - **Toon shading in three hard steps,** with outlines on the edges of every model.
 - **Two-tone light:** warm from above, cool bounce from the floor. Shadows from one sun with a 2048 shadow map, no striping on flat faces.
 - **Colors** still come from the devlog palette, and coffee orange stays with the hero's mug and weapons.
+- **Tilt-shift (Dec 14, Rami's OK):** a subtle diorama tilt-shift blur is allowed on Phone and High, as long as the build passes the noise-aware iPhone gate (`?diag=1&spot=busy`, Normal rows no more slow frames than the Empty screen). Keep it subtle: the hero and nearby enemies stay crisp, with no bloom, haze or golden tint. Always keep a `?tilt=0` switch.
 
 ## Blender Miniature Workshop (Dec 14, Rami's OK)
 The standard way to make 3D environmental props: office upgrades, Maple Hollow, the neighborhood, furniture, landmarks, environmental storytelling. Codex set it up and tested it on Rami's Mac.
@@ -111,7 +112,7 @@ The standard way to make 3D environmental props: office upgrades, Maple Hollow, 
   - Clean 3D rules apply: three hard toon steps, dark outlines, crisp shadows, neutral white balance.
   - Warmth comes from materials and personality: slight imperfections, personal belongings, visual jokes.
   - Quiet surfaces so gameplay stays readable. Coffee orange stays with Artie and his weapons.
-  - No generic low-poly filler. No photorealism, golden haze, tilt-shift or depth of field.
+  - No generic low-poly filler. No photorealism, golden haze or depth of field in the props themselves (the game's tilt-shift pass is separate, see Clean 3D rules).
 - **Production rules:**
   - Use local Blender and reusable Python scripts for 3D environmental assets wherever practical. Editable sources stay in the Workshop.
   - Phone stays under 2,000 triangles per ordinary prop. High adds bevels, character and smaller details; the full desk's 28,402 triangles is a ceiling, not a target.
