@@ -2755,3 +2755,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Who gives the orders (Rami's pick): ChatGPT sets the look, Claude writes the brief with the phone limits, Antigravity builds on its own branch. Codex stays on Artie and Bill.
 - Room (Rami's pick): **the office**, the game's main setting, so every work level can copy it.
 - Drafted both briefs for Rami's review: the look for ChatGPT and the build for Antigravity. Rami said go on the ChatGPT brief (Dec 14); the Antigravity brief waits for his picks from ChatGPT's paintings.
+
+## 2026-12-14: ChatGPT's office paintings, and a diorama vs Clean 3D test (Rami, Claude)
+- ChatGPT painted "Office at 4:59": a tiny stop-motion office on a navy model base, with a jammed copier, a mail sorter and a water cooler. It's the first art that feels like its own world, but it uses soft clay shading instead of our Clean 3D toon rule.
+- Rami chose to test both looks side by side before deciding. New dev page: midlifesurvivors.com/dev/look-diorama/ (ChatGPT's real desk, Artie v07 and Swarm Bills, a Look switch and a phone speed test).
+- Found along the way: ChatGPT's desk is 28,000 triangles, so the game desk needs a lighter version, and the painted aisles are too narrow for 300 Bills.
+- Parked: ChatGPT's errand idea (copier for toner, mail for stamps, cooler for favors).
