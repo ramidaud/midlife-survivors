@@ -96,5 +96,5 @@ window.createRunLook=function(room,params) {
     r.render(composite,screen);
     r.info.autoReset=true;
   }
-  return {project,follow,render};
+  return {project,follow,render,setTilt(on){enabled=on;checked=false;}};
 };

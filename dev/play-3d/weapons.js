@@ -126,5 +126,12 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
     fire(dt,target);
     for (let i=0;i<pool.length;i++) if (pool[i].kind) step(pool[i],dt);
   }
-  return {tick,draw:()=>fx.draw(pool)};
+  // Step 7. Retry reuses the projectile and rendering pools.
+  function reset() {
+    tick(10,null,true);
+    now=angle=brew=0; heading=Math.PI/2;
+    joke=h.dadJoke ? .8 : 0; no=h.wordNo ? 1.22 : 0;
+    remote=h.remote ? .22 : 0; podcast=h.podcast ? .48 : 0;
+  }
+  return {tick,reset,draw:()=>fx.draw(pool)};
 };

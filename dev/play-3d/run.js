@@ -4,7 +4,7 @@
 window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
   const {secondsPerYear,endAge,spawn:{waves},body,overdue,deaths,intensity:I}=OFFICE;
   const diag=params.get('diag')==='1', requested=Number(params.get('age'));
-  const start=diag || (test&&!params.has('age')) ? 44 :
+  let start=diag || (test&&!params.has('age')) ? 44 :
     Number.isFinite(requested) ? Math.max(40,Math.min(endAge,requested)) : 40;
   const speed=Number(params.get('speed'));
   const rate=Number.isFinite(speed)&&speed>0 ? speed : 1;
@@ -120,8 +120,9 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
     room.move(b,b.radius,-.32,-.32);
     room.move(other,other.radius,.32,.32);
   }
-  const doors=createDoorStories(room,crowd,hero,start,test,diag);
-  const swarms=createSwarms(room,hero);
+  const router=createMessageRouter();
+  let doors=createDoorStories(room,crowd,hero,start,test,diag,router);
+  let swarms=createSwarms(room,hero,router);
   let nextEvent=curve(I.eventEveryMsByAge)/1000;
   function tick(dt,spawnBill) {
     seconds+=dt;
@@ -173,39 +174,32 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
     }
     return false;
   }
-  const label=document.querySelector('#age');
-  let shown;
-  function displayAge() {
-    const tenths=Math.floor(age*10);
-    if (shown!==tenths) {shown=tenths;label.textContent='Age '+(tenths/10).toFixed(1);}
-  }
-  function result(killer) {
-    displayAge();
-    const $=s=>document.querySelector(s);
-    $('#result').hidden=false;
-    $('dialog h1').textContent=killer?'Overdue!':'Retirement';
-    const total=Math.floor(seconds+.001);
-    const time=Math.floor(total/60)+':'+String(total%60).padStart(2,'0');
-    $('#summary').textContent=label.textContent+' · '+time+' · Level '+hero.level+
-      '\nBills paid '+paid+(hero.score?' · Bonus '+hero.score:'');
-    const jokes=deaths[killer];
-    $('#line').textContent=killer ? OFFICE[killer].name+' · '+jokes[Math.floor(Math.random()*jokes.length)] :
-      'You made it to five. Someone else can lock up.';
-    const names=['Coffee Splash'];
-    for (const [key,name] of Object.entries({dadJoke:'Dad Joke',wordNo:'The Word “No.”',remote:'TV Remote',
-      spreadsheet:'Spreadsheet',podcast:'Podcast at 2x'})) if (hero[key]) names.push(name);
-    $('#loadout').textContent=names.join(' · ');
-  }
-  document.querySelector('#again').onclick=()=>{
-    const url=new URL(location.href);
-    url.searchParams.delete('age');
-    location.assign(url);
-  };
-  return {tick,spawnBill,init,result,displayAge,testAge,doors,get age(){return age;},
+  // Step 7. Score the existing run with the Midlife year, payoff and clear rules.
+  let year=-1,yearPaid=0,points=0;
+  return {router,tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
+    get seconds(){return seconds;},get paid(){return paid;},
+    get score(){return Math.round((age-start)*1000+points+(hero.score||0)+(age>=endAge?25000:0));},
+    result(killer){
+      if (!killer) return 'You made it to five. Someone else can lock up.';
+      const jokes=deaths[killer];
+      return jokes ? OFFICE[killer].name+' · '+jokes[Math.floor(Math.random()*jokes.length)] : 'You clocked out early.';
+    },
+    reset(){
+      router.reset();
+      age=start=40; seconds=paid=next=wave=slowUntil=points=yearPaid=0; year=-1;
+      doors=createDoorStories(room,crowd,hero,start,test,diag,router);
+      swarms=createSwarms(room,hero,router);
+      nextEvent=curve(I.eventEveryMsByAge)/1000;
+    },
     get slow(){return seconds<slowUntil ? OFFICE.snackAttack.slowFactor : 1;},
     damage(b){
       if (b.kind==='snackAttack') slowUntil=seconds+OFFICE.snackAttack.slowDurationMs/1000;
       return OFFICE[b.kind].damage+Math.round(curve(I.hitDamageByAge));
     },
-    pay(b){if (!b.fee) paid++;}};
+    pay(b){
+      if (b.fee) return;
+      paid++;
+      if (year!==Math.floor(age)) {year=Math.floor(age);yearPaid=0;}
+      points+=++yearPaid<=400 ? 2 : .25;
+    }};
 };
