@@ -4,8 +4,9 @@ global.window=global;
 require('../data');
 require('../midlife');
 require('../SpamSwarmMotion');
+require('../DonutSwarmMotion');
 function checkModel(name,high) {
-  const spam=name==='spam-likely', suffix=high?'-high':'';
+  const spam=name==='spam-likely', donut=name==='late-night-donut', suffix=high?'-high':'';
   const glb=require('node:fs').readFileSync(__dirname+'/../models/'+name+suffix+'.glb');
   const json=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)));
   assert.ok(high || glb.length<150000);
@@ -13,7 +14,10 @@ function checkModel(name,high) {
   assert.equal(json.materials.length,1);
   assert.equal(json.meshes[0].primitives.length,1);
   const p=json.meshes[0].primitives[0];
-  assert.ok(json.accessors[p.indices].count/3 <= (high ? 4000 : spam ? 999 : 1500));
+  const triangles=json.accessors[p.indices].count/3;
+  const limits={'bill-swarm':1500,'spam-likely':999,'late-night-donut':1000};
+  assert.ok(triangles <= (high ? 4000 : limits[name]));
+  if (donut && !high) assert.ok(triangles>=800);
   assert.ok(!p.targets && !json.skins && !json.animations && !json.textures);
   const pos=json.accessors[p.attributes.POSITION];
   assert.equal(pos.min[1],0);
@@ -28,10 +32,10 @@ function checkModel(name,high) {
     const weight=glb.readFloatLE(start+4);
     assert.ok(weight>=0 && weight<=1);
   }
-  assert.deepEqual(parts,new Set(spam ? [0,1,2,3,4,5] : [0,1,2,3,4]));
+  assert.deepEqual(parts,new Set(donut ? [0,1,2,3,4,5,6] : spam ? [0,1,2,3,4,5] : [0,1,2,3,4]));
   return [...pos.min,...pos.max];
 }
-for (const name of ['bill-swarm','spam-likely']) {
+for (const name of ['bill-swarm','spam-likely','late-night-donut']) {
   const phone=checkModel(name,false), high=checkModel(name,true);
   phone.forEach((value,i)=>assert.ok(Math.abs(value-high[i])<=.02,name+' bound '+i));
 }
@@ -61,3 +65,19 @@ for(const charge of [false,true]){
   assert.equal(a.aSteps[1],0);
 }
 console.log('Phone and High crowd GLBs, independent poses, ring cutoff state and planted stance passed.');
+
+const dough={};
+const donut=createDonutMotion({InstancedBufferAttribute},{setAttribute(k,v){dough[k]=v.array;}},5);
+const step={phase:.25,lunge:0,flash:0,popAt:.16};
+donut.pose(0,step);
+donut.pose(1,{...step,lunge:.16});
+donut.pose(2,{...step,lunge:.36});
+donut.pose(3,{...step,flash:.075});
+donut.pose(4,{...step,dying:true,t:.16});
+donut.upload(5);
+assert.ok(dough.aRoll[1]>0 && dough.aSquash[3]>0);
+assert.ok(dough.aSquash[5]<.75 && dough.aAction[4]===1);
+assert.ok(dough.aSquash[11]>dough.aSquash[3]);
+assert.ok(dough.aSquash[12]<1 && dough.aAction[14]!==0);
+assert.ok(dough.aSquash[17]<.15 && dough.aSquash[19]===0);
+console.log('Donut roll, wind-up, spring, hit and final squish passed.');

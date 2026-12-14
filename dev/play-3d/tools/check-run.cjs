@@ -131,3 +131,27 @@ for (let i=0;i<300;i++) assert.ok(place().x<5);
 assert.equal(place(),undefined);
 assert.equal(bills.length,300);
 console.log('Blocked formation rejected, slots recycled, hard cap held.');
+
+const fresh=game('').run, snack={x:0,z:1};
+fresh.init(snack,'snackAttack');
+assert.equal(snack.speed,96);
+assert.equal(snack.hp,2);
+assert.equal(snack.radius,OFFICE.body.billRadius);
+fresh.damage(snack);
+fresh.tick(1.39,noop);
+assert.equal(fresh.slow,.68);
+fresh.tick(.02,noop);
+assert.equal(fresh.slow,1);
+const stressBills=[], stressReserve=Array.from({length:300},()=>({}));
+const stress=createRun({room:floor,crowd:{reachable:()=>true},bills:stressBills,reserve:stressReserve,
+  params:new URLSearchParams('donut=1'),hero:{x:0,z:0,level:1},test:300});
+for (let n=stressReserve.length;n>0;n--) assert.ok(stress.spawnBill(0,0,true));
+const donutCount=()=>stressBills.filter(b=>b.kind==='snackAttack').length;
+assert.equal(donutCount(),150);
+for (let i=0;i<12;i++) {
+  const j=stressBills.findIndex(b=>b.kind==='snackAttack');
+  stressReserve.push(stressBills.splice(j,1)[0]);
+}
+for (let n=stressReserve.length;n>0;n--) assert.ok(stress.spawnBill(0,0,true));
+assert.equal(donutCount(),150);
+console.log('Donut stats, 1.4 second slow and mixed stress replacement passed.');

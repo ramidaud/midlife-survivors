@@ -31,7 +31,7 @@
   async function loadCrowd(q) {
     if (!crowdModels.has(q)) {
       const suffix=q==='high'?'-high':'';
-      const models=await Promise.all(['bill-swarm','spam-likely'].map(async name=>{
+      const models=await Promise.all(['bill-swarm','spam-likely','late-night-donut'].map(async name=>{
         const glb=await loader.loadAsync('models/'+name+suffix+'.glb');
         return glb.scene.getObjectByProperty('isMesh',true).geometry;
       }));
@@ -353,7 +353,7 @@
     for (const {x,z} of positions.slice(0,n)) {
       const b=reserve.pop();
       b.x=x; b.z=z; b.face=-Math.PI/4+(hero.x-x)*.13;
-      run.init(b,params.get('spam')==='1'?'spamCall':'bill');
+      run.init(b,params.get('donut')==='1'?'snackAttack':params.get('spam')==='1'?'spamCall':'bill');
       bills.push(b);
     }
     pay.textContent='Pay off '+bills.length;
@@ -458,7 +458,8 @@
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
   for (let i=0;i<spawn.max;i++) spawnBill(true);
-  if (bills.length) run.init(bills[0],'spamCall'); // warm both crowd passes
+  if (bills.length) run.init(bills[0],'spamCall');
+  if (bills.length>1) run.init(bills[1],'snackAttack');
   gems.push({x:0,z:0,age:0});
   renderer.compile(scene,camera);
   for (const name of ['Idle','Walking','Hurt','Level-up','Idle']) {

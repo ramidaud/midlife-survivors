@@ -1,6 +1,26 @@
+## 2026-12-14 · Codex · Late-Night Donut in play-3d
+
+`codex/donut-3d` stacks on `codex/crowd-high` at 9abe1fac, including Gemini's lamp work. Claude reviews and opens the PR. Rami runs the iPhone meter before shipping.
+
+- [Workshop comparison](../../dev/play-3d/review/donut/review.png) and [300 enemies](../../dev/play-3d/review/donut/high.png). Phone weighs 866 triangles and 33,284 bytes. High weighs 3,106 triangles and 104,336 bytes. Identical bounds, 45 cm tall, one vertex-color primitive each. The local Workshop asset is `studio/3d/Workshop/assets/late-night-donut/`. It includes source.blend with both collections, build.py, report in build/, review and QA scripts, the approved looks and 256 px transparent stickers. The bite mark is a spare sticker.
+- Both levels use DonutSwarmMotion in the color and shadow passes. UV part 0 is dough, 1 and 2 boots, 3 and 4 fists, 5 icing with wobble weight, 6 mouth. A wind-up inside 1.5 m changes the frown to a smirk, then springs forward visually. It rearms beyond 2 m. Collision and normal steering stay unchanged. Base speed 96 and 2 HP follow the existing age and level curves. Contact slows Artie to 0.68 for 1.4 seconds.
+- [Four defeat beats](../../dev/play-3d/review/donut/defeat.png). Squish for 160 ms, then the existing stamp pool crossfades a frosting splat into glaze in one slot. Crumbs and sprinkles share the existing scrap geometry. No new particle draw. Glaze is cosmetic and fades by 1.6 s after the pop. Test `?payoff=1&donut=1&spot=busy`. Bill and Spam Likely payoffs were also checked after the atlas change.
+- `?q=high&meter=1&bills=300&donut=1` keeps 150 Bills and 150 Donuts. The donut flag takes priority over spam in stress and payoff modes. The normal wave table starts Donuts at 42. Toggle High to Phone and back retained all three instance batches and their color and matrix buffers. Both Node checks passed. The run test covers slow expiry, the base stats and uneven kills.
+- High [busy](../../dev/play-3d/review/donut/busy.png) / [off](../../dev/play-3d/review/donut/busy-off.png) and [server](../../dev/play-3d/review/donut/server.png) / [off](../../dev/play-3d/review/donut/server-off.png). Phone [busy](../../dev/play-3d/review/donut/busy-phone.png) and [server](../../dev/play-3d/review/donut/server-phone.png). The Donut shader scales down overbright RGB together so stacked lamps preserve icing color. LightKit and its anchors are unchanged. The existing off switch leaves three zero-intensity lights.
+
+Chrome Metal on M1 Ultra at 1280 × 800, 180 measured frames after 60 warm-up frames. Most frequent lobby counts below. Transient effects can add one draw and four triangles. The physical iPhone diagnostic remains open.
+
+| Mix | Quality | Lamps | FPS | Calls | Triangles |
+|---|---|---|---:|---:|---:|
+| Donut | Phone | On | 60 | 27 | 423,500 |
+| Donut | High | On | 60 | 27 | 1,123,932 |
+| Donut | High | Off | 60 | 27 | 1,123,932 |
+| Spam Likely | Phone | On | 60 | 27 | 440,900 |
+| Spam Likely | High | On | 60 | 27 | 1,078,932 |
+
 ## 2026-12-14 · Codex · Late-Night Donut look review
 
-Local branch `codex/donut-3d` starts at crowd-high 9abe1fac including the lamps. Waiting for Rami's pick. No model, shader, effects, stress mode or gameplay work started.
+Local branch `codex/donut-3d` starts at crowd-high 9abe1fac including the lamps. Rami approved the look on Dec 14. The build entry above follows that checkpoint.
 
 Workshop folder `studio/3d/Workshop/assets/late-night-donut/look/` contains 01-turnaround.png, 02-poses.png, 06-phone-high.png and game-size.html. The latter displays the small comparison at 36 CSS pixels. The sheets are generated concepts. Use the turnaround's game view for camera and the comparison for detailing. At 36 px the ring and hole read well, while the mouth is subtle. Check both models under lamps and away from them after approval.
 

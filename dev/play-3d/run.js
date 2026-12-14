@@ -39,8 +39,8 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
     b.radius=body.billRadius*b.size;
     b.px=b.x; b.pz=b.z; b.phase=Math.random();
     b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;
-    b.popAt=b.fee ? .16 : OFFICE.mix.pop;
-    b.stagger=0;
+    b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop;
+    b.stagger=0; b.lunge=0;
     b.ghost=b.typing=b.ringing=false;
     b.charge=kind==='calendarInvite';
     b.spent=false;b.offset=b.phase*2*Math.PI;
@@ -49,14 +49,14 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test}) {
     b.orbit=Math.hypot(hero.x-b.x,hero.z-b.z);
     b.nextPing=OFFICE.groupChat.fireEveryMs*(.5+.5*b.phase);
   }
-  // ?meter=1&bills=300&spam=1 keeps a reproducible half-phone stress mix.
-  const mixed=test && params.get('spam')==='1';
+  // Maintain the selected 50/50 stress mix even after uneven kills.
+  const mixed=test && (params.get('donut')==='1'?'snackAttack':
+    params.get('spam')==='1'?'spamCall':null);
   function kindForSpawn() {
     if (mixed) {
-      // Replacing only fallen Bills must not turn the entire test into phones.
-      let phones=0;
-      for (const b of bills) if (b.kind==='spamCall') phones++;
-      return phones*2<bills.length ? 'spamCall' : 'bill';
+      let count=0;
+      for (const b of bills) if (b.kind===mixed) count++;
+      return count*2<bills.length ? mixed : 'bill';
     }
     return test && age===44 && bills.length%3===0 ? 'lateFee' : roll();
   }
