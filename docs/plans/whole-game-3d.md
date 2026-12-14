@@ -5,7 +5,7 @@ Status: **Rami decided the whole game goes 3D** (route 1, Clean 3D, movable iso 
 ## How we'll do it
 - **Small playable steps.** Every step ends with something Rami can play on his iPhone at a midlifesurvivors.com/dev/ address.
 - **The 2D game stays the official playtest** and keeps getting fixes until the 3D version is playable and Rami says switch.
-- **The iPhone is the gate.** Phone quality, 60 fps, 0 hitches after "Getting ready...", on Rami's iPhone, before a step counts as done. High quality on the Mac comes along for free.
+- **The iPhone is the gate** (noise-aware, Rami's pick Dec 14). Run the hands-off hitch test (`?diag=1`) on Rami's iPhone at Phone quality. A step passes at 60 fps when the full game (Normal rows) has no more slow frames (over 25 ms) than the phone's own noise in the same run (Empty screen and lighter rows). High quality on the Mac comes along for free.
 - **Same numbers as the 2D game.** Speeds, health and timings come from the `src/data/*.js` lists. One conversion: **80 px in 2D = 1 m in 3D** (Bill: 84 px/s becomes 1.05 m/s).
 - **Reuse what's already built.** Gameplay Artie (walk, idle, Hurt, Level-up), Swarm Bill (300 at 60 fps), the defeat pools (Bill's mix) and the office room (Phone and High).
 - **Characters get a polish pass later.** Don't stop a step to perfect a model.
@@ -14,7 +14,7 @@ Status: **Rami decided the whole game goes 3D** (route 1, Clean 3D, movable iso 
 
 | # | Step | What Rami plays | Who builds |
 |---|---|---|---|
-| **1** | **Office slice** | Artie walks the office, Bills chase him, Coffee Splash fires by itself, Bills go down with Bill's mix, XP gems drop, the bar fills, level-up offers 3 choices. | Codex |
+| **1** | **Office slice** (done Dec 14) | Artie walks the office, Bills chase him, Coffee Splash fires by itself, Bills go down with Bill's mix, XP gems drop, the bar fills, level-up offers 3 choices. | Codex |
 | 2 | Age clock and waves | The run counts from 40 to 45 with the real wave list, Bills split into Late Fees, health, death screen with a death joke. | Codex or Claude |
 | 3 | First weapons | The weapons a new player meets before 45, with their level-ups (evolutions wait). | Codex or Claude |
 | 4 | New villains | Late Fee, Spam Likely, Late-Night Donut, Calendar Invite, as their models land (order in `villain-defeats-and-3d-cast.md`). | Codex |
@@ -33,7 +33,7 @@ After step 7: the rest of the core run (45 to 65), the other stages (home, Maple
 - **Weapon:** Coffee Splash only, aimed at the nearest Bill, numbers from `src/data/weapons.js`.
 - **Defeats:** Bill's mix from `dev/defeats/` (flinch, flatten, paper poof, PAID stamp, about 1 in 4 cry).
 - **XP:** gems drop, drift to Artie when close, fill a bar. Level-up pauses the game and shows 3 cards (simple boosts for now: faster coffee, more damage, faster walk).
-- **Done when:** Rami's iPhone holds 60 fps with 0 hitches at 150 Bills on Phone, and he says it feels like the game.
+- **Done when:** Rami's iPhone passes the hitch test at 150 Bills on Phone, and he says it feels like the game. **Passed Dec 14.**
 
 ## Open questions (one at a time, later)
 1. Where the 3D game lives once it outgrows a dev page (before step 7).

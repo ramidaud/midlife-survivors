@@ -2845,4 +2845,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Codex built the playable 3D office (step 1): Artie walks, Bills chase, Coffee Splash, the 200 ms payoff, XP and level-up. Rami approved movement, camera distance and the payoff.
 - Claude reviewed it and built a hands-off hitch test (`dev/play-3d/?diag=1`): seven conditions, three rounds, every frame kept. The page is live as a dev page.
 - Rami's iPhone: the full game ran 60 fps with zero slow frames for 60 s. The only 3 slow frames came while doing less work, so they're the phone's own noise, not the game.
-- Next: Rami decides whether the gate allows for that phone noise (proposal in `docs/qa/play-3d-hitch-review.md`).
+- Rami picked a **noise-aware gate**: a step passes at 60 fps when the full game has no more slow frames than the phone's own noise in the same hitch test. **Step 1 passed.** Next: step 2 (age clock and waves).
