@@ -2737,3 +2737,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami said yes to a light gameplay Artie (about 3,000 to 5,000 triangles, under 1 MB, mug as its own piece), with one hard rule: the animation has to stay as solid as v07's.
 - So Codex retargets v07's walk and idle instead of animating from scratch, and the job only passes when Rami compares the two side by side.
 - Brief: `docs/handoffs/claude-to-codex-game-artie.md`. Close-up Artie v07 stays as it is.
+
+## 2026-12-14: Artie's mug grip goes back for smoothing (Rami, Claude)
+- Rami looked at the v17 grip renders: the hold itself is right, but the back of the hand and wrist look faceted, the knuckles are lumpy and there's a seam at the wrist.
+- Decision: one smoothing pass, pose unchanged. Brief for ChatGPT: `docs/handoffs/claude-to-chatgpt-mug-grip-v18.md`.
+- Pickup and carry animation still wait for Rami's OK on the smoothed version.
