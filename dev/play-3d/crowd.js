@@ -105,7 +105,7 @@ window.createCrowd = function(room, src, hero, bills) {
       b.flash-=dt;
     }
   }
-  const dummy = new T.Object3D(), tint = new T.Color(), white = new T.Color(1, 1, 1), hit = new T.Color(1, 0.55, 0.48);
+  const transform = new T.Matrix4(), tint = new T.Color(), white = new T.Color(1, 1, 1), hit = new T.Color(1, 0.55, 0.48);
   function draw() {
     for (let i = 0; i < bills.length; i++) {
       const b = bills[i];
@@ -118,11 +118,11 @@ window.createCrowd = function(room, src, hero, bills) {
         scale*=1+.32*rise;
         tint.setScalar(12);
       }
-      dummy.position.set(b.px, 0, b.pz);
-      dummy.rotation.set(0, b.face, 0);
-      dummy.scale.setScalar(scale);
-      dummy.updateMatrix();
-      billMesh.setMatrixAt(i, dummy.matrix); billMesh.setColorAt(i, tint);
+      // Bills only turn around Y. Compose that rotation and uniform scale directly.
+      const c=Math.cos(b.face)*scale, s=Math.sin(b.face)*scale;
+      transform.set(c,0,s,b.px, 0,scale,0,0, -s,0,c,b.pz, 0,0,0,1);
+      billMesh.setMatrixAt(i,transform);
+      billMesh.setColorAt(i,tint);
     }
     billMesh.count=bills.length;
     phase.needsUpdate=billMesh.instanceMatrix.needsUpdate=billMesh.instanceColor.needsUpdate=true;

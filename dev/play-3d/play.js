@@ -441,12 +441,18 @@
     draw(); await frame();
   }
   gems.pop(); shots.pop();
-  while (bills.length>(preview ? 0 : test)) reserve.push(bills.pop());
+  // Exercise the real chase and collision loop during the existing settle period.
+  // Discard practice positions so a new run starts with fresh, undamaged Bills.
   const settle=performance.now();
   while (performance.now()-settle<timing.settle) {
+    crowd.chase(1/60);
     rig.tick(hero,1/60,false); room.tick(1/60);
     draw(); await frame();
   }
+  while (bills.length) reserve.push(bills.pop());
+  if (!preview) for (let i=0;i<test;i++) spawnBill(true);
+  draw();
+  await frame();
   hint.textContent=touch?'Drag on the left to walk. Coffee fires automatically.':'Move with WASD, arrows or a stick. Coffee fires automatically.';
   let last=await frame(), since=last,frames=0,hitches=0,worst=0;
   if (preview) {hint.hidden=true;arrange(1);}
