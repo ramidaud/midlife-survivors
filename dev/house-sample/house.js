@@ -203,7 +203,8 @@
   }
 
   // ---------------------------------------------------------------- three.js Soft Clean 3D setup
-  let renderer, scene, camera, sun, hemi, ambient;
+  let renderer, scene, camera, sun, hemi, ambient, lamps = null;
+  const LAMPS_ON = !/[?&]lights=off/.test(location.search);
   let lastBufW = 0, lastBufH = 0;
   const roomMetrics = { calls: 0, tris: 0, materials: 0 };
 
@@ -823,6 +824,23 @@
     scene.add(sun);
     scene.add(sun.target);
 
+    // Lamp lighting (Claude, Dec 14, shared LightKit): a fixed pool of unshadowed point lights handed to the
+    // lamps nearest Artie. Phone 3, High 8. The sun stays the only shadow caster. ?lights=off compares.
+    if (LAMPS_ON && window.LightKit) {
+      const warm = 0xffd49a, fire = 0xff8a3d, screen = 0x9fcfff, day = 0xdfeaff;
+      lamps = LightKit.create(T, scene, [
+        { kind: 'fire',   x: 0.75,  y: 0.55, z: 9.5,  color: fire,   intensity: 2.2, distance: 4.8, flicker: 1 },
+        { kind: 'lamp',   x: 0.35,  y: 1.55, z: 11.05, color: warm,  intensity: 1.7, distance: 4.6 },
+        { kind: 'lamp',   x: 0.9,   y: 1.05, z: 13.45, color: warm,  intensity: 1.4, distance: 3.6 },
+        { kind: 'screen', x: 0.85,  y: 1.1,  z: 4.6,  color: screen, intensity: 1.3, distance: 3.6, flicker: 0.35 },
+        { kind: 'screen', x: 7.25,  y: 1.15, z: 1.3,  color: screen, intensity: 1.1, distance: 3.0 },
+        { kind: 'lamp',   x: 9.0,   y: 2.2,  z: 3.9,  color: warm,   intensity: 1.7, distance: 5.0 },
+        { kind: 'lamp',   x: 13.05, y: 2.3,  z: 2.95, color: warm,   intensity: 1.7, distance: 5.0 },
+        { kind: 'window', x: 3.1,   y: 1.6,  z: 0.7,  color: day,    intensity: 1.3, distance: 5.0 },
+        { kind: 'window', x: 17.4,  y: 1.6,  z: 0.7,  color: day,    intensity: 1.3, distance: 5.0 },
+      ], { pool: state.quality === 'high' ? 8 : 3 });
+    }
+
     // Oak plank floor (20 x 14 m, repeating every 4 m per 04-atlas.png -> 5 x 3.5 repeats!)
     const floorGeo = new T.PlaneGeometry(ROOM.x1, ROOM.z1);
     floorGeo.rotateX(-Math.PI / 2);
@@ -1353,6 +1371,7 @@
         floorMat.needsUpdate = true;
       }
       setShadowResolution(isHigh ? 4096 : 2048);
+      if (lamps) lamps.setPool(isHigh ? 8 : 3); // light count changes only here, then compile below
       if (qualityGroups.phone) qualityGroups.phone.visible = !isHigh;
       if (qualityGroups.high)  qualityGroups.high.visible  = isHigh;
       updateBudgetNote();
@@ -1723,6 +1742,7 @@
   }
 
   function animate(dt) {
+    if (lamps) lamps.update(dt, hero.x, hero.z);
     if (!M.mixer) return;
     const want = (inp.x || inp.z) ? (M.acts.Walking ? 'Walking' : 'Running') : 'Idle';
     if (M.act !== want && M.acts[want]) {
