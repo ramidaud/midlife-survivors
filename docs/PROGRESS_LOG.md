@@ -2931,6 +2931,12 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - High uses the close-up v07 Artie with the mug and cheer. Phone uses the game models (48 calls at the peak).
 - New diag rows: Title and Punch In. The iPhone gate is next milestone.
 
+## Dec 14: Artie jogs in the 3D game (Codex, Claude, Rami)
+- Rami approved Codex's Jog, Sprint and Surprised face on the Artie review page.
+- In the 3D game, walk 8 seconds without a hit and Artie breaks into a jog, mug reaching out and 8% faster. A hit or a real stop drops him back to a walk.
+- Walk and Jog swap at the same foot phase, so his feet don't skate. Sprint waits for the energy drink.
+- Next: Rami plays it, then Codex job 2 (more idles and level-ups).
+
 ## Dec 14: cast comparison page
 - New dev page `dev/characters/`: each character's 2D sprite (with older versions) next to its 3D Phone and High models, every animation, camera angles and slow motion.
 - Inspired by Rami's ChatGPT Artie motion demo. It reads the models straight from the 3D dev pages, so it updates itself as new models land.

@@ -48,7 +48,7 @@
     loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
   const resetGates=captureDoors(room);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
-    walking:false,xp:0,level:1,need:level.first,mercy:0};
+    walking:false,clean:0,still:0,jogging:false,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[];
   const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
@@ -196,11 +196,17 @@
     if (!ui.running || celebration>0) return;
     const length=Math.hypot(x,y), px=hero.x,pz=hero.z;
     if (length>view.deadZone) {
-      const step=hero.speed*run.slow/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow
+      const jog=hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
+      const step=hero.speed*jog*run.slow/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.walking=hero.x!==px||hero.z!==pz;
     if (hero.walking) hero.face=Math.atan2(hero.x-px,hero.z-pz);
+    // Walk clean for a while and Artie breaks into a jog. A short pause
+    // (bumping a desk, a thumb slip) doesn't count as stopping.
+    if (hero.walking) {hero.clean+=dt;hero.still=0;}
+    else if ((hero.still+=dt)>player.jogGrace) hero.clean=0;
+    hero.jogging=hero.clean>=player.jogAfter;
   }
 
   // Reuse slots for the entire run. At capacity, bank additional XP in an existing gem.
@@ -276,6 +282,7 @@
   function hurt(b) {
     if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
     hero.mercy=player.mercy/1000;
+    hero.clean=0;hero.jogging=false;
     rig.play('Hurt');
     if (hero.hp<=0) {showChoices(true,b.kind);return true;}
     return false;
@@ -440,8 +447,8 @@
   if (bills.length>1) run.init(bills[1],'snackAttack');
   gems.push({x:0,z:0,age:0});
   renderer.compile(scene,camera);
-  for (const name of ['Idle','Walking','Hurt','Level-up','Idle']) {
-    hero.walking=name==='Walking'||name==='Hurt';
+  for (const name of ['Idle','Walking','Jog','Hurt','Level-up','Idle']) {
+    hero.walking=name==='Walking'||name==='Jog'||name==='Hurt';hero.jogging=name==='Jog';
     rig.play(name);
     rig.tick(hero,1/60,name==='Level-up');
     draw(); await frame();

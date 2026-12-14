@@ -20,10 +20,22 @@ window.createArtie = function({scene}, game) {
   const level = actions['Level-up'].setLoop(T.LoopOnce, 1);
   actions.Hurt.setLoop(T.LoopOnce, 1);
   let current;
+  // Walk and Jog swap at the same foot phase, and warp their cadence through
+  // the 0.2 s fade so the planted foot doesn't skate (Codex job 1 notes).
+  const strides = {Walking: 1, Jog: 1};
   function play(name) {
     carry.restore();
     if (name === 'Hurt') return actions.Hurt.reset().play();
     if (name === current) return;
+    if (strides[name] && strides[current]) {
+      const from = actions[current], to = actions[name];
+      const phase = from.time / from.getClip().duration % 1;
+      to.reset().play();
+      to.time = phase * to.getClip().duration;
+      to.crossFadeFrom(from, .2, true);
+      current = name;
+      return;
+    }
     if (name === 'Level-up' || current === 'Level-up') mixer.stopAllAction();
     else if (current) actions[current].fadeOut(.15);
     actions[name].reset().play();
@@ -31,11 +43,16 @@ window.createArtie = function({scene}, game) {
     current = name;
   }
   function tick(hero, dt, celebrating) {
-    play(celebrating && level.isRunning() ? 'Level-up' : hero.walking && !celebrating ? 'Walking' : 'Idle');
+    play(celebrating && level.isRunning() ? 'Level-up' : hero.walking && !celebrating ?
+      (hero.jogging ? 'Jog' : 'Walking') : 'Idle');
     root.position.set(hero.x,0,hero.z);
     root.rotation.y = hero.face;
     mixer.update(dt);
-    carry.apply(current);
+    // Jog keeps its baked mug reach. While it fades in or out, ease the Carry IK.
+    const jog = current === 'Level-up' ? 0 : actions.Jog.isRunning() ? actions.Jog.getEffectiveWeight() : 0;
+    if (jog >= .999) carry.apply('Jog');
+    else if (jog > 0) carry.apply('Blend', jog);
+    else carry.apply(current);
   }
   return {play, tick, root, duration:level.getClip().duration};
 };

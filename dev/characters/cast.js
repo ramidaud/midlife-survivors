@@ -12,9 +12,9 @@
 window.CAST = [
   {
     id: 'artie', name: 'Artie', role: 'The 9-to-5er (hero)', kind: 'artie',
-    status: '3D gameplay rig with Walk, Jog, Sprint, Idle, Hurt and Level-up. Jog and Sprint are in review and not in the run yet.',
+    status: '3D gameplay rig with Walk, Jog, Sprint, Idle, Hurt and Level-up. Jog is in the run (8 s without a hit). Sprint waits for the energy drink.',
     models: [
-      { label: 'Gameplay rig', note: 'Phone and High both use this one', url: '../stress-3d/models/artie-game.glb', carry: true },
+      { label: 'Gameplay rig', note: 'Phone and High both use this one', url: '../play-3d/models/artie-game.glb', carry: true },
       { label: 'Close-up rig', note: 'Title screen and close shots', url: '../play-3d/models/artie-closeup.glb' }
     ],
     // Close-up v07 only has Idle, Walking and Running.
