@@ -1832,8 +1832,10 @@ window.createOffice = function(stage, quality) {
         }
       }
 
-      // 3. Server Room overhead cable trays
-      for (const t of c.trays || []) {
+      // 3. Server Room overhead cable trays. Off by default (Dec 14, Rami):
+      // with no ceiling they read as floating beams that slice the room at the
+      // game camera. ?trays=1 brings them back for comparison.
+      for (const t of urlParams.get('trays') === '1' ? c.trays || [] : []) {
         merge.addBox(t.w, 0.08, t.d, t.x, t.y, t.z, 'mat_slate_light', { tall: true });
         merge.addBox(t.w - 0.12, 0.05, t.d * 0.45, t.x, t.y + 0.06, t.z, 'mat_teal', { tall: true, outline: false });
       }
