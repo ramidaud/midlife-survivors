@@ -43,7 +43,9 @@
   const DOORS = [[-4.5, -2.5], [2.5, 4.5]];        // two 2.0 m doorways for a clean loop
 
   const state = { n: 50, zoom: 'close', finish: 'on' };
-  const uFinish = { value: 1.0 }; // Part C lighting finish uniform (1 = On, 0 = plain Soft)
+  const uFinish = { value: 1.0 };   // Part C lighting finish uniform (1 = On, 0 = plain Soft)
+  const uLoopTime = { value: 0.0 }; // Part D shared quiet-office animation clock (zero extra draw calls)
+  let clockHandMesh = null;
   let yaw = -45, yawGoal = -45; // camera at near-left (-x, +z): windows far left, door wall far right
   let testing = false;
 
@@ -168,13 +170,34 @@
   // - Optional faint warm rim light on characters (Artie + Swarm Bills)
   function patchCleanFinish(mat, opts = {}) {
     const prev = mat.onBeforeCompile;
-    const tag = 'clean-finish-' + (opts.crease ? 'c' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
+    const tag = 'clean-finish-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
     mat.onBeforeCompile = sh => {
       if (prev) prev(sh);
       sh.uniforms.uFinish = uFinish;
+      if (opts.motion) sh.uniforms.uLoopTime = uLoopTime;
+      if (opts.crease || opts.motion) {
+        let vDecl = '';
+        let vBody = '';
+        if (opts.crease) {
+          vDecl += 'attribute float aCrease;\nvarying float vCrease;\n';
+          vBody += '\nvCrease = aCrease;';
+        }
+        if (opts.motion) {
+          vDecl += 'attribute float aMotion;\nuniform float uLoopTime;\n';
+          // aMotion == 1.0: jammed copier zigzag paper occasional subtle twitch
+          // aMotion == 2.0: window venetian blinds gentle AC breeze sway
+          vBody += `\nif (aMotion > 0.5 && aMotion < 1.5) {
+            float burst = smoothstep(0.62, 0.96, sin(uLoopTime * 1.15));
+            float tw = sin(uLoopTime * 19.0 + transformed.z * 10.0) * 0.011 * burst * smoothstep(0.04, 0.65, transformed.y);
+            transformed.x += tw;
+            transformed.y += tw * 0.45;
+          } else if (aMotion > 1.5) {
+            transformed.z += sin(uLoopTime * 1.25 + transformed.x * 0.52) * 0.016;
+          }`;
+        }
+        sh.vertexShader = vDecl + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + vBody);
+      }
       if (opts.crease) {
-        sh.vertexShader = 'attribute float aCrease;\nvarying float vCrease;\n' +
-          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrease = aCrease;');
         sh.fragmentShader = 'uniform float uFinish;\nvarying float vCrease;\n' +
           sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, vCrease, uFinish);');
       } else {
@@ -198,8 +221,8 @@
     return mat;
   }
 
-  // Room material set (total = 7 materials, well under the 12-material limit!)
-  const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, key: 'room' });
+  // Room material set (total = 10 materials including Part D loops, under the 12-material limit!)
+  const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, motion: true, key: 'room' });
   const waterMat = new T.MeshToonMaterial({ color: col(P.water), gradientMap: toonSteps, transparent: true, opacity: 0.50 });
   const carpetMat = patchCleanFinish(new T.MeshToonMaterial({ color: col(P.carpet), gradientMap: toonSteps }), { key: 'carpet' });
   const edgeMat = new T.LineBasicMaterial({ color: col(P.navy) });
@@ -222,8 +245,8 @@
   // Static geometry merger: packs ALL opaque room/desk/landmark geometry into 1 vertex-colored draw call,
   // walk-through floor clutter (no outline, no shadow) into 1 draw call, water/glass into 1, and navy edge lines into 1.
   function makeMerger() {
-    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [];
-    const walkP = [], walkN = [], walkC = [], walkA = [];
+    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [];
+    const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [];
     const waterP = [], waterN = [];
     const edgePos = [];
     const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
@@ -242,6 +265,7 @@
     function addGeo(geo, matKey, matrix, opts = {}) {
       const isWater = matKey === 'mat_water';
       const isWalk = !!opts.walkthrough;
+      const motion = opts.motion || 0;
       const c = MAT_COLORS[matKey] || MAT_COLORS.mat_cream;
       const pos = geo.attributes.position;
       const nor = geo.attributes.normal;
@@ -259,11 +283,13 @@
           walkN.push(n.x, n.y, n.z);
           walkC.push(c.r, c.g, c.b);
           walkA.push(1.0);
+          walkM.push(0.0);
         } else {
           opaqueP.push(v.x, v.y, v.z);
           opaqueN.push(n.x, n.y, n.z);
           opaqueC.push(c.r, c.g, c.b);
           opaqueA.push(creaseAt(v.y, n.y));
+          opaqueM.push(motion);
         }
       };
       if (idx) {
@@ -300,6 +326,7 @@
         m.multiplyMatrices(placeMatrix, o.matrixWorld);
         addGeo(o.geometry, mname, m, {
           walkthrough: !!opts.walkthrough,
+          motion: opts.motion || 0,
           outline: opts.outline !== false,
           edgeAngle: opts.edgeAngle ?? 34,
         });
@@ -316,6 +343,7 @@
         geo.setAttribute('normal', new T.Float32BufferAttribute(opaqueN, 3));
         geo.setAttribute('color', new T.Float32BufferAttribute(opaqueC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(opaqueA, 1));
+        geo.setAttribute('aMotion', new T.Float32BufferAttribute(opaqueM, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -330,6 +358,7 @@
         geo.setAttribute('normal', new T.Float32BufferAttribute(walkN, 3));
         geo.setAttribute('color', new T.Float32BufferAttribute(walkC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(walkA, 1));
+        geo.setAttribute('aMotion', new T.Float32BufferAttribute(walkM, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = false;
         mesh.receiveShadow = true;
@@ -484,6 +513,7 @@
     geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
 
     // Lifted off surfaces + polygonOffset guarantees zero z-fighting / zero flicker on iPhone
+    // Part D: blink the CRT cursor sub-rect inside the shared decal shader (0 extra draw calls!)
     const mat = new T.MeshBasicMaterial({
       map: decalTex,
       transparent: true,
@@ -492,6 +522,18 @@
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     });
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.uLoopTime = uLoopTime;
+      sh.fragmentShader = 'uniform float uLoopTime;\n' + sh.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        if (vUv.x > 0.277 && vUv.x < 0.306 && vUv.y > 0.774 && vUv.y < 0.792) {
+          float blink = step(0.45, fract(uLoopTime * 0.85));
+          diffuseColor.rgb = mix(vec3(0.025, 0.125, 0.088), diffuseColor.rgb, blink);
+        }`
+      );
+    };
+    mat.customProgramCacheKey = () => 'decal-atlas-crt-blink-v1';
     const mesh = new T.Mesh(geo, mat);
     mesh.castShadow = false;
     mesh.receiveShadow = false;
@@ -499,6 +541,102 @@
     scene.add(mesh);
     HUNT.stickers = [mesh];
     return { tris: pos.length / 9 };
+  }
+
+  // ---------------------------------------------------------------- Part D: quiet office ambient loops
+  // 1) Flickering fluorescent ceiling light patch on floor (1 draw call, 2 tris)
+  // 2) Rising water cooler bubbles inside the 5-gallon jug (1 draw call, ~160 tris, GPU vertex loop)
+  // 3) Wall clock second hand that ticks toward 5:00 and snaps back, forever stuck at 4:59 (1 draw call, 2 tris)
+  function buildQuietLoops() {
+    let calls = 0, tris = 0;
+
+    // 1. Subtle flickering ceiling light patch on floor near center-right aisle
+    const patchGeo = new T.PlaneGeometry(3.2, 1.9);
+    patchGeo.rotateX(-Math.PI / 2);
+    const patchMat = new T.ShaderMaterial({
+      uniforms: { uLoopTime },
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uLoopTime; varying vec2 vUv;
+        void main(){
+          vec2 d = abs(vUv - 0.5) * 2.0;
+          float edge = smoothstep(1.0, 0.55, max(d.x, d.y));
+          float cyc = fract(uLoopTime * 0.16);
+          float dip = (cyc > 0.86 && cyc < 0.89) || (cyc > 0.91 && cyc < 0.93) ? 0.35 : 1.0;
+          float a = edge * 0.11 * dip;
+          gl_FragColor = vec4(0.98, 0.96, 0.85, a);
+        }`,
+    });
+    const patchMesh = new T.Mesh(patchGeo, patchMat);
+    patchMesh.position.set(2.4, 0.011, 2.3);
+    patchMesh.renderOrder = 1;
+    scene.add(patchMesh);
+    calls++; tris += 2;
+
+    // 2. Water cooler bubbles rising slowly inside the translucent 5-gallon jug at (9.55, 1.08..1.52, -1.25)
+    const bGeoSrc = new T.SphereGeometry(0.022, 6, 5);
+    const bPos = [], bOff = [], bPhase = [];
+    const bOffsets = [
+      [0.03, 0.02, 0.00], [-0.04, -0.02, 0.22], [0.01, -0.04, 0.48],
+      [-0.02, 0.04, 0.69], [0.04, -0.01, 0.85],
+    ];
+    const srcP = bGeoSrc.attributes.position, srcI = bGeoSrc.index;
+    for (let bi = 0; bi < bOffsets.length; bi++) {
+      const bo = bOffsets[bi];
+      const sc = 0.75 + (bi % 3) * 0.22;
+      for (let k = 0; k < srcI.count; k++) {
+        const vi = srcI.getX(k);
+        bPos.push(srcP.getX(vi) * sc, srcP.getY(vi) * sc, srcP.getZ(vi) * sc);
+        bOff.push(bo[0], bo[1], 0);
+        bPhase.push(bo[2]);
+      }
+    }
+    bGeoSrc.dispose();
+    const bubGeo = new T.BufferGeometry();
+    bubGeo.setAttribute('position', new T.Float32BufferAttribute(bPos, 3));
+    bubGeo.setAttribute('aOff', new T.Float32BufferAttribute(bOff, 3));
+    bubGeo.setAttribute('aPhase', new T.Float32BufferAttribute(bPhase, 1));
+    const bubMat = new T.ShaderMaterial({
+      uniforms: { uLoopTime },
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `attribute vec3 aOff; attribute float aPhase; uniform float uLoopTime; varying float vFade;
+        void main(){
+          float t = fract(uLoopTime * 0.24 + aPhase);
+          vFade = smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.82, 1.0, t));
+          vec3 p = position + vec3(aOff.x + sin(t * 6.283 + aPhase * 12.0) * 0.012, t * 0.42, aOff.y);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: `varying float vFade; void main(){ gl_FragColor = vec4(0.96, 0.98, 0.94, 0.68 * vFade); }`,
+    });
+    const bubMesh = new T.Mesh(bubGeo, bubMat);
+    bubMesh.position.set(9.55, 1.08, -1.25);
+    bubMesh.renderOrder = 3;
+    scene.add(bubMesh);
+    calls++; tris += bPos.length / 9;
+
+    // 3. Wall clock second hand pivoted at center of hero 4:59 wall clock (9.968, 2.02, -0.95)
+    const handGeo = new T.PlaneGeometry(0.026, 0.42);
+    handGeo.translate(0, 0.16, 0); // pivot near bottom end so tip reaches toward clock rim
+    handGeo.rotateY(-Math.PI / 2); // face -X into the room
+    const handMat = new T.MeshBasicMaterial({
+      color: col(P.russet),
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+    });
+    clockHandMesh = new T.Mesh(handGeo, handMat);
+    clockHandMesh.position.set(9.968, 2.02, -0.95);
+    clockHandMesh.renderOrder = 3;
+    scene.add(clockHandMesh);
+    HUNT.stickers.push(clockHandMesh);
+    calls++; tris += 2;
+
+    return { calls, tris: Math.round(tris), materials: 3 };
   }
 
   // ---------------------------------------------------------------- 3-layer parallax city skyline outside left windows
@@ -652,9 +790,9 @@
     for (let x = ROOM.x0; x <= ROOM.x1 + 0.01; x += 2.5) {
       merger.addBox(0.14, 1.37, wallT + 0.02, x, 0.88, ROOM.z0 - wallT / 2, 'mat_slate_light');
     }
-    // Tilted venetian blinds along top band of window bay (leaves lower 75% open for the 3-layer city!)
+    // Tilted venetian blinds along top band of window bay (motion=2 for gentle Part D AC breeze sway)
     for (let y = 1.92; y < 2.22; y += 0.14) {
-      merger.addBox(W - 0.16, 0.025, 0.05, 0, y, ROOM.z0 + 0.01, 'mat_cream', { outline: false });
+      merger.addBox(W - 0.16, 0.025, 0.05, 0, y, ROOM.z0 + 0.01, 'mat_cream', { outline: false, motion: 2 });
     }
     block(ROOM.x0 - 1, ROOM.x1 + CORRIDOR + 1, ROOM.z0 - 1, ROOM.z0);
 
@@ -747,7 +885,7 @@
     // 6. Place the 3 landmarks, messy break area, coat rack, archive stacks, plants & dead plant (World Rules!)
     placeProp('prop_wilted_plant', -4.4 - 0.72, 0.76, 4.5 + 0.14, 0.3, null);
     placeProp('landmark_copier',       3.2,  0,  4.4,  0,            [0.46, 0.42]);
-    placeProp('landmark_copier_paper', 3.2,  0,  4.4,  0,            null);
+    placeProp('landmark_copier_paper', 3.2,  0,  4.4,  0,            null, { motion: 1 });
     placeProp('landmark_mailsorter',  -8.35, 0, -6.35, 0,            [0.88, 0.36]);
     placeProp('landmark_cooler',       9.55, 0, -1.25, -Math.PI / 2, [0.30, 0.54]);
 
@@ -778,17 +916,18 @@
     const built = merger.finalize();
     scene.add(built.group);
 
-    // 7. Add shared sticker sheet (1 draw call) and 3-layer parallax city skyline (3 draw calls)
+    // 7. Add shared sticker sheet (1 draw call), 3-layer parallax city skyline (3 draw calls), and Part D quiet loops (3 draw calls)
     const decals = buildDecals(decalTex);
     buildSkyline(skyTex);
+    const loops = buildQuietLoops();
 
-    // Room draw calls: built (4: opaque + walkthrough + water + edges) + 2 floors + 1 decals + 3 skyline = 10 draw calls!
-    // Close screen covers ~77 m² of the 280 m² office (~27.5%), plus 4 floor memos
+    // Room draw calls: built (4: opaque + walkthrough + water + edges) + 2 floors + 1 decals + 3 skyline + 3 loops = 13 draw calls!
+    // Room materials: 7 base + 3 loops = 10 materials (limit 12)!
     const totalRoomObjects = placedObjects + 4;
     const perScreen = Math.round((totalRoomObjects * 77) / 280);
-    roomMetrics.calls = built.calls + 2 + 1 + 3;
-    roomMetrics.tris = built.tris + 4 + decals.tris + 6;
-    roomMetrics.materials = 7;
+    roomMetrics.calls = built.calls + 2 + 1 + 3 + loops.calls;
+    roomMetrics.tris = built.tris + 4 + decals.tris + 6 + loops.tris;
+    roomMetrics.materials = 7 + loops.materials;
     roomMetrics.objects = totalRoomObjects;
     roomMetrics.perScreen = perScreen;
     budgetNote.innerHTML =
@@ -1121,6 +1260,22 @@
     }
     if (!HUNT.artieStill) M.mixer.update(dt);
     M.swarmTime.value += dt;
+    uLoopTime.value += dt;
+    // Wall clock second hand: ticks 56s -> 57s -> 58s -> 59s, strains toward 12, then snaps back to 56s (never hits 5:00!)
+    if (clockHandMesh) {
+      const cyc = uLoopTime.value % 4.0;
+      const stepSec = Math.floor(cyc);
+      const frac = cyc - stepSec;
+      let sec = 56 + stepSec;
+      if (stepSec === 3) {
+        // Strains slightly past 59 then recoils back toward 56
+        sec = frac < 0.55 ? 59.0 + Math.sin(frac * 14.0) * 0.18 : 59.0 - ((frac - 0.55) / 0.45) * 3.0;
+      } else {
+        sec += Math.min(1, frac * 6.0) * 0.08;
+      }
+      // Rotate around X axis (since clock faces -X): 60s = 0 rad (straight up), 56s = +24 deg toward -Z
+      clockHandMesh.rotation.x = (60.0 - sec) * (Math.PI / 30.0);
+    }
   }
 
   // ---------------------------------------------------------------- zero-allocation ring buffer frame meter
