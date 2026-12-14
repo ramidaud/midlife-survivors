@@ -20,6 +20,7 @@
     ['res', 'Lower resolution (1.5x)'],
     ['bills', 'Bills not drawn'],
     ['events', 'No weapons or payoffs'],
+    ['lamps', 'Lamps off'],
     ['late', 'Age 58 crowd'],
     ['blank', 'Empty screen'],
   ];
@@ -30,6 +31,7 @@
     r.shadowMap.autoUpdate = key !== 'shadows';
     P.crowd.mesh.visible = key !== 'bills';
     P.D.noEvents = key === 'events';
+    if (P.room && P.room.setLampsEnabled) P.room.setLampsEnabled(key !== 'lamps');
     P.D.noTilt = key === 'tilt';
     P.D.blank = key === 'blank';
     const ratio = key === 'res' ? 1.5 : 0;
