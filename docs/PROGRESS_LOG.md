@@ -2809,3 +2809,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Codex's gameplay Artie: 20 bones, 4,989 triangles, 830 KB, with v07's walk and idle baked straight across, and a level forward carry layered on top.
 - Claude checked the comparison page at laptop and phone sizes: both rigs load and stay in sync, no errors. Close-up hands and face are a little simpler on the gameplay one, as expected.
 - Still waiting on Rami: the side-by-side motion approval. Nothing is merged yet.
+- Rami OK'd putting only the comparison page live: midlifesurvivors.com/dev/stress-3d/artie.html (plus the 300-Bill link `?route=1&artie=game`). Claude checked both and the old route 1 and 3 views: no errors.
