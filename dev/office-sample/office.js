@@ -51,8 +51,17 @@
   }
 
   const state = { n: 50, zoom: 'close', finish: 'on', quality: detectQuality() };
-  const uFinish = { value: 1.0 };   // Part C lighting finish uniform (1 = On, 0 = plain Soft)
-  const uLoopTime = { value: 0.0 }; // Part D shared quiet-office animation clock (zero extra draw calls)
+  const uFinish = { value: 1.0 };     // Part C lighting finish uniform (1 = On, 0 = plain Soft)
+  const uHighBoost = { value: 0.0 };  // High Part 2 lighting & material boost (1 = High, 0 = Phone)
+  const uLoopTime = { value: 0.0 };   // Part D shared quiet-office animation clock (zero extra draw calls)
+  const dummyWhiteTex = (() => {
+    const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, T.RGBAFormat);
+    t.needsUpdate = true;
+    return t;
+  })();
+  const uHighWoodTex = { value: dummyWhiteTex };
+  let highCarpetTex = null, highWoodTex = null;
+  let currentShadowSize = 2048;
   let clockHandMesh = null;
   let highSpinChair = null;
   let sharedDecalMat = null;
@@ -178,23 +187,37 @@
     mat_crt:         col(P.crt),
   };
 
-  // Part C lighting finish patch for MeshToonMaterial:
-  // - Navy-tinted shadows instead of grey (when direct sun light is shadowed)
+  // Part C + High Part 2 lighting & material finish patch for MeshToonMaterial:
+  // - Navy-tinted shadows instead of grey (deepened on High when uHighBoost == 1)
   // - Optional baked floor/crease darkening (aCrease vertex attribute on static room geometry)
-  // - Optional faint warm rim light on characters (Artie + Swarm Bills)
+  // - Optional faint warm rim light on characters (stronger warm rim on High)
+  // - High-only 2x stylized wood grain on oak surfaces + subtle Clean 3D satin paper sheen (zero change on Phone!)
   function patchCleanFinish(mat, opts = {}) {
     const prev = mat.onBeforeCompile;
-    const tag = 'clean-finish-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
+    const tag = 'clean-finish-' +
+      (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.rim ? 'r' : '') +
+      (opts.roomTex ? 't' : '') + (opts.deskWood ? 'd' : '') + (opts.paperSheen ? 'p' : '') +
+      (opts.key || 'std');
     mat.onBeforeCompile = sh => {
       if (prev) prev(sh);
       sh.uniforms.uFinish = uFinish;
+      sh.uniforms.uHighBoost = uHighBoost;
       if (opts.motion) sh.uniforms.uLoopTime = uLoopTime;
-      if (opts.crease || opts.motion) {
+      if (opts.roomTex || opts.deskWood) sh.uniforms.uHighWoodTex = uHighWoodTex;
+
+      if (opts.crease || opts.motion || opts.roomTex || opts.deskWood) {
         let vDecl = '';
         let vBody = '';
         if (opts.crease) {
           vDecl += 'attribute float aCrease;\nvarying float vCrease;\n';
           vBody += '\nvCrease = aCrease;';
+        }
+        if (opts.roomTex) {
+          vDecl += 'attribute float aMatType;\nvarying float vMatType;\nvarying vec3 vWPos;\n';
+          vBody += '\nvMatType = aMatType;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;';
+        } else if (opts.deskWood) {
+          vDecl += 'varying vec3 vWPos;\nvarying vec3 vWNorm;\n';
+          vBody += '\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWNorm = normalize(mat3(modelMatrix) * objectNormal);';
         }
         if (opts.motion) {
           vDecl += 'attribute float aMotion;\nuniform float uLoopTime;\n';
@@ -211,32 +234,64 @@
         }
         sh.vertexShader = vDecl + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + vBody);
       }
+
+      let fDecl = 'uniform float uFinish;\nuniform float uHighBoost;\n';
+      let fColor = '';
       if (opts.crease) {
-        sh.fragmentShader = 'uniform float uFinish;\nvarying float vCrease;\n' +
-          sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, vCrease, uFinish);');
-      } else {
-        sh.fragmentShader = 'uniform float uFinish;\n' + sh.fragmentShader;
+        fDecl += 'varying float vCrease;\n';
+        fColor += '\nfloat msCrease = mix(vCrease, vCrease * vCrease, uHighBoost * 0.65);\ndiffuseColor.rgb *= mix(1.0, msCrease, uFinish);';
       }
-      // Shift shadowed toon fill toward deep devlog navy instead of flat grey (+ optional faint warm rim on characters)
+      if (opts.roomTex) {
+        fDecl += 'uniform sampler2D uHighWoodTex;\nvarying float vMatType;\nvarying vec3 vWPos;\n';
+        fColor += `\nif (uHighBoost > 0.5 && vMatType > 0.5 && vMatType < 1.5) {
+          vec3 wGrain = texture2D(uHighWoodTex, vWPos.xz * 0.72 + vec2(vWPos.y * 0.25, 0.0)).rgb;
+          diffuseColor.rgb *= mix(vec3(1.0), wGrain * 1.08, 0.88);
+        }`;
+      } else if (opts.deskWood) {
+        fDecl += 'uniform sampler2D uHighWoodTex;\nvarying vec3 vWPos;\nvarying vec3 vWNorm;\n';
+        fColor += `\nif (uHighBoost > 0.5 && vWNorm.y > 0.78 && vWPos.y > 0.66 && vWPos.y < 0.78) {
+          vec3 wGrain = texture2D(uHighWoodTex, vWPos.xz * 0.78).rgb;
+          diffuseColor.rgb *= mix(vec3(1.0), wGrain * 1.07, 0.52);
+        }`;
+      }
+      sh.fragmentShader = fDecl + (fColor
+        ? sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + fColor)
+        : sh.fragmentShader);
+
+      // Shift shadowed toon fill toward deep devlog navy (+ High deeper navy, stronger warm rim, crisp paper sheen)
       sh.fragmentShader = sh.fragmentShader.replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
         float msShadow = 1.0 - smoothstep(0.02, 0.22, dot(reflectedLight.directDiffuse, vec3(0.3333)));
-        vec3 msNavyTint = vec3(0.56, 0.66, 1.12);
-        reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, reflectedLight.indirectDiffuse * msNavyTint, msShadow * uFinish * 0.78);` +
+        vec3 msNavyTint = mix(vec3(0.56, 0.66, 1.12), vec3(0.36, 0.48, 1.18), uHighBoost);
+        float msShadowAmt = mix(0.78, 0.94, uHighBoost);
+        reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, reflectedLight.indirectDiffuse * msNavyTint, msShadow * uFinish * msShadowAmt);` +
         (opts.rim
           ? `\n        float msNdv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
         float msRim = smoothstep(0.45, 0.78, 1.0 - msNdv) * smoothstep(-0.15, 0.55, normal.y + 0.35);
-        reflectedLight.directDiffuse += vec3(0.95, 0.88, 0.68) * msRim * 0.26 * uFinish;`
+        float msRimAmt = mix(0.26, 0.52, uHighBoost);
+        reflectedLight.directDiffuse += vec3(0.97, 0.90, 0.72) * msRim * msRimAmt * uFinish;`
+          : '') +
+        (opts.roomTex
+          ? `\n        if (uHighBoost > 0.5 && vMatType > 1.5) {
+          float pSpec = step(0.62, dot(normal, normalize(vViewPosition + vec3(-0.35, 0.75, -0.45))));
+          reflectedLight.directDiffuse += vec3(0.98, 0.96, 0.88) * pSpec * 0.11 * uFinish;
+        }`
+          : '') +
+        (opts.paperSheen
+          ? `\n        if (uHighBoost > 0.5) {
+          float bSpec = step(0.66, dot(normal, normalize(vViewPosition + vec3(-0.35, 0.75, -0.45))));
+          reflectedLight.directDiffuse += vec3(0.98, 0.96, 0.88) * bSpec * 0.10 * uFinish;
+        }`
           : '')
       );
     };
-    mat.customProgramCacheKey = () => tag;
+    mat.customProgramCacheKey = () => tag + (mat.map ? '-m' : '-c');
     return mat;
   }
 
-  // Room material set (total = 10 materials including Part D loops, under the 12-material limit!)
-  const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, motion: true, key: 'room' });
+  // Room material set (total = 10 materials on Phone, under the 12-material limit!)
+  const solidRoomMat = patchCleanFinish(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps }), { crease: true, motion: true, roomTex: true, key: 'room' });
   const waterMat = new T.MeshToonMaterial({ color: col(P.water), gradientMap: toonSteps, transparent: true, opacity: 0.50 });
   const carpetMat = patchCleanFinish(new T.MeshToonMaterial({ color: col(P.carpet), gradientMap: toonSteps }), { key: 'carpet' });
   const edgeMat = new T.LineBasicMaterial({ color: col(P.navy) });
@@ -259,8 +314,8 @@
   // Static geometry merger: packs ALL opaque room/desk/landmark geometry into 1 vertex-colored draw call,
   // walk-through floor clutter (no outline, no shadow) into 1 draw call, water/glass into 1, and navy edge lines into 1.
   function makeMerger() {
-    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [];
-    const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [];
+    const opaqueP = [], opaqueN = [], opaqueC = [], opaqueA = [], opaqueM = [], opaqueT = [];
+    const walkP = [], walkN = [], walkC = [], walkA = [], walkM = [], walkT = [];
     const waterP = [], waterN = [];
     const edgePos = [];
     const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
@@ -280,6 +335,7 @@
       const isWater = matKey === 'mat_water';
       const isWalk = !!opts.walkthrough;
       const motion = opts.motion || 0;
+      const matType = matKey === 'mat_oak' ? 1.0 : (matKey === 'mat_paper' ? 2.0 : 0.0);
       const c = MAT_COLORS[matKey] || MAT_COLORS.mat_cream;
       const pos = geo.attributes.position;
       const nor = geo.attributes.normal;
@@ -298,12 +354,14 @@
           walkC.push(c.r, c.g, c.b);
           walkA.push(1.0);
           walkM.push(0.0);
+          walkT.push(0.0);
         } else {
           opaqueP.push(v.x, v.y, v.z);
           opaqueN.push(n.x, n.y, n.z);
           opaqueC.push(c.r, c.g, c.b);
           opaqueA.push(creaseAt(v.y, n.y));
           opaqueM.push(motion);
+          opaqueT.push(matType);
         }
       };
       if (idx) {
@@ -358,6 +416,7 @@
         geo.setAttribute('color', new T.Float32BufferAttribute(opaqueC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(opaqueA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(opaqueM, 1));
+        geo.setAttribute('aMatType', new T.Float32BufferAttribute(opaqueT, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -373,6 +432,7 @@
         geo.setAttribute('color', new T.Float32BufferAttribute(walkC, 3));
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(walkA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(walkM, 1));
+        geo.setAttribute('aMatType', new T.Float32BufferAttribute(walkT, 1));
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = false;
         mesh.receiveShadow = true;
@@ -792,7 +852,8 @@
     sun.position.set(midX - 10, 24, -14);
     sun.target.position.set(midX, 0, 0);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    currentShadowSize = state.quality === 'high' ? 4096 : 2048;
+    sun.shadow.mapSize.set(currentShadowSize, currentShadowSize);
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.03;
     Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 15, bottom: -15, near: 6, far: 58 });
@@ -1053,6 +1114,120 @@
     return res;
   }
 
+  // High Part 2: soft navy contact darkening pools tucked under every piece of furniture (1 draw call, 0 real-time lights)
+  function buildHighContactShadows() {
+    const pos = [], uv = [];
+    const pools = [
+      // Desks (cx, cz, w, d)
+      [-4.4,  4.50, 2.25, 1.35],
+      [-5.0, -0.80, 2.25, 2.15],
+      [-1.6, -6.15, 2.25, 1.35],
+      [ 1.6, -0.60, 2.25, 2.15],
+      [ 6.2,  0.20, 2.25, 1.35],
+      // Landmarks, break counter, coat rack, archive boxes, plants
+      [ 3.20,  4.40, 1.32, 1.24], // copier
+      [-8.35, -6.35, 2.18, 1.06], // mail sorter
+      [ 9.55, -1.25, 0.92, 1.44], // water cooler
+      [ 9.52,  0.65, 1.08, 1.98], // break counter
+      [ 9.42,  5.25, 0.86, 0.86], // coat rack
+      [-4.85, -6.52, 1.06, 1.02], // tall archive 1
+      [ 6.85, -6.52, 1.06, 1.02], // tall archive 2
+      [ 4.35,  4.35, 0.92, 0.86], // archive 1
+      [ 2.25, -6.52, 0.92, 0.86], // archive 2
+      [ 8.85, -6.25, 0.92, 0.86], // archive 3
+      [ 9.35, -5.55, 0.78, 0.78], // dead plant
+      [ 9.35,  6.25, 0.78, 0.78], // plant 1
+      [11.40, -5.85, 0.78, 0.78], // plant 2
+      [11.40,  5.85, 0.78, 0.78], // plant 3
+    ];
+    for (let i = 0; i < pools.length; i++) {
+      const [cx, cz, w, d] = pools[i];
+      const hw = w * 0.5, hd = d * 0.5, y = 0.005;
+      const c = [
+        [cx - hw, y, cz - hd, 0, 0],
+        [cx + hw, y, cz - hd, 1, 0],
+        [cx + hw, y, cz + hd, 1, 1],
+        [cx - hw, y, cz + hd, 0, 1],
+      ];
+      for (const k of [0, 2, 1, 0, 3, 2]) {
+        pos.push(c[k][0], c[k][1], c[k][2]);
+        uv.push(c[k][3], c[k][4]);
+      }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    const mat = new T.ShaderMaterial({
+      uniforms: { uFinish },
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uFinish; varying vec2 vUv;
+        void main(){
+          vec2 p = abs(vUv - 0.5) * 2.0;
+          float d = length(max(p - vec2(0.46), 0.0)) / 0.54;
+          float a = (1.0 - smoothstep(0.0, 1.0, d)) * 0.34 * uFinish;
+          gl_FragColor = vec4(0.035, 0.055, 0.14, a);
+        }`,
+    });
+    const mesh = new T.Mesh(geo, mat);
+    mesh.renderOrder = 0;
+    return { mesh, tris: pos.length / 9 };
+  }
+
+  // High Part 2: flat late-afternoon 4:59 window light shafts on the carpet (1 draw call, NO real-time lights, neutral white balance)
+  function buildHighWindowLight() {
+    const pos = [], uv = [];
+    // Matches exact sun ray direction (+X/+Z slope ~0.71) from the 8 window bays along z = -7.0!
+    const zNear = ROOM.z0 + 0.12;
+    const zFar = ROOM.z0 + 4.35;
+    const skewX = (zFar - zNear) * 0.71;
+    const y = 0.007;
+    for (let x = ROOM.x0 + 0.18; x < ROOM.x1 - 0.5; x += 2.5) {
+      const x0 = x, x1 = x + 2.12;
+      const x0Far = Math.min(ROOM.x1 - 0.15, x0 + skewX);
+      const x1Far = Math.min(ROOM.x1 - 0.15, x1 + skewX);
+      if (x1Far - x0Far < 0.25) continue;
+      const c = [
+        [x0,    y, zNear, 0, 0],
+        [x1,    y, zNear, 1, 0],
+        [x1Far, y, zFar,  1, 1],
+        [x0Far, y, zFar,  0, 1],
+      ];
+      for (const k of [0, 2, 1, 0, 3, 2]) {
+        pos.push(c[k][0], c[k][1], c[k][2]);
+        uv.push(c[k][3], c[k][4]);
+      }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    const mat = new T.ShaderMaterial({
+      uniforms: { uFinish },
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uFinish; varying vec2 vUv;
+        void main(){
+          float side = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
+          float along = smoothstep(0.0, 0.12, vUv.y) * (1.0 - smoothstep(0.52, 1.0, vUv.y));
+          // Subtle venetian-blind shadow bars near the window sill
+          float blind = vUv.y < 0.24 ? mix(0.76, 1.0, step(0.32, fract(vUv.y * 22.0))) : 1.0;
+          float a = side * along * blind * 0.17 * mix(0.55, 1.0, uFinish);
+          gl_FragColor = vec4(0.99, 0.97, 0.89, a);
+        }`,
+    });
+    const mesh = new T.Mesh(geo, mat);
+    mesh.renderOrder = 1;
+    return { mesh, tris: pos.length / 9 };
+  }
+
   // Lazy-build ONLY the active quality level (Phone never downloads any High GLB/texture, High never downloads Phone-only GLBs!)
   async function ensureQuality(q) {
     if (qualityGroups[q]) return qualityGroups[q];
@@ -1134,11 +1309,24 @@
       const loader = new T.GLTFLoader();
       loader.setMeshoptDecoder(MeshoptDecoder);
       const texLoader = new T.TextureLoader();
-      const [deskGltf, hiPropsGltf, hiDecalTex] = await Promise.all([
+      const [deskGltf, hiPropsGltf, hiDecalTex, hiCarpet, hiWood] = await Promise.all([
         new Promise((ok, fail) => loader.load('../look-diorama/models/desk-459.glb', ok, undefined, fail)),
         new Promise((ok, fail) => loader.load('models/office-props-high.glb', ok, undefined, fail)),
         new Promise((ok, fail) => texLoader.load('textures/high-decals.png?v=1', ok, undefined, fail)),
+        new Promise((ok, fail) => texLoader.load('textures/high-carpet.png?v=1', ok, undefined, fail)),
+        new Promise((ok, fail) => texLoader.load('textures/high-wood.png?v=1', ok, undefined, fail)),
       ]);
+      hiCarpet.encoding = T.sRGBEncoding;
+      hiCarpet.wrapS = hiCarpet.wrapT = T.RepeatWrapping;
+      hiCarpet.repeat.set((ROOM.x1 - ROOM.x0) / 2.0, (ROOM.z1 - ROOM.z0) / 2.0);
+      hiCarpet.anisotropy = 4;
+      highCarpetTex = hiCarpet;
+
+      hiWood.encoding = T.sRGBEncoding;
+      hiWood.wrapS = hiWood.wrapT = T.RepeatWrapping;
+      hiWood.anisotropy = 4;
+      highWoodTex = hiWood;
+      uHighWoodTex.value = hiWood;
 
       const grp = new T.Group();
 
@@ -1148,7 +1336,7 @@
       deskGltf.scene.traverse(o => { if (o.isMesh && !srcMesh) srcMesh = o; });
       const dm = srcMesh.material;
       if (dm.map) dm.map.encoding = T.sRGBEncoding;
-      const highMat = patchCleanFinish(toonOf(dm), { key: 'high-desk-28k' });
+      const highMat = patchCleanFinish(toonOf(dm), { deskWood: true, key: 'high-desk-28k' });
 
       const occupied = DESKS.filter(d => !d.empty);
       for (let i = 0; i < occupied.length; i++) {
@@ -1312,18 +1500,34 @@
       const hiDecals = buildHighDecals(hiDecalTex);
       grp.add(hiDecals.mesh);
 
+      // 5. High Part 2: soft contact darkening pools under furniture + flat late-afternoon window light patches on floor
+      const hiContact = buildHighContactShadows();
+      grp.add(hiContact.mesh);
+      const hiWinLight = buildHighWindowLight();
+      grp.add(hiWinLight.mesh);
+
       grp.visible = false;
       scene.add(grp);
       const triPerDesk = srcMesh.geometry.index ? (srcMesh.geometry.index.count / 3) : (srcMesh.geometry.attributes.position.count / 3);
       qualityGroups.high = grp;
       qualityStats.high = {
-        calls: occupied.length + built.calls + spinCalls + 1,
-        tris: Math.round(triPerDesk * occupied.length) + built.tris + spinTris + hiDecals.tris,
-        extraMats: 2,
-        mb: '4.44',
+        calls: occupied.length + built.calls + spinCalls + 3,
+        tris: Math.round(triPerDesk * occupied.length) + built.tris + spinTris + hiDecals.tris + hiContact.tris + hiWinLight.tris,
+        extraMats: 4,
+        mb: '4.52',
         objects: 72,
       };
       return grp;
+    }
+  }
+
+  function setShadowResolution(size) {
+    if (!sun || currentShadowSize === size) return;
+    currentShadowSize = size;
+    sun.shadow.mapSize.set(size, size);
+    if (sun.shadow.map) {
+      sun.shadow.map.dispose();
+      sun.shadow.map = null;
     }
   }
 
@@ -1339,8 +1543,22 @@
       await ensureQuality(q);
       state.quality = q;
       press('[data-quality]', 'quality', state.quality);
-      if (qualityGroups.phone) qualityGroups.phone.visible = (q === 'phone');
-      if (qualityGroups.high)  qualityGroups.high.visible  = (q === 'high');
+      const isHigh = q === 'high';
+      uHighBoost.value = isHigh ? 1.0 : 0.0;
+      if (isHigh && highCarpetTex) {
+        if (carpetMat.map !== highCarpetTex) {
+          carpetMat.map = highCarpetTex;
+          carpetMat.color.setHex(0xffffff);
+          carpetMat.needsUpdate = true;
+        }
+      } else if (carpetMat.map !== null) {
+        carpetMat.map = null;
+        carpetMat.color.copy(col(P.carpet));
+        carpetMat.needsUpdate = true;
+      }
+      setShadowResolution(isHigh ? 4096 : 2048);
+      if (qualityGroups.phone) qualityGroups.phone.visible = !isHigh;
+      if (qualityGroups.high)  qualityGroups.high.visible  = isHigh;
       updateBudgetNote();
       if (!isStartup) {
         renderer.compile(scene, camera);
@@ -1406,7 +1624,7 @@
       vertexColors: true,
       side: T.DoubleSide,
       gradientMap: toonSteps,
-    }), u), { rim: true, key: 'bill-swarm-r128-v2' });
+    }), u), { rim: true, paperSheen: true, key: 'bill-swarm-r128-v2' });
     const im = new T.InstancedMesh(geo, mat, MAX_BILLS);
     im.customDepthMaterial = BillSwarmMotion.makeMaterial(T, new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), u);
     const box = new T.Box3().setFromBufferAttribute(geo.attributes.position);
