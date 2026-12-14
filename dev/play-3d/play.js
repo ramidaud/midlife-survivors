@@ -12,6 +12,7 @@
   const test=meter.hidden ? 0 : T.MathUtils.clamp(parseInt(params.get('bills'),10)||0,0,spawn.max);
   const preview=params.get('payoff')==='1';
   const mode=$('#mode'), pay=$('#pay');
+  document.body.classList.toggle('touch',touch);
   document.body.classList.toggle('preview',preview);
   $('#trial').hidden=!preview;
   mode.textContent=preview?'Back to office':'Try payoffs';
@@ -108,20 +109,29 @@
   resize(); aim(10);
 
 
-  const keys=new Set(), stick=$('#stick'), knob=$('#stick i');
+  // Touch-zone stick (Ben's playtest, Dec 14): catch either thumb anywhere in
+  // the lower 70%. Direction is thumb vs. the stick's own base, and the base
+  // trails the thumb past the rim so turning around is instant.
+  const keys=new Set(), stick=$('#stick'), knob=$('#stick i'), rest=$('#rest');
   let pointer=null, ox,oy,sx=0,sy=0, padLatch=false;
-  function release() { pointer=null; sx=sy=0; stick.hidden=true; }
+  function release() { pointer=null; sx=sy=0; stick.hidden=true; rest.classList.remove('steering'); }
   stage.onpointerdown=e=>{
-    if (preview || !playing || pointer!==null || e.clientX>innerWidth/2) return;
+    if (preview || !playing || pointer!==null || e.clientY<innerHeight*.3) return;
     pointer=e.pointerId; stage.setPointerCapture(pointer);
     ox=e.clientX; oy=e.clientY;
     stick.style.left=ox+'px'; stick.style.top=oy+'px';
     knob.style.left=knob.style.top='50%'; stick.hidden=false;
+    rest.classList.add('steering');
   };
   stage.onpointermove=e=>{
     if (pointer!==e.pointerId) return;
-    const x=e.clientX-ox,y=e.clientY-oy,m=Math.max(view.stick,Math.hypot(x,y));
-    sx=x/m; sy=y/m;
+    let x=e.clientX-ox,y=e.clientY-oy;
+    const d=Math.hypot(x,y),r=view.stick;
+    if (d>r) {
+      ox=e.clientX-x/d*r; oy=e.clientY-y/d*r; x=x/d*r; y=y/d*r;
+      stick.style.left=ox+'px'; stick.style.top=oy+'px';
+    }
+    sx=x/r; sy=y/r;
     knob.style.left=50+50*sx+'%'; knob.style.top=50+50*sy+'%';
   };
   stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>{if(pointer===e.pointerId) release();};
@@ -478,7 +488,7 @@
   if (!preview) for (let i=0;i<test;i++) spawnBill(true);
   draw();
   await frame();
-  hint.textContent=touch?'Drag on the left to walk. Coffee fires automatically.':'Move with WASD, arrows or a stick. Coffee fires automatically.';
+  hint.textContent=touch?'Drag anywhere low on the screen to walk. Coffee fires automatically.':'Move with WASD, arrows or a stick. Coffee fires automatically.';
   let last=await frame(), since=last,frames=0,hitches=0,worst=0;
   if (preview) {hint.hidden=true;arrange(1);}
   playing=true; hud(); $('#curtain').hidden=true;
