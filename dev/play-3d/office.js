@@ -35,8 +35,8 @@ window.createOffice = function(stage, quality) {
   const uHeroPos = { value: new T.Vector3(0, 0.90, 0) };
 
   let sharedDecalMat = null;
-  let highDecalMat = null;
-  let windowMat = null;
+  let richSignsMat = { phone: null, high: null };
+  let execSkylineMat = { phone: null, high: null };
   let catalog = {};
   const qualityGroups = { phone: null, high: null };
   const gateVisuals = new Map();
@@ -493,6 +493,26 @@ window.createOffice = function(stage, quality) {
     floorScuff:    [520,  1288, 496, 240],
   };
 
+  // 4x4 grid coordinates inside rich-signs-{phone,high}.png (Nano Banana 3 illustrations)
+  const RICH_ATLAS = {
+    nbHangCat:      [0,    0,    512, 512],
+    nbMandatoryFun: [512,  0,    512, 512],
+    nbFounder:      [1024, 0,    512, 512],
+    nbNoFish:       [1536, 0,    512, 512],
+    nbServerScreen: [0,    512,  512, 512],
+    nbSynergySlide: [512,  512,  512, 512],
+    nbMoraleGauge:  [1024, 512,  512, 512],
+    nbMugSign:      [1536, 512,  512, 512],
+    nbWallClock:    [0,    1024, 512, 512],
+    nbLobbyCrest:   [512,  1024, 512, 512],
+    nbLabelFood:    [1024, 1024, 512, 512],
+    nbCouldBeEmail: [1536, 1024, 512, 512],
+    nbSupplyCloset: [0,    1536, 512, 512],
+    nbTicketBooth:  [512,  1536, 512, 512],
+    nbExecSuite:    [1024, 1536, 512, 512],
+    nbOutOfOrder:   [1536, 1536, 512, 512],
+  };
+
   function makeDecalBuilder(atlasMap = ATLAS, size = 2048) {
     const pos = [], nor = [], uv = [];
     const mat4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
@@ -580,23 +600,46 @@ window.createOffice = function(stage, quality) {
   // ---------------------------------------------------------------- build 6 real animated age-gated doors
   function makeGateSignCanvas(label, age) {
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 160;
+    c.width = 512; c.height = 176;
     const ctx = c.getContext('2d');
+    // Layered riveted enamel gate header with caution stripes & bold age badge
     ctx.fillStyle = '#171C35';
-    ctx.fillRect(0, 0, 512, 160);
-    ctx.strokeStyle = '#F2D7A1';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(8, 8, 496, 144);
+    ctx.fillRect(0, 0, 512, 176);
+    // Caution stripe trim along top & bottom
+    ctx.fillStyle = '#303750';
+    ctx.fillRect(8, 8, 496, 160);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(12, 12, 488, 16); ctx.clip();
+    ctx.fillStyle = '#F2D7A1';
+    for (let x = -24; x < 530; x += 28) {
+      ctx.beginPath(); ctx.moveTo(x, 28); ctx.lineTo(x + 14, 28); ctx.lineTo(x + 24, 12); ctx.lineTo(x + 10, 12); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    // Main teal header + cream title panel
     ctx.fillStyle = '#3E7775';
-    ctx.fillRect(14, 14, 484, 52);
+    ctx.fillRect(14, 30, 484, 46);
     ctx.fillStyle = '#FFF0CF';
-    ctx.font = '700 30px Silkscreen, monospace';
+    ctx.fillRect(14, 80, 484, 82);
+    // Crisp dark navy rules & thick outer frame
+    ctx.strokeStyle = '#171C35';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, 504, 168);
+    ctx.strokeStyle = '#F2D7A1';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(10, 10, 492, 156);
+    // Corner rivets
+    for (const [rx, ry] of [[24, 46], [488, 46], [24, 148], [488, 148]]) {
+      ctx.fillStyle = '#171C35'; ctx.beginPath(); ctx.arc(rx, ry, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F2D7A1'; ctx.beginPath(); ctx.arc(rx - 1, ry - 1, 3, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`AGE ${age} ACCESS`, 256, 41);
-    ctx.fillStyle = '#F2D7A1';
-    ctx.font = '700 44px Silkscreen, monospace';
-    ctx.fillText(label, 256, 112, 468);
+    ctx.fillStyle = '#FFF0CF';
+    ctx.font = '700 28px Silkscreen, monospace';
+    ctx.fillText(`AGE ${age} SECURITY DOOR`, 256, 54);
+    ctx.fillStyle = '#171C35';
+    ctx.font = '700 46px Silkscreen, monospace';
+    ctx.fillText(label, 256, 123, 456);
     const tex = new T.CanvasTexture(c);
     tex.encoding = T.sRGBEncoding;
     return tex;
@@ -947,9 +990,11 @@ window.createOffice = function(stage, quality) {
     }
   }
 
-  // Per-chunk decals (desk stickers + wall posters + area plaques)
+  // Per-chunk decals: desk stickers (sharedDecalMat) + rich Nano Banana 3 signs/posters/screens (richSignsMat)
   function buildChunkDecals(chunk, high) {
     const b = makeDecalBuilder(ATLAS, 2048);
+    const r = makeDecalBuilder(RICH_ATLAS, 2048);
+
     for (let i = 0; i < chunk.desks.length; i++) {
       const d = chunk.desks[i];
       if (!high) {
@@ -958,7 +1003,7 @@ window.createOffice = function(stage, quality) {
         b.addDeskSticker(d, 'notepadLines', 0.18, 0.23,   0.46, 0.788, 0.16, -Math.PI / 2, -0.16, 0);
       }
       if (d.hero) {
-        b.addDeskSticker(d, 'mugSign',    0.50, 0.48,  0.44, 1.05, -0.34, 0, 0, -0.04);
+        r.addDeskSticker(d, 'nbMugSign',  0.54, 0.54,  0.44, 1.06, -0.34, 0, 0, -0.04);
         b.addDeskSticker(d, 'deskClock',  0.30, 0.16, -0.56, 0.90, -0.10, 0, 0.18, 0);
         b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
       } else if (d.style.startsWith('family')) {
@@ -977,44 +1022,61 @@ window.createOffice = function(stage, quality) {
       }
     }
 
-    // Wall-mounted posters & hero 4:59 clocks per district
+    // Wall-mounted Nano Banana 3 illustrated posters, screens, clocks & badges
     for (const dec of chunk.decals || []) {
-      const zFace = dec.z + 0.22;
-      if (dec.prop === 'birthday_banner') b.addSticker('signClub', 1.85, 0.76, dec.x, 1.85, zFace, 0, 0, 0);
-      else if (dec.prop === 'hang_cat_high') b.addSticker('printMtn', 1.25, 0.92, dec.x, 1.72, zFace, 0, 0, 0);
-      else if (dec.prop === 'kpi_frame') b.addSticker('printSkyline', 1.55, 1.04, dec.x, 1.75, zFace, 0, 0, 0);
-      else if (dec.prop === 'gauge') b.addSticker('wallClock', 1.28, 1.28, dec.x, 1.78, zFace, 0, 0, 0);
-      else if (dec.prop === 'skyline_window') b.addSticker('printSkyline', 3.40, 1.75, dec.x, 1.65, zFace, 0, 0, 0);
-      else if (dec.prop === 'founder_portrait') b.addSticker('familyPhoto', 1.10, 1.25, dec.x, 1.75, zFace, 0, 0, 0);
-      else if (dec.prop === 'wellness_fun_banner') b.addSticker('signWellness', 2.20, 0.86, dec.x, 1.85, zFace, 0, 0, 0);
+      const zFace = dec.z + 0.24;
+      if (dec.prop === 'birthday_banner') r.addSticker('nbLobbyCrest', 1.60, 1.60, dec.x, 1.72, zFace, 0, 0, 0);
+      else if (dec.prop === 'hang_cat_high') r.addSticker('nbHangCat', 1.55, 1.55, dec.x, 1.72, zFace, 0, 0, 0);
+      else if (dec.prop === 'kpi_frame') r.addSticker('nbMoraleGauge', 1.55, 1.55, dec.x, 1.72, zFace, 0, 0, 0);
+      else if (dec.prop === 'gauge') r.addSticker('nbWallClock', 1.52, 1.52, dec.x, 1.76, zFace, 0, 0, 0);
+      else if (dec.prop === 'founder_portrait') r.addSticker('nbFounder', 1.48, 1.48, dec.x, 1.72, zFace, 0, 0, 0);
+      else if (dec.prop === 'wellness_fun_banner') r.addSticker('nbMandatoryFun', 1.95, 1.65, dec.x, 1.76, zFace, 0, 0, 0);
     }
 
-    // Hero 4:59 wall clocks and signature district decals
+    // Signature district Nano Banana 3 hero artwork (bold, high-contrast, phone-readable at Close!)
     if (chunk.id === 'lobby') {
-      b.addSticker('wallClock', 1.38, 1.38, 6.2, 1.82, -10.55, 0, 0, 0);
-      b.addSticker('signAtrium', 1.55, 0.72, 0.0, 0.02, -5.25, -Math.PI / 2, 0, 0);
+      r.addSticker('nbLobbyCrest',   1.65, 1.65,  4.90, 1.76, -10.52, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.56, 1.56,  8.60, 1.78, -10.52, 0, 0, 0);
+      r.addSticker('nbSupplyCloset', 0.92, 0.92, -8.30, 1.48,   2.80, 0, Math.PI / 2, 0);
     } else if (chunk.id === 'bullpen') {
-      b.addSticker('wallClock', 1.34, 1.34, 52.18, 1.82, -4.5, 0, -Math.PI / 2, 0);
-      b.addSticker('signAccounts', 1.50, 0.70, 22.8, 0.02, -1.9, -Math.PI / 2, 0, 0);
+      r.addSticker('nbWallClock',    1.54, 1.54, 52.16, 1.78,  -4.50, 0, -Math.PI / 2, 0);
+      r.addSticker('nbHangCat',      1.48, 1.48, 52.16, 1.72,   1.80, 0, -Math.PI / 2, 0);
+      r.addSticker('nbCouldBeEmail', 1.38, 1.38, 41.20, 1.74, -12.76, 0, 0, 0);
+    } else if (chunk.id === 'parking') {
+      r.addSticker('nbTicketBooth',  1.10, 1.10, -14.10, 1.60, -7.75, 0, 0, 0);
+      r.addSticker('nbCouldBeEmail', 1.25, 1.25, -16.30, 1.44, -13.70, 0, 0, 0);
     } else if (chunk.id === 'breakroom') {
-      b.addSticker('signBreakroom', 1.50, 0.70, -22.4, 0.02, 2.0, -Math.PI / 2, 0, 0);
-      b.addSticker('microSign', 0.72, 0.72, -29.6, 1.68, -1.78, 0, 0, 0);
-      b.addSticker('jokeNoFish', 0.72, 0.72, -27.2, 1.68, -1.78, 0, 0, 0);
-      b.addSticker('mugSign', 0.72, 0.72, -16.4, 1.68, -1.78, 0, 0, 0);
+      r.addSticker('nbNoFish',       1.46, 1.46, -29.60, 1.74, -1.76, 0, 0, 0);
+      r.addSticker('nbLabelFood',    1.46, 1.46, -16.40, 1.74, -1.76, 0, 0, 0);
+      r.addSticker('nbMugSign',      1.38, 1.38, -22.60, 1.74, -1.76, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.44, 1.44, -14.62, 1.78,  4.80, 0, -Math.PI / 2, 0);
     } else if (chunk.id === 'server') {
-      b.addSticker('wallClock', 1.24, 1.24, 4.0, 1.82, -28.15, 0, 0, 0);
-      b.addSticker('signArchives', 1.50, 0.70, 4.0, 0.02, -21.2, -Math.PI / 2, 0, 0);
+      // Glowing retro Server Room diagnostic terminals + hero clock
+      r.addSticker('nbServerScreen', 1.68, 1.48, -1.20, 1.72, -28.14, 0, 0, 0);
+      r.addSticker('nbServerScreen', 1.68, 1.48,  6.40, 1.72, -28.14, 0, 0, 0);
+      r.addSticker('nbServerScreen', 1.68, 1.48, 14.20, 1.72, -28.14, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.46, 1.46,  2.80, 1.78, -28.14, 0, 0, 0);
     } else if (chunk.id === 'conference') {
-      b.addSticker('wallClock', 1.32, 1.32, 54.18, 1.82, 18.0, 0, -Math.PI / 2, 0);
-      b.addSticker('signMeeting', 1.50, 0.70, 40.9, 0.02, 18.5, -Math.PI / 2, 0, 0);
+      // Q4 SYNERGY projector slides directly onto all three glass-pod projector screens!
+      for (const pxCenter of [32.0, 41.0, 50.0]) {
+        r.addSticker('nbSynergySlide', 2.16, 1.20, pxCenter, 1.74, 22.30, 0, 0, 0);
+      }
+      r.addSticker('nbCouldBeEmail', 1.52, 1.52, 45.40, 1.76, 11.66, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.52, 1.52, 54.16, 1.78, 17.50, 0, -Math.PI / 2, 0);
     } else if (chunk.id === 'executive') {
-      b.addSticker('wallClock', 1.28, 1.28, 54.18, 1.82, -22.0, 0, -Math.PI / 2, 0);
-      b.addSticker('printMtn', 1.65, 1.12, 36.0, 1.78, -28.15, 0, 0, 0);
+      r.addSticker('nbExecSuite',    1.42, 1.42, 32.00, 1.76, -28.14, 0, 0, 0);
+      r.addSticker('nbMoraleGauge',  1.46, 1.46, 39.20, 1.74, -28.14, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.46, 1.46, 54.16, 1.78, -22.20, 0, -Math.PI / 2, 0);
     } else if (chunk.id === 'wellness') {
-      b.addSticker('jokeFern', 0.62, 0.62, 9.4, 0.02, 16.0, -Math.PI / 2, 0, 0);
+      r.addSticker('nbOutOfOrder',   1.22, 1.22, 14.30, 1.74, 12.64, 0, 0, 0);
+      r.addSticker('nbHangCat',      1.42, 1.42,  2.60, 1.74, 12.64, 0, 0, 0);
+      r.addSticker('nbWallClock',    1.42, 1.42, 21.74, 1.78, 16.40, 0, -Math.PI / 2, 0);
     }
 
-    return b.toMesh(sharedDecalMat);
+    return {
+      std: b.toMesh(sharedDecalMat),
+      rich: r.toMesh(richSignsMat[high ? 'high' : 'phone']),
+    };
   }
 
   // ---------------------------------------------------------------- base scene & lighting
@@ -1113,10 +1175,26 @@ window.createOffice = function(stage, quality) {
     const loader = new T.GLTFLoader();
     if (high) { await loadMeshopt(); loader.setMeshoptDecoder(MeshoptDecoder); }
 
-    const [kit, desk] = await Promise.all([
+    const texLoader = new T.TextureLoader();
+    const [kit, desk, richTex, skyTex] = await Promise.all([
       loader.loadAsync('models/campus-' + q + '.glb'),
       loader.loadAsync('models/desk-459' + (high ? '' : '-light') + '.glb'),
+      texLoader.loadAsync('textures/rich-signs-' + q + '.png'),
+      texLoader.loadAsync('textures/exec-skyline-' + q + '.jpg'),
     ]);
+    richTex.encoding = T.sRGBEncoding;
+    richTex.anisotropy = 4;
+    richSignsMat[q] = new T.MeshBasicMaterial({
+      map: richTex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    skyTex.encoding = T.sRGBEncoding;
+    skyTex.anisotropy = 4;
+    execSkylineMat[q] = new T.MeshBasicMaterial({ map: skyTex });
 
     // Optional Workshop hero props pack (built in Part B)
     let workshopProps = {};
@@ -1208,7 +1286,18 @@ window.createOffice = function(stage, quality) {
 
       chunk.add(merge.finalize().group);
       const chunkDecals = buildChunkDecals(c, high);
-      if (chunkDecals.tris > 0) chunk.add(chunkDecals.mesh);
+      if (chunkDecals.std.tris > 0) chunk.add(chunkDecals.std.mesh);
+      if (chunkDecals.rich.tris > 0) chunk.add(chunkDecals.rich.mesh);
+      // Executive Corner Office panoramic skyline window (Nano Banana 3 high-res view!)
+      if (c.id === 'executive') {
+        const win = new T.Mesh(new T.PlaneGeometry(4.80, 2.10), execSkylineMat[q]);
+        win.position.set(50.60, 1.56, -28.08);
+        chunk.add(win);
+        const winE = new T.Mesh(new T.PlaneGeometry(4.40, 2.10), execSkylineMat[q]);
+        winE.position.set(54.18, 1.56, -18.20);
+        winE.rotation.y = -Math.PI / 2;
+        chunk.add(winE);
+      }
       chunk.userData.box = new T.Box3().setFromObject(chunk);
       root.add(chunk);
     }
