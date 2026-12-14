@@ -2784,3 +2784,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Codex's fixes for the 3D test page: Bill now steps by how far he actually moves (four steps a second at full speed), so his shoes stay planted, and he slows his steps when a desk blocks him.
 - He faces Artie with a turn limit and ignores neighbours' shoves, so packed crowds stop spinning in place.
 - Claude reviewed it and Rami said land it. Test page only, so no game version bump. Next: Rami checks it on his iPhone at midlifesurvivors.com/dev/stress-3d/?route=1 (Swarm Bill, Clean 3D, Close 2×).
+
+## 2026-12-14: office sample room, Step 2 (Antigravity)
+- Antigravity added one shared sticker sheet (4:59 clocks, mug sign, CRT glow, sticky notes, coffee ring, hallway prints), a 3-layer city skyline outside the windows, and a slate-teal floor that stands out from the dark background. Soft shading is locked in.
+- It also went after the 36 ms hiccup (no new objects every frame, a calmer meter, shaders prepared at load) and added a "hitches over 25 ms" column to the Run test.
+- Room is now 9 draw calls, about 33k triangles, 7 materials and 2 MB. Claude checked it at laptop and phone sizes and put it live at midlifesurvivors.com/dev/office-sample/. Next: Rami's iPhone check of the hitch count.
