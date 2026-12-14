@@ -2913,3 +2913,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Everything from the 2D opener has a home: employee file, 401(k), what's new, devlog memo, employee pick, shift and tax, continue, shop, scores, extras, settings.
 - Punch In is one camera move from title to run, no loading screen.
 - Waiting on Rami's take before a Codex brief for play-3d.
+
+## Dec 14: cinematic title brief
+- Rami loved the 3D title mockup and wants cut-scene quality flowing into gameplay.
+- Codex step 8 brief drafted: title staged at the run's start spot in the real office, a first-launch cold open, and Punch In as one camera move into the game camera.
+- High uses the close-up v07 Artie, desk-459 and the painted kit; Phone uses the game models with the same shots. Waiting on Rami's "send".
