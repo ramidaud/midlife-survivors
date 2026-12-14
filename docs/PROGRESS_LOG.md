@@ -2765,3 +2765,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Still not steady enough on the phone, so Rami picked **Clean 3D plus the diorama's warmth, no blur**. Added it to the test page as "Warm Clean": toon steps and outlines, plus the navy model base, a warmer sun and softer shadow edges.
 - Rami still saw blocky dark smears on the floor in Warm Clean. Fix: Artie and the Bills no longer cast sun shadows (they get a soft blob shadow each, all drawn at once), and the furniture's shadows are drawn once instead of every frame. Nothing moving touches the shadow map now, so it can't smear, flicker or crawl.
 - Rami: the glitching was still about as bad, so **plain Clean 3D for now** and revisit later. Diorama and Warm Clean are parked, and CLAUDE.md doesn't change. The Antigravity brief is rewritten for plain Clean 3D (the paintings set layout, props and humor) and waits for Rami's review.
+- Rami said go on the Antigravity brief (Dec 14).

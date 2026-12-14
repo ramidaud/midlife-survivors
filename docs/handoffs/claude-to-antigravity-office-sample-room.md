@@ -1,6 +1,6 @@
 # Brief for Antigravity: build the office sample room (3D dev page)
 
-**Date:** 14 December 2026 · **From:** Claude · **To:** Antigravity · **Status:** DRAFT for Rami's review. Don't start until he says go.
+**Date:** 14 December 2026 · **From:** Claude · **To:** Antigravity · **Status:** Approved by Rami (Dec 14). Go.
 **Branch:** `gemini/office-sample` · **Log:** a tagged entry in `docs/PROGRESS_LOG.md` · **No merging.** Read `CLAUDE.md` ("Clean 3D rules", "3D engine", "World rules", "Dev pages") and `AGENTS.md` first.
 
 ## Goal
