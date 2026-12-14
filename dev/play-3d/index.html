@@ -15,6 +15,7 @@
   <div id="hud"><b id="hp"></b><span id="level"></span><span id="count"></span>
     <div id="xp"><i></i></div>
   </div>
+  <button id="mode">Try payoffs</button>
   <output id="meter" hidden></output>
 </header>
 <div id="stick" hidden><i></i></div>
@@ -22,6 +23,10 @@
   <div><button data-zoom="close" aria-pressed="true">Close</button><button data-zoom="wide">Wide</button></div>
   <div><button data-quality="phone">Phone</button><button data-quality="high">High</button></div>
 </footer>
+<section id="trial" aria-label="Payoff test" hidden>
+  <button data-size="1">1</button><button data-size="10">10</button><button data-size="50">50</button>
+  <button id="pay">Pay off</button>
+</section>
 <p id="hint"></p>
 <dialog><h1></h1>
   <div id="cards">

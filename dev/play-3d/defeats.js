@@ -1,4 +1,4 @@
-// Bill's mix from dev/defeats. Keep four draws, size the rings for a single coffee stream.
+// Bill's mix from dev/defeats. Keep four draws, including simultaneous payoffs.
 window.createDefeats = function({scene, P, col}) {
   const T = THREE, BILL_H = OFFICE.body.bill, mix = OFFICE.mix;
   const uTime = {value:0};
@@ -21,14 +21,14 @@ window.createDefeats = function({scene, P, col}) {
       vec3 p = aOrigin; vec3 sc = vec3(size); mat3 R = mat3(1.0); float u = t / life;
     #if MODE == 0
       // paper scrap: flung out, air drag, drifts down at a slow top speed while fluttering, then lies flat and shrinks away
-      float k = 4.0, e = (1.0 - exp(-k * t)) / k;
+      float k = 7.0, e = (1.0 - exp(-k * t)) / k;
       float floorY = 0.012 + seed * 0.01;
-      float y = aOrigin.y + aVel.y * e - 0.55 * (t - e);
+      float y = aOrigin.y + aVel.y * e - 1.55 * (t - e);
       p.xz += aVel.xz * e + vec2(sin(t * 9.0 + seed * 6.3), cos(t * 7.0 + seed * 4.1)) * 0.07 * smoothstep(0.0, 0.25, t);
       p.y = max(y, floorY);
       if (y > floorY) R = rotY(seed * 6.3 + t * 2.0) * rotX(t * (6.0 + seed * 8.0)) * rotZ(t * 5.0 * (seed - 0.5));
       else R = rotY(seed * 6.3) * rotX(-1.5708);
-      sc *= smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.75, 1.0, u));
+      sc *= smoothstep(-0.02, 0.015, t) * (1.0 - smoothstep(0.75, 1.0, u));
     #elif MODE == 1
       // tear drop: a little arc, then a flat puddle that dries up
       float tl = aVel.y / 4.9 * 0.5 + sqrt(max(0.0, aVel.y * aVel.y / 96.04 + aOrigin.y / 4.9));   // time to hit the floor
@@ -43,9 +43,9 @@ window.createDefeats = function({scene, P, col}) {
     #else
       // PAID stamp: slams down big, settles, sits on the carpet, fades at the end
       R = rotY(-0.785 + (seed - 0.5) * 0.6) * rotX(-1.5708);   // tilted a little, reads upright on screen
-      p.y = 0.006 + seed * 0.004;
-      sc *= vec3(1.0 + 0.6 * (1.0 - smoothstep(0.0, 0.12, t)), 1.0 + 0.6 * (1.0 - smoothstep(0.0, 0.12, t)), 1.0) * vec3(1.0, 0.5, 1.0);
-      vAlpha = smoothstep(0.0, 0.04, t) * (1.0 - smoothstep(life - 1.5, life, t));
+      p.y = 0.016 + seed * 0.008;
+      sc *= vec3(1.0 + 0.6 * (1.0 - smoothstep(0.0, 0.075, t)), 1.0 + 0.6 * (1.0 - smoothstep(0.0, 0.075, t)), 1.0) * vec3(1.0, 0.5, 1.0);
+      vAlpha = smoothstep(0.0, 0.012, t) * (1.0 - smoothstep(life - .55, life, t));
     #endif
       vec3 n = normalize(R * normal);
       vShade = abs(dot(n, LIGHT));
@@ -116,102 +116,113 @@ window.createDefeats = function({scene, P, col}) {
   }
 
   // ---------------------------------------------------------------- sound (made on the fly, no files)
-  let ac = null, noise = null, lastPoof = 0, lastSob = 0, lastStamp = 0;
+  // Group simultaneous hits into one chord and one short rising run.
+  // Keep the voice count bounded even when 50 gems reach Artie together.
+  let ac, noise, lastPop=-10, lastGem=-10, streak=0, note=0;
   function audioInit() {
-    if (ac) return;
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ac = new AC();
-    noise = ac.createBuffer(1, ac.sampleRate * 0.4, ac.sampleRate);
-    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!ac) {
+      ac = new AC();
+      noise = ac.createBuffer(1, Math.ceil(ac.sampleRate*.09), ac.sampleRate);
+      const d=noise.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    }
+    if (ac.state==='suspended') ac.resume();
   }
-  function env(g, t, a, peak, dur) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
-  function sfx(kind, count) {
-    if (!ac || ac.state !== 'running') return;
-    const t = ac.currentTime, vol = Math.min(0.5, 0.18 + 0.03 * (count || 1));
-    if (kind === 'poof' && t - lastPoof > 0.07) {          // paper burst: a short bright noise "fwump"
-      lastPoof = t;
-      const s = ac.createBufferSource(); s.buffer = noise; s.playbackRate.value = 0.8 + Math.random() * 0.4;
-      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(700, t + 0.16); f.Q.value = 0.9;
-      const g = ac.createGain(); env(g, t, 0.005, vol, 0.2);
-      s.connect(f).connect(g).connect(ac.destination); s.start(t); s.stop(t + 0.22);
+  function voice(node,t,peak,duration) {
+    const gain=ac.createGain();
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(peak,t+.003);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    node.connect(gain).connect(ac.destination);
+    node.start(t);node.stop(t+duration);
+  }
+  function tone(t,from,to,volume,duration,type='sine') {
+    const osc=ac.createOscillator();
+    osc.type=type;
+    osc.frequency.setValueAtTime(from,t);
+    osc.frequency.exponentialRampToValueAtTime(to,t+duration*.65);
+    voice(osc,t,volume,duration);
+  }
+  function pop(count) {
+    if (!ac) return;
+    const t=ac.currentTime;
+    streak=t-lastPop<mix.streak ? Math.min(6,streak+1) : 0;
+    lastPop=t;
+    const layers=count>=50 ? 6 : count>=10 ? 4 : 1;
+    for(let i=0;i<layers;i++) {
+      const pitch=2**((i*2+streak)/12);
+      tone(t+i*.016,680*pitch,95*pitch,.24/Math.sqrt(layers),.084);
     }
-    if (kind === 'squish' && t - lastStamp > 0.08) {       // stamp: a low thunk
-      lastStamp = t;
-      const o = ac.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.09);
-      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 600;
-      const g = ac.createGain(); env(g, t, 0.004, vol * 0.8, 0.12);
-      o.connect(f).connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.14);
-    }
-    if (kind === 'sob' && t - lastSob > 0.25) {            // tears: a sad little falling "waah"
-      lastSob = t;
-      const o = ac.createOscillator(); o.type = 'triangle';
-      const base = 520 + Math.random() * 120;
-      o.frequency.setValueAtTime(base, t); o.frequency.linearRampToValueAtTime(base * 1.08, t + 0.08); o.frequency.exponentialRampToValueAtTime(base * 0.55, t + 0.42);
-      const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 11; lg.gain.value = 18; lfo.connect(lg).connect(o.frequency);
-      const g = ac.createGain(); env(g, t, 0.03, vol * 0.5, 0.45);
-      o.connect(g).connect(ac.destination); o.start(t); lfo.start(t); o.stop(t + 0.47); lfo.stop(t + 0.47);
-    }
+    const paper=ac.createBufferSource();
+    paper.buffer=noise;
+    voice(paper,t,.09,.08);
+    const stamp=t+mix.stamp-mix.pop;
+    tone(stamp,225,54,.25,.125,'triangle');
+    tone(stamp+.019,980,320,.065,.045,'triangle');
+  }
+  function ding() {
+    if (!ac) return;
+    const t=ac.currentTime;
+    if(t-lastGem<.042) return;
+    note=t-lastGem<mix.streak ? Math.min(7,note+1) : 0;
+    lastGem=t;
+    const f=659.25*2**([0,2,4,7,9,12,14,16][note]/12);
+    tone(t,f,f,.085,.18);
+    tone(t,2*f,2*f,.024,.09);
   }
 
     // the four pools
     const scrap = new T.PlaneGeometry(1, 0.72);
     const drop = new T.IcosahedronGeometry(1, 0);
     const pools = {
-      paper: makePool(scrap, 256, 0),
+      paper: makePool(scrap, 512, 0),
       tears: makePool(drop, 192, 1),
-      puff: makePool(new T.IcosahedronGeometry(1, 1), 64, 2),
+      puff: makePool(new T.IcosahedronGeometry(1, 0), 192, 2),
       stamp: makePool(new T.PlaneGeometry(1.1, 0.55 * 2), 64, 3, { map: stampTexture() }),
     };
     pools.stamp.mesh.material.uniforms.uMap.value.needsUpdate = true;
   // ---------------------------------------------------------------- defeats
-  const C = { paper: col(P.paper), cream: col(P.cream), sage: col(P.sage), slateLight: col(P.slateLight), russet: col(P.russet), water: col(P.water), stampInk: col(0xb0513c) };
+  const C = { paper: col(P.paper), cream: col(P.cream), sage: col(P.sage), slateLight: col(P.slateLight), russet: col(P.russet), water: col(P.water), stampInk: col(0xe56a53) };
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   function defeat(b) {
-    const style = Math.random() < mix.cry ? 'tears' : 'mixpaid';
-    b.dying = true; b.style = style; b.t = 0;
-    b.hold = style === 'mixpaid' ? mix.flatten : mix.tears;
-    if (style === 'tears') {
-      // two streams from the eyes, scheduled into the future (the shader wakes each drop at its start time)
+    b.dying=true; b.t=0;
+    b.x=b.px; b.z=b.pz;
+  }
+  function finish(b,count) {
+    if (Math.random()<mix.cry) {
       const fx = Math.sin(b.face), fz = Math.cos(b.face), sx = fz, sz = -fx, eyeY = BILL_H * 0.72;
-      for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 7; k++) {
+      for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 4; k++) {
         const v = rnd(1.0, 1.7);
         emit(pools.tears, b.x + sx * side * 0.12 + fx * 0.14, eyeY, b.z + sz * side * 0.12 + fz * 0.14,
-          sx * side * v + fx * 0.3, rnd(1.4, 2.2), sz * side * v + fz * 0.3, now + k * 0.07, 1.3, rnd(0.028, 0.04), Math.random(), C.water);
+          sx * side * v + fx * 0.3, rnd(1.4, 2.2), sz * side * v + fz * 0.3, now + k * .012, .78, rnd(.045,.068), Math.random(), C.water);
       }
-      sfx('sob');
     }
-  }
-  function finish(b) {
-    const s = b.style;
-
-    const crying = s === 'tears';
-    burstPaper(b, crying ? 8 : 12);
-    burstPuff(b, crying ? 8 : 6, .13, 1);
-    sfx('poof');
-    if (!crying) {
-      emit(pools.stamp, b.x, 0, b.z, 0, 0, 0, now, 9, 1, Math.random(), C.stampInk);
-      sfx('squish');
-    }
+    burstPaper(b,count>10 ? 7 : 12);
+    burstPuff(b,count>10 ? 3 : 6,.15,1);
+    emit(pools.stamp,b.x,0,b.z,0,0,0,now+mix.stamp-mix.pop,mix.ink,
+      count>10 ? .72 : 1,Math.random(),C.stampInk);
   }
   function burstPaper(b, n, power) {
     power = power || 1;
     for (let k = 0; k < n; k++) {
-      const a = Math.random() * 6.283, sp = rnd(1.2, 3.4) * power;
-      emit(pools.paper, b.x, rnd(0.25, 0.6), b.z, Math.cos(a) * sp, rnd(1.5, 3.2) * power, Math.sin(a) * sp, now, rnd(1.6, 2.4), rnd(0.09, 0.15), Math.random(),
+      const a = Math.random() * 6.283, sp = rnd(2.8, 6.4) * power;
+      emit(pools.paper, b.x, rnd(0.25, 0.6), b.z, Math.cos(a) * sp, rnd(2.6, 5.6) * power, Math.sin(a) * sp, now, rnd(.62, .98), rnd(.13, .22), Math.random(),
         Math.random() < 0.8 ? C.paper : C.cream);
     }
   }
   function burstPuff(b, n, size, power) {
     for (let k = 0; k < n; k++) {
       const a = k / n * 6.283 + Math.random() * 0.5, sp = rnd(1.4, 2.2) * power;
-      emit(pools.puff, b.x, rnd(0.15, 0.45), b.z, Math.cos(a) * sp, rnd(0.2, 0.8), Math.sin(a) * sp, now, rnd(0.35, 0.5), size * rnd(0.8, 1.3), Math.random(),
+      emit(pools.puff, b.x, rnd(0.15, 0.45), b.z, Math.cos(a) * sp, rnd(0.2, 0.8), Math.sin(a) * sp, now, rnd(.13,.21), size * rnd(0.8, 1.3), Math.random(),
         Math.random() < 0.8 ? C.paper : C.cream);
     }
   }
 
 
-  return {audioInit, defeat, finish, tick(dt) {
+  return {audioInit, pop, ding, defeat, finish, tick(dt) {
     uTime.value = now += dt;
     for (const k in pools) flush(pools[k]);
   }};

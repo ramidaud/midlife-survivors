@@ -130,3 +130,12 @@ Chrome main render pass at Close, including Artie and all four defeat pools, wit
 | 300 | 24 | 376,604 | 26 | 498,418 |
 
 ready for Rami
+
+## 2026-12-14 · Bill payoff pass (Codex)
+
+- Open `dev/play-3d/?payoff=1`. Select 1, 10 or 50, then Pay off or Space. The practice group resets after 1.85 seconds. Back to office starts a fresh run. The practice room pulls in every gem without triggering level-ups.
+- Both modes use the same lethal hit. Flash, swell at 40 ms, pop at 80 ms, PAID at 120 ms and a bright bouncing gem at 200 ms. Tears fire with the paper. A grouped pop, stamp and rising pickup notes limit overlapping sounds.
+- The four effect pools now hold more paper and simpler puffs. Their combined triangle budget dropped by 768 from the table above. Movement, camera and coffee balance are unchanged.
+- Chrome checked all three counts at 390 × 844, 844 × 390 and 1366 × 768 without warnings or errors. Also checked regular play, damage and level-up. Physical iPhone performance and sound feel still need Rami's review.
+
+ready for Rami

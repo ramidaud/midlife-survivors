@@ -109,21 +109,19 @@ window.createCrowd = function(room, src, hero, bills) {
   function draw() {
     for (let i = 0; i < bills.length; i++) {
       const b = bills[i];
-      let sx = 1, sy = 1, wob = 0;
-      phase.setX(i,b.phase); tint.copy(b.flash>0 ? hit : white);
+      phase.setX(i,b.phase);
+      tint.copy(b.flash>0 ? hit : white);
+      let scale = swarmScale;
       if (b.dying) {
-        const t = b.t, s = b.style;
-        tint.copy(hit);
-        if (s === 'tears') { wob = Math.sin(t * 40) * 0.08; sy = 1 - 0.25 * Math.min(1, t / b.hold); sx = 1 + 0.08 * Math.sin(t * 25); if (t > b.hold - 0.12) { const q = (t - (b.hold - 0.12)) / 0.12; sy *= 1 - q * 0.85; sx *= 1 + q * 0.5; } }
-        else {
-          // flinch up for a beat, then pancake
-          const q = Math.min(1, t / Math.max(0.01, b.hold));
-          if (q < 0.35) { sy = 1 + 0.25 * (q / 0.35); sx = 1 - 0.1 * (q / 0.35); }
-          else { const k = (q - 0.35) / 0.65; sy = 1.25 - 1.12 * k; sx = 0.9 + 0.75 * k; }
-        }
+        const {pop,swell}=OFFICE.mix;
+        const rise=T.MathUtils.clamp((b.t-swell)/(pop-swell),0,1);
+        scale*=1+.32*rise;
+        tint.setScalar(12);
       }
-      dummy.position.set(b.px, 0, b.pz); dummy.rotation.set(0, b.face + wob, 0);
-      dummy.scale.set(swarmScale * sx, swarmScale * sy, swarmScale * sx); dummy.updateMatrix();
+      dummy.position.set(b.px, 0, b.pz);
+      dummy.rotation.set(0, b.face, 0);
+      dummy.scale.setScalar(scale);
+      dummy.updateMatrix();
       billMesh.setMatrixAt(i, dummy.matrix); billMesh.setColorAt(i, tint);
     }
     billMesh.count=bills.length;

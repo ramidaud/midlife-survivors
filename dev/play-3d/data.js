@@ -10,7 +10,9 @@ window.OFFICE = {
   spawn: {every:1400, goal:150, seconds:180, max:300}, // step 1 brief, live count including replacements
   body: {hero:1.75, bill:1.75*36/64, heroRadius:.30, billRadius:.22, spacing:.45}, // office-sample visual heights and footprints in metres
   start: {x:-1.4, z:1.2, face:-.45}, // office-sample open aisle, angled toward camera
-  mix: {cry:.25, tears:.6, flatten:.16, flash:.1}, // defeats.js mix + short hit feedback in seconds
+  // Payoff timeline from Rami's Dec 14 review, seconds after lethal contact.
+  mix: {cry:.25, flash:.1, swell:.04, pop:.08, stamp:.12, gem:.20, ink:1.4,
+        jump:.28, pull:.45, reset:1.85, streak:.85},
   // Slice-only rendering, steering and test settings (no 2D equivalents).
   view: {close:8, wide:12, elevation:40, follow:.13, stick:44, deadZone:.25},
   navigation: {cell:.25, push:.8, turn:Math.PI*2, blend:.045},

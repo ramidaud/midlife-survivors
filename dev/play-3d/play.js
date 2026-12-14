@@ -9,6 +9,17 @@
   const meter=$('#meter'), stage=$('#stage'), hint=$('#hint'), sheet=$('dialog');
   meter.hidden=params.get('meter')!=='1';
   const test=meter.hidden ? 0 : T.MathUtils.clamp(parseInt(params.get('bills'),10)||0,0,spawn.max);
+  const preview=params.get('payoff')==='1';
+  const mode=$('#mode'), pay=$('#pay');
+  document.body.classList.toggle('preview',preview);
+  $('#trial').hidden=!preview;
+  mode.textContent=preview?'Back to office':'Try payoffs';
+  mode.onclick=()=>{
+    const url=new URL(location.href);
+    if (preview) url.searchParams.delete('payoff');
+    else url.searchParams.set('payoff','1');
+    location.href=url;
+  };
   const room=createOffice(stage,quality);
   const {scene,camera,renderer,bounds}=room;
   const loader=new T.GLTFLoader();
@@ -88,7 +99,7 @@
   let pointer=null, ox,oy,sx=0,sy=0, padLatch=false;
   function release() { pointer=null; sx=sy=0; stick.hidden=true; }
   stage.onpointerdown=e=>{
-    if (!playing || pointer!==null || e.clientX>innerWidth/2) return;
+    if (preview || !playing || pointer!==null || e.clientX>innerWidth/2) return;
     pointer=e.pointerId; stage.setPointerCapture(pointer);
     ox=e.clientX; oy=e.clientY;
     stick.style.left=ox+'px'; stick.style.top=oy+'px';
@@ -180,17 +191,24 @@
     scene.add(mesh); return mesh;
   }
   const stones=instances(new T.OctahedronGeometry(gem.size/pixels),gem.color,spawn.max);
+  // r128 sizes lazy color buffers from the current draw count, initially zero.
+  stones.instanceColor=new T.InstancedBufferAttribute(new Float32Array(spawn.max*3),3).setUsage(T.DynamicDrawUsage);
   const splashes=instances(new T.IcosahedronGeometry(coffee.size/pixels,1),0xef9347,spareShots.length*3);
   const dummy=new T.Object3D();
+  const glint=new T.Color(4,4,4), blue=new T.Color(1,1,1);
   function drawLoot() {
+    let visible=0;
     for (let i=0;i<gems.length;i++) {
       const g=gems[i];
-      dummy.position.set(g.x,.21+.035*Math.sin(elapsed*5+i),g.z);
+      if (g.age<0) continue;
+      const jump=Math.sin(Math.PI*Math.min(1,g.age/mix.jump));
+      dummy.position.set(g.x,.21+.035*Math.sin(elapsed*5+i)+jump*.48,g.z);
       dummy.rotation.set(0,elapsed*2+i,0);
-      dummy.scale.set(1,1.4,1);
-      dummy.updateMatrix();stones.setMatrixAt(i,dummy.matrix);
+      dummy.scale.set(1,1.4,1).multiplyScalar(1+.65*jump);
+      stones.setColorAt(visible,g.age<mix.flash ? glint : blue);
+      dummy.updateMatrix();stones.setMatrixAt(visible++,dummy.matrix);
     }
-    stones.count=gems.length; stones.instanceMatrix.needsUpdate=true;
+    stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
     for (let i=0;i<shots.length;i++) {
       const s=shots[i];
       for (let j=0;j<3;j++) {
@@ -225,22 +243,35 @@
     pool.push(list[i]);
     list[i]=list[list.length-1];list.pop();
   }
+  function payoffs(dt) {
+    let popped=0;
+    for (const b of bills) {
+      if (!b.dying) continue;
+      b.t+=dt;
+      if (b.t>=mix.pop) popped++;
+    }
+    if (!popped) return;
+    effects.pop(popped);
+    for (let i=bills.length-1;i>=0;i--) {
+      const b=bills[i];
+      if (!b.dying || b.t<mix.pop) continue;
+      effects.finish(b,popped);
+      const g=spareGems.pop();
+      if (g) {
+        g.x=b.x; g.z=b.z; g.value=gem.xp; g.pulled=false;
+        g.age=b.t-mix.gem-dt;
+        gems.push(g);
+      } else gems[0].value+=gem.xp;
+      remove(bills,i,reserve);
+    }
+  }
   function combat(dt) {
     cooldown-=dt; hero.mercy-=dt;
+    payoffs(dt);
     let nearest=null, distance=coffee.range/pixels;
     for(let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
-      if (b.dying) {
-        b.t+=dt;
-        if (b.t>=b.hold) {
-          effects.finish(b);
-          const g=spareGems.pop();
-          if (g) {g.x=b.x;g.z=b.z;g.value=gem.xp;g.pulled=false;gems.push(g);}
-          else gems[0].value+=gem.xp;
-          remove(bills,i,reserve);
-        }
-        continue;
-      }
+      if (b.dying) continue;
       const d=Math.hypot(hero.x-b.x,hero.z-b.z);
       if (d<=distance) {nearest=b;distance=d;}
       if (d<body.heroRadius+body.billRadius && hero.mercy<=0) {
@@ -268,13 +299,19 @@
       }
       if (s.left<=0) remove(shots,i,spareShots);
     }
+    collect(dt);
+  }
+  function collect(dt) {
     for (let i=gems.length-1;i>=0;i--) {
       const g=gems[i], dx=hero.x-g.x,dz=hero.z-g.z,d=Math.hypot(dx,dz);
-      if (d<gem.radius/pixels) g.pulled=true;
+      g.age+=dt;
+      if (g.age<mix.flash) continue;
+      if (preview ? g.age>=mix.pull : d<gem.radius/pixels) g.pulled=true;
       if (!g.pulled) continue;
       const step=dt*gem.speed/pixels;
       if (d>Math.max(step,player.size/(2*pixels))) {g.x+=dx*step/d;g.z+=dz*step/d;continue;}
-      if (!test) hero.xp+=g.value;
+      effects.ding();
+      if (!test && !preview) hero.xp+=g.value;
       remove(gems,i,spareGems);
       if (hero.xp>=hero.need) {
         hero.xp-=hero.need;hero.level++;
@@ -285,7 +322,66 @@
       }
     }
   }
+  // A separate practice run uses the exact same lethal hit, pools and gem paths.
+  // Arrange the crowd in screen-space rows around Artie, skipping furniture.
+  let group=1, trialTime=-1;
+  function arrange(n) {
+    group=n;
+    pressed('size',String(n));
+    while (bills.length) reserve.push(bills.pop());
+    while (gems.length) spareGems.push(gems.pop());
+    const positions=[];
+    const hx=(hero.x-cx+hero.z-cz)*S, hz=(hero.z-cz-hero.x+cx)*S;
+    for (let spacing=.83;positions.length<n;spacing*=.85) {
+      positions.length=0;
+      for(let row=-12;row<=12;row++) for(let col=-12;col<=12;col++) {
+        const u=(col+.5*(row%2))*spacing, v=row*spacing;
+        if (Math.abs(u+hx)>camera.right-.45 || Math.abs((v+hz)*sin+.22)>camera.top*.77-.38) continue;
+        if (Math.hypot(u,v*.65)<.96) continue;
+        const x=hero.x+(u-v)*S, z=hero.z+(u+v)*S;
+        if (x<bounds.x0 || x>bounds.x1 || z<bounds.z0 || z>bounds.z1 || !room.free(x,z,body.billRadius)) continue;
+        positions.push({x,z,score:u*u+v*v*.62});
+      }
+      if (spacing<.3) break;
+    }
+    positions.sort((a,b)=>a.score-b.score);
+    for (const {x,z} of positions.slice(0,n)) {
+      const b=reserve.pop();
+      Object.assign(b,{x,z,px:x,pz:z,phase:Math.random(),face:-Math.PI/4+(hero.x-x)*.13,dying:false,flash:0});
+      bills.push(b);
+    }
+    pay.textContent='Pay off '+bills.length;
+    for (const button of all('[data-size]')) button.disabled=false;
+    pay.disabled=false;
+    trialTime=-1;
+  }
+  for(const btn of all('[data-size]')) btn.onclick=()=>arrange(+btn.dataset.size);
+  pay.onclick=()=>{
+    if(!playing || trialTime>=0) return;
+    effects.audioInit();
+    for (const b of bills) effects.defeat(b);
+    trialTime=0;
+    for (const button of all('[data-size]')) button.disabled=true;
+    pay.disabled=true;
+    pay.textContent=bills.length+' paid!';
+  };
+  if (preview) {
+    addEventListener('resize',()=>{aim(10);if(trialTime<0) arrange(group);});
+    addEventListener('keydown',e=>{
+      if(e.code==='Space' && !e.repeat) {e.preventDefault();pay.click();}
+    });
+  }
   function simulate(dt) {
+    if (preview) {
+      elapsed+=dt;
+      if (trialTime>=0) {
+        trialTime+=dt;
+        payoffs(dt); collect(dt);
+        if (trialTime>=mix.reset) arrange(group);
+      }
+      effects.tick(dt); room.tick(dt); rig.tick(hero,dt,false);
+      return;
+    }
     input(dt);
     if (sheet.open) return;
     if (celebration>0) {
@@ -327,7 +423,7 @@
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
   for (let i=0;i<spawn.max;i++) spawnBill(true);
-  gems.push({x:0,z:0}); shots.push({x:0,z:0,dx:1,dz:0});
+  gems.push({x:0,z:0,age:0}); shots.push({x:0,z:0,dx:1,dz:0});
   renderer.compile(scene,camera);
   for (const name of ['Idle','Walking','Hurt','Level-up','Idle']) {
     hero.walking=name==='Walking'||name==='Hurt';
@@ -336,7 +432,7 @@
     draw(); await frame();
   }
   gems.pop(); shots.pop();
-  while (bills.length>test) reserve.push(bills.pop());
+  while (bills.length>(preview ? 0 : test)) reserve.push(bills.pop());
   const settle=performance.now();
   while (performance.now()-settle<timing.settle) {
     rig.tick(hero,1/60,false); room.tick(1/60);
@@ -344,6 +440,7 @@
   }
   hint.textContent=touch?'Drag on the left to walk. Coffee fires automatically.':'Move with WASD, arrows or a stick. Coffee fires automatically.';
   let last=await frame(), since=last,frames=0,hitches=0,worst=0;
+  if (preview) {hint.hidden=true;arrange(1);}
   playing=true; hud(); $('#curtain').hidden=true;
   document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=0;});
   function loop(now) {
