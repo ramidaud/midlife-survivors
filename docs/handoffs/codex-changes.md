@@ -1,3 +1,74 @@
+## 2026-12-14 · Codex · End of shift
+
+Review `codex/opening-desk-film` from `eacfc61e` at `dev/play-3d/?intro=desk-codex`. Reload to repeat. Hold for Rami's choice and Claude's review. No merge.
+
+[Landscape MP4](../../dev/play-3d/desk-codex/landscape.mp4) · [Portrait MP4](../../dev/play-3d/desk-codex/portrait.mp4) · [Landscape WebM](../../dev/play-3d/desk-codex/landscape.webm) · [Portrait WebM](../../dev/play-3d/desk-codex/portrait.webm)
+
+### The take
+
+Artie watches the last minute of his shift, plants his hands, stands and collects the mug. He gets one sip before the entire office catches up with him. The camera cranes over the swarm, then comes back down to the title angle. Read each strip across, starting in the top left.
+
+![Desktop, twelve frames](../../dev/play-3d/review/desk-codex/landscape.jpg)
+
+![Phone, twelve frames](../../dev/play-3d/review/desk-codex/portrait.jpg)
+
+| Full-size frames | Glasses | Stand and grip | Wide swarm |
+| --- | --- | --- | --- |
+| Desktop | [0.00 s](../../dev/play-3d/review/desk-codex/landscape-glasses.jpg) | [6.37 s](../../dev/play-3d/review/desk-codex/landscape-grip.jpg) | [9.74 s](../../dev/play-3d/review/desk-codex/landscape-swarm.jpg) |
+| Phone | [0.00 s](../../dev/play-3d/review/desk-codex/portrait-glasses.jpg) | [6.37 s](../../dev/play-3d/review/desk-codex/portrait-grip.jpg) | [9.74 s](../../dev/play-3d/review/desk-codex/portrait-swarm.jpg) |
+
+The left image shows the original v07 surfaces and the right shows the film treatment. Both use frame 1, the same head pose, camera, crop and lighting.
+
+![Original and revised face](../../dev/play-3d/review/desk-codex/face.jpg)
+
+### Workshop
+
+Blender 5.3, Cycles Metal, M1 Ultra, five samples with denoising. Editable sources live beside the checkout in `studio/3d/Workshop/desk-film/Shift-L.blend` and `Shift-P.blend`. The recipes, intermediates and comparison renders stay there. No new runtime models or changes to the masters.
+
+- The v07 working copy keeps 36 armature bones. Two-link arm and leg IK solves into baked keys alongside the hip, segmented spine, shoulders, head and eye aims. Wrist controls carry replacement palms and 30 articulated finger joints. The fingers close around the handle before the cup leaves the desk. The foot targets stay fixed. The rolled rim has a nick, a dark drip and two tapered steam curves.
+- Artie has 20 distinct non-basis shapes. The 17 imported controls cover both lids, brows, smile, frown, jaw and pucker. Cheeks, Spring and Silk add cheek volume, hair motion and tie motion. Local relaxation and welded seams soften the nose and eye area. The smile stays small under the moustache. Facial texture seams and angular areas remain visible at full size.
+- Two curved lens meshes reflect a virtual CRT. The shader reflects the view ray about the lens normal and intersects the monitor plane in world space. The clock changes at 2.30 s. The CRT artwork is pre-reversed for readable digits. The production cheat is a virtual screen with an adjusted position and brightness, independent of the desk's baked monitor texture. The reflection attenuates as Artie turns.
+- The High Bills use seven shape controls for steps, claws, brow tension, blink and mouth. Late Fees wear red tabs. Spam Likely and Donut have added eyes, brows and squash and stretch. There are 27 staged enemies including the outer rush. Toon ramps, weave, enamel highlights and a contrast-based ink pass carry the miniature look.
+- The set uses the decompressed 4:59 desk, office kit furniture and selected real-campus High pieces. The desk, cubicle walls and shelf move as stage flats to clear the crane. The chair uses the office kit mesh. The desk-side arm and knees are partly obscured during the rise. The animation uses keyed contacts and stylized hops. There can be intersections around fingers, props and overlapping enemies.
+
+| Geometry | Triangles |
+| --- | ---: |
+| v07 source | 51,079 |
+| Desk source / staged | 28,402 / 22,835 |
+| Bill / Spam Likely / Donut High sources | 3,326 / 2,806 / 3,106 |
+| Two optical surfaces | 1,536 |
+| Evaluated viewport geometry at frame 190, excluding render-hidden objects | 361,422 |
+
+### Camera and playback
+
+The waiting title uses a 9.4 m radius and 0.075 rad pitch. The later Punch In move uses the run camera. These measurements come from Chrome with title drift held at zero. Positions and targets are in three.js world metres.
+
+| CSS viewport | Position | Target | Vertical FOV |
+| --- | --- | --- | ---: |
+| 390 × 844 | (0, 1.487608, 5.673575) | (0, 0.783269, −3.7) | 33.928273° |
+| 1440 × 900 | (0, 1.341839, 5.673575) | (0, 0.637500, −3.7) | 28.359144° |
+
+The cameras use separate close, reach and pullback framing. Portrait keeps a tighter view during the crane. A brief focus pull and composited transition bring the Blender render onto overscanned game plates at the measured angles. This is where the differences in shading, cast poses and set dressing are most apparent. The last nine frames dissolve into the actual live title under the video. The CSS cover fit preserves vertical framing at the two target sizes. Different aspect ratios, quality overrides and equipped characters can change the match.
+
+The forced route dynamically loads `opening-film.js`. It uses muted inline playback, preserves the daily stamp, skips redundant WebGL draws under the opaque movie and releases the decoder on exit. Reduced motion requests only the final JPEG. PR 79 handles skip through the existing menu, keyboard and gamepad paths. Ordinary launches and the Zoom Out proof keep their own behavior.
+
+### Render and checks
+
+Both editions run 12.00 seconds at 30 fps, 360 frames each, with no audio. H.264 High and VP9 use 4:2:0.
+
+| Edition | MP4 bytes | WebM bytes |
+| --- | ---: | ---: |
+| 1920 × 1080 | 3,829,804 | 3,480,534 |
+| 1080 × 1920 | 3,835,889 | 3,572,491 |
+
+The close-up pass took 179 s for both formats. The landscape continuation took 279 s. The first portrait continuation ran 135 s before cancellation when cached textures disappeared. A fresh session rendered frames 111–352 correctly in 233 s. A separate 72 s pickup smoothed the first Bill’s entrance. Timings are elapsed per batch, with some overlap, excluding look development and encoding.
+
+Every completed Blender frame passed the missing-texture scan. FFprobe counted 360 frames in each of the four files. FFmpeg decoded all four without detecting a black frame or an unexpected freeze.
+
+Headless Chrome on the Mac verified muted inline autoplay through the menu and Punch In at both target sizes. After playback, 45 menu frames measured 49 peak calls and 0.75 ms mean JS at 390 × 844 (2×), and 70 calls and 1.09 ms at 1440 × 900 (1×). Punch In returned to 30 and 32 calls respectively. Touch, mouse, unmapped Q and a simulated trigger all skipped. The 820 × 1180 and 1180 × 820 reduced-motion tests fetched only the matching still. A deliberately broken movie returned to the menu. The intro-off control requested no film module or media. No console errors in those checks. Physical iPhone and real controller playback remain untested.
+
+The final-frame JPEGs were compared with the live WebGL canvas at the held camera, before menu overlays. Mean absolute RGB channel differences on a 0–255 scale were 4.08 at 390 × 844 and 3.40 at 1440 × 900. The images align closely, with small differences in animation and compression.
+
 ## 2026-12-14 · Codex · Painted campus round 3
 
 Review `codex/office-surfaces` from `2636cefc`. Claude checks headless and merges. Rami runs the physical iPhone milestone.

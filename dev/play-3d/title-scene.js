@@ -55,12 +55,18 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
   addEventListener('resize',measure);
   // Zoom Out proof. Only the forced URL loads the shot or waits for v07.
   let proof;
+  // Desk film uses the normal loop underneath a skippable, inline layer.
+  let deskFilm,film,settle=1;
   const test=params.get('intro')==='zoom-test'&&params.get('diag')!=='1';
   async function load(q){
     if(q==='high')loader.setMeshoptDecoder(MeshoptDecoder);
     quality=q;
     if(!mode&&params.get('title')==='0'&&params.get('diag')!=='1')return;
     await set.load(q);
+    if(!mode&&params.get('intro')==='desk-codex'&&params.get('diag')!=='1'&&
+       !params.has('bills')&&params.get('payoff')!=='1'){
+      ({deskFilm}=await import('./opening-film.js'));
+    }
     if(test&&!mode&&!params.has('bills')&&params.get('payoff')!=='1'){
       const [{zoomTest},g]=await Promise.all([import('./opening-zoom-out.js'),
         q==='high'?loader.loadAsync('models/artie-closeup.glb'):null]);
@@ -82,6 +88,8 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
   function phase(next){
     // Zoom proof exits through the same path for every input.
     if(proof&&mode==='intro'){proof.dispose();proof=null;}
+    if(film){film.dispose();film=null;}
+    if(next==='intro'&&deskFilm){film=deskFilm(app,prefs);settle=0;t=0;}
     mode=next;time=0;last=performance.now();
     app.classList.toggle('loading',mode==='intro'||mode==='back');
     app.classList.toggle('stamping',mode==='punch');
@@ -125,7 +133,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     else{
       let intro=params.get('intro')!=='0';
       const day=new Date().toDateString();
-      if(!diag&&!proof)try{
+      if(!diag&&!proof&&!deskFilm)try{
         intro=intro&&(params.get('intro')==='1'||localStorage.getItem('midlife.3d.intro')!==day);
         localStorage.setItem('midlife.3d.intro',day);
       }catch{}
@@ -137,6 +145,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     if(posed){head.quaternion.copy(baseHead);posed=false;}
   }
   function leave(){
+    if(film){film.dispose();film=null;}
     if(first)first.pz=first.z;
     extras(true);furniture(1);restore();double?.(false,0);
     rig.root.visible=true;rig.root.rotation.y=hero.face;
@@ -165,9 +174,9 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
   function shot(k){
     const aspect=innerWidth/innerHeight,wide=innerWidth>=1024&&innerHeight>=600;
     const span=Math.max(wide?4.75:5.25,2.65/aspect,1.75/space);
-    const a=mode!=='intro'?6:!prefs.motion?time:time<2?0:time<4?3.2:6;
+    const a=film||mode!=='intro'?6:!prefs.motion?time:time<2?0:time<4?3.2:6;
     const u=smooth(a,1,3.42),w=smooth(a,2.64,5.54);
-    const drift=prefs.motion?0:w*(1-k);
+    const drift=prefs.motion?0:w*(1-k)*smooth(settle,0,1);
     // Clock > CRT > portrait. The camera clears the desk before turning.
     const x=mix(mix(1.04,-1.08,u),0,w),y=mix(mix(1.51,1.04,u), .875+span*(center-.5),w);
     const z=mix(mix(-3.215,-2.24,u),0,w);
@@ -200,8 +209,12 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
   function animate(dt){
     const now=performance.now();
     time+=Math.min(.25,(now-last)/1000);last=now;t+=dt;
-    if((mode==='intro'&&time>=(proof?5:6))||(mode==='back'&&time>=1.1))phase('loop');
-    const back=mode==='back',out=mode==='punch',intro=mode==='intro';
+    // Desk film holds the measured camera and cast through the dissolve.
+    if(film){dt=0;t=0;for(let i=0;i<cast.length;i++)cast[i].phase=i*.23%1;}
+    else if(settle<1)settle+=dt;
+    if((mode==='intro'&&(film?film.finished(now):time>=(proof?5:6)))||(mode==='back'&&time>=1.1))phase('loop');
+    if(film?.opaque&&D.titleCamera===camera)return false;
+    const back=mode==='back',out=mode==='punch',intro=mode==='intro'&&!film;
     const progress=back?1-time/1.1:out?(time-.33)/1.67:0;
     const k=prefs.motion?+(progress>.5):smooth(progress,0,1);
     if(out&&time>=2){
