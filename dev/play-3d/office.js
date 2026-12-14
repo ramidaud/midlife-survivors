@@ -292,23 +292,45 @@ window.createOffice = function(stage, quality) {
     return { addGeo, addBox, addObject, finalize };
   }
 
-  // ---------------------------------------------------------------- shared sticker sheet (decal atlas: 1 draw call)
-  // Top-down pixel rects inside textures/decal-atlas.png (1024x1024)
+  // ---------------------------------------------------------------- shared sticker sheet (2048x2048 decal atlas: 1 material!)
+  // Top-down pixel rects inside textures/decal-atlas.png (2048x2048)
   const ATLAS = {
-    wallClock:    [8,   8,   240, 240],
-    deskClock:    [264, 8,   240, 112],
-    crtScreen:    [264, 136, 240, 112],
-    mugSign:      [520, 8,   240, 240],
-    coffeeRing:   [776, 8,   240, 240],
-    printSkyline: [8,   264, 496, 336],
-    printMtn:     [520, 264, 496, 336],
-    sticky1:      [8,   616, 240, 240],
-    sticky2:      [264, 616, 240, 240],
-    sticky3:      [520, 616, 240, 240],
-    microSign:    [776, 616, 240, 240],
-    floorMemo:    [8,   872, 240, 144],
-    kbKeys:       [264, 872, 240, 144],
-    notepadLines: [520, 872, 240, 144],
+    // Original sample-room stickers in top-left 1024x1024 quadrant
+    wallClock:    [8,    8,    240, 240],
+    deskClock:    [264,  8,    240, 112],
+    crtScreen:    [264,  136,  240, 112],
+    mugSign:      [520,  8,    240, 240],
+    coffeeRing:   [776,  8,    240, 240],
+    printSkyline: [8,    264,  496, 336],
+    printMtn:     [520,  264,  496, 336],
+    sticky1:      [8,    616,  240, 240],
+    sticky2:      [264,  616,  240, 240],
+    sticky3:      [520,  616,  240, 240],
+    microSign:    [776,  616,  240, 240],
+    floorMemo:    [8,    872,  240, 144],
+    kbKeys:       [264,  872,  240, 144],
+    notepadLines: [520,  872,  240, 144],
+    // Campus wayfinding plaques (top-right quadrant)
+    signAtrium:    [1032, 8,   496, 240],
+    signAccounts:  [1544, 8,   496, 240],
+    signQuiet:     [1032, 264, 496, 240],
+    signBreakroom: [1544, 264, 496, 240],
+    signWellness:  [1032, 520, 496, 240],
+    signArchives:  [1544, 520, 496, 240],
+    signMeeting:   [1032, 776, 496, 240],
+    signClub:      [1544, 776, 496, 240],
+    // Campus family photo + area joke badges + floor scuff (bottom half)
+    familyPhoto:   [8,    1032, 240, 240],
+    jokeUrgent:    [264,  1032, 240, 240],
+    jokeShhh:      [520,  1032, 240, 240],
+    jokePizza:     [776,  1032, 240, 240],
+    jokeFern:      [1032, 1032, 240, 240],
+    jokeLost:      [1288, 1032, 240, 240],
+    jokeRoom404:   [1544, 1032, 240, 240],
+    jokeCalendar:  [1800, 1032, 240, 240],
+    jokeOkMug:     [8,    1288, 240, 240],
+    jokeNoFish:    [264,  1288, 240, 240],
+    floorScuff:    [520,  1288, 496, 240],
   };
 
   function makeDecalBuilder() {
@@ -319,8 +341,8 @@ window.createOffice = function(stage, quality) {
 
     function addSticker(key, w, h, x, y, z, rx, ry, rz) {
       const r = ATLAS[key];
-      const u0 = r[0] / 1024, u1 = (r[0] + r[2]) / 1024;
-      const v1 = 1 - r[1] / 1024, v0 = 1 - (r[1] + r[3]) / 1024;
+      const u0 = r[0] / 2048, u1 = (r[0] + r[2]) / 2048;
+      const v1 = 1 - r[1] / 2048, v0 = 1 - (r[1] + r[3]) / 2048;
       const hw = w * 0.5, hh = h * 0.5;
       euler.set(rx, ry, rz, 'YXZ');
       q.setFromEuler(euler);
@@ -375,7 +397,7 @@ window.createOffice = function(stage, quality) {
     decalTex.magFilter = T.LinearFilter;
 
     // Lifted off surfaces + polygonOffset guarantees zero z-fighting / zero flicker on iPhone
-    // Part D: blink the CRT cursor sub-rect inside the shared decal shader (0 extra draw calls!)
+    // Blink the CRT cursor sub-rect inside the shared decal shader (0 extra draw calls!)
     sharedDecalMat = new T.MeshBasicMaterial({
       map: decalTex,
       transparent: true,
@@ -389,60 +411,140 @@ window.createOffice = function(stage, quality) {
       sh.fragmentShader = 'uniform float uLoopTime;\n' + sh.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-        if (vUv.x > 0.277 && vUv.x < 0.306 && vUv.y > 0.774 && vUv.y < 0.792) {
+        if (vUv.x > 0.1385 && vUv.x < 0.153 && vUv.y > 0.887 && vUv.y < 0.896) {
           float blink = step(0.45, fract(uLoopTime * 0.85));
           diffuseColor.rgb = mix(vec3(0.025, 0.125, 0.088), diffuseColor.rgb, blink);
         }`
       );
     };
-    sharedDecalMat.customProgramCacheKey = () => 'decal-atlas-crt-blink-v1';
+    sharedDecalMat.customProgramCacheKey = () => 'decal-atlas-crt-blink-v2';
 
+    // Shared perimeter wall hero decals (visible from every chunk & wide view)
     const b = makeDecalBuilder();
-    const east = ROOM.x1-.015;
-    b.addSticker('wallClock',1.12,1.12,east,1.91,-2.6,0,-Math.PI/2,0);
-    for (const z of [-10,-6,3,7,11])
-      b.addSticker(z>0?'printMtn':'printSkyline',1.48,.99,east,1.83,z,0,-Math.PI/2,0);
-    b.addSticker('sticky3',.28,.28,11.327,.69,-7.56,0,-Math.PI/2,-.08);
-    for(const [x,z,angle] of [[11.2,-7.91,.18], [10.88,-8.09,-.3], [-12.62,-8.88,.37]])
-      b.addSticker('floorMemo',.35,.23,x,.017,z,-Math.PI/2,0,angle);
+    const east = ROOM.x1 - 0.015;
+    const north = ROOM.z0 + 0.015;
+    // HERO 4:59 WALL CLOCKS (big & readable even in Wide view!)
+    b.addSticker('wallClock', 1.38, 1.38, east, 1.90, -2.4, 0, -Math.PI / 2, 0);
+    b.addSticker('wallClock', 1.24, 1.24, east, 1.90,  5.6, 0, -Math.PI / 2, 0);
+    // Framed hallway prints + perimeter area wayfinding plaques along East wall & North sill
+    b.addSticker('printSkyline', 1.56, 1.05, east, 1.84, -9.8, 0, -Math.PI / 2, 0);
+    b.addSticker('printMtn',     1.56, 1.05, east, 1.84, -5.8, 0, -Math.PI / 2, 0);
+    b.addSticker('signMeeting',  1.42, 0.68, east, 2.02,  2.4, 0, -Math.PI / 2, 0);
+    b.addSticker('printMtn',     1.56, 1.05, east, 1.84,  8.6, 0, -Math.PI / 2, 0);
+    b.addSticker('signClub',     1.24, 0.60, east, 1.84, 11.2, 0, -Math.PI / 2, 0);
+    // Bold area signs mounted low along the North window sill (below the 0.88 m oak sill, facing +Z into the room)
+    b.addSticker('signAccounts', 1.36, 0.65, -9.0, 0.50, north, 0, 0, 0);
+    b.addSticker('signAtrium',   1.36, 0.65,  0.0, 0.50, north, 0, 0, 0);
+    b.addSticker('signQuiet',    1.36, 0.65,  7.8, 0.50, north, 0, 0, 0);
     const res = b.toMesh(sharedDecalMat);
     scene.add(res.mesh);
     return { tris: res.tris };
   }
 
-  // Phone-only desk detail stickers (keyboard keys, lined notepad, green CRT glow, 4:59 desk clock, coffee rings)
-  // Shares the exact same decal-atlas.png and material (0 extra materials, hidden when High 28k desks are active)
-  function buildPhoneDeskDecals(DESKS) {
+  // Per-chunk decals (ONE merged mesh per area using sharedDecalMat -> culled off-screen, 0 extra materials!)
+  function buildChunkDecals(chunk, high) {
     const b = makeDecalBuilder();
+    const DESKS = chunk.desks;
     for (let i = 0; i < DESKS.length; i++) {
       const d = DESKS[i];
-      if (d.style.startsWith('sticky') || d.style.startsWith('family'))
-        b.addDeskSticker(d,d.style.startsWith('family')?'printMtn':'sticky1',.26,.21,.46,1.055,-.34,0,0,-.07);
-      // Green CRT screen glow (with blinking Part D cursor!)
-      b.addDeskSticker(d, 'crtScreen',    0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
-      // Crisp retro mechanical keyboard keycap sticker on the angled keyboard wedge
-      b.addDeskSticker(d, 'kbKeys',       0.40, 0.145, -0.10, 0.805, 0.20, -Math.PI / 2 + 0.07, 0.03, 0);
-      // Lined legal notepad sticker on the desk clipboard
-      b.addDeskSticker(d, 'notepadLines', 0.18, 0.23,   0.46, 0.788, 0.16, -Math.PI / 2, -0.16, 0);
-
+      if (!high) {
+        // Phone light desk gets its crisp CRT glow (blinking cursor), keyboard keys, and notepad from the atlas
+        b.addDeskSticker(d, 'crtScreen',    0.36, 0.25, -0.10, 1.042, 0.089, 0, 0, 0);
+        b.addDeskSticker(d, 'kbKeys',       0.40, 0.145, -0.10, 0.805, 0.20, -Math.PI / 2 + 0.07, 0.03, 0);
+        b.addDeskSticker(d, 'notepadLines', 0.18, 0.23,   0.46, 0.788, 0.16, -Math.PI / 2, -0.16, 0);
+      }
+      // Sample-room bold phone-readable desk stickers on BOTH Phone & High (mugs, family photos, desk clocks, stickies!)
       if (d.hero) {
-        b.addDeskSticker(d, 'deskClock',  0.30, 0.16, -0.58, 0.90, -0.10, 0, 0.18, 0);
-        b.addDeskSticker(d, 'coffeeRing', 0.32, 0.32,  0.64, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
-      } else if (d.style==='y2009_0') {
-        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 1.1);
+        b.addDeskSticker(d, 'mugSign',    0.50, 0.48,  0.44, 1.05, -0.34, 0, 0, -0.04);
+        b.addDeskSticker(d, 'deskClock',  0.30, 0.16, -0.56, 0.90, -0.10, 0, 0.18, 0);
+        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30,  0.62, 0.772, 0.18, -Math.PI / 2, 0, 0.4);
+      } else if (d.style.startsWith('family')) {
+        b.addDeskSticker(d, 'familyPhoto', 0.38, 0.38, 0.45, 1.04, -0.34, 0, 0, d.style === 'family_0' ? -0.05 : 0.06);
+        b.addDeskSticker(d, 'jokeCalendar', 0.30, 0.30, -0.52, 1.04, -0.34, 0, 0, 0.04);
+      } else if (d.style.startsWith('sticky')) {
+        b.addDeskSticker(d, d.style === 'sticky_1' ? 'sticky2' : 'sticky1', 0.34, 0.34, 0.45, 1.04, -0.34, 0, 0, -0.07);
+        b.addDeskSticker(d, 'deskClock', 0.28, 0.15, -0.54, 0.90, -0.10, 0, 0.14, 0);
+      } else if (d.style === 'y2009_0' || d.style === 'paperwork') {
+        b.addDeskSticker(d, 'jokeUrgent', 0.36, 0.36, 0.45, 1.04, -0.34, 0, 0, 0.05);
+        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30, 0.60, 0.772, 0.18, -Math.PI / 2, 0, 1.1);
+      } else if (d.style === 'lunch') {
+        b.addDeskSticker(d, 'jokeOkMug',  0.36, 0.36, 0.45, 1.04, -0.34, 0, 0, -0.04);
+        b.addDeskSticker(d, 'coffeeRing', 0.30, 0.30, 0.58, 0.772, 0.18, -Math.PI / 2, 0, 0.7);
+      } else {
+        b.addDeskSticker(d, (i % 2) ? 'sticky2' : 'sticky1', 0.32, 0.32, 0.45, 1.04, -0.34, 0, 0, 0.05);
       }
     }
+
+    // Area-matched wayfinding signs, sample-room jokes, floor memos & scuffs per chunk!
+    switch (chunk.id) {
+      case 'atrium':
+        b.addSticker('signAtrium',  1.45, 0.70,  0.0,  0.015,  1.85, -Math.PI / 2, 0, 0);
+        b.addSticker('floorScuff',  1.45, 0.85,  0.0,  0.013, -1.65, -Math.PI / 2, 0, 0.12);
+        b.addSticker('floorMemo',   0.42, 0.28, -1.65, 0.015,  1.40, -Math.PI / 2, 0, 0.35);
+        b.addSticker('floorMemo',   0.40, 0.26,  1.80, 0.015, -0.75, -Math.PI / 2, 0, -0.45);
+        break;
+      case 'accounts':
+        b.addSticker('signAccounts', 1.38, 0.66, -9.0,  0.015, -5.98, -Math.PI / 2, 0, 0);
+        b.addSticker('sticky3',      0.40, 0.40, -12.46, 0.76, -7.66, 0, Math.PI / 2, -0.06);
+        b.addSticker('jokeUrgent',   0.44, 0.44, -12.90, 1.12, -7.19, 0, 0, 0.05);
+        b.addSticker('floorMemo',    0.42, 0.28, -12.60, 0.015, -6.10, -Math.PI / 2, 0, 0.38);
+        b.addSticker('floorMemo',    0.40, 0.26, -13.45, 0.015, -6.55, -Math.PI / 2, 0, -0.52);
+        b.addSticker('floorScuff',   1.35, 0.80, -9.0,  0.013, -6.00, -Math.PI / 2, 0, 0);
+        break;
+      case 'quiet':
+        b.addSticker('signQuiet',   1.38, 0.66,  7.8,  0.015, -5.98, -Math.PI / 2, 0, 0);
+        b.addSticker('jokeShhh',    0.46, 0.46, 12.60, 0.82, -7.55, 0, -Math.PI / 2, -0.05);
+        b.addSticker('sticky3',     0.38, 0.38, 13.05, 0.74, -7.18, 0, 0, 0.08);
+        b.addSticker('floorMemo',   0.42, 0.28, 12.10, 0.015, -7.85, -Math.PI / 2, 0, 0.22);
+        b.addSticker('floorMemo',   0.40, 0.26, 11.95, 0.015, -6.30, -Math.PI / 2, 0, -0.35);
+        b.addSticker('floorScuff',  1.35, 0.80,  7.8,  0.013, -6.00, -Math.PI / 2, 0, 0);
+        break;
+      case 'breakroom':
+        b.addSticker('signBreakroom', 1.42, 0.68, -9.20, 0.015, 5.88, -Math.PI / 2, 0, 0);
+        // Fridge jokes (front face at z = 4.35, facing +Z, plus east face at x = -8.75)
+        b.addSticker('mugSign',     0.46, 0.46, -9.20, 1.62, 4.35, 0, 0, -0.04);
+        b.addSticker('jokePizza',   0.44, 0.44, -9.20, 1.06, 4.35, 0, 0, 0.06);
+        b.addSticker('microSign',   0.52, 0.52, -8.75, 1.38, 3.88, 0, Math.PI / 2, 0);
+        // Break counter signs ("PLEASE CLEAN MICRO!" & "NO FISH IN THE MICRO!")
+        b.addSticker('jokeNoFish',  0.44, 0.44, -9.63, 0.62, 7.52, 0, -Math.PI / 2, -0.05);
+        b.addSticker('microSign',   0.46, 0.46, -8.77, 0.62, 7.52, 0, Math.PI / 2, 0.04);
+        b.addSticker('coffeeRing',  0.34, 0.34, -9.15, 0.855, 7.12, -Math.PI / 2, 0, 0.5);
+        b.addSticker('floorScuff',  1.40, 0.82, -9.20, 0.013, 5.80, -Math.PI / 2, 0, 0.08);
+        break;
+      case 'wellness':
+        b.addSticker('signWellness', 1.42, 0.68, 8.85, 0.015, 7.05, -Math.PI / 2, 0, 0);
+        b.addSticker('jokeFern',    0.44, 0.44,  8.90, 0.016, 4.72, -Math.PI / 2, 0, -0.08);
+        b.addSticker('floorMemo',   0.40, 0.26,  7.45, 0.015, 5.65, -Math.PI / 2, 0, 0.42);
+        b.addSticker('floorScuff',  1.30, 0.78,  8.85, 0.013, 5.80, -Math.PI / 2, 0, 0);
+        break;
+      case 'archives':
+        b.addSticker('signArchives', 1.42, 0.68, -16.8, 0.015, 0.35, -Math.PI / 2, Math.PI / 2, 0);
+        b.addSticker('jokeLost',    0.48, 0.48, -18.58, 1.46, -2.20, 0, Math.PI / 2, -0.05);
+        b.addSticker('jokeUrgent',  0.46, 0.46, -18.58, 1.46,  0.20, 0, Math.PI / 2, 0.06);
+        b.addSticker('sticky3',     0.42, 0.42, -15.52, 0.74, -2.40, 0, Math.PI / 2, -0.08);
+        b.addSticker('floorMemo',   0.42, 0.28, -16.20, 0.015, -1.25, -Math.PI / 2, 0, 0.55);
+        b.addSticker('floorMemo',   0.40, 0.26, -17.35, 0.015,  1.65, -Math.PI / 2, 0, -0.40);
+        b.addSticker('floorMemo',   0.40, 0.26, -15.20, 0.015,  2.15, -Math.PI / 2, 0, 0.20);
+        b.addSticker('floorScuff',  1.35, 0.80, -16.90, 0.013, -1.00, -Math.PI / 2, Math.PI / 2, 0);
+        break;
+      case 'meeting':
+        b.addSticker('jokeRoom404', 0.46, 0.46, 18.64, 1.44, 0.82, 0, -Math.PI / 2, -0.05);
+        b.addSticker('sticky1',     0.36, 0.36, 18.64, 1.44, -0.34, 0, -Math.PI / 2, 0.08);
+        b.addSticker('coffeeRing',  0.30, 0.30, 16.02, 0.815, 0.15, -Math.PI / 2, 0, 0.4);
+        b.addSticker('floorMemo',   0.40, 0.26, 17.55, 0.015, 1.55, -Math.PI / 2, 0, -0.30);
+        b.addSticker('floorScuff',  1.35, 0.80, 14.95, 0.013, 0.30, -Math.PI / 2, Math.PI / 2, 0);
+        break;
+    }
+
     const res = b.toMesh(sharedDecalMat);
     return res;
   }
 
   // ---------------------------------------------------------------- Part D: quiet office ambient loops
-  // 1) Flickering fluorescent ceiling light patch on floor (1 draw call, 2 tris)
-  // 2) Rising water cooler bubbles inside the 5-gallon jug (1 draw call, ~160 tris, GPU vertex loop)
-  // 3) Wall clock second hand that ticks toward 5:00 and snaps back, forever stuck at 4:59 (1 draw call, 2 tris)
+  // Wall clock second hand that ticks toward 5:00 and snaps back, forever stuck at 4:59 (1 draw call, 2 tris)
   function buildClock() {
-    const handGeo = new T.PlaneGeometry(0.026, 0.42);
-    handGeo.translate(0, 0.16, 0); // pivot near bottom end so tip reaches toward clock rim
+    const handGeo = new T.PlaneGeometry(0.032, 0.52);
+    handGeo.translate(0, 0.20, 0); // pivot near bottom end so tip reaches toward clock rim
     handGeo.rotateY(-Math.PI / 2); // face -X into the room
     const handMat = new T.MeshBasicMaterial({
       color: col(P.russet),
@@ -451,7 +553,7 @@ window.createOffice = function(stage, quality) {
       polygonOffsetUnits: -3,
     });
     clockHandMesh = new T.Mesh(handGeo, handMat);
-    clockHandMesh.position.set(ROOM.x1-.032,1.91,-2.6);
+    clockHandMesh.position.set(ROOM.x1 - 0.032, 1.90, -2.4);
     clockHandMesh.renderOrder = 3;
     scene.add(clockHandMesh);
   }
@@ -731,7 +833,8 @@ window.createOffice = function(stage, quality) {
         if(d.hero)merge.addObject(props.walk_cables,transform(d.x,0,d.z,0,1.2),{walkthrough:true});
       }
       chunk.add(merge.finalize().group);
-      if(!high && c.desks.length) chunk.add(buildPhoneDeskDecals(c.desks).mesh);
+      const chunkDecals = buildChunkDecals(c, high);
+      if (chunkDecals.tris > 0) chunk.add(chunkDecals.mesh);
       chunk.userData.box=new T.Box3().setFromObject(chunk);
       root.add(chunk);
     }
