@@ -95,7 +95,7 @@
   function report(rows, panel, P) {
     const gl = P.renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const out = {
-      when: new Date().toISOString(), ua: navigator.userAgent,
+      spot: params.get("spot") || "busy", when: new Date().toISOString(), ua: navigator.userAgent,
       gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'not reported',
       screen: `${screen.width}x${screen.height} @${devicePixelRatio}`, settleMs: SETTLE, measureMs: MEASURE, rounds: ROUNDS,
       rows: {}, hitches: [],

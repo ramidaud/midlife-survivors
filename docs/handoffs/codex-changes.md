@@ -156,3 +156,25 @@ ready for Rami
 - Walk test on Rami's iPhone (9ef27a0a) held 150 Bills for 30.019 s at 60.0 fps rounded. Four hitches occurred at 1.796, 3.796, 15.700 and 26.169 s (30, 30, 32 and 50 ms). Prior update and render submission took 2, 5, 6 and 6 ms respectively. The timing data alone cannot isolate the cause.
 
 ready for Rami
+
+## 2026-12-14 · Walled office campus (Codex, step 2)
+
+- PR 42 is the base. Open `dev/play-3d/` for all seven areas, the 22 original desk centers and the 2D jokes at 80 px/m. The 38.4 × 25.6 m campus uses seven batches of furniture, window parallax and a following 2048 shadow map. Folder size is 5,384,560 bytes. No changes to step 1 combat, cards, movement or camera distance.
+- [Top-down campus](office-campus/campus-map.png) · [Full 4:59 desk beside the Quiet Zone printer at Close](office-campus/printer1.png) · [All 14 Blender studies beside the desk, High then Phone](office-campus/compare.png). Use `tools/campus.py` in Blender to regenerate the two kits. Phone only loads its light desk and kit.
+- The desk depth is 85% of the original to leave 1.22 m between rows. Narrow spaces inside banks are closed. Cabinets and some nearby props moved to clear the paths. Run `node dev/play-3d/tools/check-routes.cjs` to verify gap sizes, connectivity and two exits per area. All three 5 cm grid tests passed.
+- Chrome at 390 × 844 and 1366 × 768 ran both qualities without console errors. The short diagnostic ran the seven conditions at 150 Bills. **Physical iPhone gate and Rami's walk still pending.** Start Safari at `dev/play-3d/?diag=1&spot=busy`. Both Normal rows need 60 fps with no extra frames over 25 ms beyond the same run's Empty and lighter rows. The short diagnostic cannot certify this.
+
+### Busiest Close view
+
+Records Annex looking toward Accounts Payable, x −17.5 m, z −2 m. A quarter-meter scan of 13,012 walkable positions ranked projected Phone geometry in a 390 × 844 portrait viewport. `?diag=1` defaults to this spot. For a manual check use `?spot=busy&q=phone&meter=1&bills=150`. Other spot values are atrium, accounts, quiet, breakroom, wellness, archives and meeting.
+
+| Bills | Phone calls | Phone triangles | High calls | High triangles |
+|---|---:|---:|---:|---:|
+| Room alone | 16 | 33,402 | 21 | 191,480 |
+| 16 | 27 | 69,646 | 32 | 227,724 |
+| 150 | 26 | 213,322 | 31 | 371,400 |
+| 300 | 26 | 374,422 | 31 | 532,500 |
+
+These are individual Three.js render counter samples in Chrome with the requested live instance counts. Effects can change the total. Room-only measurements hide characters and effects. The pinned r128 library was supplied locally for the checks.
+
+ready for Rami

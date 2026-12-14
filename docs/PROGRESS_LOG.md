@@ -2847,6 +2847,12 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami's iPhone: the full game ran 60 fps with zero slow frames for 60 s. The only 3 slow frames came while doing less work, so they're the phone's own noise, not the game.
 - Rami picked a **noise-aware gate**: a step passes at 60 fps when the full game has no more slow frames than the phone's own noise in the same hitch test. **Step 1 passed.** Next: step 2 (age clock and waves).
 
+## 2026-12-14: office warm-up fix, and the Maple Hollow house passes the iPhone gate (ChatGPT, Codex, Antigravity, Claude, Rami)
+- Office: after the High polish, a fresh load hitched again on Rami's iPhone, but a warm Run test and the Hitch hunt were all zeros. So it was warm-up: the page now plays through every Bill count (300, 150, 50, 16) behind "Getting ready" before the curtain lifts. Rami's Mac on High: 100 fps, 0 hitches.
+- Second 3D room: the Maple Hollow house downstairs. ChatGPT/Codex painted concepts and a production set (measured floor plan, props, materials, textures). Rami picked the original paintings for warmth, v2 for camera and floor.
+- Antigravity built it at `dev/house-sample/` with Nano Banana 3 floor, rugs, stickers and window views, and opened a dead-end pocket behind the sofa L (1.3 m gaps).
+- Rami's iPhone, fresh load: **60 fps and 0 hitches at 16, 50, 150 and 300 Bills. Passed.** Phone room: 11 draw calls, 16k triangles, under 2 MB. Rami's Mac on High: 100 fps, worst frame 12 ms, 0 hitches up to 300 Bills. Open look question: the oak floor may be too bright for cream Bills.
+
 ## 2026-12-14: thinking through the 3D game's UI (Claude)
 - Rami asked for the 3D game's UI with the polish of a top iPhone app, built from what the 2D game already has.
 - Audit: the 2D design system (tokens, eight parts, message router, size classes) already fits; the 3D game keeps it.
