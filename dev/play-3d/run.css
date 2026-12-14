@@ -3,3 +3,9 @@
 #summary{font:var(--ms-label-l) var(--ms-font-label)}
 #line{font-size:var(--ms-body-l);margin:var(--ms-space-3) auto var(--ms-space-4)}
 #again{width:100%}
+#summary{white-space:pre-line;line-height:1.6}
+#loadout{font-size:var(--ms-body-s);color:var(--ms-paper);margin-bottom:var(--ms-space-4)}
+#alarm{max-width:min(100%,28em);background:var(--ms-plate);padding:var(--ms-space-2) var(--ms-space-3);border-radius:var(--ms-radius-m);box-shadow:var(--ms-shadow-button);text-align:center;font-size:var(--ms-body-s)}
+#alarm b{display:block;font-family:var(--ms-font-label);color:var(--ms-ok)}
+#alarm:not([hidden]) + #mode{display:none}
+@media(max-width:599px){#area{width:max-content;max-width:calc(100% - 2rem);line-height:1.35}}

@@ -16,6 +16,7 @@
   <div id="hud"><span id="age"></span><b id="hp"></b><span id="level"></span><span id="count"></span>
     <div id="xp"><i></i></div>
   </div>
+  <aside id="alarm" role="status" hidden><b></b><span></span></aside>
   <button id="mode">Try payoffs</button>
   <output id="meter" hidden></output>
 </header>
@@ -32,22 +33,22 @@
 </section>
 <p id="hint"></p>
 <dialog aria-labelledby="heading"><h1 id="heading"></h1>
-  <div id="result" hidden><div id="summary"></div><p id="line"></p></div>
+  <div id="result" hidden><div id="summary"></div><p id="line"></p><p id="loadout"></p></div>
   <div id="cards">
     <button><span></span><small></small></button>
     <button><span></span><small></small></button>
     <button><span></span><small></small></button>
   </div>
-  <button id="again">Try again</button>
+  <button id="again">Play again</button>
 </dialog>
 <div id="curtain">Getting ready...</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
-<script src="data.js"></script>
+<script src="data.js"></script><script src="midlife.js"></script><script src="events.js"></script>
 <script src="office-layout.js"></script><script src="campus.js"></script>
 <script src="office.js"></script>
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script>
-<script src="BillSwarmMotion.js"></script><script src="walk.js"></script><script src="crowd.js"></script>
+<script src="BillSwarmMotion.js"></script><script src="walk.js"></script><script src="motion.js"></script><script src="crowd.js"></script>
 <script src="cards.js"></script><script src="fx.js"></script><script src="weapons.js"></script>
 <script src="defeats.js"></script><script src="diag.js"></script><script src="run.js"></script><script src="look.js"></script><script src="play.js"></script>
 </body></html>
