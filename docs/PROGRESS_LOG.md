@@ -2870,3 +2870,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami's call: it is now the standard way to make 3D environment props, with his "keep the indie dev miniature world vibe alive" direction and production rules written into `CLAUDE.md` and `AGENTS.md`.
 - Tested example: a returns book cart with a cactus (Phone 872 triangles, High 4,804). It stays in the Workshop until Rami decides to bring it in.
 - `.blend` files are now ignored by Git, so Blender sources can't slip into the public repo.
+
+## 2026-12-14: an orderly dev index (Claude)
+- Rami asked for one page that lists every dev page in order. `midlifesurvivors.com/dev/` now groups them: Play, Rooms, UI, Characters and effects, Phone tests, and Decided.
+- Each page has a status chip (Building, Finished, Mockup, Decided...) and small buttons that open it with a test option already set, like Phone or High quality, the hitch test or a starting area.
+- A jump bar at the top sticks while you scroll, and every button is at least 44 px tall for the phone.
