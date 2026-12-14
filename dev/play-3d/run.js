@@ -23,7 +23,7 @@ window.createRun = function({params,hero,bills,reserve,room,test}) {
     b.kind=models[slot];
     const stats=OFFICE[b.kind], years=age-40;
     b.fee=b.kind==='lateFee';
-    b.hp=b.fee ? stats.hp : Math.round(stats.hp*(1+years*.09)*(1+(hero.level-1)*.10));
+    b.hp=Math.max(1,Math.round(stats.hp*(1+years*.09)*(1+(hero.level-1)*.10)));
     b.speed=Math.round(stats.speed*(1+Math.min(.8,years*.012)));
     b.size=stats.size/OFFICE.bill.size;
     b.radius=body.billRadius*b.size;

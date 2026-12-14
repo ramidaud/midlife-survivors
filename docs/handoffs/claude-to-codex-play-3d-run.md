@@ -1,6 +1,6 @@
 # Codex brief: 3D step 3, the real run (40 to 45)
 
-Status: **DRAFT** (Dec 14), waiting on Rami's OK to send. Paste copy: `/mnt/project-files/briefs/codex-play-3d-run-step3-PASTE.md`.
+Status: **Approved and sent by Rami (Dec 14).** Codex built it on `codex/play-3d-run`. Paste copy: `/mnt/project-files/briefs/codex-play-3d-run-step3-PASTE.md`.
 
 Next job: step 3 of the 3D plan, the real run from age 40 to 45. Rami played your campus and liked it. Thank you.
 
