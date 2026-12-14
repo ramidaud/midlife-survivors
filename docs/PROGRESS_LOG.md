@@ -2742,3 +2742,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami looked at the v17 grip renders: the hold itself is right, but the back of the hand and wrist look faceted, the knuckles are lumpy and there's a seam at the wrist.
 - Decision: one smoothing pass, pose unchanged. Brief for ChatGPT: `docs/handoffs/claude-to-chatgpt-mug-grip-v18.md`.
 - Pickup and carry animation still wait for Rami's OK on the smoothed version.
+
+## 2026-12-14: level art starts with one sample room (Rami, Claude)
+- Rami said yes to starting level art now, aiming for Artie-level polish and a world that feels like its own indie game.
+- First step: one 3D sample room in the Clean 3D look (suggested: the Maple Hollow living room). Its rules then carry over to every other level.
+- Nano Banana 3 (Dec 8) can split pictures into layers, make transparent PNGs and upscale to 8K. Since the game is 3D, it's for concept paintings, decals, window views and model reference sheets, not cut-up room pieces.
+- Next decisions, one at a time: who gives the orders (ChatGPT sets the look, Claude writes the brief, Antigravity builds), then the brief itself. Nobody is briefed until Rami says go.
