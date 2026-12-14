@@ -110,8 +110,9 @@
   function feltTexture(base, speck) {
     const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
     g.fillStyle = base; g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 9000; i++) { g.fillStyle = Math.random() < .5 ? speck : 'rgba(0,0,0,.18)'; g.globalAlpha = .18; g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 1.5); }
-    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(10, 7); t.encoding = T.sRGBEncoding; return t;
+    // soft blotches rather than single-pixel specks, which crawl and shimmer as the camera follows Artie
+    for (let i = 0; i < 700; i++) { g.fillStyle = Math.random() < .5 ? speck : 'rgba(0,0,0,.5)'; g.globalAlpha = .07; g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 6, 0, 7); g.fill(); }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(5, 3.5); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t;
   }
   function checkerTexture(a, b) {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
@@ -126,6 +127,7 @@
     renderer = new T.WebGLRenderer({ antialias: true });
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFShadowMap;
     stage.appendChild(renderer.domElement);
     scene = new T.Scene(); scene.background = new T.Color(P.navy);
     camera = new T.OrthographicCamera(-1, 1, 1, -1, .1, 200);
@@ -180,18 +182,27 @@
     scene.add(sun); scene.add(sun.target);
 
     // tilt-shift pass (diorama only): blur grows toward the top and bottom of the screen, the middle stays sharp
-    target = new T.WebGLRenderTarget(4, 4, { encoding: T.sRGBEncoding });
+    // smoothed edges in the diorama pass too: without this, rendering to a texture loses antialiasing and edges crawl
+    target = renderer.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget
+      ? Object.assign(new T.WebGLMultisampleRenderTarget(4, 4, { encoding: T.sRGBEncoding }), { samples: 4 })
+      : new T.WebGLRenderTarget(4, 4, { encoding: T.sRGBEncoding });
     tiltMat = new T.ShaderMaterial({
       uniforms: { tex: { value: target.texture }, px: { value: new T.Vector2(1, 1) } },
       vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      // cheap blur: the sharp middle band is copied straight through; the edges take 12 taps on a small disc
       fragmentShader: `uniform sampler2D tex; uniform vec2 px; varying vec2 v;
         void main(){
-          float a = smoothstep(.3, .5, abs(v.y - .5)) * 1.6;         // 0 in the middle band, soft at the top and bottom edges
-          vec4 c = vec4(0.); float w = 0.;
-          for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) {
-            float k = exp(-float(i * i + j * j) / 10.);
-            c += texture2D(tex, v + vec2(float(j) * px.x, float(i) * px.y) * a) * k; w += k; }
-          gl_FragColor = c / w; }` });
+          float a = smoothstep(.3, .5, abs(v.y - .5)) * 4.;
+          vec4 c = texture2D(tex, v);
+          if (a < .05) { gl_FragColor = c; return; }
+          vec2 r = px * a;
+          c += texture2D(tex, v + r * vec2( 1.,  0.)) + texture2D(tex, v + r * vec2(-1.,  0.))
+             + texture2D(tex, v + r * vec2( 0.,  1.)) + texture2D(tex, v + r * vec2( 0., -1.))
+             + texture2D(tex, v + r * vec2( .7,  .7)) + texture2D(tex, v + r * vec2(-.7,  .7))
+             + texture2D(tex, v + r * vec2( .7, -.7)) + texture2D(tex, v + r * vec2(-.7, -.7))
+             + texture2D(tex, v + r * vec2( 0.,  2.)) + texture2D(tex, v + r * vec2( 0., -2.))
+             + texture2D(tex, v + r * vec2( 2.,  0.)) + texture2D(tex, v + r * vec2(-2.,  0.));
+          gl_FragColor = c / 13.; }` });
     post = new T.Scene(); post.add(new T.Mesh(new T.PlaneGeometry(2, 2), tiltMat)); postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   }
 
@@ -292,13 +303,19 @@
 
   // ---------------------------------------------------------------- camera and drawing
   const EL = 35 * Math.PI / 180;
+  const SUN_OFF = new T.Vector3(3, 22, -14), SUN_D = SUN_OFF.clone().negate().normalize();
+  const SUN_R = new T.Vector3().crossVectors(SUN_D, new T.Vector3(0, 1, 0)).normalize(), SUN_U = new T.Vector3().crossVectors(SUN_R, SUN_D).normalize();
   function aim() {
     const wide = state.zoom === 'wide';
     const cx = wide ? (ROOM.x0 + ROOM.x1 + CORRIDOR) / 2 : hero.x, cz = wide ? 0 : hero.z;
     const t = yaw * Math.PI / 180;
     camera.position.set(cx + Math.cos(EL) * 60 * Math.sin(t), Math.sin(EL) * 60, cz + Math.cos(EL) * 60 * Math.cos(t));
     camera.lookAt(cx, 0, cz);
-    sun.position.set(cx + 3, 22, cz - 14); sun.target.position.set(cx, 0, cz);
+    // the sun follows the camera in whole shadow-map steps, so shadow edges don't shimmer as Artie walks
+    const p = new T.Vector3(cx, 0, cz), step = 32 / 2048;
+    const a = p.dot(SUN_R), b2 = p.dot(SUN_U);
+    p.addScaledVector(SUN_R, Math.round(a / step) * step - a).addScaledVector(SUN_U, Math.round(b2 / step) * step - b2);
+    sun.position.copy(p).add(SUN_OFF); sun.target.position.copy(p);
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
@@ -316,8 +333,8 @@
     outlines.forEach(o => o.visible = !d);
     dioramaOnly.forEach(o => o.visible = d);
     renderer.toneMapping = d ? T.ACESFilmicToneMapping : T.NoToneMapping; renderer.toneMappingExposure = d ? 1.25 : 1;
-    renderer.shadowMap.type = d ? T.PCFSoftShadowMap : T.PCFShadowMap;
-    sun.shadow.radius = d ? 4 : 1;
+    // one shadow type for both looks (switching it rebuilds every shader); the diorama only widens the soft edge
+    sun.shadow.radius = d ? 3 : 1;
     amb.intensity = d ? .1 : .15; hemi.intensity = d ? .5 : .4; sun.intensity = d ? 1.2 : .75;
     scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); });
   }

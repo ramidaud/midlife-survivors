@@ -2761,3 +2761,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami chose to test both looks side by side before deciding. New dev page: midlifesurvivors.com/dev/look-diorama/ (ChatGPT's real desk, Artie v07 and Swarm Bills, a Look switch and a phone speed test).
 - Found along the way: ChatGPT's desk is 28,000 triangles, so the game desk needs a lighter version, and the painted aisles are too narrow for 300 Bills.
 - Parked: ChatGPT's errand idea (copier for toner, mail for stamps, cooler for favors).
+- Rami on his iPhone: leaning Diorama, but it flickered, stuttered and had shimmering edges. Fixes: smoothed edges in the diorama pass, a much cheaper edge blur, shadows that move in whole steps, the same shadow type as Clean 3D, and a calmer carpet texture.
