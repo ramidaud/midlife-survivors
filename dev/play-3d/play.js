@@ -263,6 +263,11 @@
     for (const b of bills) {
       if (!b.dying) continue;
       b.t+=dt;
+      if (b.kx||b.kz) {
+        room.move(b,b.radius,b.kx*dt,b.kz*dt);
+        b.px=b.x; b.pz=b.z;
+        const fade=Math.exp(-dt*6); b.kx*=fade; b.kz*=fade;
+      }
       if (b.t>=b.popAt) popped++;
     }
     if (!popped) return;
@@ -309,7 +314,10 @@
         if (b.dying || Math.hypot(s.x-b.x,s.z-b.z)>b.radius+coffee.size/pixels) continue;
         s.left=0; b.flash=mix.flash;
         b.hp-=hero.damage;
-        if (b.hp<=0) {run.pay(b);effects.defeat(b);}
+        // Keep hit Bills moving: a small shove on every splash, and a slide
+        // away from the coffee while the payoff plays, so nothing stops dead.
+        if (b.hp<=0) {run.pay(b);effects.defeat(b);b.kx=s.dx*2.2;b.kz=s.dz*2.2;}
+        else room.move(b,b.radius,s.dx*.12,s.dz*.12);
         break;
       }
       if (s.left<=0) remove(shots,i,spareShots);
