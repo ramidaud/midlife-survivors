@@ -584,3 +584,30 @@ Rami still needs to check physical iPhone haptics, Home Screen launch, a hardwar
 | Retirement | [Phone](../../dev/play-3d/review/ui/phone-retirement.png) | [Desktop](../../dev/play-3d/review/ui/desktop-retirement.png) |
 
 ready for Rami
+
+## 2026-12-14 · Gameplay Artie · Jog and Sprint (Codex, job 1)
+
+[Open the comparison](../../dev/stress-3d/artie.html) over HTTP. Press Walk to Jog to see one walk cycle followed by a 0.2 s blend. Press again to replay. Try Sprint in Face view and uncheck Surprised. [Phone and desktop screenshots](../../dev/stress-3d/review/artie-moves/) include Game, Close, the halfway blend and the face.
+
+- v07 has Running, Walking and Idle. Sprint uses Running at its original 19/30 s cadence with a straight reaching arm. Jog mixes Running and Walking in a v07 Blender working copy, with a shorter planted stride, more lift and a bent arm reaching ahead. Its 25/30 s cadence and 87% stride give about 8% more travel per second than Walking. The comparison shows v07 Running alongside Sprint and Walking alongside Jog. The original Walking and Idle data are unchanged.
+- The two existing face meshes, ArtieBody and ArtieSmile, each expose a Surprised morph. Sprint keys both on. To override the clip, set both weights after mixer evaluation. The original four clips passed face regression checks. No new geometry or draw calls.
+- One artie-game.glb serves both quality settings. Updated the stress and title copies. Left dev/play-3d/ entirely untouched per Rami. After approval, Claude can copy the model and stress ArtieCarry.js there together. Keep MugSocket under RightHand. Carry.restore() before mixer evaluation and apply('Jog') or apply('Sprint') afterwards preserve the baked wrist and level the rim like Level-up. Re-aiming would undo the reach.
+- For the switch, start at the current Walking phase. Use the shared normalized phase and cadence ramp in artie.js and pass apply('Blend', jogWeight) during the fade. Checked 31 start phases × 49 samples. Maximum rim tilt was 1.93° during the fade and under 0.001° in both loops. All 46 baked frame samples matched Blender joints within 0.009 mm. The comparison runs in place. Check world travel against the floor when wiring the speed boost.
+- Headless Chrome with local Three r128, no console errors or horizontal overflow. Six visible calls for the gameplay pane including floor in all moves. Median JS ms per gameplay rig update including mixer, Carry and world matrices, 11 batches of 1,000 after warmup. These are viewport checks, excluding rendering and game logic.
+
+| Viewport | Walking | Jog | Sprint |
+| --- | ---: | ---: | ---: |
+| 390 × 844 | 0.0061 | 0.0058 | 0.0061 |
+| 1366 × 768 | 0.0061 | 0.0058 | 0.0059 |
+
+948,724 bytes, 4,999 triangles including mug and mouth, 20 bones. SHA-256 below. Blender working copies stay in studio/3d/Artie-Game-Moves outside Git.
+
+```
+0a16d0474a5ea506e0db29db8c86b08307b2593480d281e727a4554958924fd9  artie-game.glb (stress and title)
+8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd  artie.glb (v07)
+42856a0f993bb9b17d3ab453f4f2be5008eac069c78a648b10c055d8ae38eca2  Jog.blend
+0d95ef4bc60826544b47f58967e8695a3ab46ec082b0c0a1d24b5883b321b79a  Sprint.blend
+67e8d1b30e5c3260a995c25898fe595cd7ed8415f837ad725c7fdf1fd22a8cce  Sprint-face.blend
+```
+
+ready for Rami
