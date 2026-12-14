@@ -64,7 +64,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     if(quality==='high'&&!loading){
       loading=true;
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        loading=loader.loadAsync('../stress-3d/models/artie.glb').then(g=>{
+        loading=loader.loadAsync('models/artie-closeup.glb').then(g=>{
           double=titleDouble(rig,g.scene);double(false,0);
         }).catch(e=>console.warn('Using equipped gameplay Artie',e));
       }));
