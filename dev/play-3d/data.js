@@ -6,7 +6,6 @@ window.OFFICE = {
   coffee: {every:650, speed:440, range:480, damage:1, size:12}, // weapons.js WEAPONS.coffeeSplash
   gem: {xp:1, size:10, color:0x5fb3f0, radius:110, speed:380}, // pickups.js PICKUPS.wisdomGem
   level: {first:8, growth:1.35, step:4}, // pickups.js LEVELING firstLevelXp, growth, stepXp
-  boost: {interval:.82, minimum:160, damage:1, walk:1.14}, // upgrades.js extraShot, darkRoast, comfyShoes
   // Step 3. modes.js RUN_MODES.midlife, enemies.js ENEMIES and SPAWNING.waves
   secondsPerYear:45,
   lateFee:{speed:125,hp:1,damage:1,size:18},

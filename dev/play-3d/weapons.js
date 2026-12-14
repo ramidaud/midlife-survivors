@@ -1,0 +1,130 @@
+// Step 4. Timings and reach from src/data/weapons.js, contact windows from
+// src/weapons_extra.js. The simulation uses metres and seconds.
+window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
+  const {pixels,coffee,mix}=OFFICE, h=hero, fx=createWeaponFX(room,rig,hero);
+  const tau=2*Math.PI;
+  let now=0, angle=0, heading=Math.PI/2, cells=0;
+  // Stagger pre-equipped opening cues. New cards still fire on pickup.
+  let brew=0, joke=h.dadJoke ? .8 : 0, no=h.wordNo?1.22:0;
+  let remote=h.remote ? .22 : 0, podcast=h.podcast ? .48 : 0;
+  // A slot can become another Bill or a Late Fee before a wave returns.
+  // Track its incarnation separately from the projectile's repeat window.
+  reserve.forEach((b,i)=>{b.weaponSlot=i; b.stagger=0;});
+  function projectile() {
+    return {kind:'',x:0,z:0,dx:0,dz:0,dist:0,back:false,age:0,hits:0,
+      until:new Float64Array(reserve.length),born:new Float64Array(reserve.length)};
+  }
+  // Even with Sleep: <15 splashes, 6 remotes, 3 podcasts and 6 cells.
+  const pool=Array.from({length:36},projectile);
+  function launch(kind,a) {
+    for (let i=0;i<pool.length;i++) {
+      const p=pool[i];
+      if (p.kind) continue;
+      p.kind=kind; p.dx=Math.sin(a); p.dz=Math.cos(a);
+      p.x=h.x; p.z=h.z; p.age=p.dist=p.hits=0; p.back=false;
+      p.until.fill(0);
+      return p;
+    }
+  }
+  function hit(b,kind,damage,dx,dz) {
+    fx.hit(kind,b.x,b.z,dx,dz);
+    b.flash=mix.flash; b.hp-=damage;
+    if (kind==='no' && b.hp>0) {
+      // Step along the collision map so even a capped shove respects walls.
+      for (let left=Math.min(520,h.noPush)/pixels;left>0;left-=.1) {
+        const step=Math.min(.1,left);
+        room.move(b,b.radius,dx*step,dz*step);
+      }
+    }
+    if (b.hp<=0) {
+      run.pay(b); effects.defeat(b); b.kx=dx*2.2; b.kz=dz*2.2;
+    } else if (kind==='joke') {
+      b.stagger=.24; b.staggerBorn=b.born;
+      b.sx=dx*70/pixels; b.sz=dz*70/pixels;
+    } else if (kind!=='no') room.move(b,b.radius,dx*.12,dz*.12);
+  }
+  function pulse(kind,radius,damage) {
+    fx.fire(kind,radius);
+    for (let i=0;i<bills.length;i++) {
+      const b=bills[i], dx=b.x-h.x,dz=b.z-h.z,d2=dx*dx+dz*dz;
+      if (b.dying || d2>radius*radius) continue;
+      const d=Math.sqrt(d2);
+      hit(b,kind,damage,d?dx/d:1,d?dz/d:0);
+    }
+  }
+  function fire(dt,target) {
+    if (h.walking) heading=h.face;
+    const aim=target ? Math.atan2(target.x-h.x,target.z-h.z) : heading;
+    brew-=dt;
+    if (brew<=0 && target) {
+      launch('coffee',aim); fx.fire('coffee');
+      brew=Math.max(-dt,brew)+Math.round(h.interval*h.cd)/1000;
+    }
+    if (h.remote && (remote-=dt)<=0) {
+      for (let i=0;i<h.remoteCount;i++) launch('remote',aim+(i-(h.remoteCount-1)/2)*.35);
+      fx.fire('remote'); remote+=h.remoteMs*h.cd/1000;
+    }
+    if (h.podcast && (podcast-=dt)<=0) {
+      launch('pod',heading); fx.fire('pod'); podcast+=h.podMs*h.cd/1000;
+    }
+    if (h.spreadsheet && cells<h.sheetCount) {
+      fx.fire('cell');
+      while (cells<h.sheetCount) launch('cell',0).dist=cells++;
+    }
+    if (h.dadJoke && (joke-=dt)<=0) {
+      pulse('joke',h.jokeRadius/pixels,h.jokeDamage); joke+=Math.round(h.jokeMs*h.cd)/1000;
+    }
+    if (h.wordNo && (no-=dt)<=0) {
+      pulse('no',h.noRadius/pixels,h.noDamage); no+=Math.round(3200*h.cd)/1000;
+    }
+  }
+  function step(p,dt) {
+    const k=p.kind;
+    let radius,damage,delay;
+    p.age+=dt;
+    if (k==='cell') {
+      const a=angle+tau*p.dist/cells;
+      p.dx=Math.sin(a); p.dz=Math.cos(a);
+      p.x=h.x+p.dx*h.sheetRadius/pixels; p.z=h.z+p.dz*h.sheetRadius/pixels;
+      radius=11; damage=h.sheetDamage; delay=.45;
+    } else if (k==='remote') {
+      p.dist+=520/pixels*dt*(p.back?-1.15:1);
+      if (p.dist<=0 && p.back) {p.kind='';return;}
+      if (p.dist>=h.remoteRange/pixels) p.back=true;
+      p.x=h.x+p.dx*p.dist; p.z=h.z+p.dz*p.dist;
+      radius=12; damage=h.remoteDamage; delay=.35;
+    } else {
+      const pod=k==='pod', speed=pod?480:coffee.speed;
+      const travel=Math.min(speed*dt,(pod?480*1.3:h.range)-p.dist)/pixels;
+      p.x+=p.dx*travel; p.z+=p.dz*travel; p.dist+=travel*pixels;
+      radius=pod?14:coffee.size; damage=pod?h.podDamage:h.damage; delay=10;
+    }
+    for (let i=0;i<bills.length;i++) {
+      const b=bills[i], dx=p.x-b.x,dz=p.z-b.z;
+      const r=radius/pixels+(k==='coffee'?b.radius:b.size*OFFICE.bill.size/(2*pixels));
+      if (b.dying || dx*dx+dz*dz>r*r) continue;
+      const id=b.weaponSlot;
+      if (p.until[id]>now && p.born[id]===b.born) continue;
+      p.born[id]=b.born; p.until[id]=now+delay;
+      hit(b,k,damage,p.back?-p.dx:p.dx,p.back?-p.dz:p.dz);
+      if (k==='coffee'||(k==='pod' && ++p.hits>=h.pierce)) {p.kind='';return;}
+    }
+    if ((k==='coffee' && p.dist>=h.range)||(k==='pod' && p.age>=1.3)) p.kind='';
+  }
+  function tick(dt,target,disabled) {
+    fx.tick(dt);
+    if (disabled) {
+      for (let i=0;i<pool.length;i++) pool[i].kind='';
+      cells=0;
+      return;
+    }
+    now+=dt; angle+=3.4*dt;
+    if (angle>=tau) {
+      angle-=tau;
+      if (cells) fx.fire('cell');
+    }
+    fire(dt,target);
+    for (let i=0;i<pool.length;i++) if (pool[i].kind) step(pool[i],dt);
+  }
+  return {tick,draw:()=>fx.draw(pool)};
+};

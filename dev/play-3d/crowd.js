@@ -91,7 +91,11 @@ window.createCrowd = function(room, src, hero, bills) {
             }
           }
       const scale=dt*b.speed/pixels/Math.max(1,Math.hypot(dx,dz));
-      move(b,b.radius,dx*scale,dz*scale);
+      // Step 4: stagger through the normal gait and collision path.
+      if (b.stagger>0 && b.staggerBorn===b.born) {
+        const t=Math.min(dt,b.stagger);
+        move(b,b.radius,b.sx*t,b.sz*t); b.stagger-=t;
+      } else move(b,b.radius,dx*scale,dz*scale);
       const mx=(b.x-b.px)*blend, mz=(b.z-b.pz)*blend;
       b.px+=mx; b.pz+=mz;
       const hx=hero.x-b.px,hz=hero.z-b.pz;
