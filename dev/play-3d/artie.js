@@ -2,6 +2,12 @@
 window.createArtie = function({scene}, game) {
   const T = THREE, root = game.scene;
   applyArtieLook(root);
+  // Scale Artie to the game rule (1.75 m, matching office-sample) using his body mesh box.
+  root.updateMatrixWorld(true);
+  const bodyMesh = root.getObjectByName('Artie') || root;
+  const box = new T.Box3().setFromObject(bodyMesh);
+  const rawH = box.max.y - box.min.y;
+  if (rawH > 0.1) root.scale.setScalar(OFFICE.body.hero / rawH);
   scene.add(root);
   const carry = createArtieCarry(root), mixer = new T.AnimationMixer(root);
   // Subtract the first pose once, on a copy. Only the upper body reacts.

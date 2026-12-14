@@ -232,3 +232,86 @@ For the stage builds after the poll. Not in the game yet. Notes from Claude: the
 - **Live AI calls during active waves (live AI voice, dynamic AI-generated rooms):** Costs money per player, needs a server to protect the API key, adds noticeable wait times that hurt Vampire Survivors' instant pace, and risks off-tone jokes.
 - **WebGPU right now:** Still uneven across older iPhones and Safari builds, and forces a full engine move off three.js r128. Standard WebGL already gives us 60 fps with 300 Swarm Bills on Rami's iPhone.
 
+
+
+---
+
+## 2026-12-14: 3D office campus pass on `dev/play-3d/` (Antigravity)
+
+**Branch:** `gemini/office-campus-pass` (5 part commits A through E plus this review log, not merged to `main`).
+**Summary:** Fixed Artie and furniture proportions (Artie scaled to 1.75 m, camera pulled in 10%, sit-at furniture scaled 1.2x, desk rows re-spaced with >= 1.36 m gaps), added a shared 2048x2048 sticker sheet with hero 4:59 wall clocks and area jokes, filled all seven areas with sample-room clutter, added zero-draw-call screen-door dither fade on tall blockers over Artie, and moved the area banner to a one-line bottom ticker. Phone stays under 30 room draw calls everywhere on campus (21 to 26 room calls across all seven areas, 22 room calls in the busiest view) with zero High assets downloaded on Phone.
+
+### Commits on `gemini/office-campus-pass`
+- **Part A (`5d9ea44d`):** Scaled Artie to 1.75 m via his mesh bounding box, brought Close/Wide camera in ~10% (`7.2` / `11.0`), scaled desks, chairs, and meeting furniture 1.2x, re-spaced desk banks to 2.40 m pitch and 1.36 m row gaps, and passed `tools/check-routes.cjs`.
+- **Part B (`d9e232a0`):** Built one shared 2048x2048 transparent sticker atlas (`textures/decal-atlas.png`, 676 KB, neutral white balance, lifted with polygon offset) with hero 4:59 wall clocks, mug signs, family photos, desk clocks, microwave signs, and area wayfinding plaques and jokes.
+- **Part C (`1bc55a2c`):** Added sample-room clutter across all seven areas (157 total placed objects vs ~58 before): archive box stacks by walls, cable bundles under every desk, dead plants, desktop wilted plants, paper piles, coat racks by doors, a messy break counter with mug tower and pizza, two empty desks with personality, and a fuller Records Annex archive vault. Passed `tools/check-routes.cjs` at 0.22 m, 0.30 m, and 0.60 m.
+- **Part D (`c29b9460`):** Added a Bayer 4x4 screen-door dither fade (~28% opacity) directly inside `solidRoomMat` and `edgeMat` so tall pieces (Records Annex 2.2 m shelves, fridge, coat racks, tall archive stacks, mail sorter, coolers, presentation screen) never hide Artie (zero extra draw calls). Moved `#area` out of `<header>` to a one-line bottom story ticker styled strictly with `ms-tokens.css` tokens (`--ms-z-ticker`, `--ms-plate`, `--ms-border`, `--ms-paper`, `--ms-text`).
+- **Part E (`ce2f5c78`):** Cache-busted `textures/decal-atlas.png?v=2`, aligned the vertical screen axis `U` in the tall-blocker dither shader so shelves fade straight over Artie's torso and legs, and refined floor plaque and desktop plant spacing.
+
+### 1. Scale side by side (Artie next to desk and chair)
+![Scale comparison in Accounts Payable before and after](office-campus-pass/scale-before-after.png)
+
+- **Artie height:** 1.90 m raw GLB scaled cleanly to **1.75 m** (`body.hero`), matching `dev/office-sample/`.
+- **Camera zoom:** Close `8.0 -> 7.2` (-10%), Wide `12.2 -> 11.0` (-10%), keeping Artie the same apparent size on screen.
+- **Furniture:** Desks and chairs scaled **1.2x** (`2.16 x 1.44 m` footprint, `~0.87 to 0.91 m` desktop height on both Phone and High); Meeting table (`0.984`) and four chairs (`1.056`) scaled 1.2x to match.
+
+### 2. All seven areas before and after (Phone 440x900 Close)
+![Seven areas before and after part 1: Atrium, Accounts, Quiet, Breakroom](office-campus-pass/areas-before-after-1.png)
+
+![Seven areas before and after part 2: Wellness, Archives, Meeting, plus Part D Shelf Fade and 300 Bills](office-campus-pass/areas-before-after-2.png)
+
+### 3. Top-down map with new 1.2x desk spacing
+![Top-down campus map with new 1.2x desk spacing and clutter](office-campus-pass/top-down-map.png)
+
+- **Desk banks:** 2.40 m center-to-center pitch (0.24 m closed bridge between 2.16 m desks), 2.80 m row-to-row center spacing (**1.36 m clear gap** between rows).
+- **Main corridors:** ~3.0 m N-S and E-W spines remain clear; every area keeps at least two exits.
+- **Offline route check (`node dev/play-3d/tools/check-routes.cjs`):** Passed all three radii (`0.22 m`: 309,724 cells; `0.30 m`: 299,122 cells; `0.60 m` / full 1.2 m passage: 249,635 cells) and all seven exit checks with zero narrow gaps.
+
+### 4. Budget note
+All live frame, draw-call, and triangle readings below were measured on **Mac M1 Ultra Chrome** (desktop Chrome at 440x900 for Phone and 1280x900 for High, **not** an iPhone result; iPhone gate runs on Rami's iPhone via `dev/play-3d/?diag=1&spot=busy`).
+
+#### Objects per screen by area (vs `dev/office-sample/` Phone baseline ~10 objects/screen)
+Target was at least 12 to 30 objects per Close phone screen (~54 m^2 floor footprint) per area while keeping 3 m main lanes clear for 300 Bills:
+
+| Area | Desks | Props | Desk accessories | Total placed | Est. objects/screen |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Central Atrium | 0 | 10 | 0 | 10 | ~13 |
+| Accounts Payable | 6 | 12 | 12 | 30 | ~36 |
+| The Quiet Zone | 6 | 10 | 12 | 28 | ~34 |
+| The Breakroom | 4 | 15 | 8 | 27 | ~33 |
+| Wellness Corner | 4 | 11 | 7 | 22 | ~27 |
+| Records Annex | 0 | 17 | 0 | 17 | ~22 |
+| Meeting Wing | 2 | 17 | 4 | 23 | ~30 |
+| **Campus Total** | **22** | **82** | **43** | **157** | **~28 avg** |
+
+#### Phone draw calls across all seven areas (`440x900`, `?q=phone&meter=1&bills=0`, Mac M1 Ultra Chrome)
+Total `#meter` calls include ~6 character/FX calls (Artie 3 meshes, Bills instanced mesh, loot/shots), so room-before-characters stays inside **21 to 26 draw calls** everywhere on campus:
+
+| Spot | Before total calls | After total calls | Est. room calls | After triangles |
+| --- | ---: | ---: | ---: | ---: |
+| `atrium` | 27 | 30 | ~24 | 79,262 |
+| `accounts` | 26 | 28 | ~22 | 87,028 |
+| `quiet` | 25 | 30 | ~24 | 70,358 |
+| `breakroom` | 25 | 27 | ~21 | 49,162 |
+| `wellness` | 26 | 32 | ~26 | 88,178 |
+| `archives` | 26 | 31 | ~25 | 88,600 |
+| `meeting` | 26 | 27 | ~21 | 57,052 |
+
+#### Busiest view (`?spot=busy&meter=1`) before and after (Mac M1 Ultra Chrome)
+
+| Tier & Bills | Before calls | Before tris | After calls | After tris | After FPS / worst (Mac) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Phone (`440x900`), 0 Bills | 26 | 53,296 | 28 (~22 room) | 64,400 | 60 fps / 18.5 ms |
+| Phone (`440x900`), 16 Bills | 26 | 69,406 | 28 (~22 room) | 80,510 | 60 fps / 18.5 ms |
+| Phone (`440x900`), 150 Bills | 26 | 213,322 | 28 (~22 room) | 224,426 | 60 fps / 18.3 ms |
+| Phone (`440x900`), 300 Bills | 26 | 374,422 | 28 (~22 room) | 385,526 | 60 fps / 18.4 ms |
+| High (`1280x900`), 0 Bills | 30 | 211,330 | 36 | 245,344 | 60 fps / 18.4 ms |
+| High (`1280x900`), 16 Bills | 30 | 227,440 | 36 | 261,454 | 60 fps / 18.6 ms |
+| High (`1280x900`), 150 Bills | 30 | 371,356 | 36 | 405,370 | 60 fps / 18.1 ms |
+| High (`1280x900`), 300 Bills | 30 | 532,456 | 36 | 566,470 | 60 fps / 18.3 ms |
+
+#### Folder size and tier downloads
+- **Total `dev/play-3d/` folder size:** **5.4 MB** (`models/` 3.4 MB, `textures/` 1.7 MB).
+- **Phone room assets downloaded:** **2.83 MB** (`office-props.glb` 631 KB, `campus-phone.glb` 326 KB, `desk-459-light.glb` 226 KB, `decal-atlas.png` 676 KB, `skyline-layers.png` 1,038 KB) plus 0.90 MB shared characters (`artie-game.glb`, `bill-swarm.glb`). Confirmed via Network panel that Phone never requests `campus-high.glb`, `desk-459.glb`, or `meshopt_decoder.js`.
+- **High room assets downloaded:** **3.63 MB** (`office-props.glb`, `campus-high.glb` 845 KB, `desk-459.glb` 508 KB, `decal-atlas.png`, `skyline-layers.png`, `meshopt_decoder.js` 22 KB) plus 0.90 MB shared characters.
+- **Diagnostics untouched:** `diag.js`, movement, Bills, coffee, and payoffs were not changed; zero console errors and zero failed network requests across all views.

@@ -428,7 +428,10 @@
     if(a!==area){
       area=a;
       if(a){
-        areaLabel.textContent=a.name+" · "+a.landmark+"\n"+a.joke;
+        areaLabel.replaceChildren();
+        const b=document.createElement('b');
+        b.textContent=a.name;
+        areaLabel.append(b,' · ',a.joke);
         areaLabel.hidden=false;until=elapsed+4;
       }
     }
