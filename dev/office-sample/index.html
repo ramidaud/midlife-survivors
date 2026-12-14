@@ -35,6 +35,8 @@
     #meter b { font-size: var(--ms-body-l); }
     #meter .ok { color: var(--ms-ok); } #meter .warn { color: var(--ms-paper); } #meter .bad { color: var(--ms-accent); }
     #meter .row { display: block; white-space: nowrap; }
+    #curtain { position: absolute; inset: 0; z-index: calc(var(--ms-z-hud) + 1); display: flex; align-items: center; justify-content: center;
+      background: var(--ms-bg); color: var(--ms-paper); font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); }
     .card { background: var(--ms-surface); border: var(--ms-border-w) solid var(--ms-border); border-radius: var(--ms-radius-l); padding: var(--ms-space-3) var(--ms-space-4); margin-top: var(--ms-space-3); }
     .card h2 { font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-paper); margin: 0 0 var(--ms-space-2); }
     table { width: 100%; border-collapse: collapse; font-size: var(--ms-body-s); }
@@ -47,9 +49,9 @@
 </head>
 <body>
 <main>
-  <p class="eyebrow">DEV · OFFICE SAMPLE ROOM · STEP 2</p>
+  <p class="eyebrow">DEV · OFFICE SAMPLE ROOM · COMPLETE</p>
   <h1>Office at 4:59 (Clean 3D)</h1>
-  <p>Step 2: <b>Soft Clean 3D</b> (locked from your Step 1 pick), one shared sticker sheet (4:59 wall and desk clocks, mug sign, CRT glow, sticky notes, coffee ring, hallway prints), a 3-layer parallax city outside the left windows, higher-contrast slate-teal floor with a lighter slab edge, and zero-allocation frame-loop fixes for the 36 ms hitch. Walk with WASD, arrow keys, a drag, or a controller.</p>
+  <p>Full office sample room in <b>Soft Clean 3D</b>: startup warm-up, bold phone-readable sticker sheet, paintings clutter (messy break area, archive stacks, coat rack, dead plant, cable bundles, empty desks with personality), 3-layer parallax city outside the windows, navy-shadow lighting finish toggle, and quiet office loops. Walk with WASD, arrow keys, a drag, or a controller.</p>
 
   <div class="bar" role="group" aria-label="Swarm size">
     <span class="label">BILLS</span>
@@ -60,13 +62,22 @@
     <button data-zoom="close" aria-pressed="true">Close</button><button data-zoom="wide">Whole room</button>
     <button id="turn-l">Turn left</button><button id="turn-r">Turn right</button>
   </div>
+  <div class="bar" role="group" aria-label="Lighting finish">
+    <span class="label">FINISH</span>
+    <button data-finish="on" aria-pressed="true">On</button><button data-finish="off">Off</button>
+  </div>
+  <div class="bar" role="group" aria-label="Quality level">
+    <span class="label">QUALITY</span>
+    <button data-quality="phone">Phone</button><button data-quality="high">High</button>
+  </div>
   <div class="bar">
-    <button id="run-btn" class="primary">Run test</button>
+    <button id="run-btn" class="primary" disabled>Run test</button>
   </div>
 
   <div id="stage" tabindex="0" aria-label="3D office sample room. Use WASD, arrow keys, or drag to walk.">
+    <div id="curtain" aria-live="polite">Getting ready...</div>
     <div id="meter" aria-live="off">
-      <span class="row" id="m-status">Loading three.js...</span>
+      <span class="row" id="m-status">Getting ready...</span>
       <span class="row" id="m-worst" hidden></span>
       <span class="row" id="m-calls" hidden></span>
       <span class="row" id="m-tris" hidden></span>
@@ -86,13 +97,13 @@
   <section class="card" aria-labelledby="hunt-h">
     <h2 id="hunt-h">HITCH HUNT</h2>
     <p>On your iPhone: tap once and keep the phone still for about 75 seconds. Rows switch one thing off at 150 Bills, with "Everything on" repeated in between. If a row is 0 while the "Everything on" rows around it keep showing hitches, that thing is the cause.</p>
-    <div class="bar"><button id="hunt-btn" class="primary">Hunt the hitch</button></div>
+    <div class="bar"><button id="hunt-btn" class="primary" disabled>Hunt the hitch</button></div>
     <table id="hunt"><thead><tr><th>SWITCHED OFF</th><th>HITCHES &gt; 25 MS</th><th>WORST FRAME</th></tr></thead><tbody></tbody></table>
   </section>
 
   <section class="card" aria-labelledby="chk-h">
-    <h2 id="chk-h">STEP 2 CHECK</h2>
-    <p>Check that decals (4:59 clocks, mug sign, CRT screens, sticky notes, coffee stain, hallway prints) sit steady with <b>zero flicker</b> when walking or turning the camera, the 3-layer city shifts gently outside the windows when turning, the floor stands clearly off the navy background, and hitches over 25 ms stay at 0 (or near 0) on your iPhone.</p>
+    <h2 id="chk-h">FINAL SAMPLE ROOM CHECK</h2>
+    <p>Check on your iPhone: starts on <b>Phone</b> automatically (never downloads the 28k desk), hits <b>0 hitches &gt; 25 ms</b> on the very first Run test after load, bold readable stickers (4:59 wall clock, mug sign, desk clock, keyboard keys, notepad, microwave sign, JAM! sticky), cluttered lived-in lanes where 300 Bills flow cleanly, <b>Finish: On / Off</b>, quiet office loops, and live <b>Quality: Phone / High</b> swapping without reloading or moving anything.</p>
     <p id="budget-note">Measuring room budget...</p>
   </section>
 
@@ -101,6 +112,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../stress-3d/GLTFLoader.js"></script>
 <script src="../stress-3d/BillSwarmMotion.js"></script>
-<script src="office.js?v=5"></script>
+<script src="office.js?v=9"></script>
 </body>
 </html>
