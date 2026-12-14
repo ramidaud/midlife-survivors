@@ -2816,3 +2816,11 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Phone room: 16 draw calls, about 35k triangles, 10 materials, 2.3 MB. High swaps in ChatGPT's full 28k desk on computers; phones never download it.
 - Claude checked Phone and High at laptop and phone sizes (no errors) and put it live at midlifesurvivors.com/dev/office-sample/. Next: Rami's iPhone check on Phone, and High on his Mac.
 - First iPhone run still hitched at 16 Bills (the phone tidying up after the big Artie load). Claude made "Getting ready..." run the room 2.5 s longer. **Rami's iPhone gate passed:** 0 hitches on all four rows at 60 fps on the first run after a fresh load. High on his Mac: 100 fps, 0 hitches.
+
+## 2026-12-14: gameplay Artie's motion approved (Rami)
+- Rami checked the side-by-side page on his iPhone: "looks good to me!" The walk and idle pass.
+- Next for Codex: Hurt and Level-up moves on `codex/game-artie`, with the same v07 quality rule. The prompt is in the project's briefs folder. The branch stays unmerged.
+
+## 2026-12-14: office room, Rami's calls after the gate
+- Artie's trousers stay as they are (Rami: "the trousers are good").
+- High should get lots of detail and polish. Claude drafted the High-polish prompt for Antigravity; it waits for Rami's OK.
