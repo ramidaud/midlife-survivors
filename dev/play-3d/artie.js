@@ -17,9 +17,38 @@ window.createArtie = function({scene}, game) {
 
   const actions = {};
   for (const c of game.animations) actions[c.name] = mixer.clipAction(c.name === 'Hurt' ? flinch : c);
-  const level = actions['Level-up'].setLoop(T.LoopOnce, 1);
   actions.Hurt.setLoop(T.LoopOnce, 1);
-  let current;
+  // Artie moves job 2: three level-ups and three idles, never the same twice in a row.
+  const cheers = ['Level-up', 'Level-up-Pump', 'Level-up-Toast'].filter(n => actions[n]);
+  for (const n of cheers) actions[n].setLoop(T.LoopOnce, 1);
+  let level = actions['Level-up'];
+  // Bake the Carry pose into a copy of Idle (as the review page does), so every
+  // idle is a baked clip and they can crossfade without the mug arm popping.
+  const hand = root.getObjectByName('MugSocket').parent, joints = [hand, hand.parent, hand.parent.parent];
+  const equipped = T.AnimationClip.findByName(game.animations, 'Idle').clone();
+  {
+    const probe = mixer.clipAction(T.AnimationClip.findByName(game.animations, 'Idle')).play();
+    const tracks = joints.map(j => equipped.tracks.find(t => t.name === j.name + '.quaternion'));
+    if (tracks.every(Boolean)) tracks[0].times.forEach((time, i) => {
+      carry.restore(); probe.time = time; mixer.update(0); carry.apply('Idle');
+      joints.forEach((j, k) => j.quaternion.toArray(tracks[k].values, i * 4));
+    });
+    carry.restore(); probe.stop();
+  }
+  equipped.name = 'Idle (equipped)';
+  const idles = {Idle: mixer.clipAction(equipped)};
+  for (const n of ['Idle-Watch', 'Idle-Sip']) if (actions[n]) idles[n] = actions[n];
+  const baked = new Set([...Object.values(idles), actions.Jog]);
+  let bag = [], idle = 'Idle';
+  function pick(list, previous) {
+    if (!bag.length) bag = list.slice();
+    const choices = bag.filter(n => n !== previous);
+    const name = choices.length ? choices[Math.floor(Math.random() * choices.length)] : bag[0];
+    bag.splice(bag.indexOf(name), 1);
+    return name;
+  }
+  function act(name) { return name === 'Idle' ? idles[idle] : name === 'Level-up' ? level : actions[name]; }
+  let current, lastCheer;
   // Walk and Jog swap at the same foot phase, and warp their cadence through
   // the 0.2 s fade so the planted foot doesn't skate (Codex job 1 notes).
   const strides = {Walking: 1, Jog: 1};
@@ -36,23 +65,58 @@ window.createArtie = function({scene}, game) {
       current = name;
       return;
     }
+    if (name === 'Level-up') {
+      lastCheer = pick(cheers, lastCheer);
+      level = actions[lastCheer];
+    }
+    if (name === 'Idle') idle = 'Idle';
     if (name === 'Level-up' || current === 'Level-up') mixer.stopAllAction();
-    else if (current) actions[current].fadeOut(.15);
-    actions[name].reset().play();
-    if (current && current !== 'Level-up' && name !== 'Level-up') actions[name].fadeIn(.15);
+    else if (current) act(current).fadeOut(.15);
+    act(name).reset().play();
+    if (current && current !== 'Level-up' && name !== 'Level-up') act(name).fadeIn(.15);
     current = name;
+  }
+  // Near the end of each idle loop, crossfade into another idle.
+  let queued = false;
+  function shuffle() {
+    const from = idles[idle];
+    const left = from.getClip().duration - from.time % from.getClip().duration;
+    if (left > .16) { queued = false; return; }
+    if (queued) return;
+    queued = true;
+    const next = pickIdle(idle);
+    if (next === idle) return;
+    idle = next;
+    idles[next].reset().play().crossFadeFrom(from, .15, false);
+  }
+  let idleBag = [];
+  function pickIdle(previous) {
+    if (!idleBag.length) idleBag = Object.keys(idles);
+    const choices = idleBag.filter(n => n !== previous);
+    const name = choices.length ? choices[Math.floor(Math.random() * choices.length)] : previous;
+    if (idleBag.includes(name)) idleBag.splice(idleBag.indexOf(name), 1);
+    return name;
   }
   function tick(hero, dt, celebrating) {
     play(celebrating && level.isRunning() ? 'Level-up' : hero.walking && !celebrating ?
       (hero.jogging ? 'Jog' : 'Walking') : 'Idle');
+    if (current === 'Idle') shuffle();
     root.position.set(hero.x,0,hero.z);
     root.rotation.y = hero.face;
     mixer.update(dt);
-    // Jog keeps its baked mug reach. While it fades in or out, ease the Carry IK.
-    const jog = current === 'Level-up' ? 0 : actions.Jog.isRunning() ? actions.Jog.getEffectiveWeight() : 0;
-    if (jog >= .999) carry.apply('Jog');
-    else if (jog > 0) carry.apply('Blend', jog);
+    if (current === 'Level-up') return carry.apply('Level-up');
+    // Baked clips keep their own mug arm. While one fades in or out, ease the Carry IK.
+    let w = 0, top, best = 0;
+    for (const a of baked) if (a && a.isRunning()) {
+      const e = a.getEffectiveWeight(); w += e;
+      if (e > best) { best = e; top = a.getClip().name; }
+    }
+    if (top === 'Idle (equipped)') top = 'Idle-Watch';
+    if (w >= .999) carry.apply(top);
+    else if (w > 0) carry.apply('Blend', Math.min(1, w));
     else carry.apply(current);
   }
-  return {play, tick, root, duration:level.getClip().duration};
+  // pose names the clip on screen now (handy for the review page and show-offs).
+  return {play, tick, root, get duration() { return level.getClip().duration; },
+    get pose() { return current === 'Idle' ? idle : current === 'Level-up' ? lastCheer : current; }};
 };

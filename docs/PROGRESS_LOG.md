@@ -2951,3 +2951,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Artie now has an Expression panel on the cast page: Neutral, Tired, Amused, Skeptical, Annoyed, Alarmed, Hurt and Relieved, with a strength slider and automatic blinking, on both his gameplay and close-up models. A new Face camera frames his head.
 - New "Full cast" button: everyone in one row at game size (Phone or High), name tags underneath, and all the 2D sprites lined up at the same scale below.
 - Expression presets live in `dev/characters/cast.js`, so new faces are one line each.
+
+## Dec 15: Artie's idles and level-ups take turns in the 3D game (Codex, Claude, Rami)
+- Rami approved Codex job 2: two new idles (checking the watch, a long sip and sigh) and two new level-ups (a fist pump, a mug toast).
+- In the 3D game, standing still now rotates through the three idles, never the same twice in a row, with a soft 0.15 s blend.
+- Each level-up picks one of the three celebrations, never the same twice in a row.
+- Next: Codex job 3, the show-off moves (still 3 s, no hit for 6 s, 5 kills).
