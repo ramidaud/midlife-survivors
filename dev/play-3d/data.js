@@ -84,6 +84,46 @@ window.OFFICE = {
   tiltStrength: .86, // 0 to 1, maximum edge softness on both tiers
   phonePixelRatio: 2, // office-sample resize cap, High uses native resolution
   view: {close:7.2, wide:11.0, elevation:40, follow:.13, stick:44, deadZone:.25},
+  // Light and lens pass (?look=grown). One table so every mood dial lives together.
+  lookGrown: {
+    // 1. Base light contrast (warm sun from above, cool navy-slate bounce from floor)
+    ambient: 0.085,
+    hemi: 0.26,
+    hemiSky: 0xf7edd8,
+    hemiGround: 0x3b536b,
+    sun: 0.96,
+    sunColor: 0xfff3dc,
+    shadowNavy: [0.46, 0.57, 1.16],
+    shadowTintMix: 0.86,
+    // 2. Pools of light & contact darkening (LightKit + bakeLight RGB canvas)
+    lampScale: 1.28,
+    lampRange: 1.10,
+    bakedWarmSpill: [0.42, 0.23, 0.075],
+    bakedCoolSpill: [0.035, 0.155, 0.22],
+    contactDark: 0.68,
+    wallAO: '#6e0000',
+    propAOInner: '#ff0000',
+    propAOOuter: '#a40000',
+    lampPoolHalo: '#00cc00',
+    lampPoolCore: '#009000',
+    coolPool: '#0000aa',
+    windowBeam: '#00aad8',
+    // 3. Floor steps back (darker, less saturated so props, Artie, enemies & loot pop)
+    floorLuma: 0.86,
+    floorSat: 0.80,
+    floorInkBoost: 1.06,
+    // 4. Slightly longer lens (tabletop miniature feel, between ortho 60 and ?lens=long 64)
+    lensDistance: 63,
+    // 5. Light grade inside existing tilt-shift composite pass (?tilt=0 turns off)
+    gradeLift: [0.012, 0.018, 0.040],
+    gradeContrast: 0.14,
+    vignetteStrength: 0.12,
+    vignetteInner: 0.42,
+    vignetteOuter: 1.04,
+    // 6. Title scene lighting ratios (keeps spotlit Artie at 4:59 & Punch In balanced)
+    titleSunScale: 0.22,
+    titleHemiScale: 0.76,
+  },
   phoneMotion: {creepCycle:.225, dashCycle:.46, lift:.032, runLift:.068, creepLean:.15, dashLean:.44,
     rattles:7, hops:3, hop:.072, chips:6, chipSize:.19, mark:1.53, ringVoices:3},
   navigation: {cell:.25, push:.8, turn:Math.PI*2, blend:.045},
