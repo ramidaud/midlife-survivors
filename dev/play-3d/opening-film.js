@@ -1,6 +1,6 @@
 // Desk film. Keep the title's input handlers, focus and single clock intact.
 // Only the forced URL loads this module. No decoder on reduced motion.
-// name is the film folder: desk-codex or desk-claude (bake-off, Dec 15).
+// Codex's desk film won the bake-off (Dec 15) and is the default opening.
 export function deskFilm(app, prefs, name = 'desk-codex') {
   const still = prefs.motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const format = innerHeight > innerWidth ? 'portrait' : 'landscape';
@@ -14,22 +14,11 @@ export function deskFilm(app, prefs, name = 'desk-codex') {
   // 390x844, desk 1440x900). The live title frames differently on other
   // screens, so the film eases onto the live framing before it dissolves.
   // Anchors: the rug centre and 1.75 m above it, in film pixels. t0 is where
-  // the title's slow camera sway was when the film's end camera was measured.
-  // desk-codex ends with the sway at rest; desk-claude ends on a game plate
-  // captured mid-sway (1.46 s phone, 0.72 s desk), so the title picks it up.
-  const REEL = {
-    'desk-codex': { fade: .5, portrait: { a: [540, 1220], b: [540, 635], t0: 0 },
-      landscape: { a: [960, 684], b: [960, 285], t0: 0 } },
-    'desk-claude': { fade: .2, ease: .45, portrait: { a: [540, 1232.4], b: [540, 593.1], t0: 1.462 },
-      landscape: { a: [960, 633.3], b: [960, 233.6], t0: .716 } }
-  }[name] || null;
-  const R = REEL ? REEL[format] : { a: [540, 1220], b: [540, 635], t0: 0 };
-  const ANCHOR = format === 'portrait' ? { W: 1080, H: 1920, a: R.a, b: R.b }
-    : { W: 1920, H: 1080, a: R.a, b: R.b };
-  // desk-claude eases only once its focus pull has gone soft, so the
-  // rendered frame's edges never show against the live game.
-  const FADE = REEL ? REEL.fade : .5, EASE = (REEL && REEL.ease) || 1.1;
-  const cam = { t0: R.t0 };
+  // the title's slow camera sway starts (the film ends with it at rest).
+  const ANCHOR = format === 'portrait' ? { W: 1080, H: 1920, a: [540, 1220], b: [540, 635] }
+    : { W: 1920, H: 1080, a: [960, 684], b: [960, 285] };
+  const FADE = .5, EASE = 1.1;
+  const cam = { t0: 0 };
   layer.style.transformOrigin = '0 0';
   const finish = () => { done = true; };
   layer.onerror = finish;
