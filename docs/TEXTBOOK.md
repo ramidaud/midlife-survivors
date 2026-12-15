@@ -2383,3 +2383,17 @@ Executive  hall ── Conference ── Wellness  Executive  hall ── Wellne
 | Conference | 1 | 2 |
 
 Rule of thumb: count the lines touching each dot. One line means a dead end.
+
+## Chapter: Wayfinding (2026-12-15)
+```
+  Lobby floor            doorway            Parking side
+  ─────────────          ┃ ░░░ ┃            ─────────────
+   <  <  <   ◀── tape ──  ┃ glow┃  ── tape ──▶   >  >  >
+  ─────────────          ┃ ░░░ ┃            ─────────────
+```
+| Signal | Means |
+|---|---|
+| Cream chevrons on the floor | a way through is here |
+| Soft glow in the doorway | it's open, go |
+| Dark doorway with a red strip | locked until a birthday |
+| Caution hatching | breakable wall, smash it |
