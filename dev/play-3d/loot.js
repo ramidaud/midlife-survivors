@@ -1,5 +1,5 @@
 // The run clock owns all lifetimes. Opening a sheet stops calls to tick.
-window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,extraGem,achieve,pop,open}){
+window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,sweep,taken,extraGem,achieve,pop,open}){
   const L=OFFICE.loot, sources=L.giftSources, floor=[], spare=[];
   const weights=L.items.weights, kinds=Object.keys(weights);
   const total=kinds.reduce((n,k)=>n+weights[k],0);
@@ -68,15 +68,19 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
     if(p.kind==='gift'){open(p.value);return;}
     let text;
     if(p.kind==='jolt'){
-      hero.drink=L.drink.seconds;text='Keep moving for a shield · '+hero.drink+'s';
+      hero.drink=L.drink.seconds;text='Nothing can touch you · '+hero.drink+'s';
     }else if(p.kind==='pack'){
       for(let i=0;i<gems.length;i++)gems[i].pulled=true;
       text='Every gem and coin is on its way.';
     }else if(p.kind==='pto'){
+      // With sweep the screen clears in waves (powerups.js); leave is the instant fallback.
+      const out=[];
       for(let i=bills.length-1;i>=0;i--){
         const b=bills[i];
-        if(!b.dying&&!b.isBoss&&!b.boss&&visible(b))leave(b,i);
+        if(b.dying||b.isBoss||b.boss||!visible(b))continue;
+        if(sweep)out.push(b);else leave(b,i);
       }
+      if(sweep)sweep(out);
       text='Out of office.';
     }else{
       const max=hero.maxHp||OFFICE.player.hp;
@@ -92,6 +96,7 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
       hero.hp=Math.min(max,before+amount);
       text=hero.hp>before?'+'+(hero.hp-before)+' HP':'Full already.';
     }
+    if(taken)taken(p.kind);
     if(!run.doors.speaking)run.router.story(names[p.kind],text,run.seconds);
   }
   function tick(dt){
@@ -119,6 +124,9 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
       });
     }
     if(params.get('drink')==='1')hero.drink=L.drink.seconds;
+    // ?power=pto|jolt|pack drops one item beside Artie to try the moment.
+    const power=params.get('power');
+    if(weights[power])spawn(power,hero.x+1.2,hero.z-1.2,0,false,true);
     const tier=Number(params.get('gift'));
     if(L.gifts[tier])open(tier);
   }
@@ -130,7 +138,7 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
     for(const age of s.eaten)eaten.push(age);
   }
   return {save,restore,floor,spawn,tick,bossDefeated,birthday,drop,start,reset,get count(){return count;},get clock(){return clock;},
-    get shield(){return hero.drink>0&&hero.velocity>=L.drink.shieldMinSpeed;}};
+    get shield(){return hero.drink>0;}};
 };
 
 window.redeemGift=function(tier,deck,run){

@@ -7,7 +7,11 @@ window.OFFICE = {
     salad:{fraction:.22,min:3,life:14,fade:3,cap:2,chance:.45,pity:3},
     cakes:{45:[.18,2],50:[.25,3],55:[.18,2],60:[.25,3],65:[.22,3]},
     items:{chance:.006,cap:2,life:30,weights:{pack:5,jolt:4,pto:2}},
-    drink:{seconds:12,speed:1.35,shieldMinSpeed:60,trailLength:.86,trailWidth:.045},
+    // Energy Drink (Dec 15, Rami): nothing can hurt Artie for the whole drink, moving or not.
+    drink:{seconds:12,speed:1.35},
+    // Power-up moments (powerups.js). Seconds are real time; slow is the world's clock speed.
+    power:{slow:.25,slowHold:.45,slowEase:.85,waves:4,sweep:.62,sweepDelay:.1,
+      glow:.28,warn:2.5,blinkHz:4,trail:.42,trailWidth:.34,packRing:3.2},
     // Boss chest table from src/data/pickups.js. No elite or age drops.
     giftSources:{defaultTier:3,
       tiers: { supplyCloset: 1, performanceReview: 1, mathHomework: 1, newBoss: 1, openEnrollment: 3, annualEnrollment: 3, grandkids: 1, grandkids2: 1, cleanOutDesk: 3, reunion: 1, keyHunt: 3, holidayParty: 3, theReorg: 3, mortgageRefinance: 3, midlifeCrisis: 5, allHands: 5, goldWatch: 5, hoaPresident: 3, retirementBoss: 5, pickleballChamp: 5 },

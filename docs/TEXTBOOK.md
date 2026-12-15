@@ -2448,3 +2448,17 @@ every frame, for each Bill:
 | Out-of-Office Reply | slowed to 55% | while it's inside the Away ring |
 
 The trick that keeps it safe: each note carries the Bill's birth number. Bills are recycled, so a brand-new Bill in the same slot ignores a note meant for the old one.
+
+## Chapter: Time scale (2026-12-15)
+```
+ real time:   |----|----|----|----|----|----|   each frame ~0.016 s
+ world clock: |-|-|-|-|-|--|---|----|----|----|   x0.25, then eases back to x1
+               ^ PTO grabbed      ^ 0.45 s       ^ 1.3 s, normal again
+ ring:        o  O   (  O  )   (    O    )        uses real time, so it stays quick
+ waves:          pop     pop       pop      pop   nearest Bills first
+```
+| Thing | Which clock | Why |
+|---|---|---|
+| Bills, Artie, defeats | world (slowed) | the "everything slows down" feel |
+| Ring and wave timing | real | the sweep stays snappy |
+| Blue Energy Drink glow | real | it never looks laggy |

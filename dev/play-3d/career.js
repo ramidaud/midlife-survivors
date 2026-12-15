@@ -4,7 +4,7 @@ const SAVE_SHARED=false;
 const ACTIVE_SHIFT_KEY='midlife_survivors_3d_active_run_v1';
 function shiftTracking(params){
   return !['diag','meter','dev','payoff'].some(k=>params.get(k)==='1') &&
-    params.get('save')!=='fresh' && !['give','gift','loot','drink'].some(k=>params.has(k)) && params.get('weapons')!=='all';
+    params.get('save')!=='fresh' && !['give','gift','loot','drink','power'].some(k=>params.has(k)) && params.get('weapons')!=='all';
 }
 const WIRED_ACHIEVEMENTS=new Set([
   'firstCoffee','sugarSidestep','overduePro','sockRisk','replyAll','solidAdvice','declineMeeting','muteFailed',
@@ -40,7 +40,7 @@ function openCareer(params) {
   }
   const original='midlife_survivors_save_v1';
   const key=SAVE_SHARED?original:'midlife_survivors_3d_save_v1';
-  let memory=params.get('save')==='fresh'||['gift','loot','drink'].some(k=>params.has(k)), current;
+  let memory=params.get('save')==='fresh'||['gift','loot','drink','power'].some(k=>params.has(k)), current;
   function read(k){
     if(memory)return null;
     try{return localStorage.getItem(k);}catch{memory=true;return null;}

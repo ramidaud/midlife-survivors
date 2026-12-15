@@ -55,6 +55,7 @@
   const bills=[], gems=[];
   const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
+  const power=createPowerFX(room,rig); // Dec 15: PTO slow-mo waves, Energy Drink glow
   const fresh={...hero};
   let elapsed=0, playing=false, celebration=0;
   const clamp=T.MathUtils.clamp, S=Math.SQRT1_2;
@@ -248,6 +249,17 @@
       return Math.abs((dx+dz)*S)<=camera.right&&Math.abs(y)<=camera.top;
     },
     leave(b,i){effects.leave(b);run.pay(b);remove(bills,i,reserve);},
+    // PTO Day: time slows and everyone on screen is paid off in waves, nearest first.
+    sweep(list){
+      effects.whoomp();
+      power.sweep(list,hero,b=>{
+        if(b.dying||!bills.includes(b))return;
+        run.pay(b);effects.defeat(b);
+        const dx=b.x-hero.x,dz=b.z-hero.z,d=Math.hypot(dx,dz)||1;
+        b.kx=dx/d*2.4;b.kz=dz/d*2.4;
+      });
+    },
+    taken(kind){power.taken(kind,hero);},
     extraGem(b){drop(b,0,0,0);},
     open(tier){ui.gift(tier,deck);}
   });
@@ -578,7 +590,7 @@
     rig.tick(hero,dt,celebration>0);
   }
   function draw() {
-    crowd.draw(D.titleCast||bills);drawLoot();bits.draw(); // Step 8
+    crowd.draw(D.titleCast||bills);drawLoot();bits.draw();power.draw(); // Step 8
     look.render(D.blank?empty:scene,hero,D); // Diorama
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
@@ -590,7 +602,7 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    loot.reset();resetGates();errands.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    loot.reset();power.reset();resetGates();errands.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
@@ -617,6 +629,7 @@
   if (bills.length>1) run.init(bills[1],'snackAttack');
   gems.push({x:0,z:0,age:0});
   loot.spawn('salad',hero.x,hero.z);
+  power.pulse(hero.x,hero.z,1,1,'teal',.1);power.draw(); // compile the ring shader behind the curtain
   renderer.compile(scene,camera);
   for (const name of ['Idle','Walking','Jog','Sprint','Hurt','Level-up','Show','Idle']) {
     hero.drink=name==='Sprint'?OFFICE.loot.drink.seconds:0;
@@ -625,7 +638,7 @@
     rig.tick(hero,1/60,name==='Level-up');
     draw(); await frame();
   }
-  gems.pop();loot.reset();
+  gems.pop();loot.reset();power.reset();power.draw();
   // Exercise the real chase and collision loop during the existing settle period.
   // Discard practice positions so a new run starts with fresh, undamaged Bills.
   const settle=performance.now();
@@ -672,7 +685,8 @@
       const dt=Math.min(timing.maxStep,ms/1000);
       ui.poll();
       const active=ui.running;
-      if (active) simulate(dt,ms/1000);
+      // Power-up slow motion runs the whole world's clock slower for a moment.
+      if (active) {const k=power.scale();power.tick(dt,hero);simulate(dt*k,ms/1000*k);}
       else if (!ui.animate(dt)) {
         jokes.hush(); // a sheet is open: a joke still talking stops, like the 2D game
         perf.pause(now); dropFrom=0; // A sheet is open: this time isn't play, so it can't lower the fps sample.
@@ -711,7 +725,7 @@
   let contextLosses=0;
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
-  window.PLAY={errands,bits,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);
