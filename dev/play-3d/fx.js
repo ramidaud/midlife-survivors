@@ -24,17 +24,23 @@ window.createWeaponFX=function(room,rig,h,effects) {
       for (let i=0;i<g.attributes.position.count;i++) colors.push(c.r,c.g,c.b);
       g.dispose();
     }
+    // Bake the 1.12x back-face outline into each solid. Same silhouette,
+    // three fewer draws when coffee, remote and spreadsheet are all active.
+    const edge=col(ink);
+    for(let i=vertices.length-3;i>=0;i-=3){
+      vertices.push(vertices[i]*1.12,vertices[i+1]*1.12,vertices[i+2]*1.12);
+      normals.push(-normals[i],-normals[i+1],-normals[i+2]);
+      colors.push(edge.r,edge.g,edge.b);
+    }
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
     g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
     g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     const solid=batch(g,new T.MeshToonMaterial({vertexColors:true,gradientMap:toonSteps}),n);
-    const rim=batch(g,new T.MeshBasicMaterial({color:col(ink),side:T.BackSide}),n);
     return function(x,y,z,a,tilt,w,l) {
       dummy.position.set(x,y,z); dummy.quaternion.copy(camera.quaternion);
       dummy.rotateZ(a); dummy.rotateX(tilt);
       dummy.scale.set(w,l,1); dummy.updateMatrix(); solid.setMatrixAt(solid.count++,dummy.matrix);
-      dummy.scale.multiplyScalar(1.12); dummy.updateMatrix(); rim.setMatrixAt(rim.count++,dummy.matrix);
     };
   }
   const drop=model([[orange,0,0,0,.34,.25,.26,true],[cream,-.04,.058,.101,.125,.055,.04,true]],20);
@@ -85,7 +91,8 @@ window.createWeaponFX=function(room,rig,h,effects) {
     }
     ctx.restore();
   }
-  const grown=new URLSearchParams(location.search).get('fx')==='grown'
+  // Grown look is the default (Dec 15, Rami). ?fx=old shows the previous look.
+  const grown=new URLSearchParams(location.search).get('fx')!=='old'
     ? createGrownFX(room,h,effects,ctx,sprite) : null;
   const texture=new T.CanvasTexture(sheet);
   // Allow two sprites per pickup (including glints), plus marks, flight and debris.

@@ -12,6 +12,8 @@ window.createArtieCarry = function (root) {
   const from = new T.Vector3(), turn = new T.Quaternion(), rotation = new T.Quaternion();
   const cup = new T.Quaternion(), angles = new T.Euler();
   const socketInverse = socket.quaternion.clone().invert();
+  const baked = new Set(['Level-up', 'Jog', 'Sprint', 'Idle-Watch', 'Idle-Sip', 'Level-up-Pump', 'Level-up-Toast',
+    'Show-Flex', 'Show-Aim', 'Show-Blow', 'Show-Shuffle']);
   let posed = false;
 
   function restore() {
@@ -40,10 +42,13 @@ window.createArtieCarry = function (root) {
 
     // These clips have wrist paths baked in Blender. Preserve its
     // reach and level the rim between samples without pulling the elbow down.
-    if (clipName === 'Level-up' || clipName === 'Jog' || clipName === 'Sprint') {
+    if (baked.has(clipName)) {
       rotation.multiply(arm.quaternion).multiply(elbow.quaternion);
       cup.copy(rotation).multiply(wrist.quaternion).multiply(socket.quaternion);
       angles.setFromQuaternion(cup, 'YXZ');
+      // At his lips the handle turns sideways. Keep the baked drinking
+      // angle there, and level the rim through the lift and recovery.
+      if ((clipName === 'Idle-Sip' || clipName === 'Show-Blow') && angles.y > 1.53) return;
       cup.setFromEuler(angles.set(0, angles.y, 0, 'YXZ'));
       wrist.quaternion.copy(rotation.invert()).multiply(cup).multiply(socketInverse);
       return;

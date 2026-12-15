@@ -1,3 +1,82 @@
+## 2026-12-15 · Codex · Step 11 · Save and continue a 3D shift
+
+`codex/play-3d-run-saves` starts from `b0e2785f` and includes the boss-only correction `c15f14cd` from `codex/play-3d-loot`. Claude handles merge. The new work stays in play-3d and this log.
+
+| Screen | Phone 390 × 844 | High 1440 × 900 |
+| --- | --- | --- |
+| Continue | [Phone](../../dev/play-3d/review/saves/390-continue.jpg) | [Desktop](../../dev/play-3d/review/saves/1440-continue.jpg) |
+| Start over? | [Phone](../../dev/play-3d/review/saves/390-restart.jpg) | [Desktop](../../dev/play-3d/review/saves/1440-restart.jpg) |
+| Resumed shift | [Phone](../../dev/play-3d/review/saves/390-resumed.jpg) | [Desktop](../../dev/play-3d/review/saves/1440-resumed.jpg) |
+
+**What survives a reload**
+
+The version 1 checkpoint lives at `midlife_survivors_3d_active_run_v1`. It holds the start, current and retirement ages, position and facing, active and scaled clocks, HP and max HP, XP and fractional XP, level and next threshold, equipped weapons and stats, every rank, open perk choices, rerolls, revives, seniority, slow and jog progress, payoffs and score components. The ledger includes all coin sources, fractional carry, taper, dividend timing, hustle distance and visited areas. Shift counters keep Bills, other enemy kinds, splits, newly earned IDs and unbanked steps. Wave timing, pending swarm survival checks, gate IDs and queued stories, birthday progress, eaten cakes, pickup totals, drop cooldowns, drink time and an unopened gift tier survive too. Scratching saves the paid ranks and coins and clears the pending tier together.
+
+The game checks for changes every three active seconds, deferring periodic writes on slow frames. Pause, Save & Quit, hidden pages, page exit and WebGL loss also checkpoint. A failed Save & Quit keeps the game paused. Starting over, dying, ending or retiring clears the shift. Preview and test flags leave the active slot alone. The 2D career remains a read-only seed and the 2D run key is untouched.
+
+Continue opens earned gates without sliding, rolls a fresh wave pack and grants two seconds of protection. The 2D resume function has no explicit grace period. Enemies, floor loot, gems, projectiles and effects are transient. Lounge spending, key hunts, bosses, alternate characters, Maple Hollow, Close Calls, Full Life and tax brackets await their 3D systems.
+
+**Checks**
+
+All eight `tools/check-*.cjs` scripts passed. At both sizes, isolated headless Chrome sessions ran at `?speed=55&nostats=1` with a test loadout and level, paused at age 45 and reloaded at ordinary speed. HP, ranks, coins, step and kill counts matched. The first two gates were open. Save & Quit, a second Continue and death passed with both 2D strings byte-for-byte unchanged. Phone also passed pagehide, a synthetic context-loss event, an unopened gift reload, a single payout, Start Over and End Shift. A separate simulated controller run exercised the card preview, Save & Quit, Keep It, Continue and retirement at 65. Its longest checkpoint was 0.6 ms. No console errors.
+
+| Headless run to 45 | Frames | Calls median / peak | Median JS | Longest checkpoint |
+| --- | --- | --- | --- | --- |
+| Phone | 246 | 30 / 36 | 0.8 ms | 0.4 ms |
+| High | 247 | 33 / 38 | 0.9 ms | 0.3 ms |
+
+Checkpoint timing includes serialization and storage on this Mac. Rami's milestone check is the iPhone busy diagnostic and a full shift with a mid-shift Safari close.
+
+ready for Rami
+
+## 2026-12-15 · Codex · Gift cards are boss-only
+
+Follow-up on `codex/play-3d-loot`. No cards from elites or anniversaries. Birthday cake remains. `loot.bossDefeated(tier)` places a stand near Artie. Passing the boss as a second argument places it at the defeat. The flagged boss path uses `OFFICE.loot.giftSources.tiers` and default tier 3, checked against every 2D chest. Performance Review is tier 1 per the table. Until bosses arrive use the previews and screenshots below.
+
+ready for Rami
+
+## 2026-12-15 · Codex · Step 12 · Breakroom loot and scratch cards
+
+Branch `codex/play-3d-loot` from `be50595c`. Claude handles merge. Try `dev/play-3d/?loot=all`, `?drink=1` or `?gift=1`, `?gift=3`, `?gift=5`. These previews use an in-memory career. The floor preview deliberately shows all three field items together. Live drops stop at two.
+
+| Review | Phone 390 × 844 | High 1440 × 900 |
+| --- | --- | --- |
+| Pizza, salad, cake / pack, can, PTO / all three stands | [Floor](../../dev/play-3d/review/loot/390-floor.jpg) | [Floor](../../dev/play-3d/review/loot/1440-floor.jpg) |
+| Sprint and Surprised | [Phone](../../dev/play-3d/review/loot/390-sprint.jpg) | [Desktop](../../dev/play-3d/review/loot/1440-sprint.jpg) |
+| Thank You E-Card | [Foil](../../dev/play-3d/review/loot/390-1-before.jpg) · [Payout](../../dev/play-3d/review/loot/390-1-after.jpg) | [Foil](../../dev/play-3d/review/loot/1440-1-before.jpg) · [Payout](../../dev/play-3d/review/loot/1440-1-after.jpg) |
+| Home & Hardware | [Foil](../../dev/play-3d/review/loot/390-3-before.jpg) · [Payout](../../dev/play-3d/review/loot/390-3-after.jpg) | [Foil](../../dev/play-3d/review/loot/1440-3-before.jpg) · [Payout](../../dev/play-3d/review/loot/1440-3-after.jpg) |
+| Prepaid Rewards | [Foil](../../dev/play-3d/review/loot/390-5-before.jpg) · [Payout](../../dev/play-3d/review/loot/390-5-after.jpg) | [Foil](../../dev/play-3d/review/loot/1440-5-before.jpg) · [Payout](../../dev/play-3d/review/loot/1440-5-after.jpg) |
+
+Headless Chrome, 60 active frames after five warm-up frames, `?loot=all&drink=1&nostats=1`. The busy check adds `&spot=busy&meter=1&bills=100&weapons=all&age=55`. The meter counts the full scene including outlines and tilt. No console errors. Physical iPhone timing stays with the milestone gate.
+
+| Size and quality | Calls median / max | Triangles median / max | Median JS ms |
+| --- | --- | --- | --- |
+| 390 × 844 Phone | 27 / 27 | 64,675 / 65,003 | 0.9 |
+| 390 × 844 High | 35 / 37 | 158,965 / 204,677 | 0.9 |
+| 1440 × 900 Phone | 30 / 34 | 66,095 / 100,621 | 1.2 |
+| 1440 × 900 High | 37 / 39 | 158,995 / 206,097 | 0.9 |
+| 390 × 844 Phone busy | 38 / 40 | 213,933 / 214,665 | 1.2 |
+
+Workshop sources live under `assets/loot-*` with recipes in `assets/shift-loot`. Export triangles before runtime outlines and floor rings follow.
+
+| Model | Phone | High |
+| --- | --- | --- |
+| Pizza | 196 | 712 |
+| Salad | 384 | 696 |
+| Cake | 400 | 400 |
+| Fanny Pack | 132 | 1,188 |
+| Jolt | 364 | 460 |
+| PTO | 96 | 864 |
+| Gift stand, each palette | 180 | 1,620 |
+
+Mixed Phone pickups share a reusable draw buffer. The three weapon outlines now share their solid draws and inactive defeat pools sleep. The existing perf sample array has a trailing cumulative pickup count. No database changes.
+
+Tune `OFFICE.loot` and `giftSources` in data.js. The 2D office has no Bill pizza roll, so Bills use Maple Hollow's 2% enemy snack rate and 20 s cooldown. Cake uses the existing birthday clock once per age. The age 65 cake is collectible in overtime because a normal shift ends at 65. Boss drops and PTO exclusions recognize boss flags for future spawns. This base has no step 11 mid-run save path. Preserve `hero.drink` in seconds when that lands. Gift payouts follow 2D chest compound tiers and taper without the regular coin bank multiplier.
+
+All seven check scripts passed. Headless touch, keyboard, drag and simulated controller checks covered scratch and cash-in. Phone and desktop runs checked that the run clock, loot clock and drink time held through every reveal.
+
+ready for Rami
+
 ## 2026-12-15 · Codex · Grown-up weapon effects
 
 [Phone and High comparisons](../../dev/play-3d/review/fx-grown/README.md) · Branch `codex/play-3d-fx-grown` from `eee90c4d`. Claude reviews before merge.
@@ -939,5 +1018,66 @@ dcfb4644d337675b21fe239499042ed1e42d2eb0957f117268951f994d9e4379  Idle-Sip.blend
 a23d7ed821f08b80d56f31f612f15dbfa8d9c9cbb438e504258d6f7568d20db6  Level-up-Pump.blend
 b126bc4d3a2d838b4cec3cd1b55be3433a0313d928474b8eba0b8088ea943052  Level-up-Toast.blend
 ```
+
+ready for Rami
+
+## 2026-12-15 · Gameplay Artie · Show-offs (Codex, job 3)
+
+[Motion review](../../dev/stress-3d/artie.html) · [20 captures and frame guide](../../dev/stress-3d/review/artie-moves-3/README.md) · [Cast gallery](../../dev/characters/)
+
+- On `codex/artie-moves-3` from `b183d865`. Try **Shuffle show-offs** at half speed. Idle alternates with a random show-off, with 0.15 s crossfades and no consecutive repeat. v07 idles alongside. Scrub to Flex 31, Aim 36, Blow 39 and Shuffle 15.
+- Built on equipped v07 Idle in Blender, baked at 30 Hz. Flex checks the bicep and nods. Aim squints and recoils. Blow tips the rim before the smile. Shuffle shifts weight over two taps and stops short. Each clip returns to its starting pose. All ten existing clips matched the previous GLB sample for sample. I re-encoded the same watch atlas at JPEG quality 92 instead of 95 to stay below 1 MB.
+- Stress and title share the same model and Carry. After approval, Claude can copy both from stress to play. Keep MugSocket under RightHand. Call restore before mixing and apply with the clip name afterwards. The review blends with a temporary equipped Idle to preserve the wrist path. No changes in dev/play-3d or to gameplay triggers.
+
+### Motion checks
+
+At 120 Hz, maximum rim tilt stayed below 0.001° on Flex, Aim and Shuffle. Blow reached 5.16° near his mouth. Shuffle's planted ankle drift stayed below 0.09 mm. Baked joint positions matched Blender within 0.08 mm. At 60 Hz, 249 rigid right-hand vertices held their positions relative to the mug. Sampled forearm and hand surfaces cleared each other and the torso and head. The mug cleared the body, head and free hand. Reviewed the shoulders, grip, fist, knees and shoes in the close shots.
+
+Headless Chrome with local Three r128. Six gameplay-pane calls including floor before and after. No console errors or horizontal overflow. Checked all four gallery buttons and 12 shuffle transitions per viewport. Median JS ms per rig update below, 11 batches of 1,000 after warmup including mixer, Carry and world matrices. Small differences are within timing noise. These exclude rendering and gameplay.
+
+| Viewport | Idle before / after | Level-up before / after | Flex | Aim | Blow | Shuffle |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 390 × 844 | 0.0056 / 0.0059 | 0.0047 / 0.0050 | 0.0051 | 0.0043 | 0.0042 | 0.0052 |
+| 1366 × 768 | 0.0056 / 0.0056 | 0.0048 / 0.0047 | 0.0050 | 0.0042 | 0.0040 | 0.0050 |
+
+987,996 bytes, 4,999 triangles including mug and mouth, 20 bones. SHA-256 below. Blender sources stay outside Git in studio/3d/Artie-Game-Moves.
+
+```
+4614cce18181137805662d2e36656e6aeb60807d56ff96bf04d3679b70addc71  artie-game.glb (stress and title)
+74c10ee50ef4d68afa864cb3335b137a40deff0e058b65adcb402fe9229296a7  ArtieCarry.js (stress and title)
+8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd  artie.glb
+751eeebb6ea00089d67bf5936c59d5421734a973ec1d496691cb03c236b15d34  Show-Aim.blend
+7bdc528064571d6cc30282765b9ac8eaf4abb2af686b11ebc9b03c2f235c15ef  Show-Blow.blend
+60419e04ab874137005c2f3208c97342016a9d983d3dceebb0671754298cf6ea  Show-Flex.blend
+fbf227cd15c0d42c73f5c09c5d050a3a1668cc9415cbbdd3f11456b1084c6786  Show-Shuffle.blend
+```
+
+ready for Rami
+
+## 2026-12-15 · Codex · Hit reactions and calmer crowd
+
+[Phone and High comparisons](../../dev/play-3d/review/hit-reactions/README.md) · [Bill close-up, 3.6 s](../../dev/play-3d/review/hit-reactions/bill.mp4) · Branch `codex/play-3d-hit-reactions` from `4506cab7`.
+
+- Compare `?title=0&weapons=all&age=55&spot=busy&fx=grown&react=grown` with `&react=old` or omit react. The flags work independently. Edit the table at the top of `react-grown.js` to adjust stock, accents and visual proportions. Paper stand-ins still share Bill's mesh. Each gets its own proportions and printed detail.
+- A hit leans up to 10° away from contact, compresses for two poses at 12 fps, then settles. Up to three ink marks stay on each enemy. The slot resets on spawn or split. Ghosts use a stipple and a dark header, typing gets three dots and ringing lights a narrow screen strip.
+- The original 80/160 ms removal and loot timings stay in place. Up to 48 visual copies finish in the same instanced batches. Paper folds over 250 ms and a dented wad rolls aside in the old dust draw. Phones land face down, donuts tip back and Thoughts fade. Bill keeps PAID and tears. The old effect rolls still run so dropping the confetti doesn't change the next random loot or spawn.
+
+### Headless Chrome
+
+Total renderer calls, median / peak. Both tiers used grown weapons, 270 frames each at a fixed 1/30 s step with seeded randomness. Median JS covers simulation and drawing. These are viewport checks, not device timings.
+
+| Viewport | Old | Grown | JS ms old / grown |
+| --- | --- | --- | --- |
+| Phone 390 × 844 | 36 / 36 | 34 / 35 | 0.3 / 0.3 |
+| High 1440 × 900 | 46 / 46 | 44 / 45 | 0.4 / 0.4 |
+
+Old, unflagged and grown agreed every frame on age, score, player HP, enemy count, summed enemy HP and coordinates, and pickup count. Phone with old weapons peaked at 41 calls on both settings over 225 frames. No console errors. All six Node checks passed. Smoke-tested the start of the 150-Bill diagnostic under both flags and loaded Bill, Late Fee, Spam, Donut and Calendar in the character gallery.
+
+### Integration lines on this branch
+
+- `dev/play-3d/react-grown.js` is new. `index.html` 266 loads it. `weapons.js` 36 forwards contact direction and `run.js` 34 clears wear.
+- `crowd.js` 39–41, 45, 52, 55, 59, 62, 68, 168–171, 177–180 cover capacity, shader binding and drawing.
+- `defeats.js` 4–5, 69–76, 81, 141–144, 315, 319, 331–333, 405–408 cover setup, paper wads, emission and pool visibility.
+- `SpamSwarmMotion.js` 3 and 72, `DonutSwarmMotion.js` 3, 12 and 18 opt out of the old screen flash and squish. `BillSwarmMotion.js` and `walk.js` are unchanged. The reaction shader runs after the existing pose in both color and shadow passes.
 
 ready for Rami

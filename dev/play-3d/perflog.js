@@ -47,8 +47,8 @@ function createPerfLog({renderer,params,quality,getZoom}) {
       max_calls:max('calls'),max_tris_k:max('tris'),max_bills:max('bills'),level:max('lvl'),
       dpr:r.dpr,gpu:String(r.gpu).slice(0,120),
       // Compact timeline every 5 s, at most 240 points (20 min):
-      // [age, fps, slow, js ms, Bills, draw calls, k triangles, 1 if High quality].
-      samples:S.slice(-240).map(x=>[x.age,x.fps,x.slow,x.js,x.bills,x.calls,x.tris,x.q==='high'?1:0])},device());
+      // [age, fps, slow, js ms, Bills, draw calls, k triangles, 1 if High quality, cumulative pickups].
+      samples:S.slice(-240).map(x=>[x.age,x.fps,x.slow,x.js,x.bills,x.calls,x.tris,x.q==='high'?1:0,x.pickups])},device());
     try {
       fetch(PERF_DB.url+'/rest/v1/perf_3d',{method:'POST',keepalive:true,
         headers:{apikey:PERF_DB.key,'Content-Type':'application/json',Prefer:'return=minimal'},
@@ -79,14 +79,14 @@ function createPerfLog({renderer,params,quality,getZoom}) {
   // Called every frame of active play: ms = time since last frame, work = JS ms this frame.
   function frame(now,ms,work,state) {
     if (state.seconds<lastSeconds-1 || !current) begin(now);
-    lastSeconds=state.seconds;
+    lastSeconds=state.seconds;current.pickups=state.pickups;
     frames++; js+=work; worst=Math.max(worst,ms); if (ms>SLOW) slow++;
     const wall=(now-wallStart)/1000;
     if (wall<EVERY) return null;
     const info=renderer.info.render;
     const s={t:Math.round(state.seconds),age:+state.age.toFixed(1),fps:Math.round(frames/wall),
       slow,worst:Math.round(worst),js:+(js/frames).toFixed(2),calls:info.calls,
-      tris:Math.round(info.triangles/1000),bills:state.bills,lvl:state.level,q:quality()};
+      tris:Math.round(info.triangles/1000),bills:state.bills,pickups:state.pickups,lvl:state.level,q:quality()};
     current.samples.push(s); current.end={age:s.age,t:s.t}; dirty=true;
     frames=slow=worst=js=0; wallStart=now;
     if (now-savedAt>15000) { save(); savedAt=now; }

@@ -1,6 +1,6 @@
 // Step 8. One RAF, room and renderer. The run camera remains the authoritative
 // endpoint, including wall clamping, zoom, alternate lenses and live resizes.
-function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill}){
+function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill}){
   const T=THREE,{scene,camera:game}=room;
   const app=document.querySelector('#title'),hud=document.querySelector('#hud');
   const shutter=document.querySelector('#shutter');
@@ -61,7 +61,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
   async function load(q){
     if(q==='high')loader.setMeshoptDecoder(MeshoptDecoder);
     quality=q;
-    if(!mode&&params.get('title')==='0'&&params.get('diag')!=='1')return;
+    if(!mode&&params.get('title')==='0'&&params.get('diag')!=='1'&&!saves.read())return;
     await set.load(q);
     // Floor 40 rotation: load openings list + player unless diag/bills/payoff suppresses intros.
     const reel=params.get('intro');
@@ -112,12 +112,14 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     }
     phase('intro',activeOpening);
   }
-  function punch(){
+  let continuing=null;
+  function punch(saved=null){
     if(mode!=='loop')return;
+    continuing=saved;
     phase('punch');
     // Age 40 opens with one Bill. Pre-place exactly the normal first pack,
     // without advancing the clock or adding the other preview enemies.
-    if(!diag&&run.age===40){
+    if(!saved&&!diag&&run.age===40){
       run.tick(0,(visible,kind)=>first=spawnBill(visible,kind,start.x+1.13,start.z-2.86));
       opening[0]=first;
     }
@@ -200,6 +202,12 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     const pitch=mix(.025,.16,u)*(1-w)+w*.075+drift*(.008*Math.sin(st*.48)-mouseY*.034);
     const d=game.isPerspectiveCamera?game.near+42:60;
     game.getWorldDirection(end).multiplyScalar(d).add(game.position);
+    if(continuing){
+      // Move the lens and the rig together after clearing the title desk.
+      const travel=smooth(k,.48,1);
+      end.x+=(continuing.hero.x-start.x)*travel;
+      end.z+=(continuing.hero.z-start.z)*travel;
+    }
     target.set(start.x+x,y,start.z+z).lerp(end,k);
     const radius=mix(distance,d,k*(.25+.75*k)),yaw=mix(angle,-Math.PI/4,k);
     const tilt=mix(pitch,OFFICE.view.elevation*Math.PI/180,k);
@@ -236,7 +244,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     const k=prefs.motion?+(progress>.5):smooth(progress,0,1);
     if(out&&time>=2){
       if(diag){phase('loop');punch();return animate(0);}
-      leave();land();return true;
+      leave();land(continuing);continuing=null;return true;
     }
     app.classList.toggle('reveal',intro&&time>5.04);
     app.classList.toggle('punching',out&&time>.49);
@@ -260,6 +268,11 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     light(dt,smooth(k,.18,.96));
     restore();
     rig.tick(hero,dt,cheer>0);cheer=Math.max(0,cheer-dt);
+    if(continuing){
+      rig.root.position.x=mix(start.x,continuing.hero.x,smooth(k,.48,1)*k);
+      rig.root.position.z=mix(start.z,continuing.hero.z,smooth(k,.48,1)*k);
+      room.follow(rig.root.position.x,rig.root.position.z);
+    }
     rig.root.visible=!set.stand.visible;
     rig.root.rotation.y=mix(.035*Math.sin(t*.49),hero.face,k);
     const lift=(intro? smooth(time,3.5,4.64):1)*(1-smooth(k,0,.4));

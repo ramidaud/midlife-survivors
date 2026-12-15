@@ -8,7 +8,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     Number.isFinite(requested) ? Math.max(40,Math.min(endAge,requested)) : 40;
   const speed=Number(params.get('speed'));
   const rate=Number.isFinite(speed)&&speed>0 ? speed : 1;
-  let slowUntil=0,nextBirthday=41;
+  let elapsedOffset=0,slowUntil=0,nextBirthday=41;
   let age=start, seconds=0, paid=0, next=0, wave=0;
   let ledger=createLedger(start,hero);
   function curve(table) {
@@ -31,6 +31,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     return 'bill';
   }
   function init(b,kind) {
+    if (room.reactions) room.reactions.reset(b);
     b.kind=kind;
     const stats=OFFICE[kind], years=age-40;
     b.fee=kind==='lateFee';
@@ -130,7 +131,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   function tick(dt,spawnBill) {
     seconds+=dt;
     if (!test) {
-      const elapsed=seconds*rate,regular=Math.max(0,OFFICE.endAge-start)*secondsPerYear;
+      const elapsed=elapsedOffset+seconds*rate,regular=Math.max(0,OFFICE.endAge-start)*secondsPerYear;
       age=Math.min(endAge,start+Math.min(elapsed,regular)/secondsPerYear+
         Math.max(0,elapsed-regular)/OFFICE.lateSecondsPerYear);
       while(nextBirthday<=age)achieve('age',{age:nextBirthday++});
@@ -163,8 +164,8 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     }
     if (test) return false;
     swarms.tick(seconds);
-    if (seconds*rate>=nextEvent) {
-      nextEvent=seconds*rate+curve(I.eventEveryMsByAge)/1000;
+    if (elapsedOffset+seconds*rate>=nextEvent) {
+      nextEvent=elapsedOffset+seconds*rate+curve(I.eventEveryMsByAge)/1000;
       swarms.fire(age,seconds,spawnBill,reserve.length);
     }
     if (seconds<next) return false;
@@ -183,7 +184,23 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   }
   // Step 7. Score the existing run with the Midlife year, payoff and clear rules.
   let year=-1,yearPaid=0,points=0;
-  return {router,get ledger(){return ledger;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
+  function save(out){
+    Object.assign(out,{start,age,endAge,seconds,elapsed:elapsedOffset+seconds*rate,paid,
+      next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent});
+    ledger.save(out.ledger);doors.save(out.doors);out.swarms=swarms.save();
+  }
+  function restore(s){
+    ({start,age,endAge,seconds,paid,next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent}=s);
+    // Preserve scaled age even if the testing speed changes across a reload.
+    elapsedOffset=s.elapsed-seconds*rate;
+    ledger=createLedger(start,hero);ledger.restore(s.ledger);
+    doors.restore(s.doors,age);swarms.restore(s.swarms);
+  }
+  function repopulate(spawnBill){
+    const pack=Math.round(curve(I.packSizeByAge))+Math.floor((hero.level-1)*I.packPerLevel);
+    for(let i=0;i<pack;i++)spawnBill(false,roll());
+  }
+  return {save,restore,repopulate,router,get ledger(){return ledger;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
     get seconds(){return seconds;},get paid(){return paid;},
     get score(){return Math.round((age-start)*1000+points+5*(ledger.total+ledger.tapered)+(hero.score||0)+(age>=endAge?25000:0));},
     result(killer){
@@ -192,12 +209,13 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       return jokes ? OFFICE[killer].name+' · '+jokes[Math.floor(Math.random()*jokes.length)] : 'You clocked out early.';
     },
     reset(){
-      router.reset();nextBirthday=41;
+      router.reset();elapsedOffset=0;nextBirthday=41;
       age=start=40; ledger=createLedger(start,hero); seconds=paid=next=wave=slowUntil=points=yearPaid=0; year=-1;
       doors=createDoorStories(room,crowd,hero,start,test,diag,router);
       swarms=createSwarms(room,hero,router,achieve);
       nextEvent=curve(I.eventEveryMsByAge)/1000;
     },
+    get pizzaAfterSlow(){return slowUntil>0&&seconds-slowUntil<OFFICE.loot.pizza.afterSlow;},
     get slow(){return seconds<slowUntil ? OFFICE.snackAttack.slowFactor : 1;},
     damage(b){
       if (b.kind==='snackAttack') slowUntil=seconds+OFFICE.snackAttack.slowDurationMs/1000;

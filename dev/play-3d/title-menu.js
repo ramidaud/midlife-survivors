@@ -8,7 +8,12 @@ function titleMenu(app, stage, prefs) {
     <span class="r-ico ${icon}"></span><span class="r-text"><b>${title}</b><small>${line}</small></span>
     ${id?'<span class="chev"></span>':''}</button>`;
   let shifts=0,oldest=40,best=0,coins=0,earned=0,source,employee=0,career=null;
+  let saves,saved;
   function refresh(){
+    saved=saves?.read();
+    const label=saved?'Age '+Math.floor(saved.run.age)+' · Level '+saved.hero.level:'No saved shift';
+    $('#continue').disabled=!saved;
+    $('#continue small').textContent=label;
     if(career){
       const m=career.latest();
       shifts=m.runsPlayed;oldest=Math.floor(m.bestAge);best=m.bestScore;coins=m.coins;
@@ -18,10 +23,10 @@ function titleMenu(app, stage, prefs) {
       $('#shop-dot').hidden=!META_SHOP.some(i=>!shopItemLocked(i,m)&&(m.ranks[i.id]||0)<i.maxRank&&shopPrice(i,m)<=coins);
     } else $('#shop-dot').hidden=true;
     $('#f-badge').textContent=oldest;
-    $('#f-hello').textContent=shifts||best?'Welcome back.':'Welcome, new hire.';
-    $('#f-sub').textContent=shifts+' shifts · best '+fmt(best);
+    $('#f-hello').textContent=saved||shifts||best?'Welcome back.':'Welcome, new hire.';
+    $('#f-sub').textContent=saved?label:shifts+' shifts · best '+fmt(best);
     $('#file-panel .file-body').innerHTML=`<p class="hello">${$('#f-hello').textContent}</p>
-      <ul class="feed"><li class="news"><span class="ft">NEWS</span><button class="link" data-sheet="news">Clock in from your home screen</button></li>
+      <ul class="feed">${saved?'<li><span class="ft">SAVED</span>'+label+'</li>':''}<li class="news"><span class="ft">NEWS</span><button class="link" data-sheet="news">Clock in from your home screen</button></li>
       <li class="todo"><span class="ft">TO-DO</span>Survive to retirement at ${career&&window.retirementAge?retirementAge(career.latest()):65}.</li></ul>
       <div class="stats"><div><b>${oldest}</b>oldest age</div><div><b>${fmt(best)}</b>best score</div>
       <div><b>${career?fmt(coins)+'k':'—'}</b>401(k)</div><button data-sheet="ach"><b>${career?earned:'—'}</b>achievements</button></div>
@@ -54,7 +59,9 @@ function titleMenu(app, stage, prefs) {
     shift:()=>["TODAY’S SHIFT","The Office",row('Midlife · 40 to 65','Tax bracket 0 · Current shift',null,'clock')+row('Full Life · 40 to 100','Coming soon',null,'clock')+row('Tax brackets 1–5','Coming soon')],
     memo:()=>['DEVLOG','Memo 14','<p>Achievement Unlocked · Gaussian Splatting</p><p>'+$('.memo-sum').textContent+'</p><a class="btn primary wide" target="_blank" rel="noopener" href="/devlog/?post=14-achievement-unlocked-gaussian-splatting">READ IT</a>'],
     news:()=>['WHAT’S NEW','V2.46.5','On your phone, choose Share then Add to Home Screen to play full screen.'],
-    resume:()=>['HR','Continue','Saved shifts are coming soon to 3D. Your best score stays on this device.'],
+    restart:()=>['HR','Start over?',`<p>Your shift at ${Math.floor(saved.run.age)} will be lost.</p>
+      <div class="actions"><button class="btn secondary" id="replace-shift">START OVER</button>
+      <button class="btn primary" id="keep-shift">KEEP IT</button></div>`],
     preview:()=>['HR','Stand-in only','This employee is coming soon. Pick The 9-to-5er to start a shift.']
   };
   function open(id,from){
@@ -64,7 +71,8 @@ function titleMenu(app, stage, prefs) {
     sheet.classList.toggle('records',id==='ach');
     sheet.hidden=scrim.hidden=false;
     $('#sheet-body').scrollTop=0;
-    ($('#records .record')||$('#sheet-close')).focus({preventScroll:true});sheet.scrollTop=0;
+    $('#sheet-close').hidden=id==='restart';
+    ($('#keep-shift')||$('#records .record')||$('#sheet-close')).focus({preventScroll:true});sheet.scrollTop=0;
   }
   function close(){
     if(sheet.hidden)return;
@@ -106,9 +114,11 @@ function titleMenu(app, stage, prefs) {
     else if(b.dataset.sheet)open(b.dataset.sheet,b);
     else if(b.dataset.replay){close();stage.replay(b.dataset.replay);} // Floor 40 rotation
     else if(b.id==='replay'){close();stage.replay();}
-    else if(b.id==='continue')open('resume',b);
+    else if(b.id==='continue'&&saved){if(employee)pick(-employee);stage.punch(saved);}
+    else if(b.id==='keep-shift')close();
+    else if(b.id==='replace-shift'){close();stage.punch();}
     else if(b.matches('.arrow'))pick(b.matches('.prev')?-1:1);
-    else if(b===punch)employee?open('preview',b):stage.punch();
+    else if(b===punch)employee?open('preview',b):saved?open('restart',b):stage.punch();
   });
   function control(key){
     if(stage.busy){stage.skip();return;}
@@ -119,5 +129,5 @@ function titleMenu(app, stage, prefs) {
     list[(list.indexOf(document.activeElement)+Math.sign(key)+list.length)%list.length]?.focus();
   }
   return {control,refresh,close,reset(){close();pick(-employee);},
-    useCareer(c){career=c;refresh();}};
+    useCareer(c,store){career=c;saves=store;refresh();}};
 }

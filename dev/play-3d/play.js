@@ -46,11 +46,12 @@
   }
   // Step 8. Reuse downloaded kit, prop and desk buffers for the close shot.
   T.Cache.enabled=true;
-  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
+  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb?moves=14'),
     loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
+  const lootArt=await createLootArt(room,loader,quality);
   const resetGates=captureDoors(room);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
-    walking:false,clean:0,still:0,jogging:false,xp:0,level:1,need:level.first,mercy:0};
+    walking:false,clean:0,still:0,jogging:false,unhit:0,showGap:0,showOff:false,kills:[],clock:0,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[];
   const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
@@ -116,6 +117,7 @@
     try {
       const nextModels=await loadCrowd(q);
       T.Cache.enabled=true;
+      await lootArt.load(q);
       await room.setQuality(q);
       await title.load(q); // Step 8
       crowd.setModels(nextModels);
@@ -196,9 +198,10 @@
     if (pointer!==null) {x=sx;y=sy;}
     if (ui.padMoving) {x=ui.x;y=ui.y;}
     if (!ui.running || celebration>0) return;
+    hero.velocity=0;
     const length=Math.hypot(x,y), px=hero.x,pz=hero.z;
     if (length>view.deadZone) {
-      const jog=hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
+      const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
       const step=hero.speed*jog*run.slow/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
@@ -206,6 +209,7 @@
     if (hero.walking) {
       hero.face=Math.atan2(hero.x-px,hero.z-pz);
       const moved=Math.hypot(hero.x-px,hero.z-pz);
+      hero.velocity=moved*pixels/dt;
       if(run.age<OFFICE.hustle.bonusUntilAge)run.ledger.walk(moved*pixels); // Step 9
       career.walk(moved); // Getting Your Steps In (meters)
     }
@@ -215,19 +219,54 @@
     else if ((hero.still+=dt)>player.jogGrace) hero.clean=0;
     // The jog is earned: Getting Your Steps In (Rami, Dec 14). ?dev=1 bypasses.
     hero.jogging=hero.clean>=player.jogAfter&&(jogFree||career.unlocked('gettingYourStepsIn'));
+    // Show-offs: firing on all cylinders while standing still earns a silly move.
+    hero.clock+=dt;hero.unhit+=dt;hero.showGap+=dt;
+    while(hero.kills.length&&hero.kills[0]<hero.clock-player.showClean)hero.kills.shift();
+    if(hero.still>=player.showStill&&hero.unhit>=player.showClean&&hero.showGap>=player.showGap
+      &&hero.kills.length>=player.showKills){hero.showOff=true;hero.showGap=0;}
   }
 
   // Reuse slots for the entire run. At capacity, bank additional XP in an existing gem.
   const reserve=Array.from({length:spawn.max},()=>({}));
   // Step 6: one clock and spawn pool for all office enemies.
   const run=createRun({params,hero,bills,reserve,room,crowd,test,achieve:career.achieve,endAge:retirementAge(career.meta)});
+  const desks=[];
+  for(const c of room.plan.chunks){
+    for(const d of c.desks)desks.push({x:d.x-.61,z:d.z+.41});
+    for(const p of c.props)if(p.key==='executive_desk'||p.key==='reception_counter')desks.push(p);
+  }
+  const loot=createLoot({hero,run,gems,bills,desks,achieve:career.achieve,pop:effects.pickup,
+    placeGift(p){
+      // Slide the stand out along a walkable path, even beside a wall.
+      const step=OFFICE.loot.giftDistance*S/10;
+      for(let i=0;i<10;i++)room.move(p,body.heroRadius,step,step);
+    },
+    visible(b){
+      const dx=b.px-cx,dz=b.pz-cz;
+      const y=(dz-dx)*S*sin+(body.hero*.44-body.bill*b.size*.5)*cos;
+      return Math.abs((dx+dz)*S)<=camera.right&&Math.abs(y)<=camera.top;
+    },
+    leave(b,i){effects.leave(b);run.pay(b);remove(bills,i,reserve);},
+    extraGem(b){drop(b,0,0,0);},
+    open(tier){ui.gift(tier,deck);}
+  });
+  run.router.birthday=loot.birthday;
+  const saves=createShiftSave({params,hero,run,career,loot,getDeck:()=>deck});
   const jogFree=params.get('dev')==='1';
-  function punchIn(){
+  function punchIn(saved){
     career.begin();
     const m=career.latest();
     run.setEndAge(retirementAge(m));
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;
+    hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
     deck=createDeck(hero,params,m);
+    saves.start(saved);
+    if(saved){
+      elapsed=run.seconds;
+      weapons.reset();rig.tick(hero,0,false);aim(10);
+      run.repopulate(spawnBill);
+    }
+    return deck;
   }
   // Preserve the original XP pool limit and reserve separate space for coins.
   const capacity=spawn.max*2;
@@ -250,6 +289,7 @@
       '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .55;');
   };
   function drawLoot() {
+    lootArt.draw(quality,loot,hero);
     if (room.grownFX) {room.grownFX.loot(gems);return weapons.draw();}
     let visible=0;
     for (let i=0;i<gems.length;i++) {
@@ -292,8 +332,10 @@
       const b=bills[i];
       if (!b.dying || b.t<b.popAt) continue;
       effects.finish(b,popped);
+      if(!test&&!preview)hero.kills.push(hero.clock); // show-off kill count
       drop(b,dt,0,0);
       if(!test&&!preview){
+        loot.drop(b);
         if(b.kind==='officeGossip'){
           drop(b,dt,1,-8);drop(b,dt,2,8);
         }else if(Math.random()<OFFICE.coin.dropChance)drop(b,dt,1,10);
@@ -317,9 +359,10 @@
   // Step 6: pings and contact share the same mercy interval and death attribution.
   const ping={kind:'groupChat'};
   function hurt(b) {
+    if(loot.shield)return false;
     if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
     hero.mercy=player.mercy/1000;
-    hero.clean=0;hero.jogging=false;
+    hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;
     rig.play('Hurt');
     if(hero.hp<=0&&hero.revives>0){
       hero.revives--;hero.hp=Math.ceil(hero.maxHp/2);hero.mercy+=1.5;
@@ -347,7 +390,7 @@
     for (let i=gems.length-1;i>=0;i--) {
       const g=gems[i], dx=hero.x-g.x,dz=hero.z-g.z,d=Math.hypot(dx,dz);
       g.age+=dt;
-      if(g.coin&&g.age>=OFFICE.coinLife){remove(gems,i,spareGems);continue;}
+      if(g.coin&&!g.pulled&&g.age>=OFFICE.coinLife){remove(gems,i,spareGems);continue;}
       if (g.age<mix.flash) continue;
       if (preview ? g.age>=mix.pull : d<hero.magnet/pixels) g.pulled=true;
       if (!g.pulled) continue;
@@ -446,6 +489,8 @@
     aim(dt);
     // Step 6: run.tick opens doors and refreshes routes before retirement.
     if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
+    loot.tick(activeSeconds);
+    if(!ui.running)return;
     crowd.chase(dt); combat(dt);
     // In the mixed stress test replace dashes that leave the camera, so
     // offscreen phones cannot quietly thin out the benchmark.
@@ -479,17 +524,17 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    resetGates(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    loot.reset();resetGates(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
-  const title=createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill});
+  const title=createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill});
   await title.load(quality);
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
-    keys,release,retry,career,punchIn,aim,stage,preview,test,resetTime(){last=performance.now();}});
-  title.menu.useCareer(career); // Step 9
+    keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
+  title.menu.useCareer(career,saves); // Step 9
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
   window.PLAY_PERF_END=perf.end;
@@ -505,14 +550,16 @@
   if (bills.length) run.init(bills[0],'spamCall');
   if (bills.length>1) run.init(bills[1],'snackAttack');
   gems.push({x:0,z:0,age:0});
+  loot.spawn('salad',hero.x,hero.z);
   renderer.compile(scene,camera);
-  for (const name of ['Idle','Walking','Jog','Hurt','Level-up','Idle']) {
-    hero.walking=name==='Walking'||name==='Jog'||name==='Hurt';hero.jogging=name==='Jog';
+  for (const name of ['Idle','Walking','Jog','Sprint','Hurt','Level-up','Show','Idle']) {
+    hero.drink=name==='Sprint'?OFFICE.loot.drink.seconds:0;
+    hero.walking=name==='Sprint'||name==='Walking'||name==='Jog'||name==='Hurt';hero.jogging=name==='Jog';
     rig.play(name);
     rig.tick(hero,1/60,name==='Level-up');
     draw(); await frame();
   }
-  gems.pop();
+  gems.pop();loot.reset();
   // Exercise the real chase and collision loop during the existing settle period.
   // Discard practice positions so a new run starts with fresh, undamaged Bills.
   const settle=performance.now();
@@ -531,11 +578,27 @@
   if (preview) {hint.hidden=true;arrange(1);}
   playing=true; ui.start(); $('#curtain').hidden=true;
   document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=work=0;});
+  // Auto drop (Dec 15, Rami's OK): if High stays under 45 fps for 10 s of play, switch to Phone once.
+  // Older iPhones can't draw High Bills past ~30 on screen. A forced ?q= or a test run keeps its quality.
+  const canDrop=!params.has('q') && !test && !preview && params.get('diag')!=='1';
+  let dropFrom=0, dropFrames=0, slowSeconds=0, dropped=false;
+  function autoDrop(now) {
+    if (!canDrop || dropped || quality!=='high') return;
+    if (!dropFrom) {dropFrom=now;dropFrames=0;return;}
+    dropFrames++;
+    if (now-dropFrom<1000) return;
+    const fps=dropFrames*1000/(now-dropFrom);
+    slowSeconds=fps<45 ? slowSeconds+1 : 0;
+    dropFrom=now; dropFrames=0;
+    if (slowSeconds<10) return;
+    dropped=true;
+    ui.quality('phone').then(()=>run.router.story('PHONE QUALITY','Switched for smoother play. Settings can change it back.',run.seconds));
+  }
   function loop(now) {
     const ms=Math.max(0,now-last);last=now;
     if (playing && !document.hidden && free?.on) {
       // Dev free camera: the shift is frozen, only the view moves.
-      free.apply(); draw(); perf.pause(now);
+      free.apply(); draw(); perf.pause(now); dropFrom=0;
       requestAnimationFrame(loop); return;
     }
     if (playing && !document.hidden) {
@@ -545,6 +608,7 @@
       const active=ui.running;
       if (active) simulate(dt,ms/1000);
       else if (!ui.animate(dt)) {
+        perf.pause(now); dropFrom=0; // A sheet is open: this time isn't play, so it can't lower the fps sample.
         if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
         requestAnimationFrame(loop);return;
       }
@@ -552,8 +616,9 @@
       draw();
       const t2=performance.now();
       ui.hud();
-      if (active) perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level});
-      else perf.pause(now);
+      if(active)saves.frame(ms,t2-t0);
+      if (active) {perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level,pickups:loot.count});autoDrop(now);}
+      else {perf.pause(now);dropFrom=0;}
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;
@@ -567,14 +632,17 @@
       }
     }
     // Frames while paused (loading, a sheet) still reach the diagnostic, flagged, so no time goes unseen.
-    else if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
+    else {
+      perf?.pause(now); dropFrom=0;
+      if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
+    }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
   // Safari can drop the WebGL context while the tab is in the background. three.js rebuilds
   // it on restore; count it so ?diag=1 and tests can see it happened, and refit the view.
   let contextLosses=0;
-  renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;});
+  renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
   window.PLAY={get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();

@@ -79,7 +79,7 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
     'wellness-conference':'Take a breath. The fern can cover for you.'
   };
   const queue=[], gates=room.gates;
-  let until=0, speaking=false;
+  let until=0, speaking=false, next=Math.ceil(start);
   const distance=g=>(hero.x-g.x)**2+(hero.z-g.z)**2;
   // A late test start has already earned earlier birthdays.
   for (const g of gates) {
@@ -114,6 +114,8 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
         for (let j=-1;j<=1;j++) spawn(false,'bill',x,g.z+j*.65,.32);
       }
     }
+    // A pair of doors may share one birthday. Cake also arrives at 65 in overtime.
+    if(!test)while(next<=age){router.birthday?.(next);next++;}
     if (seconds<until) return;
     if (queue.length) {
       if (queue.length>1 && distance(queue[1])<distance(queue[0])) queue.reverse();
@@ -124,7 +126,23 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
       speaking=false;
     }
   }
-  return {tick,get speaking(){return speaking;}};
+  function save(out){
+    out.open=gates.filter(g=>g.open||g._opening).map(g=>g.id);
+    out.queue=queue.map(g=>g.id);out.next=next;out.until=until;
+  }
+  function restore(s,age){
+    next=s.next;until=s.until;speaking=false;
+    queue.length=0;
+    for(const id of s.queue){
+      const gate=gates.find(g=>g.id===id);
+      if(gate)queue.push(gate);
+    }
+    for(const g of gates)if(!g.open&&(g.age<=age||s.open.includes(g.id)))room.openGate(g.id);
+    room.tick(.32);
+    for(const g of gates)g._routed=g.open;
+    crowd.refresh(true);
+  }
+  return {save,restore,tick,get speaking(){return speaking;}};
 };
 
 // src/main.js spawnSwarm. Fold off-screen positions onto reachable office
@@ -160,7 +178,10 @@ window.createSwarms=function({camera},hero,router=createMessageRouter(),achieve)
     if(achieve)active.push({id:ev.id,end:now+20});
     router.alarm(ev,now);
   }
-  return {fire,tick(now){
+  return {fire,save:()=>active,restore(saved){
+    active.length=0;
+    for(const entry of saved)active.push(entry);
+  },tick(now){
     router.tick(now);
     while(active.length && now>=active[0].end){
       const event=active.shift();

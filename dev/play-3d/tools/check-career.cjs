@@ -127,6 +127,7 @@ office.achieve('kill',{kind:'bill'});
 assert.equal(openCareer(params).meta.coins,balance+3);
 for(let i=0;i<20;i++)office.achieve('kill',{kind:'calendarInvite'});
 for(const kind of ['groupChat','mathWorksheet','threeAmThought'])office.achieve('kill',{kind});
+office.achieve('pizzaAfterSlow');
 office.achieve('swarmSurvived',{id:'taxSeason'});
 office.achieve('age',{age:55});
 assert.equal(game.shopItemLocked(sleep,office.meta),false);
@@ -135,7 +136,7 @@ game.screen.width=390;
 const receipt=stub();
 office.finish(receipt,'backTwinge',true);
 equal(receipt.ledger.newly.map(a=>a.id),['overduePro','firstCoffee','declineMeeting','muteFailed',
-  'showYourWork','solidAdvice','taxSeason','middleManagement','sockRisk','hybridSchedule','pluggedIn']);
+  'showYourWork','solidAdvice','sugarSidestep','taxSeason','middleManagement','sockRisk','hybridSchedule','pluggedIn']);
 assert.equal(office.meta.coins,balance-2+receipt.ledger.newly.reduce((n,a)=>n+a.reward,0));
 game.screen.width=820;
 office.begin();
@@ -143,7 +144,7 @@ office.achieve('age',{age:80});
 office.finish({...stub(),age:80});
 equal(office.meta.played,{desktop:1,phone:1,tablet:1,controller:1});
 assert.equal(office.meta.achievements.unlocked.replyAll,1234);
-assert.equal(notifications.length,17);
+assert.equal(notifications.length,18);
 equal(Object.keys(office.meta.achievements.unlocked).sort(),vm.runInContext('[...WIRED_ACHIEVEMENTS].filter(id=>!ACHIEVEMENTS_3D_ONLY.includes(id)).sort()',game));
 // Getting Your Steps In: steps bank at the end of a shift and unlock the jog mid-shift.
 {
@@ -174,4 +175,4 @@ for(const query of ['diag=1','meter=1','dev=1','dev=1&payoff=1','save=fresh&spee
   equal(blocked.meta.achievements.unlocked,{});
   equal(blocked.meta.played,{});
 }
-console.log('Achievement data, tests, 18 wired IDs, shift resets, device history, rewards and exclusions passed.');
+console.log('Achievement data, tests, 19 wired IDs, shift resets, device history, rewards and exclusions passed.');

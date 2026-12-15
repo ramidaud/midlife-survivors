@@ -36,33 +36,36 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
   }
   flood();
   // Route 1 gait. Only forward travel advances a foot, never time or a sideways shove.
-  const gait=createWalk(T,geo,MAX_BILLS);
+  const reactions=room.reactions;
+  const capacity=MAX_BILLS+(reactions ? reactions.tails.length : 0);
+  const gait=createWalk(T,geo,capacity);
   const mat = patchCleanFinish(gait.material(new T.MeshToonMaterial({
     vertexColors:true, side:T.DoubleSide, gradientMap:toonSteps
   })), {rim:true,key:'bill-table-walk'});
-  const billMesh = new T.InstancedMesh(geo,mat,MAX_BILLS);
+  const billMesh = new T.InstancedMesh(geo,mat,capacity);
   billMesh.customDepthMaterial = gait.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
   const box = new T.Box3().setFromBufferAttribute(geo.attributes.position);
   const swarmScale = BILL_H/(box.max.y-box.min.y);
   const walk = BillSwarmMotion.settings.walk, cycle = swarmScale*walk.stride/walk.duty;
   billMesh.castShadow = true;
   billMesh.frustumCulled = false;
-  const spam=createSpamMotion(T,phones,MAX_BILLS);
+  const spam=createSpamMotion(T,phones,capacity,!!reactions);
   const phoneMesh=new T.InstancedMesh(phones,patchCleanFinish(spam.material(new T.MeshToonMaterial({
     vertexColors:true,side:T.DoubleSide,gradientMap:toonSteps
-  })),{rim:true,key:'spam-motion'}),MAX_BILLS);
+  })),{rim:true,key:'spam-motion'}),capacity);
   phoneMesh.customDepthMaterial=spam.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
   phoneMesh.castShadow=true;
   phoneMesh.frustumCulled=false;
-  const donut=createDonutMotion(T,donuts,MAX_BILLS);
+  const donut=createDonutMotion(T,donuts,capacity,!!reactions);
   const donutMesh=new T.InstancedMesh(donuts,patchCleanFinish(donut.material(new T.MeshToonMaterial({
     vertexColors:true,side:T.DoubleSide,gradientMap:toonSteps
-  })),{key:'donut-motion'}),MAX_BILLS);
+  })),{key:'donut-motion'}),capacity);
   donutMesh.customDepthMaterial=donut.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
   donutMesh.castShadow=true;
   donutMesh.frustumCulled=false;
   const group=new T.Group();
   group.add(billMesh,phoneMesh,donutMesh);
+  if (reactions) reactions.bind(group.children);
   scene.add(group);
   const M=OFFICE.phoneMotion;
   // The source GLB is already shorter. Normalize before applying the gameplay size.
@@ -162,13 +165,19 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
   const ghost=room.col(0x526078), warning=room.col(0xf2d7a1);
   function draw(cast=bills) {
     let n=0,m=0,k=0;
-    for (let i = 0; i < cast.length; i++) {
-      const b = cast[i];
+    const extra=reactions && cast===bills ? reactions.tails.length : 0;
+    for (let i=0;i<cast.length+extra;i++) {
+      const b=i<cast.length ? cast[i] : reactions.tails[i-cast.length];
+      if (i>=cast.length && !reactions.active(b)) continue;
       const phone=b.kind==='spamCall', snack=b.kind==='snackAttack';
       const slot=snack?k++:phone?m++:n++, target=snack?donutMesh:phone?phoneMesh:billMesh;
       if (snack) donut.pose(slot,b);
       else if (phone) spam.pose(slot,b);
       else gait.pose(slot,b.phase);
+      if (reactions) {
+        reactions.draw(target,slot,b,(phone?phoneScale:swarmScale)*b.size);
+        continue;
+      }
       tint.copy(b.flash>0 ? hit : phone || snack ? white : b.ghost ? ghost : b.typing||b.ringing ? warning : colors[b.kind]);
       if(b.stageTint)tint.multiplyScalar(b.stageTint);
       let scale = (phone?phoneScale:swarmScale)*b.size;
