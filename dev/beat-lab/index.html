@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../../favicon.png?v=clock-1" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../../assets/ui/ms-tokens.css">
+  <title>Midlife Survivors | Beat lab</title>
+  <!-- DEV-SHARE start (devlog/scripts/dev_share_tags.py) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Midlife Survivors">
+  <meta property="og:title" content="Midlife Survivors | Beat lab">
+  <meta property="og:description" content="Test pages for the 3D game, rooms and cast. Unfinished on purpose.">
+  <meta property="og:url" content="https://midlifesurvivors.com/dev/beat-lab/">
+  <meta property="og:image" content="https://midlifesurvivors.com/assets/share/dev.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The 3D office bullpen mid-run: Artie in orange slacks surrounded by a swarm of Bills, spam phones and donuts between the desks.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Midlife Survivors | Beat lab">
+  <meta name="twitter:description" content="Test pages for the 3D game, rooms and cast. Unfinished on purpose.">
+  <meta name="twitter:image" content="https://midlifesurvivors.com/assets/share/dev.jpg">
+  <meta name="twitter:image:alt" content="The 3D office bullpen mid-run: Artie in orange slacks surrounded by a swarm of Bills, spam phones and donuts between the desks.">
+  <!-- DEV-SHARE end -->
+  <!-- Beat lab (Dec 15, 2026). Test page: does the game feel better when its sounds land on the music's beat?
+       Not linked from the game. Everything lives in beat-lab.js; the numbers to tweak are at its top. -->
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ms-bg); color: var(--ms-text); font: var(--ms-body)/1.5 var(--ms-font-read); }
+    main { max-width: 760px; margin: auto; padding: var(--ms-space-5) var(--ms-space-4) var(--ms-space-7); }
+    .eyebrow { font: var(--ms-label-s) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-ok); margin: 0; }
+    h1 { font-size: var(--ms-headline); margin: var(--ms-space-1) 0 var(--ms-space-2); }
+    h2 { font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); color: var(--ms-ok); margin: var(--ms-space-5) 0 var(--ms-space-2); }
+    p.lede, .hint { color: var(--ms-text-quiet); margin: 0 0 var(--ms-space-3); }
+    .card { background: var(--ms-surface); border: var(--ms-border-w) solid var(--ms-line); border-radius: var(--ms-radius-l);
+      box-shadow: var(--ms-shadow-card); padding: var(--ms-space-4); margin-bottom: var(--ms-space-4); }
+    button, select { font: var(--ms-label-m) var(--ms-font-label); letter-spacing: var(--ms-label-track); min-height: var(--ms-touch);
+      border-radius: var(--ms-radius-m); border: var(--ms-border-w) solid var(--ms-line); background: var(--ms-raised); color: var(--ms-text);
+      padding: 0 var(--ms-space-3); box-shadow: var(--ms-shadow-button); cursor: pointer; }
+    button:active { transform: translateY(2px); box-shadow: none; }
+    button.primary { background: var(--ms-accent); color: var(--ms-bg); border-color: var(--ms-accent); min-height: var(--ms-touch-primary); width: 100%; }
+    select { width: 100%; }
+    .row { display: flex; gap: var(--ms-space-2); flex-wrap: wrap; align-items: center; margin-bottom: var(--ms-space-3); }
+    .pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--ms-space-2); }
+    .pads button { min-height: var(--ms-touch-primary); }
+    .toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--ms-space-3); min-height: var(--ms-touch);
+      border-top: var(--ms-border-w) solid var(--ms-raised); padding: var(--ms-space-2) 0; }
+    .toggle:first-child { border-top: 0; }
+    .toggle span small { display: block; color: var(--ms-text-quiet); font-size: var(--ms-body-s); }
+    .toggle input { width: var(--ms-touch); height: 28px; accent-color: var(--ms-ok); flex: none; }
+    input[type=range] { width: 100%; min-height: var(--ms-touch); accent-color: var(--ms-ok); }
+    .age { display: flex; justify-content: space-between; font: var(--ms-label-m) var(--ms-font-label); }
+    /* the 16-step strip: one bar of music, each cell is a sixteenth note */
+    .strip { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; margin: var(--ms-space-3) 0 var(--ms-space-2); }
+    .strip i { height: 40px; background: var(--ms-raised); border-radius: var(--ms-radius-s); position: relative; transition: background var(--ms-fast); }
+    .strip i:nth-child(4n+1) { background: var(--ms-line); }
+    .strip i.now { outline: var(--ms-border-w) solid var(--ms-text); }
+    .strip i b { position: absolute; left: 0; right: 0; height: 6px; border-radius: var(--ms-radius-s); }
+    .legend { display: flex; flex-wrap: wrap; gap: var(--ms-space-3); font-size: var(--ms-body-s); color: var(--ms-text-quiet); }
+    .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border-radius: var(--ms-radius-s); background: var(--c); }
+    #status { font-size: var(--ms-body-s); color: var(--ms-text-quiet); min-height: 1.5em; }
+    a { color: var(--ms-paper); }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">DEV PAGE · AUDIO</p>
+  <h1>Beat lab</h1>
+  <p class="lede">The game's own sounds, snapped to the music's beat and tuned to its key. Flip the switches off to hear the game as it is today.</p>
+
+  <div class="card">
+    <button class="primary" id="go">PLAY</button>
+    <h2>MUSIC</h2>
+    <select id="track" aria-label="Music"></select>
+    <p class="hint" id="trackinfo"></p>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <div class="legend">
+      <span style="--c: var(--ms-paper)">hits</span><span style="--c: var(--ms-ok)">gems</span>
+      <span style="--c: var(--ms-accent)">coins, level up</span><span style="--c: var(--ms-danger)">hurt</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="toggle"><span>Snap to the beat<small>Sounds wait for the next sixteenth note (never more than an eighth of a second). Getting hurt never waits.</small></span><input type="checkbox" id="snap" checked></label>
+    <label class="toggle"><span>Play in key<small>Gems climb the song's scale as you chain them. Coins land on the home note.</small></span><input type="checkbox" id="key" checked></label>
+    <label class="toggle"><span>Swarm plays itself<small>Fake fights, as busy as the age below.</small></span><input type="checkbox" id="auto" checked></label>
+    <div class="age"><span>AGE</span><span id="agev">48</span></div>
+    <input type="range" id="age" min="40" max="65" value="48" aria-label="Age">
+  </div>
+
+  <h2>TAP TO FIRE</h2>
+  <div class="pads">
+    <button data-ev="hit">HIT</button><button data-ev="gem">GEM</button><button data-ev="coin">COIN</button>
+    <button data-ev="hurt">HURT</button><button data-ev="levelUp">LEVEL UP</button><button data-ev="boss">BOSS</button>
+    <button data-ev="joke">DAD JOKE</button><button data-ev="chest">CHEST</button>
+  </div>
+  <p id="status"></p>
+  <p class="hint">Office Band is built only from game sounds: wall bonks for the kick, a paper rip for the snare, gems for hi-hats, the phone chime for melody and the 2D game's old bass line. It adds a layer as you age.</p>
+  <p class="hint"><a href="../">All dev pages</a></p>
+</main>
+<script src="beat-lab.js"></script>
+</body>
+</html>
