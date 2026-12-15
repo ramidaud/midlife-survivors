@@ -290,11 +290,13 @@
   };
   function drawLoot() {
     lootArt.draw(quality,loot,hero);
-    if (room.grownFX) {room.grownFX.loot(gems);return weapons.draw();}
+    // Grown look: coins are drawn by fx-grown, XP gems stay 3D here (Dec 15, Rami).
+    const grown=!!room.grownFX;
+    if (grown) room.grownFX.loot(gems);
     let visible=0;
     for (let i=0;i<gems.length;i++) {
       const g=gems[i];
-      if (g.age<0) continue;
+      if (g.age<0 || (grown && g.coin)) continue;
       const jump=Math.sin(Math.PI*Math.min(1,g.age/mix.jump));
       dummy.position.set(g.x,.21+.035*Math.sin(elapsed*5+i)+jump*.48,g.z);
       dummy.rotation.set(0,elapsed*2+i,0);
