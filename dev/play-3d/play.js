@@ -531,11 +531,27 @@
   if (preview) {hint.hidden=true;arrange(1);}
   playing=true; ui.start(); $('#curtain').hidden=true;
   document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=work=0;});
+  // Auto drop (Dec 15, Rami's OK): if High stays under 45 fps for 10 s of play, switch to Phone once.
+  // Older iPhones can't draw High Bills past ~30 on screen. A forced ?q= or a test run keeps its quality.
+  const canDrop=!params.has('q') && !test && !preview && params.get('diag')!=='1';
+  let dropFrom=0, dropFrames=0, slowSeconds=0, dropped=false;
+  function autoDrop(now) {
+    if (!canDrop || dropped || quality!=='high') return;
+    if (!dropFrom) {dropFrom=now;dropFrames=0;return;}
+    dropFrames++;
+    if (now-dropFrom<1000) return;
+    const fps=dropFrames*1000/(now-dropFrom);
+    slowSeconds=fps<45 ? slowSeconds+1 : 0;
+    dropFrom=now; dropFrames=0;
+    if (slowSeconds<10) return;
+    dropped=true;
+    ui.quality('phone').then(()=>run.router.story('PHONE QUALITY','Switched for smoother play. Settings can change it back.',run.seconds));
+  }
   function loop(now) {
     const ms=Math.max(0,now-last);last=now;
     if (playing && !document.hidden && free?.on) {
       // Dev free camera: the shift is frozen, only the view moves.
-      free.apply(); draw(); perf.pause(now);
+      free.apply(); draw(); perf.pause(now); dropFrom=0;
       requestAnimationFrame(loop); return;
     }
     if (playing && !document.hidden) {
@@ -545,7 +561,7 @@
       const active=ui.running;
       if (active) simulate(dt,ms/1000);
       else if (!ui.animate(dt)) {
-        perf.pause(now); // A sheet is open: this time isn't play, so it can't lower the fps sample.
+        perf.pause(now); dropFrom=0; // A sheet is open: this time isn't play, so it can't lower the fps sample.
         if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
         requestAnimationFrame(loop);return;
       }
@@ -553,8 +569,8 @@
       draw();
       const t2=performance.now();
       ui.hud();
-      if (active) perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level});
-      else perf.pause(now);
+      if (active) {perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level});autoDrop(now);}
+      else {perf.pause(now);dropFrom=0;}
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;
@@ -569,7 +585,7 @@
     }
     // Frames while paused (loading, a sheet) still reach the diagnostic, flagged, so no time goes unseen.
     else {
-      perf?.pause(now);
+      perf?.pause(now); dropFrom=0;
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
     }
     requestAnimationFrame(loop);
