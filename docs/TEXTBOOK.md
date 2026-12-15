@@ -2558,3 +2558,17 @@ At FULL, a small enemy that touches Dale gets shoved away and stands there for a
 | Gem ding | next sixteenth, climbing the song's scale |
 | Loot pickup | next eighth |
 | Phone ring, PTO whoomp | plays at once (moments come in step 5) |
+
+## Chapter: Ducking (2026-12-15)
+```
+ music volume  100% ████████████▁▁▁▁▁▁▁▁▁▁▁▁▁▁██████████
+                40%             ▔ joke plays ▔
+ beats:        |    |    |    |    |    |    |    |
+ joke asked ---^  booked for the next beat -^  music dips at that same moment
+```
+| Moment | Lands on | Longest wait |
+|---|---|---|
+| Level up (sound and jingle) | next eighth / next beat | 0.3 s / 0.6 s |
+| Chest, Dad Joke, boss in or out | next beat | 0.6 s |
+| Boss music change | next bar line | (music only) |
+| Getting hurt | right away | 0 |
