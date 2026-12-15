@@ -63,12 +63,13 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     quality=q;
     if(!mode&&params.get('title')==='0'&&params.get('diag')!=='1')return;
     await set.load(q);
-    // Bake-off: ?intro=desk-codex or ?intro=desk-claude picks the film folder.
+    // Codex's desk film is the default opening (Rami, Dec 15), once a day
+    // like the old intro. ?intro=1 or ?intro=desk-codex forces it, ?intro=0 skips.
     const reel=params.get('intro');
-    if(!mode&&(reel==='desk-codex'||reel==='desk-claude')&&params.get('diag')!=='1'&&
+    if(!mode&&(!reel||reel==='1'||reel==='desk-codex')&&params.get('diag')!=='1'&&
        !params.has('bills')&&params.get('payoff')!=='1'){
       const m=await import('./opening-film.js');
-      deskFilm=(a,p)=>m.deskFilm(a,p,reel);
+      deskFilm=(a,p)=>m.deskFilm(a,p);
     }
     if(test&&!mode&&!params.has('bills')&&params.get('payoff')!=='1'){
       const [{zoomTest},g]=await Promise.all([import('./opening-zoom-out.js'),
@@ -136,7 +137,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     else{
       let intro=params.get('intro')!=='0';
       const day=new Date().toDateString();
-      if(!diag&&!proof&&!deskFilm)try{
+      if(!diag&&!proof&&params.get('intro')!=='desk-codex')try{
         intro=intro&&(params.get('intro')==='1'||localStorage.getItem('midlife.3d.intro')!==day);
         localStorage.setItem('midlife.3d.intro',day);
       }catch{}
