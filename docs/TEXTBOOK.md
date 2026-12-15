@@ -2481,3 +2481,20 @@ The trick that keeps it safe: each note carries the Bill's birth number. Bills a
 | Getting hurt | never waits | you need to know right now |
 
 Gems also climb the song's scale (do, re, mi, sol, la) while you keep collecting them, so a chain of gems plays a little tune in the right key.
+
+## Chapter: Momentum (2026-12-15)
+```
+ running right ->->->->->->->->->        stop or cut hard
+ charge:  [          ][###       ][##########]  ->  [          ]
+ time:     0 s         1 s         2 s FULL         drains 4x faster
+ speed:    258         268         297 (+15%)        back to 258
+ trail:                 o o o       O O O O O         gone
+```
+| Direction change | Dot product | Keeps the run? |
+|---|---|---|
+| Straight on | 1.0 | yes |
+| Gentle curve | 0.8 | yes |
+| Right angle | 0.0 | no, drains fast |
+| U-turn | -1.0 | no, drains fast |
+
+At FULL, a small enemy that touches Dale gets shoved away and stands there for a moment. Bosses and elites still hurt.

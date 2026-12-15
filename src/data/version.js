@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.47.5",
-  displayVersion: "V. 2.47.5",
+  version: "2.48.0",
+  displayVersion: "V. 2.48.0",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 398,
+  build: 399,
   changelog: [
+    {
+      ver: "V. 2.48.0", date: "Dec 15, 2026", title: "Version Two",
+      teaser: "The Soccer Dad plays like a Soccer Dad now: he never stops running.",
+      highlights: [
+        "Breakaway: keep the Soccer Dad running the same way for a couple of seconds and he picks up speed, up to 15% faster, with a little trail behind him.",
+        "At top speed he shoulders small enemies out of the way instead of getting hurt. Bosses and elites still hurt, and stopping or a sharp turn loses the run.",
+        "First of four: every hero is getting a habit of their own."
+      ]
+    },
     {
       ver: "V. 2.47.5", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
       teaser: "Artie tells his Dad Jokes out loud now, and the whole toolbox is back.",

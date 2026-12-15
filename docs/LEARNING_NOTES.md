@@ -516,6 +516,7 @@ Making a new thing on screen costs time: the game has to build it, draw its pict
 
 ## 2026-11-04: Floor anchors in animation (Codex)
 The clock-out station keeps the same floor anchor in every pose. Its balloons and card can move while the pedestal, gifts and fish frame stay planted, so a celebratory animation does not look like the furniture is sliding.
+
 ## Logging in vs. being allowed (Nov 4, accounts)
 - **Authentication** is "who are you?" The emailed code proves you own that email, and you get a signed pass (a token).
 - **Authorization** is "what can you touch?" Row-level security in Supabase checks the pass on every request: you can only read and write the row with your own ID.
@@ -853,6 +854,7 @@ A spawn point is where something enters the world. Most enemies spawn just off s
 
 ## 2026-11-13: native scale in art review (Codex)
 A sprite canvas includes clear margins. Compare the visible object as well as the canvas: the revised dining chairs occupy 40px of a 46px canvas, beside the full 56x60 hero. Room mock-ups use these native pixels so scale can be approved before placement.
+
 ## Reference object: sizing by the hero (Nov 13, the house)
 Pixel art has no real inches, so every size is measured against one thing everybody knows: the hero. Rami's layout showed the furniture was about 1.4x too small next to him, which is why the rooms felt empty. The rule now: things you sit at stay shorter than the hero, low things stay under half his height, and only tall things (doors, fridge, lamps, shelves) rise above him.
 
@@ -949,3 +951,6 @@ Every frame, the game asks "how much time passed?" and moves everything by that 
 
 ## Quantization: making sounds wait for the beat (Dec 15, Beat lab)
 Quantizing means rounding a moment in time to the nearest line on a grid, like snapping a photo to a crop guide. The game keeps a clock that knows exactly when every beat of the song lands. When a Bill gets hit, instead of playing the sound right away, it plays on the next sixteenth note, which at 120 beats a minute is never more than an eighth of a second later. That tiny wait is too short to feel like lag, but it turns forty random hits into a rhythm. Urgent sounds like getting hurt skip the wait, because feedback matters more than music.
+
+## Momentum: a timer that becomes speed (Dec 15, Dale's Breakaway)
+Momentum in a game is usually just a number that fills while you do something and drains when you stop. For the Soccer Dad, the number fills every frame he keeps running the same general way, and drains four times faster when he stops or cuts hard. The game turns that number into a speed bonus (0 to 15%), and when it's full it flips one rule: small enemies that touch him get shoved aside instead of hurting him. "Same way" is checked with a dot product, a quick math test that gives 1 for the same direction, 0 for a right angle and -1 for a U-turn.

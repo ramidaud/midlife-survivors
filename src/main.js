@@ -925,6 +925,7 @@ function applyMetaAndChar() {
   const ch = CHARACTERS.find(c => c.id === meta.selectedChar) || CHARACTERS[0];
   ch.apply(stats);
   hp = stats.maxHp;
+  if (window.Breakaway) window.Breakaway.reset(!!stats.breakaway); // Soccer Dad's momentum run (src/breakaway.js)
 }
 
 // Where a boss arrives this run: Maple Hollow's own ages, then the mode's office ages (Dec 11: Holiday Party at 52), then its default.
@@ -1739,6 +1740,7 @@ function hurtPlayer(p, bill) {
   if (bill.ghost) return; // a faded 3 AM Thought can't touch you
   if (now - lastHurt < PLAYER.hurtCooldownMs) return; // still in the safe window
   if (window.HolidayParty && HolidayParty.safe(now)) return; // caught under the mistletoe: awkward, but nothing hurts
+  if (window.Breakaway && Breakaway.tryBump(scene, p, bill, runElapsedMs)) return; // Soccer Dad at full speed shoulders small enemies aside
   lastHurt = now;
   if (window.teach && teach.on && !teach.hurtShown && window.FirstMinute) { teach.hurtShown = true; FirstMinute.firstHurt(scene); }
   if (stats.dodge && Math.random() < stats.dodge) { // Fitness Tracker: sidestep the hit
@@ -2874,7 +2876,8 @@ function update(time, delta) {
 
   const buffSpd = Math.max(runElapsedMs < buffs.speedUntil ? buffs.speedMult : 1, window.NearMiss ? window.NearMiss.speedMult() : 1); // Energy Drink / Standing Desk, or a Close Call blip (never both stacked)
   const baseSpd = stats.speed * (window.modFx ? modFx("speedMult", 1) : 1) * (runSprint && window.SPRINT ? SPRINT.playerSpeedMult : 1); // Back Spasm slows the base, drinks still help
-  const moveSpd = (runElapsedMs < slowUntil ? baseSpd * ENEMIES.snackAttack.slowFactor : baseSpd) * buffSpd * (window.HolidayParty ? HolidayParty.playerSpeedMult() : 1); // mistletoe slows you a moment
+  const runMult = window.Breakaway ? Breakaway.step(this, player, x, y, Math.min(delta || 16.6, 50), runElapsedMs) : 1; // Soccer Dad: momentum from running straight
+  const moveSpd = (runElapsedMs < slowUntil ? baseSpd * ENEMIES.snackAttack.slowFactor : baseSpd) * buffSpd * runMult * (window.HolidayParty ? HolidayParty.playerSpeedMult() : 1); // mistletoe slows you a moment
   if (window.homeTransit) { x = 0; y = 0; } // walking through a door (Maple v2): the animation moves you
   if (x || y) [x, y] = cornerSlide(x, y); // Nov 12 (Rami: "some of the yards are impossible to enter"): slide around corners into gaps
   player.setVelocity(x * moveSpd, y * moveSpd);

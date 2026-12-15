@@ -40,6 +40,10 @@ Things only Rami can do. Claude adds items as they come up and checks them off w
 - [ ] Later: voices for tips, the victory line and Ben's reboot (clips already recorded)
 - [x] 3D game: Dad Joke bubbles in Artie's recorded voice, plus the seven loadout weapons with their upgrades, six to a run (V2.47.5, Dec 15)
 - [ ] Rami: play the 3D build with the new weapons. Which feel good, which feel weak? (evolutions and the Lounge's Mic Drop and Say Cheese come later)
+- [x] Hero play styles plan approved (Dec 15): body, signature habit, favorite weapons (`docs/plans/hero-play-styles.md`)
+- [x] Dale's Breakaway in the 2D game (V2.48.0)
+- [ ] Rami: play the Soccer Dad and run in straight lines. Too fast? Too easy to bump through? Funny?
+- [ ] Next habit (one at a time): Artie's Clocked In, Marisol's Office Hours, or Ben's gadgets
 
 **From the Nov 14 drive (Rami by voice)**
 - [ ] "Talk about it" button on each memo, linking to Substack comments and Discord (no on-page comments yet)

@@ -469,6 +469,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Softer first two minutes, slower coins, Start as the main button, plain perk labels, leaderboard shows personal bests with no cap.
 - New: devlog page (link in Extras; first post is a hidden draft for Rami to edit) and `docs/handoffs/` for ChatGPT, Gemini and Grok notes.
 - Next: Core 19-minute run (ages 40 to 65).
+
 ## 2026-10-31: Office art study, V. 1.19.2 (Codex)
 - Rami approved the warm office key art and asked for a small playable art test before replacing production sprites.
 - Added an isolated Current/New comparison: generated hero, Bill and workstation, native seamless floor, automatic coffee and keyboard/pointer movement. Extras > Art Test opens it.
@@ -514,6 +515,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Existing approved hero/desk art and placeholder landmarks test movement before finished scenery. Campus has no combat, saved progress or production rewards.
 - Walked all four departments and collected all three finds in the browser; checked route reachability with hero clearance, reset, layout switching, pointer steering and phone sizing. Syntax and diff checks pass.
 - Next: Rami judges navigation and spacing, then test crowd pressure before main-game integration.
+
 ## 2026-10-31: Timer and live score (V. 1.23.2) (Claude)
 - Rami asked for a running timer and a score tally. Timer sits top center above AGE and turns red in the last minute before the ending.
 - Live score counts up in the top left, using the same formula as the leaderboard.
@@ -1181,6 +1183,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Drew a welcoming age-65 punch clock with balloons, presents and a golden card, replacing the reaper imagery for this proposed Midlife-only asset.
 - Delivered twelve native poses, two previews and a real-size hero/watch check. The base stays planted and the hands stay at five.
 - Art only; Claude still wires it in. Full Life Father Time and gameplay files are untouched.
+
 ## Nov 4, 2026 (morning): Accounts groundwork (V. 1.84.0)
 - Rami chose email code + Google + Apple, syncing progress and a run in progress. Poll so far: Email 4, Google 2, Apple 1, No 1.
 - New Supabase table `player_saves` (Rami OK'd): each signed-in player can only read and write their own row.
@@ -1222,6 +1225,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Furniture (shelves, cabinets, counters) only goes where it can't narrow a route, doorway or existing prop; otherwise a framed piece hangs there instead.
 - Faint floor details (scuffs, coffee rings, tape) are baked into the floor, so they cost nothing per frame.
 - Rami's desktop save didn't reach his phone: the play-stats logs showed the desktop's Google sign-in stopped halfway (before accounts went live, the return trip wasn't recognized). Fixed; Rami needs to Clock in once on the desktop and pick "Keep this device".
+
 ## 2026-11-04: GOTCHA! catch artwork (Codex)
 - Finished playful caught portraits for TJ and Derek, with the dark camera kept readable.
 - Added the arcade wordmark/stamp, ticket frame, treat/shine icons and confetti burst, with previews and a phone comparison.
@@ -1529,6 +1533,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Filled the see-through spots and steadied the faces, outfits and chairs of the six office coworkers.
 - Working stays below 5% changed pixels and standing idle below 4% on every transition. All four walks now alternate feet.
 - Added v2 sheets, previews and before/after counts for Claude's integration.
+
 ## Nov 5, 2026: V2.9.1 Hustle Bonus + Burning the Candle (Kevin's idea)
 - Kevin (Discord, Rami's high-school friend): income tied to hustle, then the script flips at 55-60 with "medical bills from all those energy drinks".
 - Before 55: distance walked and office areas visited add a Hustle Bonus to the paycheck (cap 60k).
@@ -2433,6 +2438,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Removed rug backing, moved office chair to desk, restored concrete garage.
 - Added five household pieces, with plant clusters in both living and dining.
 - All 61 assets validate; reserved routes stay clear. Awaiting approval before placement. No runtime or version change.
+
 ## 2026-11-13: Rami lays out the house (Claude)
 - Built the House Layout Editor (a claude.ai page): drag, size, turn and leave notes on Codex's pieces; it saves where Claude can read it. Fixed two bugs along the way (saved rooms couldn't be edited; rugs covered furniture).
 - Rami laid out the living room, dining and desk, kitchen and entry, and approved the PR #10 art.
@@ -2447,6 +2453,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-11-13: living room made walkable (Claude)
 - Codex repainted the TV, love seat, lamp tables, recliner, sim rig, coffee table and basket at Rami's sizes. The art reads, but the furniture blocked every 96 px route from the north door to the south opening.
 - Fixed by nudging four things, no new art: sim rig 44 px up (cables with it), toy bin to the east wall, one plant and the coffee table 8 px each. Route check passes.
+
 ## 2026-11-13: house-scale repaint from Rami's layouts (Codex)
 - Continued PR #10, merged the latest main, and kept both sets of documentation entries.
 - Added a separate 56-piece repaint review using Rami's room positions, corrected perspectives, standing desk, bassinets, love seat and matched kitchen.
@@ -3019,3 +3026,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Measured all seven music tracks: every one holds a rock-steady tempo (office 120 to 126 beats a minute, boss about 102.5), so sounds can line up with them.
 - New dev page `dev/beat-lab/`: hits, gems and coins wait for the next sixteenth note (an eighth of a second at most), gems climb the song's scale, hurt never waits. Switches flip it back to today's sound.
 - An "Office Band" loop made only from game sounds (wall bonk kick, paper-rip snare, gem hi-hats, phone-chime melody) that adds a layer as the age slider climbs.
+
+## Dec 15: heroes get their own play style, starting with Dale (Claude, Rami)
+- Rami: every hero should play a little differently, like Deep Rock Galactic: Survivor. Plan: `docs/plans/hero-play-styles.md` (a body, one signature habit and three favorite weapons per hero). Rami OK'd the direction.
+- First habit built (2D, V2.48.0): the Soccer Dad's Breakaway. Running the same way builds speed for about 2 seconds, up to 15% faster, with a little trail.
+- At top speed he shoulders small enemies aside instead of getting hurt. Bosses and elites still hurt. A stop or sharp turn loses it. `?breakaway=0` turns it off to compare.
+- Numbers live in `src/data/hero-styles.js`.
