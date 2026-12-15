@@ -13,7 +13,6 @@ assert.equal(L.items.cap,ITEM_DROPS.maxOnFloor);
 assert.equal(L.items.life*1000,ITEM_DROPS.lifeMs);
 assert.equal(L.drink.seconds*1000,FIELD_ITEMS.energyDrink.durMs);
 assert.equal(L.drink.speed,FIELD_ITEMS.energyDrink.speedMult);
-assert.equal(L.drink.shieldMinSpeed,FIELD_ITEMS.energyDrink.shieldMinSpeed);
 assert.deepEqual(Object.values(L.items.weights),Object.values(FIELD_ITEMS).map(i=>i.weight));
 const hero={x:0,z:0,hp:1,maxHp:20,speed:230,interval:650,damage:1};
 const run={age:47,ledger:createLedger(40,hero),doors:{},router:{story(){}}};
@@ -40,8 +39,7 @@ for(const [age,n] of [[45,18],[50,25],[55,18],[60,25],[65,22]]){
 grab('pack');assert.ok(gems.every(g=>g.pulled));
 grab('pto');assert.deepEqual(bills.map(b=>b.id),[2,3]);
 grab('jolt');assert.equal(hero.drink,12);
-hero.velocity=59;assert.equal(loot.shield,false);
-hero.velocity=60;assert.equal(loot.shield,true);
+hero.velocity=0;assert.equal(loot.shield,true); // 3D: the whole drink, moving or not
 spawn('pack',5,5);spawn('pto',6,6);assert.equal(spawn('jolt',7,7),false);
 spawn('salad',5,5);spawn('salad',6,6);assert.equal(spawn('salad',7,7),false);
 spawn('pizza',6,6);

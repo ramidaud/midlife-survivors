@@ -3000,3 +3000,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - In the 2D game, a joke now plays the hero's own clip that matches the bubble. The old robot voice only covers a joke with no recording yet.
 - Script: `docs/audio/elevenlabs-voice-script.md`. Clips: `assets/audio/voice/`.
 
+
+## Dec 15: power-ups with a moment (Claude, Rami)
+- Rami: clearing the screen needs more of an effect, and the Energy Drink should glow blue and make you untouchable.
+- PTO Day (3D) now slows the world for about a second while a teal ring rolls out from Artie, and the Bills on screen pop in four waves, nearest first. They pay out like normal defeats.
+- Energy Drink (3D): Artie's outline turns blue with a soft blue light on him, a blue streak trails where he runs, and nothing can hurt him for the whole 12 seconds (before, only while moving fast). The glow blinks in the last 2.5 seconds.
+- Fanny Pack and food get a small matching ring. Try them with `?power=pto`, `?power=jolt` or `?power=pack`.

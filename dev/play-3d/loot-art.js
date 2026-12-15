@@ -59,10 +59,7 @@ window.createLootArt=async function(room,loader,quality){
       if(k==='gift')for(const tier of [1,3,5])add(tier,bake(roots[i].scene,tier));
       else add(k,bake(roots[i].scene));
     });
-    const trail=new T.PlaneGeometry(L.drink.trailWidth,L.drink.trailLength).rotateX(-Math.PI/2).toNonIndexed();
-    const p=trail.attributes.position;
-    add('trail',geometry(p.array,trail.attributes.normal.array,Array(p.count).fill([teal.r,teal.g,teal.b]).flat(),
-      Array.from({length:p.count},(_,i)=>p.getZ(i)>0?.95:0)));
+    // The Energy Drink streak moved to powerups.js (Dec 15).
     group.visible=false;room.scene.add(group);
     sets.push(group);cache[q]={group,meshes,list:Object.values(meshes)};
   }
@@ -120,10 +117,6 @@ window.createLootArt=async function(room,loader,quality){
       const age=time-p.born;
       const y=p.desk?L.deskHeight:gift?0:.07+.035*Math.sin(age*3);
       place(m,p.x,y-(1-wilt)*.42,p.z,gift?age*L.turn-.64:-.48,L.scale,wilt);
-    }
-    if(hero.drink>0&&hero.walking){
-      const x=Math.sin(hero.face),z=Math.cos(hero.face),d=L.drink.trailLength/2;
-      for(let i=-1;i<=1;i+=2)place(meshes.trail,hero.x-x*d+z*i*.12,.022,hero.z-z*d-x*i*.12,hero.face,1);
     }
     let active=0;
     for(let i=0;i<list.length;i++){

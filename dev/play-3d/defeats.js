@@ -411,10 +411,17 @@ window.createDefeats = function(room) {
     if(b.ringing)ring(b,false);
     emit(pools.stamp,b.px,0,b.pz,0,0,0,now,mix.ink,1,4+Math.random(),C.sage);
   }
+  // PTO Day: a soft low whoomp as time slows, with a little air on top.
+  function hush(){
+    if(!ac)return;
+    const t=ac.currentTime;
+    tone(t,300,62,.2,.6);
+    tone(t+.04,1500,520,.026,.4,'triangle');
+  }
   function pickup(){
     if(ac)tone(ac.currentTime,540,820,.095,.07);
   }
-  return {leave,pickup,sound,ring, fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
+  return {leave,hush,pickup,sound,ring, fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
     uTime.value = now += dt;
     if (reactions) {
       reactions.tick(dt);
