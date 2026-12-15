@@ -957,3 +957,6 @@ Momentum in a game is usually just a number that fills while you do something an
 
 ## Loop points on bar lines (Dec 15, beat audio step 1)
 A song that loops has to jump from its end back to its start. If that jump happens in the middle of a bar, the beat stumbles, like a record skipping. So each track now loops at a whole number of bars (a multiple of 4, which is a musical phrase), measured from its first beat, and stops before the file's fade-out. Switching songs uses the same idea: the new song waits for the old one's next bar line, so the change sounds like a DJ cutting between records on the beat.
+
+## Retuning a recording (Dec 15, beat audio step 2)
+A recording plays at a pitch, and playing it faster raises that pitch: twice as fast is one octave up. Each semitone (one piano key) is a speed of 2 to the power of 1/12, about 1.06. So once we measured that the gem sound rings at an A, the game can work out exactly how fast to play it to land on any note of the song's scale. Chain gems and each one is played a little faster, climbing the scale in key.

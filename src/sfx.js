@@ -220,6 +220,11 @@ function sfx(name, minGapMs = 40) {
   }
   const vol = SOUNDS.volume * (V.gain || 1);
   if (V.kick) return kick(V.kick, vol, mult);
+  // Beat audio (Dec 15, step 2): ask the beat clock when to play. Busy sounds wait for the next sixteenth note
+  // (never more than about 130 ms) so a fight grooves with the music. null = that note already has enough of them.
+  const at = window.Beat ? Beat.when(name, audioCtx.currentTime + 0.001) : audioCtx.currentTime + 0.001;
+  if (at == null) return;
+  const wait = Math.max(0, at - audioCtx.currentTime);
   if (soundStyle === "studio" && sfxBuf[name] && sfxBuf[name].length) {
     const cap = window.SFX_FILES && SFX_FILES.maxAtOnce && SFX_FILES.maxAtOnce[name];
     if (cap && (sfxLive[name] || 0) >= cap) return; // enough of these already ringing // a real recording: same pitch variety, kept in a natural range
@@ -228,13 +233,19 @@ function sfx(name, minGapMs = 40) {
     takes.lastK = k;
     const src = audioCtx.createBufferSource(), g = audioCtx.createGain(), def = SFX_FILES.files[name];
     src.buffer = takes[k]; src.playbackRate.value = Math.max(0.8, Math.min(1.6, mult));
+    const roots = window.MUSIC && MUSIC.roots && MUSIC.roots[name];
+    if (roots && V.ladder && window.Beat && Beat.on) { // in key: the streak climbs the song's own scale
+      const L = ladders[name], st = L ? L.step % 8 : 0, root = roots[k % roots.length];
+      let base = Beat.note(0); while (base < root - 9) base += 12; while (base > root + 3) base -= 12;
+      src.playbackRate.value = Math.pow(2, (Beat.note(st) - Beat.note(0) + base - root) / 12);
+    }
     g.gain.value = (def.vol ?? 0.6) * (V.gain || 1);
-    src.connect(g).connect(sfxBus); src.start();
+    src.connect(g).connect(sfxBus); src.start(at);
     liveVoices++; sfxLive[name] = (sfxLive[name] || 0) + 1;
-    setTimeout(() => { liveVoices--; sfxLive[name]--; }, takes[k].duration * 1000 / src.playbackRate.value + 30);
+    setTimeout(() => { liveVoices--; sfxLive[name]--; }, wait * 1000 + takes[k].duration * 1000 / src.playbackRate.value + 30);
     return;
   }
-  let t = audioCtx.currentTime + 0.001, end = t;
+  let t = at, end = t;
   SOUNDS[name].forEach(([freq, len, wave]) => {
     const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
     osc.type = wave; osc.frequency.value = freq * mult;
@@ -250,7 +261,7 @@ function sfx(name, minGapMs = 40) {
     const src = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
     src.buffer = noiseBuf; src.playbackRate.value = 0.8 + Math.random() * 0.4;
     f.type = nType || "bandpass"; f.frequency.value = nFreq * (0.85 + Math.random() * 0.3); f.Q.value = 1.2;
-    const t0 = audioCtx.currentTime + 0.001;
+    const t0 = at;
     g.gain.setValueAtTime(vol * nGain, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + nLen);
     src.connect(f).connect(g).connect(sfxBus); src.start(t0); src.stop(t0 + nLen + 0.01);
   }
