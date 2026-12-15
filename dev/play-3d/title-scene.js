@@ -56,6 +56,15 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
   // Zoom Out proof. Only the forced URL loads the shot or waits for v07.
   let proof;
   const test=params.get('intro')==='zoom-test'&&params.get('diag')!=='1';
+  // Desk film test (opening-film.js). Only ?intro=desk-claude loads it.
+  const filmTest=params.get('intro')==='desk-claude'&&params.get('diag')!=='1';
+  let film=null;
+  function startFilm(){
+    phase('loop');film={skip(){film=null;}};
+    import('./opening-film.js').then(({playFilm})=>{
+      if(film)film=playFilm(()=>{film=null;});
+    }).catch(()=>{film=null;});
+  }
   async function load(q){
     if(q==='high')loader.setMeshoptDecoder(MeshoptDecoder);
     quality=q;
@@ -88,7 +97,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     app.classList.remove('reveal','punching');
     app.querySelector('#punch').focus({preventScroll:true});
   }
-  function replay(){menu.reset();phase('intro');}
+  function replay(){menu.reset();if(filmTest&&!prefs.motion)startFilm();else phase('intro');}
   function punch(){
     if(mode!=='loop')return;
     phase('punch');
@@ -100,8 +109,8 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     }
   }
   const api={
-    get busy(){return mode!=='loop';},
-    punch,replay,skip(){if(mode==='intro')phase('loop');},
+    get busy(){return mode!=='loop'||!!film;},
+    punch,replay,skip(){if(film)film.skip();else if(mode==='intro')phase('loop');},
     pick:set.pick,cheer(){if(!set.stand.visible&&!cheer){rig.play('Level-up');cheer=rig.duration;}},
     hit(x,y){
       v.set(start.x,.95,start.z).project(camera);
@@ -126,9 +135,13 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
       let intro=params.get('intro')!=='0';
       const day=new Date().toDateString();
       if(!diag&&!proof)try{
-        intro=intro&&(params.get('intro')==='1'||localStorage.getItem('midlife.3d.intro')!==day);
+        intro=intro&&(params.get('intro')==='1'||filmTest||localStorage.getItem('midlife.3d.intro')!==day);
         localStorage.setItem('midlife.3d.intro',day);
       }catch{}
+      // Desk film: the live title waits in its loop under the film.
+      if(filmTest&&!diag&&!prefs.motion&&intro){
+        startFilm();return;
+      }
       phase(!diag&&intro?'intro':'loop');
       if(kind==='punch')punch();
     }
@@ -271,5 +284,5 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     D.titleCast=cast;
     return true;
   }
-  return {open,load,animate,leave,menu,get intro(){return mode==='intro';},get active(){return !!mode;}};
+  return {open,load,animate,leave,menu,get intro(){return mode==='intro'||!!film;},get active(){return !!mode;}};
 }

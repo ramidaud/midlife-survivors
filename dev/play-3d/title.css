@@ -232,3 +232,6 @@
   #title #sheet.records{width:min(96%,55rem)}
   #records{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* Desk film test (?intro=desk-claude). Covers the live title, then dissolves into it. */
+.opening-film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:var(--ms-bg);z-index:var(--ms-z-system);transition:opacity var(--ms-slow) var(--ms-ease)}
+.opening-film.out{opacity:0;pointer-events:none}
