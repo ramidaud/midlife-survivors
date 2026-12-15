@@ -44,6 +44,7 @@ Status: brainstorm. Everything here is a starting point for Rami to cut, rename 
 - **Run length:** 1 real minute = 1 year. A full life runs 40 to 100, with **Death arriving at 100**. Levels get more intense as you age.
 - **Camera:** 2D in the current game. The old Diablo and 3D views stay parked (`window.ENABLE_3D_VIEWS = false` in `src/view3d.js`); route 1 below is a separate, new 3D build.
 - **Art route (Dec 13, Rami):** route 1, full 3D: real 3D characters and rooms, iso camera that can turn. Chosen after Swarm Bill held 60 fps with 300 Bills on an iPhone (`dev/stress-3d/?route=1`). **Whole game goes 3D** (Dec 14, Rami), in small playable steps (`docs/plans/whole-game-3d.md`). The 2D game keeps getting fixes until the 3D version is playable. The camera can move. **Look: Clean 3D** (Dec 14).
+- **Sound plays to the beat (Dec 15, Rami):** the Beat lab is the foundation for all game audio. Every sound lands on the music's beat and pitched sounds play in its key, never as a rhythm-game rule (`docs/plans/beat-audio.md`).
 - **First twist mechanic:** Errands.
 - **Official playtest:** GitHub Pages, https://ramidaud.github.io/midlife-survivors/
 - **Rami is credited, not a character:** done in V. 1.14.0. The photographer slot became **The Soccer Dad** (same stats); Rami is in the Credits (`src/data/credits.js`).
