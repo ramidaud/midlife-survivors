@@ -2,19 +2,27 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.48.7",
-  displayVersion: "V. 2.48.7",
+  version: "2.48.8",
+  displayVersion: "V. 2.48.8",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 406,
+  build: 407,
   changelog: [
     {
-      ver: "V. 2.48.7", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      ver: "V. 2.48.8", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
       teaser: "The office can play its own song now.",
       highlights: [
         "Settings has a new Music choice: SONGS or BAND. The Office Band is a groove made only from the game's own sounds.",
         "A wall bonk is the kick and a bass line holds it down at 40. Paper rips join at 46, gem ticks at 52, a phone buzz at 56 and a phone-chime melody at 60.",
         "Every gem and pop you hit plays in the band's key and on its beat, so the fight joins in."
+      ]
+    },
+    {
+      ver: "V. 2.48.7", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      teaser: "Artie now does his chores for real, mostly.",
+      highlights: [
+        "Every errand has its own animation: he whacks the printer, waters the fruit tree with his coffee, raids the snack drawer, scribbles on the roadmap and fills his mug at the cooler.",
+        "Breaking down a wall, he turns his shoulder in and pounds on it with his fist, mug held safely back."
       ]
     },
     {

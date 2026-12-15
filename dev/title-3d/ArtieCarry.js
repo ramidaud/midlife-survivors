@@ -13,7 +13,8 @@ window.createArtieCarry = function (root) {
   const cup = new T.Quaternion(), angles = new T.Euler();
   const socketInverse = socket.quaternion.clone().invert();
   const baked = new Set(['Level-up', 'Jog', 'Sprint', 'Idle-Watch', 'Idle-Sip', 'Level-up-Pump', 'Level-up-Toast',
-    'Show-Flex', 'Show-Aim', 'Show-Blow', 'Show-Shuffle']);
+    'Show-Flex', 'Show-Aim', 'Show-Blow', 'Show-Shuffle',
+    'Task-Pound', 'Task-Printer', 'Task-Water', 'Task-Snack', 'Task-Whiteboard', 'Task-Cooler']);
   let posed = false;
 
   function restore() {
@@ -42,6 +43,7 @@ window.createArtieCarry = function (root) {
 
     // These clips have wrist paths baked in Blender. Preserve its
     // reach and level the rim between samples without pulling the elbow down.
+    if (clipName === 'Task-Water') return; // Pour with the baked rim angle.
     if (baked.has(clipName)) {
       rotation.multiply(arm.quaternion).multiply(elbow.quaternion);
       cup.copy(rotation).multiply(wrist.quaternion).multiply(socket.quaternion);

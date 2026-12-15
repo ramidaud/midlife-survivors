@@ -3070,7 +3070,12 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The music dips to 40% while a hero tells a Dad Joke (recorded voice or robot voice), starting the instant the voice does.
 - The 3D office gets a level-up sound: the 2D jingle, or three quick in-key notes while the jingle rests. PTO Day's whoomp is on the beat too. V. 2.48.6.
 
+## Dec 15: Artie's chores are animated (Claude, Codex, Rami)
+- Codex animated six task clips: pounding a wall, whacking the printer, watering the tree with his mug, raiding snacks, scribbling on the roadmap and filling up at the cooler.
+- They now play in the 3D game in place of the stand-in lean (V2.48.7).
+- Codex flagged that the mug could poke into the drywall while pounding. It did, about 11 cm. Artie now turns his knocking shoulder into the wall, which swings the mug back about 4 cm clear of it, and stands a fist from the panel.
+
 ## Dec 15: beat audio step 6, the Office Band (Claude, Rami)
 - 3D Settings has a new Music row: SONGS (the tracks) or BAND, a song made only from the game's own sounds.
 - It starts with a wall-bonk kick and a bass line at 40, then adds paper rips (46), gem ticks (52), a phone buzz (56) and a phone-chime melody (60).
-- Pops, gems and jokes snap to the band's beat and key like they do with the songs. All the numbers live in `src/data/music.js` (band). V. 2.48.7.
+- Pops, gems and jokes snap to the band's beat and key like they do with the songs. All the numbers live in `src/data/music.js` (band). V. 2.48.8.
