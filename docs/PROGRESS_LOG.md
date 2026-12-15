@@ -3001,6 +3001,13 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Script: `docs/audio/elevenlabs-voice-script.md`. Clips: `assets/audio/voice/`.
 
 
+## Dec 15: Dad Jokes and the rest of the weapons in 3D (Claude, Rami)
+- Rami asked for the Dad Jokes and the other weapons back in the 3D game.
+- Dad Joke now shows its punchline in a speech bubble over Artie, read in his own recorded voice, on the same schedule as 2D (when you unlock or upgrade it, then a bonus joke at most every 50 s). A pause or mute stops a joke mid-line.
+- The seven loadout weapons came over with their upgrade cards: Mom's Spaghetti, Headphones, Office Chair, Reply-All Storm, Out-of-Office, Sticky Notes and Thermostat Wars. Same numbers as 2D (copied into `dev/play-3d/data.js`).
+- You carry six weapons at most, Coffee included, like 2D. Evolutions and the two Lounge weapons wait. `?weapons=all` still hands you everything for testing.
+- All seven draw in one batch, so the whole set costs one extra draw call. A shift saved before this still resumes.
+
 ## Dec 15: power-ups with a moment (Claude, Rami)
 - Rami: clearing the screen needs more of an effect, and the Energy Drink should glow blue and make you untouchable.
 - PTO Day (3D) now slows the world for about a second while a teal ring rolls out from Artie, and the Bills on screen pop in four waves, nearest first. They pay out like normal defeats.

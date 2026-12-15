@@ -2430,6 +2430,25 @@ The risk is the point: the swarm doesn't wait while you water the tree.
 | Level to -16 LUFS | every hero sits at the same volume |
 
 
+## Chapter: Status effects (2026-12-15)
+Three weapons in the 3D office don't hurt much on their own. They change how a Bill moves.
+
+```
+every frame, for each Bill:
+  held?    (Sticky Note, Thermostat)  ->  step = 0          hold timer -= frame time
+  slowed?  (Out-of-Office field)      ->  step = step x 0.55
+  otherwise                           ->  step = normal
+  then walk the step
+```
+
+| Weapon | Note it leaves on the Bill | How long |
+|---|---|---|
+| Sticky Notes | held (stuck to the floor), then the note pops | 1.5 s |
+| Thermostat Wars | held (frozen, snowflake over its head) | 1.6 s |
+| Out-of-Office Reply | slowed to 55% | while it's inside the Away ring |
+
+The trick that keeps it safe: each note carries the Bill's birth number. Bills are recycled, so a brand-new Bill in the same slot ignores a note meant for the old one.
+
 ## Chapter: Time scale (2026-12-15)
 ```
  real time:   |----|----|----|----|----|----|   each frame ~0.016 s

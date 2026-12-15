@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.47.4",
-  displayVersion: "V. 2.47.4",
+  version: "2.47.5",
+  displayVersion: "V. 2.47.5",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 397,
+  build: 398,
   changelog: [
+    {
+      ver: "V. 2.47.5", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      teaser: "Artie tells his Dad Jokes out loud now, and the whole toolbox is back.",
+      highlights: [
+        "Dad Joke shows its punchline in a speech bubble over Artie, read in his own recorded voice: when you unlock it, when you upgrade it, and now and then in between.",
+        "Seven more weapons from the 2D office: Mom's Spaghetti, Noise-Cancelling Headphones, the Rolling Office Chair, Reply-All Storm, Out-of-Office Reply, Sticky Notes and Thermostat Wars, each with its upgrade.",
+        "Your hands hold six weapons, Coffee included, so the level-ups are a real choice again."
+      ]
+    },
     {
       ver: "V. 2.47.4", date: "Dec 15, 2026", title: "Version Two",
       teaser: "The Dad Jokes have voices again. Real ones.",

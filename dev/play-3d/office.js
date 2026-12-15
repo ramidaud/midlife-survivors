@@ -133,7 +133,7 @@ window.createOffice = function(stage, quality) {
   const surfaces = urlParams.get('surfaces') !== '0';
   const decor = urlParams.get('decor') !== '0';
   const mood = urlParams.get('mood') !== '0';
-  const grownLook = urlParams.get('look') === 'grown' && window.OFFICE && window.OFFICE.lookGrown ? window.OFFICE.lookGrown : null;
+  const grownLook = urlParams.get('look') !== 'old' && window.OFFICE && window.OFFICE.lookGrown ? window.OFFICE.lookGrown : null;
 
   // Kit 3 placements hug existing boundaries. No addition to plan.solids.
   // [mesh, x, z, yaw, height above floor, scale]
