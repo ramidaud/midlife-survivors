@@ -2545,3 +2545,16 @@ At FULL, a small enemy that touches Dale gets shoved away and stands there for a
 | 58 and up | office chaos |
 | Menu or level-up card | same song, quieter |
 | Results | fades out |
+
+## Chapter: Booking sounds for later (2026-12-15)
+```
+ screen frames:  |f1   |f2   |f3      |f4   |      (can stutter)
+ audio clock:    0.000 ........ 12.250 .. 12.375 .. 12.500   (never stutters)
+ a Bill pops at 12.31 -> game books "pop at 12.375" -> it lands exactly on the sixteenth
+```
+| 3D sound | Waits for |
+|---|---|
+| Bill pop | next sixteenth |
+| Gem ding | next sixteenth, climbing the song's scale |
+| Loot pickup | next eighth |
+| Phone ring, PTO whoomp | plays at once (moments come in step 5) |

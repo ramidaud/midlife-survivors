@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.48.4",
-  displayVersion: "V. 2.48.4",
+  version: "2.48.5",
+  displayVersion: "V. 2.48.5",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 403,
+  build: 404,
   changelog: [
+    {
+      ver: "V. 2.48.5", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      teaser: "The 3D swarm pops on the beat now.",
+      highlights: [
+        "Every Bill you pop and every gem you grab waits for the music's next sixteenth note, never more than about a tenth of a second, so a busy fight grooves.",
+        "A chain of gems climbs the playing song's own scale, so it always sounds in key.",
+        "Loot pickups land on the next eighth note."
+      ]
+    },
     {
       ver: "V. 2.48.4", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
       teaser: "The start screen has its own music now.",

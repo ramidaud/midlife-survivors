@@ -966,3 +966,6 @@ The 2D and 3D games are separate programs, but both now load the same small file
 
 ## Why web games wait for a tap before playing sound (Dec 15)
 Browsers block a page from making noise until the person taps or presses a key, so a website can't blast audio the moment it opens. A game can download its music before that, but it can't play it. That's why many web games open with "tap to start". Ours shows a small SOUND ON chip on the title instead, so the first tap can be for the music, not Punch In.
+
+## Scheduling sounds ahead of time (Dec 15, beat audio step 4)
+Web Audio lets the game say "play this at 12.375 seconds" instead of "play this now". The audio system keeps its own very precise clock, separate from the frames on screen, so a sound booked for a future moment lands exactly there even if a frame stutters. That's what makes beat-snapping possible: when a Bill pops, the game books the sound for the next sixteenth note and moves on.
