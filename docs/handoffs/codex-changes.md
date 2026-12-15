@@ -1,3 +1,21 @@
+## 2026-12-15 · Codex · Grown-up weapon effects
+
+[Phone and High comparisons](../../dev/play-3d/review/fx-grown/README.md) · Branch `codex/play-3d-fx-grown` from `eee90c4d`. Claude reviews before merge.
+
+Use `dev/play-3d/?title=0&weapons=all&age=55&spot=busy&fx=grown`. Switch to `fx=old` or omit it for the original. The 12 fps poses share one 1024 × 1024 atlas and the existing sprite draw. Coffee rings, cuts and imprints share 48 slots. Ink and paper have 320 slots. Bill's PAID and tears keep their original path.
+
+| Headless Chrome | Old calls, median / peak | Grown calls, median / peak | Median JS, old / grown |
+| --- | --- | --- | --- |
+| Phone 390 × 844 | 41 / 41 | 36 / 36 | 0.3 / 0.3 ms |
+| High 1440 × 900 | 51 / 51 | 46 / 46 | 0.4 / 0.4 ms |
+
+Measured total renderer calls over 249 frames per run at fixed 1/30 s intervals with a seeded random stream. Grown saved at least four calls every frame. One High run diverged in spawn counts, so I repeated it. The compared runs matched on age, enemy count and HP throughout. These are headless measurements, not iPhone timings.
+
+- **XP**. I tried yellow stickies and folded receipts on Phone. The receipt's narrow shape and barcode separate it from the wider Spreadsheet fans. Coins have a raised rim, a 25 face and a moving glint.
+- **Integration**. Only `play.js:253` changed in the pickup code. It forwards the existing list to the grown renderer and draws weapons. No edits to `weapons.js`, pickup rules or combat values.
+- **Checks**. Both Node checks passed twice. They exercise logic without reading URL flags. Browser tests covered old, grown and unflagged on both tiers with no console errors. All eight sampled Phone frames matched byte for byte between old and unflagged. Smoke-tested the start of the old 150-Bill diagnostic.
+- **Round 2**. Check the stamp against a full six-fan orbit. A passing page can briefly cover the last letter of the imprint. Try a little more separation before changing its size.
+
 ## 2026-12-14 · Codex · End of shift
 
 Review `codex/opening-desk-film` from `eacfc61e` at `dev/play-3d/?intro=desk-codex`. Reload to repeat. Hold for Rami's choice and Claude's review. No merge.

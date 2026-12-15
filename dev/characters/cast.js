@@ -11,7 +11,7 @@
 // Exact magenta (#FF00FF) is cleared, like the 2D game does.
 window.CAST = [
   {
-    id: 'artie', name: 'Artie', role: 'The 9-to-5er (hero)', kind: 'artie',
+    id: 'artie', name: 'Artie', short: 'Artie', role: 'The 9-to-5er (hero)', kind: 'artie',
     status: '3D gameplay rig with Walk, Jog, Sprint, three idles, Hurt and three level-ups. Jog is in the run (4 s without a hit). Sprint waits for the energy drink.',
     models: [
       { label: 'Gameplay rig', note: 'Phone and High both use this one', url: '../stress-3d/models/artie-game.glb?moves=10', carry: true },
@@ -30,6 +30,28 @@ window.CAST = [
       { id: 'pump', label: 'Level-up-Pump', clips: ['Level-up-Pump', 'Idle'], sheet: 'idle' },
       { id: 'toast', label: 'Level-up-Toast', clips: ['Level-up-Toast', 'Idle'], sheet: 'idle' }
     ],
+    // Face shapes by name. Each preset lists weights for both rigs: the
+    // gameplay rig has Squeeze, Wince, Squint, Grin, Surprised, Open; the
+    // close-up has the ARKit-style brow, eye, mouth and jaw shapes.
+    // A shape a rig doesn't have is skipped.
+    blink: { eyeBlinkLeft: 1, eyeBlinkRight: 1, Squeeze: .85 },
+    expressions: [
+      { id: 'neutral', label: 'Neutral', line: 'A quiet moment between meetings.', w: {} },
+      { id: 'tired', label: 'Tired', line: 'Third coffee, still loading.',
+        w: { Squint: .55, eyeBlinkLeft: .45, eyeBlinkRight: .45, browInnerUp: .35, mouthFrownLeft: .25, mouthFrownRight: .25 } },
+      { id: 'amused', label: 'Amused', line: 'Somebody replied-all again.',
+        w: { Grin: .8, Squint: .25, mouthSmileLeft: .75, mouthSmileRight: .75, eyeSquintLeft: .35, eyeSquintRight: .35, browOuterUpLeft: .2, browOuterUpRight: .2 } },
+      { id: 'skeptical', label: 'Skeptical', line: '"Quick sync" on the calendar.',
+        w: { Squint: .6, browDownLeft: .75, browOuterUpRight: .7, eyeSquintLeft: .45, mouthSmileRight: .3, mouthFrownLeft: .2 } },
+      { id: 'annoyed', label: 'Annoyed', line: 'Printer says paper jam. There is no paper.',
+        w: { Squeeze: .45, Wince: .35, browDownLeft: .8, browDownRight: .8, eyeSquintLeft: .4, eyeSquintRight: .4, mouthFrownLeft: .6, mouthFrownRight: .6 } },
+      { id: 'alarmed', label: 'Alarmed', line: 'Spam Likely is calling. Again.',
+        w: { Surprised: 1, eyeWideLeft: 1, eyeWideRight: 1, browInnerUp: .8, browOuterUpLeft: .6, browOuterUpRight: .6, jawOpen: .45 } },
+      { id: 'hurt', label: 'Hurt', line: 'The back twinge got him.',
+        w: { Wince: 1, browDownLeft: .55, browDownRight: .55, eyeSquintLeft: .85, eyeSquintRight: .85, mouthFrownLeft: .5, mouthFrownRight: .5, jawOpen: .2 } },
+      { id: 'relieved', label: 'Relieved', line: 'It was a five-minute meeting.',
+        w: { Grin: .5, Open: .3, eyeBlinkLeft: .3, eyeBlinkRight: .3, browInnerUp: .45, mouthSmileLeft: .5, mouthSmileRight: .5, jawOpen: .12 } }
+    ],
     sheet: {
       size: [56, 60], frames: 8, ms: 100, rows: { walk: 3, idle: 4 },
       versions: [
@@ -46,7 +68,7 @@ window.CAST = [
     ]
   },
   {
-    id: 'bill', name: 'Swarm Bill', role: 'The first crowd', kind: 'bill', game: 'bill',
+    id: 'bill', name: 'Swarm Bill', short: 'Bill', role: 'The first crowd', kind: 'bill', game: 'bill',
     status: 'Finished 3D crowd model. Phone and High share one walk.',
     models: [
       { label: 'Phone', url: '../play-3d/models/bill-swarm.glb' },
@@ -72,7 +94,7 @@ window.CAST = [
     ]
   },
   {
-    id: 'late-fee', name: 'Late Fee', role: 'Small, fast, age 44', kind: 'bill', game: 'lateFee',
+    id: 'late-fee', name: 'Late Fee', short: 'Fee', role: 'Small, fast, age 44', kind: 'bill', game: 'lateFee',
     status: 'Stand-in: a small russet Bill that rolls when defeated. No model of its own yet.',
     models: [
       { label: 'Phone', url: '../play-3d/models/bill-swarm.glb' },
@@ -93,7 +115,7 @@ window.CAST = [
     links: [{ label: 'See it in the run', href: '../play-3d/?title=0&age=44' }]
   },
   {
-    id: 'spam', name: 'Spam Likely', role: 'Creeps, rings, then dashes', kind: 'spam', game: 'spamCall',
+    id: 'spam', name: 'Spam Likely', short: 'Spam', role: 'Creeps, rings, then dashes', kind: 'spam', game: 'spamCall',
     status: 'Finished 3D crowd model (Codex, Dec 14). Look approved by Rami.',
     models: [
       { label: 'Phone', url: '../play-3d/models/spam-likely.glb' },
@@ -116,7 +138,7 @@ window.CAST = [
     links: [{ label: 'See it in the run', href: '../play-3d/?meter=1&bills=60&spam=1' }]
   },
   {
-    id: 'donut', name: 'Late-Night Donut', role: 'Rolls in, lunges, slows you', kind: 'donut', game: 'snackAttack',
+    id: 'donut', name: 'Late-Night Donut', short: 'Donut', role: 'Rolls in, lunges, slows you', kind: 'donut', game: 'snackAttack',
     status: 'Finished 3D crowd model (Codex, Dec 14).',
     models: [
       { label: 'Phone', url: '../play-3d/models/late-night-donut.glb' },
@@ -138,7 +160,7 @@ window.CAST = [
     links: [{ label: 'See it in the run', href: '../play-3d/?meter=1&bills=60&donut=1' }]
   },
   {
-    id: 'calendar', name: 'Calendar Invite', role: 'Charges in a straight line, age 45', kind: 'bill', game: 'calendarInvite',
+    id: 'calendar', name: 'Calendar Invite', short: 'Invite', role: 'Charges in a straight line, age 45', kind: 'bill', game: 'calendarInvite',
     status: 'Next up for a real 3D model. For now the run uses a blue Bill as a stand-in.',
     models: [
       { label: 'Phone', url: '../play-3d/models/bill-swarm.glb' },

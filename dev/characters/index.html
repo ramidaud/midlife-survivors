@@ -57,12 +57,27 @@
     .split > div { padding: var(--ms-space-2) var(--ms-space-3) }
     .view .seam { position: absolute; inset: 0 50% 0 auto; border-left: var(--ms-border-w) solid var(--ms-line); pointer-events: none }
     .stats { font-variant-numeric: tabular-nums; font-size: var(--ms-body-s); color: var(--ms-text-quiet) }
+    .face { margin-top: var(--ms-space-3); display: grid; gap: var(--ms-space-2) }
     .controls { display: grid; gap: var(--ms-space-3); grid-template-columns: 1fr }
     fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
     legend { font: var(--ms-label-s)/1 var(--ms-font-label); text-transform: uppercase; letter-spacing: var(--ms-label-track); color: var(--ms-text-quiet); margin-bottom: var(--ms-space-1); padding: 0 }
     .about { margin-top: var(--ms-space-4); background: var(--ms-surface); border-radius: var(--ms-radius-l); padding: var(--ms-space-3) var(--ms-space-4); display: grid; gap: var(--ms-space-2) }
     .about a { display: inline-flex; align-items: center; min-height: var(--ms-touch) }
     #status { min-height: 1.4em }
+    input[type=range] { accent-color: var(--ms-ok); min-height: var(--ms-touch); flex: 1; min-width: 8rem; max-width: 20rem }
+    label.check { display: inline-flex; align-items: center; gap: var(--ms-space-2); min-height: var(--ms-touch); cursor: pointer }
+    label.check input { width: 1.25rem; height: 1.25rem; accent-color: var(--ms-ok) }
+    #face-line { min-height: 1.4em }
+    .tags { position: absolute; inset: 0; pointer-events: none }
+    .tags span { position: absolute; transform: translate(-50%, 0); font: var(--ms-label-s)/1.2 var(--ms-font-label); text-transform: uppercase;
+      letter-spacing: var(--ms-label-track); color: var(--ms-text); background: var(--ms-plate); padding: var(--ms-space-1) var(--ms-space-2); border-radius: var(--ms-radius-s); white-space: nowrap }
+    /* Full cast: one wide lineup, 2D sprites underneath. */
+    .lineup .stage { grid-template-columns: 1fr }
+    .lineup .card.two-d { order: 2; flex-direction: column }
+    .lineup .card.two-d .view { min-height: 10rem; flex: 1 }
+    .lineup .seam, .lineup .split > div + div, .lineup .solo, .lineup #versions { display: none }
+    .lineup .split { grid-template-columns: 1fr }
+    body:not(.lineup) .group { display: none }
     @media (min-width: 1024px) { .controls { grid-template-columns: 2fr 1fr 1fr } }
     @media (max-width: 599px) {
       main { padding-inline: var(--ms-space-2) }
@@ -94,19 +109,32 @@
       </div>
     </section>
     <section class="card" aria-label="3D models">
-      <div class="view"><canvas id="three" aria-label="3D models, left and right"></canvas><div class="seam"></div></div>
+      <div class="view"><canvas id="three" aria-label="3D models, left and right"></canvas><div class="seam"></div><div class="tags" id="tags"></div></div>
       <div class="split">
-        <div><h2 id="label-0">Phone</h2><p class="stats" id="stats-0">Loading…</p></div>
+        <div><h2 id="label-0">Phone</h2><p class="stats" id="stats-0">Loading…</p>
+          <div class="row group" id="lineup-q" aria-label="Quality"></div></div>
         <div><h2 id="label-1">High</h2><p class="stats" id="stats-1">Loading…</p></div>
       </div>
     </section>
   </div>
 
   <div class="controls">
-    <fieldset><legend>Motion</legend><div class="row" id="motions"></div></fieldset>
+    <fieldset class="solo"><legend>Motion</legend><div class="row" id="motions"></div></fieldset>
     <fieldset><legend>Camera</legend><div class="row" id="views"></div></fieldset>
     <fieldset><legend>Speed</legend><div class="row" id="speeds"><button id="pause">Pause</button></div></fieldset>
   </div>
+
+  <fieldset class="face solo" id="face-set" hidden>
+    <legend>Expression</legend>
+    <div class="row" id="faces"></div>
+    <div class="row">
+      <label class="check" for="amount">Strength</label>
+      <input type="range" id="amount" min="0" max="100" value="100" aria-label="Expression strength">
+      <output id="amount-out">100%</output>
+      <label class="check"><input type="checkbox" id="blink" checked>Blink</label>
+    </div>
+    <p class="quiet" id="face-line"></p>
+  </fieldset>
 
   <section class="about" aria-label="About this character">
     <div class="row" style="justify-content: space-between">
@@ -128,7 +156,7 @@
 <script src="../play-3d/DonutSwarmMotion.js"></script>
 <script src="../play-3d/ArtieLook.js?v=2"></script>
 <script src="../stress-3d/ArtieCarry.js?v=5"></script>
-<script src="cast.js?v=2"></script>
-<script src="gallery.js?v=1"></script>
+<script src="cast.js?v=4"></script>
+<script src="gallery.js?v=3"></script>
 </body>
 </html>

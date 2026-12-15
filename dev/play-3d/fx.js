@@ -85,8 +85,11 @@ window.createWeaponFX=function(room,rig,h,effects) {
     }
     ctx.restore();
   }
+  const grown=new URLSearchParams(location.search).get('fx')==='grown'
+    ? createGrownFX(room,h,effects,ctx,sprite) : null;
   const texture=new T.CanvasTexture(sheet);
-  const capacity=512, plane=new T.PlaneGeometry(1,1);
+  // Allow two sprites per pickup (including glints), plus marks, flight and debris.
+  const capacity=grown?4*OFFICE.spawn.max+1024:512, plane=new T.PlaneGeometry(1,1);
   const tile=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(T.DynamicDrawUsage);
   plane.setAttribute('tile',tile);
   const sprites=batch(plane,new T.ShaderMaterial({
@@ -95,6 +98,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
       varying vec3 st;
       void main(){
         st=vec3((tile.xy+0.02+uv*0.96)*0.25,tile.z);
+        ${grown?'if(tile.x>=4.) st.xy=(tile.xy-vec2(4.,0.)+.04+uv*.92)*.125;':''}
         gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
       }`,
     fragmentShader:`uniform sampler2D atlas;
@@ -105,14 +109,16 @@ window.createWeaponFX=function(room,rig,h,effects) {
       }`
   }),capacity);
   sprites.renderOrder=12;
-  function sprite(id,x,y,z,size,a=0,alpha=1,floor=false) {
+  function sprite(id,x,y,z,size,a=0,alpha=1,floor=false,height=size) {
     const i=sprites.count;
     if (i>=capacity) return;
-    tile.setXYZ(i,id%4,3-Math.floor(id/4),alpha);
+    // x >= 4 flags half-size tiles. Their 8x8 coordinates start at (6,1).
+    if (id>=16) tile.setXYZ(i,4+6+id%2,id<18?1:0,alpha);
+    else tile.setXYZ(i,id%4,3-Math.floor(id/4),alpha);
     if (floor) mat.makeRotationX(-Math.PI/2);
     else mat.makeRotationFromQuaternion(camera.quaternion);
     if (a) mat.multiply(dummy.matrix.makeRotationZ(a));
-    mat.scale(dummy.scale.set(size,size,1)); mat.setPosition(x,y,z);
+    mat.scale(dummy.scale.set(size,height,1)); mat.setPosition(x,y,z);
     sprites.setMatrixAt(i,mat); sprites.count++;
   }
   const pool=Array.from({length:320},()=>({id:0,x:0,y:0,z:0,t:0,life:0,size:0}));
@@ -125,12 +131,14 @@ window.createWeaponFX=function(room,rig,h,effects) {
   const big=[{t:1,id:joke},{t:1,id:no}];
   function fire(kind,radius) {
     const id=ids[kind];
+    if (grown && grown.fire(kind,radius)) return;
     if (!radius) return emit(id,0,0,0,.49,.13);
     const b=big[id-1];
     b.x=h.x;b.z=h.z;b.r=radius;b.t=0;
   }
   function hit(kind,x,z,dx,dz) {
     const id=ids[kind];
+    if (grown && grown.hit(kind,x,z,dx,dz)) return;
     emit(id,x,.78,z,.62,.17);
     if (id===joke || id===no || id===pod) return;
     const speed=id===coffee?.86:2.3;
@@ -141,6 +149,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
   }
   function tick(dt) {
     time+=dt;
+    if (grown) grown.tick(dt);
     for (let i=0;i<pool.length;i++) if (pool[i].t<pool[i].life) pool[i].t+=dt;
     big[0].t+=dt; big[1].t+=dt;
   }
@@ -165,6 +174,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
       drop(0,0,0,0,0,1,1); remote(0,0,0,0,0,1,1); cell(0,0,0,0,0,1,1);
       sprite(coffee,0,0,0,1);
     }
+    if (grown) grown.draw(shots);
     mug.getWorldPosition(hand);
     // Lift the firing spark towards the lens so it clears the cup rim.
     hand.addScaledVector(dummy.position.setFromMatrixColumn(camera.matrixWorld,2),.32);
@@ -183,7 +193,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
     blast(big[0]); blast(big[1]);
     for (let i=0;i<shots.length;i++) {
       const p=shots[i],k=p.kind;
-      if (!k) continue;
+      if (!k || (grown && (k==='coffee'||k==='cell'))) continue;
       const a=Math.atan2((p.dx-p.dz)*.643,p.dx+p.dz), t=p.age;
       let y=.78+.032*Math.sin(t*12+i);
       // Drops start at the cup rim and settle to flight height in 0.15 s.
