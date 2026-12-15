@@ -5,7 +5,7 @@
 window.Music = (() => {
   const M = window.MUSIC || { tracks: {}, stings: {} };
   const buf = {}, loading = {}, failed = {};
-  let master = null, cur = null, ending = null, duckUntil = 0;
+  let master = null, cur = null, ending = null, duckUntil = 0, voiceFrom = 0, voiceUntil = 0;
   const lastSting = {};
   const ctx = () => (typeof audioCtx !== "undefined" && audioCtx && audioCtx.state === "running") ? audioCtx : null;
   function setup(c) {
@@ -69,6 +69,7 @@ window.Music = (() => {
     const paused = typeof musicPlaying !== "undefined" && !musicPlaying && !ending && !(typeof titleOpen !== "undefined" && titleOpen);
     let level = off || document.hidden ? 0 : paused ? M.pauseLevel : 1;
     if (c.currentTime < duckUntil) level = Math.min(level, M.stingDuck);
+    if (c.currentTime >= voiceFrom - 0.05 && c.currentTime < voiceUntil) level = Math.min(level, M.voiceDuck ?? 0.4);
     master.gain.setTargetAtTime(level, c.currentTime, 0.15);
     // switch tracks
     const now = c.currentTime;
@@ -105,11 +106,19 @@ window.Music = (() => {
     const s = c.createBufferSource(), g = c.createGain();
     s.buffer = b; g.gain.value = (M.stings[name].vol ?? 1);
     s.connect(g).connect((typeof musicBus !== "undefined" && musicBus) || c.destination);
-    s.start(); duckUntil = c.currentTime + b.duration;
+    const at = window.Beat ? Beat.when("sting", c.currentTime + 0.01) ?? c.currentTime : c.currentTime;   // on the next beat
+    s.start(at); duckUntil = at + b.duration;
     return true;
   }
+  // A hero telling a Dad Joke out loud: the music dips under the voice from `from` to `until` (audio times).
+  function duck(from, until) {
+    const c = ctx(); if (!c || !master) return;
+    voiceFrom = from; voiceUntil = until;
+    if (until <= from) return;   // duck(0, 0): the voice stopped early
+    master.gain.setTargetAtTime(Math.min(master.gain.value, M.voiceDuck ?? 0.4), from, 0.08);
+  }
   return {
-    sting,
+    sting, duck,
     end(win) { ending = win ? "retire" : null; if (!win) sting("gameOver"); },
     beat: () => window.Beat ? Beat.info() : null,   // for checks: the current tempo and first beat
     reset() { ending = null; },

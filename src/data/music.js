@@ -29,9 +29,14 @@ window.MUSIC = {
   stingDuck: 0.5,   // music volume under a sting
   // Where each sound lands (step 2, Dec 15). 16 = next sixteenth note, 8 = eighth, 4 = beat, 1 = start of the next bar,
   // 0 or no line = right away (feedback you need instantly, like getting hurt). Every new sound gets a line here.
-  // Level up, chests, Dad Jokes and bosses join in step 5 (docs/plans/beat-audio.md).
+  // Step 5 (Dec 15): the big moments land on the next beat: level up, a chest, a Dad Joke (the groan ring and the voice),
+  // a boss arriving or going down. The boss music itself still changes on a bar line.
   snap: { hit: 16, billPaid: 16, shoot: 16, gem: 16, coin: 8, hurt: 0,
-          pop: 16, ding: 16, pickup: 8 },   // 3D sounds (dev/play-3d/defeats.js): a Bill popping, a gem, a loot pickup
+          levelUp: 8, sting: 4, chestOpen: 4, dadJoke: 4, voice: 4, bossSpawn: 4, bossDefeat: 4,
+          pop: 16, ding: 16, pickup: 8, whoomp: 4 },   // 3D sounds (dev/play-3d/defeats.js): a Bill popping, a gem, a loot pickup, PTO Day
+  // The longest a moment may wait for its beat (seconds). Menu clicks use the level-up sound, so it never waits long.
+  waits: { levelUp: 0.3, sting: 0.6, chestOpen: 0.6, dadJoke: 0.6, voice: 0.6, bossSpawn: 0.6, bossDefeat: 0.6, whoomp: 0.6 },
+  voiceDuck: 0.4,    // music volume while a hero tells a Dad Joke out loud
   // The note each recording already plays (MIDI number, one per take), so it can be retuned to the song's key.
   // Gems climb the song's scale while you chain them; coins do the same, a step at a time.
   roots: { gem: [103, 81], coin: [95] },

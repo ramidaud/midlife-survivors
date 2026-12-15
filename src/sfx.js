@@ -140,7 +140,10 @@ function playVoiceClip(url, onFail) {
     src.buffer = buf; g.gain.value = 0.95 * audioVol.sfx;
     src.connect(g).connect(audioCtx.destination);
     src.onended = () => { voiceBusy = false; if (voiceSrc === src) voiceSrc = null; };
-    voiceSrc = src; src.start();
+    // Beat audio step 5: the joke starts on the next beat, and the music dips under it.
+    const at = window.Beat ? Beat.when("voice", audioCtx.currentTime + 0.01) ?? audioCtx.currentTime : audioCtx.currentTime;
+    voiceSrc = src; src.start(at);
+    if (window.Music && Music.duck) Music.duck(at, at + buf.duration + 0.2);
   };
   if (voiceBuf[url]) { go(voiceBuf[url]); return true; }
   fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
@@ -149,7 +152,7 @@ function playVoiceClip(url, onFail) {
     .catch(() => { if (gen !== voiceGen) return; voiceBusy = false; lastSpokenAt = 0; if (onFail) onFail(); });
   return true;
 }
-function stopVoiceClip() { voiceGen++; try { if (voiceSrc) voiceSrc.stop(); } catch (e) {} voiceSrc = null; voiceBusy = false; }
+function stopVoiceClip() { voiceGen++; try { if (voiceSrc) voiceSrc.stop(); } catch (e) {} voiceSrc = null; voiceBusy = false; if (window.Music && Music.duck) Music.duck(0, 0); }
 
 // Speak a Dad Joke (or "NO!") out loud using the browser's built-in Web Speech API!
 function speakDadJoke(text, pitch = 0.94, rate = 1.06) {
@@ -167,6 +170,9 @@ function speakDadJoke(text, pitch = 0.94, rate = 1.06) {
     utter.pitch = pitch;
     utter.rate = rate;
     utter.volume = 0.95;
+    // The music dips under the robot voice too (it can't be booked on a beat, so it only ducks).
+    const duck = on => { if (window.Music && Music.duck && audioCtx) { const t = audioCtx.currentTime; Music.duck(on ? t : 0, on ? t + 12 : 0); } };
+    utter.onstart = () => duck(true); utter.onend = utter.onerror = () => duck(false);
     window.speechSynthesis.speak(utter);
   } catch (e) {}
 }
