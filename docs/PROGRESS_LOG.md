@@ -2974,3 +2974,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The map showed four rooms with only one way in (Bullpen, Executive, Wellness, Conference).
 - Three short new halls now connect the Bullpen to Executive, Conference and Wellness, each blocked by a cracked drywall panel.
 - Rami's call: panels can be broken any time, but they're tough (60 hits, or about 15 s of Artie shoving). A smashed panel drops coins and a treat, and the swarm reroutes through the gap. `?breach=0` turns them off. Numbers are in `dev/play-3d/breaches.js`.
+
+## Dec 15: wayfinding in the 3D office (Claude, Rami)
+- Rami picked wayfinding next, so it doesn't clash with Codex's new graphics.
+- Cream floor tape (edge lines and chevrons) now leads into every age door and breakable hall from both sides, with caution hatching at the breakable walls.
+- Open doorways glow softly on the floor, pulsing for 8 s when they first open. Locked doors stay dark, so a glow always means "you can go this way".
+- The tape is painted into the floor art, so it costs no extra draw calls. `?tape=0` hides it.

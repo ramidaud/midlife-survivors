@@ -305,6 +305,64 @@ window.createOffice = function(stage, quality) {
     ctx.restore();
   }
 
+  // Wayfinding (Dec 15, Rami): cream floor tape leads into every doorway and
+  // breakable hall, so you can read where the routes go. Painted into the floor
+  // ink, so it costs no draw calls. ?tape=0 hides it.
+  const tapeOn = urlParams.get('tape') !== '0';
+  function onFloor(x, z) {
+    for (const f of plan.floorRects) if (x > f.x0 + .2 && x < f.x1 - .2 && z > f.z0 + .2 && z < f.z1 - .2) return true;
+    return false;
+  }
+  function wayfinding(ctx) {
+    if (!tapeOn) return;
+    ctx.save();
+    ctx.lineCap = 'square';
+    for (const g of gates) {
+      const alongX = g.w < g.d;              // passage direction
+      const half = Math.max(g.w, g.d) / 2 - .32;  // tape inset from the jambs
+      const ax = alongX ? 1 : 0, az = alongX ? 0 : 1;   // along the passage
+      const cx = alongX ? 0 : 1, cz = alongX ? 1 : 0;   // across it
+      const at = (s, d, c) => [g.x + ax * s * d + cx * c, g.z + az * s * d + cz * c];
+      for (const s of [-1, 1]) {
+        // Two edge lines run up to the doorway.
+        ctx.strokeStyle = '#f2d7a18c';
+        ctx.lineWidth = .09;
+        for (const c of [-half, half]) {
+          const [x0, z0] = at(s, 1.15, c), [x1, z1] = at(s, 4.1, c);
+          if (!onFloor(x0, z0) || !onFloor(x1, z1)) continue;
+          ctx.beginPath(); ctx.moveTo(x0, z0); ctx.lineTo(x1, z1); ctx.stroke();
+        }
+        // Chevrons point into the doorway from both rooms.
+        for (const d of [1.6, 2.5, 3.4]) {
+          const [x, z] = at(s, d, 0);
+          if (!onFloor(x, z)) continue;
+          const arm = .55, back = .42;
+          const tip = [x - ax * s * back / 2, z - az * s * back / 2];
+          ctx.beginPath();
+          ctx.moveTo(tip[0] + ax * s * back + cx * arm, tip[1] + az * s * back + cz * arm);
+          ctx.lineTo(tip[0], tip[1]);
+          ctx.lineTo(tip[0] + ax * s * back - cx * arm, tip[1] + az * s * back - cz * arm);
+          // A soft navy edge keeps the cream readable on the pale Lobby floor.
+          ctx.strokeStyle = '#171c3547'; ctx.lineWidth = .24; ctx.stroke();
+          ctx.strokeStyle = '#fff0cfb8'; ctx.lineWidth = .14; ctx.stroke();
+        }
+      }
+      if (g.breach) {
+        // Caution hatching around a breakable wall.
+        const hw = g.w / 2 - .1;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(g.x - hw, g.z - 1.05, hw * 2, 2.1); ctx.clip();
+        ctx.strokeStyle = '#f2d7a147';
+        ctx.lineWidth = .16;
+        for (let t = -3; t < 3; t += .42) {
+          ctx.beginPath(); ctx.moveTo(g.x + t - 1.2, g.z - 1.2); ctx.lineTo(g.x + t + 1.2, g.z + 1.2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
   function floorArt(high) {
     const original = surfaces ? null : campusFloor(T, OFFICE_LAYOUT, high);
     if (original && !decor) return original;
@@ -366,6 +424,7 @@ window.createOffice = function(stage, quality) {
         ['cable',-.94,-27.12,.18],['cable',5.5,-26.6],['lanyard',1.4,-4.4],['cable',22,-12.17],['paper',41.7,12.77],
       ]) flatDetail(ctx,key,x,z,a);
     }
+    wayfinding(ctx);
     if (original) return original;
     ctx.textAlign='center';
     ctx.textBaseline='middle';
@@ -1339,8 +1398,49 @@ window.createOffice = function(stage, quality) {
     return tex;
   }
 
+  // Open doorways glow softly on the floor (Dec 15 wayfinding). Locked doors
+  // stay dark, so a lit doorway always means "you can go this way".
+  const doorGlows = [];
+  let glowClock = 0;
+  function buildDoorGlows() {
+    if (!tapeOn) return;
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(255,240,207,1)');
+    grad.addColorStop(.45, 'rgba(255,240,207,.45)');
+    grad.addColorStop(1, 'rgba(255,240,207,0)');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 128, 128);
+    const tex = new T.CanvasTexture(c);
+    for (const g of gates) {
+      const alongX = g.w < g.d, across = Math.max(g.w, g.d) + .6;
+      const mat = new T.MeshBasicMaterial({ map: tex, color: col(P.sage), transparent: true, opacity: 0,
+        blending: T.AdditiveBlending, depthWrite: false });
+      const mesh = new T.Mesh(new T.PlaneGeometry(alongX ? 6.4 : across, alongX ? across : 6.4), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(g.x, .03, g.z);
+      mesh.renderOrder = 1;
+      mesh.visible = false;
+      scene.add(mesh);
+      doorGlows.push({ g, mesh, since: -1 });
+    }
+  }
+  function tickDoorGlows(dt) {
+    glowClock += dt;
+    for (const d of doorGlows) {
+      if (!d.g.open) { d.since = -1; d.mesh.material.opacity = 0; continue; }
+      if (d.since < 0) d.since = glowClock;
+      const age = glowClock - d.since;
+      // A fresh opening pulses for 8 s, then settles to a steady soft glow.
+      const pulse = age < 8 ? .14 * (1 - age / 8) * (.5 + .5 * Math.sin(age * 4.2)) : 0;
+      d.mesh.material.opacity = Math.min(1, age * 2) * (.34 + pulse);
+    }
+  }
+
   function buildGateDoors() {
     buildBreaches();
+    buildDoorGlows();
     for (const g of gates) {
       if (g.breach) continue;
       const group = new T.Group();
@@ -2238,6 +2338,11 @@ window.createOffice = function(stage, quality) {
         if (chunk.visible && batch) batch.visible = batch.userData.bounds.some(inView);
       }
     }
+    for (const d of doorGlows) {
+      gateBox.min.set(d.g.x - 3.4, 0, d.g.z - 3.4);
+      gateBox.max.set(d.g.x + 3.4, .1, d.g.z + 3.4);
+      d.mesh.visible = d.g.open && frustum.intersectsBox(gateBox);
+    }
     for (const g of gates) {
       const vis = gateVisuals.get(g.id);
       if (!vis) continue;
@@ -2285,6 +2390,7 @@ window.createOffice = function(stage, quality) {
 
   function tick(dt) {
     uLoopTime.value += dt;
+    tickDoorGlows(dt);
     if (lamps && lampsEnabled) lamps.update(dt, focusX, focusZ);
     // Animate any opening gate door over 320 ms (release collision after final frame)
     for (let i = 0; i < gates.length; i++) {

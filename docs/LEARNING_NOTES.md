@@ -930,3 +930,6 @@ A socket is an invisible point glued to a bone, like a little hook in Artie's ha
 
 ## Dead ends and the room graph (Dec 15, breakable walls)
 A level is really a graph: rooms are dots, and doorways are lines between them. A room with only one line is a dead end, and in a swarm game a dead end is a trap with no way out the back. Drawing the office as a graph showed four dead ends right away. Each breakable wall adds one line, so every room now has a second way out. The breakable walls are built as doors that open when their health runs out instead of at an age, so collision, enemy pathing and saves already knew how to handle them.
+
+## Wayfinding (Dec 15)
+Wayfinding is how a place tells you where to go without words. Airports use colored lines on the floor, and games use the same trick: arrows, light and contrast pull your eye toward exits. Here, cream chevrons point into every doorway and a soft glow marks the ones that are open. The rule that keeps it honest: lit means open and dark means locked, every time.
