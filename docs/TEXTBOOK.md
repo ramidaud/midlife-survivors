@@ -2462,3 +2462,22 @@ The trick that keeps it safe: each note carries the Bill's birth number. Bills a
 | Bills, Artie, defeats | world (slowed) | the "everything slows down" feel |
 | Ring and wave timing | real | the sweep stays snappy |
 | Blue Energy Drink glow | real | it never looks laggy |
+
+## Chapter: Quantization (2026-12-15)
+```
+ one bar of music, 16 sixteenth notes (120 bpm: 125 ms each)
+ beat:      1 . . . 2 . . . 3 . . . 4 . . .
+ grid:      | | | | | | | | | | | | | | | |
+ hits ask:   x  x x     x    xx  x  x    x      (random times, like a real swarm)
+ hits play:  | x x  |  x |  x  x |  x |  x      (moved to the next line)
+            wait is always under one sixteenth
+```
+| Sound | Snaps to | Why |
+|---|---|---|
+| Hit, gem | next sixteenth | many per second, becomes a groove |
+| Coin | next eighth | a little rarer, a little bigger |
+| Level up, chest, Dad Joke | next beat | a moment, lands with the music |
+| Boss arrives | next bar | the biggest moment, on the downbeat |
+| Getting hurt | never waits | you need to know right now |
+
+Gems also climb the song's scale (do, re, mi, sol, la) while you keep collecting them, so a chain of gems plays a little tune in the right key.

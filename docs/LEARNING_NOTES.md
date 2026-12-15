@@ -946,3 +946,6 @@ A slow or a freeze isn't a special kind of enemy. It's a small note stuck on the
 
 ## Time scale: slow motion without a second game (Dec 15, PTO Day)
 Every frame, the game asks "how much time passed?" and moves everything by that much (that's delta time). Slow motion is just lying a little: multiply that number by 0.25 and the whole world, Bills, pops and Artie, moves at a quarter speed. The ring and the waves keep using the real time, so they sweep out quickly while everything else drifts. Then the multiplier eases back to 1 over most of a second, so the world speeds back up smoothly.
+
+## Quantization: making sounds wait for the beat (Dec 15, Beat lab)
+Quantizing means rounding a moment in time to the nearest line on a grid, like snapping a photo to a crop guide. The game keeps a clock that knows exactly when every beat of the song lands. When a Bill gets hit, instead of playing the sound right away, it plays on the next sixteenth note, which at 120 beats a minute is never more than an eighth of a second later. That tiny wait is too short to feel like lag, but it turns forty random hits into a rhythm. Urgent sounds like getting hurt skip the wait, because feedback matters more than music.
