@@ -10,10 +10,10 @@ window.createMusic3D=function({effects,ui,run}){
   // Browsers keep sound off until the first tap, but the files can download before it,
   // so the title song is ready the moment sound is allowed.
   for(const n of ['title','calm'])bytes[n]=fetch(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
-  let master=null,cur=null;
+  let master=null,cur=null,duckUntil=0,lastSting={};
   const ctx=()=>{const c=effects.ac;return c&&c.state==='running'?c:null;};
   function load(name){
-    const def=M.tracks[name],c=ctx();
+    const def=name.startsWith('s_')?M.stings[name.slice(2)]:M.tracks[name],c=ctx();
     if(!def||!c||buf[name]||loading[name]||failed[name])return;
     const got=bytes[name]||fetch(root+def.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null);
     delete bytes[name];
@@ -52,10 +52,16 @@ window.createMusic3D=function({effects,ui,run}){
     const c=ctx();if(!c)return;
     if(!master){master=c.createGain();master.connect(effects.bus||c.destination);}
     const want=desired();
+    load('s_levelUp');
     if(want)load(want);
     if(want==='calm')load('busy');
-    const s=ui.screen,level=document.hidden?0:(s==='run'||s==='title')?1:M.pauseLevel;
+    const s=ui.screen,v=effects.voice;
+    let level=document.hidden?0:(s==='run'||s==='title')?1:M.pauseLevel;
+    if(c.currentTime<duckUntil)level=Math.min(level,M.stingDuck);
+    const vd=Math.min(level,M.voiceDuck??.4);
+    if(v&&c.currentTime>=v.from&&c.currentTime<v.until)level=vd;   // a Dad Joke is being told: dip under it
     master.gain.setTargetAtTime(level,c.currentTime,.15);
+    if(v&&v.from>c.currentTime)master.gain.setTargetAtTime(vd,v.from,.08);   // one starts on the next beat: dip right then
     const now=c.currentTime;
     if((cur?cur.name:null)!==want){
       if(want&&!buf[want]){if(!failed[want])return;}
@@ -87,5 +93,21 @@ window.createMusic3D=function({effects,ui,run}){
   }
   if(chip)chip.onclick=()=>{effects.audioInit();tick();chipTick();};
   setInterval(()=>{tick();chipTick();},250);
-  return {tick,get now(){return cur?cur.name:null;}};
+  effects.onVoice=tick;   // a Dad Joke was just booked: dip the music in time for it
+  // Beat audio step 5: the 2D game's recorded level-up sting, on the next beat, with the music dipping under it.
+  // Returns false when it is resting (at most every 20 s) or not loaded yet, so the caller can play a smaller sound.
+  function sting(name){
+    const c=ctx(),b=buf['s_'+name],def=M.stings&&M.stings[name];
+    if(!c||!b||!def||effects.muted)return false;
+    const nowMs=performance.now();
+    if(def.minGapMs&&nowMs-(lastSting[name]??-1e9)<def.minGapMs)return false;
+    lastSting[name]=nowMs;
+    const s=c.createBufferSource(),g=c.createGain();
+    s.buffer=b;g.gain.value=def.vol??1;
+    s.connect(g).connect(effects.bus||c.destination);
+    const at=Beat.when('sting',c.currentTime+.01)??c.currentTime;
+    s.start(at);duckUntil=at+b.duration;
+    return true;
+  }
+  return {tick,sting,get now(){return cur?cur.name:null;}};
 };

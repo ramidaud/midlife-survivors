@@ -27,7 +27,8 @@ window.Beat = (() => {
     const grid = (M().snap || {})[name];
     if (!clock || !grid) return now;
     let t = next(now, grid);
-    if (grid === 16 && t - now > (M().maxWait ?? 0.13)) return now;   // too long a wait: play now
+    const cap = (M().waits || {})[name] ?? (grid === 16 ? (M().maxWait ?? 0.13) : Infinity);
+    if (t - now > cap) return now;   // too long a wait: play now
     const k = name + "@" + Math.round(stepAt(t));
     const n = (booked.get(k) || 0) + 1;
     if (booked.size > 400) booked.clear();

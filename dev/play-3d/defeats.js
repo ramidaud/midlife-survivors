@@ -425,9 +425,25 @@ window.createDefeats = function(room) {
   // PTO Day: a soft low whoomp as time slows, with a little air on top.
   function whoomp(){
     if(!ac)return;
-    const t=ac.currentTime;
+    const t=onBeat('whoomp',ac.currentTime);   // beat audio step 5: time slows on the beat
+    if(t==null)return;
     tone(t,300,62,.2,.6);
     tone(t+.04,1500,520,.026,.4,'triangle');
+  }
+  // A promotion (level up) when the recorded sting is resting: three quick notes up the song's chord, on the beat.
+  function promote(){
+    if(!ac)return;
+    const t=onBeat('levelUp',ac.currentTime);
+    if(t==null)return;
+    const step=window.Beat&&Beat.on?Beat.info().step:.12;
+    let base=69,notes=[0,2,4];
+    if(window.Beat&&Beat.on){base=Beat.note(0);while(base<69)base+=12;while(base>80)base-=12;}
+    notes.forEach((n,i)=>{
+      const m=window.Beat&&Beat.on?Beat.note(n)-Beat.note(0)+base:base+[0,4,7][i];
+      const f=440*2**((m-69)/12);
+      tone(t+i*step,f,f,.07,.2);
+      tone(t+i*step,2*f,2*f,.018,.1);
+    });
   }
   function pickup(){
     if(!ac)return;
@@ -437,9 +453,9 @@ window.createDefeats = function(room) {
   // Dec 15: recorded voice clips (Dad Jokes). One at a time, through the same muted bus.
   // A pause or mute cancels a clip that is still loading or playing.
   const clips={};
-  let clipSrc=null, clipGen=0;
+  let clipSrc=null, clipGen=0, clipFrom=0, clipUntil=0;
   function hush(){
-    clipGen++;
+    clipGen++;clipFrom=clipUntil=0;
     try{if(clipSrc)clipSrc.stop();}catch(e){}
     clipSrc=null;
   }
@@ -452,7 +468,11 @@ window.createDefeats = function(room) {
       src.buffer=buf; g.gain.value=.95;
       src.connect(g).connect(bus);
       src.onended=()=>{if(clipSrc===src)clipSrc=null;};
-      clipSrc=src; src.start();
+      // Beat audio step 5: the joke starts on the next beat; music.js dips the music while it plays.
+      const t=onBeat('voice',ac.currentTime+.01)??ac.currentTime;
+      clipFrom=t;clipUntil=t+buf.duration+.2;
+      if(api.onVoice)api.onVoice();
+      clipSrc=src; src.start(t);
     };
     if(clips[url]){go(clips[url]);return true;}
     fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))
@@ -460,8 +480,9 @@ window.createDefeats = function(room) {
       .then(b=>{clips[url]=b;go(b);}).catch(()=>{});
     return true;
   }
-  return {get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
-    leave,pickup,sound,ring, fragment, audioInit, pop, ding, defeat, finish, clip, hush, whoomp, tick(dt) {
+  const api={get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
+    get voice(){return {from:clipFrom,until:clipUntil};},   // step 5: when a Dad Joke is being spoken, so the music can dip
+    leave,pickup,promote,sound,ring, fragment, audioInit, pop, ding, defeat, finish, clip, hush, whoomp, tick(dt) {
     uTime.value = now += dt;
     if (reactions) {
       reactions.tick(dt);
@@ -469,4 +490,5 @@ window.createDefeats = function(room) {
     }
     for (const k in pools) flush(pools[k]);
   }};
+  return api;
 };

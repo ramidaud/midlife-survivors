@@ -190,7 +190,12 @@
   let deck=createDeck(hero,params);
   function showChoices(ended,killer) {
     if (ended) ui.finish(killer);
-    else ui.promote(deck);
+    else {
+      ui.promote(deck);
+      // Beat audio step 5: a promotion lands on the beat (the recorded sting, or three quick notes while it rests).
+      const m=window.PLAY&&PLAY.music;
+      if(!(m&&m.sting&&m.sting('levelUp')))effects.promote();
+    }
   }
   addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
   function input(dt) {

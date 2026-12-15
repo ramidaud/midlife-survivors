@@ -969,3 +969,6 @@ Browsers block a page from making noise until the person taps or presses a key, 
 
 ## Scheduling sounds ahead of time (Dec 15, beat audio step 4)
 Web Audio lets the game say "play this at 12.375 seconds" instead of "play this now". The audio system keeps its own very precise clock, separate from the frames on screen, so a sound booked for a future moment lands exactly there even if a frame stutters. That's what makes beat-snapping possible: when a Bill pops, the game books the sound for the next sixteenth note and moves on.
+
+## Ducking (Dec 15, beat audio step 5)
+"Ducking" means turning one sound down while another one talks, the way a radio DJ's music drops when they speak. Here the music dips to 40% the moment a Dad Joke starts and comes back when it ends. Because the joke is booked for the next beat, the game knows the exact moment it will start, so the dip is booked for that same moment and the punchline never fights the song.

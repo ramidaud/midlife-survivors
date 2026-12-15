@@ -3064,3 +3064,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Bill pops and gem dings in the 3D office now wait for the music's next sixteenth note (never more than about 130 ms), at most 3 on one note.
 - Gem chains climb the playing song's own scale instead of a fixed one, so they're always in key. Loot pickups land on the next eighth.
 - Same beat clock and snap table as the 2D game. V. 2.48.5.
+
+## Dec 15: beat audio step 5, the big moments on the beat (Claude, Rami)
+- Level ups, chests, Dad Jokes and boss arrivals or defeats now land on the music's next beat, in both games. Menu clicks never wait more than 0.3 s.
+- The music dips to 40% while a hero tells a Dad Joke (recorded voice or robot voice), starting the instant the voice does.
+- The 3D office gets a level-up sound: the 2D jingle, or three quick in-key notes while the jingle rests. PTO Day's whoomp is on the beat too. V. 2.48.6.
