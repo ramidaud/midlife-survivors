@@ -125,14 +125,16 @@ function setMusicPlaying(on) {
 // Recorded hero voices (Dec 15, src/voice-lines.js): fetched the first time a line is told, then kept.
 // One line at a time with the same 2.2 s gap as the robot voice. Plays at the sound-effects volume, past the
 // compressor so a busy fight doesn't squash the voice. onFail runs if the file can't load (old robot voice).
-const voiceBuf = {}; let voiceSrc = null, voiceBusy = false;
+const voiceBuf = {}; let voiceSrc = null, voiceBusy = false, voiceGen = 0; // voiceGen: bumped on stop so a late load can't start
 function playVoiceClip(url, onFail) {
   if (muted || !voiceEnabled || !audioCtx || audioCtx.state !== "running") return true; // silenced on purpose: no fallback
   const now = performance.now();
   if (voiceBusy || now - lastSpokenAt < 2200) return true;
   lastSpokenAt = now; voiceBusy = true;
+  const gen = ++voiceGen;
   setupBuses();
   const go = buf => {
+    if (gen !== voiceGen) return; // stopped (pause, mute) while it loaded
     if (muted || !voiceEnabled || endHush) { voiceBusy = false; return; }
     const src = audioCtx.createBufferSource(), g = audioCtx.createGain();
     src.buffer = buf; g.gain.value = 0.95 * audioVol.sfx;
@@ -144,10 +146,10 @@ function playVoiceClip(url, onFail) {
   fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
     .then(a => new Promise((res, rej) => audioCtx.decodeAudioData(a, res, rej)))
     .then(b => { voiceBuf[url] = b; go(b); })
-    .catch(() => { voiceBusy = false; lastSpokenAt = 0; if (onFail) onFail(); });
+    .catch(() => { if (gen !== voiceGen) return; voiceBusy = false; lastSpokenAt = 0; if (onFail) onFail(); });
   return true;
 }
-function stopVoiceClip() { try { if (voiceSrc) voiceSrc.stop(); } catch (e) {} voiceSrc = null; voiceBusy = false; }
+function stopVoiceClip() { voiceGen++; try { if (voiceSrc) voiceSrc.stop(); } catch (e) {} voiceSrc = null; voiceBusy = false; }
 
 // Speak a Dad Joke (or "NO!") out loud using the browser's built-in Web Speech API!
 function speakDadJoke(text, pitch = 0.94, rate = 1.06) {
