@@ -91,7 +91,8 @@ window.createWeaponFX=function(room,rig,h,effects) {
     }
     ctx.restore();
   }
-  const grown=new URLSearchParams(location.search).get('fx')==='grown'
+  // Grown look is the default (Dec 15, Rami). ?fx=old shows the previous look.
+  const grown=new URLSearchParams(location.search).get('fx')!=='old'
     ? createGrownFX(room,h,effects,ctx,sprite) : null;
   const texture=new T.CanvasTexture(sheet);
   // Allow two sprites per pickup (including glints), plus marks, flight and debris.
