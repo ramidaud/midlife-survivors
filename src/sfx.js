@@ -96,6 +96,7 @@ window.addEventListener("pagehide", sleepAudio);
 function toggleMute() {
   muted = !muted;
   if (muted && window.speechSynthesis) window.speechSynthesis.cancel();
+  if (muted) stopVoiceClip();
   return muted;
 }
 function isMuted() { return muted; }
@@ -103,6 +104,7 @@ function isMuted() { return muted; }
 function toggleVoice() {
   voiceEnabled = !voiceEnabled;
   if (!voiceEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+  if (!voiceEnabled) stopVoiceClip();
   return voiceEnabled;
 }
 function isVoiceEnabled() { return voiceEnabled; }
@@ -117,7 +119,35 @@ function setMusicPlaying(on) {
   musicPlaying = on;
   if (on && audioCtx && audioCtx.state !== "running" && audioCtx.state !== "closed") audioCtx.resume().catch(() => {}); // a run starting is a good moment to wake the audio
   if (!on && window.speechSynthesis) window.speechSynthesis.cancel();
+  if (!on) stopVoiceClip();
 }
+
+// Recorded hero voices (Dec 15, src/voice-lines.js): fetched the first time a line is told, then kept.
+// One line at a time with the same 2.2 s gap as the robot voice. Plays at the sound-effects volume, past the
+// compressor so a busy fight doesn't squash the voice. onFail runs if the file can't load (old robot voice).
+const voiceBuf = {}; let voiceSrc = null, voiceBusy = false;
+function playVoiceClip(url, onFail) {
+  if (muted || !voiceEnabled || !audioCtx || audioCtx.state !== "running") return true; // silenced on purpose: no fallback
+  const now = performance.now();
+  if (voiceBusy || now - lastSpokenAt < 2200) return true;
+  lastSpokenAt = now; voiceBusy = true;
+  setupBuses();
+  const go = buf => {
+    if (muted || !voiceEnabled || endHush) { voiceBusy = false; return; }
+    const src = audioCtx.createBufferSource(), g = audioCtx.createGain();
+    src.buffer = buf; g.gain.value = 0.95 * audioVol.sfx;
+    src.connect(g).connect(audioCtx.destination);
+    src.onended = () => { voiceBusy = false; if (voiceSrc === src) voiceSrc = null; };
+    voiceSrc = src; src.start();
+  };
+  if (voiceBuf[url]) { go(voiceBuf[url]); return true; }
+  fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+    .then(a => new Promise((res, rej) => audioCtx.decodeAudioData(a, res, rej)))
+    .then(b => { voiceBuf[url] = b; go(b); })
+    .catch(() => { voiceBusy = false; lastSpokenAt = 0; if (onFail) onFail(); });
+  return true;
+}
+function stopVoiceClip() { try { if (voiceSrc) voiceSrc.stop(); } catch (e) {} voiceSrc = null; voiceBusy = false; }
 
 // Speak a Dad Joke (or "NO!") out loud using the browser's built-in Web Speech API!
 function speakDadJoke(text, pitch = 0.94, rate = 1.06) {

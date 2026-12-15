@@ -2980,3 +2980,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Cream floor tape (edge lines and chevrons) now leads into every age door and breakable hall from both sides, with caution hatching at the breakable walls.
 - Open doorways glow softly on the floor, pulsing for 8 s when they first open. Locked doors stay dark, so a glow always means "you can go this way".
 - The tape is painted into the floor art, so it costs no extra draw calls. `?tape=0` hides it.
+
+## Dec 15: hero voices for the Dad Jokes (Claude, Rami)
+- Rami wanted the spoken jokes back, with a different voice for each hero. Claude wrote an ElevenLabs script with inflection tags, designed four voices, and Rami picked one take for each: Artie, Dale, Marisol (the Grad Student, newly named Marisol Vega, "Dr. Vega, almost") and Ben.
+- Every hero reads every joke (277 lines in 33 batches, about 8,000 credits). ElevenLabs returns the time of every word, so the batches were cut into clips by those times, trimmed and leveled to the same loudness.
+- In the 2D game, a joke now plays the hero's own clip that matches the bubble. The old robot voice only covers a joke with no recording yet.
+- Script: `docs/audio/elevenlabs-voice-script.md`. Clips: `assets/audio/voice/`.
+

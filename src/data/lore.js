@@ -52,10 +52,10 @@ const GAME_LORE = {
       id: "gradStudent",
       code: "SUBJECT #03 // DEPT: NIGHT SCHOOL",
       name: "The Grad Student at 45",
-      realName: "The Dual-Career Night-Owl (Age 45)",
+      realName: "Marisol Vega, \"Dr. Vega, almost\" (Age 45)",
       icon: "🎓",
       archetype: "Full-Time Professional, Seminar Scholar & Boundary Architect",
-      backstory: "Decided that working a full-time career wasn't quite intense enough, so they enrolled in graduate school at 45. Powered by late-night study sessions, peer-reviewed PDFs, and zero remaining patience for pointless committee meetings, they mastered the rarest superpower in adult life: looking a calendar invite dead in the eye and saying 'No.'",
+      backstory: "Decided that working a full-time career wasn't quite intense enough, so she enrolled in graduate school at 45. Powered by late-night study sessions, peer-reviewed PDFs, and zero remaining patience for pointless committee meetings, she mastered the rarest superpower in adult life: looking a calendar invite dead in the eye and saying 'No.'",
       relic: '🛑 The Word "No." + ☕ Coffee (Evolves with 👟 Comfortable Shoes -> 🛡️🛑 Healthy Boundaries)',
       edge: 'Starts with the "No." repulsor shockwave, 10% faster ability cooldowns, and +50% Wisdom Gem magnet range.',
       quote: '"I have a paper due at midnight and a staff meeting at eight. Your calendar invite has been declined."'

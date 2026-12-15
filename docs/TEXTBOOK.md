@@ -2397,3 +2397,17 @@ Rule of thumb: count the lines touching each dot. One line means a dead end.
 | Soft glow in the doorway | it's open, go |
 | Dark doorway with a red strip | locked until a birthday |
 | Caution hatching | breakable wall, smash it |
+
+## Chapter: Word timestamps (2026-12-15)
+```
+ one take:  [Per my last email...]  ····pause····  [The microwave has claims...]  ····pause····  [If you're free at 4:58...]
+ words:      0.0s ──────────── 2.4s                 3.9s ───────────────── 6.1s                 7.5s ─────────────── 9.8s
+ clips:      artie_B_office_01.mp3                  artie_B_office_02.mp3                       artie_B_office_03.mp3
+```
+| Step | What it does |
+|---|---|
+| Read the word times | find where each joke starts and stops |
+| Cut with a little padding | keep breaths and laughs, drop the next line |
+| Trim silence | the joke starts the moment it plays |
+| Level to -16 LUFS | every hero sits at the same volume |
+

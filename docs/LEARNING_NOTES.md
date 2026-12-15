@@ -933,3 +933,7 @@ A level is really a graph: rooms are dots, and doorways are lines between them. 
 
 ## Wayfinding (Dec 15)
 Wayfinding is how a place tells you where to go without words. Airports use colored lines on the floor, and games use the same trick: arrows, light and contrast pull your eye toward exits. Here, cream chevrons point into every doorway and a soft glow marks the ones that are open. The rule that keeps it honest: lit means open and dark means locked, every time.
+
+## Word timestamps: cutting one take into many clips (Dec 15, voice jokes)
+Recording each joke on its own would mean 277 separate takes. Instead, each hero read 5 to 10 jokes in one go with a long pause between them. ElevenLabs also sends back a list saying when every word starts and ends, so the cutter knows exactly where joke 3 begins and ends, and slices there with a little room on each side. Then every clip is leveled to the same loudness (-16 LUFS, a standard for speech), so no hero shouts louder than another.
+

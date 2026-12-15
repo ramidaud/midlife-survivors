@@ -1,5 +1,7 @@
 # Voice jokes: ElevenLabs script (Dec 15)
 
+**Status (Dec 15): recorded.** Rami picked preview 1 for every voice. All 33 batches were generated on Eleven v4 (one take each), cut by word timestamps into `assets/audio/voice/<hero>/`, and wired into the 2D game (`src/voice-lines.js`). Batch G was sent with `[elderly voice]` before every line.
+
 Each playable hero gets their own voice, and each one reads every Dad Joke the game can tell, in their own way. One voice per hero, about 70 short lines each, recorded in small batches so they're easy to cut.
 
 **Why every hero reads every joke:** the game picks jokes by stage (office, hospital, home, social, senior), not by hero. So the Soccer Dad can land "Reply-all is a lifestyle" just as often as Artie can. Each hero needs their own take on the whole list.
@@ -39,9 +41,9 @@ Each playable hero gets their own voice, and each one reads every Dad Joke the g
 **Preview text:**
 > Hustle back on defense! Hustle! ...Hey, did you hear about the claustrophobic astronaut? He just needed a little SPACE! Ha! Okay, okay, orange slices at halftime, let's go!
 
-### 3. The Grad Student at 45 (save as `MS Grad`)
+### 3. Marisol Vega, "Dr. Vega, almost", The Grad Student at 45 (save as `MS Grad`)
 
-The lore doesn't give this hero a gender. This prompt makes her a woman so the cast isn't four dads; swap "woman" for "man" if you'd rather.
+Rami named her Marisol Vega on Dec 15.
 
 **Voice prompt:**
 > A 45-year-old American woman with a sharp, quick alto. Works full time and is in grad school at night, running on four hours of sleep, cold coffee and a midnight deadline. Clipped, precise, teacherly diction with bone-dry sarcasm, and every so often an exhausted laugh that cracks into real delight. Fast when annoyed, slow and pointed when delivering a burn. Smart, tired, funny. Close-mic studio recording, clean, no music, no reverb.

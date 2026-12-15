@@ -35,6 +35,9 @@ Things only Rami can do. Claude adds items as they come up and checks them off w
 - [ ] After the memos: hero idle polish round
 - [x] Codex job 1, Artie's Jog and Sprint: approved Dec 14, jog live in the 3D game (`docs/plans/artie-moves.md`)
 - [x] Rami: play the jog. Then Codex job 2 (idle and level-up variety), then job 3 (show-offs) (all live Dec 15; Sprint waits for the energy drink)
+- [x] Hero voices for the Dad Jokes: four ElevenLabs voices, 277 clips, playing in the 2D game (V2.47.0, Dec 15)
+- [ ] Rami: play a run with each hero and listen. Too loud? Any line that sounds off?
+- [ ] Later: voices for tips, the victory line and Ben's reboot (clips already recorded), and for the 3D game
 
 **From the Nov 14 drive (Rami by voice)**
 - [ ] "Talk about it" button on each memo, linking to Substack comments and Discord (no on-page comments yet)
