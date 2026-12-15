@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.48.2",
-  displayVersion: "V. 2.48.2",
+  version: "2.48.3",
+  displayVersion: "V. 2.48.3",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 401,
+  build: 402,
   changelog: [
+    {
+      ver: "V. 2.48.3", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      teaser: "The 3D office has music now.",
+      highlights: [
+        "The title screen plays the title song, and a shift plays the office music, changing at 50 and again at 58 as the years pile up.",
+        "Songs loop without a seam and change on the beat, on the same beat clock the 2D game uses.",
+        "The music dips while a menu or level-up card is open, and the sound switch in Settings turns it off with everything else."
+      ]
+    },
     {
       ver: "V. 2.48.2", date: "Dec 15, 2026", title: "Version Two",
       teaser: "Every hit, gem and coin now lands on the music's beat.",

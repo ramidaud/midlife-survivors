@@ -960,3 +960,6 @@ A song that loops has to jump from its end back to its start. If that jump happe
 
 ## Retuning a recording (Dec 15, beat audio step 2)
 A recording plays at a pitch, and playing it faster raises that pitch: twice as fast is one octave up. Each semitone (one piano key) is a speed of 2 to the power of 1/12, about 1.06. So once we measured that the gem sound rings at an A, the game can work out exactly how fast to play it to land on any note of the song's scale. Chain gems and each one is played a little faster, climbing the scale in key.
+
+## Sharing one clock between two games (Dec 15, beat audio step 3)
+The 2D and 3D games are separate programs, but both now load the same small file, `src/beat.js`, and the same music list. Neither copy knows about the other game; each just tells its clock "this song started at this moment" and then asks it where the beats are. That's why the 3D music could be added in one sitting: the hard part, knowing where the beat is, was already written once and shared.

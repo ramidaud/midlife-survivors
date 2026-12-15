@@ -481,7 +481,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       if(key==='title'||key==='punch'){show('title');title.open(begin,best(),key);}
       else if(title.active){title.leave();begin();}
     },quality:setQuality,
-    get running(){return state==='run';},get x(){return pad.x;},get y(){return pad.y;},
+    get running(){return state==='run';},get screen(){return state;},get x(){return pad.x;},get y(){return pad.y;},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
     beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
     invalidate(){dirty=true;},poll,hud,animate};
