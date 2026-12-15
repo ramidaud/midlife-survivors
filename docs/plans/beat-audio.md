@@ -16,7 +16,7 @@
 ## Steps (one at a time, each one playable)
 | # | Step | What Rami will hear |
 |---|---|---|
-| 1 | **Shared beat clock + whole-bar music loops.** A new `src/beat.js` used by both games. Tempo, first beat and key for each track go into `src/data/music.js`. The 2D music loops on whole bars and switches tracks on a bar line. | 2D music loops with no seam and changes on the beat (a boss arriving, turning 50). No other change yet. |
+| 1 | **[done Dec 15, V. 2.48.1]** **Shared beat clock + whole-bar music loops.** A new `src/beat.js` used by both games. Tempo, first beat and key for each track go into `src/data/music.js`. The 2D music loops on whole bars and switches tracks on a bar line. | 2D music loops with no seam and changes on the beat (a boss arriving, turning 50). No other change yet. |
 | 2 | **2D hits, gems and coins on the beat.** Through the clock, with the same snap table and the 3-per-sixteenth cap as the lab. Gem chains climb the scale. | The 2D swarm starts to groove. |
 | 3 | **Music in 3D.** The same tracks by age, plus the boss track, on the shared clock. | The 3D office finally has music. |
 | 4 | **3D pops, gems and rings on the beat.** `defeats.js` asks the clock before it plays. | The 3D swarm grooves like the lab. |

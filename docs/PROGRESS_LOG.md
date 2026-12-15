@@ -3037,3 +3037,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami loved the Beat lab and made it the foundation for every sound in the game, 2D and 3D.
 - Six-step plan in `docs/plans/beat-audio.md`: shared beat clock and whole-bar music loops first, then 2D sounds, then music and sounds in 3D, then big moments on the beat.
 - New CLAUDE.md rule: every new sound gets a snap setting and, if pitched, a root note.
+
+## Dec 15: beat audio step 1, the music knows its beat (Claude, Rami)
+- New shared beat clock (`src/beat.js`) that both the 2D and 3D games can use. The music player tells it where each song's beats fall.
+- Songs now loop on whole bars, stopping before each file's fade-out, so there's no seam and the beat never slips.
+- When the music changes (boss, turning 50) the new song starts on the next bar line of the old one, right on its first beat.
+- Each track's tempo, first beat, loop length and key notes live in `src/data/music.js`, next to a snap table for every sound (used from step 2). V. 2.48.1.

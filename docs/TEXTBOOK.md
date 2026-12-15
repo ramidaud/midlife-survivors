@@ -2498,3 +2498,19 @@ Gems also climb the song's scale (do, re, mi, sol, la) while you keep collecting
 | U-turn | -1.0 | no, drains fast |
 
 At FULL, a small enemy that touches Dale gets shoved away and stands there for a moment. Bosses and elites still hurt.
+
+## Chapter: Loop points on bar lines (2026-12-15)
+```
+ the file:   [intro][bar 1][bar 2] ... [bar 68][fade-out]
+                     ^ first beat               ^ loop end (a multiple of 4 bars)
+ playing:    [intro][1][2]...[68]|[1][2]...[68]|[1]...   jumps back on the bar line, skips the fade
+ switching:  calm  ...[bar][bar]|                     the old song fades from here
+             boss               |[1][2][3]...          the new song's first beat lands on it
+```
+| Track | Tempo | Loop |
+|---|---|---|
+| Office calm | 126 bpm | 88 bars |
+| Office busy | 120 bpm | 68 bars |
+| Office chaos | 120 bpm | 84 bars |
+| Boss | 102.5 bpm | 68 bars |
+| Title | 105 bpm | 72 bars |
