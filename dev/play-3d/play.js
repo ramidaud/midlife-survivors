@@ -205,6 +205,7 @@
       const step=hero.speed*jog*run.slow/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
+    hero.pushing=length>view.deadZone;
     hero.walking=hero.x!==px||hero.z!==pz;
     if (hero.walking) {
       hero.face=Math.atan2(hero.x-px,hero.z-pz);
@@ -386,7 +387,29 @@
     }
     // Step 4: all six attacks share the nearest-target scan.
     weapons.tick(dt,nearest,D.noEvents);
+    breaches(dt);
     collect(dt);
+  }
+  // Breakable walls (breaches.js): Artie can shoulder into one, and a smashed
+  // wall pays out a few coins and maybe a treat.
+  const walls=room.gates.filter(g=>g.breach);
+  function breaches(dt) {
+    for (const g of walls) {
+      if (!g.open) {
+        if (hero.pushing && !D.noEvents) {
+          const dx=Math.max(Math.abs(hero.x-g.x)-g.w/2,0), dz=Math.max(Math.abs(hero.z-g.z)-g.d/2,0);
+          if (Math.hypot(dx,dz)<body.heroRadius+.12) room.damageBreach(g,OFFICE_BREACHES.shove*dt);
+        }
+        continue;
+      }
+      if (!g._fresh) continue;
+      g._fresh=false;
+      if (test || preview) continue;
+      const spot={x:g.x,z:g.z,t:mix.gem+dt};
+      for (const o of [-24,-8,8,24]) drop(spot,dt,1,o);
+      const kinds=['pack','jolt','pto'];
+      loot.spawn(kinds[Math.floor(Math.random()*kinds.length)],g.x,g.z+.6);
+    }
   }
   function collect(dt) {
     for (let i=gems.length-1;i>=0;i--) {

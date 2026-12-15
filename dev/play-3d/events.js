@@ -108,7 +108,7 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
         const g=gates[i];
         if (!g.open || g._routed) continue;
         g._routed=true;
-        if (test || ending) continue;
+        if (test || ending || g.breach) continue;
         const wing=OFFICE_LAYOUT.departments.find(d=>d.id===g.toDistrict);
         const x=g.x+2*Math.sign(wing.x/OFFICE.pixels-g.x);
         for (let j=-1;j<=1;j++) spawn(false,'bill',x,g.z+j*.65,.32);

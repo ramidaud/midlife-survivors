@@ -76,6 +76,7 @@ window.createOffice = function(stage, quality) {
     fromDistrict: g.fromDistrict,
     toDistrict: g.toDistrict,
     open: g.open,
+    breach: !!g.breach, hp: g.hp, maxHp: g.maxHp,
     _anim: g.open ? 1 : 0,
     _opening: false,
   }));
@@ -118,6 +119,7 @@ window.createOffice = function(stage, quality) {
   function openGate(id) {
     const g = gates.find(item => item.id === id);
     if (!g || g.open || g._opening) return false;
+    if (g.breach) g.hp = 0; // restoring a saved run: it was already smashed
     g._opening = true;
     return true;
   }
@@ -327,7 +329,7 @@ window.createOffice = function(stage, quality) {
           for (let i=0;i<n;i++) ctx.fillRect(x+i*w/n,z,w/(n===1?1:2*n),h);
         }
       }
-      for (const g of gates) pool(ctx,g.x,g.z,g.w+2,g.d+2,'#f5deac4d');
+      for (const g of gates) if (!g.breach) pool(ctx,g.x,g.z,g.w+2,g.d+2,'#f5deac4d');
       for (const f of plan.floorRects) {
         const horizontal=f.w>f.d;
         pool(ctx,f.cx,f.cz,horizontal?f.w*.62:1.65,horizontal?1.65:f.d*.62,'#e8c99632');
@@ -620,6 +622,7 @@ window.createOffice = function(stage, quality) {
 
     // Six age-gated doorway light spills
     for (const g of gates) {
+      if (g.breach) continue;
       anchors.push({ kind: 'window', x: g.x, y: 1.85, z: g.z, color: day, intensity: 1.50, distance: 4.6, flicker: 0 });
     }
     return anchors;
@@ -1209,6 +1212,85 @@ window.createOffice = function(stage, quality) {
     sharedDecalMat.customProgramCacheKey = () => 'decal-atlas-crt-blink-real';
   }
 
+  // ---------------------------------------------------------------- breakable drywall panels (breaches.js)
+  // Hero-height cracked partition with a cream top (a Breakable, per the world rules).
+  // Cracks deepen at 2/3 and 1/3 health; smashed, it leaves flat walk-over rubble.
+  const breachVisuals = new Map();
+  function buildBreaches() {
+    for (const g of gates) {
+      if (!g.breach) continue;
+      const group = new T.Group();
+      group.position.set(g.x, 0, g.z);
+      const W = g.w, H = 1.42, D = 0.26;
+      const wall = makeMerger();
+      wall.addBox(W, H, D, 0, 0, 0, 'mat_paper', { tall: true });
+      wall.addBox(W + 0.04, 0.07, D + 0.04, 0, H, 0, 'mat_cream', { tall: true });
+      wall.addBox(W + 0.02, 0.10, D + 0.02, 0, 0, 0, 'mat_slate_light', { tall: true });
+      // Caution tape across both faces, a little crooked.
+      for (const s of [-1, 1]) wall.addBox(W * 0.96, 0.11, 0.02, 0, 0.78, s * (D / 2 + 0.012), 'mat_cream', { outline: false, ry: s * 0.03 });
+      const panel = wall.finalize().group;
+      const crackSet = (seed) => {
+        const m = makeMerger();
+        for (let i = 0; i < 5; i++) {
+          const x = (((seed * 7 + i * 13) % 10) / 10 - 0.45) * W * 0.8;
+          const y = 0.25 + (((seed * 3 + i * 7) % 10) / 10) * (H - 0.5);
+          const len = 0.22 + ((seed + i) % 4) * 0.09;
+          for (const s of [-1, 1]) m.addBox(len, 0.025, 0.02, x, y, s * (D / 2 + 0.006), 'mat_navy', { outline: false, ry: 0, });
+          for (const s of [-1, 1]) m.addBox(0.025, len * 0.7, 0.02, x + len / 2, y - len * 0.35, s * (D / 2 + 0.006), 'mat_navy', { outline: false });
+        }
+        const grp = m.finalize().group; grp.visible = false; return grp;
+      };
+      const cracks = [crackSet(1), crackSet(4)];
+      const holeM = makeMerger();
+      for (const s of [-1, 1]) holeM.addBox(0.42, 0.34, 0.02, -W * 0.18, 0.58, s * (D / 2 + 0.008), 'mat_slate', { outline: false });
+      holeM.addBox(0.07, 0.40, D * 0.6, -W * 0.18, 0.55, 0, 'mat_oak', { outline: false });
+      const hole = holeM.finalize().group; hole.visible = false;
+      panel.add(...cracks, hole);
+      const rubbleM = makeMerger();
+      for (let i = 0; i < 14; i++) {
+        const x = ((i * 37) % 100 / 100 - 0.5) * W * 0.95, z = ((i * 53) % 100 / 100 - 0.5) * 1.5;
+        const s = 0.14 + (i % 4) * 0.06;
+        rubbleM.addBox(s * 1.4, 0.05 + (i % 3) * 0.02, s, x, 0.005, z, i % 3 ? 'mat_paper' : 'mat_cream', { outline: false, ry: i * 0.7 });
+      }
+      rubbleM.addBox(W * 0.7, 0.03, 0.10, W * 0.1, 0.005, 0.35, 'mat_cream', { outline: false, ry: 0.25 });
+      const rubble = rubbleM.finalize().group; rubble.visible = false;
+      rubble.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+      group.add(panel, rubble);
+      scene.add(group);
+      breachVisuals.set(g.id, { group, panel, cracks, hole, rubble, shake: 0, shown: -1 });
+    }
+  }
+  // Returns true on the blow that breaks it.
+  function damageBreach(g, amount) {
+    if (!g || !g.breach || g.open || g._opening || g.hp <= 0) return false;
+    g.hp -= amount;
+    const vis = breachVisuals.get(g.id);
+    if (vis) vis.shake = 0.16;
+    if (g.hp > 0) return false;
+    g.hp = 0;
+    g._opening = true;
+    g._fresh = true;
+    return true;
+  }
+  function syncBreach(g, dt) {
+    const vis = breachVisuals.get(g.id);
+    if (!vis) return;
+    // A retry closes the gate again: heal the panel.
+    if (!g.open && !g._opening && g.hp <= 0) g.hp = g.maxHp;
+    const broken = g.open || g._opening;
+    const stage = broken ? 3 : g.hp > g.maxHp * 2 / 3 ? 0 : g.hp > g.maxHp / 3 ? 1 : 2;
+    if (stage !== vis.shown) {
+      vis.shown = stage;
+      vis.panel.visible = !broken;
+      vis.rubble.visible = broken;
+      vis.cracks[0].visible = stage >= 1;
+      vis.cracks[1].visible = stage >= 2;
+      vis.hole.visible = stage >= 2;
+    }
+    vis.shake = Math.max(0, vis.shake - dt);
+    vis.panel.position.x = vis.shake > 0 ? Math.sin(vis.shake * 140) * 0.035 : 0;
+  }
+
   // ---------------------------------------------------------------- build 6 real animated age-gated doors
   function makeGateSignCanvas(label, age) {
     const c = document.createElement('canvas');
@@ -1258,7 +1340,9 @@ window.createOffice = function(stage, quality) {
   }
 
   function buildGateDoors() {
+    buildBreaches();
     for (const g of gates) {
+      if (g.breach) continue;
       const group = new T.Group();
       group.position.set(g.x, 0, g.z);
       const frameMerge = makeMerger();
@@ -2205,7 +2289,9 @@ window.createOffice = function(stage, quality) {
     // Animate any opening gate door over 320 ms (release collision after final frame)
     for (let i = 0; i < gates.length; i++) {
       const g = gates[i];
+      if (g.breach) syncBreach(g, dt);
       if (!g._opening) continue;
+      if (g.breach) { g._opening = false; if (g.hp <= 0) { g._anim = 1; g.open = true; } syncBreach(g, 0); continue; }
       g._anim = Math.min(1, g._anim + dt / 0.32);
       const vis = gateVisuals.get(g.id);
       if (vis) {
@@ -2246,7 +2332,7 @@ window.createOffice = function(stage, quality) {
   }
 
   return {
-    plan, gates, openGate, follow, scene, camera, renderer, tick, load, setQuality,
+    plan, gates, openGate, damageBreach, follow, scene, camera, renderer, tick, load, setQuality,
     free, move, bounds, updateSkyParallax, toonSteps, patchCleanFinish, yaw, col, P,
     lamps, setLampsEnabled,
   };

@@ -2364,3 +2364,22 @@ Fix: in your first 5 runs, while Coffee is your only weapon, one of the three ca
 | Walking | close enough | from the cup |
 | Jog, mug reaching out | off by an arm | from the cup |
 | Aiming the cup | off by an arm | from the cup |
+
+## Chapter: The room graph (2026-12-15)
+```
+BEFORE                                  AFTER (A, B, C are breakable walls)
+Parking ── Lobby ── Bullpen             Parking ── Lobby ── Bullpen ── A ── Executive
+   │  ╲      │                             │  ╲      │       │  ╲
+Server  Break Room                      Server  Break Room   C    B
+   │         │                             │         │       │     ╲
+Executive  hall ── Conference ── Wellness  Executive  hall ── Wellness ── Conference
+```
+
+| Room | Ways in before | Ways in after |
+|---|---|---|
+| Bullpen | 1 | 4 |
+| Executive | 1 | 2 |
+| Wellness | 1 | 2 |
+| Conference | 1 | 2 |
+
+Rule of thumb: count the lines touching each dot. One line means a dead end.

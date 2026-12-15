@@ -23,7 +23,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
       const p=pool[i];
       if (p.kind) continue;
       p.kind=kind; p.dx=Math.sin(a); p.dz=Math.cos(a);
-      p.x=h.x; p.z=h.z; p.y0=0; p.age=p.dist=p.hits=0; p.back=false;
+      p.x=h.x; p.z=h.z; p.y0=0; p.age=p.dist=p.hits=0; p.back=false; p.wallUntil=0;
       if (kind==='coffee' && mug) {
         mug.getWorldPosition(cup);
         p.x=cup.x; p.z=cup.z; p.y0=cup.y;
@@ -50,8 +50,23 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
       b.sx=dx*70/pixels; b.sz=dz*70/pixels;
     } else if (kind!=='no') room.move(b,b.radius,dx*.12,dz*.12);
   }
+  // Breakable walls (breaches.js) soak up hits like a very patient Bill.
+  const walls=room.gates.filter(g=>g.breach);
+  function wallAt(x,z,r) {
+    for (let i=0;i<walls.length;i++) {
+      const g=walls[i];
+      if (g.open || g._opening) continue;
+      const dx=Math.max(Math.abs(x-g.x)-g.w/2,0), dz=Math.max(Math.abs(z-g.z)-g.d/2,0);
+      if (dx*dx+dz*dz<=r*r) return g;
+    }
+    return null;
+  }
   function pulse(kind,radius,damage) {
     fx.fire(kind,radius);
+    for (const g of walls) {
+      const dx=Math.max(Math.abs(h.x-g.x)-g.w/2,0), dz=Math.max(Math.abs(h.z-g.z)-g.d/2,0);
+      if (!g.open && dx*dx+dz*dz<=radius*radius) room.damageBreach(g,damage);
+    }
     for (let i=0;i<bills.length;i++) {
       const b=bills[i], dx=b.x-h.x,dz=b.z-h.z,d2=dx*dx+dz*dz;
       if (b.dying || b.ghost || d2>radius*radius) continue;
@@ -115,6 +130,14 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
       p.born[id]=b.born; p.until[id]=now+delay;
       hit(b,k,damage,p.back?-p.dx:p.dx,p.back?-p.dz:p.dz);
       if (k==='coffee'||(k==='pod' && ++p.hits>=h.pierce)) {p.kind='';return;}
+    }
+    const wall=walls.length && wallAt(p.x,p.z,radius/pixels);
+    if (wall && !(p.wallUntil>now)) {
+      fx.hit(k,p.x,p.z,-p.dx,-p.dz);
+      room.damageBreach(wall,damage);
+      p.wallUntil=now+(k==='coffee'?0:delay);
+      if (k==='coffee'||k==='pod') {p.kind='';return;}
+      if (k==='remote') p.back=true;
     }
     if ((k==='coffee' && p.dist>=h.range)||(k==='pod' && p.age>=1.3)) p.kind='';
   }

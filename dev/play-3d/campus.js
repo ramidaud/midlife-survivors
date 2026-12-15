@@ -107,6 +107,17 @@ window.planCampus = function(layout, px) {
       open: forceOpen,
     });
   }
+  // 4b. Breakable drywall panels (breaches.js) ride the gate list so collision,
+  // crowd re-routing, saves and retries all work like a door. They never open by age.
+  const BR = window.OFFICE_BREACHES;
+  for (const h of (BR && BR.halls) || []) {
+    gates.push({
+      id: h.id, name: h.name, sign: '', age: Infinity, breach: true,
+      x: (h.x0 + h.x1) / 2, z: h.panelZ, w: h.x1 - h.x0, d: 0.34,
+      fromDistrict: h.from, toDistrict: h.to, caption: '',
+      open: false, hp: BR.hp, maxHp: BR.hp,
+    });
+  }
 
   // 5. Bullpen 1.2x desks (2.16 x 1.44 m footprint, 2.40 m pitch, 1.36 m clear row gap)
   const eq = (a, b) => Math.abs(a - b) < 0.01;
@@ -237,8 +248,9 @@ window.planCampus = function(layout, px) {
   }
 
   // Bullpen clutter: cable bundles under pods + archive stacks by north wall
-  addProp('bullpen', 'prop_boxes_tall', 26.2, -12.55, 0.56, 0.56, 0.06, 0, 1.0, { tall: true });
-  addProp('bullpen', 'prop_boxes', 26.8, -12.55, 0.48, 0.48, -0.08, 0, 1.0);
+  // Archive stacks sit west of the Executive shortcut (breaches.js A).
+  addProp('bullpen', 'prop_boxes_tall', 23.0, -12.55, 0.56, 0.56, 0.06, 0, 1.0, { tall: true });
+  addProp('bullpen', 'prop_boxes', 23.6, -12.55, 0.48, 0.48, -0.08, 0, 1.0);
   addProp('bullpen', 'prop_coat_rack', 17.0, -12.50, 0.52, 0.52, 0.3, 0, 1.0, { tall: true });
 
   // Break Room clutter: extra archive box & paper drift near kitchenette
