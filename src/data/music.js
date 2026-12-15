@@ -2,24 +2,34 @@
 // Mix pass (Nov 5, Rami: "seriously overwhelming"): in-run music sits well under the effects.
 // Tweak freely: vol (0 to 1), the ages where the office music changes, and fade times in seconds.
 // To try a different take, swap the file and keep the name. The code-made groove plays if a file can't load.
+// Beat audio (Dec 15, Rami: "keep the beat lab the foundation for all the sounds"). Plan: docs/plans/beat-audio.md.
+//   bpm, beat0  = the track's tempo and where its first beat falls (seconds), measured from the file.
+//   loopBars    = how many whole bars play before the track jumps back to its first beat. It ends before the fade-out,
+//                 on a multiple of 4 bars, so the loop never slips off the beat.
+//   key         = five notes (MIDI numbers, 60 = middle C) that sound right over the track, for sounds that play in key.
 window.MUSIC = {
   ver: 2,
   tracks: {
-    title:  { file: "assets/audio/music/title.mp3",          vol: 0.45 },
-    calm:   { file: "assets/audio/music/office-1-calm.mp3",  vol: 0.28 },  // ages 40 to 49
-    busy:   { file: "assets/audio/music/office-2-busy.mp3",  vol: 0.28 },  // ages 50 to 57
-    chaos:  { file: "assets/audio/music/office-3-chaos.mp3", vol: 0.3 },  // 58 and up: the power-fantasy years
-    boss:   { file: "assets/audio/music/boss.mp3",           vol: 0.32 },   // while a birthday boss is on screen
-    lounge: { file: "assets/audio/music/lounge.mp3",         vol: 0.32 },   // Student Lounge open
-    retire: { file: "assets/audio/music/retire-party.mp3",   vol: 0.45 }   // the HAPPY RETIREMENT screen
+    title:  { file: "assets/audio/music/title.mp3",          vol: 0.45, bpm: 105.03, beat0: 0.027, loopBars: 72, key: [62, 65, 67, 69, 72] },
+    calm:   { file: "assets/audio/music/office-1-calm.mp3",  vol: 0.28, bpm: 125.99, beat0: 0.052, loopBars: 88, key: [66, 68, 70, 73, 75] },  // ages 40 to 49
+    busy:   { file: "assets/audio/music/office-2-busy.mp3",  vol: 0.28, bpm: 119.99, beat0: 0.014, loopBars: 68, key: [60, 63, 65, 67, 70] },  // ages 50 to 57
+    chaos:  { file: "assets/audio/music/office-3-chaos.mp3", vol: 0.3,  bpm: 120.01, beat0: 0.081, loopBars: 84, key: [61, 63, 68, 70, 73] },  // 58 and up: the power-fantasy years
+    boss:   { file: "assets/audio/music/boss.mp3",           vol: 0.32, bpm: 102.52, beat0: 0.445, loopBars: 68, key: [60, 63, 65, 67, 70] },   // while a birthday boss is on screen
+    lounge: { file: "assets/audio/music/lounge.mp3",         vol: 0.32, bpm: 85.00,  beat0: 0.024, loopBars: 56, key: [60, 63, 65, 67, 70] },   // Student Lounge open
+    retire: { file: "assets/audio/music/retire-party.mp3",   vol: 0.45, bpm: 90.04,  beat0: 0.057, loopBars: 56, key: [61, 63, 65, 68, 70] }   // the HAPPY RETIREMENT screen
   },
   stings: {
     levelUp:  { file: "assets/audio/sting/level-up.mp3",  vol: 0.35, minGapMs: 20000 }, // at most every 20 s; the beep covers the rest
     gameOver: { file: "assets/audio/sting/game-over.mp3", vol: 0.6 }
   },
   office: { busyAt: 50, chaosAt: 58 },
-  switchFade: 2.5,   // seconds to crossfade when the music changes (a boss arrives, you turn 50)
-  loopOverlap: 4,    // seconds the end of a track overlaps the start of its next play, so the loop never gaps
+  switchFade: 1.2,   // seconds the old track takes to fade when the music changes (a boss arrives, you turn 50). The new one starts on the next bar line.
+  loopFade: 0.06,    // a tiny blend where a track jumps back to its first beat, so the seam never clicks
   pauseLevel: 0.3,   // music volume while paused or picking a level-up card
-  stingDuck: 0.5    // music volume under a sting
+  stingDuck: 0.5,   // music volume under a sting
+  // Where each sound lands (used from step 2 on). 16 = next sixteenth note, 8 = eighth, 4 = beat, 1 = start of the next bar,
+  // 0 = right away (only for feedback you need instantly, like getting hurt). Every new sound gets a line here.
+  snap: { hit: 16, shoot: 16, gem: 16, coin: 8, levelUp: 4, chestOpen: 4, dadJoke: 4, bossSpawn: 1, bossDefeat: 1, hurt: 0 },
+  maxWait: 0.13,     // seconds a sixteenth-note sound may wait before it just plays
+  maxPerStep: 3      // copies of one sound on the same sixteenth: 40 hits become one clean hit
 };

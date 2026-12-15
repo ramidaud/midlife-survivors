@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.48.0",
-  displayVersion: "V. 2.48.0",
+  version: "2.48.1",
+  displayVersion: "V. 2.48.1",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 399,
+  build: 400,
   changelog: [
+    {
+      ver: "V. 2.48.1", date: "Dec 15, 2026", title: "Version Two",
+      teaser: "The music now knows where its beat is.",
+      highlights: [
+        "Every song loops on whole bars now, so there's no seam where it starts over.",
+        "When the music changes (a boss shows up, you turn 50) the new song comes in on the next bar, right on the beat.",
+        "First step toward a game where every sound lands on the music's beat."
+      ]
+    },
     {
       ver: "V. 2.48.0", date: "Dec 15, 2026", title: "Version Two",
       teaser: "The Soccer Dad plays like a Soccer Dad now: he never stops running.",

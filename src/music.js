@@ -1,6 +1,7 @@
 // Real music player (Nov 5): plays Rami's Flow Music tracks through the music volume slider.
 // Every quarter second it asks "what should be playing?" (title, office by age, boss, lounge, retirement)
-// and crossfades when the answer changes. Tracks download only when first needed.
+// and changes songs on the next bar line when the answer changes (Dec 15: beat audio, see src/beat.js).
+// Tracks loop on whole bars so the beat clock stays true. Tracks download only when first needed.
 window.Music = (() => {
   const M = window.MUSIC || { tracks: {}, stings: {} };
   const buf = {}, loading = {}, failed = {};
@@ -22,13 +23,23 @@ window.Music = (() => {
       .catch(() => { failed[name] = true; })
       .finally(() => { delete loading[name]; });
   }
-  // One play of a track, fading in over `fade` seconds.
-  function seg(c, name, when, fade) {
+  // One play of a track, starting `offset` seconds into the file and fading in over `fade` seconds.
+  function seg(c, name, when, fade, offset) {
     const s = c.createBufferSource(), g = c.createGain(), v = M.tracks[name].vol ?? 1;
     s.buffer = buf[name]; s.connect(g).connect(master);
-    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(v, when + Math.max(0.05, fade));
-    s.start(when);
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(v, when + Math.max(0.02, fade));
+    s.start(when, offset || 0);
     return { s, g, start: when };
+  }
+  // Beat audio (Dec 15): a track loops on whole bars. It plays from its start, and when it reaches
+  // beat0 + loopBars bars (before the fade-out) it jumps back to its first beat, so the beat never slips.
+  const barLen = name => 240 / M.tracks[name].bpm;
+  const loopEnd = name => { const t = M.tracks[name]; return t.bpm && t.loopBars ? t.beat0 + t.loopBars * barLen(name) : buf[name].duration; };
+  // Start a play of `name` at `at`, `offset` seconds into the file, and tell the beat clock where its beats are.
+  function play(c, name, at, fade, offset) {
+    const t = M.tracks[name], sg = seg(c, name, at, fade, offset);
+    if (t.bpm && window.Beat) Beat.set(at - offset + t.beat0, t.bpm, t.key);
+    return { name, segs: [sg], nextAt: at + loopEnd(name) - offset };
   }
   function fadeOut(c, sg, at, fade) {
     try {
@@ -63,16 +74,22 @@ window.Music = (() => {
     const now = c.currentTime;
     if ((cur ? cur.name : null) !== want) {
       if (want && !buf[want]) { if (!failed[want]) return; } // still downloading: keep what's playing
-      if (cur) { cur.segs.forEach(sg => fadeOut(c, sg, now, M.switchFade)); cur = null; }
-      if (want && buf[want]) { const sg = seg(c, want, now + 0.05, M.switchFade); cur = { name: want, segs: [sg], nextAt: sg.start + buf[want].duration - M.loopOverlap }; }
+      // Change songs on the next bar line of the old one, with the new song's first beat right on it.
+      const bar = cur && window.Beat && Beat.on ? Beat.next(now + 0.05, 1) : now + 0.05;
+      if (cur) { cur.segs.forEach(sg => fadeOut(c, sg, bar, M.switchFade)); cur = null; }
+      if (window.Beat) Beat.clear();
+      if (want && buf[want]) {
+        const t = M.tracks[want], onBeat = bar > now + 0.06 && t.bpm;   // switching mid-song: skip the intro so the beat lines up
+        cur = play(c, want, bar, onBeat ? 0.15 : M.switchFade, onBeat ? t.beat0 : 0);
+      }
       return;
     }
-    // loop: start the next play before this one ends and overlap them
+    // loop: right at the end of the last whole bar, jump back to the first beat with a tiny blend
     if (cur && now >= cur.nextAt - 0.4) {
-      const at = Math.max(now + 0.05, cur.nextAt), old = cur.segs[cur.segs.length - 1];
-      const sg = seg(c, cur.name, at, M.loopOverlap);
-      fadeOut(c, old, at, M.loopOverlap);
-      cur.segs = [sg]; cur.nextAt = at + buf[cur.name].duration - M.loopOverlap;
+      const at = Math.max(now + 0.05, cur.nextAt), old = cur.segs[cur.segs.length - 1], t = M.tracks[cur.name];
+      const nx = play(c, cur.name, at, M.loopFade, t.bpm ? t.beat0 : 0);
+      fadeOut(c, old, at, M.loopFade);
+      cur = nx;
     }
   }
   setInterval(tick, 250);
@@ -94,6 +111,7 @@ window.Music = (() => {
   return {
     sting,
     end(win) { ending = win ? "retire" : null; if (!win) sting("gameOver"); },
+    beat: () => window.Beat ? Beat.info() : null,   // for checks: the current tempo and first beat
     reset() { ending = null; },
     covering: () => !!(cur && buf[cur.name]), // a real track is playing, so the code-made groove stays quiet
     now: () => cur ? cur.name : null

@@ -954,3 +954,6 @@ Quantizing means rounding a moment in time to the nearest line on a grid, like s
 
 ## Momentum: a timer that becomes speed (Dec 15, Dale's Breakaway)
 Momentum in a game is usually just a number that fills while you do something and drains when you stop. For the Soccer Dad, the number fills every frame he keeps running the same general way, and drains four times faster when he stops or cuts hard. The game turns that number into a speed bonus (0 to 15%), and when it's full it flips one rule: small enemies that touch him get shoved aside instead of hurting him. "Same way" is checked with a dot product, a quick math test that gives 1 for the same direction, 0 for a right angle and -1 for a U-turn.
+
+## Loop points on bar lines (Dec 15, beat audio step 1)
+A song that loops has to jump from its end back to its start. If that jump happens in the middle of a bar, the beat stumbles, like a record skipping. So each track now loops at a whole number of bars (a multiple of 4, which is a musical phrase), measured from its first beat, and stops before the file's fade-out. Switching songs uses the same idea: the new song waits for the old one's next bar line, so the change sounds like a DJ cutting between records on the beat.
