@@ -936,3 +936,7 @@ Wayfinding is how a place tells you where to go without words. Airports use colo
 
 ## Hold-to-finish actions (Dec 15, errands)
 A hold-to-finish action is a timer that only counts while you meet a condition. Here the condition is "standing on the ring and not moving." Every frame the game adds the frame's time to a counter, and the moment you move it resets to zero. When the counter passes 2.5 seconds, the errand pays out. That one rule turns a walk-over pickup into a gamble, because Bills keep coming while you stand still.
+
+## Word timestamps: cutting one take into many clips (Dec 15, voice jokes)
+Recording each joke on its own would mean 277 separate takes. Instead, each hero read 5 to 10 jokes in one go with a long pause between them. ElevenLabs also sends back a list saying when every word starts and ends, so the cutter knows exactly where joke 3 begins and ends, and slices there with a little room on each side. Then every clip is leveled to the same loudness (-16 LUFS, a standard for speech), so no hero shouts louder than another.
+

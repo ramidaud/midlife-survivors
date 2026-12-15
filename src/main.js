@@ -2218,7 +2218,9 @@ function fireDadJoke(scene) {
     lastJokeToldAt = runElapsedMs;
     const line = Phaser.Utils.Array.GetRandom(pool);
     showPlayerSpeechBubble(scene, line, "#ffe042", 3400);
-    if (typeof speakDadJoke === "function") speakDadJoke(line, currentAge >= 80 ? 0.84 : 0.94, 1.05);
+    // Dec 15: the hero's own recorded voice reads the joke; the robot voice only covers lines with no recording.
+    const robot = () => { if (typeof speakDadJoke === "function") speakDadJoke(line, currentAge >= 80 ? 0.84 : 0.94, 1.05); };
+    if (!(window.VoiceLines && VoiceLines.play(meta && meta.selectedChar, line, robot))) robot();
   }
 
   popPingsNear(player.x, player.y, r);

@@ -2993,3 +2993,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The five 2D errands are now in the 3D office (V2.47.3). You follow the arrow, stand on the ring and hold still for 2.5 s while Bills can hit you (Rami's pick). Moving resets it.
 - Props make a mess while you work: paper flies off the printer, water drips on the tree, crumbs, bubbles and marker scribbles. The 2D payoff carries over: a shockwave, bonus XP and 15 s of CHECKED OFF.
 - Shoving a breakable wall now shows Artie leaning in and pounding, with drywall dust. For now that's a stand-in lean, until Codex animates the real clips (prompt: briefs/codex-artie-tasks-PASTE.md).
+
+## Dec 15: hero voices for the Dad Jokes (Claude, Rami)
+- Rami wanted the spoken jokes back, with a different voice for each hero. Claude wrote an ElevenLabs script with inflection tags, designed four voices, and Rami picked one take for each: Artie, Dale, Marisol (the Grad Student, newly named Marisol Vega, "Dr. Vega, almost") and Ben.
+- Every hero reads every joke (277 lines in 33 batches, about 8,000 credits). ElevenLabs returns the time of every word, so the batches were cut into clips by those times, trimmed and leveled to the same loudness.
+- In the 2D game, a joke now plays the hero's own clip that matches the bubble. The old robot voice only covers a joke with no recording yet.
+- Script: `docs/audio/elevenlabs-voice-script.md`. Clips: `assets/audio/voice/`.
+

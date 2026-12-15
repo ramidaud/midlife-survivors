@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.47.3",
-  displayVersion: "V. 2.47.3",
+  version: "2.47.4",
+  displayVersion: "V. 2.47.4",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 396,
+  build: 397,
   changelog: [
+    {
+      ver: "V. 2.47.4", date: "Dec 15, 2026", title: "Version Two",
+      teaser: "The Dad Jokes have voices again. Real ones.",
+      highlights: [
+        "Every hero now tells their Dad Jokes out loud in their own voice: Artie deadpans, Dale laughs before the punchline, Marisol is out of patience, and Ben takes his sweet time.",
+        "Past 80, the jokes come out a little older and a lot crankier.",
+        "The Grad Student finally has a name: Marisol Vega. Dr. Vega, almost."
+      ]
+    },
     {
       ver: "V. 2.47.3", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
       teaser: "Errands are back, and this time you have to actually do them.",
