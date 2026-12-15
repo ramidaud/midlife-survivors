@@ -548,3 +548,74 @@ Measured via `window.PLAY.renderer.info.render` at Title (`?intro=0`) and Run (a
 - **No new GLBs, no new WebGL draw calls, and no touches to forbidden files.** Blender sources remain out of Git in `studio/3d/Workshop/floor40-film/`.
 
 ready for Rami
+
+
+---
+
+## 2026-12-15: Light and lens look pass (`?look=grown`) (Antigravity / Gemini 4 Neon)
+
+Implemented the light, floor step-back, tabletop lens, and light-grade pass for `dev/play-3d/` behind `?look=grown` on branch `gemini/play-3d-light-lens` (branched from `origin/main`; pushed, not merged). Without `?look=grown` (or with `?look=old`), the scene stays identical to `main`.
+
+### Files touched (zero edits to `play.js` or Codex files)
+- `dev/play-3d/data.js`: added the single `OFFICE.lookGrown` tunable table.
+- `dev/play-3d/office.js`: lower ambient/hemisphere fill, stronger warm sun, deeper navy shadow tint, stronger LightKit pool scale, richer `bakeLight()` RGB pools and contact darkening, and floor-only albedo step-back (`id < 8`) keeping floor ink and walking lanes crisp.
+- `dev/play-3d/lightkit.js`: optional `intensityScale` and `distanceScale` options (default `1`, pool sizes unchanged: Phone 3 / High 8).
+- `dev/play-3d/look.js`: perspective tabletop lens (`distance = 63` by default under `?look=grown`, overridden by `?lens=long|longer`) and light grade (subtle S-curve, soft corner vignette, gentle navy black lift) inside the existing tilt-shift composite shader (no extra render pass; `?tilt=0` turns the whole post pass off).
+- `dev/play-3d/title-scene.js`: light ratios only (`titleSunScale` / `titleHemiScale`) so the 4:59 spotlit Title and Punch In crane match the grown sun and hemi balance.
+- `dev/play-3d/review/light-lens/`: 40 comparison captures (`old` vs `grown` for all 8 districts + `busy` + `title`, Phone `390x844` and High `1440x900`).
+
+### Draw calls: `look=old` vs `look=grown`
+Measured via `window.PLAY.renderer.info.render` in headless Chrome (Metal ANGLE), **0 console errors** across all 40 captures and all 11 compatibility switches:
+
+| Scene | Phone `old` (calls / tris) | Phone `grown` (calls / tris) | High `old` (calls / tris) | High `grown` (calls / tris) |
+| --- | ---: | ---: | ---: | ---: |
+| `busy` (`?weapons=all&age=55&spot=busy`) | 34 / 122,705 | 30 / 120,897 | 42 / 451,731 | 42 / 451,731 |
+| `title` (`?intro=0`) | 49 / 60,154 | 49 / 60,154 | 70 / 288,546 | 70 / 288,546 |
+| `lobby` | 25 / 59,753 | 24 / 45,421 | 28 / 187,033 | 28 / 187,033 |
+| `bullpen` | 28 / 76,997 | 29 / 90,015 | 39 / 387,137 | 37 / 394,511 |
+| `parking` | 25 / 70,837 | 25 / 70,837 | 29 / 242,405 | 31 / 243,389 |
+| `breakroom` | 24 / 53,543 | 24 / 53,543 | 24 / 146,675 | 25 / 168,435 |
+| `server` | 23 / 37,151 | 22 / 37,131 | 24 / 139,515 | 24 / 139,515 |
+| `conference` | 18 / 33,507 | 19 / 33,591 | 23 / 98,655 | 23 / 98,655 |
+| `executive` | 23 / 80,023 | 23 / 80,023 | 25 / 87,781 | 25 / 87,781 |
+| `wellness` | 25 / 57,103 | 26 / 104,805 | 38 / 119,807 | 34 / 149,729 |
+
+All `busy` peaks stay at or below today's budget (Phone 30 <= 34, High 42 <= 46). No new textures over 1024 on Phone, no extra render pass, and LightKit pool stays 3 Phone / 8 High.
+
+### Lens choice and measured floor area
+- **Chosen preset:** `PerspectiveCamera` at `distance = 63` (between today's ortho at 60 and `?lens=long` at 64).
+- **Phone (`390x844`, `Close` camera):**
+  - Today (`look=old`, ortho 60): `4.89 m` wide x `16.48 m` deep = **`80.65 m²`**
+  - Grown (`look=grown`, perspective 63): `4.53 m` near / `4.99 m` at Artie / `5.54 m` far x `16.96 m` deep = **`85.45 m²`** (**+5.96% more floor area**, and wider at Artie's feet)
+- **Desktop (`1440x900`, `Wide` camera):**
+  - Today (`look=old`, ortho 60): `13.91 m` wide x `13.53 m` deep = **`188.24 m²`**
+  - Grown (`look=grown`, perspective 63): `13.10 m` near / `14.18 m` at Artie / `15.45 m` far x `13.88 m` deep = **`198.14 m²`** (**+5.26% more floor area**)
+
+### Tunable table (`OFFICE.lookGrown` in `dev/play-3d/data.js`)
+| Key | Grown value | Old baseline | Purpose |
+| --- | --- | --- | --- |
+| `ambient` | `0.085` | `0.145` | Lower flat fill so sun and lamps sculpt |
+| `hemi` | `0.26` | `0.37` | Cool floor bounce stays readable |
+| `hemiSky` / `hemiGround` | `0xf7edd8` / `0x3b536b` | `P.paper` / `P.slateLight` | Warm top fill, deeper navy-slate bounce |
+| `sun` / `sunColor` | `0.96` / `0xfff3dc` | `0.72` / `0xfff4e0` | One sun does more of the shaping |
+| `shadowNavy` / `shadowTintMix` | `[0.46, 0.57, 1.16]` / `0.86` | `[0.56, 0.66, 1.12]` / `0.78` | Deeper navy-tinted shadows, never black |
+| `lampScale` / `lampRange` | `1.28` / `1.10` | `1.0` / `1.0` | LightKit pools read on the darker room |
+| `bakedWarmSpill` / `bakedCoolSpill` | `[0.42,0.23,0.075]` / `[0.035,0.155,0.22]` | `[0.32,0.177,0.061]` / `[0.025,0.126,0.177]` | Stronger baked lamp, window, and screen pools |
+| `contactDark` | `0.68` | `0.58` | Stronger contact darkening under desks and walls |
+| `wallAO` / `propAOOuter` | `'#6e0000'` / `'#a40000'` | `'#540000'` / `'#860000'` | Grounded wall-base and desk aprons in `bakeLight()` |
+| `lampPoolHalo` / `lampPoolCore` / `coolPool` / `windowBeam` | `'#00cc00'` / `'#009000'` / `'#0000aa'` / `'#00aad8'` | `'#00ac00'` / `'#006d00'` / `'#000083'` / `'#0091bb'` | Clearer baked light pools |
+| `floorLuma` / `floorSat` / `floorInkBoost` | `0.86` / `0.80` / `1.06` | `1.0` / `1.0` / `1.0` | Floor steps back while district ink and lanes stay crisp |
+| `lensDistance` | `63` | `60` (ortho) | Gentle tabletop perspective |
+| `gradeLift` | `[0.012, 0.018, 0.040]` | `[0, 0, 0]` | Blacks lifted gently toward devlog navy |
+| `gradeContrast` | `0.14` | `0` | Subtle S-curve inside tilt-shift composite |
+| `vignetteStrength` / `Inner` / `Outer` | `0.12` / `0.42` / `1.04` | `0` | Soft corner framing, center untouched |
+| `titleSunScale` / `titleHemiScale` | `0.22` / `0.76` | `0.29` / `0.60` | Keeps 4:59 spotlit Artie and Punch In balanced |
+
+### Verification
+- All 8 `node dev/play-3d/tools/check-*.cjs` scripts pass.
+- All 11 compatibility switches verified under `?look=grown` on Phone (`light=old`, `mood=0`, `lights=off`, `lens=long`, `lens=longer`, `tilt=0`, `surfaces=0`, `decor=0`, `paint=0`, `fx=old`, `react=old`) with 0 console errors.
+- `?diag=1&quick=1&spot=busy&look=grown` smoke-tested with `Lamps off` (`0` -> `3`) and `Tilt off` toggles working cleanly and 0 console errors.
+
+### What to consider next
+- **Per-district floor step-back:** Right now `floorLuma` (`0.86`) and `floorSat` (`0.80`) apply uniformly to all 8 floor tiles. After Rami reviews the captures, Lobby terrazzo (cream) could easily take a slightly deeper step-back (`~0.83`) while Server Room (already dark slate-teal) could stay closer to `0.90` if he wants even tighter consistency across rooms.
+- **iPhone milestone diag:** Run `?diag=1&spot=busy&look=grown` on the iPhone at the next milestone batch to verify Normal rows match Empty screen under the noise-aware rule before making `?look=grown` the default.
