@@ -190,6 +190,7 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 #tools,#meter{position:absolute;z-index:var(--ms-z-dev);left:calc(var(--sl) + var(--ms-space-2));bottom:calc(var(--sb) + var(--ms-space-2));background:var(--ms-plate);padding:var(--ms-space-1);font-size:var(--ms-body-s);max-width:calc(100% - var(--sl) - var(--sr) - var(--ms-space-4))}
 #tools button{padding:var(--ms-space-1)}
 #tools [aria-pressed=true]{background:var(--ms-ok);color:var(--ms-bg)}
+#tools a{display:inline-flex;align-items:center;min-height:var(--ms-touch);padding:0 var(--ms-space-2);color:var(--ms-text)}
 #meter{bottom:auto;left:50%;transform:translateX(-50%);top:calc(var(--st) + 3 * var(--ms-touch));pointer-events:none}
 #screen:not([data-screen=run]) #tools,.preview #hud,.preview #marker,.preview footer{display:none}
 #trial{display:flex}

@@ -11,8 +11,9 @@
   let quality=['phone','high'].includes(params.get('q')) ? params.get('q') :
     prefs.quality || (touch || innerWidth<1024 ? 'phone' : 'high');
   const meter=$('#meter'), stage=$('#stage'), hint=$('#hint');
-  meter.hidden=params.get('meter')!=='1';
-  const test=meter.hidden ? 0 : T.MathUtils.clamp(parseInt(params.get('bills'),10)||0,0,spawn.max);
+  // Dev console (Dec 14): ?fps=1 or ?dev=1 shows the live line without test mode.
+  meter.hidden=!['meter','fps','dev'].some(k=>params.get(k)==='1');
+  const test=params.get('meter')!=='1' ? 0 : T.MathUtils.clamp(parseInt(params.get('bills'),10)||0,0,spawn.max);
   const stressPhones=test && params.get('spam')==='1';
   const preview=params.get('dev')==='1' && params.get('payoff')==='1';
   const mode=$('#mode'), pay=$('#pay');
@@ -488,6 +489,14 @@
     camera:{get:()=>zoom,set:setZoom},
     keys,release,retry,career,punchIn,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career); // Step 9
+  // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
+  const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
+  const free=params.get('dev')==='1' ? createFreeCam({camera,room,look,hero,sin,height:body.hero*.44,canUse:()=>ui.running,
+    onToggle(on){
+      $('#freecam').setAttribute('aria-pressed',on);
+      if (!on) {look.project();aim(10);}
+    }}) : null;
+  if (free) $('#freecam').onclick=()=>{ if (ui.running) free.toggle(); };
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   // Upload every render path and sample every clip behind the curtain.
   for (let i=0;i<spawn.max;i++) spawnBill(true);
@@ -522,6 +531,11 @@
   document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=work=0;});
   function loop(now) {
     const ms=Math.max(0,now-last);last=now;
+    if (playing && !document.hidden && free?.on) {
+      // Dev free camera: the shift is frozen, only the view moves.
+      free.apply(); draw(); perf.pause(now);
+      requestAnimationFrame(loop); return;
+    }
     if (playing && !document.hidden) {
       const t0=performance.now();
       const dt=Math.min(timing.maxStep,ms/1000);
@@ -536,6 +550,8 @@
       draw();
       const t2=performance.now();
       ui.hud();
+      if (active) perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level});
+      else perf.pause(now);
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;
@@ -543,7 +559,7 @@
         if (now-since>=1000) {
           const info=renderer.info.render;
           meter.textContent=(test?'Test · ':'')+Math.round(frames*1000/(now-since))+' fps · '+hitches+
-            ' hitches · worst '+worst.toFixed(1)+' ms · '+info.calls+' calls · '+info.triangles+' tris · '+(work/frames).toFixed(2)+' ms JS';
+            ' hitches · worst '+worst.toFixed(1)+' ms · '+info.calls+' calls · '+info.triangles+' tris · '+(work/frames).toFixed(2)+' ms JS · '+bills.length+' Bills · age '+run.age.toFixed(1);
           since=now;frames=work=0;
         }
       }
