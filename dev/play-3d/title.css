@@ -235,3 +235,10 @@
   #title #sheet.records{width:min(96%,55rem)}
   #records{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* What's new notes (Dec 15): newest first, read from src/data/version.js. */
+#sheet .note{padding:var(--ms-space-2) 0;border-top:var(--ms-border-w) solid var(--ms-border)}
+#sheet .note:first-child{border-top:0;padding-top:0}
+#sheet .note .note-tag{margin:0 0 var(--ms-space-1);font:var(--ms-label-m) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-text-quiet)}
+#sheet .note .note-head{margin:0 0 var(--ms-space-1);font:700 var(--ms-body) var(--ms-font-read)}
+#sheet .note ul{margin:0;padding-left:var(--ms-space-4);font:var(--ms-body) var(--ms-font-read)}
+#sheet .note li{margin:0 0 var(--ms-space-1)}

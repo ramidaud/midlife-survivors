@@ -2982,6 +2982,11 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The tape is painted into the floor art, so it costs no extra draw calls. `?tape=0` hides it.
 - Later the same day Rami put Floor 40 on hold until the new 3D models land. Only the desk film plays now, and `?intro=floor40` still shows Floor 40 for review.
 
+## Dec 15: version notes on the front pages (Claude, Rami)
+- Rami asked to see what changed recently on the front page, building on the existing version numbers.
+- The 3D work from Dec 14 to 15 is now in the shared changelog as V2.47.0 to V2.47.2, marked "3D office".
+- The 3D title's NEW button, news line and What's New sheet now read that changelog (newest first, older notes kept). The dev index card shows the latest note too.
+- The 2D front page shows V2.47.2, and 3D notes say "3D office:" there so nobody goes looking for them in the 2D game.
 
 ## Dec 15: hero voices for the Dad Jokes (Claude, Rami)
 - Rami wanted the spoken jokes back, with a different voice for each hero. Claude wrote an ElevenLabs script with inflection tags, designed four voices, and Rami picked one take for each: Artie, Dale, Marisol (the Grad Student, newly named Marisol Vega, "Dr. Vega, almost") and Ben.
