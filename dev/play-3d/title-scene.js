@@ -17,7 +17,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   const sun=scene.children.find(o=>o.isDirectionalLight);
   const hemi=scene.children.find(o=>o.isHemisphereLight);
   const daylight=sun.intensity,bounce=hemi.intensity;
-  const grownLook=params.get('look')==='grown'&&OFFICE.lookGrown;
+  const grownLook=params.get('look')!=='old'&&OFFICE.lookGrown;
   const titleSunScale=grownLook?grownLook.titleSunScale:.29;
   const titleHemiScale=grownLook?grownLook.titleHemiScale:.6;
   const target=new T.Vector3(),end=new T.Vector3(),v=new T.Vector3();

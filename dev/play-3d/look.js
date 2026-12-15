@@ -2,7 +2,8 @@
 // Share the render lens's matrices with it, including after a zoom or rotation.
 window.createRunLook=function(room,params) {
   const T=THREE, {renderer:r,camera:original}=room;
-  const grown=params.get('look')==='grown';
+  // Grown look is the default (Dec 15, Rami). ?look=old compares.
+  const grown=params.get('look')!=='old';
   const G=grown && OFFICE.lookGrown ? OFFICE.lookGrown : null;
   const lens=params.get('lens');
   const distance=lens==='long'?64:lens==='longer'?112:(G?G.lensDistance:60);
@@ -37,15 +38,23 @@ window.createRunLook=function(room,params) {
   const sharp=new T.DataTexture(null,1,1,T.RGBFormat,T.UnsignedByteType);
   sharp.minFilter=sharp.magFilter=T.LinearFilter;
   const soft=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType,depthBuffer:false});
+  // Grown miniature (Dec 15, Rami: "go even further with the tilt shift"): a second,
+  // quarter-size blur of the half-size one gives a much wider falloff for 1/16 of
+  // the pixels. The band in focus is narrower, and the frame gets a toy-like pop.
+  const softer=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType,depthBuffer:false});
+  const wideUniforms={sharp:{value:soft.texture},stepUV:{value:new T.Vector2()}};
   const focus=new T.Vector3(), screen=new T.Camera(), quad=new T.PlaneGeometry(2,2);
   const uniforms={sharp:{value:sharp},soft:{value:soft.texture},
     stepUV:{value:new T.Vector2()},center:{value:.5},strength:{value:OFFICE.tiltStrength},
     gradeLift:{value:new T.Vector3(...(G?G.gradeLift:[0,0,0]))},
     gradeContrast:{value:G?G.gradeContrast:0},
+    softer:{value:softer.texture},
+    band:{value:new T.Vector3(G?G.tiltInner:.145,G?G.tiltOuter:.28,G?G.tiltWide:0)},
+    pop:{value:G?G.tiltPop:0},
     vignette:{value:new T.Vector3(G?G.vignetteInner:1,G?G.vignetteOuter:2,G?G.vignetteStrength:0)}};
-  function pass(fragmentShader) {
+  function pass(fragmentShader,own=uniforms) {
     const scene=new T.Scene();
-    const mesh=new T.Mesh(quad,new T.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
+    const mesh=new T.Mesh(quad,new T.ShaderMaterial({uniforms:own,depthTest:false,depthWrite:false,
       vertexShader:'varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:'varying vec2 v;\n'+fragmentShader}));
     mesh.frustumCulled=false;
@@ -62,14 +71,29 @@ window.createRunLook=function(room,params) {
       s+=texture2D(sharp,v+b).rgb+texture2D(sharp,v-b).rgb;
       gl_FragColor=vec4(s/6.,1.);
     }`);
+  const wideBlur=pass(`
+    uniform sampler2D sharp;
+    uniform vec2 stepUV;
+    void main(){
+      vec2 a=stepUV, b=vec2(a.x,-a.y);
+      vec3 s=texture2D(sharp,v).rgb*2.;
+      s+=texture2D(sharp,v+a).rgb+texture2D(sharp,v-a).rgb;
+      s+=texture2D(sharp,v+b).rgb+texture2D(sharp,v-b).rgb;
+      gl_FragColor=vec4(s/6.,1.);
+    }`,wideUniforms);
   const composite=pass(G ? `
-    uniform sampler2D sharp,soft;
-    uniform float center,strength,gradeContrast;
-    uniform vec3 gradeLift,vignette;
+    uniform sampler2D sharp,soft,softer;
+    uniform float center,strength,gradeContrast,pop;
+    uniform vec3 gradeLift,vignette,band;
     void main(){
       float edge=v.y<center ? center : 1.-center;
-      float amount=strength*smoothstep(.145,max(.28,edge),abs(v.y-center));
+      float dy=abs(v.y-center);
+      float amount=strength*smoothstep(band.x,band.y,dy);
+      float wide=strength*band.z*smoothstep(band.y*.8,max(band.y+.12,edge),dy);
       vec3 c=mix(texture2D(sharp,v).rgb,texture2D(soft,v).rgb,amount);
+      c=mix(c,texture2D(softer,v).rgb,wide);
+      float l=dot(c,vec3(.299,.587,.114));
+      c=clamp(mix(vec3(l),c,1.+pop),0.,1.);
       vec3 s=c*c*(3.-2.*c);
       c=mix(c,s,gradeContrast);
       vec2 d=(v-vec2(.5,center))*vec2(1.,.9);
@@ -92,6 +116,7 @@ window.createRunLook=function(room,params) {
     const {width:w,height:h}=r.domElement;
     sharp.image.width=w; sharp.image.height=h;
     soft.setSize(Math.ceil(w/2),Math.ceil(h/2));
+    if (G) softer.setSize(Math.ceil(w/4),Math.ceil(h/4));
     const radius=Math.max(1.4,h*.00165);
     uniforms.stepUV.value.set(radius/w,radius/h);
     focus.set(hero.x,OFFICE.body.hero*.44,hero.z).project(camera);
@@ -113,6 +138,12 @@ window.createRunLook=function(room,params) {
     r.info.autoReset=false;
     r.setRenderTarget(soft);
     r.render(blur,screen);
+    if (G) {
+      const wr=radius*G.tiltRadius;
+      wideUniforms.stepUV.value.set(wr/Math.ceil(w/2),wr/Math.ceil(h/2));
+      r.setRenderTarget(softer);
+      r.render(wideBlur,screen);
+    }
     r.setRenderTarget(null);
     r.render(composite,screen);
     r.info.autoReset=true;
