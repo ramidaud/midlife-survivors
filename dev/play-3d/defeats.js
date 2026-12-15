@@ -286,11 +286,15 @@ window.createDefeats = function(room) {
     osc.onended=()=>{if(calls.get(b)===osc) calls.delete(b);gain.disconnect();};
     osc.start(t);osc.stop(t+duration);
   }
+  // Beat audio step 4 (Dec 15): sounds ask the shared beat clock (../../src/beat.js) when to play.
+  // Pops and gems wait for the music's next sixteenth note (never more than ~130 ms); no music, no wait.
+  const onBeat=(name,t)=>window.Beat?Beat.when(name,t):t;
   function pop(count) {
     if (!ac) return;
-    const t=ac.currentTime;
-    streak=t-lastPop<mix.streak ? Math.min(6,streak+1) : 0;
-    lastPop=t;
+    const now0=ac.currentTime, t=onBeat('pop',now0);
+    if (t==null) return; // that note already has enough pops on it
+    streak=now0-lastPop<mix.streak ? Math.min(6,streak+1) : 0;
+    lastPop=now0;
     const layers=count>=50 ? 6 : count>=10 ? 4 : 1;
     for(let i=0;i<layers;i++) {
       const pitch=2**((i*2+streak)/12);
@@ -305,11 +309,17 @@ window.createDefeats = function(room) {
   }
   function ding() {
     if (!ac) return;
-    const t=ac.currentTime;
-    if(t-lastGem<.042) return;
-    note=t-lastGem<mix.streak ? Math.min(7,note+1) : 0;
-    lastGem=t;
-    const f=659.25*2**([0,2,4,7,9,12,14,16][note]/12);
+    const now0=ac.currentTime;
+    if(now0-lastGem<.042) return;
+    const t=onBeat('ding',now0);
+    if (t==null) return;
+    note=now0-lastGem<mix.streak ? Math.min(7,note+1) : 0;
+    lastGem=now0;
+    let f=659.25*2**([0,2,4,7,9,12,14,16][note]/12);
+    if (window.Beat&&Beat.on) { // in key: the chain climbs the playing song's own scale, starting near the old E
+      let base=Beat.note(0); while(base<72)base+=12; while(base>83)base-=12;
+      f=440*2**((Beat.note(note)-Beat.note(0)+base-69)/12);
+    }
     tone(t,f,f,.085,.18);
     tone(t,2*f,2*f,.024,.09);
   }
@@ -420,7 +430,9 @@ window.createDefeats = function(room) {
     tone(t+.04,1500,520,.026,.4,'triangle');
   }
   function pickup(){
-    if(ac)tone(ac.currentTime,540,820,.095,.07);
+    if(!ac)return;
+    const t=onBeat('pickup',ac.currentTime);
+    if(t!=null)tone(t,540,820,.095,.07);
   }
   // Dec 15: recorded voice clips (Dad Jokes). One at a time, through the same muted bus.
   // A pause or mute cancels a clip that is still loading or playing.

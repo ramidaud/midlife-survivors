@@ -30,7 +30,8 @@ window.MUSIC = {
   // Where each sound lands (step 2, Dec 15). 16 = next sixteenth note, 8 = eighth, 4 = beat, 1 = start of the next bar,
   // 0 or no line = right away (feedback you need instantly, like getting hurt). Every new sound gets a line here.
   // Level up, chests, Dad Jokes and bosses join in step 5 (docs/plans/beat-audio.md).
-  snap: { hit: 16, billPaid: 16, shoot: 16, gem: 16, coin: 8, hurt: 0 },
+  snap: { hit: 16, billPaid: 16, shoot: 16, gem: 16, coin: 8, hurt: 0,
+          pop: 16, ding: 16, pickup: 8 },   // 3D sounds (dev/play-3d/defeats.js): a Bill popping, a gem, a loot pickup
   // The note each recording already plays (MIDI number, one per take), so it can be retuned to the song's key.
   // Gems climb the song's scale while you chain them; coins do the same, a step at a time.
   roots: { gem: [103, 81], coin: [95] },

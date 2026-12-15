@@ -3059,3 +3059,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami: the 3D start screen had no music; it started when you punched in, then switched.
 - Cause: browsers keep sound off until the first tap, and most players' first tap is Punch In.
 - Fix: a SOUND ON chip on the title while sound is locked, the title song downloads before the tap, and a song that only just started changes on the next beat. V. 2.48.4.
+
+## Dec 15: beat audio step 4, the 3D swarm on the beat (Claude, Rami)
+- Bill pops and gem dings in the 3D office now wait for the music's next sixteenth note (never more than about 130 ms), at most 3 on one note.
+- Gem chains climb the playing song's own scale instead of a fixed one, so they're always in key. Loot pickups land on the next eighth.
+- Same beat clock and snap table as the 2D game. V. 2.48.5.
