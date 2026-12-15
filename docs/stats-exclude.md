@@ -1,6 +1,6 @@
 # Stats: whose runs to leave out
 
-Rami's own devices. Leave these player IDs out of every stats report (Supabase `runs`):
+Rami's own devices. Leave these player IDs out of every stats report (Supabase `runs`, and `perf_3d` for the 3D dev page):
 `where player_id not in (...)`. Don't delete their rows; his runs are still useful for debugging.
 
 How to add a device: open https://midlifesurvivors.com/?me=1 on it. That also turns off

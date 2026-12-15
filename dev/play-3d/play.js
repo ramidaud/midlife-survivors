@@ -491,6 +491,7 @@
   title.menu.useCareer(career); // Step 9
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
+  window.PLAY_PERF_END=perf.end;
   const free=params.get('dev')==='1' ? createFreeCam({camera,room,look,hero,sin,height:body.hero*.44,canUse:()=>ui.running,
     onToggle(on){
       $('#freecam').setAttribute('aria-pressed',on);

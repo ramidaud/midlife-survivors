@@ -222,6 +222,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function finish(killer){
     if(state==='results')return;
     const retired=!killer,L=run.ledger;
+    window.PLAY_PERF_END?.(killer==='quit'?'quit':killer?'died':'retired');
     L.settle(run.age);
     const points=formatter.format(run.score);
     $('#results .kicker').textContent=retired?'RETIREMENT':'END OF SHIFT';
