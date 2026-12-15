@@ -56,7 +56,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
   // Zoom Out proof. Only the forced URL loads the shot or waits for v07.
   let proof;
   // Desk film uses the normal loop underneath a skippable, inline layer.
-  let deskFilm,film,settle=1;
+  let deskFilm,film,settle=1,handoff=null;
   const test=params.get('intro')==='zoom-test'&&params.get('diag')!=='1';
   async function load(q){
     if(q==='high')loader.setMeshoptDecoder(MeshoptDecoder);
@@ -92,7 +92,7 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     // Zoom proof exits through the same path for every input.
     if(proof&&mode==='intro'){proof.dispose();proof=null;}
     if(film){film.dispose();film=null;}
-    if(next==='intro'&&deskFilm){film=deskFilm(app,prefs);settle=0;t=0;}
+    if(next==='intro'&&deskFilm){film=deskFilm(app,prefs);handoff=film.cam;settle=0;t=0;}
     mode=next;time=0;last=performance.now();
     app.classList.toggle('loading',mode==='intro'||mode==='back');
     app.classList.toggle('stamping',mode==='punch');
@@ -179,14 +179,16 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     const span=Math.max(wide?4.75:5.25,2.65/aspect,1.75/space);
     const a=film||mode!=='intro'?6:!prefs.motion?time:time<2?0:time<4?3.2:6;
     const u=smooth(a,1,3.42),w=smooth(a,2.64,5.54);
-    const drift=prefs.motion?0:w*(1-k)*smooth(settle,0,1);
+    const drift=prefs.motion?0:w*(1-k)*(handoff&&handoff.t0?1:smooth(settle,0,1));
+    const st=t+(handoff?handoff.t0:0);
     // Clock > CRT > portrait. The camera clears the desk before turning.
     const x=mix(mix(1.04,-1.08,u),0,w),y=mix(mix(1.51,1.04,u), .875+span*(center-.5),w);
     const z=mix(mix(-3.215,-2.24,u),0,w);
     const distance=mix(mix(Math.max(2.85,2.29/aspect),Math.max(3.15,1.85/aspect),u),9.4,w);
     const height=mix(mix(Math.max(1.41,1.16/aspect),Math.max(1.62,.98/aspect),u),span,w);
-    const angle=mix(.12,.19,u)*(1-w)+drift*(.047*Math.sin(t*.33)+mouseX*.1);
-    const pitch=mix(.025,.16,u)*(1-w)+w*.075+drift*(.008*Math.sin(t*.48)-mouseY*.034);
+    // Film handoff: the sway continues from where the film's camera was.
+    const angle=mix(.12,.19,u)*(1-w)+drift*(.047*Math.sin(st*.33)+mouseX*.1);
+    const pitch=mix(.025,.16,u)*(1-w)+w*.075+drift*(.008*Math.sin(st*.48)-mouseY*.034);
     const d=game.isPerspectiveCamera?game.near+42:60;
     game.getWorldDirection(end).multiplyScalar(d).add(game.position);
     target.set(start.x+x,y,start.z+z).lerp(end,k);
@@ -216,6 +218,9 @@ function createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,sp
     if(film){dt=0;t=0;for(let i=0;i<cast.length;i++)cast[i].phase=i*.23%1;}
     else if(settle<1)settle+=dt;
     if((mode==='intro'&&(film?film.finished(now):time>=(proof?5:6)))||(mode==='back'&&time>=1.1))phase('loop');
+    // Handoff: keep the live camera measured so the film can line up with it.
+    if(film&&!film.fit){shot(0);film.align(p=>{v.set(start.x+p[0],p[1],start.z+p[2]).project(camera);
+      return [(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2];});}
     if(film?.opaque&&D.titleCamera===camera)return false;
     const back=mode==='back',out=mode==='punch',intro=mode==='intro'&&!film;
     const progress=back?1-time/1.1:out?(time-.33)/1.67:0;
