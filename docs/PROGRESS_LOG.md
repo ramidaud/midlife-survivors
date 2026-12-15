@@ -3000,3 +3000,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - In the 2D game, a joke now plays the hero's own clip that matches the bubble. The old robot voice only covers a joke with no recording yet.
 - Script: `docs/audio/elevenlabs-voice-script.md`. Clips: `assets/audio/voice/`.
 
+
+## Dec 15: Dad Jokes and the rest of the weapons in 3D (Claude, Rami)
+- Rami asked for the Dad Jokes and the other weapons back in the 3D game.
+- Dad Joke now shows its punchline in a speech bubble over Artie, read in his own recorded voice, on the same schedule as 2D (when you unlock or upgrade it, then a bonus joke at most every 50 s). A pause or mute stops a joke mid-line.
+- The seven loadout weapons came over with their upgrade cards: Mom's Spaghetti, Headphones, Office Chair, Reply-All Storm, Out-of-Office, Sticky Notes and Thermostat Wars. Same numbers as 2D (copied into `dev/play-3d/data.js`).
+- You carry six weapons at most, Coffee included, like 2D. Evolutions and the two Lounge weapons wait. `?weapons=all` still hands you everything for testing.
+- All seven draw in one batch, so the whole set costs one extra draw call. A shift saved before this still resumes.

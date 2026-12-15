@@ -1,0 +1,301 @@
+// Dec 15 (Rami: "add the other weapons back into the game"). The seven loadout weapons
+// from the 2D game. Numbers live in data.js (OFFICE.loadout, copied from src/data/weapons.js),
+// card upgrades in cards.js, the behaviour follows src/weapons_more.js. Evolutions wait, like the rest of 3D.
+// Everything draws as one batch of sprites from one small painted sheet (one draw call).
+//   Mom's Spaghetti   drops a bowl: burns Bills inside, heals Artie standing in it
+//   Headphones        a bubble eats one hit, then pops in a damage wave, recharges
+//   Office Chair      rolls at the nearest Bill and bowls through the line
+//   Reply-All Storm   zaps the nearest Bill, then jumps to more
+//   Out-of-Office     an "Away" field: Bills inside move at about half speed
+//   Sticky Notes      notes on the floor hold a Bill, then pop
+//   Thermostat Wars   a cold snap freezes everything nearby
+window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
+  const T=THREE, {scene,camera}=room, tau=Math.PI*2, px=OFFICE.pixels;
+  // ---------------------------------------------------------------- the painted sheet
+  const SAUCE=0,BOWL=1,BUBBLE=2,CHAIR=3,MAIL=4,AWAY=5,NOTE=6,FLAKE=7,FROST=8,POP=9,STEAM=10,ZAP=11,NOTE2=12;
+  const sheet=document.createElement('canvas'), g=sheet.getContext('2d');
+  sheet.width=sheet.height=1024;
+  const ink='#10142a', paper='#fff0cf', orange='#ef9347', russet='#b5543c', teal='#3e7775',
+    mint='#88bfaf', sage='#83a89a', lilac='#bfa8cf', slate='#526078', butter='#f2d27a', ice='#cfe6ee';
+  function stroke(c,w){g.strokeStyle=c;g.lineWidth=w;g.stroke();}
+  function fill(c){g.fillStyle=c;g.fill();}
+  function circle(r){g.beginPath();g.arc(0,0,r,0,tau);}
+  const paint=[
+    ()=>{ // SAUCE: the hot zone on the floor
+      circle(118);fill('rgba(181,84,60,.30)');circle(118);stroke(russet,8);
+      for(let i=0;i<14;i++){const a=i*tau/14;g.beginPath();g.arc(Math.cos(a)*78,Math.sin(a)*78,10+i%3*4,0,tau);fill('rgba(239,147,71,.45)');}
+    },
+    ()=>{ // BOWL of spaghetti
+      g.beginPath();g.ellipse(0,18,96,52,0,0,Math.PI);g.lineTo(-96,18);stroke(ink,18);fill(paper);
+      g.beginPath();g.ellipse(0,18,96,30,0,0,tau);stroke(ink,14);fill('#e8c46a');
+      for(let i=0;i<6;i++){g.beginPath();g.arc(-50+i*20,10+i%2*8,22,3.4,6);stroke('#c99a3c',6);}
+      g.beginPath();g.ellipse(4,4,40,18,0,0,tau);fill(russet);
+      for(const [x,y] of [[-14,0],[18,8],[2,-6]]){g.beginPath();g.arc(x,y,9,0,tau);fill('#6e3a28');}
+    },
+    ()=>{ // BUBBLE around Artie
+      circle(112);fill('rgba(136,191,175,.16)');circle(112);stroke(ink,10);circle(112);stroke(mint,6);
+      g.beginPath();g.arc(0,0,92,3.6,4.6);stroke(paper,9);
+    },
+    ()=>{ // CHAIR, rolling
+      g.lineJoin=g.lineCap='round';
+      g.beginPath();g.roundRect(-58,-100,116,96,26);stroke(ink,20);fill(slate);
+      g.beginPath();g.roundRect(-70,-8,140,38,16);stroke(ink,20);fill('#3a4466');
+      g.beginPath();g.moveTo(0,30);g.lineTo(0,70);stroke(ink,18);
+      g.beginPath();g.moveTo(-62,84);g.lineTo(62,84);stroke(ink,16);
+      for(const x of [-62,0,62]){g.beginPath();g.arc(x,92,14,0,tau);stroke(ink,10);fill('#222842');}
+      g.beginPath();g.moveTo(-36,-82);g.lineTo(28,-82);stroke('#7d88a8',10);
+    },
+    ()=>{ // MAIL: the reply-all envelope
+      g.lineJoin='round';
+      g.beginPath();g.rect(-92,-60,184,120);stroke(ink,20);fill(paper);
+      g.beginPath();g.moveTo(-92,-60);g.lineTo(0,14);g.lineTo(92,-60);stroke(ink,14);
+      g.beginPath();g.arc(70,-56,30,0,tau);stroke(ink,12);fill(russet);
+      g.font='bold 40px Atkinson Hyperlegible, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=paper;g.fillText('!',70,-54);
+    },
+    ()=>{ // AWAY: the out-of-office field
+      circle(116);fill('rgba(191,168,207,.20)');
+      g.setLineDash([22,16]);circle(116);stroke(lilac,8);g.setLineDash([]);
+      g.font='26px Silkscreen';g.textAlign='center';g.textBaseline='middle';
+      g.fillStyle='rgba(16,20,42,.55)';g.fillText('AWAY',0,-90);
+    },
+    ()=>{ // NOTE on the floor
+      g.rotate(-.12);g.beginPath();g.rect(-80,-80,160,160);stroke(ink,16);fill(butter);
+      g.beginPath();g.rect(-80,-80,160,34);fill('#e6bb52');
+      for(let i=0;i<3;i++){g.beginPath();g.moveTo(-54,-14+i*34);g.lineTo(44-i*18,-14+i*34);stroke('#8a7340',9);}
+    },
+    ()=>{ // FLAKE over a frozen Bill
+      g.lineCap='round';
+      for(let i=0;i<6;i++){g.save();g.rotate(i*tau/6);
+        g.beginPath();g.moveTo(0,0);g.lineTo(0,-96);g.moveTo(0,-56);g.lineTo(-26,-80);g.moveTo(0,-56);g.lineTo(26,-80);
+        stroke(ink,26);stroke(ice,13);g.restore();}
+      circle(16);fill(paper);
+    },
+    ()=>{ // FROST: the cold snap ring
+      circle(112);stroke('rgba(207,230,238,.55)',26);circle(112);stroke(paper,6);
+      for(let i=0;i<12;i++){const a=i*tau/12;g.beginPath();g.moveTo(Math.cos(a)*88,Math.sin(a)*88);g.lineTo(Math.cos(a)*120,Math.sin(a)*120);stroke(ice,8);}
+    },
+    ()=>{ // POP burst
+      g.beginPath();
+      for(let j=0;j<16;j++){const r=j%2?52:110;g.lineTo(r*Math.cos(j*tau/16),r*Math.sin(j*tau/16));}
+      g.closePath();stroke(ink,14);fill(paper);
+    },
+    ()=>{ // STEAM puff
+      g.beginPath();g.arc(-24,10,40,0,tau);g.arc(26,-4,46,0,tau);g.arc(0,-40,40,0,tau);fill('rgba(255,240,207,.8)');
+    },
+    ()=>{ // ZAP spark between envelopes
+      g.lineJoin='round';g.beginPath();g.moveTo(-100,10);g.lineTo(-30,-26);g.lineTo(-6,14);g.lineTo(46,-30);g.lineTo(100,0);
+      stroke(ink,30);stroke(butter,14);
+    },
+    ()=>{ // NOTE2: a note that is holding a Bill
+      g.rotate(.1);g.beginPath();g.rect(-80,-80,160,160);stroke(ink,16);fill(orange);
+      g.beginPath();g.rect(-80,-80,160,34);fill(russet);
+    }
+  ];
+  paint.forEach((p,i)=>{g.save();g.translate(128+256*(i%4),128+256*Math.floor(i/4));p();g.restore();});
+  const texture=new T.CanvasTexture(sheet);
+  const capacity=640, plane=new T.PlaneGeometry(1,1);
+  const tile=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(T.DynamicDrawUsage);
+  plane.setAttribute('tile',tile);
+  const mesh=new T.InstancedMesh(plane,new T.ShaderMaterial({
+    uniforms:{atlas:{value:texture}},transparent:true,depthWrite:false,
+    vertexShader:`attribute vec3 tile; varying vec3 st;
+      void main(){ st=vec3((tile.xy+0.02+uv*0.96)*0.25,tile.z);
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }`,
+    fragmentShader:`uniform sampler2D atlas; varying vec3 st;
+      void main(){ vec4 c=texture2D(atlas,st.xy); gl_FragColor=vec4(c.rgb,c.a*st.z); }`
+  }),capacity);
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  mesh.name='More Weapons FX'; mesh.frustumCulled=false; mesh.count=0; mesh.renderOrder=11;
+  scene.add(mesh);
+  const mat=new T.Matrix4(), rot=new T.Matrix4(), scl=new T.Vector3();
+  function sprite(id,x,y,z,size,a=0,alpha=1,floor=false) {
+    const i=mesh.count;
+    if (i>=capacity || alpha<=0) return;
+    tile.setXYZ(i,id%4,3-Math.floor(id/4),alpha);
+    if (floor) mat.makeRotationX(-Math.PI/2); else mat.makeRotationFromQuaternion(camera.quaternion);
+    if (a) mat.multiply(rot.makeRotationZ(a));
+    mat.scale(scl.set(size,size,1)); mat.setPosition(x,y,z);
+    mesh.setMatrixAt(i,mat); mesh.count++;
+  }
+
+  // ---------------------------------------------------------------- simulation
+  const alive=b=>!b.dying&&!b.ghost;
+  const boss=b=>b.boss||b.isBoss;
+  function hold(b,s,kind){
+    if (boss(b)) s*=.25;
+    if (!(b.holdBorn===b.born&&b.hold>s)) {b.hold=s;b.holdBorn=b.born;}
+    b.holdKind=kind;
+  }
+  function near(x,z,r,f){
+    for (let i=0;i<bills.length;i++){
+      const b=bills[i]; if(!alive(b))continue;
+      const dx=b.x-x,dz=b.z-z,d2=dx*dx+dz*dz,reach=r+b.radius;
+      if (d2<=reach*reach){const d=Math.sqrt(d2);f(b,d?dx/d:1,d?dz/d:0);}
+    }
+  }
+  const bowls=Array.from({length:4},()=>({on:false,x:0,z:0,age:0,tick:0}));
+  const chairs=Array.from({length:6},()=>({on:false,x:0,z:0,dx:0,dz:0,age:0,hit:new Float64Array(slots).fill(-1)}));
+  const zaps=Array.from({length:48},()=>({x:0,z:0,x2:0,z2:0,t:1}));
+  const notes=Array.from({length:OFFICE.loadout.sticky.max},()=>({on:false,x:0,z:0,age:0,armed:-1,a:0}));
+  const blasts=Array.from({length:4},()=>({id:FROST,x:0,z:0,r:0,t:1}));
+  const L=OFFICE.loadout, popR=L.sticky.popRadius/px, noteLife=L.sticky.life/1000, jump=L.replyAll.jump/px;
+  let cas=0, chair=0, reply=0, sticky=0, thermo=0, phonesWait=0, heal=0, zapAt=0, blastAt=0, time=0;
+  function blast(id,r,x=h.x,z=h.z){const b=blasts[blastAt++%blasts.length];b.id=id;b.x=x;b.z=z;b.r=r;b.t=0;}
+  function zap(x,z,x2,z2,delay){const p=zaps[zapAt++%zaps.length];p.x=x;p.z=z;p.x2=x2;p.z2=z2;p.t=-delay;}
+  function reset(){
+    for (const list of [bowls,chairs,notes]) for (const o of list) o.on=false;
+    for (const z of zaps) z.t=1; for (const b of blasts) b.t=1;
+    cas=1.6; chair=.9; reply=.6; sticky=.4; thermo=2.4; phonesWait=0; heal=0; time=0;
+    h.phonesReady=!!h.phones;
+  }
+  reset();
+
+  function tick(dt,target){
+    time+=dt;
+    for (const z of zaps) if (z.t<1) z.t+=dt*3;
+    for (const b of blasts) if (b.t<1) b.t+=dt*2.6;
+
+    // Mom's Spaghetti
+    if (h.casserole && (cas-=dt)<=0) {
+      cas+=h.casMs*h.cd/1000;
+      const n=bowls.find(o=>!o.on)||bowls.reduce((a,o)=>o.age>a.age?o:a);
+      n.on=true;n.x=h.x;n.z=h.z;n.age=0;n.tick=0;
+    }
+    let inBowl=false;
+    for (const o of bowls) {
+      if (!o.on) continue;
+      o.age+=dt; if (o.age>=h.casLife) {o.on=false;continue;}
+      const r=h.casRadius/px;
+      if ((h.x-o.x)**2+(h.z-o.z)**2<=r*r) inBowl=true;
+      if ((o.tick-=dt)<=0) {o.tick+=L.casserole.tick/1000; near(o.x,o.z,r,(b,dx,dz)=>hit(b,'more',h.casDamage,dx*.2,dz*.2,'no'));}
+    }
+    if (inBowl && h.hp<(h.maxHp||OFFICE.player.hp)) {
+      if ((heal+=dt)>=L.casserole.healEvery/1000) {heal=0;h.hp=Math.min(h.maxHp||OFFICE.player.hp,h.hp+L.casserole.heal);effects.ding();}
+    } else heal=0;
+
+    // Headphones recharge
+    if (h.phones && !h.phonesReady && (phonesWait-=dt)<=0) h.phonesReady=true;
+
+    // Rolling Office Chair
+    if (h.chair && target && (chair-=dt)<=0) {
+      chair+=h.chairMs*h.cd/1000;
+      const c=chairs.find(o=>!o.on);
+      if (c) {
+        const dx=target.x-h.x,dz=target.z-h.z,d=Math.hypot(dx,dz)||1;
+        c.on=true;c.x=h.x;c.z=h.z;c.dx=dx/d;c.dz=dz/d;c.age=0;c.hit.fill(-1);
+      }
+    }
+    for (const c of chairs) {
+      if (!c.on) continue;
+      c.age+=dt; if (c.age>=L.chair.life/1000) {c.on=false;continue;}
+      const step=h.chairSpeed/px*dt;
+      if (!room.free(c.x+c.dx*step,c.z+c.dz*step,.12)) {c.on=false;continue;}
+      c.x+=c.dx*step;c.z+=c.dz*step;
+      near(c.x,c.z,L.chair.radius/px,b=>{
+        const id=b.weaponSlot; if (c.hit[id]===b.born) return;
+        c.hit[id]=b.born; hit(b,'more',h.chairDamage,c.dx,c.dz,'remote');
+      });
+    }
+
+    // Reply-All Storm: a chain from the nearest Bill
+    if (h.replyAll && target && (reply-=dt)<=0) {
+      reply+=h.replyMs*h.cd/1000;
+      const seen=new Set(); let cur=target, fx=h.x, fz=h.z;
+      for (let k=0;k<h.replyChains&&cur;k++) {
+        seen.add(cur); zap(fx,fz,cur.x,cur.z,k*.06);
+        const dx=cur.x-fx,dz=cur.z-fz,d=Math.hypot(dx,dz)||1;
+        hit(cur,'more',h.replyDamage,dx/d,dz/d,'cell');
+        fx=cur.x;fz=cur.z;
+        let next=null,best=jump*jump;
+        for (const b of bills) {
+          if (!alive(b)||seen.has(b)||b.hp<=0) continue;
+          const d2=(b.x-fx)**2+(b.z-fz)**2;
+          if (d2<best){best=d2;next=b;}
+        }
+        cur=next;
+      }
+    }
+
+    // Out-of-Office: the slow field follows Artie
+    if (h.ooo) near(h.x,h.z,h.oooRadius/px,b=>{b.slow=boss(b)?Math.max(h.oooSlow,.8):h.oooSlow;b.slowBorn=b.born;b.slowT=.12;});
+
+    // Sticky Notes
+    if (h.sticky && (sticky-=dt)<=0) {
+      sticky+=h.stickyEveryMs*h.cd/1000;
+      for (let k=0;k<h.stickyCount;k++) {
+        const n=notes.find(o=>!o.on)||notes.reduce((a,o)=>o.armed<0&&o.age>a.age?o:a);
+        const a=Math.random()*tau, r=(40+Math.random()*90)/px, x=h.x+Math.cos(a)*r, z=h.z+Math.sin(a)*r;
+        if (!room.free(x,z,.05)) continue;
+        n.on=true;n.x=x;n.z=z;n.age=0;n.armed=-1;n.a=(Math.random()-.5)*.6;
+      }
+    }
+    for (const n of notes) {
+      if (!n.on) continue;
+      n.age+=dt;
+      if (n.armed<0) {
+        if (n.age>=noteLife) {n.on=false;continue;}
+        near(n.x,n.z,22/px,b=>{if(n.armed<0){n.armed=h.stickyMs/1000;hold(b,h.stickyMs/1000,'note');}});
+      } else if ((n.armed-=dt)<=0) {
+        n.on=false; blast(POP,popR,n.x,n.z);
+        near(n.x,n.z,popR,(b,dx,dz)=>hit(b,'more',h.stickyDamage,dx,dz,'no'));
+      }
+    }
+
+    // Thermostat Wars
+    if (h.thermo && (thermo-=dt)<=0) {
+      thermo+=h.thermoMs*h.cd/1000;
+      const r=h.thermoRadius/px; blast(FROST,r);
+      near(h.x,h.z,r,(b,dx,dz)=>{hold(b,h.thermoFreezeMs/1000,'frost');hit(b,'more',h.thermoDamage,dx*.1,dz*.1,'no');});
+    }
+  }
+  // Headphones: called by play.js before a hit lands. True means the bubble ate it.
+  function absorb(){
+    if (!h.phones || !h.phonesReady) return false;
+    h.phonesReady=false; phonesWait=h.phonesMs*h.cd/1000;
+    const r=h.phonesPopRadius/px; blast(BUBBLE,r);
+    near(h.x,h.z,r,(b,dx,dz)=>hit(b,'more',h.phonesPopDamage,dx,dz,'no'));
+    return true;
+  }
+  function draw(){
+    mesh.count=0;
+    for (const o of bowls) {
+      if (!o.on) continue;
+      const f=Math.min(1,o.age*6), fade=Math.min(1,(h.casLife-o.age)*2);
+      sprite(SAUCE,o.x,.03,o.z,2*h.casRadius/px*f,o.age*.3,.9*fade,true);
+      sprite(BOWL,o.x,.32,o.z,.62*f,0,fade);
+      const s=(time*1.3+o.x)%1;
+      sprite(STEAM,o.x+.08*Math.sin(time*3+o.z),.6+s*.5,o.z,.3+s*.25,0,(1-s)*.7*fade);
+    }
+    if (h.ooo) sprite(AWAY,h.x,.04,h.z,2*h.oooRadius/px,time*.15,.85,true);
+    for (const n of notes) {
+      if (!n.on) continue;
+      const fade=n.armed<0?Math.min(1,(noteLife-n.age)*2):1;
+      const pulse=n.armed<0?1:1+.12*Math.sin(time*24);
+      sprite(n.armed<0?NOTE:NOTE2,n.x,.035,n.z,.42*pulse*Math.min(1,n.age*8),n.a,fade,true);
+    }
+    for (const c of chairs) if (c.on) sprite(CHAIR,c.x,.5,c.z,.78,Math.sin(time*18)*.25,Math.min(1,(L.chair.life/1000-c.age)*4));
+    if (h.phones && h.phonesReady) sprite(BUBBLE,h.x,.9,h.z,1.9+.04*Math.sin(time*3),0,.85);
+    for (const z of zaps) {
+      if (z.t<0||z.t>=1) continue;
+      const a=1-z.t;
+      if (z.x!==z.x2||z.z!==z.z2) {
+        const ang=Math.atan2(-(z.z2-z.z)*.6,(z.x2-z.x)+(z.z2-z.z)*.3);
+        for (let k=1;k<=3;k++) sprite(ZAP,z.x+(z.x2-z.x)*k/4,.8,z.z+(z.z2-z.z)*k/4,.4,ang,a);
+        sprite(MAIL,z.x2,1+.3*z.t,z.z2,.46,0,a);
+      }
+    }
+    for (const b of blasts) {
+      if (b.t>=1) continue;
+      const t=b.t, d=2*b.r*(1-(1-t)**3);
+      sprite(b.id,b.x,b.id===POP?.5:.08,b.z,b.id===POP?.6*(1+t):d,0,1-t*t,b.id!==POP);
+    }
+    for (const b of bills) {
+      if (b.dying||!(b.hold>0&&b.holdBorn===b.born)) continue;
+      if (b.holdKind==='frost') sprite(FLAKE,b.x,1.15*b.size,b.z,.32,time*2,Math.min(1,b.hold*3));
+    }
+    tile.needsUpdate=true;
+    mesh.visible=mesh.count>0;
+    if (mesh.visible) mesh.instanceMatrix.needsUpdate=true;
+  }
+  return {tick,draw,reset,absorb};
+};

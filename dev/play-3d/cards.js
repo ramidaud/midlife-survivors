@@ -6,6 +6,15 @@ window.createDeck=function(hero,params,meta) {
     jokeMs:2200,jokeRadius:130,jokeDamage:2,noRadius:140,noPush:110,noDamage:1,
     remoteMs:1900,remoteRange:300,remoteDamage:2,remoteCount:1,
     sheetCount:2,sheetRadius:78,sheetDamage:1,podMs:1400,podDamage:2,pierce:3});
+  // Dec 15: the seven loadout weapons, starting numbers in data.js (OFFICE.loadout).
+  const L=OFFICE.loadout;
+  Object.assign(s,{casMs:L.casserole.every,casRadius:L.casserole.radius,casDamage:L.casserole.damage,casLife:L.casserole.life/1000,
+    phonesMs:L.headphones.recharge,phonesPopRadius:L.headphones.popRadius,phonesPopDamage:L.headphones.popDamage,
+    chairMs:L.chair.every,chairSpeed:L.chair.speed,chairDamage:L.chair.damage,
+    replyMs:L.replyAll.every,replyChains:L.replyAll.chains,replyDamage:L.replyAll.damage,
+    oooRadius:L.ooo.radius,oooSlow:L.ooo.slow,
+    stickyEveryMs:L.sticky.every,stickyCount:L.sticky.count,stickyMs:L.sticky.stick,stickyDamage:L.sticky.damage,
+    thermoMs:L.thermo.every,thermoRadius:L.thermo.radius,thermoFreezeMs:L.thermo.freeze,thermoDamage:L.thermo.damage});
   if(meta)applyBenefits(s,meta);
   const pool=[], ranks=Object.create(null), weapons=Object.create(null);
   function card(id,name,text,max,needs,apply) {
@@ -15,14 +24,14 @@ window.createDeck=function(hero,params,meta) {
     return c;
   }
   function unlock(key,id,title,text) {
-    weapons[key]=card(id,title,text,1,null,()=>{s[key]=true;});
+    weapons[key]=card(id,title,text,1,null,()=>{s[key]=true; if (key==='dadJoke') s.jokeAnnounce=true;});
   }
   card('extraShot','Extra Shot','Coffee fires 18% faster.',4,null,()=>s.interval=Math.max(160,round(s.interval*.82)));
   card('darkRoast','Dark Roast','Coffee deals +1 damage per splash.',4,null,()=>s.damage++);
   card('longPour','Long Pour','Coffee flies 25% farther.',3,null,()=>s.range=round(s.range*1.25));
   unlock('dadJoke','unlockJoke','Dad Joke','Blast nearby Bills with a punchline and make them stagger.');
   card('louderGroan','Louder Groan','Dad Joke hits a wider crowd 8% sooner for +1 damage.',4,'dadJoke',()=>{
-    s.jokeRadius=round(s.jokeRadius*1.2); s.jokeMs=Math.max(1000,round(s.jokeMs*.92)); s.jokeDamage++;
+    s.jokeRadius=round(s.jokeRadius*1.2); s.jokeMs=Math.max(1000,round(s.jokeMs*.92)); s.jokeDamage++; s.jokeAnnounce=true;
   });
   unlock('wordNo','unlockNo','The Word “No.”','A teal shockwave shoves nearby Bills away and deals light damage.');
   card('firmBoundaries','Firm Boundaries','Shove harder and farther. Ranks 2 and 4 add +1 damage.',4,'wordNo',r=>{
@@ -41,11 +50,46 @@ window.createDeck=function(hero,params,meta) {
   card('playbackSpeed','Playback Speed','Fire 15% faster for +1 damage and pierce one more Bill.',4,'podcast',()=>{
     s.podMs=Math.max(450,round(s.podMs*.85)); s.podDamage++; s.pierce++;
   });
+  // Dec 15: the loadout weapons (src/data/loadout.js). Evolutions wait, like the rest of 3D.
+  const mult=(v,k,min=0)=>Math.max(min,round(v*k));
+  unlock('casserole','unlockCasserole',"Mom’s Spaghetti",'Drops a bowl of spaghetti. It burns Bills that walk in, and standing in it heals you.');
+  card('secondHelping','Second Helping','A bigger bowl, +1 damage, and it comes out 10% sooner.',4,'casserole',()=>{
+    s.casRadius=mult(s.casRadius,1.15); s.casDamage++; s.casMs=mult(s.casMs,.9,2000);
+  });
+  unlock('phones','unlockPhones','Noise-Cancelling Headphones','A bubble blocks the next hit, then pops in a wave that hurts everything nearby. It recharges.');
+  card('activeNoise','Active Noise Cancelling','Recharges 15% faster. The pop is wider and hits +2 harder.',4,'phones',()=>{
+    s.phonesMs=mult(s.phonesMs,.85,4000); s.phonesPopRadius=mult(s.phonesPopRadius,1.12); s.phonesPopDamage+=2;
+  });
+  unlock('chair','unlockChair','Rolling Office Chair','Launches a chair at the nearest Bill. It bowls through everything in its path.');
+  card('wd40','WD-40 the Wheels','The chair rolls 20% faster and farther, +1 damage, and launches 8% sooner.',4,'chair',()=>{
+    s.chairSpeed=mult(s.chairSpeed,1.2); s.chairDamage++; s.chairMs=mult(s.chairMs,.92,900);
+  });
+  unlock('replyAll','unlockReplyAll','Reply-All Storm','An email zaps the nearest Bill, then jumps to 3 more.');
+  card('ccEveryone','CC Everyone','Jumps to 1 more Bill, +1 damage, and sends 8% sooner.',4,'replyAll',()=>{
+    s.replyChains++; s.replyDamage++; s.replyMs=mult(s.replyMs,.92,800);
+  });
+  unlock('ooo','unlockOoo','Out-of-Office Reply','An “Away” field around you. Bills inside move at about half speed.');
+  card('extendedLeave','Extended Leave','The field is 15% wider and slows a little more.',4,'ooo',()=>{
+    s.oooRadius=mult(s.oooRadius,1.15); s.oooSlow=Math.max(.3,s.oooSlow-.05);
+  });
+  unlock('sticky','unlockSticky','Sticky Notes','Leaves notes on the floor. A Bill that steps on one gets stuck, then it pops.');
+  card('bulkPack','Bulk Pack','One more note per drop, +1 damage, and notes hold Bills longer.',4,'sticky',()=>{
+    s.stickyCount++; s.stickyDamage++; s.stickyMs=mult(s.stickyMs,1.15);
+  });
+  unlock('thermo','unlockThermo','Thermostat Wars','Someone cranked the AC. A cold snap freezes everything near you.');
+  card('crankAc','Crank It to 62','The cold snap is 15% wider, freezes 20% longer, and comes 8% sooner.',4,'thermo',()=>{
+    s.thermoRadius=mult(s.thermoRadius,1.15); s.thermoFreezeMs=mult(s.thermoFreezeMs,1.2); s.thermoMs=mult(s.thermoMs,.92,3000);
+  });
+  const late=new Set(pool.slice(pool.findIndex(c=>c.id==='unlockCasserole')).map(c=>c.id));
   card('comfyShoes','Comfortable Shoes','Move 14% faster with arch support.',3,null,()=>s.speed=round(s.speed*1.14));
   card('goodSleep',"Good Night’s Sleep",'All weapons fire 14% faster.',3,null,()=>s.cd*=.86);
   card('readingGlasses','Reading Glasses','Pull in gems from 35% farther away.',3,null,()=>s.magnet=round(s.magnet*1.35));
 
-  function eligible(c) {return ranks[c.id]<c.max && (!c.needs || s[c.needs]);}
+  // Hands full (src/data/loadout.js weaponSlots): Coffee plus five more, so a run can't hold them all.
+  const slotsMax=L.slots;
+  const held=()=>1+Object.keys(weapons).filter(k=>s[k]).length;
+  const isUnlock=c=>c.max===1&&!c.needs&&Object.values(weapons).includes(c);
+  function eligible(c) {return ranks[c.id]<c.max && (!c.needs || s[c.needs]) && !(isUnlock(c) && held()>=slotsMax && !allowAll);}
   function take(c) {if (eligible(c)) c.apply(++ranks[c.id]);}
   // Weapon level 1 is the unlock. Coffee has three independent tracks.
   function give(key,n) {
@@ -59,10 +103,14 @@ window.createDeck=function(hero,params,meta) {
       while (ranks[c.id]<target && eligible(c)) take(c);
     }
   }
-  if (params.get('weapons')==='all'||params.get('diag')==='1') {
+  // ?weapons=all is a dev switch and ignores the six-slot limit. ?diag=1 keeps the original
+  // five, so the iPhone gate still compares like with like.
+  let allowAll=params.get('weapons')==='all';
+  if (allowAll||params.get('diag')==='1') {
     give('coffeeSplash',5);
-    for (const key in weapons) give(key,5);
+    for (const key of allowAll?Object.keys(weapons):['dadJoke','wordNo','remote','spreadsheet','podcast']) give(key,5);
   }
+  allowAll=false;
   for (const item of (params.get('give')||'').split(',')) {
     const [id,n='1']=item.split(':');
     give(id,Math.floor(Number(n)));
@@ -80,10 +128,11 @@ window.createDeck=function(hero,params,meta) {
     out.picks=choosing?picks.map(c=>c.id||c.name):[];
   }
   function validRanks(ranks){
-    return pool.every(c=>Number.isInteger(ranks[c.id])&&ranks[c.id]>=0&&ranks[c.id]<=c.max);
+    // Cards added later (Dec 15 loadout weapons) are simply unranked in an older save.
+    return pool.every(c=>ranks[c.id]===undefined&&late.has(c.id)||Number.isInteger(ranks[c.id])&&ranks[c.id]>=0&&ranks[c.id]<=c.max);
   }
   function restore(s){
-    for(const c of pool)ranks[c.id]=s.ranks[c.id];
+    for(const c of pool)ranks[c.id]=s.ranks[c.id]||0;
     savedPicks=s.picks;
   }
   function deal(buttons,reroll=false) {
@@ -94,7 +143,8 @@ window.createDeck=function(hero,params,meta) {
       const fresh=choices.filter(c=>!picks.includes(c));
       if(fresh.length>=3)choices.splice(0,choices.length,...fresh);
     }
-    const starter=c=>c.max===1 && c!==weapons.wordNo;
+    // Good first pick: a damage weapon, not a shield, slow or healing one.
+    const starter=c=>c.max===1 && !['wordNo','phones','ooo','thermo','casserole'].some(k=>c===weapons[k]);
     const first=!Object.keys(weapons).some(key=>s[key]) && choices.some(starter);
     picks.length=0;
     buttons.forEach((button,i)=>{

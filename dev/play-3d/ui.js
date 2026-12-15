@@ -79,7 +79,15 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     ['wordNo','The Word “No.”','M12 2a10 10 0 1 1-.01 0 M5 5l14 14'],
     ['remote','TV Remote','M6 2h12v20H6z M9 6h2m2 0h2m-6 5h6m-6 5h6'],
     ['spreadsheet','Spreadsheet','M2 3h20v18H2z M2 9h20M2 15h20M9 3v18M16 3v18'],
-    ['podcast','Podcast at 2x','M9 4q3-4 6 0v8q-3 4-6 0z M5 10q0 15 14 0M12 18v4']
+    ['podcast','Podcast at 2x','M9 4q3-4 6 0v8q-3 4-6 0z M5 10q0 15 14 0M12 18v4'],
+    // Dec 15: the loadout weapons (weapons-more.js)
+    ['casserole','Mom’s Spaghetti','M3 11h18q0 8-9 8t-9-8z M8 8q1-3 0-5m4 5q1-3 0-5m4 5q1-3 0-5'],
+    ['phones','Noise-Cancelling Headphones','M4 15v-3a8 8 0 0 1 16 0v3 M3 14h4v7H3z M17 14h4v7h-4z'],
+    ['chair','Rolling Office Chair','M7 3h10v9H7z M5 12h14v3H5z M12 15v4 M6 21l6-2 6 2'],
+    ['replyAll','Reply-All Storm','M2 5h20v14H2z M2 5l10 8 10-8'],
+    ['ooo','Out-of-Office Reply','M3 13l18-7-5 14-4-6z M12 14l9-8'],
+    ['sticky','Sticky Notes','M4 4h16v11l-5 5H4z M15 20v-5h5 M8 9h8'],
+    ['thermo','Thermostat Wars','M12 2v20 M3 7l18 10 M3 17l18-10 M9 4l3 3 3-3 M9 20l3-3 3 3']
   ];
   function icon(path) {
     return '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="'+path+'"/></svg>';

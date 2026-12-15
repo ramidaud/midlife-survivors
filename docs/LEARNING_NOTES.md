@@ -940,3 +940,6 @@ A hold-to-finish action is a timer that only counts while you meet a condition. 
 ## Word timestamps: cutting one take into many clips (Dec 15, voice jokes)
 Recording each joke on its own would mean 277 separate takes. Instead, each hero read 5 to 10 jokes in one go with a long pause between them. ElevenLabs also sends back a list saying when every word starts and ends, so the cutter knows exactly where joke 3 begins and ends, and slices there with a little room on each side. Then every clip is leveled to the same loudness (-16 LUFS, a standard for speech), so no hero shouts louder than another.
 
+
+## Status effects: a number the enemy checks every frame (Dec 15, weapons in 3D)
+A slow or a freeze isn't a special kind of enemy. It's a small note stuck on the Bill: "hold still for 1.6 s" or "move at 55% speed for now." Every frame the Bill reads its notes before it walks, multiplies its step by the slow, or skips the step if it's held, and counts the note's timer down. When the timer hits zero the note falls off. Because the note also remembers which Bill it was written for, a recycled Bill that respawns never inherits an old freeze.
