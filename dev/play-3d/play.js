@@ -275,6 +275,28 @@
   const spareGems=Array.from({length:capacity},()=>({}));
   // Step 4: shared combat and rendering pools.
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects);
+  // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.
+  const bits=createTaskBits(room);
+  const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:!!test||preview||params.get('diag')==='1',
+    reward(e,prop,P){
+      const spot={x:hero.x,z:hero.z,t:mix.gem};
+      if(e.reward==='coins')for(const o of [-30,-15,0,15,30])drop(spot,0,1,o);
+      else if(e.reward==='snack')loot.spawn('pizza',hero.x+(prop.x-hero.x)*.35,hero.z+(prop.z-hero.z)*.35);
+      else if(e.reward==='heal')hero.hp=Math.min(hero.maxHp||player.hp,hero.hp+3);
+      // Bonus XP rides in one gem: half a level, or a whole level plus half for the roadmap.
+      const value=Math.ceil(hero.need*P.xpLevelFrac+(e.reward==='level'?Math.max(1,hero.need-hero.xp):0));
+      drop(spot,0,0,0);
+      const g=gems[gems.length-1];if(g&&!g.coin)g.value=value/(hero.xpMult||1);
+      effects.ding();
+    },
+    defeatNear(x,z,radius){
+      for(const b of bills){
+        if(b.dying||b.boss||b.isBoss)continue;
+        const dx=b.x-x,dz=b.z-z,d=Math.hypot(dx,dz);
+        if(d>radius)continue;
+        run.pay(b);effects.defeat(b);b.kx=(d?dx/d:1)*3;b.kz=(d?dz/d:0)*3;
+      }
+    }});
   const stones=new T.InstancedMesh(new T.OctahedronGeometry(gem.size/pixels),
     new T.MeshToonMaterial({gradientMap:room.toonSteps}),capacity);
   stones.frustumCulled=false;stones.count=0;
@@ -389,16 +411,30 @@
     weapons.tick(dt,nearest,D.noEvents);
     breaches(dt);
     collect(dt);
+    errands.tick(dt);
   }
   // Breakable walls (breaches.js): Artie can shoulder into one, and a smashed
   // wall pays out a few coins and maybe a treat.
   const walls=room.gates.filter(g=>g.breach);
+  let pounding=false, poundBeat=0;
   function breaches(dt) {
+    pounding=false;
     for (const g of walls) {
       if (!g.open) {
         if (hero.pushing && !D.noEvents) {
           const dx=Math.max(Math.abs(hero.x-g.x)-g.w/2,0), dz=Math.max(Math.abs(hero.z-g.z)-g.d/2,0);
-          if (Math.hypot(dx,dz)<body.heroRadius+.12) room.damageBreach(g,OFFICE_BREACHES.shove*dt);
+          if (Math.hypot(dx,dz)<body.heroRadius+.25) { // generous: a big step at low fps can stop short of the panel
+            room.damageBreach(g,OFFICE_BREACHES.shove*dt);
+            // Artie pounds on it: face the wall, lean in on a beat, kick up drywall dust.
+            const wx=clamp(hero.x,g.x-g.w/2,g.x+g.w/2), wz=clamp(hero.z,g.z-g.d/2,g.z+g.d/2);
+            hero.face=Math.atan2(wx-hero.x,wz-hero.z);
+            hero.task='pound'; pounding=true;
+            if((poundBeat+=dt*3.2)>=1){
+              poundBeat-=1;
+              for(let i=0;i<3;i++)bits.emit('dust',wx+(Math.random()-.5)*.3,.9+Math.random()*.5,wz+(Math.random()-.5)*.3,
+                (hero.x-wx)*1.5+(Math.random()-.5),.4,(hero.z-wz)*1.5+(Math.random()-.5));
+            }
+          }
         }
         continue;
       }
@@ -410,6 +446,7 @@
       const kinds=['pack','jolt','pto'];
       loot.spawn(kinds[Math.floor(Math.random()*kinds.length)],g.x,g.z+.6);
     }
+    if (!pounding && hero.task==='pound') {hero.task=null;poundBeat=0;}
   }
   function collect(dt) {
     for (let i=gems.length-1;i>=0;i--) {
@@ -424,7 +461,7 @@
       effects.ding();
       if(g.coin)run.ledger.collect(g.coin,run.age);
       else if (!test && !preview){
-        hero.xpFrac+=g.value*hero.xpMult;
+        hero.xpFrac+=g.value*hero.xpMult*(hero.checkedOff>0?OFFICE_ERRANDS.payoff.xp:1); // errand CHECKED OFF
         const whole=Math.floor(hero.xpFrac);
         hero.xp+=whole;hero.xpFrac-=whole;
       }
@@ -533,11 +570,11 @@
     }
     // Step 4: refill simultaneous defeats in fixed-count benchmarks only.
     for (let i=bills.length;i<test;i++) spawnBill(true);
-    effects.tick(dt);room.tick(dt);
+    effects.tick(dt);room.tick(dt);bits.tick(dt);
     rig.tick(hero,dt,celebration>0);
   }
   function draw() {
-    crowd.draw(D.titleCast||bills);drawLoot(); // Step 8
+    crowd.draw(D.titleCast||bills);drawLoot();bits.draw(); // Step 8
     look.render(D.blank?empty:scene,hero,D); // Diorama
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
@@ -549,7 +586,7 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    loot.reset();resetGates(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    loot.reset();resetGates();errands.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
@@ -669,7 +706,7 @@
   let contextLosses=0;
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
-  window.PLAY={get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={errands,bits,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

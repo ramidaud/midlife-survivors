@@ -42,7 +42,11 @@ window.createArtie = function({scene}, game) {
   const shows = ['Show-Flex', 'Show-Aim', 'Show-Blow', 'Show-Shuffle'].filter(n => actions[n]);
   for (const n of shows) { actions[n].setLoop(T.LoopOnce, 1); actions[n].clampWhenFinished = true; }
   let show = actions[shows[0]], lastShow;
-  const baked = new Set([...Object.values(idles), actions.Jog, actions.Sprint, ...shows.map(n => actions[n])]);
+  // Task clips (Codex, Task-Pound / Task-Printer / ...): loop while the task runs.
+  const tasks = {};
+  for (const c of game.animations) if (c.name.startsWith('Task-')) tasks[c.name.slice(5).toLowerCase()] = actions[c.name];
+  let task = null;
+  const baked = new Set([...Object.values(idles), actions.Jog, actions.Sprint, ...shows.map(n => actions[n]), ...Object.values(tasks)]);
   let bag = [], idle = 'Idle';
   function pick(list, previous) {
     if (!bag.length) bag = list.slice();
@@ -52,9 +56,10 @@ window.createArtie = function({scene}, game) {
     return name;
   }
   function act(name) {
-    return name === 'Idle' ? idles[idle] : name === 'Level-up' ? level : name === 'Show' ? show : actions[name];
+    return name === 'Idle' ? idles[idle] : name === 'Level-up' ? level : name === 'Show' ? show : name === 'Task' ? task : actions[name];
   }
-  let current, lastCheer;
+  let current, lastCheer, taskTime = 0, tilt = 0;
+  root.rotation.order = 'YXZ'; // lean in Artie's own frame, then turn
   // Walk and Jog swap at the same foot phase, and warp their cadence through
   // the 0.2 s fade so the planted foot doesn't skate (Codex job 1 notes).
   const strides = {Walking: 1, Jog: 1, Sprint: 1};
@@ -121,11 +126,24 @@ window.createArtie = function({scene}, game) {
     const showing = current === 'Show' && show.time < show.getClip().duration - .15;
     const wantShow = shows.length && hero.showOff && current === 'Idle';
     if (hero.showOff && (wantShow || hero.walking || celebrating)) hero.showOff = false;
-    play(celebrating && level.isRunning() ? 'Level-up' : hero.walking && !celebrating ?
+    const wantTask = hero.task && tasks[hero.task] && !hero.walking && !celebrating;
+    if (wantTask && current === 'Task' && task !== tasks[hero.task]) play('Idle');
+    if (wantTask) task = tasks[hero.task];
+    play(wantTask ? 'Task' : celebrating && level.isRunning() ? 'Level-up' : hero.walking && !celebrating ?
       (hero.drink>0 ? 'Sprint' : hero.jogging ? 'Jog' : 'Walking') : showing || wantShow ? 'Show' : 'Idle');
     if (current === 'Idle') shuffle();
     root.position.set(hero.x,0,hero.z);
     root.rotation.y = hero.face;
+    // Tasks (errands, pounding a wall). Codex's Task-<name> clips replace this stand-in:
+    // until then Artie leans into the work on a beat over his idle.
+    taskTime = hero.task ? taskTime + dt : 0;
+    const lean = !hero.task || hero.walking || tasks[hero.task] ? 0 : hero.task === 'pound' ?
+      .06 + .2 * Math.max(0, Math.sin(taskTime * 3.2 * 2 * Math.PI)) ** 2 :
+      .1 + .05 * Math.sin(taskTime * 1.6 * 2 * Math.PI);
+    tilt += (lean - tilt) * Math.min(1, dt * 18);
+    root.rotation.x = tilt;
+    root.position.x += Math.sin(hero.face) * tilt * .35;
+    root.position.z += Math.cos(hero.face) * tilt * .35;
     mixer.update(dt);
     for(let i=0;i<surprised.length;i++){
       const face=surprised[i];
