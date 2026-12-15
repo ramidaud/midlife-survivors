@@ -3049,3 +3049,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Hits, paper rips, gems and coins now wait for the music's next sixteenth note, never more than about 130 ms, with at most 3 of one sound on the same note.
 - Gem and coin streaks climb the playing song's own scale, retuned from each recording's measured note. Getting hurt never waits.
 - Sound style Classic in Options still gives the old sound to compare. V. 2.48.2.
+
+## Dec 15: beat audio step 3, music in the 3D office (Claude, Rami)
+- The 3D office finally has music: the title song on the title screen, then the office tracks by age (calm, busy at 50, chaos at 58).
+- It runs on the same beat clock as the 2D game, so songs loop with no seam and change on a bar line.
+- The music dips under menus and level-up cards, goes quiet on the results screen, and the Settings sound switch mutes it. V. 2.48.3.

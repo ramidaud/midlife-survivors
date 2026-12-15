@@ -613,6 +613,7 @@
     camera:{get:()=>zoom,set:setZoom},
     keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9
+  const music=createMusic3D({effects,ui,run}); // Beat audio step 3: the 2D game's tracks, on the beat clock
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
   window.PLAY_PERF_END=perf.end;
@@ -725,7 +726,7 @@
   let contextLosses=0;
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
-  window.PLAY={errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={music,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

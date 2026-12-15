@@ -2527,3 +2527,21 @@ At FULL, a small enemy that touches Dale gets shoved away and stands there for a
 | 2nd | E-flat | a little faster |
 | 3rd | F | faster again |
 | a pause | back to C | the chain starts over |
+
+## Chapter: One clock, two games (2026-12-15)
+```
+            src/data/music.js  (tempos, loops, keys)
+                     |
+              src/beat.js  (where are the beats?)
+               /                    \
+   2D game: src/music.js        3D game: dev/play-3d/music.js
+   2D sounds: src/sfx.js        3D sounds: defeats.js (step 4)
+```
+| Screen in 3D | Music |
+|---|---|
+| Title | title song |
+| A shift, age 40 to 49 | office calm |
+| Age 50 to 57 | office busy |
+| 58 and up | office chaos |
+| Menu or level-up card | same song, quieter |
+| Results | fades out |
