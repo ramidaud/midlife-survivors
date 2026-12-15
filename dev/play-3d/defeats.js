@@ -231,6 +231,7 @@ window.createDefeats = function(room) {
   let muted=false,bus;
   function sound(on) {
     muted=!on;
+    if (!on) hush();
     if (on) audioInit();
     if (bus) bus.gain.value=on?1:0;
   }
@@ -414,7 +415,33 @@ window.createDefeats = function(room) {
   function pickup(){
     if(ac)tone(ac.currentTime,540,820,.095,.07);
   }
-  return {leave,pickup,sound,ring, fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
+  // Dec 15: recorded voice clips (Dad Jokes). One at a time, through the same muted bus.
+  // A pause or mute cancels a clip that is still loading or playing.
+  const clips={};
+  let clipSrc=null, clipGen=0;
+  function hush(){
+    clipGen++;
+    try{if(clipSrc)clipSrc.stop();}catch(e){}
+    clipSrc=null;
+  }
+  function clip(url){
+    if(muted||!ac||ac.state!=='running'||clipSrc)return false;
+    const gen=++clipGen;
+    const go=buf=>{
+      if(gen!==clipGen||muted)return;
+      const src=ac.createBufferSource(), g=ac.createGain();
+      src.buffer=buf; g.gain.value=.95;
+      src.connect(g).connect(bus);
+      src.onended=()=>{if(clipSrc===src)clipSrc=null;};
+      clipSrc=src; src.start();
+    };
+    if(clips[url]){go(clips[url]);return true;}
+    fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))
+      .then(a=>new Promise((res,rej)=>ac.decodeAudioData(a,res,rej)))
+      .then(b=>{clips[url]=b;go(b);}).catch(()=>{});
+    return true;
+  }
+  return {leave,pickup,sound,ring, fragment, audioInit, pop, ding, defeat, finish, clip, hush, tick(dt) {
     uTime.value = now += dt;
     if (reactions) {
       reactions.tick(dt);

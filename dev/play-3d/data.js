@@ -35,6 +35,17 @@ window.OFFICE = {
     // docs/plans/artie-moves.md: seconds walking clean, speed, stop grace // player.js PLAYER speed, maxHp, hurtCooldownMs, size
   bill: {speed:84, hp:3, damage:1, size:24}, // enemies.js ENEMIES.bill
   coffee: {every:650, speed:440, range:480, damage:1, size:12}, // weapons.js WEAPONS.coffeeSplash
+  // Dec 15: the seven loadout weapons (weapons.js WEAPONS.casserole ... thermostat). Pixels and ms.
+  loadout: {
+    casserole:{every:5200, life:4500, radius:54, damage:1, tick:500, healEvery:1500, heal:1},
+    headphones:{recharge:14000, popRadius:150, popDamage:3},
+    chair:{every:2600, speed:360, life:1500, damage:3, radius:18},
+    replyAll:{every:2000, chains:4, jump:170, damage:2},
+    ooo:{radius:120, slow:.55},
+    sticky:{every:1500, count:2, stick:1500, popRadius:50, damage:2, life:9000, max:10},
+    thermo:{every:7000, radius:150, freeze:1600, damage:1},
+    slots:6 // loadout.js LOADOUT.weaponSlots: Coffee plus five more
+  },
   gem: {xp:1, size:10, color:0x5fb3f0, radius:110, speed:380}, // pickups.js PICKUPS.wisdomGem
   level: {first:8, growth:1.35, step:4}, // pickups.js LEVELING firstLevelXp, growth, stepXp
   // Step 3. modes.js RUN_MODES.midlife, enemies.js ENEMIES and SPAWNING.waves

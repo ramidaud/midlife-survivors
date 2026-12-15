@@ -37,7 +37,9 @@ Things only Rami can do. Claude adds items as they come up and checks them off w
 - [x] Rami: play the jog. Then Codex job 2 (idle and level-up variety), then job 3 (show-offs) (all live Dec 15; Sprint waits for the energy drink)
 - [x] Hero voices for the Dad Jokes: four ElevenLabs voices, 277 clips, playing in the 2D game (V2.47.4, Dec 15)
 - [ ] Rami: play a run with each hero and listen. Too loud? Any line that sounds off?
-- [ ] Later: voices for tips, the victory line and Ben's reboot (clips already recorded), and for the 3D game
+- [ ] Later: voices for tips, the victory line and Ben's reboot (clips already recorded)
+- [x] 3D game: Dad Joke bubbles in Artie's recorded voice, plus the seven loadout weapons with their upgrades, six to a run (V2.47.5, Dec 15)
+- [ ] Rami: play the 3D build with the new weapons. Which feel good, which feel weak? (evolutions and the Lounge's Mic Drop and Say Cheese come later)
 
 **From the Nov 14 drive (Rami by voice)**
 - [ ] "Talk about it" button on each memo, linking to Substack comments and Discord (no on-page comments yet)

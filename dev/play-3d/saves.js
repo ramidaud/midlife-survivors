@@ -5,6 +5,10 @@ const SHIFT_STATS=('x z face hp maxHp speed interval damage range magnet cd '+
   'sheetCount sheetRadius sheetDamage podMs podDamage pierce level xp xpFrac xpMult need coinMult '+
   'rerolls revives score clock clean still unhit showGap drink').split(' ');
 const SHIFT_WEAPONS=['dadJoke','wordNo','remote','spreadsheet','podcast'];
+// Dec 15: the loadout weapons. Optional, so a shift saved before them still resumes.
+const SHIFT_MORE=('casserole phones chair replyAll ooo sticky thermo casMs casRadius casDamage phonesMs phonesPopRadius '+
+  'phonesPopDamage chairMs chairSpeed chairDamage replyMs replyChains replyDamage oooRadius oooSlow stickyEveryMs '+
+  'stickyCount stickyMs stickyDamage thermoMs thermoRadius thermoFreezeMs thermoDamage').split(' ');
 function validShift(s){
   const numbers=(obj,keys)=>keys.every(k=>Number.isFinite(obj?.[k]));
   const age=n=>Number.isInteger(n)&&n>=40&&n<=110;
@@ -51,6 +55,7 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
       const h=saved.hero;
       for(const k of SHIFT_STATS)hero[k]=h[k];
       for(const k of SHIFT_WEAPONS)hero[k]=h[k];
+      for(const k of SHIFT_MORE)if(typeof h[k]==='boolean'||Number.isFinite(h[k]))hero[k]=h[k];
       hero.seniorityDmg=h.seniorityDmg;
       hero.kills.length=0;
       for(const t of h.kills)hero.kills.push(t);
@@ -64,6 +69,7 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
     const h=out.hero;
     for(const k of SHIFT_STATS)h[k]=hero[k];
     for(const k of SHIFT_WEAPONS)h[k]=!!hero[k];
+    for(const k of SHIFT_MORE)h[k]=typeof hero[k]==='number'?hero[k]:!!hero[k];
     h.seniorityDmg=hero.seniorityDmg||1;h.kills=hero.kills;
     run.save(out.run);career.saveShift(out.shift);loot.save(out.loot);
     getDeck().save(out.deck,out.promoting);

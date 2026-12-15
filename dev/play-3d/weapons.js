@@ -1,6 +1,6 @@
 // Step 4. Timings and reach from src/data/weapons.js, contact windows from
 // src/weapons_extra.js. The simulation uses metres and seconds.
-window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
+window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   const {pixels,coffee,mix}=OFFICE, h=hero, fx=createWeaponFX(room,rig,hero,effects);
   const tau=2*Math.PI;
   let now=0, angle=0, heading=Math.PI/2, cells=0;
@@ -32,9 +32,10 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
       return p;
     }
   }
-  function hit(b,kind,damage,dx,dz) {
+  // look: which hit spark to show (the loadout weapons borrow the existing ones).
+  function hit(b,kind,damage,dx,dz,look=kind) {
     if (room.reactions) room.reactions.hit(b,dx,dz);
-    fx.hit(kind,b.x,b.z,dx,dz);
+    fx.hit(look,b.x,b.z,dx,dz);
     b.flash=mix.flash;
     if (h.checkedOff>0) damage*=OFFICE_ERRANDS.payoff.damage; // errand CHECKED OFF
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
@@ -97,6 +98,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
     }
     if (h.dadJoke && (joke-=dt)<=0) {
       pulse('joke',h.jokeRadius/pixels,h.jokeDamage); joke+=Math.round(h.jokeMs*h.cd)/1000;
+      if (jokes) jokes.pulse();
     }
     if (h.wordNo && (no-=dt)<=0) {
       pulse('no',h.noRadius/pixels,h.noDamage); no+=Math.round(3200*h.cd)/1000;
@@ -143,13 +145,17 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
     }
     if ((k==='coffee' && p.dist>=h.range)||(k==='pod' && p.age>=1.3)) p.kind='';
   }
+  // Dec 15: the seven loadout weapons from the 2D game (weapons-more.js).
+  const more=createMoreWeapons(room,h,bills,reserve.length,hit,effects);
   function tick(dt,target,disabled) {
     fx.tick(dt);
+    if (jokes) jokes.tick();
     if (disabled) {
       for (let i=0;i<pool.length;i++) pool[i].kind='';
       cells=0;
       return;
     }
+    more.tick(dt,target);
     now+=dt; angle+=3.4*dt;
     if (angle>=tau) {
       angle-=tau;
@@ -164,6 +170,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
     now=angle=brew=0; heading=Math.PI/2;
     joke=h.dadJoke ? .8 : 0; no=h.wordNo ? 1.22 : 0;
     remote=h.remote ? .22 : 0; podcast=h.podcast ? .48 : 0;
+    more.reset(); if (jokes) jokes.reset();
   }
-  return {tick,reset,draw:()=>fx.draw(pool)};
+  return {tick,reset,absorb:more.absorb,draw:()=>{fx.draw(pool);more.draw();}};
 };

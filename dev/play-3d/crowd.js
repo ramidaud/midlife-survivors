@@ -121,7 +121,11 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
           }
       // The telegraphed line is locked even when the crowd pushes sideways.
       if (phone && b.charge) {dx=b.vx; dz=b.vz;}
-      const scale=dt*b.stride/pixels/Math.max(1,Math.sqrt(dx*dx+dz*dz));
+      // Dec 15: Sticky Notes and Thermostat Wars hold a Bill in place; Out-of-Office slows it (weapons-more.js).
+      const held=b.hold>0 && b.holdBorn===b.born, slowed=b.slowT>0 && b.slowBorn===b.born;
+      if (held) b.hold-=dt;
+      if (slowed) b.slowT-=dt;
+      const scale=held ? 0 : dt*b.stride/pixels/Math.max(1,Math.sqrt(dx*dx+dz*dz))*(slowed?b.slow:1);
       // Step 4: stagger through the normal gait and collision path.
       if (b.stagger>0 && b.staggerBorn===b.born) {
         const t=Math.min(dt,b.stagger);

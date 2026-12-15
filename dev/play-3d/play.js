@@ -274,7 +274,9 @@
   let looseGems=0;
   const spareGems=Array.from({length:capacity},()=>({}));
   // Step 4: shared combat and rendering pools.
-  const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects);
+  // Dec 15: Dad Joke bubbles with the hero's own recorded voice (jokes.js).
+  const jokes=createJokes(hero,run,effects);
+  const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
   // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.
   const bits=createTaskBits(room);
   const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:!!test||preview||params.get('diag')==='1',
@@ -385,6 +387,8 @@
   const ping={kind:'groupChat'};
   function hurt(b) {
     if(loot.shield)return false;
+    // Noise-Cancelling Headphones (weapons-more.js): the bubble eats the hit and pops.
+    if(weapons.absorb()){hero.mercy=player.mercy/1000;return false;}
     if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
     hero.mercy=player.mercy/1000;
     hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;
@@ -670,6 +674,7 @@
       const active=ui.running;
       if (active) simulate(dt,ms/1000);
       else if (!ui.animate(dt)) {
+        jokes.hush(); // a sheet is open: a joke still talking stops, like the 2D game
         perf.pause(now); dropFrom=0; // A sheet is open: this time isn't play, so it can't lower the fps sample.
         if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
         requestAnimationFrame(loop);return;
