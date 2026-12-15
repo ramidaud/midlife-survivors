@@ -4,13 +4,13 @@ Review `codex/opening-desk-film` from `eacfc61e` at `dev/play-3d/?intro=desk-cod
 
 [Landscape MP4](../../dev/play-3d/desk-codex/landscape.mp4) · [Portrait MP4](../../dev/play-3d/desk-codex/portrait.mp4) · [Landscape WebM](../../dev/play-3d/desk-codex/landscape.webm) · [Portrait WebM](../../dev/play-3d/desk-codex/portrait.webm)
 
-### Coffee pickup revision
+### Cinema 05 revision
 
-Rami flagged the right arm and hand. At contact in the first cut, the wrist goal exceeded the two arm segments’ combined rest length by about 15 cm. The original solver clamped the elbow chain and kept the hand on its own path. That produced the straight forearm and abrupt wrist angle.
+The earlier cut used the v07 High game model. Both cameras now use the native Artie Cinema 05 Blender asset throughout the character animation. Cinema 05 retains the Cinema IV face, eyelid and mouth shading guides, sculpted moustache, individual hair details and acetate glasses. The companion v07 grip file is a comparison rig. The live title still uses the game’s own assets.
 
-Frames 147–234 now use a shoulder-led reach, a non-stretching two-bone IK chain and a hand attached to the wrist. A separate 17-bone hand rig drives a continuous palm, 15 phalanges and support at the thumb base. The thumb settles over the handle as the fingers curl in sequence. The elbow bends about 51° at frame 192. The mug lifts after the grip closes. An 8° adjustment at the peak of the camera arc keeps the lamp clear of the fingers. The original cameras resume before the sip.
+Frames 147–234 retain the shoulder-led reach, non-stretching two-bone IK and adjusted camera arc. The wrist tracks its goal within 0.001 mm in both camera files. Cinema 05’s fingers close in sequence on the desk mug. From frames 192–291 the middle fingertip bone moves less than 0.001 mm relative to the mug. The ceramic contact is posed and small intersections can occur. The hidden forearm guides feed two live remeshed wrist surfaces.
 
-[Compare the original and revised reach](../../dev/play-3d/review/desk-codex/reach.jpg). The Workshop also has a half-speed comparison in `reach/Coffee reach.mp4`. Open `Reach-L.blend` or `Reach-P.blend` to edit the pickup. The wrist stayed within 0.01 mm of its goal across the 88 Blender frames at both aspects. The fingers use posed contact with slight overlap at the ceramic. The rest of the film uses the original source frames. The title player and controls are unchanged.
+[Compare the previous and Cinema 05 pickups at frame 192](../../dev/play-3d/review/desk-codex/reach.jpg). The title player and controls are unchanged.
 
 ### The take
 
@@ -25,27 +25,28 @@ Artie watches the last minute of his shift, plants his hands, stands and collect
 | Desktop | [0.00 s](../../dev/play-3d/review/desk-codex/landscape-glasses.jpg) | [6.37 s](../../dev/play-3d/review/desk-codex/landscape-grip.jpg) | [9.74 s](../../dev/play-3d/review/desk-codex/landscape-swarm.jpg) |
 | Phone | [0.00 s](../../dev/play-3d/review/desk-codex/portrait-glasses.jpg) | [6.37 s](../../dev/play-3d/review/desk-codex/portrait-grip.jpg) | [9.74 s](../../dev/play-3d/review/desk-codex/portrait-swarm.jpg) |
 
-The left image shows the original v07 surfaces and the right shows the film treatment. Both use frame 1, the same head pose, camera, crop and lighting.
+The left image shows the original v07 surfaces and the right shows Cinema 05 fitted to the shot. Both use frame 1, the same head pose, camera, crop and lighting.
 
 ![Original and revised face](../../dev/play-3d/review/desk-codex/face.jpg)
 
 ### Workshop
 
-Blender 5.3, Cycles Metal, M1 Ultra, five samples with denoising. Editable sources live beside the checkout in `studio/3d/Workshop/desk-film/Shift-L.blend` and `Shift-P.blend`. The recipes, intermediates and comparison renders stay there. No new runtime models or changes to the masters.
+Blender 5.3, Cycles Metal, M1 Ultra, five samples with denoising. Editable sources live beside the checkout in `studio/3d/Workshop/desk-film/Final05-L.blend` and `Final05-P.blend`. The recipes, intermediates and comparison renders stay there. No new runtime models or changes to the masters.
 
-- The v07 working copy keeps 36 armature bones. Two-link arm and leg IK solves into baked keys alongside the hip, segmented spine, shoulders, head and eye aims. Wrist controls carry replacement palms and 30 articulated finger joints. The fingers close around the handle before the cup leaves the desk. The foot targets stay fixed. The rolled rim has a nick, a dark drip and two tapered steam curves.
-- Artie has 20 distinct non-basis shapes. The 17 imported controls cover both lids, brows, smile, frown, jaw and pucker. Cheeks, Spring and Silk add cheek volume, hair motion and tie motion. Local relaxation and welded seams soften the nose and eye area. The smile stays small under the moustache. Facial texture seams and angular areas remain visible at full size.
+- The Cinema body rig has 36 bones. Both hand rigs have one palm and three joints per digit. The left hand mirrors the supplied right hand with independent keyboard and resting poses. The shot keeps the desk mug with its nicked rim, coffee drip and steam.
+- The character has 29 distinct non-basis shape names including 23 facial controls and six hair controls. The take keys the blink, widening, squint, brows, smile, pucker, jaw and hair motion. The head is scaled to 82% to preserve the approved framing. The new lenses follow the animated head.
+
 - Two curved lens meshes reflect a virtual CRT. The shader reflects the view ray about the lens normal and intersects the monitor plane in world space. The clock changes at 2.30 s. The CRT artwork is pre-reversed for readable digits. The production cheat is a virtual screen with an adjusted position and brightness, independent of the desk's baked monitor texture. The reflection attenuates as Artie turns.
 - The High Bills use seven shape controls for steps, claws, brow tension, blink and mouth. Late Fees wear red tabs. Spam Likely and Donut have added eyes, brows and squash and stretch. There are 27 staged enemies including the outer rush. Toon ramps, weave, enamel highlights and a contrast-based ink pass carry the miniature look.
 - The set uses the decompressed 4:59 desk, office kit furniture and selected real-campus High pieces. The desk, cubicle walls and shelf move as stage flats to clear the crane. The chair uses the office kit mesh. The desk-side arm and knees are partly obscured during the rise. The animation uses keyed contacts and stylized hops. There can be intersections around fingers, props and overlapping enemies.
 
 | Geometry | Triangles |
 | --- | ---: |
-| v07 source | 51,079 |
+| Cinema 05 file, visible base meshes including source cup | 103,395 |
 | Desk source / staged | 28,402 / 22,835 |
 | Bill / Spam Likely / Donut High sources | 3,326 / 2,806 / 3,106 |
 | Two optical surfaces | 1,536 |
-| Evaluated viewport geometry at frame 190, excluding render-hidden objects | 400,442 |
+| Evaluated viewport geometry at frame 190, excluding render-hidden objects | 713,798 |
 
 ### Camera and playback
 
@@ -66,12 +67,10 @@ Both editions run 12.00 seconds at 30 fps, 360 frames each, with no audio. H.264
 
 | Edition | MP4 bytes | WebM bytes |
 | --- | ---: | ---: |
-| 1920 × 1080 | 3,829,106 | 3,482,319 |
-| 1080 × 1920 | 3,874,405 | 3,591,510 |
+| 1920 × 1080 | 3,828,789 | 3,477,155 |
+| 1080 × 1920 | 3,850,961 | 3,524,715 |
 
-The close-up pass took 179 s for both formats. The landscape continuation took 279 s. The first portrait continuation ran 135 s before cancellation when cached textures disappeared. A fresh session rendered frames 111–352 correctly in 233 s. A separate 72 s pickup smoothed the first Bill’s entrance. Timings are elapsed per batch, with some overlap, excluding look development and encoding.
-
-The revised reach took 148 s for desktop and 183 s for phone. The thumb correction took 75 s and 73 s respectively. The two render jobs overlapped.
+The Cinema 05 desktop render took 771 s and the phone render took 809 s. The jobs overlapped. These timings exclude encoding.
 
 Every completed Blender frame passed the missing-texture scan. FFprobe counted 360 frames in each of the four files. FFmpeg decoded all four without detecting a black frame or an unexpected freeze.
 
