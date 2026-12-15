@@ -65,7 +65,7 @@ function crowdOutline(root,crowd,renderer) {
 }
 
 function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
-                         keys,release,retry,career,punchIn,aim,stage,preview,test,resetTime}) {
+                         keys,release,retry,career,punchIn,loot,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),bar=$('#herohp'),age=$('#age'),clock=$('#clock'),
     score=$('#score'),xp=$('#xpfill'),hint=$('#hint');
@@ -145,6 +145,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   // Confirm: the focused button, or the screen's one primary button.
   function activate(){
     const f=document.activeElement;
+    if(state==='gift')return $('#gift button:not([hidden]):not(:disabled)')?.click();
     if(f?.matches('.mystery,#earned-lines p'))return;
     if(f&&f.matches('.layer.on button:not(:disabled)'))return f.click();
     all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
@@ -196,7 +197,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
         (prefs.stick==='fixed'?'Drag the ring to walk.':'Drag anywhere low to walk.'):'Move with WASD, arrows or a stick.';
       hint.hidden=false;hintUntil=run.seconds+5;seen=true;
     }
-    camera.zoom=1;look.project();aim(10);slots();show('run');
+    camera.zoom=1;look.project();aim(10);slots();show('run');loot.start(params);
   }
   function navigate(to,reverse=true){
     if(to==='back') to=state==='pause'?'run':parent;
@@ -274,6 +275,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function tap(e){
     const b=e.target.closest('button');
     if(!b||b.disabled||!$('#curtain').hidden)return;
+    if(state==='gift')return;
     if(state==='levelup'&&performance.now()<armedAt)return;
     if(b.getAttribute('aria-disabled')==='true')return;
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
@@ -445,8 +447,8 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     const diameter=Math.round(innerWidth*.49*camera.zoom/camera.right);
     if(diameter!==old.diameter){marker.style.setProperty('--diameter',diameter+'px');old.diameter=diameter;}
   }
-  return {start(){
-      if(diag||preview||test||params.get('title')==='0')begin();
+  return {gift:createGiftSheet({show,run,effects,prefs,slots}),start(){
+      if(diag||preview||test||params.has('gift')||params.has('loot')||params.has('drink')||params.get('title')==='0')begin();
       else {show('title');title.open(begin,best());}
     },
     diagnoseTitle(key){

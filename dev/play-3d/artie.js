@@ -42,7 +42,7 @@ window.createArtie = function({scene}, game) {
   const shows = ['Show-Flex', 'Show-Aim', 'Show-Blow', 'Show-Shuffle'].filter(n => actions[n]);
   for (const n of shows) { actions[n].setLoop(T.LoopOnce, 1); actions[n].clampWhenFinished = true; }
   let show = actions[shows[0]], lastShow;
-  const baked = new Set([...Object.values(idles), actions.Jog, ...shows.map(n => actions[n])]);
+  const baked = new Set([...Object.values(idles), actions.Jog, actions.Sprint, ...shows.map(n => actions[n])]);
   let bag = [], idle = 'Idle';
   function pick(list, previous) {
     if (!bag.length) bag = list.slice();
@@ -57,7 +57,12 @@ window.createArtie = function({scene}, game) {
   let current, lastCheer;
   // Walk and Jog swap at the same foot phase, and warp their cadence through
   // the 0.2 s fade so the planted foot doesn't skate (Codex job 1 notes).
-  const strides = {Walking: 1, Jog: 1};
+  const strides = {Walking: 1, Jog: 1, Sprint: 1};
+  const surprised=[];
+  root.traverse(mesh=>{
+    const index=mesh.morphTargetDictionary?.Surprised;
+    if(index!==undefined)surprised.push({weights:mesh.morphTargetInfluences,index});
+  });
   function play(name) {
     carry.restore();
     if (name === 'Hurt') {
@@ -117,11 +122,15 @@ window.createArtie = function({scene}, game) {
     const wantShow = shows.length && hero.showOff && current === 'Idle';
     if (hero.showOff && (wantShow || hero.walking || celebrating)) hero.showOff = false;
     play(celebrating && level.isRunning() ? 'Level-up' : hero.walking && !celebrating ?
-      (hero.jogging ? 'Jog' : 'Walking') : showing || wantShow ? 'Show' : 'Idle');
+      (hero.drink>0 ? 'Sprint' : hero.jogging ? 'Jog' : 'Walking') : showing || wantShow ? 'Show' : 'Idle');
     if (current === 'Idle') shuffle();
     root.position.set(hero.x,0,hero.z);
     root.rotation.y = hero.face;
     mixer.update(dt);
+    for(let i=0;i<surprised.length;i++){
+      const face=surprised[i];
+      face.weights[face.index]=hero.drink>0?1:0;
+    }
     if (current === 'Level-up') return carry.apply('Level-up');
     // Baked clips keep their own mug arm. While one fades in or out, ease the Carry IK.
     let w = 0, top, best = 0;

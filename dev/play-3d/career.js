@@ -1,7 +1,7 @@
 // Until the switch, the original file is a seed only.
 const SAVE_SHARED=false;
 const WIRED_ACHIEVEMENTS=new Set([
-  'firstCoffee','overduePro','sockRisk','replyAll','solidAdvice','declineMeeting','muteFailed',
+  'firstCoffee','sugarSidestep','overduePro','sockRisk','replyAll','solidAdvice','declineMeeting','muteFailed',
   'showYourWork','hybridSchedule','remoteWorker','pluggedIn','gaussianSplatting','requiredReading',
   'middleManagement','retired','vested','taxSeason','shopRat'
 ]);
@@ -19,7 +19,7 @@ function achievementDescription(def){
 }
 function openCareer(params) {
   const enabled=!['diag','meter','dev','payoff'].some(k=>params.get(k)==='1') &&
-    params.get('save')!=='fresh' && !params.has('give') && params.get('weapons')!=='all';
+    params.get('save')!=='fresh' && !['give','gift','loot','drink'].some(k=>params.has(k)) && params.get('weapons')!=='all';
   const listeners=new Map();
   for(const def of ACHIEVEMENTS){
     if(!WIRED_ACHIEVEMENTS.has(def.id))continue;
@@ -35,7 +35,7 @@ function openCareer(params) {
   }
   const original='midlife_survivors_save_v1';
   const key=SAVE_SHARED?original:'midlife_survivors_3d_save_v1';
-  let memory=params.get('save')==='fresh', current;
+  let memory=params.get('save')==='fresh'||['gift','loot','drink'].some(k=>params.has(k)), current;
   function read(k){
     if(memory)return null;
     try{return localStorage.getItem(k);}catch{memory=true;return null;}
@@ -223,6 +223,14 @@ window.createLedger=function(start,hero){
     ledger[source]+=n;
     ledger.total+=n;
   }
+  // 2D boss chest pays the full compound value, subject only to late-run taper.
+  ledger.gift=(mult,age)=>{
+    const raw=value(age)*mult;
+    const payout=Math.round(raw*Math.max(E.taperFloor,1-E.taperPerYear*Math.max(0,age-E.taperStartAge)));
+    ledger.tapered+=raw-payout;
+    ledger.bonus+=payout;ledger.total+=payout;
+    return payout;
+  };
   ledger.collect=(mult,age)=>bank(mult>1?'bonus':'drops',value(age)*mult,age);
   ledger.walk=step=>{if(step>.6&&step<100)distance+=step;};
   ledger.tick=(age,seconds)=>{

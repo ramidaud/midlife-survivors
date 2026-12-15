@@ -79,7 +79,7 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
     'wellness-conference':'Take a breath. The fern can cover for you.'
   };
   const queue=[], gates=room.gates;
-  let until=0, speaking=false;
+  let until=0, speaking=false, next=Math.ceil(start);
   const distance=g=>(hero.x-g.x)**2+(hero.z-g.z)**2;
   // A late test start has already earned earlier birthdays.
   for (const g of gates) {
@@ -114,6 +114,8 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
         for (let j=-1;j<=1;j++) spawn(false,'bill',x,g.z+j*.65,.32);
       }
     }
+    // A pair of doors may share one birthday. Cake also arrives at 65 in overtime.
+    if(!test)while(next<=age){router.birthday?.(next);next++;}
     if (seconds<until) return;
     if (queue.length) {
       if (queue.length>1 && distance(queue[1])<distance(queue[0])) queue.reverse();

@@ -21,7 +21,8 @@ window.createDefeats = function(room) {
       // let the tiles rest briefly. Positive seeds retain Bill's timeline.
       // Values in [1,2) select a phone chip or the upper-right stamp cell.
       // 2 selects frosting or sprinkles, 3 selects baked crumbs.
-      bool donut = seed >= 2.0;
+      bool leave = MODE == 3 && seed >= 4.0;
+      bool donut = seed >= 2.0 && !leave;
       bool crumb = seed >= 3.0;
       bool phone = seed >= 1.0 && !donut;
       if (seed >= 1.0) seed = fract(seed);
@@ -70,6 +71,7 @@ window.createDefeats = function(room) {
       sc *= pow(sin(3.14159 * min(u * 1.1, 1.0)), 0.6) * (0.7 + 0.6 * u);
     #else
       vUv=vec2((uv.x+(phone?1.:0.))*.5,.75+uv.y*.25);
+      if(leave) vUv.y-=.75;
       // PAID stamp: slams down big, settles, sits on the carpet, fades at the end
       R = rotY(-0.785 + (seed - 0.5) * 0.6) * rotX(-1.5708);   // tilted a little, reads upright on screen
       p.y = 0.016 + seed * 0.008;
@@ -122,7 +124,7 @@ window.createDefeats = function(room) {
     if (mode === 3) { mat.polygonOffset = true; mat.polygonOffsetFactor = -2; }
     const mesh = new T.Mesh(g, mat); mesh.frustumCulled = false; mesh.renderOrder = mode === 3 ? 1 : 2;
     scene.add(mesh);
-    const pool = { mesh, a, size, head: 0, lo: Infinity, hi: -1, wrapped: false, maxLife: 0, ends: new Float32Array(size) };
+    const pool = { mesh, a, size, head: 0, lo: Infinity, hi: -1, wrapped: false, maxLife: 0 };
     return pool;
   }
   // write one piece into the next slot (oldest gets recycled)
@@ -130,11 +132,12 @@ window.createDefeats = function(room) {
     const i = pool.head; pool.head = (i + 1) % pool.size; if (pool.head === 0) pool.wrapped = true;
     pool.a.aOrigin.setXYZ(i, x, y, z); pool.a.aVel.setXYZ(i, vx, vy, vz);
     pool.a.aTime.setXYZW(i, start, life, size, seed); pool.a.aColor.setXYZ(i, c.r, c.g, c.b);
-    pool.ends[i] = start + life;
+    pool.maxLife=Math.max(pool.maxLife,start+life);
     if (i < pool.lo) pool.lo = i; if (i > pool.hi) pool.hi = i;
   }
   // upload only the slots written this frame
   function flush(pool) {
+    pool.mesh.visible=now<pool.maxLife;
     if (pool.hi < 0) return;
     const lo = pool.wrapped ? 0 : pool.lo, hi = pool.wrapped ? pool.size - 1 : pool.hi;
     for (const k in pool.a) { const at = pool.a[k]; at.updateRange.offset = lo * at.itemSize; at.updateRange.count = (hi - lo + 1) * at.itemSize; at.needsUpdate = true; }
@@ -191,6 +194,9 @@ window.createDefeats = function(room) {
     g.font='bold 49px Arial, sans-serif';
     g.fillText('CALL',384,46);
     g.fillText('ENDED',384,90);
+    g.strokeRect(12,396,232,104);
+    g.fillText('OUT OF',128,428);
+    g.fillText('OFFICE',128,472);
     // rub out a few specks so it reads as ink, not a sticker
     g.globalCompositeOperation = 'destination-out';
     let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -381,7 +387,14 @@ window.createDefeats = function(room) {
       coffee?coffeeInk:tile?cellInk:C.cream);
   }
 
-  return {sound,ring, fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
+  function leave(b){
+    if(b.ringing)ring(b,false);
+    emit(pools.stamp,b.px,0,b.pz,0,0,0,now,mix.ink,1,4+Math.random(),C.sage);
+  }
+  function pickup(){
+    if(ac)tone(ac.currentTime,540,820,.095,.07);
+  }
+  return {leave,pickup,sound,ring, fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
     uTime.value = now += dt;
     for (const k in pools) flush(pools[k]);
   }};

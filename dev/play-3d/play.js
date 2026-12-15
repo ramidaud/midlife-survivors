@@ -48,6 +48,7 @@
   T.Cache.enabled=true;
   const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb?moves=14'),
     loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
+  const lootArt=await createLootArt(room,loader,quality);
   const resetGates=captureDoors(room);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
     walking:false,clean:0,still:0,jogging:false,unhit:0,showGap:0,showOff:false,kills:[],clock:0,xp:0,level:1,need:level.first,mercy:0};
@@ -116,6 +117,7 @@
     try {
       const nextModels=await loadCrowd(q);
       T.Cache.enabled=true;
+      await lootArt.load(q);
       await room.setQuality(q);
       await title.load(q); // Step 8
       crowd.setModels(nextModels);
@@ -196,9 +198,10 @@
     if (pointer!==null) {x=sx;y=sy;}
     if (ui.padMoving) {x=ui.x;y=ui.y;}
     if (!ui.running || celebration>0) return;
+    hero.velocity=0;
     const length=Math.hypot(x,y), px=hero.x,pz=hero.z;
     if (length>view.deadZone) {
-      const jog=hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
+      const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
       const step=hero.speed*jog*run.slow/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
@@ -206,6 +209,7 @@
     if (hero.walking) {
       hero.face=Math.atan2(hero.x-px,hero.z-pz);
       const moved=Math.hypot(hero.x-px,hero.z-pz);
+      hero.velocity=moved*pixels/dt;
       if(run.age<OFFICE.hustle.bonusUntilAge)run.ledger.walk(moved*pixels); // Step 9
       career.walk(moved); // Getting Your Steps In (meters)
     }
@@ -226,6 +230,27 @@
   const reserve=Array.from({length:spawn.max},()=>({}));
   // Step 6: one clock and spawn pool for all office enemies.
   const run=createRun({params,hero,bills,reserve,room,crowd,test,achieve:career.achieve,endAge:retirementAge(career.meta)});
+  const desks=[];
+  for(const c of room.plan.chunks){
+    for(const d of c.desks)desks.push({x:d.x-.61,z:d.z+.41});
+    for(const p of c.props)if(p.key==='executive_desk'||p.key==='reception_counter')desks.push(p);
+  }
+  const loot=createLoot({hero,run,gems,bills,desks,achieve:career.achieve,pop:effects.pickup,
+    placeGift(p){
+      // Slide the stand out along a walkable path, even beside a wall.
+      const step=OFFICE.loot.giftDistance*S/10;
+      for(let i=0;i<10;i++)room.move(p,body.heroRadius,step,step);
+    },
+    visible(b){
+      const dx=b.px-cx,dz=b.pz-cz;
+      const y=(dz-dx)*S*sin+(body.hero*.44-body.bill*b.size*.5)*cos;
+      return Math.abs((dx+dz)*S)<=camera.right&&Math.abs(y)<=camera.top;
+    },
+    leave(b,i){effects.leave(b);run.pay(b);remove(bills,i,reserve);},
+    extraGem(b){drop(b,0,0,0);},
+    open(tier){ui.gift(tier,deck);}
+  });
+  run.router.birthday=loot.birthday;
   const jogFree=params.get('dev')==='1';
   function punchIn(){
     career.begin();
@@ -256,6 +281,7 @@
       '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .55;');
   };
   function drawLoot() {
+    lootArt.draw(quality,loot,hero);
     if (room.grownFX) {room.grownFX.loot(gems);return weapons.draw();}
     let visible=0;
     for (let i=0;i<gems.length;i++) {
@@ -301,6 +327,7 @@
       if(!test&&!preview)hero.kills.push(hero.clock); // show-off kill count
       drop(b,dt,0,0);
       if(!test&&!preview){
+        loot.drop(b);
         if(b.kind==='officeGossip'){
           drop(b,dt,1,-8);drop(b,dt,2,8);
         }else if(Math.random()<OFFICE.coin.dropChance)drop(b,dt,1,10);
@@ -324,6 +351,7 @@
   // Step 6: pings and contact share the same mercy interval and death attribution.
   const ping={kind:'groupChat'};
   function hurt(b) {
+    if(loot.shield)return false;
     if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
     hero.mercy=player.mercy/1000;
     hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;
@@ -354,7 +382,7 @@
     for (let i=gems.length-1;i>=0;i--) {
       const g=gems[i], dx=hero.x-g.x,dz=hero.z-g.z,d=Math.hypot(dx,dz);
       g.age+=dt;
-      if(g.coin&&g.age>=OFFICE.coinLife){remove(gems,i,spareGems);continue;}
+      if(g.coin&&!g.pulled&&g.age>=OFFICE.coinLife){remove(gems,i,spareGems);continue;}
       if (g.age<mix.flash) continue;
       if (preview ? g.age>=mix.pull : d<hero.magnet/pixels) g.pulled=true;
       if (!g.pulled) continue;
@@ -453,6 +481,8 @@
     aim(dt);
     // Step 6: run.tick opens doors and refreshes routes before retirement.
     if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
+    loot.tick(activeSeconds);
+    if(!ui.running)return;
     crowd.chase(dt); combat(dt);
     // In the mixed stress test replace dashes that leave the camera, so
     // offscreen phones cannot quietly thin out the benchmark.
@@ -486,7 +516,7 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    resetGates(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    loot.reset();resetGates(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
@@ -495,7 +525,7 @@
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
-    keys,release,retry,career,punchIn,aim,stage,preview,test,resetTime(){last=performance.now();}});
+    keys,release,retry,career,punchIn,loot,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career); // Step 9
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
@@ -512,14 +542,16 @@
   if (bills.length) run.init(bills[0],'spamCall');
   if (bills.length>1) run.init(bills[1],'snackAttack');
   gems.push({x:0,z:0,age:0});
+  loot.spawn('salad',hero.x,hero.z);
   renderer.compile(scene,camera);
-  for (const name of ['Idle','Walking','Jog','Hurt','Level-up','Show','Idle']) {
-    hero.walking=name==='Walking'||name==='Jog'||name==='Hurt';hero.jogging=name==='Jog';
+  for (const name of ['Idle','Walking','Jog','Sprint','Hurt','Level-up','Show','Idle']) {
+    hero.drink=name==='Sprint'?OFFICE.loot.drink.seconds:0;
+    hero.walking=name==='Sprint'||name==='Walking'||name==='Jog'||name==='Hurt';hero.jogging=name==='Jog';
     rig.play(name);
     rig.tick(hero,1/60,name==='Level-up');
     draw(); await frame();
   }
-  gems.pop();
+  gems.pop();loot.reset();
   // Exercise the real chase and collision loop during the existing settle period.
   // Discard practice positions so a new run starts with fresh, undamaged Bills.
   const settle=performance.now();
@@ -576,7 +608,7 @@
       draw();
       const t2=performance.now();
       ui.hud();
-      if (active) {perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level});autoDrop(now);}
+      if (active) {perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level,pickups:loot.count});autoDrop(now);}
       else {perf.pause(now);dropFrom=0;}
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       if (!meter.hidden) {
