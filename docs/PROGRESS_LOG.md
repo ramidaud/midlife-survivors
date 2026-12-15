@@ -3013,3 +3013,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - PTO Day (3D) now slows the world for about a second while a teal ring rolls out from Artie, and the Bills on screen pop in four waves, nearest first. They pay out like normal defeats.
 - Energy Drink (3D): Artie's outline turns blue with a soft blue light on him, a blue streak trails where he runs, and nothing can hurt him for the whole 12 seconds (before, only while moving fast). The glow blinks in the last 2.5 seconds.
 - Fanny Pack and food get a small matching ring. Try them with `?power=pto`, `?power=jolt` or `?power=pack`.
+
+## Dec 15: heroes get their own play style, starting with Dale (Claude, Rami)
+- Rami: every hero should play a little differently, like Deep Rock Galactic: Survivor. Plan: `docs/plans/hero-play-styles.md` (a body, one signature habit and three favorite weapons per hero). Rami OK'd the direction.
+- First habit built (2D, V2.48.0): the Soccer Dad's Breakaway. Running the same way builds speed for about 2 seconds, up to 15% faster, with a little trail.
+- At top speed he shoulders small enemies aside instead of getting hurt. Bosses and elites still hurt. A stop or sharp turn loses it. `?breakaway=0` turns it off to compare.
+- Numbers live in `src/data/hero-styles.js`.

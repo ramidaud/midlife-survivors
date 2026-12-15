@@ -55,9 +55,9 @@ window.CHARACTERS = [
   {
     id: "photographer", // internal id kept so existing saves and unlocks still work; shown as The Soccer Dad
     name: "The Soccer Dad",
-    tagline: "Starts with Dad Joke punchline blast, 25% wider blast, and faster feet.",
+    tagline: "Starts with Dad Joke. Breakaway: keep running one way to speed up, then bump small enemies aside.",
     cost: 10,
-    apply: s => { s.dadJoke = true; s.jokeRadius = Math.round(s.jokeRadius * 1.25); s.speed = Math.round(s.speed * 1.12); }
+    apply: s => { s.dadJoke = true; s.jokeRadius = Math.round(s.jokeRadius * 1.25); s.speed = Math.round(s.speed * 1.12); s.breakaway = true; }
   },
   {
     id: "gradStudent",

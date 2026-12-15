@@ -946,3 +946,6 @@ A slow or a freeze isn't a special kind of enemy. It's a small note stuck on the
 
 ## Time scale: slow motion without a second game (Dec 15, PTO Day)
 Every frame, the game asks "how much time passed?" and moves everything by that much (that's delta time). Slow motion is just lying a little: multiply that number by 0.25 and the whole world, Bills, pops and Artie, moves at a quarter speed. The ring and the waves keep using the real time, so they sweep out quickly while everything else drifts. Then the multiplier eases back to 1 over most of a second, so the world speeds back up smoothly.
+
+## Momentum: a timer that becomes speed (Dec 15, Dale's Breakaway)
+Momentum in a game is usually just a number that fills while you do something and drains when you stop. For the Soccer Dad, the number fills every frame he keeps running the same general way, and drains four times faster when he stops or cuts hard. The game turns that number into a speed bonus (0 to 15%), and when it's full it flips one rule: small enemies that touch him get shoved aside instead of hurting him. "Same way" is checked with a dot product, a quick math test that gives 1 for the same direction, 0 for a right angle and -1 for a U-turn.

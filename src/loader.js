@@ -1,7 +1,7 @@
 // Loads the game's code files in order, all tagged with the same BUILD number.
 // index.html fetches this file fresh on every visit, so the browser can't mix an old page with new code
 // (that mismatch broke controls until a second reload). Bump BUILD after every change; it replaces the old ?v= tags.
-window.BUILD = 398;
+window.BUILD = 399;
 // GitHub Pages lets browsers and its CDN keep index.html for up to 10 minutes, but this file always arrives fresh.
 // If the page is older than this file, reload once with ?b=BUILD: a brand-new address, so nothing cached can answer it.
 (function () {
@@ -42,6 +42,7 @@ window.GAME_FILES = [
   "src/data/upgrades.js",
   "src/data/loadout.js",
   "src/data/meta.js",
+  "src/data/hero-styles.js",
   "src/data/sounds.js",
   "src/data/music.js",
   "src/data/sfx-files.js",
@@ -71,6 +72,7 @@ window.GAME_FILES = [
   "src/world-art.js",
   "src/navigation.js",
   "src/near-miss.js",
+  "src/breakaway.js",
   "src/modifiers.js",
   "src/spotlight.js",
   "src/catch-moment.js",
