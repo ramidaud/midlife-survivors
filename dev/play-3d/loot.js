@@ -1,0 +1,129 @@
+// The run clock owns all lifetimes. Opening a sheet stops calls to tick.
+window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,extraGem,achieve,pop,open}){
+  const L=OFFICE.loot, sources=L.giftSources, floor=[], spare=[];
+  const weights=L.items.weights, kinds=Object.keys(weights);
+  const total=kinds.reduce((n,k)=>n+weights[k],0);
+  const names={pizza:'Leftover Pizza',salad:'Desk Salad',cake:'Birthday Cake',
+    pack:'Fanny Pack',jolt:'Energy Drink',pto:'PTO Day'};
+  let dry=0,pizzaAt=0,count=0,clock=0;
+  function reset(){
+    while(floor.length)spare.push(floor.pop());
+    hero.drink=hero.velocity=dry=pizzaAt=count=clock=0;
+  }
+  function spawn(kind,x,z,value=0,desk=false,preview=false){
+    const item=!!weights[kind];
+    if(!preview&&(item||kind==='salad')){
+      let n=0;
+      for(let i=0;i<floor.length;i++)if(item?weights[floor[i].kind]:floor[i].kind==='salad')n++;
+      if(n>=(item?L.items.cap:L.salad.cap))return false;
+    }
+    const p=spare.pop()||{};
+    p.x=x;p.z=z;p.kind=kind;p.value=value;p.desk=desk;p.born=clock;
+    p.life=item?L.items.life:L[kind]?.life||Infinity;
+    floor.push(p);
+    return true;
+  }
+  function drop(b){
+    if(b.isBoss||b.boss){
+      if(sources.boss)spawn('gift',b.x,b.z,sources.boss);
+      return;
+    }
+    if(b.kind==='bill'&&clock>=pizzaAt&&Math.random()<L.pizza.chance){
+      spawn('pizza',b.x,b.z);pizzaAt=clock+L.pizza.cooldown;
+    }
+    if(b.kind==='lateFee'||b.kind==='officeGossip'){
+      if(++dry>=L.salad.pity||Math.random()<L.salad.chance){
+        dry=0;
+        if(!spawn('salad',b.x,b.z))extraGem(b);
+      }
+      if(sources.elite&&Math.random()<sources.eliteChance)spawn('gift',b.x,b.z,sources.elite);
+    }
+    if(Math.random()<L.items.chance){
+      let roll=Math.random()*total;
+      for(let i=0;i<kinds.length;i++){
+        if((roll-=weights[kinds[i]])<0){spawn(kinds[i],b.x,b.z);break;}
+      }
+    }
+  }
+  function birthday(age){
+    if(L.cakes[age]){
+      let best=Infinity,desk;
+      for(let i=0;i<desks.length;i++){
+        const d=desks[i],dist=(d.x-hero.x)**2+(d.z-hero.z)**2;
+        if(dist<best){best=dist;desk=d;}
+      }
+      if(desk)spawn('cake',desk.x,desk.z,age,true);
+    }
+    const tier=sources.anniversaries[age];
+    if(tier){
+      spawn('gift',hero.x,hero.z,tier);
+      placeGift(floor[floor.length-1]);
+    }
+  }
+  function take(p){
+    count++;pop();
+    if(p.kind==='gift'){open(p.value);return;}
+    let text;
+    if(p.kind==='jolt'){
+      hero.drink=L.drink.seconds;text='Keep moving for a shield · '+hero.drink+'s';
+    }else if(p.kind==='pack'){
+      for(let i=0;i<gems.length;i++)gems[i].pulled=true;
+      text='Every gem and coin is on its way.';
+    }else if(p.kind==='pto'){
+      for(let i=bills.length-1;i>=0;i--){
+        const b=bills[i];
+        if(!b.dying&&!b.isBoss&&!b.boss&&visible(b))leave(b,i);
+      }
+      text='Out of office.';
+    }else{
+      const max=hero.maxHp||OFFICE.player.hp;
+      let amount=L.pizza.heal;
+      if(p.kind==='pizza'){
+        if(run.pizzaAfterSlow)achieve('pizzaAfterSlow');
+      }else{
+        const cake=L.cakes[p.value];
+        amount=Math.max(cake?cake[1]:L.salad.min,Math.floor(max*(cake?cake[0]:L.salad.fraction)));
+      }
+      const before=hero.hp;
+      hero.hp=Math.min(max,before+amount);
+      text=hero.hp>before?'+'+(hero.hp-before)+' HP':'Full already.';
+    }
+    if(!run.doors.speaking)run.router.story(names[p.kind],text,run.seconds);
+  }
+  function tick(dt){
+    if(dt<=0)return;
+    clock+=dt;
+    hero.drink=Math.max(0,hero.drink-dt);
+    for(let i=floor.length-1;i>=0;i--){
+      const p=floor[i];
+      p.life-=dt;
+      if(p.life>0&&Math.hypot(p.x-hero.x,p.z-hero.z)>(p.desk?L.deskReach:L.radius))continue;
+      floor[i]=floor[floor.length-1];floor.pop();spare.push(p);
+      if(p.life<=0)continue;
+      take(p);
+      if(p.kind==='gift')break;
+    }
+  }
+  function start(params){
+    reset();
+    if(params.get('loot')==='all'){
+      // Three items together only for this contact sheet. Normal drops still obey the cap.
+      ['pizza','salad','cake','pack','jolt','pto','gift','gift','gift'].forEach((k,i)=>{
+        const x=(i%3-1)*1.46,y=[-2.15,1.37,2.94][Math.floor(i/3)];
+        spawn(k,hero.x+(x-y)*Math.SQRT1_2,hero.z+(x+y)*Math.SQRT1_2,
+          k==='cake'?45:k==='gift'?[1,3,5][i-6]:0,false,true);
+      });
+    }
+    if(params.get('drink')==='1')hero.drink=L.drink.seconds;
+    const tier=Number(params.get('gift'));
+    if(L.gifts[tier])open(tier);
+  }
+  return {floor,spawn,tick,birthday,drop,start,reset,get count(){return count;},get clock(){return clock;},
+    get shield(){return hero.drink>0&&hero.velocity>=L.drink.shieldMinSpeed;}};
+};
+
+window.redeemGift=function(tier,deck,run){
+  const rewards=[];
+  for(let i=0;i<tier;i++)rewards.push(deck.upgrade());
+  return {rewards,coins:run.ledger.gift(OFFICE.loot.gifts[tier].coins,run.age)};
+};

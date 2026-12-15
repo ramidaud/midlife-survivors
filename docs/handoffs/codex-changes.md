@@ -1,3 +1,45 @@
+## 2026-12-15 · Codex · Step 12 · Breakroom loot and scratch cards
+
+Branch `codex/play-3d-loot` from `be50595c`. Claude handles merge. Try `dev/play-3d/?loot=all`, `?drink=1` or `?gift=1`, `?gift=3`, `?gift=5`. These previews use an in-memory career. The floor preview deliberately shows all three field items together. Live drops stop at two.
+
+| Review | Phone 390 × 844 | High 1440 × 900 |
+| --- | --- | --- |
+| Pizza, salad, cake / pack, can, PTO / all three stands | [Floor](../../dev/play-3d/review/loot/390-floor.jpg) | [Floor](../../dev/play-3d/review/loot/1440-floor.jpg) |
+| Sprint and Surprised | [Phone](../../dev/play-3d/review/loot/390-sprint.jpg) | [Desktop](../../dev/play-3d/review/loot/1440-sprint.jpg) |
+| Thank You E-Card | [Foil](../../dev/play-3d/review/loot/390-1-before.jpg) · [Payout](../../dev/play-3d/review/loot/390-1-after.jpg) | [Foil](../../dev/play-3d/review/loot/1440-1-before.jpg) · [Payout](../../dev/play-3d/review/loot/1440-1-after.jpg) |
+| Home & Hardware | [Foil](../../dev/play-3d/review/loot/390-3-before.jpg) · [Payout](../../dev/play-3d/review/loot/390-3-after.jpg) | [Foil](../../dev/play-3d/review/loot/1440-3-before.jpg) · [Payout](../../dev/play-3d/review/loot/1440-3-after.jpg) |
+| Prepaid Rewards | [Foil](../../dev/play-3d/review/loot/390-5-before.jpg) · [Payout](../../dev/play-3d/review/loot/390-5-after.jpg) | [Foil](../../dev/play-3d/review/loot/1440-5-before.jpg) · [Payout](../../dev/play-3d/review/loot/1440-5-after.jpg) |
+
+Headless Chrome, 60 active frames after five warm-up frames, `?loot=all&drink=1&nostats=1`. The busy check adds `&spot=busy&meter=1&bills=100&weapons=all&age=55`. The meter counts the full scene including outlines and tilt. No console errors. Physical iPhone timing stays with the milestone gate.
+
+| Size and quality | Calls median / max | Triangles median / max | Median JS ms |
+| --- | --- | --- | --- |
+| 390 × 844 Phone | 27 / 27 | 64,675 / 65,003 | 0.9 |
+| 390 × 844 High | 35 / 37 | 158,965 / 204,677 | 0.9 |
+| 1440 × 900 Phone | 30 / 34 | 66,095 / 100,621 | 1.2 |
+| 1440 × 900 High | 37 / 39 | 158,995 / 206,097 | 0.9 |
+| 390 × 844 Phone busy | 38 / 40 | 213,933 / 214,665 | 1.2 |
+
+Workshop sources live under `assets/loot-*` with recipes in `assets/shift-loot`. Export triangles before runtime outlines and floor rings follow.
+
+| Model | Phone | High |
+| --- | --- | --- |
+| Pizza | 196 | 712 |
+| Salad | 384 | 696 |
+| Cake | 400 | 400 |
+| Fanny Pack | 132 | 1,188 |
+| Jolt | 364 | 460 |
+| PTO | 96 | 864 |
+| Gift stand, each palette | 180 | 1,620 |
+
+Mixed Phone pickups share a reusable draw buffer. The three weapon outlines now share their solid draws and inactive defeat pools sleep. The existing perf sample array has a trailing cumulative pickup count. No database changes.
+
+Tune `OFFICE.loot` and `giftSources` in data.js. The 2D office has no Bill pizza roll, so Bills use Maple Hollow's 2% enemy snack rate and 20 s cooldown. Cake uses the existing birthday clock once per age. The age 65 cake is collectible in overtime because a normal shift ends at 65. Boss drops and PTO exclusions recognize boss flags for future spawns. This base has no step 11 mid-run save path. Preserve `hero.drink` in seconds when that lands. Gift payouts follow 2D chest compound tiers and taper without the regular coin bank multiplier.
+
+All seven check scripts passed. Headless touch, keyboard, drag and simulated controller checks covered scratch and cash-in. Phone and desktop runs checked that the run clock, loot clock and drink time held through every reveal.
+
+ready for Rami
+
 ## 2026-12-15 · Codex · Grown-up weapon effects
 
 [Phone and High comparisons](../../dev/play-3d/review/fx-grown/README.md) · Branch `codex/play-3d-fx-grown` from `eee90c4d`. Claude reviews before merge.

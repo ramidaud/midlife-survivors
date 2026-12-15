@@ -97,5 +97,21 @@ window.createDeck=function(hero,params,meta) {
     });
     return picks.length;
   }
-  return {deal,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
+  function upgrade(){
+    const choices=pool.filter(eligible);
+    if(choices.length){
+      const c=choices[Math.floor(Math.random()*choices.length)];
+      take(c);
+      return c.name+' · '+ranks[c.id]+'/'+c.max;
+    }
+    const bonuses=OFFICE.loot.seniority;
+    const bonus=bonuses[Math.floor(Math.random()*bonuses.length)];
+    if(bonus.damage)s.seniorityDmg=(s.seniorityDmg||1)*(1+bonus.damage);
+    if(bonus.maxHp){
+      s.maxHp+=bonus.maxHp;
+      s.hp=Math.min(s.maxHp,s.hp+bonus.heal);
+    }
+    return bonus.name+' · Seniority';
+  }
+  return {deal,upgrade,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
 };
