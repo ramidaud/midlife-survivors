@@ -187,8 +187,10 @@
     if (raw > .1) root.scale.setScalar(body.hero / raw);
     const mixer = new T.AnimationMixer(root);
     const carry = model.carry ? createArtieCarry(root) : null;
-    const faces = ['ArtieBody', 'ArtieSmile'].map(n => root.getObjectByName(n)).filter(m => m && m.morphTargetDictionary && 'Surprised' in m.morphTargetDictionary)
-      .map(m => ({ w: m.morphTargetInfluences, i: m.morphTargetDictionary.Surprised }));
+    // Every mesh with face shapes, outlines included (they share the weights array).
+    const faces = [];
+    root.traverse(o => { if (o.isMesh && o.morphTargetDictionary && !o.userData.ink) faces.push({ w: o.morphTargetInfluences, d: o.morphTargetDictionary }); });
+    const head = root.getObjectByName('mixamorigHead');
     let action = null, clipName = null, surprised = false;
     const speeds = { walk: 1, jog: 1.08, sprint: 1.5 };
     function set(m) {
@@ -198,20 +200,37 @@
       const clip = T.AnimationClip.findByName(gltf.animations, clipName);
       action = clip ? mixer.clipAction(clip).reset().play() : null;
       surprised = !!m.surprised;
-      for (const f of faces) f.w[f.i] = surprised ? 1 : 0;
       result.note = m.clips[index] ? clipName : 'No ' + m.label + ' clip, showing Idle';
+    }
+    // Clips key some face shapes (Hurt, Level-up, Sprint). Start each frame at
+    // zero, let the clip write its shapes, then layer the chosen face on top.
+    function shape(name, value) {
+      for (const f of faces) if (name in f.d) f.w[f.d[name]] = Math.max(f.w[f.d[name]], value);
     }
     function tick(dt, m) {
       if (carry) carry.restore();
+      for (const f of faces) f.w.fill(0);
       mixer.update(dt);
       if (carry) carry.apply(clipName);
+      if (surprised) shape('Surprised', 1);
+      for (const [name, value] of Object.entries(face.w)) shape(name, value * face.amount);
+      if (face.blink && face.closed) for (const [name, value] of Object.entries(entry.blink || {})) shape(name, value * face.closed);
       return speeds[m.id] ? dt * speeds[m.id] * OFFICE.player.speed / pixels : 0;
     }
     const result = {
-      root, set, tick, height: body.hero, focus: .52, note: '',
+      root, set, tick, height: body.hero, focus: .52, note: '', head,
       stats: `${tris.toLocaleString()} triangles · ${mb(bytes)}`
     };
     return result;
+  }
+
+  // Shared face state for every Artie on screen.
+  const face = { w: {}, amount: 1, blink: true, closed: 0 };
+  let nextBlink = 2, blinkAt = -1;
+  function blinkTick(t) {
+    if (t > nextBlink) { blinkAt = t; nextBlink = t + 2.4 + Math.random() * 3; }
+    const k = (t - blinkAt) / .16;
+    face.closed = k >= 0 && k < 1 ? Math.sin(Math.PI * k) : 0;
   }
 
   // ---------------------------------------------------------------- 2D sprite
@@ -262,7 +281,8 @@
     front: { label: 'Front', yaw: 0, el: 6, zoom: 1 },
     side: { label: 'Side', yaw: Math.PI / 2, el: 6, zoom: 1 },
     back: { label: 'Back', yaw: Math.PI, el: 12, zoom: 1 },
-    close: { label: 'Close', yaw: Math.PI / 5, el: 14, zoom: 2.4 }
+    close: { label: 'Close', yaw: Math.PI / 5, el: 14, zoom: 2.4 },
+    face: { label: 'Face', yaw: 0, el: 4, zoom: 5.5 }
   };
   const speeds = [['¼×', .25], ['½×', .5], ['1×', 1]];
   let entry, motionDef, viewId = params.get('view') in views ? params.get('view') : 'game', yaw = views[viewId].yaw, rate = 1, running = true, loadId = 0;
@@ -278,8 +298,9 @@
   }
   function remember() {
     const url = new URL(location.href);
-    url.searchParams.set('c', entry.id);
-    url.searchParams.set('m', motionDef.id);
+    url.searchParams.set('c', lineup.on ? 'all' : entry.id);
+    if (lineup.on) { url.searchParams.set('q', lineup.q); url.searchParams.delete('m'); }
+    else { url.searchParams.set('m', motionDef.id); url.searchParams.delete('q'); }
     url.searchParams.set('view', viewId);
     history.replaceState(null, '', url);
   }
@@ -322,6 +343,10 @@
   async function choose(e, motionId) {
     const mine = ++loadId;
     entry = e;
+    lineup.on = false;
+    document.body.classList.remove('lineup');
+    $('#tags').replaceChildren();
+    setupFaces(e);
     pressed($('#cast'), [...$('#cast').children].find(b => b.dataset.id === e.id));
     $('#name').textContent = e.name;
     $('#role').textContent = e.role;
@@ -355,6 +380,147 @@
     }
   }
   for (const e of CAST) button($('#cast'), e.name, () => choose(e), 'cast').dataset.id = e.id;
+  button($('#cast'), 'Full cast', () => showLineup(lineup.q), 'cast').dataset.id = 'all';
+
+  // ---------------------------------------------------------------- expressions
+  let faceShown = false;
+  function setupFaces(e) {
+    $('#face-set').hidden = !e.expressions;
+    $('#faces').replaceChildren();
+    face.w = {};
+    $('#face-line').textContent = '';
+    if (!e.expressions) return;
+    for (const x of e.expressions) {
+      const b = button($('#faces'), x.label, el => {
+        face.w = x.w;
+        $('#face-line').textContent = x.line;
+        pressed($('#faces'), el);
+        // First pick jumps to the Face camera so the change is visible.
+        if (!faceShown && viewId !== 'face' && viewId !== 'close') {
+          viewId = 'face'; yaw = views.face.yaw;
+          pressed($('#views'), [...$('#views').children].find(v => v.textContent === 'Face'));
+          remember();
+        }
+        faceShown = true;
+      });
+      if (x.id === 'neutral') { b.setAttribute('aria-pressed', 'true'); $('#face-line').textContent = x.line; }
+    }
+  }
+  $('#amount').oninput = () => { face.amount = $('#amount').value / 100; $('#amount-out').textContent = $('#amount').value + '%'; };
+  $('#blink').onchange = () => { face.blink = $('#blink').checked; };
+
+  // ---------------------------------------------------------------- full cast
+  // Everyone in one row at game size, Phone or High, walking in place.
+  const lineup = { on: false, q: params.get('q') === 'high' ? 'high' : 'phone', ...makeScene(), actors: [], tris: 0, id: 0 };
+  for (const q of ['phone', 'high']) {
+    const b = button($('#lineup-q'), q === 'phone' ? 'Phone' : 'High', () => showLineup(q));
+    b.dataset.q = q;
+  }
+  async function showLineup(q) {
+    const mine = ++loadId;
+    lineup.on = true;
+    lineup.q = q;
+    face.w = {};
+    document.body.classList.add('lineup');
+    // A straight-on row reads best. Turn the camera there once.
+    if (viewId === 'game') {
+      viewId = 'front'; yaw = views.front.yaw;
+      pressed($('#views'), [...$('#views').children].find(v => v.textContent === 'Front'));
+    }
+    $('#face-set').hidden = true;
+    pressed($('#cast'), [...$('#cast').children].find(b => b.dataset.id === 'all'));
+    pressed($('#lineup-q'), [...$('#lineup-q').children].find(b => b.dataset.q === q));
+    $('#label-0').textContent = 'Full cast · ' + (q === 'phone' ? 'Phone' : 'High');
+    $('#stats-0').textContent = 'Loading…';
+    $('#name').textContent = 'Full cast';
+    $('#role').textContent = CAST.length + ' characters';
+    $('#about').textContent = 'Everyone at their game size, walking in place. Artie uses his gameplay rig on both Phone and High, like the run does. 2D sprites below are at their native pixel size, all at the same scale.';
+    $('#links').replaceChildren();
+    status.textContent = 'Loading the cast…';
+    remember();
+    try {
+      const actors = await Promise.all(CAST.map(e => {
+        const artie = e.kind === 'artie', index = artie || q === 'phone' ? 0 : 1;
+        const key = 'line:' + e.id + ':' + index;
+        if (!built.has(key)) {
+          // Artie needs his own copy of the rig, so fetch it under its own address.
+          const m = e.models[index], model = artie ? { ...m, url: m.url + (m.url.includes('?') ? '&' : '?') + 'lineup=1' } : m;
+          built.set(key, (artie ? artieActor : crowdActor)(e, model, index).then(a => { a.set(e.motions[0]); return a; }));
+        }
+        return built.get(key);
+      }));
+      Promise.all(CAST.map(e => sheetImage(e.sheet.versions[0].url))).then(list => { lineup.sheets = list; }).catch(() => {});
+      if (mine !== loadId) return;
+      for (const a of lineup.actors) lineup.scene.remove(a.root);
+      lineup.actors = actors;
+      const gap = 1.05;
+      actors.forEach((a, i) => { a.root.position.x = (i - (actors.length - 1) / 2) * gap; lineup.scene.add(a.root); });
+      lineup.width = actors.length * gap;
+      lineup.tris = actors.reduce((n, a) => n + parseInt(a.stats.replace(/,/g, ''), 10), 0);
+      $('#tags').replaceChildren(...CAST.map(e => {
+        const tag = Object.assign(document.createElement('span'), { textContent: e.name });
+        tag.dataset.short = e.short || e.name;
+        return tag;
+      }));
+      status.textContent = 'Drag to turn the whole row. Camera buttons work here too.';
+    } catch (err) {
+      if (mine === loadId) status.textContent = 'Could not load the cast. ' + err.message;
+      console.error(err);
+    }
+  }
+  const tagPoint = new T.Vector3();
+  function drawLineup(dt, w2, h) {
+    const v = views[viewId], aspect = w2 / h;
+    let travelled = 0;
+    for (const a of lineup.actors) travelled = a.tick(dt, { id: 'walk' }) || travelled;
+    const wide = (lineup.width || 6) * 1.05, tall = 2.6;
+    const half = Math.max(tall / 2, wide / 2 / aspect);
+    camera.top = half; camera.bottom = -half; camera.right = half * aspect; camera.left = -camera.right;
+    const el = viewId === 'face' || viewId === 'close' ? 10 : v.el;
+    target.set(0, .8, 0);
+    camera.position.setFromSphericalCoords(20, Math.PI / 2 - el * Math.PI / 180, yaw).add(target);
+    camera.lookAt(target);
+    camera.updateProjectionMatrix();
+    renderer.setViewport(0, 0, w2, h);
+    renderer.setScissor(0, 0, w2, h);
+    renderer.info.reset();
+    renderer.render(lineup.scene, camera);
+    lineup.draws = renderer.info.render.calls;
+    // Name tags under each pair of feet.
+    const tags = $('#tags').children;
+    lineup.actors.forEach((a, i) => {
+      if (!tags[i]) return;
+      tagPoint.set(a.root.position.x, -.12, 0).project(camera);
+      tags[i].style.left = ((tagPoint.x + 1) / 2 * 100) + '%';
+      tags[i].style.top = ((1 - tagPoint.y) / 2 * 100) + '%';
+      // Short names when the row is too tight for full ones.
+      const text = w2 / lineup.actors.length < 150 ? tags[i].dataset.short : CAST[i].name;
+      if (tags[i].textContent !== text) tags[i].textContent = text;
+    });
+  }
+  let lineClock = 0;
+  function drawSpriteLineup(dt) {
+    const w = sprite.clientWidth, h = sprite.clientHeight;
+    if (sprite.width !== w || sprite.height !== h) { sprite.width = w; sprite.height = h; }
+    ctx.clearRect(0, 0, w, h);
+    if (!lineup.sheets) return;
+    lineClock += dt;
+    const specs = CAST.map(e => e.sheet), gap = 8;
+    const total = specs.reduce((n, sp) => n + sp.size[0], 0) + gap * (specs.length - 1);
+    const tallest = Math.max(...specs.map(sp => sp.size[1]));
+    const scale = Math.max(1, Math.min(Math.floor((w - 16) / total), Math.floor((h - 16) / tallest)));
+    const y = Math.round((h + tallest * scale) / 2);
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = css.getPropertyValue('--ms-line');
+    ctx.fillRect(0, y, w, 2);
+    let x = Math.round((w - total * scale) / 2);
+    specs.forEach((sp, i) => {
+      const v = sp.versions[0], [fw, fh] = sp.size, frames = v.frames || sp.frames, ms = v.ms || sp.ms;
+      const f = Math.floor(lineClock * 1000 / ms) % frames, row = sp.rows ? sp.rows.walk : 0;
+      ctx.drawImage(lineup.sheets[i], f * fw, row * fh, fw, fh, x, y - fh * scale, fw * scale, fh * scale);
+      x += (fw + gap) * scale;
+    });
+  }
 
   // Drag to turn both models.
   let dragX = null;
@@ -363,8 +529,8 @@
   canvas.onpointerup = canvas.onpointercancel = () => { dragX = null; };
 
   // ---------------------------------------------------------------- loop
-  const target = new T.Vector3();
-  let last = performance.now(), statTimer = 0;
+  const target = new T.Vector3(), headLift = new T.Vector3(0, .07, 0);
+  let last = performance.now(), statTimer = 0, blinkClock = 0;
   window.galleryDiag = { frames: 0, draws: [0, 0] };
   function frame(now) {
     const dt = running ? Math.min(.05, (now - last) / 1000) * rate : 0;
@@ -375,10 +541,21 @@
       renderer.setPixelRatio(ratio);
       renderer.setSize(w * 2, h, false);
     }
-    if (entry && motionDef) drawSprite(dt, entry, motionDef);
     renderer.setScissorTest(false);
     renderer.clear();
     renderer.setScissorTest(true);
+    blinkClock += dt;
+    blinkTick(blinkClock);
+    if (lineup.on) {
+      drawSpriteLineup(dt);
+      if (w && h) drawLineup(dt, w * 2, h);
+      window.galleryDiag.draws = [lineup.draws || 0, lineup.draws || 0];
+      window.galleryDiag.frames++;
+      if (++statTimer % 30 === 1 && lineup.actors.length) $('#stats-0').textContent = lineup.tris.toLocaleString() + ' triangles in all · ' + (lineup.draws || 0) + ' draw calls with floor';
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (entry && motionDef) drawSprite(dt, entry, motionDef);
     const v = views[viewId];
     sides.forEach((s, i) => {
       const a = s.actor;
@@ -391,7 +568,8 @@
       const half = Math.max(tall / 2, tall / 2 / aspect * .75);
       camera.top = half; camera.bottom = -half;
       camera.right = half * aspect; camera.left = -camera.right;
-      target.set(0, v.zoom > 1 ? a.height * .78 : a.height * a.focus, 0);
+      if (viewId === 'face' && a.head) a.head.localToWorld(target.set(0, 0, 0)).add(headLift);
+      else target.set(0, v.zoom > 1 ? a.height * (viewId === 'face' ? .82 : .78) : a.height * a.focus, 0);
       camera.position.setFromSphericalCoords(20, Math.PI / 2 - v.el * Math.PI / 180, yaw).add(target);
       camera.lookAt(target);
       camera.updateProjectionMatrix();
@@ -407,6 +585,6 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  const start = CAST.find(e => e.id === params.get('c')) || CAST[0];
-  choose(start, params.get('m'));
+  if (params.get('c') === 'all') showLineup(lineup.q);
+  else choose(CAST.find(e => e.id === params.get('c')) || CAST[0], params.get('m'));
 })().catch(error => { document.querySelector('#status').textContent = 'Gallery failed to load. ' + error.message; console.error(error); });

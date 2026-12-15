@@ -2946,3 +2946,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Storyboarded five cinematic openings with the real 3D models (Last Minute, Inbox Zero, Floor 40, Happy 40th, Zoom Out). The boards are in docs/design/openings/.
 - Rami picked Zoom Out, and the others will rotate in later, one Codex job each.
 - Codex brief: a 5-second full-polish test shot first, judged on Rami's iPhone, then the full take and the rotation system.
+
+## Dec 15: cast page gets faces and a full cast row
+- Artie now has an Expression panel on the cast page: Neutral, Tired, Amused, Skeptical, Annoyed, Alarmed, Hurt and Relieved, with a strength slider and automatic blinking, on both his gameplay and close-up models. A new Face camera frames his head.
+- New "Full cast" button: everyone in one row at game size (Phone or High), name tags underneath, and all the 2D sprites lined up at the same scale below.
+- Expression presets live in `dev/characters/cast.js`, so new faces are one line each.
