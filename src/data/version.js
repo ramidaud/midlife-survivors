@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.48.3",
-  displayVersion: "V. 2.48.3",
+  version: "2.48.4",
+  displayVersion: "V. 2.48.4",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 402,
+  build: 403,
   changelog: [
+    {
+      ver: "V. 2.48.4", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      teaser: "The start screen has its own music now.",
+      highlights: [
+        "Browsers keep sound off until your first tap, so the title screen shows a SOUND ON chip until then. Any tap turns the title song on.",
+        "The title song downloads before you tap, so it starts right away.",
+        "Punch in straight away and the office music takes over on the next beat instead of the title song hanging around."
+      ]
+    },
     {
       ver: "V. 2.48.3", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
       teaser: "The 3D office has music now.",

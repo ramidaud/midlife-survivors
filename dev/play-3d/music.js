@@ -6,14 +6,19 @@
 window.createMusic3D=function({effects,ui,run}){
   const M=window.MUSIC, root='../../';
   if(!M||!window.Beat)return {tick(){}};
-  const buf={},loading={},failed={};
+  const buf={},loading={},failed={},bytes={};
+  // Browsers keep sound off until the first tap, but the files can download before it,
+  // so the title song is ready the moment sound is allowed.
+  for(const n of ['title','calm'])bytes[n]=fetch(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   let master=null,cur=null;
   const ctx=()=>{const c=effects.ac;return c&&c.state==='running'?c:null;};
   function load(name){
     const def=M.tracks[name],c=ctx();
     if(!def||!c||buf[name]||loading[name]||failed[name])return;
-    loading[name]=fetch(root+def.file+'?v='+(M.ver||1))
-      .then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
+    const got=bytes[name]||fetch(root+def.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null);
+    delete bytes[name];
+    loading[name]=got
+      .then(a=>{if(!a)throw new Error('missing');return a;})
       .then(a=>new Promise((res,rej)=>c.decodeAudioData(a,res,rej)))
       .then(b=>{buf[name]=b;}).catch(()=>{failed[name]=true;}).finally(()=>{delete loading[name];});
   }
@@ -34,7 +39,7 @@ window.createMusic3D=function({effects,ui,run}){
   function play(c,name,at,fade,offset){
     const t=M.tracks[name],sg=seg(c,name,at,fade,offset);
     if(t.bpm)Beat.set(at-offset+t.beat0,t.bpm,t.key);
-    return {name,segs:[sg],nextAt:at+loopEnd(name)-offset};
+    return {name,segs:[sg],nextAt:at+loopEnd(name)-offset,began:at};
   }
   function desired(){
     const s=ui.screen;
@@ -54,8 +59,10 @@ window.createMusic3D=function({effects,ui,run}){
     const now=c.currentTime;
     if((cur?cur.name:null)!==want){
       if(want&&!buf[want]){if(!failed[want])return;}
-      const bar=cur&&Beat.on?Beat.next(now+.05,1):now+.05;
-      if(cur){cur.segs.forEach(sg=>fadeOut(c,sg,bar,M.switchFade));cur=null;}
+      // A song that only just started (the title song when you clock in right away) changes on the next beat, not the next bar.
+      const brief=cur&&now-cur.began<6;
+      const bar=cur&&Beat.on?Beat.next(now+.05,brief?4:1):now+.05;
+      if(cur){cur.segs.forEach(sg=>fadeOut(c,sg,bar,brief?.3:M.switchFade));cur=null;}
       Beat.clear();
       if(want&&buf[want]){
         const t=M.tracks[want],onBeat=bar>now+.06&&t.bpm;
@@ -70,6 +77,15 @@ window.createMusic3D=function({effects,ui,run}){
       cur=nx;
     }
   }
-  setInterval(tick,250);
+  // Sound-on chip on the title (Dec 15, Rami: "there's no start screen music"). Browsers only allow sound after a tap,
+  // so while sound is still locked the title shows a SOUND ON chip. Any tap unlocks it; the chip just says so.
+  const chip=document.getElementById('sound-chip');
+  function chipTick(){
+    if(!chip)return;
+    const c=effects.ac,locked=!c||c.state!=='running';
+    chip.hidden=!(locked&&ui.screen==='title'&&!effects.muted);
+  }
+  if(chip)chip.onclick=()=>{effects.audioInit();tick();chipTick();};
+  setInterval(()=>{tick();chipTick();},250);
   return {tick,get now(){return cur?cur.name:null;}};
 };

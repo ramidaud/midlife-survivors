@@ -448,7 +448,7 @@ window.createDefeats = function(room) {
       .then(b=>{clips[url]=b;go(b);}).catch(()=>{});
     return true;
   }
-  return {get ac(){return ac;},get bus(){return bus;}, // Step 3 of beat audio: music.js plays through this context
+  return {get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
     leave,pickup,sound,ring, fragment, audioInit, pop, ding, defeat, finish, clip, hush, whoomp, tick(dt) {
     uTime.value = now += dt;
     if (reactions) {

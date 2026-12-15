@@ -3054,3 +3054,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The 3D office finally has music: the title song on the title screen, then the office tracks by age (calm, busy at 50, chaos at 58).
 - It runs on the same beat clock as the 2D game, so songs loop with no seam and change on a bar line.
 - The music dips under menus and level-up cards, goes quiet on the results screen, and the Settings sound switch mutes it. V. 2.48.3.
+
+## Dec 15: start-screen music in 3D (Claude, Rami)
+- Rami: the 3D start screen had no music; it started when you punched in, then switched.
+- Cause: browsers keep sound off until the first tap, and most players' first tap is Punch In.
+- Fix: a SOUND ON chip on the title while sound is locked, the title song downloads before the tap, and a song that only just started changes on the next beat. V. 2.48.4.

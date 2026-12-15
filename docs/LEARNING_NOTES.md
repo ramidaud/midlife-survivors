@@ -963,3 +963,6 @@ A recording plays at a pitch, and playing it faster raises that pitch: twice as 
 
 ## Sharing one clock between two games (Dec 15, beat audio step 3)
 The 2D and 3D games are separate programs, but both now load the same small file, `src/beat.js`, and the same music list. Neither copy knows about the other game; each just tells its clock "this song started at this moment" and then asks it where the beats are. That's why the 3D music could be added in one sitting: the hard part, knowing where the beat is, was already written once and shared.
+
+## Why web games wait for a tap before playing sound (Dec 15)
+Browsers block a page from making noise until the person taps or presses a key, so a website can't blast audio the moment it opens. A game can download its music before that, but it can't play it. That's why many web games open with "tap to start". Ours shows a small SOUND ON chip on the title instead, so the first tap can be for the music, not Punch In.
