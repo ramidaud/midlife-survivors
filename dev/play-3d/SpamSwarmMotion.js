@@ -1,6 +1,6 @@
 // CPU packs four vectors per phone. Both shadow and color vertices use the
 // same pose. Only the flat screen has UV part 5, so the icons stay legible.
-window.createSpamMotion=function(T,geometry,capacity) {
+window.createSpamMotion=function(T,geometry,capacity,quiet=false) {
   const M=OFFICE.phoneMotion, S=OFFICE.spamCall;
   const [poseData,lean,feet,arms]=['aPhone','aLean','aSteps','aFists'].map(name=>{
     const attr=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
@@ -69,7 +69,7 @@ window.createSpamMotion=function(T,geometry,capacity) {
           transformed=phonePose(transformed,uv,1.);
           vCase=vec4(position.xy,uv.x,aLean.w);
           vScreen=uv.x==5.0?aLean.z:0.0;`);
-      if(!mat.isMeshDepthMaterial) sh.fragmentShader='varying vec4 vCase; varying float vScreen;\n'+sh.fragmentShader
+      if(!quiet && !mat.isMeshDepthMaterial) sh.fragmentShader='varying vec4 vCase; varying float vScreen;\n'+sh.fragmentShader
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           totalEmissiveRadiance+=vScreen*vec3(.012,.36,.34);
           if(vCase.w>0.0 && (vCase.z==0.0||vCase.z==5.0)){
