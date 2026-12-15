@@ -140,7 +140,8 @@ window.createGrownReactions=function(room) {
     else paint=vAccent;
     if(signal==3. && p.y>.35 && abs(p.x)<.074)paint=vec3(1.,.87,.62);`;
   const donutPrint=`
-    if(vPrint.z==5.)paint=luma>.48?vStock.rgb:vAccent;
+    // Icing keeps the model's own pink (Dec 15, Rami: "why is the donut no longer pink?").
+    if(vPrint.z==5.)paint=vColor.rgb;
     else if(luma>.12)paint=mix(vec3(.24,.072,.044),vStock.rgb,luma*.76);`;
   const smudges=`
     if(wear>0. && vReaction.w<1.){

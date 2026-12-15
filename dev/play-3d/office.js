@@ -488,6 +488,45 @@ window.createOffice = function(stage, quality) {
     return pieces;
   }
 
+  // Painted walls in one global order, so exactly one wall builds each corner post.
+  const PAINTED_WALLS = plan.chunks.flatMap(c => c.walls).filter(w => w.style !== 'glass' && w.style !== 'lift');
+  const wallH = w => (w.side === 's' || w.side === 'w') ? .36 : 2.65;
+  const wallRect = (w, grow = 0) => [w.x - w.w/2 - grow, w.x + w.w/2 + grow, w.z - w.d/2 - grow, w.z + w.d/2 + grow];
+  function endRect(w, horizontal, span, side, grow = .02) {
+    const t = horizontal ? w.d : w.w, e = side * span * .5;
+    return horizontal
+      ? [w.x + e - (side > 0 ? t : 0) - grow, w.x + e + (side < 0 ? t : 0) + grow, w.z - w.d/2 - grow, w.z + w.d/2 + grow]
+      : [w.x - w.w/2 - grow, w.x + w.w/2 + grow, w.z + e - (side > 0 ? t : 0) - grow, w.z + e + (side < 0 ? t : 0) + grow];
+  }
+  const meet = (a, b) => {
+    const r = [Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.min(a[3], b[3])];
+    return r[1] - r[0] > .01 && r[3] - r[2] > .01 ? r : null;
+  };
+  function wallCorner(w, horizontal, span, side) {
+    const mine = endRect(w, horizontal, span, side);
+    let hit = null;
+    for (const o of PAINTED_WALLS) {
+      if (o === w) continue;
+      const r = meet(mine, wallRect(o, .02));
+      if (r) { hit = { o, r }; break; }
+    }
+    if (!hit) return null;
+    // Owner = lowest-index wall that ENDS inside this corner (an L has two, a T has one).
+    const box = hit.r, me = PAINTED_WALLS.indexOf(w);
+    let owner = me, h = Math.max(wallH(w), wallH(hit.o));
+    for (const o of PAINTED_WALLS) {
+      if (o === w || !meet(box, wallRect(o))) continue;
+      h = Math.max(h, wallH(o));
+      const oh = o.w >= o.d, os = oh ? o.w : o.d;
+      const ends = meet(box, endRect(o, oh, os, -1)) || meet(box, endRect(o, oh, os, 1));
+      if (ends) owner = Math.min(owner, PAINTED_WALLS.indexOf(o));
+    }
+    const m = .045; // wider than the baseboard (.0325) and rail (.026) lips
+    const r = [box[0] + .02, box[1] - .02, box[2] + .02, box[3] - .02];
+    return { emit: owner === me, x: (r[0] + r[1]) / 2, z: (r[2] + r[3]) / 2,
+      w: Math.max(.12, r[1] - r[0]) + 2*m, d: Math.max(.12, r[3] - r[2]) + 2*m, h: h + .014 };
+  }
+
   function paintedWall(merge,w,id,index) {
     const cut = w.side === 's' || w.side === 'w';
     const h = cut ? .36 : 2.65, horizontal = w.w >= w.d;
@@ -497,9 +536,19 @@ window.createOffice = function(stage, quality) {
     strip(0,h,0,8+id);
     strip(0,.148,.065,16);
     strip(cut ? h : .96,.079,.052,17);
+    // Wall ends (Dec 15, Rami: "these corners flicker like crazy"). Two walls used to
+    // meet flush, so their faces, end posts and outlines sat in the same planes and
+    // z-fought. Now a free end gets a post that pokes out a few mm, and a corner or
+    // T gets ONE chunky post that swallows every overlapping strip and edge.
     for (const side of [-1,1]) {
+      const corner = wallCorner(w, horizontal, span, side);
+      if (corner) {
+        if (corner.emit) merge.addBox(corner.w, corner.h, corner.d, corner.x, 0, corner.z,
+          'mat_slate', {tile:18, tall:corner.h > 1});
+        continue;
+      }
       const u = side*(span-.085)*.5;
-      merge.addBox(horizontal ? .085 : w.w+.07,h,horizontal?w.d+.07:.085,
+      merge.addBox(horizontal ? .097 : w.w+.07,h+.012,horizontal?w.d+.07:.097,
         w.x+(horizontal?u:0),0,w.z+(horizontal?0:u),'mat_slate',{tile:18,tall:!cut});
     }
     if (cut || span<2) return;
