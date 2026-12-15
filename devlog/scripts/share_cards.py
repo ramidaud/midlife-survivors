@@ -23,6 +23,7 @@ PAGES = [
     ("art-room", "assets/title-screen/02-midlife-panorama-v1.png", "DEVLOG · THE ART ROOM", "WALK THE NEW OFFICE", "The newest art, before it reaches the game."),
     ("about", "assets/bio/rami-studio-pixel-v2.png", "DEVLOG · ABOUT", "RAMI DAUD", "Photographer. First-time game developer."),
     ("enemies", "@sprites", "ART REVIEW · BATCH 1", "MEET THE SWARM", "Bills, Spam Likely, the 3 AM Thought and friends."),
+    ("dev", "assets/share/src/dev-3d-swarm.jpg", "DEV PAGES · WORK IN PROGRESS", "INSIDE THE 3D BUILD", "Test pages for the 3D game, rooms and cast. Unfinished on purpose."),
     ("roadmap", "devlog/img/office-key-art-hero.jpg", "PROJECT TRACKER", "THE ROADMAP", "What's done, what's next, and what's parked."),
 ]
 
