@@ -1,7 +1,7 @@
 // Step 7. The office owns simulation. This layer owns navigation and presentation.
 function shiftPreferences(params,meta) {
   const prefs={sound:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
-    lefty:false,stick:'zone',tilt:true};
+    lefty:false,stick:'zone',tilt:true,music:'songs'};
   Object.assign(prefs,meta.settings3d);
   if (params.has('tilt')) prefs.tilt=params.get('tilt')!=='0';
   if (params.get('diag')==='1' && !params.has('tilt')) prefs.tilt=true;

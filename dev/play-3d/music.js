@@ -3,7 +3,7 @@
 // Title music on the title screen, the office music by age during a shift (calm, busy at 50, chaos at 58),
 // quieter while a sheet is open, silent on the results screen. Songs loop on whole bars and change on a bar line.
 // It plays through the effects' own audio context, so the sound toggle mutes it with everything else.
-window.createMusic3D=function({effects,ui,run}){
+window.createMusic3D=function({effects,ui,run,prefs,params}){
   const M=window.MUSIC, root='../../';
   if(!M||!window.Beat)return {tick(){}};
   const buf={},loading={},failed={},bytes={};
@@ -12,7 +12,16 @@ window.createMusic3D=function({effects,ui,run}){
   for(const n of ['title','calm'])bytes[n]=fetch(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   let master=null,cur=null,duckUntil=0,lastSting={};
   const ctx=()=>{const c=effects.ac;return c&&c.state==='running'?c:null;};
+  // Office Band (step 6): its five samples count as one "track" that is ready once all of them are decoded.
+  function loadBand(){
+    const c=ctx(),B=M.band;
+    if(!c||!B||buf.band||loading.band||failed.band)return;
+    loading.band=Promise.all(Object.entries(B.files).map(([k,f])=>fetch(root+f).then(r=>r.ok?r.arrayBuffer():Promise.reject(f))
+      .then(a=>new Promise((res,rej)=>c.decodeAudioData(a,res,rej))).then(b=>[k,b])))
+      .then(list=>{buf.band=Object.fromEntries(list);}).catch(()=>{failed.band=true;}).finally(()=>{delete loading.band;});
+  }
   function load(name){
+    if(name==='band')return loadBand();
     const def=name.startsWith('s_')?M.stings[name.slice(2)]:M.tracks[name],c=ctx();
     if(!def||!c||buf[name]||loading[name]||failed[name])return;
     const got=bytes[name]||fetch(root+def.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null);
@@ -37,6 +46,12 @@ window.createMusic3D=function({effects,ui,run}){
   }
   const loopEnd=name=>{const t=M.tracks[name];return t.bpm&&t.loopBars?t.beat0+t.loopBars*240/t.bpm:buf[name].duration;};
   function play(c,name,at,fade,offset){
+    if(name==='band'){   // no file: a gain the band player below plays into, from step 0 on this bar line
+      const g=c.createGain();g.connect(master);
+      g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(M.band.vol??.5,at+Math.max(.02,fade));
+      Beat.set(at,M.band.bpm,M.band.key);
+      return {name,segs:[{s:{stop(){}},g}],nextAt:Infinity,began:at,step:0,t0:at};
+    }
     const t=M.tracks[name],sg=seg(c,name,at,fade,offset);
     if(t.bpm)Beat.set(at-offset+t.beat0,t.bpm,t.key);
     return {name,segs:[sg],nextAt:at+loopEnd(name)-offset,began:at};
@@ -45,6 +60,7 @@ window.createMusic3D=function({effects,ui,run}){
     const s=ui.screen;
     if(s==='title')return 'title';
     if(!s||s==='results')return null;
+    if(M.band&&(params&&params.get('band')==='1'||prefs&&prefs.music==='band'))return 'band';   // Settings > Music > BAND
     const age=run.age||40;
     return age>=M.office.chaosAt?'chaos':age>=M.office.busyAt?'busy':'calm';
   }
@@ -71,13 +87,13 @@ window.createMusic3D=function({effects,ui,run}){
       if(cur){cur.segs.forEach(sg=>fadeOut(c,sg,bar,brief?.3:M.switchFade));cur=null;}
       Beat.clear();
       if(want&&buf[want]){
-        const t=M.tracks[want],onBeat=bar>now+.06&&t.bpm;
+        const t=M.tracks[want]||{},onBeat=bar>now+.06&&t.bpm;
         cur=play(c,want,bar,onBeat?.15:M.switchFade,onBeat?t.beat0:0);
       }
       return;
     }
     if(cur&&now>=cur.nextAt-.4){
-      const at=Math.max(now+.05,cur.nextAt),old=cur.segs[cur.segs.length-1],t=M.tracks[cur.name];
+      const at=Math.max(now+.05,cur.nextAt),old=cur.segs[cur.segs.length-1],t=M.tracks[cur.name]||{};
       const nx=play(c,cur.name,at,M.loopFade,t.bpm?t.beat0:0);
       fadeOut(c,old,at,M.loopFade);
       cur=nx;
@@ -93,6 +109,42 @@ window.createMusic3D=function({effects,ui,run}){
   }
   if(chip)chip.onclick=()=>{effects.audioInit();tick();chipTick();};
   setInterval(()=>{tick();chipTick();},250);
+  // The Office Band's player: every 25 ms, book the next notes on the beat clock.
+  // A layer joins at each age in MUSIC.band.ages, so the song fills up as the office does.
+  const rate=(from,to)=>2**((to-from)/12);
+  function hit(c,out,b,when,rateV,vol,len){
+    if(!b)return;
+    const s=c.createBufferSource(),g=c.createGain();
+    s.buffer=b;s.playbackRate.value=rateV;g.gain.value=vol;s.connect(g).connect(out);
+    g.gain.setValueAtTime(vol,when+len*.7);g.gain.linearRampToValueAtTime(.0001,when+len);
+    s.start(when);s.stop(when+len+.02);
+  }
+  function bass(c,out,hz,when,len){
+    const o=c.createOscillator(),g=c.createGain();
+    o.type='triangle';o.frequency.value=hz;o.connect(g).connect(out);
+    g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(.5,when+.01);g.gain.exponentialRampToValueAtTime(.0001,when+len);
+    o.start(when);o.stop(when+len+.02);
+  }
+  function bandNote(c,out,n,when){
+    const B=M.band,S=buf.band,s=n%16,bar=Math.floor(n/16),age=run.age||40,st=60/B.bpm/4;
+    if(s===0||s===8||(s===10&&bar%2))hit(c,out,S.kick,when,1.6,.9,.22);
+    if(s%2===0)bass(c,out,B.bass[(s+(bar%2)*8)%16]/2,when,st*1.8);
+    if(age>=B.ages.snare&&(s===4||s===12))hit(c,out,S.snare,when,1.3,.7,.12);
+    if(age>=B.ages.hats&&s%2===0)hit(c,out,S.hats,when,rate(B.roots.hats,93),s%4?.16:.24,.05);
+    if(age>=B.ages.buzz&&(s===7||s===15))hit(c,out,S.buzz,when,1.2,.25,.07);
+    const d=B.melody[s];
+    if(age>=B.ages.melody&&d>=0)hit(c,out,S.chime,when,rate(B.roots.chime,B.key[d]+12),.22,.3);
+  }
+  setInterval(()=>{
+    const c=ctx();
+    if(!c||!cur||cur.name!=='band'||!buf.band)return;
+    const st=60/M.band.bpm/4,out=cur.segs[0].g;
+    while(cur.t0+cur.step*st<c.currentTime+.4){   // 0.4 s ahead, so a slow frame never leaves a gap
+      const when=cur.t0+cur.step*st;
+      if(when>=c.currentTime-.01)bandNote(c,out,cur.step,when);
+      cur.step++;
+    }
+  },25);
   effects.onVoice=tick;   // a Dad Joke was just booked: dip the music in time for it
   // Beat audio step 5: the 2D game's recorded level-up sting, on the next beat, with the music dipping under it.
   // Returns false when it is resting (at most every 20 s) or not loaded yet, so the caller can play a smaller sound.
