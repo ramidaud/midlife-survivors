@@ -434,3 +434,42 @@ Branch `gemini/opening-floor40` from `origin/main` (`63a89932`). Stage 1 only (n
 - **Title handoff:** Stage 2 will composite the final frames onto overscanned live-title plates and wire `dev/play-3d/openings.js`, `title-scene.js`, and `title-menu.js` with full viewport/draw-call/input testing.
 
 Stage 1 ready for Rami.
+
+
+## 2026-12-15 · Antigravity · "Floor 40" title opening (Stage 1b motion & hands fixes)
+
+Updated `gemini/opening-floor40` (still Stage 1 — no Stage 2 final render or runtime wiring yet). All 8 review items addressed and verified in `studio/3d/Workshop/floor40-film/Floor40-{L,P}.blend`.
+
+### Stage 1b review files (`dev/play-3d/review/floor40/`)
+- **Playblasts (9.50 s, 285 frames at 30 fps, H.264):**
+  - [Landscape playblast (640×360, 1.0 MB)](../../dev/play-3d/review/floor40/playblast-landscape.mp4)
+  - [Portrait playblast (360×640, 1.0 MB)](../../dev/play-3d/review/floor40/playblast-portrait.mp4)
+- **12-frame contact strips:**
+  - [Landscape strip](../../dev/play-3d/review/floor40/strip-landscape.jpg)
+  - [Portrait strip](../../dev/play-3d/review/floor40/strip-portrait.jpg)
+- **6-row dual-angle hands & arms sheet (includes 6.80 s walk carry):**
+  - [Hands and arms sheet](../../dev/play-3d/review/floor40/hands-arms-sheet.jpg)
+- **Before / After (Stage 1 vs Stage 1b) for Items 2, 3, and 4:**
+  - [Before / After: Mug Grip, Walk Carry, and Sip](../../dev/play-3d/review/floor40/before-after-2-3-4.jpg)
+- **Handoff 15-frame focus-pull + live-plate dissolve preview (f271–285):**
+  - [15-frame handoff comparison](../../dev/play-3d/review/floor40/handoff-15f.jpg)
+  - [Raw last frame vs live title plate](../../dev/play-3d/review/floor40/still-handoff-compare.jpg)
+- **Updated High key stills:** [Elevator (f69)](../../dev/play-3d/review/floor40/still-elevator.jpg) · [Dark eyes (f134)](../../dev/play-3d/review/floor40/still-dark-eyes.jpg) · [Lights halfway (f160)](../../dev/play-3d/review/floor40/still-lights-halfway.jpg) · [Sip (f240)](../../dev/play-3d/review/floor40/still-sip.jpg)
+
+### What changed in Stage 1b
+1. **Tie fix & breath check:** Rotated `L | Wrist IK` so the left palm faces strictly inward (`rx = −82°/−84°`) instead of outward toward the camera. Thumb/index pinch toward the tie knot (`f14–48`) with a small tug; hand cups 4 cm in front of mouth/chin (`f48–86`, cleanly below glasses) with a head dip and subtle wince/nod.
+2. **Approved mug grip:** Snapshotted the exact Cinema 05 `03 • Coffee grip` and mug transform from `Studio-L.blend` frame 192 and parented the mug directly to `Artie | Finger controls` (index/middle/ring through handle, pinky under handle, thumb on top curve, **0.000000 mm** drift).
+3. **Close walk carry (no zombie arm):** Brought `R | Wrist IK` close to Artie's right ribs (`(−0.275, −0.185, 1.075)` local) with a ~90° bent elbow, level mug rim, shoulder twist, and free left-arm swing throughout the walk (`f146–216`) and final title pose (both Landscape and Portrait).
+4. **Sip meets lower lip:** Moved sip wrist target to `(−0.175, −0.180, 1.375)` with a `+0.22 rad` head nod so the mug rim meets his lower lip for `0.43 s` (`f234–247`) with zero contact on glasses, nose, or moustache.
+5. **True navy-black dark office:** Zeroed baked `Emission Strength` on enemy/office/skyline materials (`Bill-Swarm-Vertex-Palette`, `Sugar and slate`, `Slate and cream`, `Limestone`, `Dusk`, `Workstation`, `Material_0`) during `f1–145`, snapping back up row-by-row (`f146–177`). Villains now read only as pairs of bright glowing eyes in the dark; `Artie_Spot` aims directly at Artie in the elevator doorway at `f122`.
+6. **Doors from the front:** Camera pulls straight back through the opening doorway (`f88–114`) so the brushed-steel doors slide open symmetrically with Artie centered under `40`.
+7. **Temple hair:** Replaced the flat-grey `Smoke`/`Pewter` materials on `Temple fade`, `Temple ribbon`, and `Temples lower` with solid brown hair (`Floor40_HairBrown`). Note: Artie's canonical silver-grey temple streak painted on `Artie_RigidBody.001` remains intact above the glasses arm.
+8. **Vibrant orange slacks:** Sampled live title Artie's slacks from `Lplate.png` (`sRGB 224, 116, 38`) and matched them across the entire film with cloth shading preserved.
+9. **Handoff plan:** Demonstrated the last-15-frame focus pull + overscanned live-title plate dissolve in `handoff-15f.jpg` (ready to composite in Stage 2).
+
+### Stage 1b render times (M1 Ultra, Blender 5.3 Cycles Metal)
+- High hands sheet + key stills (17 × 1920×1080, 8 samples): 282.7 s
+- Landscape playblast (285 × 640×360, 2 samples): 480.3 s
+- Portrait playblast (285 × 360×640, 2 samples): 474.4 s (ran in parallel)
+
+Stage 1b ready for Rami.
