@@ -20,7 +20,7 @@
   scene.add(floor);
   const loader = new T.GLTFLoader();
   const pair = await Promise.all(['artie','artie-game'].map(async name => {
-    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?moves=14' : ''));
+    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?moves=20' : ''));
     applyArtieLook(root);
     scene.add(root);
     return { root, animations, mixer: new T.AnimationMixer(root) };
@@ -36,7 +36,9 @@
   const buttons = { Walking: '#walk', Jog: '#jog', Sprint: '#sprint', Blend: '#blend', Idle: '#idle', Hurt: '#hurt', 'Level-up': '#level',
     'Idle-Watch': '#watch', 'Idle-Sip': '#sip', 'Level-up-Pump': '#pump', 'Level-up-Toast': '#toast', Shuffle: '#shuffle',
     'Show-Flex': '#show-flex', 'Show-Aim': '#show-aim', 'Show-Blow': '#show-blow',
-    'Show-Shuffle': '#show-shuffle', Shows: '#shows' };
+    'Show-Shuffle': '#show-shuffle', Shows: '#shows', Tasks: '#tasks' };
+  const tasks = ['Task-Pound', 'Task-Printer', 'Task-Water', 'Task-Snack', 'Task-Whiteboard', 'Task-Cooler'];
+  for (const task of tasks) buttons[task] = '#' + task.toLowerCase();
   const shows = Object.keys(buttons).filter(n => n.startsWith('Show-'));
   const [original, game] = pair;
   const clip = (model, name) => T.AnimationClip.findByName(model.animations, name);
@@ -83,7 +85,7 @@
   }
 
   const idleFade = .15;
-  let bag, nextIdle, nextAction, showingOff, lastShow;
+  let bag, nextIdle, nextAction, showingOff, lastShow, loopingTasks, taskIndex;
   function pickIdle(previous) {
     if (!bag.length) bag = ['Idle', 'Idle-Watch', 'Idle-Sip'];
     const choices = bag.filter(n => n !== previous);
@@ -92,7 +94,9 @@
     return name;
   }
   function queueIdle() {
-    if (!showingOff) nextIdle = pickIdle(move);
+    if (loopingTasks) {
+      nextIdle = move === 'Idle' ? tasks[taskIndex++ % tasks.length] : 'Idle';
+    } else if (!showingOff) nextIdle = pickIdle(move);
     else if (move === 'Idle') {
       const choices = shows.filter(n => n !== lastShow);
       nextIdle = choices[Math.floor(Math.random() * choices.length)];
@@ -101,7 +105,8 @@
       nextIdle = 'Idle';
     }
     nextAction = start(game, idleClip(nextIdle)).setEffectiveWeight(0);
-    duration = game.action.getClip().duration;
+    // Four 0.625 s knocks fit one errand slot.
+    duration = loopingTasks ? (move === 'Idle' ? .8 : 2.5) : game.action.getClip().duration;
     slider.max = Math.round(duration * 30);
     $('#variant').textContent = 'Game · ' + move;
   }
@@ -110,13 +115,15 @@
     bag = [];
     nextAction = null;
     showingOff = name === 'Shows';
-    const shuffling = showingOff || name === 'Shuffle';
-    move = showingOff ? 'Idle' : shuffling ? pickIdle() : name;
+    loopingTasks = name === 'Tasks';
+    taskIndex = 0;
+    const shuffling = loopingTasks || showingOff || name === 'Shuffle';
+    move = loopingTasks || showingOff ? 'Idle' : shuffling ? pickIdle() : name;
     const reaction = name === 'Hurt' || name.startsWith('Level-up');
     for (const [key, id] of Object.entries(buttons)) $(id).setAttribute('aria-pressed', key === name);
     $('#stride').hidden = name !== 'Hurt';
     surprise.checked = name === 'Sprint';
-    const atRest = move.startsWith('Idle') || move.startsWith('Show-') || move.startsWith('Level-up-');
+    const atRest = tasks.includes(move) || move.startsWith('Idle') || move.startsWith('Show-') || move.startsWith('Level-up-');
     const reference = name === 'Sprint' ? 'Running' : atRest ? 'Idle' : 'Walking';
     $('#reference').textContent = 'v07 · ' + reference;
     elapsed = seconds = 0;
@@ -184,7 +191,7 @@
   resize();
   view(false);
   motion('Walking');
-  $('p').textContent = 'Drag to rotate both models. Scrub to pause. Both shuffles blend over 0.15 s. Walk to Jog blends over 0.2 s.';
+  $('p').textContent = 'Drag to rotate both models. Scrub to pause. Shuffles and tasks blend over 0.15 s. Walk to Jog blends over 0.2 s.';
   const target = new T.Vector3(), palm = new T.Vector3();
   let last = performance.now();
   function draw(now) {
@@ -222,7 +229,7 @@
     // Sample paused actions directly. Background loops keep their own cadence.
     original.action.time = elapsed % original.action.getClip().duration;
     if (stride) stride.time = elapsed % stride.getClip().duration;
-    game.action.time = seconds;
+    game.action.time = loopingTasks ? seconds % game.action.getClip().duration : seconds;
     let weight = 0;
     if (move === 'Blend') {
       // Integrate cadence through the fade so both actions share foot phase.
@@ -245,7 +252,7 @@
     game.mixer.update(0);
     for (const { weights, index } of features) weights[index] = Number(surprise.checked);
     // Both actions have equipped arms. Only correct the rim after blending.
-    if (socket.visible && showingOff) carry.apply(move === 'Idle' ? nextIdle : move);
+    if (socket.visible && (showingOff || loopingTasks)) carry.apply(move === 'Idle' ? nextIdle : move);
     else if (socket.visible && !nextAction) carry.apply(weight === 1 ? 'Jog' : move, weight);
     camera.position.setFromSphericalCoords(10, Math.PI / 2 - el, yaw).add(target);
     camera.lookAt(target);

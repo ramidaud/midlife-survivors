@@ -1081,3 +1081,21 @@ Old, unflagged and grown agreed every frame on age, score, player HP, enemy coun
 - `SpamSwarmMotion.js` 3 and 72, `DonutSwarmMotion.js` 3, 12 and 18 opt out of the old screen flash and squish. `BillSwarmMotion.js` and `walk.js` are unchanged. The reaction shader runs after the existing pose in both color and shadow passes.
 
 ready for Rami
+
+## 2026-12-15 · Gameplay Artie tasks (Codex)
+
+- Built from c1ed1d64 on codex/artie-tasks. In dev/stress-3d/artie.html try Loop tasks, with 2.5 s per task and 0.15 s fades through equipped Idle. Scrub Pound 8, Printer 16, Water 36, Snack 40, Whiteboard 14 and Cooler 30. Pound hits at 0.263 s in a 0.625 s loop. All five errands run 2.5 s.
+- Authored on v07 Idle in Blender. Working copies live in studio/3d/Artie-Game-Moves. Pinch and Clench move existing vertices. All 14 prior clips matched their original samples with two zero grip weights added. Loop endpoints match. Blender joint positions agreed within 0.08 mm.
+- Phone and High share the file. Copy the stress GLB and ArtieCarry.js together after approval. Call restore before mixing and apply with the exact task name after. Task-Water keeps its 68° pour. Other rims stayed within 0.001° of level. At 120 Hz, 249 rigid grip vertices held position relative to MugSocket's mug. Sampled forearm and hand surfaces cleared each other and the torso and head. The mug cleared the body and free hand. Planted ankle drift stayed below 0.065 mm.
+- No play-3d edits. Check alignment with live props when wiring. Fist reaches +0.352 m and tucked mug reaches +0.350 m at impact. Equipped Idle projects the mug beyond the nominal wall between hits, so check wall overlap on the return. Cooler rim reaches 0.89 m. Marker and snack are mimed. Screenshots in gameplay-artie/tasks/artie-task-review.zip beside the repo.
+- Headless Chrome at 390 × 844 and 1366 × 768 completed the full sequence without console errors. Six calls on the gameplay side throughout, same as baseline. Median mixer, Carry and matrix time in ms per update, phone then laptop. Idle held at 0.0057 on both. Level-up went from 0.0046 to 0.0049 and 0.0047 to 0.0048. Tasks measured 0.0043 to 0.0069. These are isolated animation timings.
+
+1,104,560 bytes, 4,999 triangles including mug and mouth, 20 bones. SHA-256 below.
+
+```
+10d512f17a15aaf13881325342c959f343e033036cf5cb0e982df0cdfc643103  artie-game.glb (stress and title)
+2e6bd18fef8270d5a6d533cf62e589238de923ba4b443c85cc2d0f8c17f9b49b  ArtieCarry.js (stress and title)
+8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd  artie.glb (v07)
+```
+
+ready for Rami

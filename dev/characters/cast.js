@@ -12,9 +12,9 @@
 window.CAST = [
   {
     id: 'artie', name: 'Artie', short: 'Artie', role: 'The 9-to-5er (hero)', kind: 'artie',
-    status: '3D gameplay rig with Walk, Jog, Sprint, three idles, Hurt, three level-ups and four show-offs. Jog is in the run (4 s without a hit). Sprint waits for the energy drink.',
+    status: '3D gameplay rig with Walk, Jog, Sprint, three idles, Hurt, three level-ups, four show-offs and six tasks. Jog is in the run (4 s without a hit). Sprint waits for the energy drink.',
     models: [
-      { label: 'Gameplay rig', note: 'Phone and High both use this one', url: '../stress-3d/models/artie-game.glb?moves=14', carry: true },
+      { label: 'Gameplay rig', note: 'Phone and High both use this one', url: '../stress-3d/models/artie-game.glb?moves=20', carry: true },
       { label: 'Close-up rig', note: 'Title screen and close shots', url: '../play-3d/models/artie-closeup.glb' }
     ],
     // Close-up v07 only has Idle, Walking and Running.
@@ -32,7 +32,13 @@ window.CAST = [
       { id: 'show-flex', label: 'Show-Flex', clips: ['Show-Flex', 'Idle'], sheet: 'idle' },
       { id: 'show-aim', label: 'Show-Aim', clips: ['Show-Aim', 'Idle'], sheet: 'idle' },
       { id: 'show-blow', label: 'Show-Blow', clips: ['Show-Blow', 'Idle'], sheet: 'idle' },
-      { id: 'show-shuffle', label: 'Show-Shuffle', clips: ['Show-Shuffle', 'Idle'], sheet: 'idle' }
+      { id: 'show-shuffle', label: 'Show-Shuffle', clips: ['Show-Shuffle', 'Idle'], sheet: 'idle' },
+      { id: 'task-pound', label: 'Task-Pound', clips: ['Task-Pound', 'Idle'], sheet: 'idle' },
+      { id: 'task-printer', label: 'Task-Printer', clips: ['Task-Printer', 'Idle'], sheet: 'idle' },
+      { id: 'task-water', label: 'Task-Water', clips: ['Task-Water', 'Idle'], sheet: 'idle' },
+      { id: 'task-snack', label: 'Task-Snack', clips: ['Task-Snack', 'Idle'], sheet: 'idle' },
+      { id: 'task-whiteboard', label: 'Task-Whiteboard', clips: ['Task-Whiteboard', 'Idle'], sheet: 'idle' },
+      { id: 'task-cooler', label: 'Task-Cooler', clips: ['Task-Cooler', 'Idle'], sheet: 'idle' }
     ],
     // Face shapes by name. Each preset lists weights for both rigs: the
     // gameplay rig has Squeeze, Wince, Squint, Grin, Surprised, Open; the
