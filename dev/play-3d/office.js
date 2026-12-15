@@ -982,24 +982,79 @@ window.createOffice = function(stage, quality) {
     floorScuff:    [520,  1288, 496, 240],
   };
 
-  // 4x4 grid coordinates inside rich-signs-{phone,high}.png (Nano Banana 3 illustrations)
+  // 8x8 grid coordinates inside rich-signs-{phone,high}.png (Nano Banana 3 grown-up miniature signs)
   const RICH_ATLAS = {
-    nbHangCat:      [0,    0,    512, 512],
-    nbMandatoryFun: [512,  0,    512, 512],
-    nbFounder:      [1024, 0,    512, 512],
-    nbNoFish:       [1536, 0,    512, 512],
-    nbServerScreen: [0,    512,  512, 512],
-    nbSynergySlide: [512,  512,  512, 512],
-    nbMoraleGauge:  [1024, 512,  512, 512],
-    nbMugSign:      [1536, 512,  512, 512],
-    nbWallClock:    [0,    1024, 512, 512],
-    nbLobbyCrest:   [512,  1024, 512, 512],
-    nbLabelFood:    [1024, 1024, 512, 512],
-    nbCouldBeEmail: [1536, 1024, 512, 512],
-    nbSupplyCloset: [0,    1536, 512, 512],
-    nbTicketBooth:  [512,  1536, 512, 512],
-    nbExecSuite:    [1024, 1536, 512, 512],
-    nbOutOfOrder:   [1536, 1536, 512, 512],
+    // Rows 0–1: original 16 tiles preserved
+    nbHangCat:        [0,    0,    512, 512],
+    nbMandatoryFun:   [512,  0,    512, 512],
+    nbFounder:        [1024, 0,    512, 512],
+    nbNoFish:         [1536, 0,    512, 512],
+    nbServerScreen:   [2048, 0,    512, 512],
+    nbSynergySlide:   [2560, 0,    512, 512],
+    nbMoraleGauge:    [3072, 0,    512, 512],
+    nbMugSign:        [3584, 0,    512, 512],
+    nbWallClock:      [0,    512,  512, 512],
+    nbLobbyCrest:     [512,  512,  512, 512],
+    nbLabelFood:      [1024, 512,  512, 512],
+    nbCouldBeEmail:   [1536, 512,  512, 512],
+    nbSupplyCloset:   [2048, 512,  512, 512],
+    nbTicketBooth:    [2560, 512,  512, 512],
+    nbExecSuite:      [3072, 512,  512, 512],
+    nbOutOfOrder:     [3584, 512,  512, 512],
+    // Row 2: Lobby + Bullpen
+    sgEmpMonth:       [0,    1024, 512, 512],
+    sgVisitorBoard:   [512,  1024, 512, 512],
+    sgWaitIgnored:    [1024, 1024, 512, 512],
+    sgPlantMemorial:  [1536, 1024, 512, 512],
+    sgGuestWifi:      [2048, 1024, 512, 512],
+    sgReceptionHours: [2560, 1024, 512, 512],
+    sgReplyAll:       [3072, 1024, 512, 512],
+    sgPcLoadLetter:   [3584, 1024, 512, 512],
+    // Row 3: Bullpen + Break Room
+    sgBirthdayCard:   [0,    1536, 512, 512],
+    sgPerLastEmail:   [512,  1536, 512, 512],
+    sgOutMentally:    [1024, 1536, 512, 512],
+    sgQuietZone:      [1536, 1536, 512, 512],
+    sgThrowFriday:    [2048, 1536, 512, 512],
+    sgSinkCupboard:   [2560, 1536, 512, 512],
+    sgFridgeChain:    [3072, 1536, 512, 512],
+    sgDecafLie:       [3584, 1536, 512, 512],
+    // Row 4: Break Room + Server Room + Conference
+    sgFreeDonuts:     [0,    2048, 512, 512],
+    sgDishwasher:     [512,  2048, 512, 512],
+    sgDoNotUnplug:    [1024, 2048, 512, 512],
+    sgTurnOffOn:      [1536, 2048, 512, 512],
+    sgRackProd1:      [2048, 2048, 512, 512],
+    sgRackProd2:      [2560, 2048, 512, 512],
+    sgTempFix:        [3072, 2048, 512, 512],
+    sgQ3Roadmap:      [3584, 2048, 512, 512],
+    // Row 5: Conference + Executive
+    sgCameraOff:      [0,    2560, 512, 512],
+    sgSynergyRow:     [512,  2560, 512, 512],
+    sgBookedRetire:   [1024, 2560, 512, 512],
+    sgHardStop:       [1536, 2560, 512, 512],
+    sgOnMute:         [2048, 2560, 512, 512],
+    sgVisionMtn:      [2560, 2560, 512, 512],
+    sgDisruptSelf:    [3072, 2560, 512, 512],
+    sgHandshake:      [3584, 2560, 512, 512],
+    // Row 6: Executive + Wellness + Parking
+    sgChiefVibes:     [0,    3072, 512, 512],
+    sgCornerGoals:    [512,  3072, 512, 512],
+    sgSelfCare:       [1024, 3072, 512, 512],
+    sgBreatheOwnTime: [1536, 3072, 512, 512],
+    sgYogaSchedule:   [2048, 3072, 512, 512],
+    sgMindfulKpi:     [2560, 3072, 512, 512],
+    sgResSynergy:     [3072, 3072, 512, 512],
+    sgCompactLol:     [3584, 3072, 512, 512],
+    // Row 7: Bullpen Desk Stickers + Parking
+    sgDesk459:        [0,    3584, 512, 512],
+    sgDeskWfh:        [512,  3584, 512, 512],
+    sgDesk401k:       [1024, 3584, 512, 512],
+    sgDeskReorg:      [1536, 3584, 512, 512],
+    sgParkValid:      [2048, 3584, 512, 512],
+    sgExtWarranty:    [2560, 3584, 512, 512],
+    sgSpeedLimit:     [3072, 3584, 512, 512],
+    sgTowZone:        [3584, 3584, 512, 512],
   };
 
   function makeDecalBuilder(atlasMap = ATLAS, size = 2048) {
@@ -1483,7 +1538,7 @@ window.createOffice = function(stage, quality) {
   // Per-chunk decals: desk stickers (sharedDecalMat) + rich Nano Banana 3 signs/posters/screens (richSignsMat)
   function buildChunkDecals(chunk, high, paintedDesk) {
     const b = makeDecalBuilder(ATLAS, 2048);
-    const r = makeDecalBuilder(RICH_ATLAS, 2048);
+    const r = makeDecalBuilder(RICH_ATLAS, 4096);
 
     // The painted Phone CRT, keys and desk stories already have surface art.
     for (let i = 0; !paintedDesk && i < chunk.desks.length; i++) {
@@ -1513,55 +1568,119 @@ window.createOffice = function(stage, quality) {
       }
     }
 
-    // Wall-mounted Nano Banana 3 illustrated posters, screens, clocks & badges
-    for (const dec of chunk.decals || []) {
-      const zFace = dec.z + 0.24;
-      if (dec.prop === 'birthday_banner') r.addSticker('nbLobbyCrest', 1.60, 1.60, dec.x, 1.72, zFace, 0, 0, 0);
-      else if (dec.prop === 'hang_cat_high') r.addSticker('nbHangCat', 1.55, 1.55, dec.x, 1.72, zFace, 0, 0, 0);
-      else if (dec.prop === 'kpi_frame') r.addSticker('nbMoraleGauge', 1.55, 1.55, dec.x, 1.72, zFace, 0, 0, 0);
-      else if (dec.prop === 'gauge') r.addSticker('nbWallClock', 1.52, 1.52, dec.x, 1.76, zFace, 0, 0, 0);
-      else if (dec.prop === 'founder_portrait') r.addSticker('nbFounder', 1.48, 1.48, dec.x, 1.72, zFace, 0, 0, 0);
-      else if (dec.prop === 'wellness_fun_banner') r.addSticker('nbMandatoryFun', 1.95, 1.65, dec.x, 1.76, zFace, 0, 0, 0);
+    // Bullpen top-down desk stickers & cubicle-wall signs (both Phone & High, zero extra draw calls)
+    const deskTopKeys = ['sgDesk459', 'sgDeskWfh', 'sgDesk401k', 'sgDeskReorg', 'sgPerLastEmail'];
+    const deskWallKeys = ['sgOutMentally', 'sgBirthdayCard', 'sgPerLastEmail', 'sgReplyAll'];
+    for (let i = 0; i < chunk.desks.length; i++) {
+      const d = chunk.desks[i];
+      const topKey = d.hero ? 'sgDesk459' : deskTopKeys[i % deskTopKeys.length];
+      const tilt = ((i % 5) - 2) * 0.06;
+      r.addDeskSticker(d, topKey, 0.46, 0.46, 0.42, 0.805, 0.16, -Math.PI / 2, tilt, 0);
+      if (!d.hero && i % 2 === 0) {
+        r.addDeskSticker(d, deskWallKeys[(i >> 1) % deskWallKeys.length], 0.48, 0.48, -0.46, 1.08, -0.32, 0, 0, tilt * 0.5);
+      }
     }
 
-    // Signature district Nano Banana 3 hero artwork (bold, high-contrast, phone-readable at Close!)
+    // Wall-mounted Nano Banana 3 grown-up miniature posters, screens, clocks & plaques
+    for (const dec of chunk.decals || []) {
+      const zFace = dec.z + 0.24;
+      if (dec.prop === 'birthday_banner') {
+        if (chunk.id === 'lobby') r.addSticker('sgEmpMonth', 1.56, 1.56, -5.80, 1.74, zFace, 0, 0, 0);
+      } else if (dec.prop === 'hang_cat_high') {
+        if (chunk.id === 'lobby') r.addSticker('sgWaitIgnored', 1.48, 1.48, 4.10, 1.74, zFace, 0, 0, 0);
+        else if (chunk.id === 'breakroom') r.addSticker('sgSinkCupboard', 1.48, 1.48, dec.x, 1.72, zFace, 0, 0, 0);
+        else r.addSticker('sgQuietZone', 1.48, 1.48, dec.x, 1.72, zFace, 0, 0, 0);
+      } else if (dec.prop === 'kpi_frame') r.addSticker('nbMoraleGauge', 1.52, 1.52, dec.x, 1.74, zFace, 0, 0, 0);
+      else if (dec.prop === 'gauge') r.addSticker('nbWallClock', 1.50, 1.50, dec.x, 1.76, zFace, 0, 0, 0);
+      else if (dec.prop === 'founder_portrait') r.addSticker('nbFounder', 1.46, 1.46, dec.x, 1.74, zFace, 0, 0, 0);
+      else if (dec.prop === 'wellness_fun_banner') r.addSticker('sgSelfCare', 1.62, 1.62, dec.x, 1.76, zFace, 0, 0, 0);
+    }
+
+    // Signature district grown-up miniature signage (bold, high-contrast, phone-readable, zero gate/floor overlap)
     if (chunk.id === 'lobby') {
-      r.addSticker('nbLobbyCrest',   1.65, 1.65,  4.90, 1.76, -10.52, 0, 0, 0);
-      r.addSticker('nbWallClock',    1.56, 1.56,  8.60, 1.78, -10.52, 0, 0, 0);
-      r.addSticker('nbSupplyCloset', 0.92, 0.92, -8.30, 1.48,   2.80, 0, Math.PI / 2, 0);
+      r.addSticker('sgVisitorBoard',   1.48, 1.48, -8.00, 1.74, -10.52, 0, 0, 0);
+      r.addSticker('nbLobbyCrest',     1.54, 1.54,  6.40, 1.76, -10.52, 0, 0, 0);
+      r.addSticker('nbWallClock',      1.48, 1.48,  9.00, 1.78, -10.52, 0, 0, 0);
+      r.addSticker('sgReceptionHours', 1.36, 1.36, 12.10, 1.72,  -7.32, 0, 0, 0);
+      r.addSticker('sgGuestWifi',      1.36, 1.36, 14.50, 1.72,  -7.32, 0, 0, 0);
+      r.addSticker('sgPlantMemorial',  1.34, 1.34, -9.52, 1.68,  -5.60, 0, Math.PI / 2, 0);
+      r.addSticker('nbSupplyCloset',   0.92, 0.92, -8.30, 1.48,   2.80, 0, Math.PI / 2, 0);
     } else if (chunk.id === 'bullpen') {
-      r.addSticker('nbWallClock',    1.54, 1.54, 52.16, 1.78,  -4.50, 0, -Math.PI / 2, 0);
-      r.addSticker('nbHangCat',      1.48, 1.48, 52.16, 1.72,   1.80, 0, -Math.PI / 2, 0);
-      r.addSticker('nbCouldBeEmail', 1.38, 1.38, 41.20, 1.74, -12.76, 0, 0, 0);
+      r.addSticker('sgReplyAll',       1.48, 1.48, 19.80, 1.74, -12.92, 0, 0, 0);
+      r.addSticker('sgQuietZone',      1.46, 1.46, 23.60, 1.74, -12.92, 0, 0, 0);
+      r.addSticker('sgPcLoadLetter',   1.48, 1.48, 30.80, 1.74, -12.92, 0, 0, 0);
+      r.addSticker('sgBirthdayCard',   1.48, 1.48, 39.40, 1.74, -12.92, 0, 0, 0);
+      r.addSticker('sgOutMentally',    1.44, 1.44, 45.20, 1.74, -10.52, 0, 0, 0);
+      r.addSticker('sgPerLastEmail',   1.44, 1.44, 49.40, 1.74, -10.52, 0, 0, 0);
+      r.addSticker('nbWallClock',      1.52, 1.52, 52.32, 1.78,  -4.50, 0, -Math.PI / 2, 0);
+      r.addSticker('sgReplyAll',       1.46, 1.46, 52.32, 1.74,  -1.00, 0, -Math.PI / 2, 0);
+      r.addSticker('sgQuietZone',      1.46, 1.46, 52.32, 1.74,   2.60, 0, -Math.PI / 2, 0);
     } else if (chunk.id === 'parking') {
-      r.addSticker('nbTicketBooth',  1.10, 1.10, -14.10, 1.60, -7.75, 0, 0, 0);
-      r.addSticker('nbCouldBeEmail', 1.25, 1.25, -16.30, 1.44, -13.70, 0, 0, 0);
+      r.addSticker('sgCompactLol',     1.48, 1.48, -34.00, 1.72, -28.12, 0, 0, 0);
+      r.addSticker('sgTowZone',        1.46, 1.46, -29.20, 1.72, -28.12, 0, 0, 0);
+      r.addSticker('sgResSynergy',     1.52, 1.52, -24.60, 1.72, -28.12, 0, 0, 0);
+      r.addSticker('sgSpeedLimit',     1.46, 1.46, -19.60, 1.72, -28.12, 0, 0, 0);
+      r.addSticker('sgExtWarranty',    1.46, 1.46, -14.80, 1.72, -28.12, 0, 0, 0);
+      r.addSticker('sgParkValid',      1.22, 1.22, -14.10, 1.60,  -7.75, 0, 0, 0);
+      r.addSticker('sgExtWarranty',    1.30, 1.30, -16.30, 1.44, -13.70, 0, 0, 0);
+      r.addSticker('sgSpeedLimit',     1.38, 1.38, -15.68, 1.72, -16.80, 0, -Math.PI / 2, 0);
+      r.addSticker('sgResSynergy',     1.46, 1.46, -37.92, 1.72, -23.00, 0,  Math.PI / 2, 0);
+      r.addSticker('sgCompactLol',     1.46, 1.46, -37.92, 1.72, -13.00, 0,  Math.PI / 2, 0);
     } else if (chunk.id === 'breakroom') {
-      r.addSticker('nbNoFish',       1.46, 1.46, -29.60, 1.74, -1.76, 0, 0, 0);
-      r.addSticker('nbLabelFood',    1.46, 1.46, -16.40, 1.74, -1.76, 0, 0, 0);
-      r.addSticker('nbMugSign',      1.38, 1.38, -22.60, 1.74, -1.76, 0, 0, 0);
-      r.addSticker('nbWallClock',    1.44, 1.44, -14.62, 1.78,  4.80, 0, -Math.PI / 2, 0);
+      r.addSticker('nbNoFish',         1.44, 1.44, -29.60, 1.74,  -1.72, 0, 0, 0);
+      r.addSticker('sgDecafLie',       1.46, 1.46, -23.60, 1.74,  -1.72, 0, 0, 0);
+      r.addSticker('sgDishwasher',     1.42, 1.42, -20.60, 1.74,  -1.72, 0, 0, 0);
+      r.addSticker('sgThrowFriday',    1.48, 1.48, -17.60, 1.74,  -1.72, 0, 0, 0);
+      r.addSticker('sgFridgeChain',    1.40, 1.40, -15.30, 1.72,  -1.72, 0, 0, 0);
+      r.addSticker('sgFreeDonuts',     1.46, 1.46, -34.72, 1.74,   1.20, 0,  Math.PI / 2, 0);
+      r.addSticker('sgDecafLie',       1.42, 1.42, -34.72, 1.74,   6.20, 0,  Math.PI / 2, 0);
+      r.addSticker('nbLabelFood',      1.44, 1.44, -34.72, 1.74,  12.20, 0,  Math.PI / 2, 0);
+      r.addSticker('nbWallClock',      1.42, 1.42, -14.48, 1.78,   1.80, 0, -Math.PI / 2, 0);
+      r.addSticker('sgFreeDonuts',     1.42, 1.42, -14.48, 1.74,   9.80, 0, -Math.PI / 2, 0);
     } else if (chunk.id === 'server') {
-      // Glowing retro Server Room diagnostic terminals + hero clock
-      r.addSticker('nbServerScreen', 1.68, 1.48, -1.20, 1.72, -28.14, 0, 0, 0);
-      r.addSticker('nbServerScreen', 1.68, 1.48,  6.40, 1.72, -28.14, 0, 0, 0);
-      r.addSticker('nbServerScreen', 1.68, 1.48, 14.20, 1.72, -28.14, 0, 0, 0);
-      r.addSticker('nbWallClock',    1.46, 1.46,  2.80, 1.78, -28.14, 0, 0, 0);
+      r.addSticker('sgDoNotUnplug',    1.50, 1.50,  -4.20, 1.74, -28.12, 0, 0, 0);
+      r.addSticker('nbServerScreen',   1.64, 1.44,  -1.20, 1.72, -28.12, 0, 0, 0);
+      r.addSticker('sgRackProd1',      1.40, 1.40,   2.00, 1.74, -28.12, 0, 0, 0);
+      r.addSticker('nbWallClock',      1.44, 1.44,   5.00, 1.78, -28.12, 0, 0, 0);
+      r.addSticker('sgTurnOffOn',      1.48, 1.48,   8.00, 1.74, -28.12, 0, 0, 0);
+      r.addSticker('sgRackProd2',      1.40, 1.40,  11.20, 1.74, -28.12, 0, 0, 0);
+      r.addSticker('nbServerScreen',   1.64, 1.44,  14.40, 1.72, -28.12, 0, 0, 0);
+      r.addSticker('sgTempFix',        1.42, 1.42,  17.60, 1.74, -28.12, 0, 0, 0);
+      r.addSticker('sgDoNotUnplug',    1.42, 1.42,  20.40, 1.74, -28.12, 0, 0, 0);
+      r.addSticker('sgTurnOffOn',      1.42, 1.42,  -6.32, 1.74, -19.20, 0,  Math.PI / 2, 0);
+      r.addSticker('sgTempFix',        1.38, 1.38,  15.12, 1.74, -19.20, 0, -Math.PI / 2, 0);
     } else if (chunk.id === 'conference') {
-      // Q4 SYNERGY projector slides directly onto all three glass-pod projector screens!
-      for (const pxCenter of [32.0, 41.0, 50.0]) {
-        r.addSticker('nbSynergySlide', 2.16, 1.20, pxCenter, 1.74, 22.30, 0, 0, 0);
+      // Three glass-pod projector screens + room-booking tablets beside each door
+      r.addSticker('sgQ3Roadmap',      2.12, 1.28,  32.00, 1.74,  22.30, 0, 0, 0);
+      r.addSticker('nbSynergySlide',   2.16, 1.20,  41.00, 1.74,  22.30, 0, 0, 0);
+      r.addSticker('sgOnMute',         1.92, 1.28,  50.00, 1.74,  22.30, 0, 0, 0);
+      for (const tx of [29.10, 38.05, 47.10]) {
+        r.addSticker('sgBookedRetire', 1.08, 1.08, tx, 1.56, 22.24, 0, 0, 0);
       }
-      r.addSticker('nbCouldBeEmail', 1.52, 1.52, 45.40, 1.76, 11.66, 0, 0, 0);
-      r.addSticker('nbWallClock',    1.52, 1.52, 54.16, 1.78, 17.50, 0, -Math.PI / 2, 0);
+      r.addSticker('sgSynergyRow',     1.56, 1.56,  30.20, 1.76,  14.08, 0, 0, 0);
+      r.addSticker('sgCameraOff',      1.50, 1.50,  34.40, 1.76,  14.08, 0, 0, 0);
+      r.addSticker('sgHardStop',       1.50, 1.50,  41.20, 1.76,  11.68, 0, 0, 0);
+      r.addSticker('sgOnMute',         1.52, 1.52,  45.40, 1.76,  11.68, 0, 0, 0);
+      r.addSticker('sgSynergyRow',     1.56, 1.56,  50.20, 1.76,  11.68, 0, 0, 0);
+      r.addSticker('nbWallClock',      1.52, 1.52,  54.32, 1.78,  17.50, 0, -Math.PI / 2, 0);
+      r.addSticker('sgCameraOff',      1.46, 1.46,  54.32, 1.74,  26.80, 0, -Math.PI / 2, 0);
     } else if (chunk.id === 'executive') {
-      r.addSticker('nbExecSuite',    1.42, 1.42, 32.00, 1.76, -28.14, 0, 0, 0);
-      r.addSticker('nbMoraleGauge',  1.46, 1.46, 39.20, 1.74, -28.14, 0, 0, 0);
-      r.addSticker('nbWallClock',    1.46, 1.46, 54.16, 1.78, -22.20, 0, -Math.PI / 2, 0);
+      r.addSticker('sgChiefVibes',     1.44, 1.44,  30.20, 1.74, -28.12, 0, 0, 0);
+      r.addSticker('nbExecSuite',      1.42, 1.42,  33.40, 1.76, -28.12, 0, 0, 0);
+      r.addSticker('sgVisionMtn',      1.56, 1.56,  36.80, 1.76, -28.12, 0, 0, 0);
+      r.addSticker('sgDisruptSelf',    1.52, 1.52,  40.20, 1.76, -28.12, 0, 0, 0);
+      r.addSticker('sgHandshake',      1.50, 1.50,  43.40, 1.76, -28.12, 0, 0, 0);
+      r.addSticker('nbWallClock',      1.46, 1.46,  54.32, 1.78, -22.80, 0, -Math.PI / 2, 0);
+      r.addSticker('sgCornerGoals',    1.48, 1.48,  54.32, 1.74, -26.00, 0, -Math.PI / 2, 0);
+      r.addSticker('nbMoraleGauge',    1.46, 1.46,  28.08, 1.74, -20.50, 0,  Math.PI / 2, 0);
     } else if (chunk.id === 'wellness') {
-      r.addSticker('nbOutOfOrder',   1.22, 1.22, 14.30, 1.74, 12.64, 0, 0, 0);
-      r.addSticker('nbHangCat',      1.42, 1.42,  2.60, 1.74, 12.64, 0, 0, 0);
-      r.addSticker('nbWallClock',    1.42, 1.42, 21.74, 1.78, 16.40, 0, -Math.PI / 2, 0);
+      r.addSticker('sgYogaSchedule',   1.52, 1.52,   1.80, 1.74,  12.88, 0, 0, 0);
+      r.addSticker('sgBreatheOwnTime', 1.50, 1.50,   5.20, 1.74,  12.88, 0, 0, 0);
+      r.addSticker('sgMindfulKpi',     1.50, 1.50,  12.00, 1.74,  12.88, 0, 0, 0);
+      r.addSticker('nbOutOfOrder',     1.30, 1.30,  15.20, 1.74,  12.88, 0, 0, 0);
+      r.addSticker('sgBreatheOwnTime', 1.46, 1.46,  19.20, 1.74,  12.88, 0, 0, 0);
+      r.addSticker('nbWallClock',      1.42, 1.42,  21.92, 1.78,  18.80, 0, -Math.PI / 2, 0);
+      r.addSticker('sgYogaSchedule',   1.42, 1.42,  -1.12, 1.74,  19.60, 0,  Math.PI / 2, 0);
     }
 
     return {
