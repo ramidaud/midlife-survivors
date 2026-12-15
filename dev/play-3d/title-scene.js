@@ -149,7 +149,9 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     }
     else{
       // Floor 40 rotation: first launch plays desk-codex, then rotates daily via openings.js.
-      const pick=openingsMod?openingsMod.resolveOpening(params,typeof localStorage!=='undefined'?localStorage:null,diag,proof):null;
+      // Reading localStorage itself can throw where storage is blocked.
+      let store=null;try{store=localStorage;}catch{}
+      const pick=openingsMod?openingsMod.resolveOpening(params,store,diag,proof):null;
       if(pick)activeOpening=pick.id;
       phase(!diag&&(pick||proof)?'intro':'loop',pick?.id);
       if(kind==='punch')punch();
