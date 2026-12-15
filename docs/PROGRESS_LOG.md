@@ -3064,3 +3064,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Bill pops and gem dings in the 3D office now wait for the music's next sixteenth note (never more than about 130 ms), at most 3 on one note.
 - Gem chains climb the playing song's own scale instead of a fixed one, so they're always in key. Loot pickups land on the next eighth.
 - Same beat clock and snap table as the 2D game. V. 2.48.5.
+
+## Dec 15: Artie's chores are animated (Claude, Codex, Rami)
+- Codex animated six task clips: pounding a wall, whacking the printer, watering the tree with his mug, raiding snacks, scribbling on the roadmap and filling up at the cooler.
+- They now play in the 3D game in place of the stand-in lean (V2.48.6).
+- Codex flagged that the mug could poke into the drywall while pounding. It did, about 11 cm. Artie now turns his knocking shoulder into the wall, which swings the mug back about 4 cm clear of it, and stands a fist from the panel.
