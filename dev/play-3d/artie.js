@@ -38,7 +38,11 @@ window.createArtie = function({scene}, game) {
   equipped.name = 'Idle (equipped)';
   const idles = {Idle: mixer.clipAction(equipped)};
   for (const n of ['Idle-Watch', 'Idle-Sip']) if (actions[n]) idles[n] = actions[n];
-  const baked = new Set([...Object.values(idles), actions.Jog]);
+  // Artie moves job 3: show-offs play once, then hand back to Idle.
+  const shows = ['Show-Flex', 'Show-Aim', 'Show-Blow', 'Show-Shuffle'].filter(n => actions[n]);
+  for (const n of shows) { actions[n].setLoop(T.LoopOnce, 1); actions[n].clampWhenFinished = true; }
+  let show = actions[shows[0]], lastShow;
+  const baked = new Set([...Object.values(idles), actions.Jog, ...shows.map(n => actions[n])]);
   let bag = [], idle = 'Idle';
   function pick(list, previous) {
     if (!bag.length) bag = list.slice();
@@ -47,14 +51,19 @@ window.createArtie = function({scene}, game) {
     bag.splice(bag.indexOf(name), 1);
     return name;
   }
-  function act(name) { return name === 'Idle' ? idles[idle] : name === 'Level-up' ? level : actions[name]; }
+  function act(name) {
+    return name === 'Idle' ? idles[idle] : name === 'Level-up' ? level : name === 'Show' ? show : actions[name];
+  }
   let current, lastCheer;
   // Walk and Jog swap at the same foot phase, and warp their cadence through
   // the 0.2 s fade so the planted foot doesn't skate (Codex job 1 notes).
   const strides = {Walking: 1, Jog: 1};
   function play(name) {
     carry.restore();
-    if (name === 'Hurt') return actions.Hurt.reset().play();
+    if (name === 'Hurt') {
+      if (current === 'Show') play('Idle'); // a hit breaks the show-off
+      return actions.Hurt.reset().play();
+    }
     if (name === current) return;
     if (strides[name] && strides[current]) {
       const from = actions[current], to = actions[name];
@@ -68,6 +77,11 @@ window.createArtie = function({scene}, game) {
     if (name === 'Level-up') {
       lastCheer = pick(cheers, lastCheer);
       level = actions[lastCheer];
+    }
+    if (name === 'Show') {
+      const choices = shows.filter(n => n !== lastShow);
+      lastShow = choices[Math.floor(Math.random() * choices.length)];
+      show = actions[lastShow];
     }
     if (name === 'Idle') idle = 'Idle';
     if (name === 'Level-up' || current === 'Level-up') mixer.stopAllAction();
@@ -98,8 +112,12 @@ window.createArtie = function({scene}, game) {
     return name;
   }
   function tick(hero, dt, celebrating) {
+    // A show-off holds until 0.15 s before its end, then fades back to Idle.
+    const showing = current === 'Show' && show.time < show.getClip().duration - .15;
+    const wantShow = shows.length && hero.showOff && current === 'Idle';
+    if (hero.showOff && (wantShow || hero.walking || celebrating)) hero.showOff = false;
     play(celebrating && level.isRunning() ? 'Level-up' : hero.walking && !celebrating ?
-      (hero.jogging ? 'Jog' : 'Walking') : 'Idle');
+      (hero.jogging ? 'Jog' : 'Walking') : showing || wantShow ? 'Show' : 'Idle');
     if (current === 'Idle') shuffle();
     root.position.set(hero.x,0,hero.z);
     root.rotation.y = hero.face;
@@ -118,5 +136,7 @@ window.createArtie = function({scene}, game) {
   }
   // pose names the clip on screen now (handy for the review page and show-offs).
   return {play, tick, root, get duration() { return level.getClip().duration; },
-    get pose() { return current === 'Idle' ? idle : current === 'Level-up' ? lastCheer : current; }};
+    get pose() {
+      return current === 'Idle' ? idle : current === 'Level-up' ? lastCheer : current === 'Show' ? lastShow : current;
+    }};
 };
