@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10142A">
+<link rel="apple-touch-icon" href="../title-3d/icon-180.png">
+<title>Start page options (mockup)</title>
+  <!-- DEV-SHARE start (devlog/scripts/dev_share_tags.py) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Midlife Survivors">
+  <meta property="og:title" content="Start page options (mockup)">
+  <meta property="og:description" content="Test pages for the 3D game, rooms and cast. Unfinished on purpose.">
+  <meta property="og:url" content="https://midlifesurvivors.com/dev/start-options/">
+  <meta property="og:image" content="https://midlifesurvivors.com/assets/share/dev.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The 3D office bullpen mid-run: Artie in orange slacks surrounded by a swarm of Bills, spam phones and donuts between the desks.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Start page options (mockup)">
+  <meta name="twitter:description" content="Test pages for the 3D game, rooms and cast. Unfinished on purpose.">
+  <meta name="twitter:image" content="https://midlifesurvivors.com/assets/share/dev.jpg">
+  <meta name="twitter:image:alt" content="The 3D office bullpen mid-run: Artie in orange slacks surrounded by a swarm of Bills, spam phones and donuts between the desks.">
+  <!-- DEV-SHARE end -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../title-3d/ms-tokens.css">
+<link rel="stylesheet" href="start.css">
+</head>
+<body>
+<!-- Start page options (Dec 15): three new directions for the 3D start page, on the real 3D stage.
+     ?v=a Life Dial, ?v=b Elevator, ?v=c Time Clock. ?new=1 shows a first-time player. ?motion=0 holds the camera still. -->
+<div id="app" class="loading" data-v="a">
+  <div id="stage" aria-hidden="true"></div>
+  <div id="shade" aria-hidden="true"></div>
+
+  <!-- dev switcher: not part of any option -->
+  <nav id="switch" aria-label="Start page options">
+    <button data-go="a"><b>A</b><span>LIFE DIAL</span></button>
+    <button data-go="b"><b>B</b><span>ELEVATOR</span></button>
+    <button data-go="c"><b>C</b><span>TIME CLOCK</span></button>
+  </nav>
+
+  <!-- ================= A · LIFE DIAL ================= -->
+  <section class="opt" id="opt-a" aria-label="Option A: Life Dial">
+    <header class="a-top">
+      <div class="a-brand">
+        <h1 class="logo">MIDLIFE<br>SURVIVORS</h1>
+        <p class="sub">Drag through the years. Watch it get worse.</p>
+      </div>
+      <button class="chip coin-chip" data-sheet="shop" aria-label="401(k) shop"><span class="coin" aria-hidden="true"></span><b class="js-coins">432,278k</b></button>
+    </header>
+
+    <div class="a-age" aria-live="polite">
+      <p class="a-kicker">AGE</p>
+      <p class="a-num" id="a-num">40</p>
+      <p class="a-what" id="a-what"><b>The Grind Begins.</b> A few emails. Manageable.</p>
+      <p class="a-count"><span id="a-crowd">6</span> things after you</p>
+    </div>
+
+    <footer class="a-bottom">
+      <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Preview your life, age 40 to 65" aria-valuemin="40" aria-valuemax="65" aria-valuenow="40">
+        <div class="dial-track" id="dial-track"></div>
+        <div class="dial-fill" id="dial-fill"></div>
+        <div class="needle" id="needle"><span class="needle-tag" id="needle-tag">40</span></div>
+      </div>
+      <div class="a-go">
+        <button class="btn secondary js-continue"><span>CONTINUE</span><small>Age 52 · level 14</small></button>
+        <button class="btn primary js-punch"><span>PUNCH IN</span><small>Start at 40</small></button>
+      </div>
+      <nav class="tabs" aria-label="More">
+        <button data-sheet="shop"><i class="i i-coin"></i>SHOP</button>
+        <button data-sheet="scores"><i class="i i-cup"></i>SCORES</button>
+        <button data-sheet="extras"><i class="i i-star"></i>EXTRAS</button>
+        <button data-sheet="settings"><i class="i i-gear"></i>SETTINGS</button>
+      </nav>
+    </footer>
+  </section>
+
+  <!-- ================= B · ELEVATOR ================= -->
+  <section class="opt" id="opt-b" aria-label="Option B: Elevator">
+    <div class="lift">
+      <div class="lift-head">
+        <span class="arrow-up" aria-hidden="true"></span>
+        <p class="floor" aria-live="polite"><small>FLOOR</small><b id="b-floor">1</b></p>
+        <p class="lift-note">Stops at every year</p>
+      </div>
+      <div class="lift-frame">
+        <div class="door left"><span class="decal">MIDLIFE</span><span class="plate">CAPACITY 1 TIRED ADULT</span></div>
+        <div class="door right"><span class="decal">SURVIVORS</span><span class="plate">NO RUNNING IN THE HALLS</span></div>
+        <div class="reno" hidden><p class="kicker">FLOOR CLOSED</p><p><b id="reno-name">Maple Hollow</b></p><p id="reno-line">Under renovation. Pardon the dust.</p></div>
+      </div>
+      <aside class="cert" aria-label="Your employee file">
+        <p class="kicker">CERTIFICATE OF INSPECTION</p>
+        <p class="cert-name js-hello">Passenger: Rami</p>
+        <dl>
+          <div><dt>Oldest age</dt><dd class="js-oldest">104</dd></div>
+          <div><dt>Best score</dt><dd class="js-best">1,676,400</dd></div>
+          <div><dt>401(k)</dt><dd class="js-coins">432,278k</dd></div>
+          <div><dt>Shifts</dt><dd class="js-shifts">63</dd></div>
+        </dl>
+        <p class="cert-foot">Inspected 2 h ago. Reply-All got you at 61.</p>
+      </aside>
+    </div>
+
+    <aside class="panel-b" aria-label="Elevator panel">
+      <p class="kicker">SELECT FLOOR</p>
+      <div class="keys" role="radiogroup" aria-label="Stage">
+        <button class="key on" role="radio" aria-checked="true" data-stage="office"><b>40</b><span>The Office</span></button>
+        <button class="key" role="radio" aria-checked="false" data-stage="house"><b>G</b><span>Maple Hollow</span></button>
+        <button class="key" role="radio" aria-checked="false" data-stage="store"><b>B</b><span>Part-Time Job</span></button>
+      </div>
+      <div class="pass">
+        <button class="arrow prev" aria-label="Previous employee"></button>
+        <p><small class="kicker">PASSENGER</small><b class="js-hero">THE 9-TO-5ER</b><span class="js-hero-line">Starts with Coffee Splash.</span></p>
+        <button class="arrow next" aria-label="Next employee"></button>
+      </div>
+      <div class="express" role="radiogroup" aria-label="Shift">
+        <button class="on" data-mode="mid" role="radio" aria-checked="true"><b>EXPRESS</b><span>40 to 65</span></button>
+        <button data-mode="full" role="radio" aria-checked="false"><b>ALL FLOORS</b><span>40 to 100</span></button>
+      </div>
+      <button class="btn primary js-punch"><span>PUNCH IN</span><small>Doors open at 40</small></button>
+      <button class="btn secondary js-continue"><span>CONTINUE</span><small>Age 52 · level 14</small></button>
+      <nav class="mini" aria-label="More">
+        <button data-sheet="shop">SHOP</button><button data-sheet="scores">SCORES</button>
+        <button data-sheet="extras">EXTRAS</button><button data-sheet="settings" class="alarm">ALARM</button>
+      </nav>
+    </aside>
+  </section>
+
+  <!-- ================= C · TIME CLOCK ================= -->
+  <section class="opt" id="opt-c" aria-label="Option C: Time Clock">
+    <div class="c-wall">
+      <div class="machine" id="machine">
+        <div class="m-crown"><span class="m-brand">MIDLIFE<br>SURVIVORS</span><span class="m-model">MODEL 40-65 · EST. WHENEVER</span></div>
+        <div class="m-face">
+          <svg viewBox="0 0 200 200" aria-hidden="true" id="face">
+            <circle cx="100" cy="100" r="96" class="f-rim"/><circle cx="100" cy="100" r="86" class="f-dial"/>
+            <g id="ticks"></g>
+            <text x="100" y="66" class="f-word">ALMOST</text>
+            <text x="100" y="146" class="f-word">FIVE</text>
+            <line id="h-h" x1="100" y1="100" x2="100" y2="58" class="f-hand thick"/>
+            <line id="h-m" x1="100" y1="100" x2="100" y2="26" class="f-hand"/>
+            <line id="h-s" x1="100" y1="112" x2="100" y2="22" class="f-sec"/>
+            <circle cx="100" cy="100" r="5" class="f-hub"/>
+          </svg>
+          <p class="m-time" aria-live="off"><span id="c-time">4:59:12</span> PM</p>
+        </div>
+        <div class="m-slot"><span class="slot" aria-hidden="true"></span><span class="slot-label">INSERT CARD</span></div>
+        <button class="btn primary js-punch m-punch"><span>PUNCH IN</span><small id="c-punch-who">as The 9-to-5er</small></button>
+      </div>
+
+      <div class="rack" aria-label="Pick your employee" role="radiogroup">
+        <p class="kicker rack-label">TIME CARDS</p>
+        <div class="pockets" id="pockets"></div>
+      </div>
+    </div>
+    <nav class="tabs c-tabs" aria-label="More">
+      <button class="js-continue-tab" data-continue><i class="i i-play"></i>CONTINUE</button>
+      <button data-sheet="shop"><i class="i i-coin"></i>SHOP</button>
+      <button data-sheet="scores"><i class="i i-cup"></i>SCORES</button>
+      <button data-sheet="extras"><i class="i i-star"></i>EXTRAS</button>
+      <button data-sheet="settings"><i class="i i-gear"></i>SETTINGS</button>
+    </nav>
+  </section>
+
+  <!-- shared: sheets and the punch-in payoff -->
+  <div id="scrim" hidden></div>
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden>
+    <p class="kicker" id="sheet-tag">HR</p>
+    <h2 id="sheet-h">Sheet</h2>
+    <div id="sheet-body"></div>
+    <button class="btn quiet" id="sheet-close"><span>CLOSE</span></button>
+  </section>
+  <section id="run" hidden>
+    <div class="hud"><span class="k">AGE</span> <b>40</b><span class="clock">00:00</span></div>
+    <div class="note">
+      <p class="kicker">MOCKUP</p>
+      <p>The run starts right here: same camera, same room, no loading screen.</p>
+      <button class="btn secondary" id="back"><span>BACK TO THE OPTIONS</span></button>
+    </div>
+  </section>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="loader" aria-live="polite"><p class="logo">MIDLIFE<br>SURVIVORS</p><p class="kicker">CLOCKING IN…</p></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../title-3d/GLTFLoader.js"></script>
+<script src="../title-3d/ArtieLook.js"></script>
+<script src="../title-3d/ArtieCarry.js"></script>
+<script src="stage.js"></script>
+<script src="start.js"></script>
+</body>
+</html>
