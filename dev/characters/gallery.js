@@ -182,7 +182,7 @@
     // The file is shared between loads, so copy what we change.
     const tris = triangles(root);
     applyArtieLook(root);
-    if (entry.kind === 'employee') applyEmployeeInk(root);
+    if (entry.kind === 'employee') applyEmployeeInk(root, entry.id);
     root.traverse(o => { if (o.isMesh && o.material && o.material.side === T.BackSide) o.userData.ink = true; });
     root.updateMatrixWorld(true);
     const box = new T.Box3().setFromObject(root.getObjectByName('Artie') || root);
@@ -598,7 +598,8 @@
 
 // Static look review only. The body and props share local coordinates, so
 // draw one inverted hull while keeping the color meshes independently selectable.
-function applyEmployeeInk(root) {
+function applyEmployeeInk(root, id) {
+  const eyeLine = { coach: 1.50, grad: 1.42, ben: 1.56 }[id];
   const oldInk = [], positions = [], indices = [];
   root.traverse(mesh => {
     if (!mesh.isMesh) return;
@@ -611,7 +612,8 @@ function applyEmployeeInk(root) {
     for (let i = 0; i < position.count; i++) {
       const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
       // A full stroke would cover the lids and fine stubble.
-      const width = y > 1.25 && z > .09 ? .0004 : .004;
+      const face = y > eyeLine - .22 && y < eyeLine + .085 && z > .09 && Math.abs(x) < .16;
+      const width = face ? .0004 : y > eyeLine ? .0048 : .004;
       positions.push(x + normal.getX(i) * width, y + normal.getY(i) * width, z + normal.getZ(i) * width);
     }
     for (const i of mesh.geometry.index.array) indices.push(base + i);

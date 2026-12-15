@@ -192,7 +192,7 @@ function employee(id, name, short, role, sprite, version) {
     id, name, short, role, kind: 'employee',
     status: 'Look review · Static 3D pose with the 2D idle for comparison.',
     models: ['Phone', 'High'].map(label => ({
-      label, url: '../stress-3d/models/' + id + '-' + label.toLowerCase() + '.glb'
+      label, url: '../stress-3d/models/' + id + '-' + label.toLowerCase() + '.glb?look=2'
     })),
     motions: [{ id: 'idle', label: 'Idle pose', sheet: 'idle', clips: [] }],
     sheet: {

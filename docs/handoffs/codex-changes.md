@@ -1108,3 +1108,32 @@ Headless Chrome with local Three.js r128 passed at 390 × 844 and 1366 × 768, i
 | ben-high.glb | 17,672 | 0 | 457,020 | 3 | `b47672341d0967075708b8aa88a9618c1d6d5629dd3dda2ecddc59065d128971` |
 
 STOP 1: ready for Rami
+
+## 2026-12-15 · Codex · Stop 1, second sculpt pass
+
+Rami asked for softer faces, hair and clothing next to v07. [High comparison with v07](../../dev/characters/review/new-heroes/study.png) and [first pass above second pass](../../dev/characters/review/new-heroes/comparison.png). The comparison uses the same review lighting and current ink for both versions.
+
+Rebuilt eyelids, irises, cheek contours, noses, brows and smiles. Shaped Coach’s tapered beard and curls under the cap, Grad’s loose fringe and twisted bun, and Ben’s swept hair and turned brim. Rounded the shoulder and sleeve profiles, shaped the cloth at the elbows, waist, knees and ankles, staggered the feet and shifted each stance. Blender baked soft contact shading into the vertex colors. All six models remain static with separate props. The facial surfaces and hands still need deformation testing after look approval. Artie and the game files are unchanged. Local sources are in studio/3d/New-Heroes.
+
+[Close lineup](../../dev/characters/review/new-heroes/lineup.png) and [game angle](../../dev/characters/review/new-heroes/iso.png) use a shared scale. From left to right, gameplay Artie, v07, Coach, Grad and Ben. [390 × 844 comparison](../../dev/characters/review/new-heroes/phone.png) uses the run's Close scale, 45° yaw and 40° elevation, Phone left and High right. Isolated renders use neutral lighting and the cast toon ramp. The game view images use the camera scale on a plain background.
+
+| Hero | Turnaround, High above Phone | Sprite and High | Close, Phone left | Game, Phone left |
+| --- | --- | --- | --- | --- |
+| Coach | [Four views](../../dev/characters/review/new-heroes/coach.png) | [Row 4](../../dev/characters/review/new-heroes/coach-sprite.png) | [Close](../../dev/characters/review/new-heroes/coach-close.png) | [390 × 844](../../dev/characters/review/new-heroes/coach-game.png) |
+| Grad | [Four views](../../dev/characters/review/new-heroes/grad.png) | [Row 4](../../dev/characters/review/new-heroes/grad-sprite.png) | [Close](../../dev/characters/review/new-heroes/grad-close.png) | [390 × 844](../../dev/characters/review/new-heroes/grad-game.png) |
+| Ben | [Four views](../../dev/characters/review/new-heroes/ben.png) | [Row 4](../../dev/characters/review/new-heroes/ben-sprite.png) | [Close](../../dev/characters/review/new-heroes/ben-close.png) | [390 × 844](../../dev/characters/review/new-heroes/ben-game.png) |
+
+The brief takes precedence over the sprite for Coach’s navy cap, both orange travel mugs and Ben’s orange floppy label. Heights include the bun and hats in the renders. Grad’s eyes and shoulders sit lower than Coach’s. The props are separate meshes. The static cast viewer batches the ink into one hull per hero. Replace that static hull when the rigs arrive.
+
+Headless Chrome with local Three.js r128 passed at 390 × 844 and 1366 × 768, including Full cast at both qualities. Zero console errors. [Phone cast](../../dev/characters/review/new-heroes/cast-390-all.png) and [desktop cast](../../dev/characters/review/new-heroes/cast-1366-all.png). Calls below are measured per hero including ink in the color pass. The cast viewer includes the shadow pass, floor and grid for 9, 9 and 7 calls respectively.
+
+| GLB | Triangles | Bones | Bytes | Calls | SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| ben-high.glb | 29,308 | 0 | 734,572 | 3 | `8525a34cc006b2a212effa5f3c81ddedbd1cd33266d0150453e8217de8f47784` |
+| ben-phone.glb | 5,806 | 0 | 158,068 | 3 | `a4e81cac88a5d55ed546beeffdde27df50a25551b2d6f54cedb9c5574ca54d78` |
+| coach-high.glb | 25,232 | 0 | 631,504 | 4 | `2456cd0fa5c917ec21d0725eff23df4fe895ce5599ef6aede40e0d1a7b95d61c` |
+| coach-phone.glb | 5,436 | 0 | 149,984 | 4 | `36564bd747bb8419ecc5b98655c806f0aef46f370bc9a3d75bafbecbb4916b5e` |
+| grad-high.glb | 26,594 | 0 | 665,880 | 4 | `d82610f6ee3c462ae5df4f58a0a4bd9792e7bfed856074075696ab26ae0d9ae8` |
+| grad-phone.glb | 5,434 | 0 | 143,836 | 4 | `250abd799eb1994560d2b457618759803dcdf8cd66b4145d5bfa2da76eb247cd` |
+
+STOP 1: ready for Rami
