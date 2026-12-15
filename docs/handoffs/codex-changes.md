@@ -4,13 +4,17 @@ Review `codex/opening-desk-film` from `eacfc61e` at `dev/play-3d/?intro=desk-cod
 
 [Landscape MP4](../../dev/play-3d/desk-codex/landscape.mp4) · [Portrait MP4](../../dev/play-3d/desk-codex/portrait.mp4) · [Landscape WebM](../../dev/play-3d/desk-codex/landscape.webm) · [Portrait WebM](../../dev/play-3d/desk-codex/portrait.webm)
 
+### Double Take lighting
+
+Both opening shots use the four area lights, world color, AgX Medium High Contrast and −0.34 EV exposure from Cinema IV’s Double Take. Cinema 05 supplies the original skin, clothing and hand materials. The final compositor leaves out the previous ink and saturation passes. The reflected clock has a local contrast adjustment. The office set, animated performance, lenses’ ray geometry, camera paths and title plates are unchanged.
+
 ### Cinema 05 revision
 
 The earlier cut used the v07 High game model. Both cameras now use the native Artie Cinema 05 Blender asset throughout the character animation. Cinema 05 retains the Cinema IV face, eyelid and mouth shading guides, sculpted moustache, individual hair details and acetate glasses. The companion v07 grip file is a comparison rig. The live title still uses the game’s own assets.
 
 Frames 147–234 retain the shoulder-led reach, non-stretching two-bone IK and adjusted camera arc. The wrist tracks its goal within 0.001 mm in both camera files. Cinema 05’s fingers close in sequence on the desk mug. From frames 192–291 the middle fingertip bone moves less than 0.001 mm relative to the mug. The ceramic contact is posed and small intersections can occur. The hidden forearm guides feed two live remeshed wrist surfaces.
 
-[Compare the previous and Cinema 05 pickups at frame 192](../../dev/play-3d/review/desk-codex/reach.jpg). The title player and controls are unchanged.
+[Compare the earlier and studio lighting on the same Cinema 05 grip at frame 192](../../dev/play-3d/review/desk-codex/reach.jpg). The title player and controls are unchanged.
 
 ### The take
 
@@ -25,19 +29,19 @@ Artie watches the last minute of his shift, plants his hands, stands and collect
 | Desktop | [0.00 s](../../dev/play-3d/review/desk-codex/landscape-glasses.jpg) | [6.37 s](../../dev/play-3d/review/desk-codex/landscape-grip.jpg) | [9.74 s](../../dev/play-3d/review/desk-codex/landscape-swarm.jpg) |
 | Phone | [0.00 s](../../dev/play-3d/review/desk-codex/portrait-glasses.jpg) | [6.37 s](../../dev/play-3d/review/desk-codex/portrait-grip.jpg) | [9.74 s](../../dev/play-3d/review/desk-codex/portrait-swarm.jpg) |
 
-The left image shows the original v07 surfaces and the right shows Cinema 05 fitted to the shot. Both use frame 1, the same head pose, camera, crop and lighting.
+The left image shows the previous Cinema 05 lighting and the right shows the Double Take treatment. Both show frame 1 with the same character, pose, camera and crop.
 
 ![Original and revised face](../../dev/play-3d/review/desk-codex/face.jpg)
 
 ### Workshop
 
-Blender 5.3, Cycles Metal, M1 Ultra, five samples with denoising. Editable sources live beside the checkout in `studio/3d/Workshop/desk-film/Final05-L.blend` and `Final05-P.blend`. The recipes, intermediates and comparison renders stay there. No new runtime models or changes to the masters.
+Blender 5.3, Cycles Metal, M1 Ultra, eight samples, up to five light bounces and denoising. Editable sources live beside the checkout in `studio/3d/Workshop/desk-film/Studio-L.blend` and `Studio-P.blend`. The recipes, intermediates and comparison renders stay there. No new runtime models or changes to the masters.
 
 - The Cinema body rig has 36 bones. Both hand rigs have one palm and three joints per digit. The left hand mirrors the supplied right hand with independent keyboard and resting poses. The shot keeps the desk mug with its nicked rim, coffee drip and steam.
 - The character has 29 distinct non-basis shape names including 23 facial controls and six hair controls. The take keys the blink, widening, squint, brows, smile, pucker, jaw and hair motion. The head is scaled to 82% to preserve the approved framing. The new lenses follow the animated head.
 
 - Two curved lens meshes reflect a virtual CRT. The shader reflects the view ray about the lens normal and intersects the monitor plane in world space. The clock changes at 2.30 s. The CRT artwork is pre-reversed for readable digits. The production cheat is a virtual screen with an adjusted position and brightness, independent of the desk's baked monitor texture. The reflection attenuates as Artie turns.
-- The High Bills use seven shape controls for steps, claws, brow tension, blink and mouth. Late Fees wear red tabs. Spam Likely and Donut have added eyes, brows and squash and stretch. There are 27 staged enemies including the outer rush. Toon ramps, weave, enamel highlights and a contrast-based ink pass carry the miniature look.
+- The High Bills use seven shape controls for steps, claws, brow tension, blink and mouth. Late Fees wear red tabs. Spam Likely and Donut have added eyes, brows and squash and stretch. There are 27 staged enemies including the outer rush. The set and enemies retain their miniature materials.
 - The set uses the decompressed 4:59 desk, office kit furniture and selected real-campus High pieces. The desk, cubicle walls and shelf move as stage flats to clear the crane. The chair uses the office kit mesh. The desk-side arm and knees are partly obscured during the rise. The animation uses keyed contacts and stylized hops. There can be intersections around fingers, props and overlapping enemies.
 
 | Geometry | Triangles |
@@ -67,10 +71,10 @@ Both editions run 12.00 seconds at 30 fps, 360 frames each, with no audio. H.264
 
 | Edition | MP4 bytes | WebM bytes |
 | --- | ---: | ---: |
-| 1920 × 1080 | 3,828,789 | 3,477,155 |
-| 1080 × 1920 | 3,850,961 | 3,524,715 |
+| 1920 × 1080 | 4,411,157 | 4,075,870 |
+| 1080 × 1920 | 4,457,738 | 4,071,043 |
 
-The Cinema 05 desktop render took 771 s and the phone render took 809 s. The jobs overlapped. These timings exclude encoding.
+The studio lighting pass took 1321 s for desktop and 1528 s for phone. The jobs overlapped. These timings exclude encoding.
 
 Every completed Blender frame passed the missing-texture scan. FFprobe counted 360 frames in each of the four files. FFmpeg decoded all four without detecting a black frame or an unexpected freeze.
 
