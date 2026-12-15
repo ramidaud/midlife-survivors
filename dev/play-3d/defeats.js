@@ -1,7 +1,8 @@
 // Bill's mix from dev/defeats. Keep four draws, including simultaneous payoffs.
 window.createDefeats = function(room) {
   const {scene, P, col}=room;
-  const reactions=room.reactions=new URLSearchParams(location.search).get('react')==='grown'
+  // Grown look is the default (Dec 15, Rami). ?react=old shows the previous look.
+  const reactions=room.reactions=new URLSearchParams(location.search).get('react')!=='old'
     ? createGrownReactions(room) : null;
   const T = THREE, BILL_H = OFFICE.body.bill, mix = OFFICE.mix;
   const uTime = {value:0};
