@@ -2987,3 +2987,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The 3D work from Dec 14 to 15 is now in the shared changelog as V2.47.0 to V2.47.2, marked "3D office".
 - The 3D title's NEW button, news line and What's New sheet now read that changelog (newest first, older notes kept). The dev index card shows the latest note too.
 - The 2D front page shows V2.47.2, and 3D notes say "3D office:" there so nobody goes looking for them in the 2D game.
+
+## Dec 15: errands in 3D, done by hand (Claude, Rami)
+- Rami wants every errand to be a fully animated task, and Artie pounding on walls he's breaking.
+- The five 2D errands are now in the 3D office (V2.47.3). You follow the arrow, stand on the ring and hold still for 2.5 s while Bills can hit you (Rami's pick). Moving resets it.
+- Props make a mess while you work: paper flies off the printer, water drips on the tree, crumbs, bubbles and marker scribbles. The 2D payoff carries over: a shockwave, bonus XP and 15 s of CHECKED OFF.
+- Shoving a breakable wall now shows Artie leaning in and pounding, with drywall dust. For now that's a stand-in lean, until Codex animates the real clips (prompt: briefs/codex-artie-tasks-PASTE.md).

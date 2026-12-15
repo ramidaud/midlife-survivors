@@ -933,3 +933,6 @@ A level is really a graph: rooms are dots, and doorways are lines between them. 
 
 ## Wayfinding (Dec 15)
 Wayfinding is how a place tells you where to go without words. Airports use colored lines on the floor, and games use the same trick: arrows, light and contrast pull your eye toward exits. Here, cream chevrons point into every doorway and a soft glow marks the ones that are open. The rule that keeps it honest: lit means open and dark means locked, every time.
+
+## Hold-to-finish actions (Dec 15, errands)
+A hold-to-finish action is a timer that only counts while you meet a condition. Here the condition is "standing on the ring and not moving." Every frame the game adds the frame's time to a counter, and the moment you move it resets to zero. When the counter passes 2.5 seconds, the errand pays out. That one rule turns a walk-over pickup into a gamble, because Bills keep coming while you stand still.
