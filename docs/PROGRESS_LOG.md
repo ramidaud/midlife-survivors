@@ -3032,3 +3032,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - First habit built (2D, V2.48.0): the Soccer Dad's Breakaway. Running the same way builds speed for about 2 seconds, up to 15% faster, with a little trail.
 - At top speed he shoulders small enemies aside instead of getting hurt. Bosses and elites still hurt. A stop or sharp turn loses it. `?breakaway=0` turns it off to compare.
 - Numbers live in `src/data/hero-styles.js`.
+
+## Dec 15: the Beat lab becomes the sound of the game (Rami)
+- Rami loved the Beat lab and made it the foundation for every sound in the game, 2D and 3D.
+- Six-step plan in `docs/plans/beat-audio.md`: shared beat clock and whole-bar music loops first, then 2D sounds, then music and sounds in 3D, then big moments on the beat.
+- New CLAUDE.md rule: every new sound gets a snap setting and, if pitched, a root note.
