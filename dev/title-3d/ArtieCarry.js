@@ -12,7 +12,8 @@ window.createArtieCarry = function (root) {
   const from = new T.Vector3(), turn = new T.Quaternion(), rotation = new T.Quaternion();
   const cup = new T.Quaternion(), angles = new T.Euler();
   const socketInverse = socket.quaternion.clone().invert();
-  const baked = new Set(['Level-up', 'Jog', 'Sprint', 'Idle-Watch', 'Idle-Sip', 'Level-up-Pump', 'Level-up-Toast']);
+  const baked = new Set(['Level-up', 'Jog', 'Sprint', 'Idle-Watch', 'Idle-Sip', 'Level-up-Pump', 'Level-up-Toast',
+    'Show-Flex', 'Show-Aim', 'Show-Blow', 'Show-Shuffle']);
   let posed = false;
 
   function restore() {
@@ -47,7 +48,7 @@ window.createArtieCarry = function (root) {
       angles.setFromQuaternion(cup, 'YXZ');
       // At his lips the handle turns sideways. Keep the baked drinking
       // angle there, and level the rim through the lift and recovery.
-      if (clipName === 'Idle-Sip' && angles.y > 1.53) return;
+      if ((clipName === 'Idle-Sip' || clipName === 'Show-Blow') && angles.y > 1.53) return;
       cup.setFromEuler(angles.set(0, angles.y, 0, 'YXZ'));
       wrist.quaternion.copy(rotation.invert()).multiply(cup).multiply(socketInverse);
       return;

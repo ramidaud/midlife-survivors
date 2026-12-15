@@ -941,3 +941,36 @@ b126bc4d3a2d838b4cec3cd1b55be3433a0313d928474b8eba0b8088ea943052  Level-up-Toast
 ```
 
 ready for Rami
+
+## 2026-12-15 · Gameplay Artie · Show-offs (Codex, job 3)
+
+[Motion review](../../dev/stress-3d/artie.html) · [20 captures and frame guide](../../dev/stress-3d/review/artie-moves-3/README.md) · [Cast gallery](../../dev/characters/)
+
+- On `codex/artie-moves-3` from `b183d865`. Try **Shuffle show-offs** at half speed. Idle alternates with a random show-off, with 0.15 s crossfades and no consecutive repeat. v07 idles alongside. Scrub to Flex 31, Aim 36, Blow 39 and Shuffle 15.
+- Built on equipped v07 Idle in Blender, baked at 30 Hz. Flex checks the bicep and nods. Aim squints and recoils. Blow tips the rim before the smile. Shuffle shifts weight over two taps and stops short. Each clip returns to its starting pose. All ten existing clips matched the previous GLB sample for sample. I re-encoded the same watch atlas at JPEG quality 92 instead of 95 to stay below 1 MB.
+- Stress and title share the same model and Carry. After approval, Claude can copy both from stress to play. Keep MugSocket under RightHand. Call restore before mixing and apply with the clip name afterwards. The review blends with a temporary equipped Idle to preserve the wrist path. No changes in dev/play-3d or to gameplay triggers.
+
+### Motion checks
+
+At 120 Hz, maximum rim tilt stayed below 0.001° on Flex, Aim and Shuffle. Blow reached 5.16° near his mouth. Shuffle's planted ankle drift stayed below 0.09 mm. Baked joint positions matched Blender within 0.08 mm. At 60 Hz, 249 rigid right-hand vertices held their positions relative to the mug. Sampled forearm and hand surfaces cleared each other and the torso and head. The mug cleared the body, head and free hand. Reviewed the shoulders, grip, fist, knees and shoes in the close shots.
+
+Headless Chrome with local Three r128. Six gameplay-pane calls including floor before and after. No console errors or horizontal overflow. Checked all four gallery buttons and 12 shuffle transitions per viewport. Median JS ms per rig update below, 11 batches of 1,000 after warmup including mixer, Carry and world matrices. Small differences are within timing noise. These exclude rendering and gameplay.
+
+| Viewport | Idle before / after | Level-up before / after | Flex | Aim | Blow | Shuffle |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 390 × 844 | 0.0056 / 0.0059 | 0.0047 / 0.0050 | 0.0051 | 0.0043 | 0.0042 | 0.0052 |
+| 1366 × 768 | 0.0056 / 0.0056 | 0.0048 / 0.0047 | 0.0050 | 0.0042 | 0.0040 | 0.0050 |
+
+987,996 bytes, 4,999 triangles including mug and mouth, 20 bones. SHA-256 below. Blender sources stay outside Git in studio/3d/Artie-Game-Moves.
+
+```
+4614cce18181137805662d2e36656e6aeb60807d56ff96bf04d3679b70addc71  artie-game.glb (stress and title)
+74c10ee50ef4d68afa864cb3335b137a40deff0e058b65adcb402fe9229296a7  ArtieCarry.js (stress and title)
+8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd  artie.glb
+751eeebb6ea00089d67bf5936c59d5421734a973ec1d496691cb03c236b15d34  Show-Aim.blend
+7bdc528064571d6cc30282765b9ac8eaf4abb2af686b11ebc9b03c2f235c15ef  Show-Blow.blend
+60419e04ab874137005c2f3208c97342016a9d983d3dceebb0671754298cf6ea  Show-Flex.blend
+fbf227cd15c0d42c73f5c09c5d050a3a1668cc9415cbbdd3f11456b1084c6786  Show-Shuffle.blend
+```
+
+ready for Rami

@@ -46,11 +46,11 @@
   }
   // Step 8. Reuse downloaded kit, prop and desk buffers for the close shot.
   T.Cache.enabled=true;
-  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb'),
+  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb?moves=14'),
     loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
   const resetGates=captureDoors(room);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
-    walking:false,clean:0,still:0,jogging:false,xp:0,level:1,need:level.first,mercy:0};
+    walking:false,clean:0,still:0,jogging:false,unhit:0,showGap:0,showOff:false,kills:[],clock:0,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[];
   const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
@@ -215,6 +215,11 @@
     else if ((hero.still+=dt)>player.jogGrace) hero.clean=0;
     // The jog is earned: Getting Your Steps In (Rami, Dec 14). ?dev=1 bypasses.
     hero.jogging=hero.clean>=player.jogAfter&&(jogFree||career.unlocked('gettingYourStepsIn'));
+    // Show-offs: firing on all cylinders while standing still earns a silly move.
+    hero.clock+=dt;hero.unhit+=dt;hero.showGap+=dt;
+    while(hero.kills.length&&hero.kills[0]<hero.clock-player.showClean)hero.kills.shift();
+    if(hero.still>=player.showStill&&hero.unhit>=player.showClean&&hero.showGap>=player.showGap
+      &&hero.kills.length>=player.showKills){hero.showOff=true;hero.showGap=0;}
   }
 
   // Reuse slots for the entire run. At capacity, bank additional XP in an existing gem.
@@ -227,6 +232,7 @@
     const m=career.latest();
     run.setEndAge(retirementAge(m));
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;
+    hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
     deck=createDeck(hero,params,m);
   }
   // Preserve the original XP pool limit and reserve separate space for coins.
@@ -292,6 +298,7 @@
       const b=bills[i];
       if (!b.dying || b.t<b.popAt) continue;
       effects.finish(b,popped);
+      if(!test&&!preview)hero.kills.push(hero.clock); // show-off kill count
       drop(b,dt,0,0);
       if(!test&&!preview){
         if(b.kind==='officeGossip'){
@@ -319,7 +326,7 @@
   function hurt(b) {
     if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
     hero.mercy=player.mercy/1000;
-    hero.clean=0;hero.jogging=false;
+    hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;
     rig.play('Hurt');
     if(hero.hp<=0&&hero.revives>0){
       hero.revives--;hero.hp=Math.ceil(hero.maxHp/2);hero.mercy+=1.5;
@@ -506,7 +513,7 @@
   if (bills.length>1) run.init(bills[1],'snackAttack');
   gems.push({x:0,z:0,age:0});
   renderer.compile(scene,camera);
-  for (const name of ['Idle','Walking','Jog','Hurt','Level-up','Idle']) {
+  for (const name of ['Idle','Walking','Jog','Hurt','Level-up','Show','Idle']) {
     hero.walking=name==='Walking'||name==='Jog'||name==='Hurt';hero.jogging=name==='Jog';
     rig.play(name);
     rig.tick(hero,1/60,name==='Level-up');

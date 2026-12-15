@@ -34,7 +34,7 @@ Things only Rami can do. Claude adds items as they come up and checks them off w
 - [x] Rami: stood still with each hero (Nov 16): idles are "pretty good but could use some more work"
 - [ ] After the memos: hero idle polish round
 - [x] Codex job 1, Artie's Jog and Sprint: approved Dec 14, jog live in the 3D game (`docs/plans/artie-moves.md`)
-- [ ] Rami: play the jog. Then Codex job 2 (idle and level-up variety), then job 3 (show-offs)
+- [x] Rami: play the jog. Then Codex job 2 (idle and level-up variety), then job 3 (show-offs) (all live Dec 15; Sprint waits for the energy drink)
 
 **From the Nov 14 drive (Rami by voice)**
 - [ ] "Talk about it" button on each memo, linking to Substack comments and Discord (no on-page comments yet)

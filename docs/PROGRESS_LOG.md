@@ -2957,3 +2957,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - In the 3D game, standing still now rotates through the three idles, never the same twice in a row, with a soft 0.15 s blend.
 - Each level-up picks one of the three celebrations, never the same twice in a row.
 - Next: Codex job 3, the show-off moves (still 3 s, no hit for 6 s, 5 kills).
+
+## Dec 15: Artie shows off in the 3D game (Codex, Claude, Rami)
+- Rami approved Codex job 3: four show-off moves (a modest flex, aiming the mug like a sidearm, blowing on the mug like a smoking barrel, a stiff dad shuffle).
+- In the 3D game, standing still for 3 s with no hit for 6 s and 5 kills in those 6 s earns one random show-off, never the same twice in a row, at most every 10 s.
+- Moving or getting hit cuts the move off. The numbers live in `dev/play-3d/data.js` (`player.show...`).
+- That finishes the Artie moves plan, except Sprint, which waits for the energy drink.
