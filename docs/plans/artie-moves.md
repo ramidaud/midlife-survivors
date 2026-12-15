@@ -30,7 +30,7 @@
 ## The Codex jobs, one at a time
 Each job ends with Rami judging it on `dev/stress-3d/artie.html` before the next one starts. Claude wires each approved job into the game.
 1. **Jog and Sprint**, plus a **Surprised** face. Paste prompt: `briefs/codex-artie-jog-sprint-PASTE.md` in the project files.
-2. **Idle and level-up variety:** two new idles (check the watch, sip and sigh) and two new level-ups (fist pump, mug toast).
+2. **Idle and level-up variety:** two new idles (check the watch, sip and sigh) and two new level-ups (fist pump, mug toast). Prompt ready Dec 15: `briefs/codex-artie-idles-levelups-PASTE.md`.
 3. **Show-offs:** flex, finger-gun aim with the mug, blow on the mug like a smoking barrel, a tiny dad dance.
 
 ## Open questions for Rami (one at a time)
