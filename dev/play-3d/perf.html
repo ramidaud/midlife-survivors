@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Perf log · Midlife Survivors 3D</title>
+<link rel="stylesheet" href="ms-tokens.css">
+<style>
+@font-face{font-family:'Silkscreen';src:url(Silkscreen-Regular.ttf)}
+@font-face{font-family:'Atkinson Hyperlegible';src:url(atkinson-hyperlegible-latin-400-normal.woff2)}
+body{margin:0;background:var(--ms-bg);color:var(--ms-text);font:var(--ms-body)/1.45 var(--ms-font-read);padding:var(--ms-space-4) var(--ms-space-3)}
+h1,h2{font-family:var(--ms-font-label);letter-spacing:var(--ms-label-track);text-transform:uppercase;margin:0 0 var(--ms-space-2)}
+h1{font-size:var(--ms-label-l)}h2{font-size:var(--ms-label-m)}
+p{margin:0 0 var(--ms-space-2)}.quiet{color:var(--ms-text-quiet);font-size:var(--ms-body-s)}
+.bar{display:flex;flex-wrap:wrap;gap:var(--ms-space-2);margin:var(--ms-space-3) 0}
+button{min-height:var(--ms-touch);padding:0 var(--ms-space-3);border-radius:var(--ms-radius-m);border:var(--ms-border-w) solid var(--ms-border);background:var(--ms-raised);color:var(--ms-text);font:var(--ms-body) var(--ms-font-read)}
+button.primary{background:var(--ms-accent);border-color:var(--ms-accent);color:var(--ms-bg)}
+.card{background:var(--ms-surface);border-radius:var(--ms-radius-l);box-shadow:var(--ms-shadow-card);padding:var(--ms-space-3);margin:0 0 var(--ms-space-3)}
+svg{width:100%;height:auto;display:block;margin:var(--ms-space-2) 0}
+.key{display:flex;gap:var(--ms-space-3);flex-wrap:wrap;font-size:var(--ms-body-s)}
+.key i{display:inline-block;width:var(--ms-space-4);height:var(--ms-space-1);margin-right:var(--ms-space-1);vertical-align:middle}
+details{font-size:var(--ms-body-s)}table{border-collapse:collapse;width:100%}td,th{padding:var(--ms-space-1);text-align:right;border-bottom:1px solid var(--ms-line)}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>Perf log</h1>
+<p>Every 3D shift on this device saves a small performance log: frame rate, slow frames, JavaScript time, draw calls, triangles and Bills, every 5 seconds of play. It stays on this device until you copy it.</p>
+<p class="quiet">Slow frame = over 25 ms. The last 12 shifts are kept. Diagnostic runs (?diag=1) aren't saved.</p>
+<div class="bar"><button class="primary" id="copy">Copy all for Claude</button><button id="download">Download</button><button id="clear">Clear log</button></div>
+<p id="status" class="quiet" role="status"></p>
+<main id="runs"></main>
+<script>
+const KEY='midlife_survivors_3d_perf_v1';
+const runs=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return [];}})();
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+const status=t=>{document.querySelector('#status').textContent=t;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function chart(samples){
+  const W=600,H=160,ages=samples.map(s=>s.age),a0=Math.min(...ages),a1=Math.max(a0+.1,...ages);
+  const x=a=>((a-a0)/(a1-a0))*(W-40)+30;
+  const line=(key,max,color)=>'<polyline fill="none" stroke="'+color+'" stroke-width="2" points="'+
+    samples.map(s=>x(s.age).toFixed(1)+','+(H-20-(Math.min(s[key],max)/max)*(H-30)).toFixed(1)).join(' ')+'"/>';
+  const y60=H-20-(60/120)*(H-30);
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Frame rate, slow frames and Bills by age">'+
+    '<line x1="30" x2="'+(W-10)+'" y1="'+y60+'" y2="'+y60+'" stroke="'+css('--ms-line')+'" stroke-dasharray="4 4"/>'+
+    '<text x="0" y="'+(y60+4)+'" fill="'+css('--ms-text-quiet')+'" font-size="12">60</text>'+
+    '<text x="30" y="'+(H-4)+'" fill="'+css('--ms-text-quiet')+'" font-size="12">age '+a0.toFixed(0)+'</text>'+
+    '<text x="'+(W-60)+'" y="'+(H-4)+'" fill="'+css('--ms-text-quiet')+'" font-size="12">age '+a1.toFixed(0)+'</text>'+
+    line('fps',120,css('--ms-ok'))+line('bills',300,css('--ms-text-quiet'))+line('slow',30,css('--ms-danger'))+'</svg>';
+}
+function render(){
+  const box=document.querySelector('#runs');
+  if(!runs.length){box.innerHTML='<p>No shifts recorded yet. Play a shift at <a href="./?fps=1" style="color:var(--ms-text)">play-3d with the FPS line</a>, then come back.</p>';return;}
+  box.innerHTML=runs.map(r=>{
+    const S=r.samples||[];if(!S.length)return '';
+    const fps=Math.round(S.reduce((a,s)=>a+s.fps,0)/S.length),slow=S.reduce((a,s)=>a+s.slow,0);
+    const low=Math.min(...S.map(s=>s.fps)),worst=Math.max(...S.map(s=>s.worst));
+    const firstHalf=S.slice(0,Math.ceil(S.length/2)),lastHalf=S.slice(Math.ceil(S.length/2));
+    const avg=(L,k)=>L.length?(L.reduce((a,s)=>a+s[k],0)/L.length):0;
+    return '<section class="card"><h2>'+esc(new Date(r.date).toLocaleString())+'</h2>'+
+      '<p class="quiet">'+esc(r.mode)+' · '+esc(r.quality)+' · '+esc(r.zoom)+' camera · '+esc(r.screen)+' @'+esc(r.dpr)+'x · '+esc(r.gpu)+'</p>'+
+      '<p><b>'+fps+' fps</b> average, lowest '+low+' · <b>'+slow+'</b> slow frames · worst '+worst+' ms · reached age '+(r.end?r.end.age:'?')+' in '+(r.end?Math.round(r.end.t/60):0)+' min</p>'+
+      '<p class="quiet">First half '+avg(firstHalf,'fps').toFixed(0)+' fps, '+avg(firstHalf,'js').toFixed(1)+' ms JS · second half '+avg(lastHalf,'fps').toFixed(0)+' fps, '+avg(lastHalf,'js').toFixed(1)+' ms JS</p>'+
+      chart(S)+'<div class="key"><span><i style="background:var(--ms-ok)"></i>fps</span><span><i style="background:var(--ms-danger)"></i>slow frames</span><span><i style="background:var(--ms-text-quiet)"></i>Bills (0 to 300)</span></div>'+
+      '<details><summary>Every 5 seconds</summary><div class="scroll"><table><tr><th>age</th><th>fps</th><th>slow</th><th>worst</th><th>JS ms</th><th>calls</th><th>k tris</th><th>Bills</th><th>level</th></tr>'+
+      S.map(s=>'<tr><td>'+s.age+'</td><td>'+s.fps+'</td><td>'+s.slow+'</td><td>'+s.worst+'</td><td>'+s.js+'</td><td>'+s.calls+'</td><td>'+s.tris+'</td><td>'+s.bills+'</td><td>'+s.lvl+'</td></tr>').join('')+
+      '</table></div></details></section>';
+  }).join('');
+}
+document.querySelector('#copy').onclick=async()=>{
+  const text=JSON.stringify(runs);
+  try{await navigator.clipboard.writeText(text);status('Copied '+runs.length+' shifts. Paste it into the chat.');}
+  catch(e){const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove();status('Copied '+runs.length+' shifts.');}
+};
+document.querySelector('#download').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(runs,null,1)],{type:'application/json'}));
+  a.download='midlife-perf-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+};
+document.querySelector('#clear').onclick=()=>{
+  if(document.querySelector('#clear').dataset.armed){localStorage.removeItem(KEY);runs.length=0;render();status('Log cleared.');return;}
+  document.querySelector('#clear').dataset.armed=1;document.querySelector('#clear').textContent='Tap again to clear';
+};
+render();
+</script>
+</body>
+</html>
