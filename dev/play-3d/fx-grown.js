@@ -171,7 +171,9 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
     const {jump,flash}=OFFICE.mix;
     for(let i=0;i<gems.length;i++){
       const g=gems[i];
-      if(g.age<0)continue;
+      // XP stays a real 3D gem (Dec 15, Rami: "the gems just feel better to collect").
+      // Receipts read too much like the spreadsheet villains, so only coins are paper-drawn.
+      if(g.age<0||!g.coin)continue;
       const t=stepT(g.age);
       if(g.fxStep!==t||g.age<g.fxAge){
         g.fxStep=t;g.fxX=g.x;g.fxZ=g.z;
