@@ -2963,3 +2963,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - In the 3D game, standing still for 3 s with no hit for 6 s and 5 kills in those 6 s earns one random show-off, never the same twice in a row, at most every 10 s.
 - Moving or getting hit cuts the move off. The numbers live in `dev/play-3d/data.js` (`player.show...`).
 - That finishes the Artie moves plan, except Sprint, which waits for the energy drink.
+
+## Dec 15: second title opening, "Floor 40" (Antigravity, Claude, Rami)
+- Antigravity made a Blender-rendered opening on Rami's Mac: Artie rides the elevator past 38, 39, 40, fixes his tie, checks his breath, and the doors open on a dark office full of glowing eyes. The lights snap on row by row, he walks to his mark, sips, and the film blends into the live title.
+- It took two motion rounds: the walking mug arm, the handle grip, the sip, and the tie and breath beats were all fixed before the final render.
+- The two openings now take turns: the first launch plays the desk film, then at most one opening a day, never the same twice in a row. `?intro=floor40` and `?intro=desk-codex` force one, and Extras has a Watch intro row for each.

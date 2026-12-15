@@ -56,20 +56,22 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   // Zoom Out proof. Only the forced URL loads the shot or waits for v07.
   let proof;
   // Desk film uses the normal loop underneath a skippable, inline layer.
-  let deskFilm,film,settle=1,handoff=null;
+  let deskFilm,film,settle=1,handoff=null,openingsMod=null,activeOpening='desk-codex'; // Floor 40 rotation
   const test=params.get('intro')==='zoom-test'&&params.get('diag')!=='1';
   async function load(q){
     if(q==='high')loader.setMeshoptDecoder(MeshoptDecoder);
     quality=q;
     if(!mode&&params.get('title')==='0'&&params.get('diag')!=='1'&&!saves.read())return;
     await set.load(q);
-    // Codex's desk film is the default opening (Rami, Dec 15), once a day
-    // like the old intro. ?intro=1 or ?intro=desk-codex forces it, ?intro=0 skips.
+    // Floor 40 rotation: load openings list + player unless diag/bills/payoff suppresses intros.
     const reel=params.get('intro');
-    if(!mode&&(!reel||reel==='1'||reel==='desk-codex')&&params.get('diag')!=='1'&&
-       !params.has('bills')&&params.get('payoff')!=='1'){
-      const m=await import('./opening-film.js');
-      deskFilm=(a,p)=>m.deskFilm(a,p);
+    if(!mode&&params.get('diag')!=='1'&&!params.has('bills')&&params.get('payoff')!=='1'){
+      const om=await import('./openings.js');
+      openingsMod=om;
+      if(!reel||reel==='1'||om.findOpening(reel)){
+        const m=await import('./opening-film.js');
+        deskFilm=(a,p,id)=>m.deskFilm(a,p,id||activeOpening);
+      }
     }
     if(test&&!mode&&!params.has('bills')&&params.get('payoff')!=='1'){
       const [{zoomTest},g]=await Promise.all([import('./opening-zoom-out.js'),
@@ -89,18 +91,27 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       }));
     }
   }
-  function phase(next){
+  function phase(next,id){
     // Zoom proof exits through the same path for every input.
     if(proof&&mode==='intro'){proof.dispose();proof=null;}
     if(film){film.dispose();film=null;}
-    if(next==='intro'&&deskFilm){film=deskFilm(app,prefs);handoff=film.cam;settle=0;t=0;}
+    if(id)activeOpening=id; // Floor 40 rotation
+    if(next==='intro'&&deskFilm){film=deskFilm(app,prefs,activeOpening);handoff=film.cam;settle=0;t=0;}
     mode=next;time=0;last=performance.now();
     app.classList.toggle('loading',mode==='intro'||mode==='back');
     app.classList.toggle('stamping',mode==='punch');
     app.classList.remove('reveal','punching');
     app.querySelector('#punch').focus({preventScroll:true});
   }
-  function replay(){menu.reset();phase('intro');}
+  async function replay(id){ // Floor 40 rotation
+    menu.reset();
+    if(id)activeOpening=id;
+    if(!deskFilm){
+      const m=await import('./opening-film.js');
+      deskFilm=(a,p,n)=>m.deskFilm(a,p,n||activeOpening);
+    }
+    phase('intro',activeOpening);
+  }
   let continuing=null;
   function punch(saved=null){
     if(mode!=='loop')return;
@@ -137,13 +148,10 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       if(params.get('title')==='0')set.load(quality).catch(e=>console.warn('Title desk unavailable',e));
     }
     else{
-      let intro=params.get('intro')!=='0';
-      const day=new Date().toDateString();
-      if(!diag&&!proof&&params.get('intro')!=='desk-codex')try{
-        intro=intro&&(params.get('intro')==='1'||localStorage.getItem('midlife.3d.intro')!==day);
-        localStorage.setItem('midlife.3d.intro',day);
-      }catch{}
-      phase(!diag&&intro?'intro':'loop');
+      // Floor 40 rotation: first launch plays desk-codex, then rotates daily via openings.js.
+      const pick=openingsMod?openingsMod.resolveOpening(params,typeof localStorage!=='undefined'?localStorage:null,diag,proof):null;
+      if(pick)activeOpening=pick.id;
+      phase(!diag&&(pick||proof)?'intro':'loop',pick?.id);
       if(kind==='punch')punch();
     }
   }

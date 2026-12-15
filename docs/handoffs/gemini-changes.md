@@ -399,3 +399,152 @@ All 12 props passed `Z=0` feet, devlog `mat_` palette, `< 2,000` Phone tris, and
 - **Phone room assets downloaded:** **3.46 MB** (`office-props.glb` 631 KB, `campus-phone.glb` 326 KB, `desk-459-light.glb` 226 KB, `real-campus-phone.glb` 219 KB, `decal-atlas.png` 676 KB, `rich-signs-phone.png` 1,346 KB, `exec-skyline-phone.jpg` 118 KB) plus 0.90 MB shared characters. Confirmed via isolated Network log that Phone never downloads any High GLB, High texture, or `meshopt_decoder.js`.
 - **High room assets downloaded:** **9.67 MB** (including `real-campus-high.glb` 1,933 KB, `rich-signs-high.png` 4,874 KB, `exec-skyline-high.jpg` 408 KB, `desk-459.glb` 508 KB) plus 0.90 MB shared characters.
 - **`node dev/play-3d/tools/check-routes.cjs`:** Passed closed-gate seal test (Lobby, Bullpen, and `spot=busy` open; all 6 age-gated wings sealed) and open-gate flood tests across all 8 districts at `0.22 m` (81,521 cells), `0.30 m` (80,002 cells), and `0.58 m` (70,036 cells).
+
+
+## 2026-12-15 · Antigravity · "Floor 40" title opening (Stage 1 animatic & hands check)
+
+Branch `gemini/opening-floor40` from `origin/main` (`63a89932`). Stage 1 only (no runtime wiring or game code edits yet; waiting for Rami's approval on motion, framing and hands before Stage 2 final render and rotation wiring).
+
+### Stage 1 review files (`dev/play-3d/review/floor40/`)
+- **Playblasts (9.50 s, 285 frames at 30 fps, H.264):**
+  - [Landscape playblast (640×360, 1.1 MB)](../../dev/play-3d/review/floor40/playblast-landscape.mp4)
+  - [Portrait playblast (360×640, 994 KB)](../../dev/play-3d/review/floor40/playblast-portrait.mp4)
+- **12-frame contact strips:**
+  - [Landscape strip](../../dev/play-3d/review/floor40/strip-landscape.jpg)
+  - [Portrait strip](../../dev/play-3d/review/floor40/strip-portrait.jpg)
+- **Dual-angle hands & arms sheet (5 key moments × shot camera + side/3/4 cutaway close-up, High 8-sample Cycles):**
+  - [Hands and arms sheet](../../dev/play-3d/review/floor40/hands-arms-sheet.jpg)
+- **Full-size High key stills (1920×1080, 8 samples, Double Take lighting):**
+  - [Elevator close-up (f69, LED hits 40)](../../dev/play-3d/review/floor40/still-elevator.jpg)
+  - [Dark office with glowing eyes & spotlight (f122)](../../dev/play-3d/review/floor40/still-dark-eyes.jpg)
+  - [Ceiling lights snapping on halfway (f160)](../../dev/play-3d/review/floor40/still-lights-halfway.jpg)
+  - [The sip (f240)](../../dev/play-3d/review/floor40/still-sip.jpg)
+  - [Last frame vs live title plate (f280)](../../dev/play-3d/review/floor40/still-handoff-compare.jpg)
+
+### Rig, set & render summary
+- **Working Blender sources (out of Git):** `studio/3d/Workshop/floor40-film/Floor40-L.blend` and `Floor40-P.blend` (built from copies of Codex's `Studio-L.blend` / `Studio-P.blend` with Double Take lighting, AgX Medium High Contrast, −0.34 EV).
+- **Rig:** Native Artie Cinema 05 (`SmartRigArmature.001`, 36 body bones, `ik_stretch = 0`, non-stretching 2-bone IK on both arms with downward elbow poles `-135°` R / `-45°` L). Both articulated hands (`Artie | Finger controls` and `Artie | Left finger controls`, 16 bones each) with live voxel-remeshed wrists. The orange mug (`World’s okayest employee` + steam) is parented to `Wrist` at the approved Cinema 05 grip transform (**0.000000 mm** middle-finger-to-mug drift across all 285 frames). Trousers are shader-matched to the live title Artie's orange slacks.
+- **Set:** Brushed-steel miniature elevator (`(-4.05, -3.85, 0)`, rotated `135°` to face Northeast) with sliding doors, scuffed handrails, `EXPIRED 2019` inspection certificate, pixel LED floor counter (`38 → 39 → 40`), and `FLOOR 40 · OPS` back-wall sign. Elevator is **100% physically off-frame** at the final title camera in both Portrait and Landscape. Extended matte floor and perimeter walls eliminate all set-edge voids.
+- **Geometry & Stage 1 render times (M1 Ultra, Blender 5.3 Cycles Metal):** 688,336 evaluated triangles at frame 240. High stills (15 frames, 1920×1080, 8 samples): 130.8 s. Landscape playblast (285 frames, 640×360, 2 samples): 405.2 s. Portrait playblast (285 frames, 360×640, 2 samples): 404.3 s (ran in parallel).
+
+### Honest Stage 1 audit & Stage 2 polish items
+- **Right hand & mug grip:** Clean from every angle (elevator hold, step out, and sip). Index/middle/ring through handle, pinky supporting underneath, thumb on top curve, level rim outside the sip, zero glasses/nose/lip clipping on the sip.
+- **Left hand breath-check pose (`f52–78`):** In the side close-up (`hands-arms-sheet.jpg` row 3), the left wrist pitches downward (fingers pointing down instead of cupped upward toward his mouth), and the live voxel remesher shows a small ridge on the top of the left wrist during tie/breath flexion. Will fix wrist rotation and smooth the bend before Stage 2 final render.
+- **Dark-office doorway framing (`f115–145`):** In `still-dark-eyes.jpg` (`f122`), the spotlight pool enters the lower-left edge while Artie is just off-left before stepping onto the rug (`f165–214`). In Stage 2 we can pan the `f115–145` camera slightly left so Artie in the lit elevator doorway and the glowing eyes in the dark office share the frame together.
+- **Title handoff:** Stage 2 will composite the final frames onto overscanned live-title plates and wire `dev/play-3d/openings.js`, `title-scene.js`, and `title-menu.js` with full viewport/draw-call/input testing.
+
+Stage 1 ready for Rami.
+
+
+## 2026-12-15 · Antigravity · "Floor 40" title opening (Stage 1b motion & hands fixes)
+
+Updated `gemini/opening-floor40` (still Stage 1 — no Stage 2 final render or runtime wiring yet). All 8 review items addressed and verified in `studio/3d/Workshop/floor40-film/Floor40-{L,P}.blend`.
+
+### Stage 1b review files (`dev/play-3d/review/floor40/`)
+- **Playblasts (9.50 s, 285 frames at 30 fps, H.264):**
+  - [Landscape playblast (640×360, 1.0 MB)](../../dev/play-3d/review/floor40/playblast-landscape.mp4)
+  - [Portrait playblast (360×640, 1.0 MB)](../../dev/play-3d/review/floor40/playblast-portrait.mp4)
+- **12-frame contact strips:**
+  - [Landscape strip](../../dev/play-3d/review/floor40/strip-landscape.jpg)
+  - [Portrait strip](../../dev/play-3d/review/floor40/strip-portrait.jpg)
+- **6-row dual-angle hands & arms sheet (includes 6.80 s walk carry):**
+  - [Hands and arms sheet](../../dev/play-3d/review/floor40/hands-arms-sheet.jpg)
+- **Before / After (Stage 1 vs Stage 1b) for Items 2, 3, and 4:**
+  - [Before / After: Mug Grip, Walk Carry, and Sip](../../dev/play-3d/review/floor40/before-after-2-3-4.jpg)
+- **Handoff 15-frame focus-pull + live-plate dissolve preview (f271–285):**
+  - [15-frame handoff comparison](../../dev/play-3d/review/floor40/handoff-15f.jpg)
+  - [Raw last frame vs live title plate](../../dev/play-3d/review/floor40/still-handoff-compare.jpg)
+- **Updated High key stills:** [Elevator (f69)](../../dev/play-3d/review/floor40/still-elevator.jpg) · [Dark eyes (f134)](../../dev/play-3d/review/floor40/still-dark-eyes.jpg) · [Lights halfway (f160)](../../dev/play-3d/review/floor40/still-lights-halfway.jpg) · [Sip (f240)](../../dev/play-3d/review/floor40/still-sip.jpg)
+
+### What changed in Stage 1b
+1. **Tie fix & breath check:** Rotated `L | Wrist IK` so the left palm faces strictly inward (`rx = −82°/−84°`) instead of outward toward the camera. Thumb/index pinch toward the tie knot (`f14–48`) with a small tug; hand cups 4 cm in front of mouth/chin (`f48–86`, cleanly below glasses) with a head dip and subtle wince/nod.
+2. **Approved mug grip:** Snapshotted the exact Cinema 05 `03 • Coffee grip` and mug transform from `Studio-L.blend` frame 192 and parented the mug directly to `Artie | Finger controls` (index/middle/ring through handle, pinky under handle, thumb on top curve, **0.000000 mm** drift).
+3. **Close walk carry (no zombie arm):** Brought `R | Wrist IK` close to Artie's right ribs (`(−0.275, −0.185, 1.075)` local) with a ~90° bent elbow, level mug rim, shoulder twist, and free left-arm swing throughout the walk (`f146–216`) and final title pose (both Landscape and Portrait).
+4. **Sip meets lower lip:** Moved sip wrist target to `(−0.175, −0.180, 1.375)` with a `+0.22 rad` head nod so the mug rim meets his lower lip for `0.43 s` (`f234–247`) with zero contact on glasses, nose, or moustache.
+5. **True navy-black dark office:** Zeroed baked `Emission Strength` on enemy/office/skyline materials (`Bill-Swarm-Vertex-Palette`, `Sugar and slate`, `Slate and cream`, `Limestone`, `Dusk`, `Workstation`, `Material_0`) during `f1–145`, snapping back up row-by-row (`f146–177`). Villains now read only as pairs of bright glowing eyes in the dark; `Artie_Spot` aims directly at Artie in the elevator doorway at `f122`.
+6. **Doors from the front:** Camera pulls straight back through the opening doorway (`f88–114`) so the brushed-steel doors slide open symmetrically with Artie centered under `40`.
+7. **Temple hair:** Replaced the flat-grey `Smoke`/`Pewter` materials on `Temple fade`, `Temple ribbon`, and `Temples lower` with solid brown hair (`Floor40_HairBrown`). Note: Artie's canonical silver-grey temple streak painted on `Artie_RigidBody.001` remains intact above the glasses arm.
+8. **Vibrant orange slacks:** Sampled live title Artie's slacks from `Lplate.png` (`sRGB 224, 116, 38`) and matched them across the entire film with cloth shading preserved.
+9. **Handoff plan:** Demonstrated the last-15-frame focus pull + overscanned live-title plate dissolve in `handoff-15f.jpg` (ready to composite in Stage 2).
+
+### Stage 1b render times (M1 Ultra, Blender 5.3 Cycles Metal)
+- High hands sheet + key stills (17 × 1920×1080, 8 samples): 282.7 s
+- Landscape playblast (285 × 640×360, 2 samples): 480.3 s
+- Portrait playblast (285 × 360×640, 2 samples): 474.4 s (ran in parallel)
+
+Stage 1b ready for Rami.
+
+
+## 2026-12-15 · Antigravity · "Floor 40" title opening (Stage 2 final render & rotation wiring)
+
+Completed Stage 2 on `gemini/opening-floor40` (branched from `origin/main` `63a89932`; not merged — ready for Claude review and merge after Rami's OK).
+
+### Pre-render touches applied before final render
+1. **Breath check (`f48–86`):** Centered the cupped left hand directly in front of Artie's mouth/chin below the glasses with the palm facing squarely toward his mouth (`ry = +6°`), adding a small chest/shoulder puff (`f58–66`), quick sniff (`f67–76`), and nod (`f76–88`).
+2. **Salt-and-pepper grey temples restored:** Removed the Stage 1b `Floor40_HairBrown` override on `Temple fade` / `Temple ribbon` / `Temples lower` so Artie's native salt-and-pepper temples match the storyboard and Cinema 05 master cleanly where the glasses arm meets the hair.
+
+### Final videos & posters (`dev/play-3d/floor40/`)
+All four videos are 9.50 s (285 frames at 30 fps), muted, `yuv420p`, `faststart` (MP4), verified with `ffprobe`, and well under the 4.5 MB cap:
+
+| File | Resolution | Codec | Size (bytes) | Size (MB) |
+| --- | --- | --- | ---: | ---: |
+| [landscape.mp4](../../dev/play-3d/floor40/landscape.mp4) | 1920×1080 | H.264 High | 3,085,301 | 2.94 MB |
+| [landscape.webm](../../dev/play-3d/floor40/landscape.webm) | 1920×1080 | VP9 | 3,606,670 | 3.44 MB |
+| [landscape.jpg](../../dev/play-3d/floor40/landscape.jpg) | 1920×1080 | JPEG poster | 327,604 | 0.31 MB |
+| [portrait.mp4](../../dev/play-3d/floor40/portrait.mp4) | 1080×1920 | H.264 High | 3,643,465 | 3.47 MB |
+| [portrait.webm](../../dev/play-3d/floor40/portrait.webm) | 1080×1920 | VP9 | 3,474,501 | 3.31 MB |
+| [portrait.jpg](../../dev/play-3d/floor40/portrait.jpg) | 1080×1920 | JPEG poster | 257,139 | 0.25 MB |
+
+### Final Stage 2 review images (`dev/play-3d/review/floor40/`)
+- **12-frame strips (from final 1080p renders):** [Landscape strip](../../dev/play-3d/review/floor40/strip-landscape.jpg) · [Portrait strip](../../dev/play-3d/review/floor40/strip-portrait.jpg)
+- **Full-size 1080p key stills:**
+  - [Elevator close-up (f69 — palm-to-mouth breath check, restored grey temples, LED 40)](../../dev/play-3d/review/floor40/still-elevator.jpg)
+  - [Eyes in the dark (f134)](../../dev/play-3d/review/floor40/still-dark-eyes.jpg)
+  - [Ceiling lights halfway (f160)](../../dev/play-3d/review/floor40/still-lights-halfway.jpg)
+  - [The sip (f240)](../../dev/play-3d/review/floor40/still-sip.jpg)
+  - [Last frame vs live title plate (f285)](../../dev/play-3d/review/floor40/still-handoff-compare.jpg)
+- **Hands & arms sheet (Stage 1b dual-angle reference):** [Hands and arms sheet](../../dev/play-3d/review/floor40/hands-arms-sheet.jpg) (note: breath-check palm rotation was updated after Stage 1b and is visible in final `still-elevator.jpg` and both 12-frame strips).
+
+### Wiring & rotation (`dev/play-3d/`)
+- **New `dev/play-3d/openings.js`:** Defines `OPENINGS = [{id:'desk-codex', name:'4:59'}, {id:'floor40', name:'Floor 40'}]` and daily rotation helpers. First launch always plays `desk-codex`; subsequent days alternate via `midlife.3d.intro` (day stamp) and `midlife.3d.intro.last`, never repeating the same opening twice in a row.
+- **Marked edits (`// Floor 40 rotation`):**
+  - `dev/play-3d/title-scene.js`: uses `pickOpening()` in `load()`/`open()`, accepts an optional opening `id` in `replay(id)`, and keeps `?intro=floor40`, `?intro=desk-codex`, `?intro=1`, `?intro=0`, and `?diag=1` working cleanly.
+  - `dev/play-3d/title-menu.js`: Extras sheet renders one `Watch intro` row per opening (`Watch intro · 4:59` and `Watch intro · Floor 40`) via `data-replay="<id>"`.
+  - `dev/play-3d/opening-film.js`: **untouched** (byte-identical to `origin/main`; `ANCHOR` values already align both openings cleanly).
+
+### Rig, set & final render summary
+- **Rig:** Native Artie Cinema 05 (`SmartRigArmature.001`, 36 body bones, `ik_stretch = 0`, non-stretching 2-bone IK on both arms), articulated hands (`Artie | Finger controls` + `Artie | Left finger controls`, 16 bones each / 15 finger joints + palm), no face Subdivision, zero shape keys added (blinks/expressions driven by Cinema 05 eye/brow/head rigs), **0.000000 mm** middle-finger-to-mug drift across all 285 frames.
+- **Set triangle count:** **688,336** evaluated triangles at frame 240.
+- **Final 1080p render times (M1 Ultra, Blender 5.3 Cycles Metal, 8 samples, 5 bounces, denoising, AgX Medium High Contrast, −0.34 EV):**
+  - Landscape `1920×1080` (285 frames): ~16.1 min on Metal (`967.5 s` for frames 65–285 after resuming from initial CPU pass; ~3.5 s/frame on Metal)
+  - Portrait `1080×1920` (285 frames): ~16.3 min on Metal (`979.1 s` for frames 58–285 after resuming from initial CPU pass; ~3.5 s/frame on Metal)
+  - Last-15-frame focus-pull composite onto overscanned live title plates (`Lplate.png` / `Pplate.png`) + H.264/VP9 encoding: `30 s` total.
+
+### Headless Chrome verification (Mac M1 Ultra Chrome, Metal ANGLE)
+- **All 6 viewports (`?intro=floor40`):**
+  - `390×844` (iPhone), `430×932` (iPhone Pro Max), `820×1180` (iPad Portrait): loaded `floor40/portrait` (`1080×1920`), `muted: true`, `playsInline: true`, playing (`readyState: 4`), **0 console errors**.
+  - `1180×820` (iPad Landscape), `1440×900` (Desktop), `2560×1080` (Ultrawide): loaded `floor40/landscape` (`1920×1080`), `muted: true`, `playsInline: true`, playing (`readyState: 4`), **0 console errors**.
+- **URL flags & rotation:**
+  - Fresh `localStorage` `?intro=1` → `desk-codex` → next `?intro=1` → `floor40` → next `?intro=1` → `desk-codex`.
+  - `?intro=floor40` forces `floor40`; `?intro=desk-codex` forces `desk-codex`; `?intro=0` skips; `?diag=1&quick=1` never plays an opening.
+- **Skip inputs & decoder cleanup:** Click/tap, keyboard (`Space`), and simulated controller (Gamepad button 0 rising edge) all skipped immediately to the title menu and removed the `<video>` element.
+- **Extras menu:** Confirmed both `Watch intro · 4:59` and `Watch intro · Floor 40` rows render and clicking `Floor 40` replays `floor40/landscape.mp4` cleanly.
+- **`prefers-reduced-motion: reduce`:** Confirmed zero `<video>` elements created and `floor40/landscape.jpg` poster displayed directly.
+- **Console errors across entire suite:** **0**.
+
+### Draw calls before (`main` `63a89932`) vs after (`gemini/opening-floor40`)
+Measured via `window.PLAY.renderer.info.render` at Title (`?intro=0`) and Run (after clicking `#punch`), **0 delta across every tier and viewport**:
+
+| Viewport & Tier | Main Title (calls / tris) | Branch Title (calls / tris) | Main Run (calls / tris) | Branch Run (calls / tris) |
+| --- | ---: | ---: | ---: | ---: |
+| `390×844` Phone | 49 / 60,154 | 49 / 60,154 | 23 / 55,020 | 23 / 55,020 |
+| `390×844` High | 68 / 287,274 | 68 / 287,274 | 23 / 180,880 | 23 / 180,880 |
+| `1440×900` Phone | 51 / 61,426 | 51 / 61,426 | 24 / 55,042 | 24 / 55,042 |
+| `1440×900` High | 70 / 288,546 | 70 / 288,546 | 24 / 180,902 | 24 / 180,902 |
+
+### Honest notes & staged items
+- **Handoff composite:** Just like `desk-codex`, frames `271–285` use a short 0.5 s focus pull + dissolve onto the overscanned live-title plates (`Lplate.png` / `Pplate.png`) so the white-tile Floor 40 set and `FLOOR 40 · OPS` sign transition seamlessly into the live terrazzo Lobby and `04 / OFFICE` sign with zero pop at the dissolve.
+- **No known hand/mug/glasses intersections** in the final 1080p renders. The elevator is physically behind/beside the final camera and completely off-frame before the handoff.
+- **No new GLBs, no new WebGL draw calls, and no touches to forbidden files.** Blender sources remain out of Git in `studio/3d/Workshop/floor40-film/`.
+
+ready for Rami
