@@ -1,6 +1,8 @@
 // Bill's mix from dev/defeats. Keep four draws, including simultaneous payoffs.
 window.createDefeats = function(room) {
   const {scene, P, col}=room;
+  const reactions=room.reactions=new URLSearchParams(location.search).get('react')==='grown'
+    ? createGrownReactions(room) : null;
   const T = THREE, BILL_H = OFFICE.body.bill, mix = OFFICE.mix;
   const uTime = {value:0};
   let now = 0;
@@ -64,10 +66,19 @@ window.createDefeats = function(room) {
       else { p += vec3(aVel.x, 0.0, aVel.z) * tl; p.y = 0.01 + seed * 0.004; float d = (t - tl) / max(0.01, life - tl);
         sc *= vec3(2.2, 0.15, 2.2) * (1.0 - d * d); }
     #elif MODE == 2
+      #ifdef PAPER_WAD
+      float hold=1.-smoothstep(.34,.66,floor(t*12.)/12.);
+      float roll=min(1.,floor(t*12.)/3.);
+      p.xz+=vec2(.22,.22)*roll;
+      R=rotY(seed+roll)*rotZ(.35-roll*1.4);
+      sc*=hold*vec3(1.12,.90,1.);
+      p.y=.012+sc.y*.88;
+      #else
       // dust puff: bursts out, slows down, rises a little, swells then shrinks
       float k = 7.0, e = (1.0 - exp(-k * t)) / k;
       p += aVel * e + vec3(0.0, 0.35 * t, 0.0);
       sc *= pow(sin(3.14159 * min(u * 1.1, 1.0)), 0.6) * (0.7 + 0.6 * u);
+      #endif
     #else
       vUv=vec2((uv.x+(phone?1.:0.))*.5,.75+uv.y*.25);
       // PAID stamp: slams down big, settles, sits on the carpet, fades at the end
@@ -127,6 +138,10 @@ window.createDefeats = function(room) {
   }
   // write one piece into the next slot (oldest gets recycled)
   function emit(pool, x, y, z, vx, vy, vz, start, life, size, seed, c) {
+    // Discard only the drawing. Keep the random sequence for tears and loot.
+    if (reactions && seed>=0 && (pool===pools.paper || pool===pools.puff ||
+        (pool===pools.stamp && seed>=1))) return;
+    if (reactions) pool.visibleUntil=Math.max(pool.visibleUntil||0,start+life);
     const i = pool.head; pool.head = (i + 1) % pool.size; if (pool.head === 0) pool.wrapped = true;
     pool.a.aOrigin.setXYZ(i, x, y, z); pool.a.aVel.setXYZ(i, vx, vy, vz);
     pool.a.aTime.setXYZW(i, start, life, size, seed); pool.a.aColor.setXYZ(i, c.r, c.g, c.b);
@@ -297,10 +312,11 @@ window.createDefeats = function(room) {
     const pools = {
       paper: makePool(scrap, 512, 0),
       tears: makePool(drop, 192, 1),
-      puff: makePool(new T.IcosahedronGeometry(1, 0), 192, 2),
+      puff: makePool(reactions?reactions.wadGeometry():new T.IcosahedronGeometry(1, 0), 192, 2),
       stamp: makePool(new T.PlaneGeometry(1.1, 0.55 * 2), 64, 3, { map: stampTexture() }),
     };
     pools.stamp.mesh.material.uniforms.uMap.value.needsUpdate = true;
+    if (reactions) pools.puff.mesh.material.defines.PAPER_WAD=1;
   // ---------------------------------------------------------------- defeats
   const C = { paper: col(P.paper), cream: col(P.cream), sage: col(P.sage), slateLight: col(P.slateLight), russet: col(P.russet), water: col(P.water), stampInk: col(0xe56a53) };
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -312,6 +328,9 @@ window.createDefeats = function(room) {
     b.x=b.px; b.z=b.pz;
   }
   function finish(b,count) {
+    if (reactions && reactions.finish(b)) {
+      emit(pools.puff,b.x,0,b.z,0,0,0,now+.25-b.t,.66,.14*b.size,-1-Math.abs(b.face),C.cream);
+    }
     if (b.kind==='snackAttack') {
       const pieces=count>10?8:16;
       emit(pools.stamp,b.x,0,b.z,0,0,0,now,1.6,1.54,2+Math.random(),sugar.white);
@@ -383,6 +402,10 @@ window.createDefeats = function(room) {
 
   return {sound,ring, fragment, audioInit, pop, ding, defeat, finish, tick(dt) {
     uTime.value = now += dt;
+    if (reactions) {
+      reactions.tick(dt);
+      for (const k in pools) pools[k].mesh.visible=pools[k].visibleUntil>now;
+    }
     for (const k in pools) flush(pools[k]);
   }};
 };

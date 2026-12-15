@@ -1,6 +1,6 @@
 // The ring rolls around its own centre. Feet alternate beneath it.
 // UV parts: dough 0, boots 1/2, mittens 3/4, icing 5, mouth 6.
-window.createDonutMotion=function(T,geometry,capacity) {
+window.createDonutMotion=function(T,geometry,capacity,quiet=false) {
   function buffer(name) {
     const attr=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
     geometry.setAttribute(name,attr.setUsage(T.DynamicDrawUsage));
@@ -9,13 +9,13 @@ window.createDonutMotion=function(T,geometry,capacity) {
   const roll=buffer('aRoll'), squash=buffer('aSquash'), action=buffer('aAction');
   function pose(i,b) {
     const beat=2*Math.PI*b.phase, wave=Math.sin(beat);
-    const death=b.dying?Math.min(1,b.t/b.popAt):0;
+    const death=!quiet && b.dying?Math.min(1,b.t/b.popAt):0;
     const live=1-death;
     // Wind up once on approach. All translation stays inside the normal chase.
     const t=b.lunge;
     const wind=Math.max(0,1-Math.abs(t-.16)/.16)*live;
     const spring=Math.max(0,1-Math.abs(t-.36)/.12)*live;
-    const hit=Math.max(0,b.flash/OFFICE.mix.flash)*live;
+    const hit=quiet?0:Math.max(0,b.flash/OFFICE.mix.flash)*live;
     const bob=Math.abs(wave), stride=live*(1-wind);
     const tilt=.25*wave*stride+.19*hit;
     roll.setXYZW(i,Math.cos(tilt),Math.sin(tilt),wave*stride,Math.cos(beat)*stride);

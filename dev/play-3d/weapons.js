@@ -33,6 +33,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
     }
   }
   function hit(b,kind,damage,dx,dz) {
+    if (room.reactions) room.reactions.hit(b,dx,dz);
     fx.hit(kind,b.x,b.z,dx,dz);
     b.flash=mix.flash; b.hp-=damage;
     if (kind==='no' && b.hp>0) {

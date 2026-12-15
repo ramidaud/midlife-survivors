@@ -31,6 +31,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     return 'bill';
   }
   function init(b,kind) {
+    if (room.reactions) room.reactions.reset(b);
     b.kind=kind;
     const stats=OFFICE[kind], years=age-40;
     b.fee=kind==='lateFee';

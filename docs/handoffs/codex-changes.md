@@ -974,3 +974,31 @@ fbf227cd15c0d42c73f5c09c5d050a3a1668cc9415cbbdd3f11456b1084c6786  Show-Shuffle.b
 ```
 
 ready for Rami
+
+## 2026-12-15 · Codex · Hit reactions and calmer crowd
+
+[Phone and High comparisons](../../dev/play-3d/review/hit-reactions/README.md) · [Bill close-up, 3.6 s](../../dev/play-3d/review/hit-reactions/bill.mp4) · Branch `codex/play-3d-hit-reactions` from `4506cab7`.
+
+- Compare `?title=0&weapons=all&age=55&spot=busy&fx=grown&react=grown` with `&react=old` or omit react. The flags work independently. Edit the table at the top of `react-grown.js` to adjust stock, accents and visual proportions. Paper stand-ins still share Bill's mesh. Each gets its own proportions and printed detail.
+- A hit leans up to 10° away from contact, compresses for two poses at 12 fps, then settles. Up to three ink marks stay on each enemy. The slot resets on spawn or split. Ghosts use a stipple and a dark header, typing gets three dots and ringing lights a narrow screen strip.
+- The original 80/160 ms removal and loot timings stay in place. Up to 48 visual copies finish in the same instanced batches. Paper folds over 250 ms and a dented wad rolls aside in the old dust draw. Phones land face down, donuts tip back and Thoughts fade. Bill keeps PAID and tears. The old effect rolls still run so dropping the confetti doesn't change the next random loot or spawn.
+
+### Headless Chrome
+
+Total renderer calls, median / peak. Both tiers used grown weapons, 270 frames each at a fixed 1/30 s step with seeded randomness. Median JS covers simulation and drawing. These are viewport checks, not device timings.
+
+| Viewport | Old | Grown | JS ms old / grown |
+| --- | --- | --- | --- |
+| Phone 390 × 844 | 36 / 36 | 34 / 35 | 0.3 / 0.3 |
+| High 1440 × 900 | 46 / 46 | 44 / 45 | 0.4 / 0.4 |
+
+Old, unflagged and grown agreed every frame on age, score, player HP, enemy count, summed enemy HP and coordinates, and pickup count. Phone with old weapons peaked at 41 calls on both settings over 225 frames. No console errors. All six Node checks passed. Smoke-tested the start of the 150-Bill diagnostic under both flags and loaded Bill, Late Fee, Spam, Donut and Calendar in the character gallery.
+
+### Integration lines on this branch
+
+- `dev/play-3d/react-grown.js` is new. `index.html` 266 loads it. `weapons.js` 36 forwards contact direction and `run.js` 34 clears wear.
+- `crowd.js` 39–41, 45, 52, 55, 59, 62, 68, 168–171, 177–180 cover capacity, shader binding and drawing.
+- `defeats.js` 4–5, 69–76, 81, 141–144, 315, 319, 331–333, 405–408 cover setup, paper wads, emission and pool visibility.
+- `SpamSwarmMotion.js` 3 and 72, `DonutSwarmMotion.js` 3, 12 and 18 opt out of the old screen flash and squish. `BillSwarmMotion.js` and `walk.js` are unchanged. The reaction shader runs after the existing pose in both color and shadow passes.
+
+ready for Rami
