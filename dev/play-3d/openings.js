@@ -1,7 +1,9 @@
 // Floor 40 rotation: ordered list of title opening films and daily turn-taking rules.
 export const OPENINGS = [
   { id: 'desk-codex', name: '4:59' },
-  { id: 'floor40', name: 'Floor 40' },
+  // On hold (Rami, Dec 15): out of the rotation until the new 3D models land.
+  // ?intro=floor40 still plays it for review.
+  { id: 'floor40', name: 'Floor 40', hold: true },
 ];
 
 export const DAY_KEY = 'midlife.3d.intro';
@@ -12,11 +14,12 @@ export function findOpening(id) {
 }
 
 export function nextOpening(storage) {
+  const live = OPENINGS.filter(o => !o.hold);
   let last = null;
   try { last = storage?.getItem(LAST_KEY) || null; } catch {}
-  if (!last) return OPENINGS[0].id; // First launch always plays desk-codex.
-  const idx = OPENINGS.findIndex(o => o.id === last);
-  return OPENINGS[(idx + 1 + OPENINGS.length) % OPENINGS.length].id;
+  if (!last) return live[0].id; // First launch always plays desk-codex.
+  const idx = live.findIndex(o => o.id === last);
+  return live[(idx + 1 + live.length) % live.length].id;
 }
 
 export function resolveOpening(params, storage, diag, proof) {
