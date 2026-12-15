@@ -1,6 +1,6 @@
 # Claude to Codex: 3D power-ups, bonuses and gift cards (step 12)
 
-**Status:** DRAFT, waiting on Rami's "send" (Dec 15).
+**Status:** DRAFT, waiting on Rami's "send" (Dec 15). Gift cards come from bosses only (Rami's pick).
 
 Rami (Dec 15): "Let's get our power-ups and bonuses back in the game. Instead of chests you should get generic satirical gift cards." This step brings the 2D game's pickups into `dev/play-3d/` and swaps the boss chest for a gift card. The look reference is `dev/gift-cards/` (live mockup, three tiers, scratch-off sheet).
 
@@ -9,7 +9,7 @@ First: `git fetch`, then make a new branch `codex/play-3d-loot` from `origin/mai
 Stay in `dev/play-3d/`. Don't change `office.js`, `campus.js`, `office-layout.js`, `lightkit.js` or the 2D game. If you touch the crowd files `dev/characters/` also uses (`walk.js`, `*SwarmMotion.js`, `data.js`, `midlife.js`), keep their signatures. Keep the PR 79 control map on every new button. Claude merges.
 
 ## What Rami sees when it's done
-He's 47, a swarm closing in. A Late Fee pops and leaves a small gift card spinning on a stand. He grabs it, the game pauses, a sheet slides up: "HOME & HARDWARE · $25 · For the Weekend Project". He scratches the foil and three upgrades and $10k of 401(k) roll out. A minute later a cold can of energy drink sits on the carpet. He grabs it, Artie's face goes wide-eyed and he sprints for 12 seconds, shielded while he keeps moving. Low on health, he finds a slice of leftover pizza by the breakroom.
+He's 45 and the first boss goes down, leaving a small gift card spinning on a stand. He grabs it, the game pauses, a sheet slides up: "HOME & HARDWARE · $25 · For the Weekend Project". He scratches the foil and three upgrades and $10k of 401(k) roll out. A minute later a cold can of energy drink sits on the carpet. He grabs it, Artie's face goes wide-eyed and he sprints for 12 seconds, shielded while he keeps moving. Low on health, he finds a slice of leftover pizza by the breakroom.
 
 ## 1. Healing (from `pickups.js` and `healing.js`)
 - **Leftover Pizza:** +2 HP. Drops from Bills at the 2D rate, lives 60 s, blinks its last 5 s.
@@ -36,7 +36,7 @@ Same payout as the 2D chest, new wrapper. Copy from the mockup:
 - Fine print and the extra jokes (steakhouse "covers the bread", spa voucher "next opening in 2029", mega-store "shipping not included", Employee of the Month "parking spot sold separately") are in `dev/gift-cards/index.html`. Rotate one fine-print line per card.
 - **In the world:** a chunky miniature card on a little stand, slowly turning, with a soft ring on the floor. It must read at phone size from the game camera.
 - **Opening:** grabbing it pauses like a level-up and opens a design-system Sheet. Foil on top reads SCRATCH HERE; drag (or tap, or a controller button) to scratch, then the upgrades roll in one by one and the 401(k) total counts up. One primary button: CASH IT IN. Copy the mockup's layout and tokens.
-- **Where they come from** (Rami picks on a card; build it switchable in `OFFICE.loot.giftSources`, default is Claude's pick): tier 1 from elite kills (about 3%), tier 3 on the work anniversaries at 45, 50 and 55 (with the birthday), tier 5 at 60 and from bosses once step 6 lands.
+- **Where they come from** (DECIDED Dec 15, Rami): **bosses only, like the 2D chests.** Each boss drops the tier the 2D chest table gives it. 3D has no bosses yet (step 6), so build the whole card system now, hook it to a `bossDefeated(tier)` call, and test it with `?gift=1|3|5`. No gift cards drop in normal play until bosses land.
 
 ## 4. Art and budget
 - Models: pizza slice, salad bowl, cake, fanny pack, can, PTO calendar page, three gift cards (one mesh, three color sets). Make them in the Blender Workshop (`./workshop new <name>`), Phone under 600 tris each, High may add bevels. Desk-459 is the quality bar. Coffee orange stays with Artie.
