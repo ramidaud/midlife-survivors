@@ -20,7 +20,7 @@ function captureDoors(room) {
   });
   return ()=>{
     room.gates.forEach((g,i)=>{
-      g._routed=g.open=initial[i];g._anim=g.open?1:0;g._opening=true;
+      g._routed=g.open=initial[i];g._anim=g.open?1:0;g._opening=true;if(g.breach)g.hp=g.open?0:g.maxHp;
     });
     room.tick(0);
     for (const g of room.gates) g._opening=false;

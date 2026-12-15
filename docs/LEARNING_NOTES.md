@@ -927,3 +927,6 @@ Bill travels 21 pixels in a quarter second. His planted shoe travels 21 pixels b
 
 ## Sockets: where things come from (Dec 14, coffee from the cup)
 A socket is an invisible point glued to a bone, like a little hook in Artie's hand. The mug hangs on one called MugSocket, so wherever the arm goes, the mug goes. The coffee drops used to start at Artie's middle, which looked fine until the arm moved. Now each drop asks the socket "where are you right now?" and starts there, so a jog, a sprint or a finger-gun aim all shoot from the cup with no extra work.
+
+## Dead ends and the room graph (Dec 15, breakable walls)
+A level is really a graph: rooms are dots, and doorways are lines between them. A room with only one line is a dead end, and in a swarm game a dead end is a trap with no way out the back. Drawing the office as a graph showed four dead ends right away. Each breakable wall adds one line, so every room now has a second way out. The breakable walls are built as doors that open when their health runs out instead of at an age, so collision, enemy pathing and saves already knew how to handle them.
