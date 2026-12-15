@@ -3014,6 +3014,11 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Energy Drink (3D): Artie's outline turns blue with a soft blue light on him, a blue streak trails where he runs, and nothing can hurt him for the whole 12 seconds (before, only while moving fast). The glow blinks in the last 2.5 seconds.
 - Fanny Pack and food get a small matching ring. Try them with `?power=pto`, `?power=jolt` or `?power=pack`.
 
+## Dec 15: Beat lab, can the game play to the beat? (Claude, Rami)
+- Rami asked if the game's sounds could follow the music's rhythm, like a song made of the whole game.
+- Measured all seven music tracks: every one holds a rock-steady tempo (office 120 to 126 beats a minute, boss about 102.5), so sounds can line up with them.
+- New dev page `dev/beat-lab/`: hits, gems and coins wait for the next sixteenth note (an eighth of a second at most), gems climb the song's scale, hurt never waits. Switches flip it back to today's sound.
+- An "Office Band" loop made only from game sounds (wall bonk kick, paper-rip snare, gem hi-hats, phone-chime melody) that adds a layer as the age slider climbs.
 ## Dec 15: heroes get their own play style, starting with Dale (Claude, Rami)
 - Rami: every hero should play a little differently, like Deep Rock Galactic: Survivor. Plan: `docs/plans/hero-play-styles.md` (a body, one signature habit and three favorite weapons per hero). Rami OK'd the direction.
 - First habit built (2D, V2.48.0): the Soccer Dad's Breakaway. Running the same way builds speed for about 2 seconds, up to 15% faster, with a little trail.
