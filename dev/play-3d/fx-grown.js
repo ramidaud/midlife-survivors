@@ -3,7 +3,7 @@
 window.createGrownFX=function(room,hero,effects,c,sprite) {
   const drop=0,stain=2,page=4,stamp=7,seal=11,pulse=12,receipt=13,coin=14;
   const corner=16,speck=17,cut=18,shine=19;
-  const ink='#171c35',slate='#526078',cream='#fff0cf',fold='#d3b78d',
+  const ink='#3a4258',slate='#526078',cream='#fff0cf',fold='#d3b78d',
     teal='#3e7775',sage='#83a89a',brown='#874c3b',red='#c45c4b',tau=2*Math.PI;
   function print(id,paint) {
     c.save();
@@ -102,6 +102,13 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
   print(cut,()=>poly(ink,null,0,-111,26,29,-26,114,-23,13,14));
   print(shine,()=>oval(0,0,97,88,cream));
 
+  // Subtle pass (Dec 15, Rami: "too intense, more refined, more real, more subtle").
+  // Rami: "the payoff should be the interactions". Weapons in flight stay quiet;
+  // the hit (ink, paper, Bill's PAID stamp) carries the moment. Tune here.
+  const Q={drops:3,dropHead:.22,dropTail:.15,arc:.8,dropAlpha:.85,
+    stain:.34,stainAlpha:.38,stainLife:2.4,pages:1,page:.3,flap:.12,pageAlpha:.92,
+    seal:.62,sealAlpha:.5,ring:.32,block:.52,cut:.4,cutAlpha:.55,
+    bit:.8,bitAlpha:.95,bits:3,receipt:.25,coin:.21,bounce:.26,shine:.6};
   const stepT=t=>Math.floor(t*12)/12;
   const marks=Array.from({length:48},()=>({id:0,x:0,z:0,r:0,end:0,start:0}));
   const bits=Array.from({length:320},()=>({id:0,x:0,z:0,vx:0,vz:0,start:-1,angle:0}));
@@ -113,7 +120,7 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
     m.id=id;m.x=x;m.z=z;m.r=r;m.end=time+life;m.start=time;
   }
   function fire(kind,radius) {
-    if(kind==='no')leave(seal,hero.x,hero.z,radius,2.5);
+    if(kind==='no')leave(seal,hero.x,hero.z,radius,1.6);
     return kind==='no'||kind==='coffee'||kind==='cell';
   }
   function fragment(kind,x,z,vx,vz,seed) {
@@ -123,11 +130,11 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
   }
   function hit(kind,x,z,dx,dz) {
     if(kind!=='coffee'&&kind!=='cell'&&kind!=='no')return false;
-    if(kind==='coffee')leave(stain,x,z,.67,3.5);
-    if(kind==='cell')leave(cut,x,z,.76,.25);
-    for(let j=0;j<3;j++){
-      const a=time+j*tau/3;
-      effects.fragment(kind,x,z,dx*.35+1.5*Math.cos(a),dz*.35+1.5*Math.sin(a),j/3);
+    if(kind==='coffee')leave(stain,x,z,Q.stain,Q.stainLife);
+    if(kind==='cell')leave(cut,x,z,Q.cut,.2);
+    for(let j=0;j<Q.bits;j++){
+      const a=time+j*tau/Q.bits;
+      effects.fragment(kind,x,z,dx*.3+1.1*Math.cos(a),dz*.3+1.1*Math.sin(a),j/Q.bits);
     }
     return true;
   }
@@ -136,18 +143,18 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
       const m=marks[i];
       if(m.end<=time)continue;
       const t=stepT(time-m.start),x=m.x,z=m.z,fade=Math.min(1,(m.end-m.start-t)*1.3);
-      if(m.id===stain)sprite(stain,x,.024,z,m.r*(t?.98:1.15),i,.9*fade,true);
-      else if(m.id===cut)sprite(cut,x,.85,z,m.r,-.65+i%2*1.3,1-t*3,false,.22);
+      if(m.id===stain)sprite(stain,x,.024,z,m.r*(t?.98:1.08),i,Q.stainAlpha*fade,true);
+      else if(m.id===cut)sprite(cut,x,.85,z,m.r,-.65+i%2*1.3,Q.cutAlpha*(1-t*4),false,.12);
       else {
         // Face the standard isometric camera. Move the block towards the
         // lens so Artie's shoes don't hide the face on contact.
         const a=-Math.PI/4+.14;
         if(t>0){
-          if(t<.5)sprite(pulse,x,.035,z,2.3*m.r*Math.min(1,t*3.8),0,1-1.65*t,true);
-          sprite(seal,x-.99,.04,z-.13,1.21,a,fade,true);
+          if(t<.42)sprite(pulse,x,.035,z,2.3*m.r*Math.min(1,t*3.8),0,Q.ring*(1-2*t),true);
+          sprite(seal,x-.7,.04,z-.1,Q.seal,a,Q.sealAlpha*fade,true);
         }
-        if(t<.34)sprite(stamp,x-1.02,t===0?1.18:t<.24?.36:.77,z-.10,
-          t===1/12?1.06:.93,-.12,t>.24?.65:1,false,t===1/12?.68:.95);
+        if(t<.25)sprite(stamp,x-.72,t===0?.9:t<.17?.28:.5,z-.08,
+          Q.block*(t===1/12?1.08:1),-.12,t>.17?.6:.95,false,Q.block*(t===1/12?.72:1));
       }
     }
   }
@@ -155,9 +162,9 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
     for(let i=0;i<bits.length;i++){
       const b=bits[i],t=stepT(time-b.start);
       if(t>=.42)continue;
-      const size=(b.id===corner?.23:.14)*(1-t);
+      const size=(b.id===corner?.23:.14)*Q.bit*(1-t);
       sprite(b.id,b.x+t*b.vx,.76+t*(2.3-9*t),b.z+t*b.vz,size,b.angle+7*t,
-        Math.min(1,4*(.42-t)),false,size*(t?1:.65));
+        Q.bitAlpha*Math.min(1,4*(.42-t)),false,size*(t?1:.65));
     }
   }
   function drawLoot() {
@@ -171,12 +178,12 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
       }
       g.fxAge=g.age;
       const phase=t*4+i,bounce=Math.sin(Math.PI*Math.min(1,t/jump));
-      const y=.21+.035*Math.sin(phase)+bounce*.48,size=(g.coin?.31:.36)*(1+.52*bounce);
+      const y=.16+.02*Math.sin(phase)+bounce*Q.bounce,size=(g.coin?Q.coin:Q.receipt)*(1+.3*bounce);
       const tilt=g.coin?.67+.26*Math.cos(phase):1;
-      sprite(g.coin?coin:receipt,g.fxX,y,g.fxZ,size,.26*Math.sin(phase),1,false,
+      sprite(g.coin?coin:receipt,g.fxX,y,g.fxZ,size,.14*Math.sin(phase),1,false,
         size*tilt*(t===.25?.83:1));
       if(t<flash || (g.coin&&Math.sin(phase)>.95))
-        sprite(shine,g.fxX-.05,y+.06,g.fxZ,t<flash?.16:.09,.6,.96,false,.052);
+        sprite(shine,g.fxX-.04,y+.04,g.fxZ,(t<flash?.16:.09)*Q.shine,.6,.8,false,.035);
     }
   }
   function drawShots(shots) {
@@ -188,23 +195,23 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
       }
       s.age=p.age;
       if(p.kind==='cell'){
-        const flap=Math.sin(12*t+i*2.4),size=t?.51:.39;
-        for(let j=-1;j<=1;j++){
+        const flap=Math.sin(12*t+i*2.4),size=Q.page*(t?1:.8),half=(Q.pages-1)>>1;
+        for(let j=-half;j<=half;j++){
           const offset=j*(.079+.032*flap);
-          sprite(page,s.x+offset,.8+.07*flap-.04*j*j,s.z+offset,size,
-            -.34*j+.31*flap,1,false,size*(1+.21*Math.cos(12*t+i+j)));
+          sprite(page,s.x+offset,.8+.03*flap-.04*j*j,s.z+offset,size,
+            -.34*j+Q.flap*flap,Q.pageAlpha,false,size*(1+.08*Math.cos(12*t+i+j)));
         }
       }else{
         const a=Math.atan2((p.dx-p.dz)*.643,p.dx+p.dz);
-        for(let j=5;j>=0;j--){
-          const d=s.dist/OFFICE.pixels-.135*j;
+        for(let j=Q.drops-1;j>=0;j--){
+          const d=s.dist/OFFICE.pixels-.12*j;
           if(d<0)continue;
           const f=Math.min(1,d/(hero.range/OFFICE.pixels));
-          const y=.78+(p.y0-.78)*(1-f)**4+1.75*f*(1-f);
-          const size=j===0?.42:.29-.029*j;
+          const y=.78+(p.y0-.78)*(1-f)**4+Q.arc*f*(1-f);
+          const size=j===0?Q.dropHead:Q.dropTail-.02*j;
           const tangent=a-.28*Math.cos(j*.82)*Math.sign(p.dx+p.dz);
-          sprite(drop,s.x-p.dx*.135*j,y+.15*Math.sin(j*.82),s.z-p.dz*.135*j,
-            size,tangent,1,false,size*.84);
+          sprite(drop,s.x-p.dx*.12*j,y+.08*Math.sin(j*.82),s.z-p.dz*.12*j,
+            size,tangent,Q.dropAlpha,false,size*.84);
         }
       }
     }
