@@ -2481,6 +2481,7 @@ The trick that keeps it safe: each note carries the Bill's birth number. Bills a
 | Getting hurt | never waits | you need to know right now |
 
 Gems also climb the song's scale (do, re, mi, sol, la) while you keep collecting them, so a chain of gems plays a little tune in the right key.
+
 ## Chapter: Momentum (2026-12-15)
 ```
  running right ->->->->->->->->->        stop or cut hard
