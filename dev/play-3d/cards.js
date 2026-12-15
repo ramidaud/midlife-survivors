@@ -74,6 +74,18 @@ window.createDeck=function(hero,params,meta) {
     {name:'Signing Bonus',text:'Bank 500 bonus points this run.',apply:()=>s.score+=500}
   ];
   const picks=[];
+  let savedPicks;
+  function save(out,choosing){
+    out.ranks=ranks;
+    out.picks=choosing?picks.map(c=>c.id||c.name):[];
+  }
+  function validRanks(ranks){
+    return pool.every(c=>Number.isInteger(ranks[c.id])&&ranks[c.id]>=0&&ranks[c.id]<=c.max);
+  }
+  function restore(s){
+    for(const c of pool)ranks[c.id]=s.ranks[c.id];
+    savedPicks=s.picks;
+  }
   function deal(buttons,reroll=false) {
     const choices=pool.filter(eligible);
     const maxed=!choices.length;
@@ -89,12 +101,14 @@ window.createDeck=function(hero,params,meta) {
       button.disabled=button.hidden=!choices.length;
       if (!choices.length) return;
       const options=first && !i ? choices.filter(starter) : choices;
-      const c=options[Math.floor(Math.random()*options.length)];
+      const prior=savedPicks?.[i];
+      const c=(prior&&choices.find(c=>(c.id||c.name)===prior))||options[Math.floor(Math.random()*options.length)];
       choices.splice(choices.indexOf(c),1); picks.push(c);
       button.firstChild.textContent=c.name;
       button.querySelector('small').textContent=maxed ? c.text : (c.max===1 ? first&&!i?'Good first pick':'New weapon' :
         'Rank '+(ranks[c.id]+1)+'/'+c.max)+' · '+c.text;
     });
+    savedPicks=null;
     return picks.length;
   }
   function upgrade(){
@@ -113,5 +127,5 @@ window.createDeck=function(hero,params,meta) {
     }
     return bonus.name+' · Seniority';
   }
-  return {deal,upgrade,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
+  return {save,restore,validRanks,clearPicks(){picks.length=0;},deal,upgrade,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
 };

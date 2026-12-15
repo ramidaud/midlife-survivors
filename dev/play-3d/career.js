@@ -1,5 +1,11 @@
 // Until the switch, the original file is a seed only.
 const SAVE_SHARED=false;
+// The switch will decide what happens to a 2D shift in progress. Never load it here.
+const ACTIVE_SHIFT_KEY='midlife_survivors_3d_active_run_v1';
+function shiftTracking(params){
+  return !['diag','meter','dev','payoff'].some(k=>params.get(k)==='1') &&
+    params.get('save')!=='fresh' && !['give','gift','loot','drink'].some(k=>params.has(k)) && params.get('weapons')!=='all';
+}
 const WIRED_ACHIEVEMENTS=new Set([
   'firstCoffee','sugarSidestep','overduePro','sockRisk','replyAll','solidAdvice','declineMeeting','muteFailed',
   'showYourWork','hybridSchedule','remoteWorker','pluggedIn','gaussianSplatting','requiredReading',
@@ -18,8 +24,7 @@ function achievementDescription(def){
   return def.id==='retired'?'Reach your Retirement Party in Midlife. Full Life is coming to 3D.':def.desc;
 }
 function openCareer(params) {
-  const enabled=!['diag','meter','dev','payoff'].some(k=>params.get(k)==='1') &&
-    params.get('save')!=='fresh' && !['give','gift','loot','drink'].some(k=>params.has(k)) && params.get('weapons')!=='all';
+  const enabled=shiftTracking(params);
   const listeners=new Map();
   for(const def of ACHIEVEMENTS){
     if(!WIRED_ACHIEVEMENTS.has(def.id))continue;
@@ -81,6 +86,7 @@ function openCareer(params) {
   }
   const raw=read(key);
   current=normalize(raw||(!SAVE_SHARED&&read(original)));
+  if(!enabled)memory=true; // Test shifts may read existing preferences but never bank a result.
   if(!raw&&!memory){
     current.settings3d={...parse(read('midlife.3d.settings')),...current.settings3d};
     current.bestScore=Math.max(current.bestScore,+read('midlife.3d.best')||0);
@@ -130,6 +136,30 @@ function openCareer(params) {
       if(Array.isArray(slugs)&&slugs.length)achieve('devlog',{read:slugs.length,slugs});
     },
     begin(){shift={bills:0,kinds:{},newly:[],steps:0};},
+    checkpoint(age){
+      if(!enabled)return;
+      const decade=Math.min(80,Math.floor(age/10)*10);
+      if(age<=current.bestAge&&current.unlockedDecades.includes(decade))return;
+      const m=latest();
+      m.bestAge=Math.max(m.bestAge,age);
+      for(let d=40;d<=decade;d+=10){
+        if(!m.unlockedDecades.includes(d))m.unlockedDecades.push(d);
+      }
+      persist();
+    },
+    saveShift(out){
+      out.bills=shift.bills;out.steps=shift.steps;out.kinds=shift.kinds;
+      out.newly=shift.newly.map(a=>a.id);
+      out.splits=current.achievements.life.splits;
+    },
+    restoreShift(s){
+      shift={bills:s.bills,steps:s.steps,kinds:s.kinds,
+        newly:s.newly.map(id=>ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean)};
+      // A later shop or achievement write may have banked these already.
+      const life=current.achievements.life;
+      pending.splits+=Math.max(0,s.splits-life.splits);
+      life.splits=Math.max(life.splits,s.splits);
+    },
     unlocked(id){return !!current.achievements.unlocked[id];},
     // Lifetime steps (3D only). Banked at the end of a shift, or as soon as
     // the total reaches the jog threshold so the jog unlocks mid-shift.
@@ -245,6 +275,16 @@ window.createLedger=function(start,hero){
       bank('dividends',2+2*((next-40)/5)+value(next),next);
       next+=5;
     }
+  };
+  const columns=Object.keys(ledger).filter(k=>typeof ledger[k]==='number');
+  ledger.save=out=>{
+    for(const k of columns)out[k]=ledger[k];
+    out.fraction=fraction;out.next=next;out.distance=distance;out.checkAt=checkAt;out.areas=Array.from(areas);
+  };
+  ledger.restore=s=>{
+    for(const k of columns)ledger[k]=s[k];
+    ({fraction,next,distance,checkAt}=s);
+    areas.clear();for(const a of s.areas)areas.add(a);
   };
   ledger.settle=age=>{
     ledger.paycheck=Math.round(E.paycheckPerYear*Math.max(0,age-start));

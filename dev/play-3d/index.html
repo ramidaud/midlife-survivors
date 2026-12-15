@@ -96,7 +96,7 @@
       <span class="chev" aria-hidden="true"></span>
     </button>
     <div class="go">
-      <button class="btn secondary" id="continue"><span>CONTINUE</span><small>Coming soon</small></button>
+      <button class="btn secondary" id="continue" disabled><span>CONTINUE</span><small>No saved shift</small></button>
       <button class="btn primary" id="punch"><span class="punch-label">PUNCH IN</span><span class="stamp" aria-hidden="true">IN · 4:59</span></button>
     </div>
     <nav class="tabs" aria-label="More">
@@ -204,7 +204,8 @@
           <button class="row" data-go="settings"><span class="row-ico ico-gear"></span><span class="row-text"><b>Settings</b><small>Sound, haptics, stick, quality</small></span><span class="chev"></span></button>
           <button class="row" data-go="help"><span class="row-ico ico-star"></span><span class="row-text"><b>How to play</b><small>Walk. Everything else is automatic.</small></span><span class="chev"></span></button>
           <button class="row danger" id="endshift"><span class="row-ico ico-door"></span><span class="row-text"><b>End shift</b><small id="endshift-help">Clock out now.</small></span><span class="chev"></span></button>
-          <div class="actions"><button class="btn primary big" data-go="back">RESUME</button></div>
+          <p id="save-error" role="alert" hidden>Couldn’t save on this device. Your shift is still paused.</p>
+          <div class="actions"><button class="btn secondary" id="save-quit">SAVE &amp; QUIT</button><button class="btn primary big" data-go="back">RESUME</button></div>
         </div>
       </section>
 
@@ -276,7 +277,7 @@
 <label id="hapt" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
-<script src="data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js"></script><script src="events.js"></script>
+<script src="data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js"></script><script src="saves.js"></script><script src="events.js"></script>
 <script src="office-layout.js"></script><script src="campus.js"></script>
 <script src="lightkit.js"></script>
 <script src="office.js"></script>

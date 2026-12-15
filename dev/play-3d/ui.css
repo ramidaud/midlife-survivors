@@ -326,3 +326,5 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 #payout li{line-height:1.65;font-weight:700}
 #payout li:last-child{color:var(--ms-ok)}
 #fine{font-size:var(--ms-body-s);color:var(--ms-text-quiet);border-left:var(--ms-border-w) solid var(--ms-line);padding-left:var(--ms-space-3);margin-block:var(--ms-space-4)}
+#pause .actions .btn{flex:1;min-height:var(--ms-touch-primary);padding-inline:var(--ms-space-2)}
+#save-error{color:var(--ms-paper);font-size:var(--ms-body-s)}

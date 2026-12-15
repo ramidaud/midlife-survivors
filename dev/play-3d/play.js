@@ -251,14 +251,22 @@
     open(tier){ui.gift(tier,deck);}
   });
   run.router.birthday=loot.birthday;
+  const saves=createShiftSave({params,hero,run,career,loot,getDeck:()=>deck});
   const jogFree=params.get('dev')==='1';
-  function punchIn(){
+  function punchIn(saved){
     career.begin();
     const m=career.latest();
     run.setEndAge(retirementAge(m));
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;
     hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
     deck=createDeck(hero,params,m);
+    saves.start(saved);
+    if(saved){
+      elapsed=run.seconds;
+      weapons.reset();rig.tick(hero,0,false);aim(10);
+      run.repopulate(spawnBill);
+    }
+    return deck;
   }
   // Preserve the original XP pool limit and reserve separate space for coins.
   const capacity=spawn.max*2;
@@ -520,13 +528,13 @@
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
-  const title=createTitle({room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill});
+  const title=createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill});
   await title.load(quality);
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
-    keys,release,retry,career,punchIn,loot,aim,stage,preview,test,resetTime(){last=performance.now();}});
-  title.menu.useCareer(career); // Step 9
+    keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
+  title.menu.useCareer(career,saves); // Step 9
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
   window.PLAY_PERF_END=perf.end;
@@ -608,6 +616,7 @@
       draw();
       const t2=performance.now();
       ui.hud();
+      if(active)saves.frame(ms,t2-t0);
       if (active) {perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level,pickups:loot.count});autoDrop(now);}
       else {perf.pause(now);dropFrom=0;}
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
@@ -633,7 +642,7 @@
   // Safari can drop the WebGL context while the tab is in the background. three.js rebuilds
   // it on restore; count it so ?diag=1 and tests can see it happened, and refit the view.
   let contextLosses=0;
-  renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;});
+  renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
   window.PLAY={get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
