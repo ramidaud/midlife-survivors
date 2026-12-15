@@ -46,8 +46,9 @@ function createPerfLog({renderer,params,quality,getZoom}) {
       slow_frames:S.reduce((a,x)=>a+x.slow,0),worst_ms:max('worst'),js_ms:+avg(S,'js').toFixed(2),
       max_calls:max('calls'),max_tris_k:max('tris'),max_bills:max('bills'),level:max('lvl'),
       dpr:r.dpr,gpu:String(r.gpu).slice(0,120),
-      // Compact timeline: [age, fps, slow, js, bills] every 5 s, at most 240 points (20 min).
-      samples:S.slice(-240).map(x=>[x.age,x.fps,x.slow,x.js,x.bills])},device());
+      // Compact timeline every 5 s, at most 240 points (20 min):
+      // [age, fps, slow, js ms, Bills, draw calls, k triangles, 1 if High quality].
+      samples:S.slice(-240).map(x=>[x.age,x.fps,x.slow,x.js,x.bills,x.calls,x.tris,x.q==='high'?1:0])},device());
     try {
       fetch(PERF_DB.url+'/rest/v1/perf_3d',{method:'POST',keepalive:true,
         headers:{apikey:PERF_DB.key,'Content-Type':'application/json',Prefer:'return=minimal'},

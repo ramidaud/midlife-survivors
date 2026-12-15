@@ -30,7 +30,7 @@ create table if not exists public.perf_3d (
   screen_size text check (char_length(screen_size) <= 16),
   dpr real check (dpr between 0 and 10),
   gpu text check (char_length(gpu) <= 120),
-  samples jsonb check (octet_length(samples::text) <= 40000)  -- [age, fps, slow, js ms, Bills] every 5 s
+  samples jsonb check (octet_length(samples::text) <= 40000)  -- [age, fps, slow, js ms, Bills, calls, k tris, high] every 5 s
 );
 alter table public.perf_3d enable row level security;
 create policy "anyone can add a 3d perf summary" on public.perf_3d for insert to anon with check (true);
