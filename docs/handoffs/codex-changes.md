@@ -895,3 +895,31 @@ All six `dev/play-3d/tools/check-*.cjs` scripts passed. Headless Chrome used loc
 Seeded busy scene, 120 frames after 60 warmup frames. Peak draw calls stayed at 34 on Phone and 42 on High. Median simulation plus draw JS was 0.8 ms on main and 0.7 ms on this branch at both sizes. Small timing differences are within run noise. The iPhone diagnostic stays at the next milestone.
 
 ready for Rami
+
+## 2026-12-14 · Gameplay Artie · Idle and level-up variety (Codex, job 2)
+
+[Motion review](../../dev/stress-3d/artie.html) · [Cast gallery](../../dev/characters/) · [16 phone and desktop captures, Game and Close](../../dev/stress-3d/review/artie-moves-2/)
+
+- Try **Shuffle idles** at half speed. Each group plays all three once, with no repeat across groups. The last 0.15 s overlaps the next clip, matching the game's idle fade. For the old Idle, the preview samples Carry into a temporary clip before blending so the arm never mixes with an empty-handed pose.
+- Idle-Watch and Idle-Sip last 3 s each. Level-up-Pump and Level-up-Toast match Level-up at 31/30 s. Built on v07 Idle in Blender and baked at 30 Hz. The watch is painted into the atlas. A Fist shape closes the existing fingers. The blink and smile reuse approved shapes. Original tracks and expressions checked sample by sample across all six old clips, with a zero Fist weight added where needed.
+- Claude can take the stress model and ArtieCarry.js together after approval. Keep MugSocket under RightHand. Call restore before the mixer and apply with the exact clip name after. End poses match equipped Idle with the rim leveled. At 120 Hz the rim stayed within 0.001° of level on Watch, Pump and Toast. Idle-Sip peaks at 10.89°. Baked joint positions matched Blender within 0.08 mm. Both quality settings share the same file. The gallery now reads the stress copy. No changes to dev/play-3d/.
+- Headless Chrome, local Three r128, no console errors or horizontal overflow in the review. Seven shuffle switches per viewport and all four gallery buttons checked. Gameplay pane stayed at six draw calls including floor. Median JS ms per rig update below, 11 batches of 1,000 after warmup including mixer, Carry and world matrices. These exclude rendering and game logic. Baseline uses the prior GLB and Carry. Small timing changes are within run noise.
+
+| Viewport | Idle before / after | Level-up before / after | Watch | Sip | Pump | Toast |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 390 × 844 | 0.0057 / 0.0059 | 0.0048 / 0.0049 | 0.0045 | 0.0042 | 0.0045 | 0.0043 |
+| 1366 × 768 | 0.0058 / 0.0057 | 0.0047 / 0.0048 | 0.0045 | 0.0031 | 0.0045 | 0.0041 |
+
+974,336 bytes, 4,999 triangles including the mug and mouth, 20 bones. SHA-256 below. Working copies stay in studio/3d/Artie-Game-Moves outside Git.
+
+```
+b56c4dd1bd8893236ec8f59a0eb28df8e50d4c1a5404b8d4834529fd5c64ea81  artie-game.glb (stress and title)
+f96c6d07e2937b22ac792f0ea8298f07300a1ec7bb223abbd3197bf3a6799d6f  ArtieCarry.js (stress and title)
+8e25d82da392d60ab7ba8ba49a3bb9aa216bad5c9ca77b8b6e41b6066c3580bd  artie.glb (v07)
+f9282ca9cc393e86812095bdf94b9e8e106c7725fb8fabe22695dac7304284da  Idle-Watch.blend
+dcfb4644d337675b21fe239499042ed1e42d2eb0957f117268951f994d9e4379  Idle-Sip.blend
+a23d7ed821f08b80d56f31f612f15dbfa8d9c9cbb438e504258d6f7568d20db6  Level-up-Pump.blend
+b126bc4d3a2d838b4cec3cd1b55be3433a0313d928474b8eba0b8088ea943052  Level-up-Toast.blend
+```
+
+ready for Rami

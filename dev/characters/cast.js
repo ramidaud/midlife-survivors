@@ -12,9 +12,9 @@
 window.CAST = [
   {
     id: 'artie', name: 'Artie', role: 'The 9-to-5er (hero)', kind: 'artie',
-    status: '3D gameplay rig with Walk, Jog, Sprint, Idle, Hurt and Level-up. Jog is in the run (8 s without a hit). Sprint waits for the energy drink.',
+    status: '3D gameplay rig with Walk, Jog, Sprint, three idles, Hurt and three level-ups. Jog is in the run (4 s without a hit). Sprint waits for the energy drink.',
     models: [
-      { label: 'Gameplay rig', note: 'Phone and High both use this one', url: '../play-3d/models/artie-game.glb', carry: true },
+      { label: 'Gameplay rig', note: 'Phone and High both use this one', url: '../stress-3d/models/artie-game.glb?moves=10', carry: true },
       { label: 'Close-up rig', note: 'Title screen and close shots', url: '../play-3d/models/artie-closeup.glb' }
     ],
     // Close-up v07 only has Idle, Walking and Running.
@@ -24,7 +24,11 @@ window.CAST = [
       { id: 'sprint', label: 'Sprint', clips: ['Sprint', 'Running'], sheet: 'walk', sheetSpeed: 1.9, surprised: true },
       { id: 'idle', label: 'Idle', clips: ['Idle', 'Idle'], sheet: 'idle' },
       { id: 'hurt', label: 'Hurt', clips: ['Hurt', null], sheet: 'idle', flash: true },
-      { id: 'level', label: 'Level-up', clips: ['Level-up', null], sheet: 'idle' }
+      { id: 'level', label: 'Level-up', clips: ['Level-up', null], sheet: 'idle' },
+      { id: 'watch', label: 'Idle-Watch', clips: ['Idle-Watch', 'Idle'], sheet: 'idle' },
+      { id: 'sip', label: 'Idle-Sip', clips: ['Idle-Sip', 'Idle'], sheet: 'idle' },
+      { id: 'pump', label: 'Level-up-Pump', clips: ['Level-up-Pump', 'Idle'], sheet: 'idle' },
+      { id: 'toast', label: 'Level-up-Toast', clips: ['Level-up-Toast', 'Idle'], sheet: 'idle' }
     ],
     sheet: {
       size: [56, 60], frames: 8, ms: 100, rows: { walk: 3, idle: 4 },

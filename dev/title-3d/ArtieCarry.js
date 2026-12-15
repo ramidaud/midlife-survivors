@@ -12,6 +12,7 @@ window.createArtieCarry = function (root) {
   const from = new T.Vector3(), turn = new T.Quaternion(), rotation = new T.Quaternion();
   const cup = new T.Quaternion(), angles = new T.Euler();
   const socketInverse = socket.quaternion.clone().invert();
+  const baked = new Set(['Level-up', 'Jog', 'Sprint', 'Idle-Watch', 'Idle-Sip', 'Level-up-Pump', 'Level-up-Toast']);
   let posed = false;
 
   function restore() {
@@ -27,7 +28,7 @@ window.createArtieCarry = function (root) {
     rotation.multiply(joint.quaternion);
   }
 
-  function apply(clipName) {
+  function apply(clipName, jogWeight = 0) {
     restore();
     joints.forEach((joint, i) => saved[i].copy(joint.quaternion));
     posed = true;
@@ -38,12 +39,15 @@ window.createArtieCarry = function (root) {
     matrix.multiplyMatrices(inv, arm.parent.matrixWorld);
     rotation.setFromRotationMatrix(matrix.extractRotation(matrix));
 
-    // Level-up already has an IK wrist path baked in Blender. Preserve its
+    // These clips have wrist paths baked in Blender. Preserve its
     // reach and level the rim between samples without pulling the elbow down.
-    if (clipName === 'Level-up') {
+    if (baked.has(clipName)) {
       rotation.multiply(arm.quaternion).multiply(elbow.quaternion);
       cup.copy(rotation).multiply(wrist.quaternion).multiply(socket.quaternion);
       angles.setFromQuaternion(cup, 'YXZ');
+      // At his lips the handle turns sideways. Keep the baked drinking
+      // angle there, and level the rim through the lift and recovery.
+      if (clipName === 'Idle-Sip' && angles.y > 1.53) return;
       cup.setFromEuler(angles.set(0, angles.y, 0, 'YXZ'));
       wrist.quaternion.copy(rotation.invert()).multiply(cup).multiply(socketInverse);
       return;
@@ -62,8 +66,19 @@ window.createArtieCarry = function (root) {
     aim(arm, elbow, first);
     aim(elbow, wrist, second);
 
+    // Ease out of Walking IK as the mixer takes over the arm.
+    if (jogWeight) {
+      arm.quaternion.slerp(saved[0], jogWeight);
+      elbow.quaternion.slerp(saved[1], jogWeight);
+      rotation.setFromRotationMatrix(matrix).multiply(arm.quaternion).multiply(elbow.quaternion);
+    }
+
     // Solve the hand from the rim, so the handle never slides through fingers.
     cup.setFromEuler(angles.set(-.018 + .09 * source.z, -.055 + .2 * source.x, .013, 'YXZ'));
+    if (jogWeight) {
+      angles.setFromQuaternion(turn.copy(rotation).multiply(saved[2]).multiply(socket.quaternion), 'YXZ');
+      cup.slerp(turn.setFromEuler(angles.set(0, angles.y, 0, 'YXZ')), jogWeight);
+    }
     wrist.quaternion.copy(rotation.invert()).multiply(cup).multiply(socketInverse);
   }
   return { restore, apply };
