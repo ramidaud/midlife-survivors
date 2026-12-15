@@ -2,8 +2,10 @@
 // Share the render lens's matrices with it, including after a zoom or rotation.
 window.createRunLook=function(room,params) {
   const T=THREE, {renderer:r,camera:original}=room;
+  const grown=params.get('look')==='grown';
+  const G=grown && OFFICE.lookGrown ? OFFICE.lookGrown : null;
   const lens=params.get('lens');
-  const distance=lens==='long'?64:lens==='longer'?112:60;
+  const distance=lens==='long'?64:lens==='longer'?112:(G?G.lensDistance:60);
   if (distance!==60) {
     const c=room.camera=new T.PerspectiveCamera(10,1,distance-42,distance+70);
     original.matrixAutoUpdate=false;
@@ -37,7 +39,10 @@ window.createRunLook=function(room,params) {
   const soft=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType,depthBuffer:false});
   const focus=new T.Vector3(), screen=new T.Camera(), quad=new T.PlaneGeometry(2,2);
   const uniforms={sharp:{value:sharp},soft:{value:soft.texture},
-    stepUV:{value:new T.Vector2()},center:{value:.5},strength:{value:OFFICE.tiltStrength}};
+    stepUV:{value:new T.Vector2()},center:{value:.5},strength:{value:OFFICE.tiltStrength},
+    gradeLift:{value:new T.Vector3(...(G?G.gradeLift:[0,0,0]))},
+    gradeContrast:{value:G?G.gradeContrast:0},
+    vignette:{value:new T.Vector3(G?G.vignetteInner:1,G?G.vignetteOuter:2,G?G.vignetteStrength:0)}};
   function pass(fragmentShader) {
     const scene=new T.Scene();
     const mesh=new T.Mesh(quad,new T.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
@@ -57,7 +62,22 @@ window.createRunLook=function(room,params) {
       s+=texture2D(sharp,v+b).rgb+texture2D(sharp,v-b).rgb;
       gl_FragColor=vec4(s/6.,1.);
     }`);
-  const composite=pass(`
+  const composite=pass(G ? `
+    uniform sampler2D sharp,soft;
+    uniform float center,strength,gradeContrast;
+    uniform vec3 gradeLift,vignette;
+    void main(){
+      float edge=v.y<center ? center : 1.-center;
+      float amount=strength*smoothstep(.145,max(.28,edge),abs(v.y-center));
+      vec3 c=mix(texture2D(sharp,v).rgb,texture2D(soft,v).rgb,amount);
+      vec3 s=c*c*(3.-2.*c);
+      c=mix(c,s,gradeContrast);
+      vec2 d=(v-vec2(.5,center))*vec2(1.,.9);
+      float vig=smoothstep(vignette.x,vignette.y,length(d));
+      c*=1.-vig*vignette.z;
+      c=gradeLift+c*(1.-gradeLift);
+      gl_FragColor=vec4(c,1.);
+    }` : `
     uniform sampler2D sharp,soft;
     uniform float center,strength;
     void main(){

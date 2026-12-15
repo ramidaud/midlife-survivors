@@ -17,6 +17,8 @@
     const decay = opts.decay || 2;
     const fade = opts.fade || 4;          // weight change per second (0.25 s swap)
     const pickEvery = opts.pickEvery || 0.3;
+    const intensityScale = opts.intensityScale != null ? opts.intensityScale : 1;
+    const distanceScale = opts.distanceScale != null ? opts.distanceScale : 1;
     const slots = [];
     let pickT = 0, time = 0;
     const chosen = new Set();
@@ -65,13 +67,13 @@
         if (s.w <= 0.001 && !want) { s.w = 0; s.anchor = -1; l.intensity = 0; continue; }
         l.position.set(a.x, a.y, a.z);
         l.color.setHex(a.color);
-        l.distance = a.distance;
+        l.distance = a.distance * distanceScale;
         let k = 1;
         if (a.flicker) {
           const f = Math.sin(time * 9.1 + a.x) * 0.5 + Math.sin(time * 23.7 + a.z) * 0.3 + Math.sin(time * 3.3) * 0.2;
           k = 1 + f * 0.18 * a.flicker;
         }
-        l.intensity = a.intensity * s.w * k;
+        l.intensity = a.intensity * intensityScale * s.w * k;
       }
     }
     setPool(opts.pool != null ? opts.pool : 3); // pool 0 is valid (?lights=off)

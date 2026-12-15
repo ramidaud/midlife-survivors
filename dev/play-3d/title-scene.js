@@ -17,6 +17,9 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   const sun=scene.children.find(o=>o.isDirectionalLight);
   const hemi=scene.children.find(o=>o.isHemisphereLight);
   const daylight=sun.intensity,bounce=hemi.intensity;
+  const grownLook=params.get('look')==='grown'&&OFFICE.lookGrown;
+  const titleSunScale=grownLook?grownLook.titleSunScale:.29;
+  const titleHemiScale=grownLook?grownLook.titleHemiScale:.6;
   const target=new T.Vector3(),end=new T.Vector3(),v=new T.Vector3();
   const mix=T.MathUtils.lerp,smooth=T.MathUtils.smoothstep;
   const close=new T.Color(0xffe4bd),rim=new T.Color(0xa0dfff),green=new T.Color(0x82ffdf);
@@ -173,7 +176,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   // Each LightKit update restores the actual lamp anchors before this blend.
   function light(dt,k){
     room.tick(dt);
-    sun.intensity=daylight*mix(.29,1,k);hemi.intensity=bounce*mix(.6,1,k);
+    sun.intensity=daylight*mix(titleSunScale,1,k);hemi.intensity=bounce*mix(titleHemiScale,1,k);
     if(lights.length!==room.lamps.size||(lights.length&&lights[0].parent!==scene))
       lights=scene.children.filter(o=>o.isPointLight);
     function slot(i,color,x,y,z,power,range){

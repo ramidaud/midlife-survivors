@@ -131,6 +131,7 @@ window.createOffice = function(stage, quality) {
   const surfaces = urlParams.get('surfaces') !== '0';
   const decor = urlParams.get('decor') !== '0';
   const mood = urlParams.get('mood') !== '0';
+  const grownLook = urlParams.get('look') === 'grown' && window.OFFICE && window.OFFICE.lookGrown ? window.OFFICE.lookGrown : null;
 
   // Kit 3 placements hug existing boundaries. No addition to plan.solids.
   // [mesh, x, z, yaw, height above floor, scale]
@@ -190,10 +191,17 @@ window.createOffice = function(stage, quality) {
     ctx.fillStyle = '#000';
     ctx.fillRect(x0,z0,x1-x0,z1-z0);
     ctx.globalCompositeOperation = 'lighter';
+    const wallAO = grownLook ? grownLook.wallAO : '#540000';
+    const propAOInner = grownLook ? grownLook.propAOInner : '#ff0000';
+    const propAOOuter = grownLook ? grownLook.propAOOuter : '#860000';
+    const windowBeam = grownLook ? grownLook.windowBeam : '#0091bb';
+    const lampHalo = grownLook ? grownLook.lampPoolHalo : '#00ac00';
+    const lampCore = grownLook ? grownLook.lampPoolCore : '#006d00';
+    const coolPool = grownLook ? grownLook.coolPool : '#000083';
     for (const c of plan.chunks) {
       for (const w of c.walls) {
         for (let s = -.5; s < .5; s += .4 / Math.max(w.w,w.d)) {
-          pool(ctx,w.x + (w.w>w.d ? s*w.w : 0),w.z + (w.d>w.w ? s*w.d : 0),1,1,'#540000');
+          pool(ctx,w.x + (w.w>w.d ? s*w.w : 0),w.z + (w.d>w.w ? s*w.d : 0),1,1,wallAO);
         }
       }
       for (const p of [...c.props,...c.desks]) {
@@ -201,11 +209,11 @@ window.createOffice = function(stage, quality) {
         const foot = plan.solids.find(a => Math.abs(a.x-p.x)+Math.abs(a.z-p.z)<.02);
         const w = p.style ? 1.5 : (foot?.w || .65)*.76+.41;
         const d = p.style ? 1 : (foot?.d || .65)*.73+.34;
-        pool(ctx,p.x,p.z,w,d,'#ff0000');
-        pool(ctx,p.x,p.z,w*1.35,d*1.35,'#860000');
+        pool(ctx,p.x,p.z,w,d,propAOInner);
+        pool(ctx,p.x,p.z,w*1.35,d*1.35,propAOOuter);
       }
       if (decor) for (const [key,x,z] of dressing[c.id] || []) {
-        if (key !== 'notes') pool(ctx,x,z,.75,.66,'#ff0000');
+        if (key !== 'notes') pool(ctx,x,z,.75,.66,propAOInner);
       }
     }
     for (const a of buildCampusLightAnchors()) {
@@ -217,7 +225,7 @@ window.createOffice = function(stage, quality) {
         ctx.rotate(-Math.atan2(12,16));
         for (let i=0;i<3;i++) {
           const g = ctx.createLinearGradient(0,0,0,4);
-          g.addColorStop(0,'#0091bb');
+          g.addColorStop(0,windowBeam);
           g.addColorStop(1,'#000000');
           ctx.fillStyle = g;
           ctx.fillRect(i*.78-1.14,0,.72,4);
@@ -225,8 +233,8 @@ window.createOffice = function(stage, quality) {
         ctx.restore();
       } else {
         const warm = a.kind === 'lamp' || a.color === 0xffd49a;
-        pool(ctx,a.x,a.z,1.86,1.86,warm ? '#00ac00' : '#000083');
-        if (warm) pool(ctx,a.x,a.z,.94,.94,'#006d00');
+        pool(ctx,a.x,a.z,1.86,1.86,warm ? lampHalo : coolPool);
+        if (warm) pool(ctx,a.x,a.z,.94,.94,lampCore);
       }
     }
     lighting.value = new T.CanvasTexture(canvas);
@@ -420,9 +428,11 @@ window.createOffice = function(stage, quality) {
         #else
           vec3 paint = texture2D(uSheet, st).rgb;
         #endif
-        if (id<8.) {
+        if (id<8.) {` + (grownLook ? `
+          float fl = dot(paint, vec3(0.299, 0.587, 0.114));
+          paint = mix(vec3(fl), paint, ${grownLook.floorSat.toFixed(3)}) * ${grownLook.floorLuma.toFixed(3)};` : '') + `
           vec4 ink = texture2D(uInk,roomUV);
-          paint = mix(paint,ink.rgb,ink.a);
+          paint = mix(paint,` + (grownLook ? `min(vec3(1.0), ink.rgb * ${grownLook.floorInkBoost.toFixed(3)})` : 'ink.rgb') + `,ink.a);
         }
         diffuseColor.rgb = sRGBToLinear(vec4(paint,1.)).rgb;
         ` + (mood ? `
@@ -433,17 +443,24 @@ window.createOffice = function(stage, quality) {
                     zone==6. ? vec3(1.13,1.,.95) :
                     zone==7. ? vec3(1.04,1.09,1.08) : vec3(1.);
         if (id<16.) diffuseColor.rgb *= mix(vec3(1.),tint,uFinish);` : '') + '\n}';
+    if (grownLook && opts.key === 'carpet') {
+      code += `
+        diffuseColor.rgb *= ${(grownLook.floorLuma * grownLook.floorLuma).toFixed(3)};`;
+    }
     if (light) {
       sh.uniforms.uLightPaint = lighting;
       sh.fragmentShader = 'uniform sampler2D uLightPaint;\n' + sh.fragmentShader;
+      const ws = grownLook ? grownLook.bakedWarmSpill : [0.32, 0.177, 0.061];
+      const cs = grownLook ? grownLook.bakedCoolSpill : [0.025, 0.126, 0.177];
+      const cd = grownLook ? grownLook.contactDark : 0.58;
       code += `
         vec3 pools = texture2D(uLightPaint,roomUV).rgb*uFinish;
         float ground = 1.-smoothstep(.01,.26,vRoomPos.y);
         // Keep the shadow side of the desk and dark chair legs dark.
         float receiver = ground + .52*smoothstep(.68,.86,vRoomPos.y)*(1.-smoothstep(.96,1.25,vRoomPos.y));
-        vec3 spill = pools.g*vec3(.32,.177,.061) + pools.b*vec3(.025,.126,.177);
+        vec3 spill = pools.g*vec3(${ws[0]},${ws[1]},${ws[2]}) + pools.b*vec3(${cs[0]},${cs[1]},${cs[2]});
         diffuseColor.rgb += spill*receiver*(.24+min(vec3(.55),diffuseColor.rgb*1.6));
-        diffuseColor.rgb *= 1.-.58*ground*pools.r;`;
+        diffuseColor.rgb *= 1.-${cd}*ground*pools.r;`;
     }
     sh.fragmentShader = decl + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n'+code);
   }
@@ -656,12 +673,14 @@ window.createOffice = function(stage, quality) {
       sh.fragmentShader = fDecl + (fColor
         ? sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + fColor)
         : sh.fragmentShader);
+      const sn = grownLook ? grownLook.shadowNavy : [0.56, 0.66, 1.12];
+      const sm = grownLook ? grownLook.shadowTintMix : 0.78;
       sh.fragmentShader = sh.fragmentShader.replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
         float msShadow = 1.0 - smoothstep(0.02, 0.22, dot(reflectedLight.directDiffuse, vec3(0.3333)));
-        vec3 msNavyTint = vec3(0.56, 0.66, 1.12);
-        reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, reflectedLight.indirectDiffuse * msNavyTint, msShadow * uFinish * 0.78);` +
+        vec3 msNavyTint = vec3(${sn[0]}, ${sn[1]}, ${sn[2]});
+        reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, reflectedLight.indirectDiffuse * msNavyTint, msShadow * uFinish * ${sm});` +
         (opts.motion && opts.tallFade
           ? `\n        if (vMotion > 2.5) {
             float blink = step(0.45, fract(uLoopTime * 1.45 + vWPos.x * 1.7 + vWPos.y * 4.3 + vWPos.z * 1.3));
@@ -1705,12 +1724,17 @@ window.createOffice = function(stage, quality) {
 
     // Lower ambient and hemisphere slightly when lamps are active so lit areas stand out; ?light=old restores previous brightness
     const oldLight = urlParams.get('light') === 'old';
-    ambient = new T.AmbientLight(0xffffff, oldLight ? 0.22 : 0.145);
+    const useGrown = grownLook && !oldLight;
+    ambient = new T.AmbientLight(0xffffff, oldLight ? 0.22 : (useGrown ? grownLook.ambient : 0.145));
     scene.add(ambient);
-    hemi = new T.HemisphereLight(col(P.paper), col(P.slateLight), oldLight ? 0.52 : 0.37);
+    hemi = new T.HemisphereLight(
+      useGrown ? grownLook.hemiSky : col(P.paper),
+      useGrown ? grownLook.hemiGround : col(P.slateLight),
+      oldLight ? 0.52 : (useGrown ? grownLook.hemi : 0.37)
+    );
     scene.add(hemi);
 
-    sun = new T.DirectionalLight(0xfff4e0, oldLight ? 0.85 : 0.72);
+    sun = new T.DirectionalLight(useGrown ? grownLook.sunColor : 0xfff4e0, oldLight ? 0.85 : (useGrown ? grownLook.sun : 0.72));
     sun.position.set(-10, 24, -14);
     sun.target.position.set(0, 0, 0);
     sun.castShadow = true;
@@ -1724,7 +1748,11 @@ window.createOffice = function(stage, quality) {
     // Shared LightKit: fixed pool of unshadowed point lights (3 Phone, 8 High; 0 if ?lights=off)
     if (window.LightKit) {
       const anchors = buildCampusLightAnchors();
-      lamps = LightKit.create(T, scene, anchors, { pool: lampsOff ? 0 : (quality === 'high' ? 8 : 3) });
+      lamps = LightKit.create(T, scene, anchors, {
+        pool: lampsOff ? 0 : (quality === 'high' ? 8 : 3),
+        intensityScale: useGrown ? grownLook.lampScale : 1,
+        distanceScale: useGrown ? grownLook.lampRange : 1,
+      });
     }
 
     if (surfaces) return;
