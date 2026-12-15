@@ -31,14 +31,11 @@ run.pizzaAfterSlow=true;grab('pizza');assert.deepEqual(awards,['pizzaAfterSlow']
 grab('salad');assert.equal(hero.hp,9);
 hero.maxHp=10;hero.hp=1;grab('salad');assert.equal(hero.hp,4);
 hero.maxHp=100;
-for(const [age,n,tier] of [[45,18,3],[50,25,3],[55,18,3],[60,25,5],[65,22,0]]){
+for(const [age,n] of [[45,18],[50,25],[55,18],[60,25],[65,22]]){
   hero.hp=1;loot.birthday(age);
   assert.equal(floor[0].x,1);assert.ok(floor[0].desk);
   tick(.01);assert.equal(hero.hp,n+1);
-  if(tier){
-    assert.equal(floor.length,1);hero.x=3;tick(.01);hero.x=0;
-    assert.equal(opened.pop(),tier);
-  }
+  assert.equal(floor.length,0);
 }
 grab('pack');assert.ok(gems.every(g=>g.pulled));
 grab('pto');assert.deepEqual(bills.map(b=>b.id),[2,3]);
@@ -60,9 +57,16 @@ try{
   Math.random=()=>0;
   for(const kind of ['lateFee','officeGossip','lateFee'])loot.drop({kind,x:5,z:5});
   assert.equal(extras,1);
-  assert.equal(floor.filter(p=>p.value===1).length,3);
+  assert.equal(floor.filter(p=>p.kind==='gift').length,0);
   assert.equal(floor.filter(p=>p.kind==='pack').length,2);
-  loot.reset();loot.drop({isBoss:true,x:0,z:0});tick(.01);assert.equal(opened.pop(),5);
+  loot.reset();
+  const chest=PICKUPS.bossChest;
+  for(const kind of [...Object.keys(chest.tiers),'futureBoss']){
+    loot.drop({isBoss:true,kind,x:0,z:0});tick(.01);
+    assert.equal(opened.pop(),chest.tiers[kind]??chest.defaultTier);
+  }
+  assert.ok(loot.bossDefeated(3));assert.equal(floor[0].x,3);
+  hero.x=3;tick(.01);hero.x=0;assert.equal(opened.pop(),3);
   loot.drop({kind:'bill',x:8,z:0});loot.drop({kind:'bill',x:8,z:0});
   assert.equal(floor.filter(p=>p.kind==='pizza').length,1);
   for(const tier of [1,3,5]){

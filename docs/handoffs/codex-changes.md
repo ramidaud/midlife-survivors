@@ -1,3 +1,9 @@
+## 2026-12-15 · Codex · Gift cards are boss-only
+
+Follow-up on `codex/play-3d-loot`. No cards from elites or anniversaries. Birthday cake remains. `loot.bossDefeated(tier)` places a stand near Artie. Passing the boss as a second argument places it at the defeat. The flagged boss path uses `OFFICE.loot.giftSources.tiers` and default tier 3, checked against every 2D chest. Performance Review is tier 1 per the table. Until bosses arrive use the previews and screenshots below.
+
+ready for Rami
+
 ## 2026-12-15 · Codex · Step 12 · Breakroom loot and scratch cards
 
 Branch `codex/play-3d-loot` from `be50595c`. Claude handles merge. Try `dev/play-3d/?loot=all`, `?drink=1` or `?gift=1`, `?gift=3`, `?gift=5`. These previews use an in-memory career. The floor preview deliberately shows all three field items together. Live drops stop at two.

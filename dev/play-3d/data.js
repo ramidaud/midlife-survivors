@@ -8,7 +8,10 @@ window.OFFICE = {
     cakes:{45:[.18,2],50:[.25,3],55:[.18,2],60:[.25,3],65:[.22,3]},
     items:{chance:.006,cap:2,life:30,weights:{pack:5,jolt:4,pto:2}},
     drink:{seconds:12,speed:1.35,shieldMinSpeed:60,trailLength:.86,trailWidth:.045},
-    giftSources:{eliteChance:.03,elite:1,anniversaries:{45:3,50:3,55:3,60:5},boss:5},
+    // Boss chest table from src/data/pickups.js. No elite or age drops.
+    giftSources:{defaultTier:3,
+      tiers: { supplyCloset: 1, performanceReview: 1, mathHomework: 1, newBoss: 1, openEnrollment: 3, annualEnrollment: 3, grandkids: 1, grandkids2: 1, cleanOutDesk: 3, reunion: 1, keyHunt: 3, holidayParty: 3, theReorg: 3, mortgageRefinance: 3, midlifeCrisis: 5, allHands: 5, goldWatch: 5, hoaPresident: 3, retirementBoss: 5, pickleballChamp: 5 },
+    },
     gifts:{
       1:{name:'Thank You E-Card',price:5,tag:'A Token of Our Appreciation',coins:4,
         fine:'Valid for one small drip coffee. Tip not included. Not valid on Tuesdays, holidays or any day ending in Y.'},

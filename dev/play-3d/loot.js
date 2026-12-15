@@ -23,9 +23,16 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
     floor.push(p);
     return true;
   }
+  // Pass the defeated boss for its world position, or use the nearby stand.
+  function bossDefeated(tier,position){
+    if(!L.gifts[tier])return false;
+    spawn('gift',position?.x??hero.x,position?.z??hero.z,tier);
+    if(!position)placeGift(floor[floor.length-1]);
+    return true;
+  }
   function drop(b){
     if(b.isBoss||b.boss){
-      if(sources.boss)spawn('gift',b.x,b.z,sources.boss);
+      bossDefeated(sources.tiers[b.kind]??sources.defaultTier,b);
       return;
     }
     if(b.kind==='bill'&&clock>=pizzaAt&&Math.random()<L.pizza.chance){
@@ -36,7 +43,6 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
         dry=0;
         if(!spawn('salad',b.x,b.z))extraGem(b);
       }
-      if(sources.elite&&Math.random()<sources.eliteChance)spawn('gift',b.x,b.z,sources.elite);
     }
     if(Math.random()<L.items.chance){
       let roll=Math.random()*total;
@@ -53,11 +59,6 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
         if(dist<best){best=dist;desk=d;}
       }
       if(desk)spawn('cake',desk.x,desk.z,age,true);
-    }
-    const tier=sources.anniversaries[age];
-    if(tier){
-      spawn('gift',hero.x,hero.z,tier);
-      placeGift(floor[floor.length-1]);
     }
   }
   function take(p){
@@ -118,7 +119,7 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
     const tier=Number(params.get('gift'));
     if(L.gifts[tier])open(tier);
   }
-  return {floor,spawn,tick,birthday,drop,start,reset,get count(){return count;},get clock(){return clock;},
+  return {floor,spawn,tick,bossDefeated,birthday,drop,start,reset,get count(){return count;},get clock(){return clock;},
     get shield(){return hero.drink>0&&hero.velocity>=L.drink.shieldMinSpeed;}};
 };
 
