@@ -250,6 +250,7 @@
       '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .55;');
   };
   function drawLoot() {
+    if (room.grownFX) {room.grownFX.loot(gems);return weapons.draw();}
     let visible=0;
     for (let i=0;i<gems.length;i++) {
       const g=gems[i];

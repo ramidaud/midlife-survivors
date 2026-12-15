@@ -1,5 +1,6 @@
 // Bill's mix from dev/defeats. Keep four draws, including simultaneous payoffs.
-window.createDefeats = function({scene, P, col}) {
+window.createDefeats = function(room) {
+  const {scene, P, col}=room;
   const T = THREE, BILL_H = OFFICE.body.bill, mix = OFFICE.mix;
   const uTime = {value:0};
   let now = 0;
@@ -373,6 +374,7 @@ window.createDefeats = function({scene, P, col}) {
 
   const coffeeInk=col(0xe48d50), cellInk=col(0x83b69e);
   function fragment(kind,x,z,vx,vz,seed) {
+    if (room.grownFX) return room.grownFX.fragment(kind,x,z,vx,vz,seed);
     const coffee=kind==='coffee', tile=kind==='cell';
     emit(coffee?pools.tears:pools.paper,x,.72,z,vx,coffee?1.3:.8,vz,now,
       coffee?.21:tile?.32:.19,coffee?.063:tile?.18:.14,-(.01+.98*seed),
