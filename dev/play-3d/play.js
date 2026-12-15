@@ -545,6 +545,7 @@
       const active=ui.running;
       if (active) simulate(dt,ms/1000);
       else if (!ui.animate(dt)) {
+        perf.pause(now); // A sheet is open: this time isn't play, so it can't lower the fps sample.
         if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
         requestAnimationFrame(loop);return;
       }
@@ -567,7 +568,10 @@
       }
     }
     // Frames while paused (loading, a sheet) still reach the diagnostic, flagged, so no time goes unseen.
-    else if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
+    else {
+      perf?.pause(now);
+      if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
+    }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
