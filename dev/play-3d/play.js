@@ -46,7 +46,7 @@
   }
   // Step 8. Reuse downloaded kit, prop and desk buffers for the close shot.
   T.Cache.enabled=true;
-  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb?moves=14'),
+  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb?moves=20'),
     loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
   const lootArt=await createLootArt(room,loader,quality);
   const resetGates=captureDoors(room);
@@ -449,8 +449,9 @@
             // Artie pounds on it: face the wall, lean in on a beat, kick up drywall dust.
             const wx=clamp(hero.x,g.x-g.w/2,g.x+g.w/2), wz=clamp(hero.z,g.z-g.d/2,g.z+g.d/2);
             hero.face=Math.atan2(wx-hero.x,wz-hero.z);
-            hero.task='pound'; pounding=true;
-            if((poundBeat+=dt*3.2)>=1){
+            if(hero.task!=='pound')poundBeat=.6; // Task-Pound lands its knock 40% into a 0.625 s loop
+            hero.task='pound'; pounding=true; hero.poundGap=Math.hypot(dx,dz); // artie.js stands him a fist from the face
+            if((poundBeat+=dt/.625)>=1){
               poundBeat-=1;
               for(let i=0;i<3;i++)bits.emit('dust',wx+(Math.random()-.5)*.3,.9+Math.random()*.5,wz+(Math.random()-.5)*.3,
                 (hero.x-wx)*1.5+(Math.random()-.5),.4,(hero.z-wz)*1.5+(Math.random()-.5));

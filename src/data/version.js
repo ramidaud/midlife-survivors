@@ -2,12 +2,20 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.48.6",
-  displayVersion: "V. 2.48.6",
+  version: "2.48.7",
+  displayVersion: "V. 2.48.7",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 405,
+  build: 406,
   changelog: [
+    {
+      ver: "V. 2.48.7", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      teaser: "Artie now does his chores for real, mostly.",
+      highlights: [
+        "Every errand has its own animation: he whacks the printer, waters the fruit tree with his coffee, raids the snack drawer, scribbles on the roadmap and fills his mug at the cooler.",
+        "Breaking down a wall, he turns his shoulder in and pounds on it with his fist, mug held safely back."
+      ]
+    },
     {
       ver: "V. 2.48.6", date: "Dec 15, 2026", title: "Version Two", where: "Both games",
       teaser: "The big moments land with the music.",
