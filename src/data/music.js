@@ -18,6 +18,19 @@ window.MUSIC = {
     lounge: { file: "assets/audio/music/lounge.mp3",         vol: 0.32, bpm: 85.00,  beat0: 0.024, loopBars: 56, key: [60, 63, 65, 67, 70] },   // Student Lounge open
     retire: { file: "assets/audio/music/retire-party.mp3",   vol: 0.45, bpm: 90.04,  beat0: 0.057, loopBars: 56, key: [61, 63, 65, 68, 70] }   // the HAPPY RETIREMENT screen
   },
+  // Office Band (Dec 15, beat audio step 6): a song made only from the game's own sounds, picked in 3D Settings > Music.
+  // It starts as a kick (a wall bonk) and a bass line at 40 and adds a layer at each age below, like the office filling up.
+  // Every sample is retuned or cut short to fit. Tweak the ages, volumes or tempo freely.
+  band: {
+    bpm: 120, key: [57, 60, 62, 64, 67],   // A minor pentatonic, the 2D game's old groove
+    vol: 0.5,
+    files: { kick: "assets/audio/sfx/sfx-wall-bonk-3.mp3", snare: "assets/audio/sfx/sfx-paper-rip.mp3",
+             hats: "assets/audio/sfx/sfx-xp-gem-2.mp3", buzz: "assets/audio/sfx/sfx-phone-buzz.mp3", chime: "assets/audio/sfx/sfx-phone-chime.mp3" },
+    roots: { hats: 81, chime: 69 },       // the note those two files already play
+    ages: { snare: 46, hats: 52, buzz: 56, melody: 60 },
+    bass: [110, 110, 220, 110, 131, 131, 262, 131, 147, 147, 294, 147, 165, 147, 131, 98],   // Hz, one per eighth note, played an octave down
+    melody: [0, -1, 2, -1, 3, -1, 4, 3, 2, -1, 1, -1, 0, -1, -1, -1]                       // notes of the key per sixteenth, -1 = rest
+  },
   stings: {
     levelUp:  { file: "assets/audio/sting/level-up.mp3",  vol: 0.35, minGapMs: 20000 }, // at most every 20 s; the beep covers the rest
     gameOver: { file: "assets/audio/sting/game-over.mp3", vol: 0.6 }

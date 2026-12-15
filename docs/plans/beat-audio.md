@@ -21,7 +21,7 @@
 | 3 | **[done Dec 15, V. 2.48.3]** **Music in 3D.** The same tracks by age, plus the boss track, on the shared clock. | The 3D office finally has music. |
 | 4 | **[done Dec 15, V. 2.48.5]** **3D pops, gems and rings on the beat.** `defeats.js` asks the clock before it plays. | The 3D swarm grooves like the lab. |
 | 5 | **[done Dec 15, V. 2.48.6]** **Moments on the beat.** Level up, chest, Dad Joke and boss sounds on the next beat (the boss *music* still changes on the bar; the boss sound waits only a beat so it stays with the picture), music dipping under a joke. 3D gets a level-up sound. | The big moments land with the music. |
-| 6 | **Office Band (Rami's call later).** The loop built from game sounds, adding a layer as you age, as an option or a mode. | A song made of the game itself. |
+| 6 | **[done Dec 15, V. 2.48.7]** **Office Band (3D Settings > Music > BAND).** The loop built from game sounds, adding a layer as you age, as an option or a mode. | A song made of the game itself. |
 
 ## The rule for new sounds
 Every new sound gets a line in the snap table: sixteenth, eighth, beat, bar, or never (only for urgent feedback). If it has a clear pitch, it also gets its root note so it can be tuned to the song. Its own wait stays under an eighth of a second unless it is a moment.

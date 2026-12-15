@@ -2572,3 +2572,14 @@ At FULL, a small enemy that touches Dale gets shoved away and stands there for a
 | Chest, Dad Joke, boss in or out | next beat | 0.6 s |
 | Boss music change | next bar line | (music only) |
 | Getting hurt | right away | 0 |
+
+## Chapter: A sequencer (2026-12-15)
+```
+ slot:     1 . . . 5 . . . 9 . . . 13. . .
+ kick      X . . . . . . . X . X . . . . .    wall bonk, from 40
+ bass      x . x . x . x . x . x . x . x .    from 40
+ snare     . . . . X . . . . . . . X . . .    paper rip, from 46
+ hats      x . x . x . x . x . x . x . x .    gem tick, from 52
+ buzz      . . . . . . X . . . . . . . . X    phone buzz, from 56
+ melody    A . D . E . G E D . C . A . . .    phone chime, from 60
+```

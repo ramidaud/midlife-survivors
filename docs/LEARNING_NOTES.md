@@ -972,3 +972,6 @@ Web Audio lets the game say "play this at 12.375 seconds" instead of "play this 
 
 ## Ducking (Dec 15, beat audio step 5)
 "Ducking" means turning one sound down while another one talks, the way a radio DJ's music drops when they speak. Here the music dips to 40% the moment a Dad Joke starts and comes back when it ends. Because the joke is booked for the next beat, the game knows the exact moment it will start, so the dip is booked for that same moment and the punchline never fights the song.
+
+## A sequencer (Dec 15, beat audio step 6)
+A sequencer is a loop of 16 slots (one bar of sixteenth notes) where each instrument says "play me on slots 1 and 9" and so on. The Office Band is one: every 25 ms it looks 0.4 s ahead on the beat clock and books whatever falls in that window. Each layer also has an age, so the same loop gets fuller as the run goes on, the way the office gets busier.

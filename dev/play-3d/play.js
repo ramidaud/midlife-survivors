@@ -618,7 +618,7 @@
     camera:{get:()=>zoom,set:setZoom},
     keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9
-  const music=createMusic3D({effects,ui,run}); // Beat audio step 3: the 2D game's tracks, on the beat clock
+  const music=createMusic3D({effects,ui,run,prefs,params}); // Beat audio step 3: the 2D game's tracks, on the beat clock
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
   window.PLAY_PERF_END=perf.end;

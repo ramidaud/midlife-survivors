@@ -3069,3 +3069,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Level ups, chests, Dad Jokes and boss arrivals or defeats now land on the music's next beat, in both games. Menu clicks never wait more than 0.3 s.
 - The music dips to 40% while a hero tells a Dad Joke (recorded voice or robot voice), starting the instant the voice does.
 - The 3D office gets a level-up sound: the 2D jingle, or three quick in-key notes while the jingle rests. PTO Day's whoomp is on the beat too. V. 2.48.6.
+
+## Dec 15: beat audio step 6, the Office Band (Claude, Rami)
+- 3D Settings has a new Music row: SONGS (the tracks) or BAND, a song made only from the game's own sounds.
+- It starts with a wall-bonk kick and a bass line at 40, then adds paper rips (46), gem ticks (52), a phone buzz (56) and a phone-chime melody (60).
+- Pops, gems and jokes snap to the band's beat and key like they do with the songs. All the numbers live in `src/data/music.js` (band). V. 2.48.7.
