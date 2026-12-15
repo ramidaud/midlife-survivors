@@ -84,7 +84,14 @@ p{margin:0}
 .a-count{margin-top:var(--ms-space-2);font:var(--ms-label-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-text-quiet)}
 .a-count span{color:var(--ms-paper)}
 .a-bottom{position:absolute;left:0;right:0;bottom:0;padding:0 calc(var(--sr) + var(--ms-space-5)) calc(var(--sb) + var(--ms-space-2)) calc(var(--sl) + var(--ms-space-5));
-  display:grid;grid-template-columns:1fr auto;grid-template-areas:"dial dial" "tabs go";align-items:end;gap:var(--ms-space-4)}
+  display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"dial dial dial" "tabs hero go";align-items:end;gap:var(--ms-space-4)}
+.a-hero{grid-area:hero;display:flex;align-items:center;gap:var(--ms-space-2)}
+.a-plate{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:calc(var(--ms-touch) * 5.2);min-height:var(--ms-touch-primary);
+  padding:var(--ms-space-1) var(--ms-space-3);background:var(--ms-plate);border:var(--ms-border-w) solid var(--ms-raised);border-radius:var(--ms-radius-l)}
+.a-plate b{font:var(--ms-label-m) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-paper);font-weight:400;white-space:nowrap}
+.a-plate .js-hero-line{font-size:var(--ms-body-s);color:var(--ms-text-quiet)}
+.a-plate.locked .js-hero-line{color:var(--ms-paper)}
+.a-plate.swap{animation:bump var(--ms-slow) var(--ms-ease-reward)}
 .dial{grid-area:dial;position:relative;margin:0 var(--ms-space-6);height:calc(var(--ms-touch) * 2.1);cursor:grab;touch-action:none;outline-offset:var(--ms-space-2)}
 .dial:active{cursor:grabbing}
 .dial-track{position:absolute;inset:auto 0 calc(var(--ms-touch) * .55) 0;height:calc(var(--ms-touch) * 1.2)}
@@ -115,8 +122,11 @@ p{margin:0}
     display:grid;grid-template-columns:auto 1fr;grid-template-areas:"num kick" "num what" "num count";column-gap:var(--ms-space-3);align-items:center}
   .a-kicker{grid-area:kick;align-self:end}.a-num{grid-area:num;font-size:calc(var(--ms-display-l) * 1.9)}
   .a-what{grid-area:what;min-height:2.7em;font-size:var(--ms-body-s);margin:0}.a-count{grid-area:count;align-self:start;margin:0}
-  .a-bottom{grid-template-columns:1fr;grid-template-areas:"dial" "go" "tabs";gap:var(--ms-space-2);padding-left:calc(var(--sl) + var(--ms-space-4));padding-right:calc(var(--sr) + var(--ms-space-4))}
+  .a-bottom{grid-template-columns:1fr;grid-template-areas:"hero" "dial" "go" "tabs";gap:var(--ms-space-2);padding-left:calc(var(--sl) + var(--ms-space-4));padding-right:calc(var(--sr) + var(--ms-space-4))}
   .dial{margin:0 var(--ms-space-3)}
+  .a-hero{justify-content:center}
+  .a-plate{flex:1;max-width:calc(var(--ms-touch) * 7);min-width:0}
+  .a-plate .kicker{display:none}
   .a-go{justify-content:stretch}.a-go .btn{flex:1}.a-go .btn.primary{min-width:0;flex:1.4}
   .a-bottom .tabs{justify-content:space-around}
   .dial-track .ms span{display:none}

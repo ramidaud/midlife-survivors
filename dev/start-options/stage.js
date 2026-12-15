@@ -90,10 +90,39 @@ window.createStartStage = function (host) {
   const fitHeight = (o, h) => { o.scale.multiplyScalar(h / heightOf(o)); const b = new T.Box3().setFromObject(o); o.position.y -= b.min.y; return o; };
 
   let artie = null, mixer = null, actions = {}, carry = null, current = '';
+  // The cast: 0 is Artie (real model), the rest are cardboard stand-ins until their 3D models exist.
+  // In lineup mode everyone waits in a row behind the rug and the picked one steps forward onto it.
+  const cast = [];
+  let picked = 0, lineupOn = false;
+  const LINE = [[-1.35, -1.9], [-0.45, -2.0], [0.45, -2.0], [1.35, -1.9]];
+  function makeStandee(label) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+    const g = c.getContext('2d');
+    const paint = () => {
+      g.clearRect(0, 0, 256, 512);
+      g.fillStyle = '#A88B70'; g.beginPath(); if (g.roundRect) g.roundRect(8, 8, 240, 496, 18); else g.rect(8, 8, 240, 496); g.fill();
+      g.fillStyle = '#303750'; g.beginPath(); g.arc(128, 120, 54, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(50, 430); g.quadraticCurveTo(52, 200, 128, 196); g.quadraticCurveTo(204, 200, 206, 430); g.fill();
+      g.fillStyle = '#F2D7A1'; g.fillRect(30, 446, 196, 44);
+      g.fillStyle = '#171C35'; g.font = '30px Silkscreen, monospace'; g.textAlign = 'center'; g.fillText(label, 128, 480);
+    };
+    paint();
+    const tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding;
+    const oak = toon({ color: col(P.oak) });
+    const grp = new T.Group();
+    const board = new T.Mesh(new T.BoxGeometry(0.9, 1.8, 0.03), [oak, oak, oak, oak, toon({ map: tex }), oak]);
+    board.position.y = 0.92; board.castShadow = true; outline(board, 0.012);
+    const leg = new T.Mesh(new T.BoxGeometry(0.06, 0.9, 0.5), oak);
+    leg.position.set(0, 0.45, -0.25); leg.rotation.x = 0.35; leg.castShadow = true;
+    grp.add(board); // no easel leg: from the front it poked through the board
+    grp.scale.setScalar(0.82);
+    grp.userData.repaint = () => { paint(); tex.needsUpdate = true; };
+    return grp;
+  }
   const villains = [];
 
   // Crowd spots: the first 18 match the title mockup, then rings further out, so a bigger crowd reads as "later in life".
-  const spots = [[-1.05, -1.25], [1.2, -1.5], [0.6, -2.8], [-0.55, -3.0], [-2.5, -0.3], [2.6, -0.1], [-2.1, 1.0], [2.3, 1.2],
+  const spots = [[-2.25, -1.05], [2.35, -1.15], [0.6, -2.8], [-0.55, -3.0], [-2.5, -0.3], [2.6, -0.1], [-2.1, 1.0], [2.3, 1.2],
     [-3.4, -1.5], [3.4, -1.7], [-4.1, 0.4], [4.2, 0.5], [1.9, -2.5], [-3.0, -2.8], [3.0, -2.9], [-1.6, 1.8], [1.7, 1.9], [-4.6, -0.9]];
   for (let ring = 0; ring < 2; ring++) {
     const n = 15, r = 5.1 + ring * 1.3;
@@ -108,6 +137,7 @@ window.createStartStage = function (host) {
       load('models/late-night-donut.glb'), load('models/desk-459-light.glb'), load('models/office-props.glb'),
       document.fonts.load('44px Silkscreen').catch(() => {})]);
     paintSign(); signTex.needsUpdate = true;
+    cast.forEach(m => m.stand && m.stand.userData.repaint());
 
     artie = gA.scene; applyArtieLook(artie);
     const body = artie.getObjectByName('Artie') || artie;
@@ -122,6 +152,9 @@ window.createStartStage = function (host) {
     if (actions['Level-up']) { actions['Level-up'].setLoop(T.LoopOnce, 1); actions['Level-up'].clampWhenFinished = false; }
     mixer.addEventListener('finished', () => play('Idle'));
     play('Idle');
+    cast.push({ obj: artie, x: 0, z: 0, hop: 0 });
+    ['COACH', 'GRAD', 'BEN'].forEach(label => { const st = makeStandee(label); scene.add(st); cast.push({ obj: st, x: 0, z: 0, hop: 0, stand: st }); });
+    placeCast(true);
 
     const desk = toonize(gDesk.scene); desk.position.set(-1.95, 0, -2.05); desk.rotation.y = 0.5; scene.add(desk);
     const groups = {};
@@ -141,6 +174,17 @@ window.createStartStage = function (host) {
     return true;
   }
 
+  // Where everyone should stand right now.
+  function placeCast(snap) {
+    cast.forEach((m, i) => {
+      const on = i === picked;
+      m.tx = on ? 0 : LINE[i][0]; m.tz = on ? 0 : LINE[i][1];
+      m.show = on || lineupOn;
+      if (snap) { m.x = m.tx; m.z = m.tz; }
+      else if (Math.hypot(m.tx - m.x, m.tz - m.z) > 0.05) m.hop = 1;
+    });
+  }
+
   function play(name) {
     if (!mixer || !actions[name] || name === current) return;
     carry && carry.restore();
@@ -153,7 +197,7 @@ window.createStartStage = function (host) {
   const V = (x, y, z) => new T.Vector3(x, y, z);
   const SHOTS = {
     hero:     { wide: [V(0, 1.45, 9.6), V(0, 0.86, 0), 24],  phone: [V(0, 1.55, 10.4), V(0, 1.18, 0), 30] },
-    heroLeft: { wide: [V(0.9, 1.5, 9.6), V(1.75, 0.95, 0), 24], phone: [V(0, 1.45, 10.8), V(0, 0.95, 0), 30] },
+    heroLeft: { wide: [V(0.7, 1.5, 9.8), V(1.25, 0.95, 0), 24], phone: [V(0, 1.45, 10.8), V(0, 0.95, 0), 30] },
     aerial:   { wide: [V(0, 9.5, 13.5), V(0, 0.2, -0.4), 30], phone: [V(0, 13.5, 15), V(0, 0.2, -0.2), 40] },
     door:     { wide: [V(0, 1.25, 7.6), V(0, 0.95, 0), 30],   phone: [V(0, 1.35, 8.8), V(0, 0.5, 0), 38] },
     doorIn:   { wide: [V(0, 1.2, 4.6), V(0, 1.0, 0), 34],    phone: [V(0, 1.3, 5.6), V(0, 0.8, 0), 42] },
@@ -194,6 +238,17 @@ window.createStartStage = function (host) {
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
     const runK = cam.to === 'run' ? k : 0;
+    cast.forEach((m, i) => {
+      const k2 = Math.min(1, dt * 5.5);
+      m.x += (m.tx - m.x) * k2; m.z += (m.tz - m.z) * k2;
+      if (Math.hypot(m.tx - m.x, m.tz - m.z) < 0.02) m.hop = 0;
+      const away = runK > 0.05 && i !== picked;
+      m.obj.visible = m.show && !away;
+      m.obj.position.x = m.x; m.obj.position.z = m.z;
+      // a small hop while stepping, so it reads as "stepping forward", not sliding
+      m.obj.position.y = m.hop ? Math.abs(Math.sin(t * 14)) * 0.06 : 0;
+      if (m.stand) m.obj.rotation.y = 0.1 * Math.sin(t * 0.5 + i);
+    });
     if (artie) { artie.rotation.y = 0.12 * Math.sin(t * 0.3) * (1 - runK); mixer.update(dt); carry.apply(current); }
     villains.forEach((v, i) => {
       const u = v.userData;
@@ -225,8 +280,23 @@ window.createStartStage = function (host) {
     // Move the camera to a named shot. dur in seconds; 0 cuts.
     go(name, dur = 1.2) { const k = ease(cam.k); if (k < 1) { /* start from where we are now */ SHOTS._now = { wide: [camera.position.clone(), look.clone(), camera.fov], phone: [camera.position.clone(), look.clone(), camera.fov] }; cam.from = '_now'; } else cam.from = cam.to; cam.to = name; cam.k = dur ? 0 : 1; cam.dur = dur || 1; },
     mix(name, amount) { cam.mixTo = name; cam.mix = Math.max(0, Math.min(1, amount)); },
+    // Pick who stands on the rug. Artie keeps idling in the line when he isn't picked.
+    setHero(i) { if (!cast.length) { picked = i; return; } picked = i; placeCast(false); if (i === 0 && current !== 'Idle') { current = ''; play('Idle'); } },
+    lineup(on) { lineupOn = on; if (cast.length) placeCast(false); },
+    // Which cast member is under a screen point (tap to pick), or -1.
+    pick(x, y) {
+      const r = renderer.domElement.getBoundingClientRect(); let best = -1, bd = 1e9;
+      cast.forEach((m, i) => { if (!m.obj.visible) return;
+        const v = new T.Vector3(m.x, 0.95, m.z).project(camera);
+        const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height;
+        const top = new T.Vector3(m.x, 1.8, m.z).project(camera), bot = new T.Vector3(m.x, 0, m.z).project(camera);
+        const half = Math.abs(top.y - bot.y) / 2 * r.height / 2;
+        const d = Math.hypot((x - sx) * 1.6, y - sy);
+        if (Math.abs(y - sy) < half * 1.1 && Math.abs(x - sx) < half * 0.55 && d < bd) { bd = d; best = i; } });
+      return best;
+    },
     crowd(n) { crowd = Math.max(0, Math.min(villains.length || 48, Math.round(n))); },
-    cheer() { if (actions['Level-up']) { actions['Level-up'].reset(); current = ''; play('Level-up'); } },
+    cheer() { if (picked !== 0) return; if (actions['Level-up']) { actions['Level-up'].reset(); current = ''; play('Level-up'); } },
     shake(a = 1) { if (motion) shake = a; },
     setClock(h, m) { clockOverride = { h: -(h % 12 + m / 60) / 12 * Math.PI * 2, m: -m / 60 * Math.PI * 2 }; },
     setMotion(on) { motion = on; },

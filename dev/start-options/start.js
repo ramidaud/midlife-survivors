@@ -37,7 +37,7 @@
     v = next; app.dataset.v = v;
     $$('#switch button').forEach(b => b.setAttribute('aria-current', b.dataset.go === v));
     history.replaceState(null, '', '?' + new URLSearchParams(Object.assign(Object.fromEntries(q), { v })).toString());
-    stopDial(); stage.mix(null, 0);
+    stopDial(); stage.mix(null, 0); stage.lineup(v === 'a');
     if (v === 'a') { stage.go('heroLeft', first ? 0 : 1.2); setAge(40, true); startDial(); }
     if (v === 'b') { stage.go('door', first ? 0 : 1.2); stage.crowd(10); liftArrive(first ? 900 : 300); }
     if (v === 'c') { stage.go('low', first ? 0 : 1.2); stage.crowd(14); }
@@ -139,11 +139,18 @@
     hero = (i + crew.length) % crew.length;
     $$('.js-hero').forEach(e => e.textContent = crew[hero].name);
     $$('.js-hero-line').forEach(e => e.textContent = crew[hero].lock || crew[hero].line);
-    $('#c-punch-who').textContent = 'as ' + crew[hero].short;
+    $$('.js-punch-who').forEach(e => e.textContent = crew[hero].lock ? 'Not hired yet' : 'as ' + crew[hero].short);
+    $$('.a-plate').forEach(e => { e.classList.toggle('locked', !!crew[hero].lock); e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); });
+    stage.setHero(hero);
     $$('.card').forEach((c, n) => c.setAttribute('aria-checked', n === hero));
   }
-  $$('.pass .prev').forEach(b => b.onclick = () => setHero(hero - 1));
-  $$('.pass .next').forEach(b => b.onclick = () => setHero(hero + 1));
+  $$('.pass .prev,.a-hero .prev').forEach(b => b.onclick = () => setHero(hero - 1));
+  $$('.pass .next,.a-hero .next').forEach(b => b.onclick = () => setHero(hero + 1));
+  // Option A: tap someone in the lineup and they step forward onto the rug.
+  let tap = null;
+  $('#stage').addEventListener('pointerdown', e => { tap = v === 'a' && !app.classList.contains('running') ? { x: e.clientX, y: e.clientY } : null; });
+  $('#stage').addEventListener('pointerup', e => { if (!tap || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) return; tap = null;
+    const i = stage.pick(e.clientX, e.clientY); if (i >= 0 && i !== hero) setHero(i); });
   // A soft elevator ding, only after the first tap (browsers block sound before that).
   let ac = null; addEventListener('pointerdown', () => { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }, { once: true });
   function ding() { if (!ac) return; const t = ac.currentTime; [[1318.5, 0], [1046.5, 0.18]].forEach(([f, d]) => {
@@ -197,7 +204,7 @@
       delay = 950;
     }
     setTimeout(() => {
-      app.classList.add('running'); stage.mix(null, 0); stage.crowd(18); stage.go('run', 1.15);
+      app.classList.add('running'); stage.mix(null, 0); stage.lineup(false); stage.crowd(18); stage.go('run', 1.15);
       $('#run').hidden = false;
       let s = 0; clearInterval(punch._clk); punch._clk = setInterval(() => { s++; $('#run .clock').textContent = `00:${String(s % 60).padStart(2, '0')}`; }, 1000);
     }, delay);
