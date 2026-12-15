@@ -133,6 +133,14 @@ window.OFFICE = {
     vignetteStrength: 0.22,
     vignetteInner: 0.36,
     vignetteOuter: 1.0,
+    // 5b. Stronger miniature tilt-shift (Dec 15, Rami: "go even further"). Screen-height
+    // fractions from the hero: sharp inside tiltInner, half-size blur by tiltOuter,
+    // then the quarter-size blur fades in (tiltWide). tiltPop = toy-like saturation.
+    tiltInner: 0.07,
+    tiltOuter: 0.18,
+    tiltWide: 0.9,
+    tiltRadius: 2.2,
+    tiltPop: 0.12,
     // 6. Title scene lighting ratios (keeps spotlit Artie at 4:59 & Punch In balanced)
     titleSunScale: 0.22,
     titleHemiScale: 0.76,
