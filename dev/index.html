@@ -104,7 +104,7 @@
       <a class="main" href="play-3d/">
         <span class="top"><b>Play the 3D office</b><span class="chip live">BUILDING</span></span>
         <span class="desc">Walk Artie around the office campus, pay off Bills with coffee and collect gems to level up. Ages 40 to 45 for now.</span>
-        <span class="date">Updated Dec 14</span>
+        <span class="date" id="play-updated">Updated Dec 15 · V2.47.2</span>
       </a>
       <div class="tests">
         <p>QUALITY</p>
@@ -323,5 +323,11 @@
     <a href="../">Back to the game</a>
   </footer>
 </main>
+<script src="../src/data/version.js"></script>
+<script>
+  // The 3D game's card shows the latest changelog entry (src/data/version.js).
+  (function(){var V=window.GAME_VERSION,n=V&&V.changelog&&V.changelog[0],el=document.getElementById('play-updated');
+    if(n&&el)el.textContent='Updated '+n.date.replace(/, \d{4}$/,'')+' · '+n.ver.replace(/^V\. /,'V')+' · '+n.teaser;})();
+</script>
 </body>
 </html>

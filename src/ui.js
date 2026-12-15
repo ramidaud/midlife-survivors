@@ -929,7 +929,7 @@ function titleNewVisible() {
 }
 function titleVersionHtml(verInfo) {
   const V = window.GAME_VERSION || {}, latest = (V.changelog || [])[0] || {};
-  const teaser = latest.teaser || (latest.highlights || [])[0] || "";
+  const teaser = (latest.where ? latest.where + ": " : "") + (latest.teaser || (latest.highlights || [])[0] || ""); // where: 3D notes say so on the 2D title
   const open = titleNewVisible() && teaser;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   return `<div class="tp-ver">
@@ -942,7 +942,7 @@ function titleVersionHtml(verInfo) {
 // Its few extra styles are injected here so they arrive with the code even if the page's CSS is cached.
 function titleNewPop() {
   const V = window.GAME_VERSION || {}, latest = (V.changelog || [])[0] || {};
-  const teaser = latest.teaser || (latest.highlights || [])[0] || "";
+  const teaser = (latest.where ? latest.where + ": " : "") + (latest.teaser || (latest.highlights || [])[0] || ""); // where: 3D notes say so on the 2D title
   if (!teaser || !titleNewVisible()) return "";
   if (!document.getElementById("tp-new-css")) {
     const css = document.createElement("style"); css.id = "tp-new-css";
@@ -1744,7 +1744,7 @@ function renderChangelogModal(scene) {
   if (!modal) return;
   const verInfo = getVersionInfo();
   const entriesHtml = (verInfo.changelog || []).map((entry, idx) => {
-    const notesHtml = (entry.highlights || []).map(h => `<li>${h}</li>`).join("");
+    const notesHtml = (entry.where ? `<li><b>${entry.where}</b></li>` : "") + (entry.highlights || []).map(h => `<li>${h}</li>`).join("");
     return `
       <div class="changelog-entry ${idx === 0 ? "latest" : ""}">
         <div class="changelog-header">
@@ -2940,7 +2940,7 @@ function titleFileTile() {
     .filter(x => !(window.shopItemLocked && shopItemLocked(x.it, meta)) && x.r < x.it.maxRank && x.cost <= (meta.coins || 0)).sort((a, b) => a.cost - b.cost)[0];
   if (returning && cheap) feed.push({ t: "status", h: `💰 You can afford <b>${esc(cheap.it.name)}</b>${cheap.r ? ` rank ${cheap.r + 1}` : ""} (${cheap.cost}k).`, go: "shop", cta: "Open the shop" });
   const V = window.GAME_VERSION || {}, latest = (V.changelog || [])[0] || {};
-  if (returning && latest.teaser) feed.push({ t: "news", h: `<b>${esc(latest.ver || V.displayVersion || "")}:</b> ${esc(latest.teaser)}`, go: "whatsnew", cta: "What's new" });
+  if (returning && latest.teaser) feed.push({ t: "news", h: `<b>${esc(latest.ver || V.displayVersion || "")}:</b> ${esc((latest.where ? latest.where + ": " : "") + latest.teaser)}`, go: "whatsnew", cta: "What's new" });
   if (returning && got < all) feed.push({ t: "todo", h: `🏅 <b>${got} of ${all}</b> achievements earned.`, go: "achievements", cta: "See them all" });
   titleNudge(returning).forEach(h => feed.push({ t: "todo", h }));
   // Nov 10 (Rami's OK): the first to-do follows the stage. At home the 45 boss is the Math Homework, and the V8 waits in the garage.

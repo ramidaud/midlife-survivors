@@ -4,6 +4,12 @@ function titleMenu(app, stage, prefs) {
   const $=s=>app.querySelector(s), all=s=>Array.from(app.querySelectorAll(s));
   const fmt=n=>Number(n).toLocaleString('en-US');
   const sheet=$('#sheet'), scrim=$('#scrim'), punch=$('#punch');
+  // What's new (Dec 15, Rami): read the shared changelog (src/data/version.js),
+  // newest first, so the title always says what changed most recently.
+  const notes=(window.GAME_VERSION&&GAME_VERSION.changelog)||[], latestNote=notes[0]||{};
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const shortVer=v=>String(v||'').replace(/^V\. /,'V');
+  {const line=document.querySelector('#ver-line');if(line&&latestNote.ver)line.textContent=shortVer(latestNote.ver)+' · '+(latestNote.teaser||'');}
   const row=(title,line,id,icon='star')=>`<button class="row" ${id?'data-sheet="'+id+'"':'disabled'}>
     <span class="r-ico ${icon}"></span><span class="r-text"><b>${title}</b><small>${line}</small></span>
     ${id?'<span class="chev"></span>':''}</button>`;
@@ -26,7 +32,7 @@ function titleMenu(app, stage, prefs) {
     $('#f-hello').textContent=saved||shifts||best?'Welcome back.':'Welcome, new hire.';
     $('#f-sub').textContent=saved?label:shifts+' shifts · best '+fmt(best);
     $('#file-panel .file-body').innerHTML=`<p class="hello">${$('#f-hello').textContent}</p>
-      <ul class="feed">${saved?'<li><span class="ft">SAVED</span>'+label+'</li>':''}<li class="news"><span class="ft">NEWS</span><button class="link" data-sheet="news">Clock in from your home screen</button></li>
+      <ul class="feed">${saved?'<li><span class="ft">SAVED</span>'+label+'</li>':''}<li class="news"><span class="ft">NEWS</span><button class="link" data-sheet="news">${esc(latestNote.teaser||'')}</button></li>
       <li class="todo"><span class="ft">TO-DO</span>Survive to retirement at ${career&&window.retirementAge?retirementAge(career.latest()):65}.</li></ul>
       <div class="stats"><div><b>${oldest}</b>oldest age</div><div><b>${fmt(best)}</b>best score</div>
       <div><b>${career?fmt(coins)+'k':'—'}</b>401(k)</div><button data-sheet="ach"><b>${career?earned:'—'}</b>achievements</button></div>
@@ -58,7 +64,10 @@ function titleMenu(app, stage, prefs) {
     ach:records,
     shift:()=>["TODAY’S SHIFT","The Office",row('Midlife · 40 to 65','Tax bracket 0 · Current shift',null,'clock')+row('Full Life · 40 to 100','Coming soon',null,'clock')+row('Tax brackets 1–5','Coming soon')],
     memo:()=>['DEVLOG','Memo 14','<p>Achievement Unlocked · Gaussian Splatting</p><p>'+$('.memo-sum').textContent+'</p><a class="btn primary wide" target="_blank" rel="noopener" href="/devlog/?post=14-achievement-unlocked-gaussian-splatting">READ IT</a>'],
-    news:()=>['WHAT’S NEW','V2.46.5','On your phone, choose Share then Add to Home Screen to play full screen.'],
+    news:()=>['WHAT’S NEW',shortVer(latestNote.ver),notes.slice(0,8).map(n=>`<div class="note">
+      <p class="note-tag">${esc(shortVer(n.ver))} · ${esc((n.date||'').replace(/, \d{4}$/,'').toUpperCase())}${n.where?' · '+esc(n.where.toUpperCase()):''}</p>
+      <p class="note-head">${esc(n.teaser||'')}</p>
+      <ul>${(n.highlights||[]).map(h=>'<li>'+esc(h)+'</li>').join('')}</ul></div>`).join('')],
     restart:()=>['HR','Start over?',`<p>Your shift at ${Math.floor(saved.run.age)} will be lost.</p>
       <div class="actions"><button class="btn secondary" id="replace-shift">START OVER</button>
       <button class="btn primary" id="keep-shift">KEEP IT</button></div>`],

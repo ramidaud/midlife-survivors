@@ -2,12 +2,38 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.46.5",
-  displayVersion: "V. 2.46.5",
-  lastUpdated: "Dec 14, 2026",
+  version: "2.47.2",
+  displayVersion: "V. 2.47.2",
+  lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 394,
+  build: 395,
   changelog: [
+    {
+      ver: "V. 2.47.2", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      teaser: "The office finally admits where the exits are.",
+      highlights: [
+        "Three breakable drywall walls give the Bullpen a back door into Executive, Conference and Wellness. They take a beating (about 60 hits, or a long shove), then pay out coins and a treat.",
+        "Cream floor tape points into every doorway, and open doors glow on the floor. Locked doors stay dark."
+      ]
+    },
+    {
+      ver: "V. 2.47.1", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      teaser: "Artie has moves now. Some of them are dad moves.",
+      highlights: [
+        "Standing still, Artie rotates through three idles, and each level-up picks one of three celebrations.",
+        "Stand still in the zone (5 kills, no hits) and he shows off: a flex, a mug sidearm, a smoking-barrel blow or a stiff dad shuffle.",
+        "A second opening film, Floor 40: Artie rides the elevator up to a dark office full of glowing eyes. The two openings take turns."
+      ]
+    },
+    {
+      ver: "V. 2.47.0", date: "Dec 14, 2026", title: "Version Two", where: "3D office",
+      teaser: "Clock in like it's a movie.",
+      highlights: [
+        "The 3D game has a cinematic title in the real office, and Punch In is one camera move straight into the run.",
+        "Walk 8 seconds without a hit and Artie breaks into a jog, 8% faster.",
+        "Coffee now leaves from the mug itself, wherever his arm is."
+      ]
+    },
     {
       ver: "V. 2.46.5", date: "Dec 14, 2026", title: "Version Two",
       teaser: "Clock in from your home screen.",
