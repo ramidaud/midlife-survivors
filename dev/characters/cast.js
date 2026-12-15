@@ -184,3 +184,26 @@ window.CAST = [
     links: [{ label: 'See it in the run', href: '../play-3d/?title=0&age=45' }]
   }
 ];
+
+// Stop 1 models are authored in meters, including headwear. Keep them at
+// their native scale in the lineup and show only the static pose for now.
+function employee(id, name, short, role, sprite, version) {
+  return {
+    id, name, short, role, kind: 'employee',
+    status: 'Look review · Static 3D pose with the 2D idle for comparison.',
+    models: ['Phone', 'High'].map(label => ({
+      label, url: '../stress-3d/models/' + id + '-' + label.toLowerCase() + '.glb'
+    })),
+    motions: [{ id: 'idle', label: 'Idle pose', sheet: 'idle', clips: [] }],
+    sheet: {
+      size: [56, 60], frames: 8, ms: 100, rows: { walk: 3, idle: 4 },
+      versions: [{ label: version, url: '../../assets/characters/' + sprite + '-walk-56x60-' + version + '.png' }]
+    },
+    links: []
+  };
+}
+window.CAST.splice(1, 0,
+  employee('coach', 'Dale “Coach” Mercer', 'Coach', 'The Soccer Dad · 43', 'soccer-dad', 'v5'),
+  employee('grad', 'The Grad Student at 45', 'Grad', 'Night school · they/them', 'grad-student', 'v5'),
+  employee('ben', 'Ben', 'Ben', 'The Coldwar Cowboy · IT', 'cold-war-cowboy', 'v6')
+);

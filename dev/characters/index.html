@@ -71,6 +71,7 @@
     .tags { position: absolute; inset: 0; pointer-events: none }
     .tags span { position: absolute; transform: translate(-50%, 0); font: var(--ms-label-s)/1.2 var(--ms-font-label); text-transform: uppercase;
       letter-spacing: var(--ms-label-track); color: var(--ms-text); background: var(--ms-plate); padding: var(--ms-space-1) var(--ms-space-2); border-radius: var(--ms-radius-s); white-space: nowrap }
+    @media (max-width: 520px) { .tags span { font: 700 9px system-ui; letter-spacing: 0; padding: 2px 1px } }
     /* Full cast: one wide lineup, 2D sprites underneath. */
     .lineup .stage { grid-template-columns: 1fr }
     .lineup .card.two-d { order: 2; flex-direction: column }
@@ -156,7 +157,7 @@
 <script src="../play-3d/DonutSwarmMotion.js"></script>
 <script src="../play-3d/ArtieLook.js?v=2"></script>
 <script src="../stress-3d/ArtieCarry.js?v=6"></script>
-<script src="cast.js?v=5"></script>
-<script src="gallery.js?v=3"></script>
+<script src="cast.js?v=6"></script>
+<script src="gallery.js?v=5"></script>
 </body>
 </html>

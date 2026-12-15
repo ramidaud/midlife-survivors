@@ -174,17 +174,20 @@
   }
 
   // ---------------------------------------------------------------- Artie
+  const isHero = entry => entry.kind === 'artie' || entry.kind === 'employee';
+
   async function artieActor(entry, model, index) {
     const { gltf, bytes } = await load(model.url);
     const root = gltf.scene;
     // The file is shared between loads, so copy what we change.
     const tris = triangles(root);
     applyArtieLook(root);
+    if (entry.kind === 'employee') applyEmployeeInk(root);
     root.traverse(o => { if (o.isMesh && o.material && o.material.side === T.BackSide) o.userData.ink = true; });
     root.updateMatrixWorld(true);
     const box = new T.Box3().setFromObject(root.getObjectByName('Artie') || root);
     const raw = box.max.y - box.min.y;
-    if (raw > .1) root.scale.setScalar(body.hero / raw);
+    if (entry.kind === 'artie' && raw > .1) root.scale.setScalar(body.hero / raw);
     const mixer = new T.AnimationMixer(root);
     const carry = model.carry ? createArtieCarry(root) : null;
     // Every mesh with face shapes, outlines included (they share the weights array).
@@ -200,7 +203,7 @@
       const clip = T.AnimationClip.findByName(gltf.animations, clipName);
       action = clip ? mixer.clipAction(clip).reset().play() : null;
       surprised = !!m.surprised;
-      result.note = m.clips[index] ? clipName : 'No ' + m.label + ' clip, showing Idle';
+      result.note = !gltf.animations.length ? 'Static pose' : m.clips[index] ? clipName : 'No ' + m.label + ' clip, showing Idle';
     }
     // Clips key some face shapes (Hurt, Level-up, Sprint). Start each frame at
     // zero, let the clip write its shapes, then layer the chosen face on top.
@@ -361,9 +364,10 @@
       $('#stats-' + i).textContent = 'Loading…';
       if (sides[i].actor) sides[i].scene.remove(sides[i].actor.root);
       sides[i].actor = null;
+      sides[i].draws = 0;
     });
     status.textContent = 'Loading ' + e.name + '…';
-    const make = e.kind === 'artie' ? artieActor : crowdActor;
+    const make = isHero(e) ? artieActor : crowdActor;
     try {
       const actors = await Promise.all(e.models.map((m, i) => {
         const key = e.id + ':' + i;
@@ -434,18 +438,19 @@
     $('#stats-0').textContent = 'Loading…';
     $('#name').textContent = 'Full cast';
     $('#role').textContent = CAST.length + ' characters';
-    $('#about').textContent = 'Everyone at their game size, walking in place. Artie uses his gameplay rig on both Phone and High, like the run does. 2D sprites below are at their native pixel size, all at the same scale.';
+    $('#about').textContent = 'Everyone at game size. The three new heroes are in static poses. Artie uses his gameplay rig on both Phone and High, like the run does. The 2D sprites below share one scale.';
     $('#links').replaceChildren();
     status.textContent = 'Loading the cast…';
     remember();
     try {
       const actors = await Promise.all(CAST.map(e => {
-        const artie = e.kind === 'artie', index = artie || q === 'phone' ? 0 : 1;
+        const hero = isHero(e);
+        const index = e.kind === 'artie' || q === 'phone' ? 0 : 1;
         const key = 'line:' + e.id + ':' + index;
         if (!built.has(key)) {
-          // Artie needs his own copy of the rig, so fetch it under its own address.
-          const m = e.models[index], model = artie ? { ...m, url: m.url + (m.url.includes('?') ? '&' : '?') + 'lineup=1' } : m;
-          built.set(key, (artie ? artieActor : crowdActor)(e, model, index).then(a => { a.set(e.motions[0]); return a; }));
+          // Each hero needs a separate scene, so fetch it under its own address.
+          const m = e.models[index], model = hero ? { ...m, url: m.url + (m.url.includes('?') ? '&' : '?') + 'lineup=1' } : m;
+          built.set(key, (hero ? artieActor : crowdActor)(e, model, index).then(a => { a.set(e.motions[0]); return a; }));
         }
         return built.get(key);
       }));
@@ -508,7 +513,8 @@
     const specs = CAST.map(e => e.sheet), gap = 8;
     const total = specs.reduce((n, sp) => n + sp.size[0], 0) + gap * (specs.length - 1);
     const tallest = Math.max(...specs.map(sp => sp.size[1]));
-    const scale = Math.max(1, Math.min(Math.floor((w - 16) / total), Math.floor((h - 16) / tallest)));
+    const fit = Math.min((w - 16) / total, (h - 16) / tallest);
+    const scale = fit < 1 ? fit : Math.floor(fit);
     const y = Math.round((h + tallest * scale) / 2);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = css.getPropertyValue('--ms-line');
@@ -516,7 +522,7 @@
     let x = Math.round((w - total * scale) / 2);
     specs.forEach((sp, i) => {
       const v = sp.versions[0], [fw, fh] = sp.size, frames = v.frames || sp.frames, ms = v.ms || sp.ms;
-      const f = Math.floor(lineClock * 1000 / ms) % frames, row = sp.rows ? sp.rows.walk : 0;
+      const f = Math.floor(lineClock * 1000 / ms) % frames, row = sp.rows ? sp.rows[CAST[i].kind === 'employee' ? 'idle' : 'walk'] : 0;
       ctx.drawImage(lineup.sheets[i], f * fw, row * fh, fw, fh, x, y - fh * scale, fw * scale, fh * scale);
       x += (fw + gap) * scale;
     });
@@ -577,6 +583,7 @@
       renderer.setScissor(i * w, 0, w, h);
       renderer.info.reset();
       renderer.render(s.scene, camera);
+      if (!s.draws) statTimer = 0;
       s.draws = renderer.info.render.calls;
       window.galleryDiag.draws[i] = s.draws;
     });
@@ -588,3 +595,33 @@
   if (params.get('c') === 'all') showLineup(lineup.q);
   else choose(CAST.find(e => e.id === params.get('c')) || CAST[0], params.get('m'));
 })().catch(error => { document.querySelector('#status').textContent = 'Gallery failed to load. ' + error.message; console.error(error); });
+
+// Static look review only. The body and props share local coordinates, so
+// draw one inverted hull while keeping the color meshes independently selectable.
+function applyEmployeeInk(root) {
+  const oldInk = [], positions = [], indices = [];
+  root.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    if (mesh.material.side === THREE.BackSide) {
+      oldInk.push(mesh);
+      return;
+    }
+    const { position, normal } = mesh.geometry.attributes;
+    const base = positions.length / 3;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+      // A full stroke would cover the lids and fine stubble.
+      const width = y > 1.25 && z > .09 ? .0004 : .004;
+      positions.push(x + normal.getX(i) * width, y + normal.getY(i) * width, z + normal.getZ(i) * width);
+    }
+    for (const i of mesh.geometry.index.array) indices.push(base + i);
+  });
+  for (const mesh of oldInk) {
+    mesh.parent.remove(mesh);
+    mesh.material.dispose();
+  }
+  const hull = new THREE.BufferGeometry();
+  hull.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  hull.setIndex(indices);
+  root.add(new THREE.Mesh(hull, new THREE.MeshBasicMaterial({ color: 0x171c35, side: THREE.BackSide })));
+}

@@ -1081,3 +1081,30 @@ Old, unflagged and grown agreed every frame on age, score, player HP, enemy coun
 - `SpamSwarmMotion.js` 3 and 72, `DonutSwarmMotion.js` 3, 12 and 18 opt out of the old screen flash and squish. `BillSwarmMotion.js` and `walk.js` are unchanged. The reaction shader runs after the existing pose in both color and shadow passes.
 
 ready for Rami
+
+## 2026-12-15 · Codex · New heroes, Stop 1
+
+Branch `codex/new-heroes` from `85ae55c8`. Static look review only. No rig, shapes, sockets or clips yet. Artie is unchanged. Sources and local build scripts stay beside the production kit in `studio/3d/New-Heroes/`.
+
+[Close lineup](../../dev/characters/review/new-heroes/lineup.png) and [game angle](../../dev/characters/review/new-heroes/iso.png) use a shared scale. From left to right, gameplay Artie, v07, Coach, Grad and Ben. [390 × 844 comparison](../../dev/characters/review/new-heroes/phone.png) uses the run's Close scale, 45° yaw and 40° elevation, Phone left and High right. Isolated renders use neutral lighting and the cast toon ramp. The game view images use the camera scale on a plain background.
+
+| Hero | Turnaround, High above Phone | Sprite and High | Close, Phone left | Game, Phone left |
+| --- | --- | --- | --- | --- |
+| Coach | [Four views](../../dev/characters/review/new-heroes/coach.png) | [Row 4](../../dev/characters/review/new-heroes/coach-sprite.png) | [Close](../../dev/characters/review/new-heroes/coach-close.png) | [390 × 844](../../dev/characters/review/new-heroes/coach-game.png) |
+| Grad | [Four views](../../dev/characters/review/new-heroes/grad.png) | [Row 4](../../dev/characters/review/new-heroes/grad-sprite.png) | [Close](../../dev/characters/review/new-heroes/grad-close.png) | [390 × 844](../../dev/characters/review/new-heroes/grad-game.png) |
+| Ben | [Four views](../../dev/characters/review/new-heroes/ben.png) | [Row 4](../../dev/characters/review/new-heroes/ben-sprite.png) | [Close](../../dev/characters/review/new-heroes/ben-close.png) | [390 × 844](../../dev/characters/review/new-heroes/ben-game.png) |
+
+The brief takes precedence over the sprite for Coach’s navy cap, both orange travel mugs and Ben’s orange floppy label. Heights include the bun and hats in the renders. Grad’s eyes and shoulders sit lower than Coach’s. The props are separate meshes. The static cast viewer batches the ink into one hull per hero. Replace that static hull when the rigs arrive.
+
+Headless Chrome with local Three.js r128 passed at 390 × 844 and 1366 × 768, including Full cast at both qualities. Zero console errors. [Phone cast](../../dev/characters/review/new-heroes/cast-390-all.png) and [desktop cast](../../dev/characters/review/new-heroes/cast-1366-all.png). Calls below are measured per hero including ink in the color pass. The cast viewer includes the shadow pass, floor and grid for 9, 9 and 7 calls respectively.
+
+| GLB | Triangles | Bones | Bytes | Calls | SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| coach-phone.glb | 4,514 | 0 | 128,244 | 4 | `90cb5df61df34d94a6c5e0a4d825fc5286e08d3a7f944d4a297330f1e2699607` |
+| coach-high.glb | 15,320 | 0 | 395,224 | 4 | `2a4802f39ea1a4bd0bdd8c26544e0549a271479364afd33e66a30f25f36fe5cc` |
+| grad-phone.glb | 4,516 | 0 | 121,952 | 4 | `b12616fcfb9209ca5f4d57b99a2326694279d87201c43ceda2244be43b19dfda` |
+| grad-high.glb | 15,252 | 0 | 394,384 | 4 | `97e3c4b551aa5ee9697c6696b8085e572d9589b1617cc7d3ca459bd31d1eaefd` |
+| ben-phone.glb | 4,670 | 0 | 133,364 | 3 | `59116a244bd946d3d5ec673088236e1570419f035e76cfa3803affc68f02ed4c` |
+| ben-high.glb | 17,672 | 0 | 457,020 | 3 | `b47672341d0967075708b8aa88a9618c1d6d5629dd3dda2ecddc59065d128971` |
+
+STOP 1: ready for Rami
