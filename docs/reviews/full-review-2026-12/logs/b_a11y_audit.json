@@ -1,0 +1,324 @@
+{
+  "viewports": {
+    "phone390": {
+      "title": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "shop": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "settings": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "hud": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "pause": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "results": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      }
+    },
+    "iphone414": {
+      "title": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "shop": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "settings": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "hud": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "pause": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "results": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      }
+    },
+    "ipadPort": {
+      "title": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "shop": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "settings": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "hud": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "pause": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "results": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      }
+    },
+    "ipadLand": {
+      "title": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "shop": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "settings": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "hud": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "pause": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "results": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      }
+    },
+    "desktop1440": {
+      "title": {
+        "textIssues": [],
+        "touchIssues": [
+          {
+            "selector": "button.link",
+            "text": "Clock in from your home screen",
+            "w": 244.2,
+            "h": 23.6
+          }
+        ],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "shop": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "settings": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "hud": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "pause": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      },
+      "results": {
+        "textIssues": [],
+        "touchIssues": [],
+        "ariaIssues": [],
+        "silkscreenIssues": []
+      }
+    }
+  },
+  "keyboard": {
+    "title_initial_focus": "punch",
+    "title_tab_sequence": [
+      {
+        "tag": "BUTTON",
+        "id": "punch",
+        "text": "PUNCH IN\nIN \u00b7 4:59",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(11, 14, 29) 0px 3px 0px 0px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "SHOP",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(16, 20, 42) 0px 0px 0px 2px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "SCORES",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(16, 20, 42) 0px 0px 0px 2px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "EXTRAS",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(16, 20, 42) 0px 0px 0px 2px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "SETTINGS",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(16, 20, 42) 0px 0px 0px 2px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "0k",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(16, 20, 42) 0px 0px 0px 2px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "NEW\nV2.46.5 \u00b7 Clock in fr",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(16, 20, 42) 0px 0px 0px 2px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "memo",
+        "text": "MEMO 14 \u00b7 RE:\nAchievement",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgba(0, 0, 0, 0.45) 4px 4px 0px 0px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "Clock in from your home s",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(16, 20, 42) 0px 0px 0px 2px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "0\nachievements",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(62, 119, 117) 0px 0px 0px 2px inset"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "Previous employee",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(16, 20, 42) 0px 0px 0px 2px"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "Next employee",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "boxShadow": "rgb(16, 20, 42) 0px 0px 0px 2px"
+      }
+    ],
+    "shop_state": "shop",
+    "after_shop_esc": "title",
+    "after_settings_esc": "title",
+    "sheet_open": true,
+    "after_sheet_esc_open": false,
+    "pause_on_esc": "pause",
+    "resume_on_esc": "run"
+  },
+  "reduced_motion": {
+    "mediaMatches": true,
+    "bodyHasCalm": true,
+    "motionSwitchOn": true,
+    "msSlow": "120ms"
+  },
+  "default_accessibility": {
+    "textScale": "normal",
+    "highContrast": false,
+    "colorblindMode": "none",
+    "screenShake": 1,
+    "gameSpeed": 1,
+    "autoMagnet": "standard",
+    "largeCaptions": false
+  }
+}

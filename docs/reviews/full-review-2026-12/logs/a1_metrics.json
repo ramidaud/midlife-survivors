@@ -1,0 +1,425 @@
+{
+  "captures": [
+    {
+      "name": "title-phone-phone-screen.jpg",
+      "metrics": {
+        "quality": "phone",
+        "calls": 49,
+        "triangles": 60154,
+        "bills": 0,
+        "age": 40,
+        "heroX": 0,
+        "heroZ": -3.7,
+        "screen": "title"
+      },
+      "errors": []
+    },
+    {
+      "name": "punchin-phone-phone-start.jpg",
+      "metrics": {
+        "quality": "phone",
+        "calls": 25,
+        "triangles": 59751,
+        "bills": 1,
+        "age": 40.03,
+        "heroX": 0,
+        "heroZ": -3.7,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "title-desktop-high-screen.jpg",
+      "metrics": {
+        "quality": "high",
+        "calls": 42,
+        "triangles": 205744,
+        "bills": 0,
+        "age": 40,
+        "heroX": 0,
+        "heroZ": -3.7,
+        "screen": "title"
+      },
+      "errors": []
+    },
+    {
+      "name": "punchin-desktop-high-start.jpg",
+      "metrics": {
+        "quality": "high",
+        "calls": 28,
+        "triangles": 187031,
+        "bills": 1,
+        "age": 40.03,
+        "heroX": 0,
+        "heroZ": -3.7,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "lobby-phone-phone-overview.jpg",
+      "spot": "lobby",
+      "size": "phone",
+      "tier": "phone",
+      "metrics": {
+        "quality": "phone",
+        "calls": 25,
+        "triangles": 60825,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 0,
+        "heroZ": -3.7,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "bullpen-phone-phone-overview.jpg",
+      "spot": "bullpen",
+      "size": "phone",
+      "tier": "phone",
+      "metrics": {
+        "quality": "phone",
+        "calls": 28,
+        "triangles": 78073,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 23.5,
+        "heroZ": -3,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "parking-phone-phone-overview.jpg",
+      "spot": "parking",
+      "size": "phone",
+      "tier": "phone",
+      "metrics": {
+        "quality": "phone",
+        "calls": 25,
+        "triangles": 71911,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": -19,
+        "heroZ": -14,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "breakroom-phone-phone-overview.jpg",
+      "spot": "breakroom",
+      "size": "phone",
+      "tier": "phone",
+      "metrics": {
+        "quality": "phone",
+        "calls": 24,
+        "triangles": 54615,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": -25.5,
+        "heroZ": 2.25,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "server-phone-phone-overview.jpg",
+      "spot": "server",
+      "size": "phone",
+      "tier": "phone",
+      "metrics": {
+        "quality": "phone",
+        "calls": 23,
+        "triangles": 38223,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 4.5,
+        "heroZ": -24.5,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "conference-phone-phone-overview.jpg",
+      "spot": "conference",
+      "size": "phone",
+      "tier": "phone",
+      "metrics": {
+        "quality": "phone",
+        "calls": 18,
+        "triangles": 34581,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 40.9,
+        "heroZ": 24.75,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "executive-phone-phone-overview.jpg",
+      "spot": "executive",
+      "size": "phone",
+      "tier": "phone",
+      "metrics": {
+        "quality": "phone",
+        "calls": 23,
+        "triangles": 81095,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 49,
+        "heroZ": -23,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "wellness-phone-phone-overview.jpg",
+      "spot": "wellness",
+      "size": "phone",
+      "tier": "phone",
+      "metrics": {
+        "quality": "phone",
+        "calls": 25,
+        "triangles": 58175,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 7,
+        "heroZ": 16,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "busy-phone-phone-overview.jpg",
+      "spot": "busy",
+      "size": "phone",
+      "tier": "phone",
+      "metrics": {
+        "quality": "phone",
+        "calls": 31,
+        "triangles": 105533,
+        "bills": 15,
+        "age": 55.04,
+        "heroX": 25.5,
+        "heroZ": -2.4,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "lobby-desktop-high-overview.jpg",
+      "spot": "lobby",
+      "size": "desktop",
+      "tier": "high",
+      "metrics": {
+        "quality": "high",
+        "calls": 28,
+        "triangles": 190357,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 0,
+        "heroZ": -3.7,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "bullpen-desktop-high-overview.jpg",
+      "spot": "bullpen",
+      "size": "desktop",
+      "tier": "high",
+      "metrics": {
+        "quality": "high",
+        "calls": 39,
+        "triangles": 390465,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 23.5,
+        "heroZ": -3,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "parking-desktop-high-overview.jpg",
+      "spot": "parking",
+      "size": "desktop",
+      "tier": "high",
+      "metrics": {
+        "quality": "high",
+        "calls": 30,
+        "triangles": 245743,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": -19,
+        "heroZ": -14,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "breakroom-desktop-high-overview.jpg",
+      "spot": "breakroom",
+      "size": "desktop",
+      "tier": "high",
+      "metrics": {
+        "quality": "high",
+        "calls": 24,
+        "triangles": 149999,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": -25.5,
+        "heroZ": 2.25,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "server-desktop-high-overview.jpg",
+      "spot": "server",
+      "size": "desktop",
+      "tier": "high",
+      "metrics": {
+        "quality": "high",
+        "calls": 24,
+        "triangles": 142839,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 4.5,
+        "heroZ": -24.5,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "conference-desktop-high-overview.jpg",
+      "spot": "conference",
+      "size": "desktop",
+      "tier": "high",
+      "metrics": {
+        "quality": "high",
+        "calls": 23,
+        "triangles": 101981,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 40.9,
+        "heroZ": 24.75,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "executive-desktop-high-overview.jpg",
+      "spot": "executive",
+      "size": "desktop",
+      "tier": "high",
+      "metrics": {
+        "quality": "high",
+        "calls": 25,
+        "triangles": 91105,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 49,
+        "heroZ": -23,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "wellness-desktop-high-overview.jpg",
+      "spot": "wellness",
+      "size": "desktop",
+      "tier": "high",
+      "metrics": {
+        "quality": "high",
+        "calls": 35,
+        "triangles": 123087,
+        "bills": 2,
+        "age": 40.04,
+        "heroX": 7,
+        "heroZ": 16,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "busy-desktop-high-overview.jpg",
+      "spot": "busy",
+      "size": "desktop",
+      "tier": "high",
+      "metrics": {
+        "quality": "high",
+        "calls": 41,
+        "triangles": 440455,
+        "bills": 15,
+        "age": 55.04,
+        "heroX": 25.5,
+        "heroZ": -2.4,
+        "screen": "run"
+      },
+      "errors": []
+    },
+    {
+      "name": "bullpen-desktop-high-default-vs-grown.jpg",
+      "pair": true
+    },
+    {
+      "name": "lobby-desktop-high-default-vs-grown.jpg",
+      "pair": true
+    },
+    {
+      "name": "busy-phone-phone-default-vs-grown.jpg",
+      "pair": true
+    }
+  ],
+  "baseline_busy_weapons_all": {
+    "phone-390x844-qphone": {
+      "quality": "phone",
+      "calls": 33,
+      "triangles": 131511,
+      "bills": 23,
+      "age": 55.07,
+      "heroX": 25.5,
+      "heroZ": -2.4,
+      "screen": "run",
+      "meter": "60 fps \u00b7 1 hitches \u00b7 worst 33.3 ms \u00b7 33 calls \u00b7 131537 tris \u00b7 0.89 ms JS \u00b7 20 Bills \u00b7 age 55.1"
+    },
+    "phone-390x844-qhigh": {
+      "quality": "high",
+      "calls": 42,
+      "triangles": 413013,
+      "bills": 28,
+      "age": 55.07,
+      "heroX": 25.5,
+      "heroZ": -2.4,
+      "screen": "run",
+      "meter": "60 fps \u00b7 4 hitches \u00b7 worst 116.6 ms \u00b7 42 calls \u00b7 406575 tris \u00b7 0.89 ms JS \u00b7 25 Bills \u00b7 age 55.1"
+    },
+    "desktop-1440x900-qphone": {
+      "quality": "phone",
+      "calls": 33,
+      "triangles": 132909,
+      "bills": 26,
+      "age": 55.07,
+      "heroX": 25.5,
+      "heroZ": -2.4,
+      "screen": "run",
+      "meter": "60 fps \u00b7 3 hitches \u00b7 worst 50.0 ms \u00b7 33 calls \u00b7 129693 tris \u00b7 1.01 ms JS \u00b7 24 Bills \u00b7 age 55.1"
+    },
+    "desktop-1440x900-qhigh": {
+      "quality": "high",
+      "calls": 45,
+      "triangles": 508699,
+      "bills": 28,
+      "age": 55.07,
+      "heroX": 25.5,
+      "heroZ": -2.4,
+      "screen": "run",
+      "meter": "57 fps \u00b7 6 hitches \u00b7 worst 100.0 ms \u00b7 42 calls \u00b7 478341 tris \u00b7 0.99 ms JS \u00b7 26 Bills \u00b7 age 55.1"
+    }
+  },
+  "errors": []
+}

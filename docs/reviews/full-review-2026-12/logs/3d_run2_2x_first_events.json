@@ -1,0 +1,178 @@
+{
+  "name": "3d_run2_2x_first",
+  "mode": "3d",
+  "speed": 2,
+  "strategy": "first",
+  "level_ups": [
+    {
+      "game_sec": 82.7,
+      "age": 41.84,
+      "level": 2,
+      "picked_idx": 0,
+      "picked": "Dad Joke | Good first pick \u00b7 Blast nearby Bills with a punchline and make them stagger.",
+      "options": [
+        "Dad Joke | Good first pick \u00b7 Blast nearby Bills with a punchline and make them stagger.",
+        "Good Night\u2019s Sleep | Rank 1/3 \u00b7 All weapons fire 14% faster.",
+        "Comfortable Shoes | Rank 1/3 \u00b7 Move 14% faster with arch support."
+      ],
+      "district": "corridors"
+    },
+    {
+      "game_sec": 86.6,
+      "age": 41.92,
+      "level": 3,
+      "picked_idx": 0,
+      "picked": "Dark Roast | Rank 1/4 \u00b7 Coffee deals +1 damage per splash.",
+      "options": [
+        "Dark Roast | Rank 1/4 \u00b7 Coffee deals +1 damage per splash.",
+        "Spreadsheet | New weapon \u00b7 Orbiting cells damage every Bill they touch.",
+        "Louder Groan | Rank 1/4 \u00b7 Dad Joke hits a wider crowd 8% sooner for +1 damage."
+      ],
+      "district": "corridors"
+    },
+    {
+      "game_sec": 116.0,
+      "age": 42.58,
+      "level": 4,
+      "picked_idx": 0,
+      "picked": "The Word \u201cNo.\u201d | New weapon \u00b7 A teal shockwave shoves nearby Bills away and deals light damage.",
+      "options": [
+        "The Word \u201cNo.\u201d | New weapon \u00b7 A teal shockwave shoves nearby Bills away and deals light damage.",
+        "Louder Groan | Rank 1/4 \u00b7 Dad Joke hits a wider crowd 8% sooner for +1 damage.",
+        "The TV Remote | New weapon \u00b7 Throw at the nearest Bill. Hits on the way out and back."
+      ],
+      "district": "corridors"
+    }
+  ],
+  "damage_hits": [
+    {
+      "game_sec": 81.5,
+      "age": 41.81,
+      "hp_before": 12,
+      "hp_after": 11,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 33
+    },
+    {
+      "game_sec": 82.5,
+      "age": 41.83,
+      "hp_before": 11,
+      "hp_after": 10,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 33
+    },
+    {
+      "game_sec": 84.0,
+      "age": 41.87,
+      "hp_before": 10,
+      "hp_after": 9,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 25
+    },
+    {
+      "game_sec": 85.0,
+      "age": 41.89,
+      "hp_before": 9,
+      "hp_after": 8,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 27
+    },
+    {
+      "game_sec": 86.2,
+      "age": 41.92,
+      "hp_before": 8,
+      "hp_after": 7,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 27
+    },
+    {
+      "game_sec": 133.6,
+      "age": 42.97,
+      "hp_before": 9,
+      "hp_after": 8,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 56
+    },
+    {
+      "game_sec": 149.6,
+      "age": 43.32,
+      "hp_before": 8,
+      "hp_after": 7,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 85
+    },
+    {
+      "game_sec": 150.8,
+      "age": 43.35,
+      "hp_before": 7,
+      "hp_after": 6,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 87
+    },
+    {
+      "game_sec": 151.8,
+      "age": 43.37,
+      "hp_before": 6,
+      "hp_after": 5,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 89
+    },
+    {
+      "game_sec": 252.6,
+      "age": 45.61,
+      "hp_before": 5,
+      "hp_after": 3,
+      "delta": 2,
+      "district": "corridors",
+      "enemies_alive": 127
+    },
+    {
+      "game_sec": 253.6,
+      "age": 45.63,
+      "hp_before": 3,
+      "hp_after": 1,
+      "delta": 2,
+      "district": "corridors",
+      "enemies_alive": 127
+    },
+    {
+      "game_sec": 265.1,
+      "age": 45.89,
+      "hp_before": 1,
+      "hp_after": 0,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 121
+    }
+  ],
+  "death": {
+    "kicker": "END OF SHIFT",
+    "death": "6,131 points \u00b7 Age 45",
+    "joke": "Late Fee \u00b7 A $35 Late Fee finally emptied your wallet and your stamina.",
+    "age": "45.9",
+    "paid": "38",
+    "time": "02:12",
+    "level": "4",
+    "score": "6,131",
+    "game_sec": 265.1,
+    "real_sec": 137.1,
+    "district": "corridors"
+  },
+  "summary": {
+    "rows_logged": 51,
+    "final_age": 45.78,
+    "level_ups_count": 3,
+    "damage_hits_count": 12,
+    "avg_fps": 60.0,
+    "console_errors": 0
+  }
+}

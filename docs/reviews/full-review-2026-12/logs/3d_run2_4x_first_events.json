@@ -1,0 +1,138 @@
+{
+  "name": "3d_run2_4x_first",
+  "mode": "3d",
+  "speed": 4,
+  "strategy": "first",
+  "level_ups": [],
+  "damage_hits": [
+    {
+      "game_sec": 45.5,
+      "age": 41.01,
+      "hp_before": 12,
+      "hp_after": 11,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 8
+    },
+    {
+      "game_sec": 88.6,
+      "age": 41.97,
+      "hp_before": 11,
+      "hp_after": 10,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 14
+    },
+    {
+      "game_sec": 90.5,
+      "age": 42.01,
+      "hp_before": 10,
+      "hp_after": 9,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 14
+    },
+    {
+      "game_sec": 93.0,
+      "age": 42.07,
+      "hp_before": 9,
+      "hp_after": 8,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 16
+    },
+    {
+      "game_sec": 95.0,
+      "age": 42.11,
+      "hp_before": 8,
+      "hp_after": 7,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 16
+    },
+    {
+      "game_sec": 97.5,
+      "age": 42.17,
+      "hp_before": 7,
+      "hp_after": 6,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 15
+    },
+    {
+      "game_sec": 100.5,
+      "age": 42.23,
+      "hp_before": 6,
+      "hp_after": 5,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 15
+    },
+    {
+      "game_sec": 102.9,
+      "age": 42.29,
+      "hp_before": 5,
+      "hp_after": 4,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 17
+    },
+    {
+      "game_sec": 104.9,
+      "age": 42.33,
+      "hp_before": 4,
+      "hp_after": 3,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 18
+    },
+    {
+      "game_sec": 107.4,
+      "age": 42.39,
+      "hp_before": 3,
+      "hp_after": 2,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 19
+    },
+    {
+      "game_sec": 161.3,
+      "age": 43.58,
+      "hp_before": 2,
+      "hp_after": 1,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 62
+    },
+    {
+      "game_sec": 163.0,
+      "age": 43.62,
+      "hp_before": 1,
+      "hp_after": 0,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 62
+    }
+  ],
+  "death": {
+    "kicker": "END OF SHIFT",
+    "death": "3,723 points \u00b7 Age 43",
+    "joke": "Bill \u00b7 Crushed by a late electric bill.",
+    "age": "43.6",
+    "paid": "10",
+    "time": "00:40",
+    "level": "1",
+    "score": "3,723",
+    "game_sec": 163.0,
+    "real_sec": 40.3,
+    "district": "corridors"
+  },
+  "summary": {
+    "rows_logged": 30,
+    "final_age": 43.53,
+    "level_ups_count": 0,
+    "damage_hits_count": 12,
+    "avg_fps": 60.0,
+    "console_errors": 0
+  }
+}

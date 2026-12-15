@@ -1,0 +1,179 @@
+{
+  "name": "3d_run3_2x_random",
+  "mode": "3d",
+  "speed": 2,
+  "strategy": "random",
+  "level_ups": [
+    {
+      "game_sec": 80.4,
+      "age": 41.79,
+      "level": 2,
+      "picked_idx": 1,
+      "picked": "Dark Roast | Rank 1/4 \u00b7 Coffee deals +1 damage per splash.",
+      "options": [
+        "Podcast at 2x | Good first pick \u00b7 Fire a piercing wave in the direction you walk.",
+        "Dark Roast | Rank 1/4 \u00b7 Coffee deals +1 damage per splash.",
+        "Spreadsheet | New weapon \u00b7 Orbiting cells damage every Bill they touch."
+      ],
+      "district": "corridors"
+    }
+  ],
+  "damage_hits": [
+    {
+      "game_sec": 30.8,
+      "age": 40.69,
+      "hp_before": 12,
+      "hp_after": 11,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 9
+    },
+    {
+      "game_sec": 35.8,
+      "age": 40.8,
+      "hp_before": 11,
+      "hp_after": 10,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 10
+    },
+    {
+      "game_sec": 36.8,
+      "age": 40.82,
+      "hp_before": 10,
+      "hp_after": 9,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 11
+    },
+    {
+      "game_sec": 38.0,
+      "age": 40.85,
+      "hp_before": 9,
+      "hp_after": 8,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 10
+    },
+    {
+      "game_sec": 39.0,
+      "age": 40.87,
+      "hp_before": 8,
+      "hp_after": 7,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 12
+    },
+    {
+      "game_sec": 40.3,
+      "age": 40.89,
+      "hp_before": 7,
+      "hp_after": 6,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 11
+    },
+    {
+      "game_sec": 42.0,
+      "age": 40.93,
+      "hp_before": 6,
+      "hp_after": 5,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 11
+    },
+    {
+      "game_sec": 43.0,
+      "age": 40.95,
+      "hp_before": 5,
+      "hp_after": 4,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 11
+    },
+    {
+      "game_sec": 44.2,
+      "age": 40.98,
+      "hp_before": 4,
+      "hp_after": 3,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 12
+    },
+    {
+      "game_sec": 80.7,
+      "age": 41.79,
+      "hp_before": 3,
+      "hp_after": 2,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 39
+    },
+    {
+      "game_sec": 81.7,
+      "age": 41.82,
+      "hp_before": 2,
+      "hp_after": 1,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 39
+    },
+    {
+      "game_sec": 82.9,
+      "age": 41.84,
+      "hp_before": 4,
+      "hp_after": 3,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 39
+    },
+    {
+      "game_sec": 85.2,
+      "age": 41.89,
+      "hp_before": 3,
+      "hp_after": 2,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 40
+    },
+    {
+      "game_sec": 86.9,
+      "age": 41.93,
+      "hp_before": 2,
+      "hp_after": 1,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 41
+    },
+    {
+      "game_sec": 89.1,
+      "age": 41.98,
+      "hp_before": 1,
+      "hp_after": 0,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 43
+    }
+  ],
+  "death": {
+    "kicker": "END OF SHIFT",
+    "death": "2,069 points \u00b7 Age 41",
+    "joke": "Bill \u00b7 You gave it a solid eight hours, plus a working lunch. The spreadsheets will still be here when you get back.",
+    "age": "42.0",
+    "paid": "7",
+    "time": "00:44",
+    "level": "2",
+    "score": "2,069",
+    "game_sec": 89.1,
+    "real_sec": 46.2,
+    "district": "corridors"
+  },
+  "summary": {
+    "rows_logged": 17,
+    "final_age": 41.87,
+    "level_ups_count": 1,
+    "damage_hits_count": 15,
+    "avg_fps": 60.0,
+    "console_errors": 0
+  }
+}

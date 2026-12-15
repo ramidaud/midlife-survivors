@@ -1,0 +1,152 @@
+{
+  "name": "3d_run1_real_first",
+  "mode": "3d",
+  "speed": 1,
+  "strategy": "first",
+  "level_ups": [
+    {
+      "game_sec": 42.1,
+      "age": 40.94,
+      "level": 2,
+      "picked_idx": 0,
+      "picked": "The TV Remote | Good first pick \u00b7 Throw at the nearest Bill. Hits on the way out and back.",
+      "options": [
+        "The TV Remote | Good first pick \u00b7 Throw at the nearest Bill. Hits on the way out and back.",
+        "Long Pour | Rank 1/3 \u00b7 Coffee flies 25% farther.",
+        "Good Night\u2019s Sleep | Rank 1/3 \u00b7 All weapons fire 14% faster."
+      ],
+      "district": "corridors"
+    }
+  ],
+  "damage_hits": [
+    {
+      "game_sec": 20.1,
+      "age": 40.45,
+      "hp_before": 12,
+      "hp_after": 11,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 11
+    },
+    {
+      "game_sec": 20.7,
+      "age": 40.46,
+      "hp_before": 11,
+      "hp_after": 10,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 11
+    },
+    {
+      "game_sec": 21.2,
+      "age": 40.47,
+      "hp_before": 10,
+      "hp_after": 9,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 12
+    },
+    {
+      "game_sec": 21.9,
+      "age": 40.49,
+      "hp_before": 9,
+      "hp_after": 8,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 13
+    },
+    {
+      "game_sec": 22.4,
+      "age": 40.5,
+      "hp_before": 8,
+      "hp_after": 7,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 13
+    },
+    {
+      "game_sec": 23.0,
+      "age": 40.51,
+      "hp_before": 7,
+      "hp_after": 6,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 14
+    },
+    {
+      "game_sec": 23.5,
+      "age": 40.52,
+      "hp_before": 6,
+      "hp_after": 5,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 14
+    },
+    {
+      "game_sec": 37.3,
+      "age": 40.83,
+      "hp_before": 5,
+      "hp_after": 4,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 22
+    },
+    {
+      "game_sec": 37.9,
+      "age": 40.84,
+      "hp_before": 4,
+      "hp_after": 3,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 21
+    },
+    {
+      "game_sec": 38.4,
+      "age": 40.85,
+      "hp_before": 3,
+      "hp_after": 2,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 22
+    },
+    {
+      "game_sec": 41.8,
+      "age": 40.93,
+      "hp_before": 2,
+      "hp_after": 1,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 25
+    },
+    {
+      "game_sec": 42.3,
+      "age": 40.94,
+      "hp_before": 1,
+      "hp_after": 0,
+      "delta": 1,
+      "district": "corridors",
+      "enemies_alive": 24
+    }
+  ],
+  "death": {
+    "kicker": "END OF SHIFT",
+    "death": "991 points \u00b7 Age 40",
+    "joke": "Late Fee \u00b7 Overdue fees held a reunion on your lawn.",
+    "age": "40.9",
+    "paid": "6",
+    "time": "00:42",
+    "level": "2",
+    "score": "991",
+    "game_sec": 42.3,
+    "real_sec": 43.6,
+    "district": "corridors"
+  },
+  "summary": {
+    "rows_logged": 9,
+    "final_age": 40.92,
+    "level_ups_count": 1,
+    "damage_hits_count": 12,
+    "avg_fps": 60.0,
+    "console_errors": 0
+  }
+}

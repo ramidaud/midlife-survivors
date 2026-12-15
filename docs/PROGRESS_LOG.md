@@ -2968,3 +2968,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Antigravity made a Blender-rendered opening on Rami's Mac: Artie rides the elevator past 38, 39, 40, fixes his tie, checks his breath, and the doors open on a dark office full of glowing eyes. The lights snap on row by row, he walks to his mark, sips, and the film blends into the live title.
 - It took two motion rounds: the walking mug arm, the handle grip, the sip, and the tie and breath beats were all fixed before the final render.
 - The two openings now take turns: the first launch plays the desk film, then at most one opening a day, never the same twice in a row. `?intro=floor40` and `?intro=desk-codex` force one, and Extras has a Watch intro row for each.
+
+## 2026-12-15: Full game review (Antigravity)
+- Completed a full read-and-play review and accessibility audit of the 3D game (`dev/play-3d/`) on branch `gemini/full-review`, saved in `docs/reviews/full-review-2026-12/REPORT.md` (11 MB total, zero game code changes).
+- Walked all 8 districts plus Title, Punch In, and `busy` at Phone and Desktop sizes: 0 console errors, 33 calls / 60 fps on Phone (`?q=phone`), and `?look=grown` is recommended as the new default.
+- Built a Playwright WASD auto-player and ran 5 fresh-save 3D runs against 2D's data tables: early Late Fees punish fresh saves because 3D lacks 2D's New Hire Orientation, and opening waves feel a hair slow until Level 2 to 4.
+- Recorded 3 Phone-size feedback clips and ran WCAG 2.2 AA + colorblind checks across 5 screen sizes: menus pass contrast, type, and keyboard navigation, while damage telegraphs, door-unlock cues, one small home-screen link (`19 px`), and the 7 unwired `DEFAULT_ACCESSIBILITY` settings are the main gaps.

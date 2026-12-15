@@ -1,0 +1,20 @@
+{
+  "name": "2d_run1_real_first",
+  "mode": "2d",
+  "speed": 1,
+  "strategy": "first",
+  "level_ups": [],
+  "damage_hits": [],
+  "death": {
+    "reason": "time_cap",
+    "real_sec": 200.0
+  },
+  "summary": {
+    "rows_logged": 40,
+    "final_age": 40,
+    "level_ups_count": 0,
+    "damage_hits_count": 0,
+    "avg_fps": 60.0,
+    "console_errors": 2
+  }
+}

@@ -619,3 +619,9 @@ All `busy` peaks stay at or below today's budget (Phone 30 <= 34, High 42 <= 46)
 ### What to consider next
 - **Per-district floor step-back:** Right now `floorLuma` (`0.86`) and `floorSat` (`0.80`) apply uniformly to all 8 floor tiles. After Rami reviews the captures, Lobby terrazzo (cream) could easily take a slightly deeper step-back (`~0.83`) while Server Room (already dark slate-teal) could stay closer to `0.90` if he wants even tighter consistency across rooms.
 - **iPhone milestone diag:** Run `?diag=1&spot=busy&look=grown` on the iPhone at the next milestone batch to verify Normal rows match Empty screen under the noise-aware rule before making `?look=grown` the default.
+
+## 2026-12-15: Full 3D game review + accessibility pass (Antigravity)
+- Branch: `gemini/full-review` (read-and-play only; zero game code files edited).
+- Report: `docs/reviews/full-review-2026-12/REPORT.md` (with 30+ JPG screenshots, 3 phone feedback MP4 clips under 5 MB, 4 PNG pacing charts, CSV auto-player logs, and Playwright scripts).
+- Top findings: port 2D's New Hire Orientation to 3D (fresh saves die early to Late Fees), make Phone damage and door-open feedback unmistakable, fix desktop movement hint overlapping the opening ticker, wire the 7 `DEFAULT_ACCESSIBILITY` settings into 3D Settings, and flip `?look=grown` on as default.
+- Baseline at `?weapons=all&age=55&spot=busy`: Phone 390x844 (`?q=phone`) = 33 calls / 131.5k tris / 60 fps / 0.89 ms JS; Desktop 1440x900 (`?q=high`) = 45 calls / 508.7k tris / 57 fps / 0.99 ms JS; 0 console errors.

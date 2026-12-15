@@ -1,0 +1,34 @@
+{
+  "phone": {
+    "textIssues": [],
+    "touchIssues": [],
+    "ariaIssues": [],
+    "silkscreenIssues": []
+  },
+  "phone_sheet_file": {
+    "textIssues": [],
+    "touchIssues": [
+      {
+        "selector": "button.link",
+        "text": "Clock in from your home screen",
+        "w": 195.3,
+        "h": 18.9
+      }
+    ],
+    "ariaIssues": [],
+    "silkscreenIssues": []
+  },
+  "desktop": {
+    "textIssues": [],
+    "touchIssues": [
+      {
+        "selector": "button.link",
+        "text": "Clock in from your home screen",
+        "w": 244.2,
+        "h": 23.6
+      }
+    ],
+    "ariaIssues": [],
+    "silkscreenIssues": []
+  }
+}
