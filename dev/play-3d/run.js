@@ -199,6 +199,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       swarms=createSwarms(room,hero,router,achieve);
       nextEvent=curve(I.eventEveryMsByAge)/1000;
     },
+    get pizzaAfterSlow(){return slowUntil>0&&seconds-slowUntil<OFFICE.loot.pizza.afterSlow;},
     get slow(){return seconds<slowUntil ? OFFICE.snackAttack.slowFactor : 1;},
     damage(b){
       if (b.kind==='snackAttack') slowUntil=seconds+OFFICE.snackAttack.slowDurationMs/1000;

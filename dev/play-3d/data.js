@@ -1,5 +1,30 @@
 // Gameplay values in original pixels and milliseconds. Source paths are relative to src/data/.
 window.OFFICE = {
+  // Loot uses seconds and metres except for player speeds (original px/s).
+  loot: {
+    radius:.51, giftDistance:1.22, deskReach:1.36, deskHeight:.98, scale:.78, turn:.49, blinkHz:3,
+    pizza:{heal:2,life:60,blink:5,chance:.02,cooldown:20,afterSlow:8}, // Maple Hollow snackDrop, the enemy pizza source
+    salad:{fraction:.22,min:3,life:14,fade:3,cap:2,chance:.45,pity:3},
+    cakes:{45:[.18,2],50:[.25,3],55:[.18,2],60:[.25,3],65:[.22,3]},
+    items:{chance:.006,cap:2,life:30,weights:{pack:5,jolt:4,pto:2}},
+    drink:{seconds:12,speed:1.35,shieldMinSpeed:60,trailLength:.86,trailWidth:.045},
+    giftSources:{eliteChance:.03,elite:1,anniversaries:{45:3,50:3,55:3,60:5},boss:5},
+    gifts:{
+      1:{name:'Thank You E-Card',price:5,tag:'A Token of Our Appreciation',coins:4,
+        fine:'Valid for one small drip coffee. Tip not included. Not valid on Tuesdays, holidays or any day ending in Y.'},
+      3:{name:'Home & Hardware',price:25,tag:'For the Weekend Project',coins:10,
+        fine:'Covers one drawer pull and a forty-minute search for aisle 47. The weekend project remains unstarted.'},
+      5:{name:'Prepaid Rewards',price:50,tag:'Accepted Almost Anywhere*',coins:18,
+        fine:'*Activation fee $4.95. Monthly fee after six months. Balance may be used toward the activation fee.'}
+    },
+    fine:['Steakhouse gift card, $10. Covers the bread.','Spa day voucher. Twenty-minute chair massage, next opening in 2029.',
+      'Online mega-store credit. Shipping not included.','Employee of the Month. Parking spot sold separately.'],
+    rollMs:210,countMs:660,
+    seniority:[
+      {name:'Cost-of-Living Raise',damage:.06},{name:'Comp Time',maxHp:2,heal:6},
+      {name:'Tenure',damage:.04,maxHp:1,heal:2},{name:'Corner Office',maxHp:3,heal:3}
+    ]
+  },
   pixels: 80, // whole-game-3d.md, pixels per metre
   player: {speed:230, hp:12, mercy:550, size:32,
     jogAfter:4, jogSpeed:1.08, jogGrace:.35,

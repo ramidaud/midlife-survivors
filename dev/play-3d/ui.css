@@ -302,3 +302,27 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 #earned-lines p{border-top:var(--ms-border-w) solid var(--ms-line);padding-top:var(--ms-space-2);margin:var(--ms-space-2) 0 0;font-size:var(--ms-body-s)}
 #earned-lines b{display:block;font-size:var(--ms-body)}
 #earned-lines p:focus-visible{outline:var(--ms-border-w) solid var(--ms-bg)}
+
+/* Gift card moment. Leave room for every reward before the foil comes off. */
+#gift{background:var(--ms-scrim);z-index:var(--ms-z-sheet)}
+#gift .sheet{width:min(100%,28rem);margin-block:auto;flex-shrink:1}
+.gift-stage{perspective:40rem;display:grid;justify-items:center;padding:var(--ms-space-3) 0 var(--ms-space-6)}
+#plastic{--face:var(--ms-ok);width:min(100%,17rem);aspect-ratio:1.586;position:relative;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--ms-text) 30%,transparent),transparent 45%),var(--face);
+  transform:rotateX(14deg) rotateY(-16deg) rotateZ(2deg);color:var(--ms-bg);
+  border-radius:var(--ms-radius-l);box-shadow:var(--ms-space-2) var(--ms-space-2) 0 var(--ms-bg),var(--ms-shadow-card);
+  display:flex;flex-direction:column;justify-content:space-between;padding:var(--ms-space-4)}
+#plastic div{display:flex;justify-content:space-between;gap:var(--ms-space-2);font:var(--ms-label-l) var(--ms-font-label)}
+#plastic strong{font:var(--ms-display-s) var(--ms-font-label)}
+#plastic span{font-size:var(--ms-body-s);font-weight:700}
+#plastic i{width:2.1rem;height:1.6rem;border-radius:var(--ms-radius-m);background:var(--ms-text);border:var(--ms-border-w) solid var(--ms-scrim)}
+#plastic:after{content:'';position:absolute;bottom:calc(-1 * var(--ms-space-4));left:32%;width:36%;height:var(--ms-space-4);border-radius:var(--ms-radius-m);background:var(--ms-line)}
+#plastic[data-tier="3"]{--face:var(--ms-border);color:var(--ms-text)}
+#plastic[data-tier="5"]{--face:var(--ms-paper);background:linear-gradient(transparent 39%,var(--ms-danger) 39% 57%,transparent 57%),var(--face)}
+#gift .reveal{position:relative}
+#foil{position:absolute;inset:0;width:100%;color:var(--ms-bg);touch-action:none;cursor:crosshair;
+  background:repeating-linear-gradient(135deg,var(--ms-text-quiet) 0 var(--ms-space-2),color-mix(in srgb,var(--ms-text-quiet) 75%,var(--ms-line)) var(--ms-space-2) var(--ms-space-4))}
+#payout{list-style:none;padding:var(--ms-space-2);margin:0;min-height:calc(var(--rows) * 1.65em + var(--ms-space-4));background:var(--ms-raised);border-radius:var(--ms-radius-m)}
+#payout li{line-height:1.65;font-weight:700}
+#payout li:last-child{color:var(--ms-ok)}
+#fine{font-size:var(--ms-body-s);color:var(--ms-text-quiet);border-left:var(--ms-border-w) solid var(--ms-line);padding-left:var(--ms-space-3);margin-block:var(--ms-space-4)}
