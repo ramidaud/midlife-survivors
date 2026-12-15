@@ -20,7 +20,7 @@
   scene.add(floor);
   const loader = new T.GLTFLoader();
   const pair = await Promise.all(['artie','artie-game'].map(async name => {
-    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?moves=6' : ''));
+    const {scene: root, animations} = await loader.loadAsync('models/' + name + '.glb' + (name === 'artie-game' ? '?moves=10' : ''));
     applyArtieLook(root);
     scene.add(root);
     return { root, animations, mixer: new T.AnimationMixer(root) };
@@ -33,7 +33,8 @@
     $(a).setAttribute('aria-pressed', first);
     $(b).setAttribute('aria-pressed', !first);
   }
-  const buttons = { Walking: '#walk', Jog: '#jog', Sprint: '#sprint', Blend: '#blend', Idle: '#idle', Hurt: '#hurt', 'Level-up': '#level' };
+  const buttons = { Walking: '#walk', Jog: '#jog', Sprint: '#sprint', Blend: '#blend', Idle: '#idle', Hurt: '#hurt', 'Level-up': '#level',
+    'Idle-Watch': '#watch', 'Idle-Sip': '#sip', 'Level-up-Pump': '#pump', 'Level-up-Toast': '#toast', Shuffle: '#shuffle' };
   const [original, game] = pair;
   const clip = (model, name) => T.AnimationClip.findByName(model.animations, name);
   // Subtract the first pose once, on a copy. Only the upper body reacts.
@@ -53,14 +54,58 @@
     action.paused = true;
     return action;
   }
+  // In a shuffle both actions need equipped wrists before the mixer blends
+  // them. Sample Carry into a temporary copy, leaving the source Idle intact.
+  let equippedIdle;
+  function idleClip(name) {
+    if (name !== 'Idle') return clip(game, name);
+    if (equippedIdle) return equippedIdle;
+    const idle = clip(game, name);
+    equippedIdle = idle.clone();
+    const action = start(game, idle);
+    const hand = socket.parent;
+    const joints = [hand, hand.parent, hand.parent.parent];
+    const tracks = joints.map(joint => equippedIdle.tracks.find(t => t.name === joint.name + '.quaternion'));
+    // All three tracks share v07's 30 Hz sample times.
+    tracks[0].times.forEach((time, i) => {
+      carry.restore();
+      action.time = time;
+      game.mixer.update(0);
+      carry.apply('Idle');
+      joints.forEach((joint, j) => joint.quaternion.toArray(tracks[j].values, i * 4));
+    });
+    carry.restore();
+    action.stop();
+    return equippedIdle;
+  }
+
+  const idleFade = .15;
+  let bag, nextIdle, nextAction;
+  function pickIdle(previous) {
+    if (!bag.length) bag = ['Idle', 'Idle-Watch', 'Idle-Sip'];
+    const choices = bag.filter(n => n !== previous);
+    const name = choices[Math.floor(Math.random() * choices.length)];
+    bag.splice(bag.indexOf(name), 1);
+    return name;
+  }
+  function queueIdle() {
+    nextIdle = pickIdle(move);
+    nextAction = start(game, idleClip(nextIdle)).setEffectiveWeight(0);
+    duration = game.action.getClip().duration;
+    slider.max = Math.round(duration * 30);
+    $('#variant').textContent = 'Game · ' + move;
+  }
   function motion(name) {
     carry.restore();
-    move = name;
-    const reaction = name === 'Hurt' || name === 'Level-up';
+    bag = [];
+    nextAction = null;
+    move = name === 'Shuffle' ? pickIdle() : name;
+    const reaction = name === 'Hurt' || name.startsWith('Level-up');
     for (const [key, id] of Object.entries(buttons)) $(id).setAttribute('aria-pressed', key === name);
     $('#stride').hidden = name !== 'Hurt';
     surprise.checked = name === 'Sprint';
-    const reference = name === 'Sprint' ? 'Running' : name === 'Idle' ? 'Idle' : 'Walking';
+    const atRest = move.startsWith('Idle') || move.startsWith('Level-up-');
+    const reference = name === 'Sprint' ? 'Running' : atRest ? 'Idle' : 'Walking';
     $('#reference').textContent = 'v07 · ' + reference;
     elapsed = seconds = 0;
     // Leave a beat between one-shots so a flinch never reads as a tremor.
@@ -70,10 +115,14 @@
     original.action = start(original, clip(original, reference));
     const walkingHit = name === 'Hurt' && $('#moving').checked;
     stride = walkingHit || name === 'Blend' ? start(game, walk) : null;
-    const animation = name === 'Blend' ? jog : clip(game, name);
+    // Prepare the copy before any other gameplay action can influence it.
+    if (name === 'Shuffle') idleClip('Idle');
+    const animation = name === 'Shuffle' ? idleClip(move) : name === 'Blend' ? jog : clip(game, name);
     game.action = start(game, walkingHit ? flinch : animation);
     duration = name === 'Blend' ? walk.duration + fade + 2 * jog.duration : animation.duration;
     slider.max = Math.round(duration * 30);
+    if (name === 'Shuffle') queueIdle();
+    else $('#variant').textContent = socket.visible ? 'Gameplay · Carry' : 'Gameplay · No mug';
   }
   const heads = pair.map(({root}) => root.getObjectByName('mixamorigHead'));
   let grip = false, face = false;
@@ -103,7 +152,7 @@
   $('#slow').onclick = e => e.target.setAttribute('aria-pressed', slow = !slow);
   $('#mug').onchange = e => {
     socket.visible = e.target.checked;
-    $('#variant').textContent = socket.visible ? 'Gameplay · Carry' : 'Gameplay · No mug';
+    if (!nextAction) $('#variant').textContent = socket.visible ? 'Gameplay · Carry' : 'Gameplay · No mug';
   };
   slider.oninput = () => { play(false); elapsed = seconds = duration * slider.value / slider.max; };
   let x;
@@ -123,14 +172,24 @@
   resize();
   view(false);
   motion('Walking');
-  $('p').textContent = 'Drag to rotate both models. Scrub to pause. Walk to Jog blends over 0.2 s after one walk cycle.';
+  $('p').textContent = 'Drag to rotate both models. Scrub to pause. Shuffle idles blends over 0.15 s. Walk to Jog blends over 0.2 s.';
   const target = new T.Vector3(), palm = new T.Vector3();
   let last = performance.now();
   function draw(now) {
-    if (running) elapsed += Math.max(0, now - last) * (slow ? .0005 : .001);
     if (running) {
+      const dt = Math.max(0, now - last) * (slow ? .0005 : .001);
+      elapsed += dt;
       // Stay in Jog after the transition. Press Walk to Jog again to replay it.
-      if (move === 'Blend' && elapsed >= duration) {
+      if (nextAction) {
+        seconds += Math.min(.1, dt);
+        if (seconds >= duration) {
+          seconds += idleFade - duration;
+          game.action.stop();
+          game.action = nextAction.setEffectiveWeight(1);
+          move = nextIdle;
+          queueIdle();
+        }
+      } else if (move === 'Blend' && elapsed >= duration) {
         seconds = duration - 2 * jog.duration + (elapsed - duration) % (2 * jog.duration);
       } else {
         seconds = Math.min(duration, elapsed % (duration + gap));
@@ -164,10 +223,16 @@
       stride.setEffectiveWeight(1 - weight);
       game.action.setEffectiveWeight(weight);
     }
+    if (nextAction) {
+      nextAction.time = Math.max(0, seconds - duration + idleFade);
+      const mix = Math.min(1, nextAction.time / idleFade);
+      nextAction.setEffectiveWeight(mix);
+      game.action.setEffectiveWeight(1 - mix);
+    }
     original.mixer.update(0);
     game.mixer.update(0);
     for (const { weights, index } of features) weights[index] = Number(surprise.checked);
-    if (socket.visible) carry.apply(weight === 1 ? 'Jog' : move, weight);
+    if (socket.visible && !nextAction) carry.apply(weight === 1 ? 'Jog' : move, weight);
     camera.position.setFromSphericalCoords(10, Math.PI / 2 - el, yaw).add(target);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
