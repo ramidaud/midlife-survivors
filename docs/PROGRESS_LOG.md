@@ -2980,3 +2980,4 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Cream floor tape (edge lines and chevrons) now leads into every age door and breakable hall from both sides, with caution hatching at the breakable walls.
 - Open doorways glow softly on the floor, pulsing for 8 s when they first open. Locked doors stay dark, so a glow always means "you can go this way".
 - The tape is painted into the floor art, so it costs no extra draw calls. `?tape=0` hides it.
+- Later the same day Rami put Floor 40 on hold until the new 3D models land. Only the desk film plays now, and `?intro=floor40` still shows Floor 40 for review.

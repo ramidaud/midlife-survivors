@@ -51,7 +51,7 @@ function titleMenu(app, stage, prefs) {
     scores:()=>['HR','Scores','Your best on this device · '+fmt(best)+'<p>Online rankings coming soon.</p>'],
     extras:()=>['HR','Extras',
       // Floor 40 rotation: one Watch intro row per opening film.
-      '<button class="row" data-replay="desk-codex">Watch intro · 4:59</button><button class="row" data-replay="floor40">Watch intro · Floor 40</button>'+
+      '<button class="row" data-replay="desk-codex">Watch intro</button>'+
       row('Achievements','Performance record','ach')+row('Devlog','Latest memo','memo','memo')+
       '<a class="row" target="_blank" rel="noopener" href="https://discord.gg/E6N9j5tZe">Discord</a><a class="row" target="_blank" rel="noopener" href="https://ko-fi.com/ramidaud">Buy the dev a coffee</a>'+row('Credits','Behind the game','credits')+'<button class="row" data-go="help">How to play</button>'],
     credits:()=>['HR','Credits','Midlife Survivors by Rami Daud · 3D rendering with Three.js'],
