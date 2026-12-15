@@ -2514,3 +2514,16 @@ At FULL, a small enemy that touches Dale gets shoved away and stands there for a
 | Office chaos | 120 bpm | 84 bars |
 | Boss | 102.5 bpm | 68 bars |
 | Title | 105 bpm | 72 bars |
+
+## Chapter: Retuning a recording (2026-12-15)
+```
+ piano keys:   A    B    C#   D    E    F#   G#   A
+ speed:       1.00 1.12 1.26 1.33 1.50 1.68 1.89 2.00    each key = x1.06
+ gem chain:    *    .    *    .    *    .    *          the song's scale picks which keys
+```
+| Gem in a chain | Note (busy office song, C minor) | Played at |
+|---|---|---|
+| 1st | C | the speed that turns the gem's A into a C |
+| 2nd | E-flat | a little faster |
+| 3rd | F | faster again |
+| a pause | back to C | the chain starts over |

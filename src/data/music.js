@@ -27,9 +27,13 @@ window.MUSIC = {
   loopFade: 0.06,    // a tiny blend where a track jumps back to its first beat, so the seam never clicks
   pauseLevel: 0.3,   // music volume while paused or picking a level-up card
   stingDuck: 0.5,   // music volume under a sting
-  // Where each sound lands (used from step 2 on). 16 = next sixteenth note, 8 = eighth, 4 = beat, 1 = start of the next bar,
-  // 0 = right away (only for feedback you need instantly, like getting hurt). Every new sound gets a line here.
-  snap: { hit: 16, shoot: 16, gem: 16, coin: 8, levelUp: 4, chestOpen: 4, dadJoke: 4, bossSpawn: 1, bossDefeat: 1, hurt: 0 },
+  // Where each sound lands (step 2, Dec 15). 16 = next sixteenth note, 8 = eighth, 4 = beat, 1 = start of the next bar,
+  // 0 or no line = right away (feedback you need instantly, like getting hurt). Every new sound gets a line here.
+  // Level up, chests, Dad Jokes and bosses join in step 5 (docs/plans/beat-audio.md).
+  snap: { hit: 16, billPaid: 16, shoot: 16, gem: 16, coin: 8, hurt: 0 },
+  // The note each recording already plays (MIDI number, one per take), so it can be retuned to the song's key.
+  // Gems climb the song's scale while you chain them; coins do the same, a step at a time.
+  roots: { gem: [103, 81], coin: [95] },
   maxWait: 0.13,     // seconds a sixteenth-note sound may wait before it just plays
   maxPerStep: 3      // copies of one sound on the same sixteenth: 40 hits become one clean hit
 };

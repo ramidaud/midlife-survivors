@@ -3043,3 +3043,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Songs now loop on whole bars, stopping before each file's fade-out, so there's no seam and the beat never slips.
 - When the music changes (boss, turning 50) the new song starts on the next bar line of the old one, right on its first beat.
 - Each track's tempo, first beat, loop length and key notes live in `src/data/music.js`, next to a snap table for every sound (used from step 2). V. 2.48.1.
+
+## Dec 15: beat audio step 2, the 2D swarm grooves (Claude, Rami)
+- Rami couldn't hear step 1: it was real but quiet by design (a loop seam every ~2.5 minutes, a song change at 50 or a boss), and the 3D office has no music yet (step 3).
+- Hits, paper rips, gems and coins now wait for the music's next sixteenth note, never more than about 130 ms, with at most 3 of one sound on the same note.
+- Gem and coin streaks climb the playing song's own scale, retuned from each recording's measured note. Getting hurt never waits.
+- Sound style Classic in Options still gives the old sound to compare. V. 2.48.2.

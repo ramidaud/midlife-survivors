@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.48.1",
-  displayVersion: "V. 2.48.1",
+  version: "2.48.2",
+  displayVersion: "V. 2.48.2",
   lastUpdated: "Dec 15, 2026",
   codename: "Version Two",
-  build: 400,
+  build: 401,
   changelog: [
+    {
+      ver: "V. 2.48.2", date: "Dec 15, 2026", title: "Version Two",
+      teaser: "Every hit, gem and coin now lands on the music's beat.",
+      highlights: [
+        "Hits, paper rips, gems and coins wait for the next sixteenth note of the song (never more than about a tenth of a second), so a big fight grooves instead of clattering.",
+        "A chain of gems climbs the song's own scale, so picking them up plays a little tune in key. Coins do it too.",
+        "Getting hurt never waits. Switch Sound style to Classic in Options to hear the old way."
+      ]
+    },
     {
       ver: "V. 2.48.1", date: "Dec 15, 2026", title: "Version Two",
       teaser: "The music now knows where its beat is.",
