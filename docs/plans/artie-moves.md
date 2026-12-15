@@ -35,4 +35,4 @@ Each job ends with Rami judging it on `dev/stress-3d/artie.html` before the next
 
 ## Open questions for Rami (one at a time)
 1. ~~Jog speed~~ Decided Dec 14: look plus 8% faster.
-2. Are the show-off triggers right: still for 3 s, clean for 6 s, 5 kills?
+2. ~~Show-off triggers~~ Decided Dec 15: still for 3 s, no hit for 6 s, and 5 kills in those 6 s.
