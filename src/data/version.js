@@ -18,6 +18,15 @@ const GAME_VERSION = {
       ]
     },
     {
+      ver: "V. 2.47.3", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
+      teaser: "Errands are back, and this time you have to actually do them.",
+      highlights: [
+        "Three TO-DOs a run: the printer, the snack counter, the roadmap board, the fruit tree and the water cooler. Follow the arrow, stand on the ring and hold still while the Bills close in.",
+        "Each errand makes a mess while you work (paper, water, crumbs, bubbles) and pays out: coins, a snack, a level or a refill, plus a shockwave and 15 s of CHECKED OFF.",
+        "Shoving a breakable wall now looks like it: Artie leans in and pounds on it, and drywall dust flies."
+      ]
+    },
+    {
       ver: "V. 2.47.2", date: "Dec 15, 2026", title: "Version Two", where: "3D office",
       teaser: "The office finally admits where the exits are.",
       highlights: [

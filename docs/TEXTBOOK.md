@@ -2398,6 +2398,24 @@ Rule of thumb: count the lines touching each dot. One line means a dead end.
 | Dark doorway with a red strip | locked until a birthday |
 | Caution hatching | breakable wall, smash it |
 
+## Chapter: Hold-to-finish actions (2026-12-15)
+An errand in the 3D office has to be *done*, not just touched. The game keeps one number, `held`, and checks it every frame:
+
+```
+every frame:
+  on the ring AND not moving?  ->  held += frame time   (bar fills, Artie works)
+  otherwise                    ->  held = 0             (bar empties)
+  held >= 2.5 s?               ->  errand done, payoff
+```
+
+| What you do | Bar | Artie |
+|---|---|---|
+| Walk onto the ring and stop | starts filling | turns to the prop and works |
+| Get hit by a Bill | keeps filling | flinches, keeps working |
+| Move even a step | back to zero | stops |
+
+The risk is the point: the swarm doesn't wait while you water the tree.
+
 ## Chapter: Word timestamps (2026-12-15)
 ```
  one take:  [Per my last email...]  ····pause····  [The microwave has claims...]  ····pause····  [If you're free at 4:58...]

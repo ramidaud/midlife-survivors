@@ -35,7 +35,9 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects) {
   function hit(b,kind,damage,dx,dz) {
     if (room.reactions) room.reactions.hit(b,dx,dz);
     fx.hit(kind,b.x,b.z,dx,dz);
-    b.flash=mix.flash; b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
+    b.flash=mix.flash;
+    if (h.checkedOff>0) damage*=OFFICE_ERRANDS.payoff.damage; // errand CHECKED OFF
+    b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
     if (kind==='no' && b.hp>0) {
       // Step along the collision map so even a capped shove respects walls.
       for (let left=Math.min(520,h.noPush)/pixels;left>0;left-=.1) {

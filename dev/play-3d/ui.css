@@ -328,3 +328,18 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 #fine{font-size:var(--ms-body-s);color:var(--ms-text-quiet);border-left:var(--ms-border-w) solid var(--ms-line);padding-left:var(--ms-space-3);margin-block:var(--ms-space-4)}
 #pause .actions .btn{flex:1;min-height:var(--ms-touch-primary);padding-inline:var(--ms-space-2)}
 #save-error{color:var(--ms-paper);font-size:var(--ms-body-s)}
+/* Errands (Dec 15): the TO-DO chip under the HUD, the edge arrow, and the hold-still bar under Artie. */
+#todo{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + var(--ms-touch) + var(--ms-space-7));display:flex;align-items:center;gap:var(--ms-space-2);
+  max-width:min(calc(100% - var(--ms-space-5)),28rem);background:var(--ms-plate);border:var(--ms-border-w) solid var(--ms-paper);border-radius:var(--ms-radius-l);
+  box-shadow:var(--ms-shadow-button);padding:var(--ms-space-1) var(--ms-space-3);font:700 var(--ms-body-s)/1.25 var(--ms-font-read);color:var(--ms-text);pointer-events:none}
+#todo b{font:var(--ms-label-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-paper);white-space:nowrap}
+#todo i{font:var(--ms-label-m) var(--ms-font-label);font-style:normal;color:var(--ms-paper);margin-left:auto;padding-left:var(--ms-space-1);white-space:nowrap}
+#todo.low i{color:var(--ms-danger)}
+#todo.done{border-color:var(--ms-ok)}#todo.done b{color:var(--ms-ok)}
+#todo-arrow{position:absolute;left:0;top:0;width:0;height:0;margin:-12px 0 0 -13px;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:24px solid var(--ms-paper);
+  filter:drop-shadow(0 0 1px var(--ms-bg)) drop-shadow(2px 2px 0 var(--ms-scrim));pointer-events:none;z-index:var(--ms-z-status)}
+#taskbar{position:absolute;transform:translate(-50%,-50%);top:calc(var(--diameter) * .32 + var(--ms-space-5));height:var(--ms-space-2);width:calc(var(--ms-touch) + var(--ms-space-3));
+  background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-bg);border-radius:var(--ms-radius-s)}
+#taskbar i{display:block;height:100%;transform-origin:left;background:var(--ms-paper);transform:scaleX(0)}
+@media(max-width:599px){#todo{top:calc(var(--st) + 3 * var(--ms-touch) + var(--ms-space-2));left:var(--ms-space-3);right:var(--ms-space-3);transform:none;max-width:none}}
+#todo[hidden],#todo-arrow[hidden],#taskbar[hidden]{display:none}
