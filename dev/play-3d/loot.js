@@ -5,8 +5,10 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
   const total=kinds.reduce((n,k)=>n+weights[k],0);
   const names={pizza:'Leftover Pizza',salad:'Desk Salad',cake:'Birthday Cake',
     pack:'Fanny Pack',jolt:'Energy Drink',pto:'PTO Day'};
+  const eaten=[];
   let dry=0,pizzaAt=0,count=0,clock=0;
   function reset(){
+    eaten.length=0;
     while(floor.length)spare.push(floor.pop());
     hero.drink=hero.velocity=dry=pizzaAt=count=clock=0;
   }
@@ -52,7 +54,7 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
     }
   }
   function birthday(age){
-    if(L.cakes[age]){
+    if(L.cakes[age]&&!eaten.includes(age)){
       let best=Infinity,desk;
       for(let i=0;i<desks.length;i++){
         const d=desks[i],dist=(d.x-hero.x)**2+(d.z-hero.z)**2;
@@ -82,6 +84,7 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
       if(p.kind==='pizza'){
         if(run.pizzaAfterSlow)achieve('pizzaAfterSlow');
       }else{
+        if(p.kind==='cake')eaten.push(p.value);
         const cake=L.cakes[p.value];
         amount=Math.max(cake?cake[1]:L.salad.min,Math.floor(max*(cake?cake[0]:L.salad.fraction)));
       }
@@ -119,7 +122,14 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,ex
     const tier=Number(params.get('gift'));
     if(L.gifts[tier])open(tier);
   }
-  return {floor,spawn,tick,bossDefeated,birthday,drop,start,reset,get count(){return count;},get clock(){return clock;},
+  function save(out){
+    out.clock=clock;out.dry=dry;out.pizzaAt=pizzaAt;out.count=count;out.eaten=eaten;
+  }
+  function restore(s){
+    reset();({clock,dry,pizzaAt,count}=s);
+    for(const age of s.eaten)eaten.push(age);
+  }
+  return {save,restore,floor,spawn,tick,bossDefeated,birthday,drop,start,reset,get count(){return count;},get clock(){return clock;},
     get shield(){return hero.drink>0&&hero.velocity>=L.drink.shieldMinSpeed;}};
 };
 

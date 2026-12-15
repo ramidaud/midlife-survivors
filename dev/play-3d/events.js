@@ -126,7 +126,23 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
       speaking=false;
     }
   }
-  return {tick,get speaking(){return speaking;}};
+  function save(out){
+    out.open=gates.filter(g=>g.open||g._opening).map(g=>g.id);
+    out.queue=queue.map(g=>g.id);out.next=next;out.until=until;
+  }
+  function restore(s,age){
+    next=s.next;until=s.until;speaking=false;
+    queue.length=0;
+    for(const id of s.queue){
+      const gate=gates.find(g=>g.id===id);
+      if(gate)queue.push(gate);
+    }
+    for(const g of gates)if(!g.open&&(g.age<=age||s.open.includes(g.id)))room.openGate(g.id);
+    room.tick(.32);
+    for(const g of gates)g._routed=g.open;
+    crowd.refresh(true);
+  }
+  return {save,restore,tick,get speaking(){return speaking;}};
 };
 
 // src/main.js spawnSwarm. Fold off-screen positions onto reachable office
@@ -162,7 +178,10 @@ window.createSwarms=function({camera},hero,router=createMessageRouter(),achieve)
     if(achieve)active.push({id:ev.id,end:now+20});
     router.alarm(ev,now);
   }
-  return {fire,tick(now){
+  return {fire,save:()=>active,restore(saved){
+    active.length=0;
+    for(const entry of saved)active.push(entry);
+  },tick(now){
     router.tick(now);
     while(active.length && now>=active[0].end){
       const event=active.shift();

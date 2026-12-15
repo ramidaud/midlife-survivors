@@ -65,7 +65,7 @@ function crowdOutline(root,crowd,renderer) {
 }
 
 function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
-                         keys,release,retry,career,punchIn,loot,aim,stage,preview,test,resetTime}) {
+                         keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),bar=$('#herohp'),age=$('#age'),clock=$('#clock'),
     score=$('#score'),xp=$('#xpfill'),hint=$('#hint');
@@ -183,21 +183,26 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       focus?.focus({preventScroll:true});
     }
   }
+  $('#save-quit').hidden=!saves.enabled;
   function pause(){
     if(state!=='run'||preview)return;
     $('#p-age').textContent=Math.floor(run.age);
     $('#p-paid').textContent=run.paid;$('#p-level').textContent=hero.level;
+    $('#save-error').hidden=!saves.enabled||saves.write();
     show('pause');
   }
-  function begin(){
+  function begin(saved=null){
     controller=false;
-    if(!test&&!diag&&!preview)punchIn();
-    if(!seen&&!diag&&!test&&!preview){
+    if(!test&&!diag&&!preview)deck=punchIn(saved);
+    if(!saved&&!seen&&!diag&&!test&&!preview){
       hint.textContent=document.body.classList.contains('touch')?
         (prefs.stick==='fixed'?'Drag the ring to walk.':'Drag anywhere low to walk.'):'Move with WASD, arrows or a stick.';
       hint.hidden=false;hintUntil=run.seconds+5;seen=true;
     }
-    camera.zoom=1;look.project();aim(10);slots();show('run');loot.start(params);
+    camera.zoom=1;look.project();aim(10);slots();show('run');
+    if(saved?.promoting){promoting=true;promote(deck);}
+    else if(saved?.gift)gift(saved.gift,deck);
+    else if(!saved)loot.start(params);
   }
   function navigate(to,reverse=true){
     if(to==='back') to=state==='pause'?'run':parent;
@@ -222,6 +227,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
   function finish(killer){
     if(state==='results')return;
+    saves.clear();
     const retired=!killer,L=run.ledger;
     window.PLAY_PERF_END?.(killer==='quit'?'quit':killer?'died':'retired');
     L.settle(run.age);
@@ -267,10 +273,11 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     armedAt=performance.now()+450;
     $('#levelup').classList.remove('armed');
     setTimeout(()=>$('#levelup').classList.add('armed'),450);
-    show('levelup');
+    show('levelup');saves.choice(true);
   }
   function resumePerk(){
-    promoting=false;camera.zoom=1;look.project();aim(10);slots();show('run');
+    deck.clearPicks();
+    promoting=false;camera.zoom=1;look.project();aim(10);slots();show('run');saves.choice();
   }
   function tap(e){
     const b=e.target.closest('button');
@@ -280,6 +287,13 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(b.getAttribute('aria-disabled')==='true')return;
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
+    }
+    if(b.id==='save-quit'){
+      if(!saves.quit()){$('#save-error').hidden=false;return;}
+      window.PLAY_PERF_END?.('saved');
+      retry();old={};hint.hidden=true;promoting=false;
+      camera.zoom=1;look.project();aim(10);
+      show('title');title.open(begin,best(),'back');return;
     }
     if(b.dataset.shop){
       career.buy(META_SHOP.find(i=>i.id===b.dataset.shop),Number(b.dataset.price));
@@ -318,8 +332,11 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     }
   }
   screen.addEventListener('click',tap);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-  addEventListener('pagehide',pause);
+  function suspend(){
+    if(state==='run')pause();else saves.write();
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
+  addEventListener('pagehide',suspend);
   addEventListener('pointerdown',()=>screen.classList.remove('nav'));
   // Mouse wheel: scroll in for Close, out for Wide (during a shift).
   addEventListener('wheel',e=>{
@@ -447,8 +464,9 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     const diameter=Math.round(innerWidth*.49*camera.zoom/camera.right);
     if(diameter!==old.diameter){marker.style.setProperty('--diameter',diameter+'px');old.diameter=diameter;}
   }
-  return {gift:createGiftSheet({show,run,effects,prefs,slots}),start(){
-      if(diag||preview||test||params.has('gift')||params.has('loot')||params.has('drink')||params.get('title')==='0')begin();
+  const gift=createGiftSheet({show,run,effects,prefs,slots,saves});
+  return {gift,start(){
+      if(diag||preview||test||params.has('gift')||params.has('loot')||params.has('drink')||params.get('title')==='0'&&!saves.read())begin();
       else {show('title');title.open(begin,best());}
     },
     diagnoseTitle(key){
@@ -457,6 +475,6 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     },quality:setQuality,
     get running(){return state==='run';},get x(){return pad.x;},get y(){return pad.y;},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
-    beginPromotion(){promoting=true;marker.hidden=true;release();keys.clear();},push,promote,finish,
+    beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
     invalidate(){dirty=true;},poll,hud,animate};
 }

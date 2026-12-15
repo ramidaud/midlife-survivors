@@ -1,3 +1,34 @@
+## 2026-12-15 · Codex · Step 11 · Save and continue a 3D shift
+
+`codex/play-3d-run-saves` starts from `b0e2785f` and includes the boss-only correction `c15f14cd` from `codex/play-3d-loot`. Claude handles merge. The new work stays in play-3d and this log.
+
+| Screen | Phone 390 × 844 | High 1440 × 900 |
+| --- | --- | --- |
+| Continue | [Phone](../../dev/play-3d/review/saves/390-continue.jpg) | [Desktop](../../dev/play-3d/review/saves/1440-continue.jpg) |
+| Start over? | [Phone](../../dev/play-3d/review/saves/390-restart.jpg) | [Desktop](../../dev/play-3d/review/saves/1440-restart.jpg) |
+| Resumed shift | [Phone](../../dev/play-3d/review/saves/390-resumed.jpg) | [Desktop](../../dev/play-3d/review/saves/1440-resumed.jpg) |
+
+**What survives a reload**
+
+The version 1 checkpoint lives at `midlife_survivors_3d_active_run_v1`. It holds the start, current and retirement ages, position and facing, active and scaled clocks, HP and max HP, XP and fractional XP, level and next threshold, equipped weapons and stats, every rank, open perk choices, rerolls, revives, seniority, slow and jog progress, payoffs and score components. The ledger includes all coin sources, fractional carry, taper, dividend timing, hustle distance and visited areas. Shift counters keep Bills, other enemy kinds, splits, newly earned IDs and unbanked steps. Wave timing, pending swarm survival checks, gate IDs and queued stories, birthday progress, eaten cakes, pickup totals, drop cooldowns, drink time and an unopened gift tier survive too. Scratching saves the paid ranks and coins and clears the pending tier together.
+
+The game checks for changes every three active seconds, deferring periodic writes on slow frames. Pause, Save & Quit, hidden pages, page exit and WebGL loss also checkpoint. A failed Save & Quit keeps the game paused. Starting over, dying, ending or retiring clears the shift. Preview and test flags leave the active slot alone. The 2D career remains a read-only seed and the 2D run key is untouched.
+
+Continue opens earned gates without sliding, rolls a fresh wave pack and grants two seconds of protection. The 2D resume function has no explicit grace period. Enemies, floor loot, gems, projectiles and effects are transient. Lounge spending, key hunts, bosses, alternate characters, Maple Hollow, Close Calls, Full Life and tax brackets await their 3D systems.
+
+**Checks**
+
+All eight `tools/check-*.cjs` scripts passed. At both sizes, isolated headless Chrome sessions ran at `?speed=55&nostats=1` with a test loadout and level, paused at age 45 and reloaded at ordinary speed. HP, ranks, coins, step and kill counts matched. The first two gates were open. Save & Quit, a second Continue and death passed with both 2D strings byte-for-byte unchanged. Phone also passed pagehide, a synthetic context-loss event, an unopened gift reload, a single payout, Start Over and End Shift. A separate simulated controller run exercised the card preview, Save & Quit, Keep It, Continue and retirement at 65. Its longest checkpoint was 0.6 ms. No console errors.
+
+| Headless run to 45 | Frames | Calls median / peak | Median JS | Longest checkpoint |
+| --- | --- | --- | --- | --- |
+| Phone | 246 | 30 / 36 | 0.8 ms | 0.4 ms |
+| High | 247 | 33 / 38 | 0.9 ms | 0.3 ms |
+
+Checkpoint timing includes serialization and storage on this Mac. Rami's milestone check is the iPhone busy diagnostic and a full shift with a mid-shift Safari close.
+
+ready for Rami
+
 ## 2026-12-15 · Codex · Gift cards are boss-only
 
 Follow-up on `codex/play-3d-loot`. No cards from elites or anniversaries. Birthday cake remains. `loot.bossDefeated(tier)` places a stand near Artie. Passing the boss as a second argument places it at the defeat. The flagged boss path uses `OFFICE.loot.giftSources.tiers` and default tier 3, checked against every 2D chest. Performance Review is tier 1 per the table. Until bosses arrive use the previews and screenshots below.

@@ -1,5 +1,5 @@
 // The same focused buttons serve touch, keyboard and the standard gamepad.
-window.createGiftSheet=function({show,run,effects,prefs,slots}){
+window.createGiftSheet=function({show,run,effects,prefs,slots,saves}){
   const L=OFFICE.loot,$=s=>document.querySelector(s);
   const card=$('#plastic'),foil=$('#foil'),cash=$('#cash'),list=$('#payout');
   const visits={};
@@ -9,6 +9,7 @@ window.createGiftSheet=function({show,run,effects,prefs,slots}){
     const {tier,deck}=pending;
     pending=drag=null;
     const {rewards,coins}=redeemGift(tier,deck,run);
+    saves.choice();
     foil.hidden=true;
     const rows=rewards.map(name=>{
       const row=document.createElement('li');
@@ -60,6 +61,6 @@ window.createGiftSheet=function({show,run,effects,prefs,slots}){
     list.replaceChildren();
     list.style.setProperty('--rows',tier+1);
     cash.disabled=true;foil.hidden=false;foil.style.clipPath='';
-    show('gift');foil.focus();
+    show('gift');foil.focus();saves.choice(false,tier);
   };
 };

@@ -74,6 +74,9 @@
 .btn.wide{width:100%;min-height:var(--ms-touch-primary)}
 .btn:active,.row:active,.timecard:active,.chip:active,.arrow:active{transform:translateY(var(--ms-border-w)) scale(.98)}
 #continue{flex:0 0 40%;white-space:nowrap;flex-direction:column;line-height:1.1}
+#continue:disabled{opacity:.55;cursor:default}
+#continue:not(:disabled){border-color:var(--ms-ok)}
+#sheet .actions .btn{flex:1;padding-inline:var(--ms-space-2)}
 #continue small{font:var(--ms-body-s) var(--ms-font-read);color:var(--ms-text-quiet);letter-spacing:0}
 #punch{flex:1;position:relative;min-height:calc(var(--ms-touch-primary) + var(--ms-space-3));font-size:var(--ms-label-l);overflow:hidden}
 .stamp{position:absolute;inset:0;display:grid;place-items:center;background:var(--ms-paper);color:var(--ms-danger);font:var(--ms-label-l) var(--ms-font-label);letter-spacing:var(--ms-label-track);
