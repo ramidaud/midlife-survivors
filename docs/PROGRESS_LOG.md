@@ -3133,3 +3133,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The Gold Watch floats in 1.5 years before your retirement and can't be beaten. Its hands sweep the floor (only the leading edge hurts), the alarm rings out with a gap at 12, and loose gears bounce around the screen. Your coffee winds it back.
 - Reach retirement with it ticking and the hands stop at 5:00: a short clock-out beat, then the Retirement screen with the bonus and the Five O'Clock achievements.
 - Phone stays under 40 draw calls in both fights (37 at most). Try it: midlifesurvivors.com/dev/play-3d/?boss=allHands or ?boss=goldWatch&age=63.4. Next: Rami's milestone iPhone diag for all six bosses.
+
+## Dec 16: each hero plays differently in the 3D game (Claude, Rami)
+- The hero play styles plan reaches 3D (V2.55.0). Each hero has their own health, speed and starting weapon, and their favorite weapons come up about twice as often on the cards.
+- Habits: Artie's Clocked In (faster errands, steadier aim when standing still), Dale's Breakaway (run straight to speed up and bump small Bills aside), Marisol's Office Hours (four cards per promotion) and Ben's Reboot (comes back once and clears the Bills around him; gadgets last longer).
+- Dale, Marisol and Ben now carry Artie's mug, held upright in the right hand.
+- Try it: midlifesurvivors.com/dev/play-3d/?hero=coach (or grad-student, ben).
+

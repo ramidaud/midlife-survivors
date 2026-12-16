@@ -50,11 +50,15 @@
   // Dec 16: the four Meshy heroes. One rig object for the session; the title lineup swaps
   // the model behind it (heroes.js). The last pick is remembered on this device.
   const heroRigs=new Map();
+  // Dec 16: Artie's mug for the Meshy heroes, read once from his model (heroes.js attachMug). A missing mug never blocks a hero.
+  let mugFile=null;
+  const mugSource=()=>mugFile||(mugFile=loader.loadAsync('models/artie-game.glb?moves=21').catch(()=>null));
   function heroRig(slug,q){
     const key=slug?slug+'|'+q:'classic';
-    if(!heroRigs.has(key))heroRigs.set(key,loader.loadAsync(slug?'models/heroes/'+q+'/'+slug+'.glb':'models/artie-game.glb?moves=21')
-      .then(g=>{
-        const r=slug?createMeshyHero(g):createArtie(room,g);
+    if(!heroRigs.has(key))heroRigs.set(key,Promise.all([loader.loadAsync(slug?'models/heroes/'+q+'/'+slug+'.glb':'models/artie-game.glb?moves=21'),
+      slug?mugSource():null])
+      .then(([g,mug])=>{
+        const r=slug?createMeshyHero(g,mug):createArtie(room,g);
         if(r.root.parent&&heroRigs.size>1)r.root.parent.remove(r.root); // only the rig in use is in the scene
         return r;
       }).catch(e=>{heroRigs.delete(key);throw e;}));
@@ -237,9 +241,11 @@
     if (!ui.running || celebration>0) return;
     hero.velocity=0;
     const length=Math.hypot(x,y), px=hero.x,pz=hero.z;
-    if (length>view.deadZone) {
+    const pushing=length>view.deadZone, wl=Math.hypot(x-y,x+y)||1;
+    const habit=style.move(dt,pushing?(x-y)/wl:0,pushing?(x+y)/wl:0); // Breakaway momentum, Clocked In steady hands
+    if (pushing) {
       const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
-      const step=hero.speed*jog*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
+      const step=hero.speed*habit*jog*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.pushing=length>view.deadZone;
@@ -268,6 +274,8 @@
   const reserve=Array.from({length:spawn.max},()=>({}));
   // Step 6: one clock and spawn pool for all office enemies.
   const run=createRun({params,hero,bills,reserve,room,crowd,test,achieve:career.achieve,endAge:retirementAge(career.meta)});
+  // Dec 16: each hero's body, habit and favorite weapons (hero-styles.js, numbers in data.js heroStyles).
+  const style=createHeroStyle({hero,run,power,room,bills,effects,pixels});
   const desks=[];
   for(const c of room.plan.chunks){
     for(const d of c.desks)desks.push({x:d.x-.61,z:d.z+.41});
@@ -319,11 +327,13 @@
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;
     hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
     deck=createDeck(hero,params,m);
+    if(!saved)style.fresh(deck); // the hero's body and starting weapon (a resumed shift keeps its own)
     // New Hire Orientation (as in 2D): a fresh save's first shifts start with +2 health. A resumed shift keeps its saved health.
     const NH=OFFICE.bill.newHire;
     hero.newHire=(m.runsPlayed||0)<NH.runs;
     if(hero.newHire)hero.hp=hero.maxHp+=NH.bonusMaxHp;
     saves.start(saved);
+    style.begin();
     bosses.begin(!!saved);
     if(saved){
       elapsed=run.seconds;
@@ -449,16 +459,17 @@
   // Step 6: pings and contact share the same mercy interval and death attribution.
   const ping={kind:'groupChat'};
   function hurt(b) {
+    if(style.bump(b))return false; // Breakaway: at full speed, small Bills bounce off the Soccer Dad
     if(loot.shield)return false;
     if(hero.bossSafe>0)return false; // step 13: an awkward mistletoe moment, nobody can hurt you
     // Noise-Cancelling Headphones (weapons-more.js): the bubble eats the hit and pops.
     if(weapons.absorb()){hero.mercy=player.mercy/1000;return false;}
     if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
     hero.mercy=player.mercy/1000;
-    hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;
+    hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;style.hit();
     rig.play('Hurt');
     if(hero.hp<=0&&hero.revives>0){
-      hero.revives--;hero.hp=Math.ceil(hero.maxHp/2);hero.mercy+=1.5;
+      hero.revives--;hero.hp=Math.ceil(hero.maxHp/2);hero.mercy+=1.5;style.revived();
     }
     if (hero.hp<=0) {showChoices(true,b.kind);return true;}
     return false;
@@ -783,7 +794,7 @@
   let contextLosses=0;
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
-  window.PLAY={rig,useHero,bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={rig,useHero,style,get deck(){return deck;},bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

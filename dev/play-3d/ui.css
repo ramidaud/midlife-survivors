@@ -205,6 +205,7 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 #pay{background:var(--ms-accent);color:var(--ms-bg)}
 @media(min-width:600px),(max-height:499px){
  .cards{display:grid;grid-template-columns:repeat(3,1fr)}
+ .cards.four{grid-template-columns:repeat(4,1fr)}
  .card{padding:var(--ms-space-3)}
  .card svg{position:static}
  #levelup .sheet,.lv-head{width:min(100%,55rem)}

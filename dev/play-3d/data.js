@@ -37,6 +37,20 @@ window.OFFICE = {
     jogAfter:4, jogSpeed:1.08, jogGrace:.35,
     showStill:3, showClean:6, showKills:5, showGap:10}, // show-offs (Rami, Dec 15): still 3 s, no hit 6 s, 5 kills in those 6 s, 10 s apart.
     // docs/plans/artie-moves.md: seconds walking clean, speed, stop grace // player.js PLAYER speed, maxHp, hurtCooldownMs, size
+  // Dec 16: hero play styles (docs/plans/hero-play-styles.md, Rami's OK Dec 15). Body, one habit, favorite weapons.
+  // hpAdd adds to the base 12 health. speed, magnet, cd and xp multiply. start is a weapon key the hero clocks in with.
+  // favorites: weapon keys (coffee = Coffee's own upgrades) whose cards show up favoriteWeight times as often.
+  heroStyles: {
+    favoriteWeight:2,
+    officeWorker:{habit:'Clocked In', hpAdd:2, start:null, favorites:['coffee','sticky','chair'],
+      errandSpeed:1.4, steadyAfter:2, steadyCd:.9}, // errands 40% faster; stand still 2 s and weapons fire 10% faster
+    photographer:{habit:'Breakaway', hpAdd:-2, speed:1.12, start:'dadJoke', favorites:['dadJoke','casserole','phones'],
+      breakaway:{buildAfter:.5, fullAt:2, bonus:.15, turn:.6, lose:4, push:340, stagger:.42, calloutGap:20}},
+    gradStudent:{habit:'Office Hours', hpAdd:-3, magnet:1.5, cd:.9, xp:1.1, start:'wordNo', favorites:['wordNo','replyAll','ooo'],
+      cards:4}, // four promotion cards instead of three; gems worth 10% more
+    coldWarCowboy:{habit:'Reboot', hpAdd:4, speed:.92, start:'remote', favorites:['remote','thermo','sticky'],
+      reboots:1, rebootRadius:3.2, gadgetLife:1.25} // one free restart with a shockwave; spaghetti, notes and freezes last 25% longer
+  },
   bill: {speed:84, hp:3, damage:1, size:24, // enemies.js ENEMIES.bill
     newHire:{runs:2, billHpUntilAge:43, billHp:2, bonusMaxHp:2}}, // New Hire Orientation (2D main.js): first 2 shifts get +2 health and 2-HP Bills until 43
   coffee: {every:650, speed:440, range:480, damage:1, size:12}, // weapons.js WEAPONS.coffeeSplash

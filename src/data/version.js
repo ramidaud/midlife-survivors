@@ -2,12 +2,23 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.54.0",
-  displayVersion: "V. 2.54.0",
+  version: "2.55.0",
+  displayVersion: "V. 2.55.0",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 417,
+  build: 418,
   changelog: [
+    {
+      ver: "V. 2.55.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
+      teaser: "Four employees, four ways to survive the same office.",
+      highlights: [
+        "Each hero now plays differently in 3D. Artie (Clocked In) has 14 health, does errands faster, and his aim steadies when he stands still for two seconds.",
+        "The Soccer Dad starts with the Dad Joke and runs on Breakaway: keep running the same way and he speeds up, then bumps small Bills aside.",
+        "The Grad Student starts with The Word No, pulls pickups from farther away and gets four cards at every promotion.",
+        "The Coldwar Cowboy starts with the TV Remote, is tougher but slower, comes back once with a Reboot that clears the Bills around him, and his gadgets last longer.",
+        "Each hero's favorite weapons show up a little more often on the cards, and Dale, Marisol and Ben now carry a coffee mug too."
+      ]
+    },
     {
       ver: "V. 2.54.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
       teaser: "The meeting that could have been an email. Then the clock.",

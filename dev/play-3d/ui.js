@@ -269,7 +269,11 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       card.querySelector('svg')?.remove();
       card.classList.remove('sel');card.setAttribute('aria-pressed',false);
     }
-    deck.deal(cards,swap);
+    // Office Hours (Dec 16): the Grad Student sees four cards, everyone else three.
+    const shown=cards.slice(0,hero.cards||3);
+    for(const card of cards.slice(shown.length))card.hidden=true;
+    $('#cards').classList.toggle('four',shown.length>3);
+    deck.deal(shown,swap);
     reroll.hidden=!hero.rerolls;
     reroll.textContent='REROLL · '+hero.rerolls;
     reroll.setAttribute('aria-label','Reroll. Sleep on it. '+hero.rerolls+' left.');
@@ -385,7 +389,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){move(['arrowleft','arrowup','a','w'].includes(k)?-1:1);e.preventDefault();}
     if(k==='enter'||k===' '){activate();e.preventDefault();}
     if(state==='levelup'&&k==='r')reroll.click();
-    if(state==='levelup'&&/^[123]$/.test(k))cards[+k-1].click();
+    if(state==='levelup'&&/^[1234]$/.test(k)&&!cards[+k-1].hidden)cards[+k-1].click();
   });
   function poll(){
     const pads=navigator.getGamepads?.();

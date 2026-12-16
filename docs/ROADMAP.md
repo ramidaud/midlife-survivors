@@ -46,6 +46,8 @@ Things only Rami can do. Claude adds items as they come up and checks them off w
 - [ ] Next habit (one at a time): Artie's Clocked In, Marisol's Office Hours, or Ben's gadgets
 - [x] The four Meshy heroes in the 3D game: title lineup, Phone and High, own Dad Joke voices (V2.51.0, Dec 16)
 - [ ] Rami: pick a hero on the 3D title and play a shift. Which Artie stays, classic or Meshy (`?hero=artie`)?
+- [x] Hero play styles in 3D: body, habit and favorite weapons for all four heroes, plus a mug for the new three (V2.55.0, Dec 16)
+- [ ] Rami: play one shift with each hero in 3D. Does each one feel different? Which habit is the most fun?
 
 **From the Nov 14 drive (Rami by voice)**
 - [ ] "Talk about it" button on each memo, linking to Substack comments and Discord (no on-page comments yet)
