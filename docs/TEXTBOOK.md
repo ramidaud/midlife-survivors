@@ -2600,6 +2600,22 @@ At FULL, a small enemy that touches Dale gets shoved away and stands there for a
 | The Performance Review | 0.7 s lane | one charge | short recover |
 | Your New Boss | 0.65 s, then 0.6 s | 2 dashes (3 below half health) | winded 1.1 s, or a 2 s sugar crash |
 
+
+## Chapter: Redundant cues (2026-12-16)
+```
+ before:  [##########      ]   sage on navy, one color only
+ after:   [#|#|#|#|#|#|#|  ]   cream on navy, a notch per hit
+          HP 9/14              the same news as a number
+          ~~ red edge pulse ~~ the moment you lose one
+```
+| Cue | What it uses | Works if you're colorblind? |
+|---|---|---|
+| Sage bar (old) | hue | no, it turns grey |
+| Cream bar | brightness | yes |
+| Notches | count | yes |
+| Low-health pulse | motion | yes (off with Reduce Motion) |
+| HP number | words | yes |
+
 ## Chapter: Swapping the actor, keeping the role (2026-12-16)
 ```
   weapons ─┐                        ┌─ classic Artie (rig + mug IK)

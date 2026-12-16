@@ -2,19 +2,29 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.50.0",
-  displayVersion: "V. 2.50.0",
+  version: "2.51.0",
+  displayVersion: "V. 2.51.0",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 411,
+  build: 413,
   changelog: [
     {
-      ver: "V. 2.50.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
+      ver: "V. 2.51.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
       teaser: "The cardboard cutouts got real jobs.",
       highlights: [
         "The Soccer Dad, The Grad Student and The Coldwar Cowboy step out from behind their cardboard stand-ins on the 3D title. Swipe to one and punch in.",
         "Each one walks, runs, flinches and cheers in their own new 3D body, at Artie's size, on Phone and High.",
         "Dad Jokes come out in the voice of whoever is working the shift, and a saved shift comes back with the same hero."
+      ]
+    },
+    {
+      ver: "V. 2.49.2", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
+      teaser: "Orientation week: HR goes easy on you. For now.",
+      highlights: [
+        "New Hire Orientation comes to the 3D office: your first two shifts start with +2 health and softer Bills until 43.",
+        "Your health now shows as a number in the top-left, and the bar under Artie is cream with one notch per hit, so it reads without color.",
+        "A short red edge pulse when you get hit (off with Reduce Motion).",
+        "On desktop the movement tip no longer covers the room joke at the bottom."
       ]
     },
     {

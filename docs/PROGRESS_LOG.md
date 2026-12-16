@@ -3101,8 +3101,13 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Claude's review sent it back once: the jokes were too small to read on a phone, the floor clutter had vanished, and the Artie photos didn't look like Artie. Round 2 fixed all of it.
 - Phone still draws the room in 13 calls and stays under 5 MB. Add `?art=old` to compare with the old signs.
 
+## Dec 16: a kinder first shift in 3D (Claude, Gemini, Rami)
+- Gemini's full review found new players dying at 41 to 45 to Late Fees. 3D now has 2D's New Hire Orientation: your first two shifts get +2 health and 2-HP Bills until 43, and a ticker line says so.
+- Health is easier to read on a phone: an HP number in the top-left box, a cream bar under Artie with one notch per hit (reads without color), and a short red edge pulse on each hit.
+- On desktop the "Move with WASD" tip no longer sits on the room joke; the joke lifts above it until you move (V2.49.2).
+
 ## Dec 16: the four heroes in the 3D game (Claude, Codex, Rami)
-- The Soccer Dad, The Grad Student and The Coldwar Cowboy replace their cardboard stand-ins on the 3D title. Swipe to one and punch in (V2.50.0).
+- The Soccer Dad, The Grad Student and The Coldwar Cowboy replace their cardboard stand-ins on the 3D title. Swipe to one and punch in (V2.51.0).
 - The models are Codex's approved Meshy V5 set, Phone and High, all at Artie's 1.75 m. Jog and Sprint reuse their Running clip and the show-off is their cheer until they get moves of their own.
 - Dad Jokes use the hero's own voice, the last pick is remembered, and a saved shift resumes with the same hero.
 - Still open: which Artie stays (classic rig or Meshy, try `?hero=artie`), each hero's own weapon and habit, and an iPhone check.

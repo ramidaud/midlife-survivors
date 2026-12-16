@@ -68,7 +68,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
                          keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),bar=$('#herohp'),age=$('#age'),clock=$('#clock'),
-    score=$('#score'),xp=$('#xpfill'),hint=$('#hint');
+    score=$('#score'),xp=$('#xpfill'),hint=$('#hint'),hpText=$('#hp'),hpMax=$('#hpmax'),hpRead=$('#hpread');
   const {camera}=room,point=new THREE.Vector3(),diag=params.get('diag')==='1';
   const outline=crowdOutline(rig.root,crowd,room.renderer);
   const cards=all('#cards button'),pick=$('#pick'),skip=$('#skip'),end=$('#endshift');
@@ -207,6 +207,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
         (prefs.stick==='fixed'?'Drag the ring to walk.':'Drag anywhere low to walk.'):'Move with WASD, arrows or a stick.';
       hint.hidden=false;hintUntil=run.seconds+5;seen=true;
     }
+    if(hero.newHire&&!saved)run.router.story('NEW HIRE ORIENTATION','+'+OFFICE.bill.newHire.bonusMaxHp+' health and softer Bills until '+OFFICE.bill.newHire.billHpUntilAge+'. HR says it gets harder.',run.seconds);
     camera.zoom=1;look.project();aim(10);slots();show('run');
     if(saved?.promoting){promoting=true;promote(deck);}
     else if(saved?.gift)gift(saved.gift,deck);
@@ -459,10 +460,19 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(hero.xp!==old.xp||hero.need!==old.need){
       xp.style.transform='scaleX('+Math.min(1,hero.xp/hero.need)+')';old.xp=hero.xp;old.need=hero.need;
     }
-    if(hero.hp!==old.hp){
-      const f=hero.hp/(hero.maxHp||OFFICE.player.hp);old.hp=hero.hp;
+    if(hero.hp!==old.hp||hero.maxHp!==old.maxHp){
+      const max=hero.maxHp||OFFICE.player.hp,f=hero.hp/max,lost=old.hp!==undefined&&hero.hp<old.hp;
+      old.hp=hero.hp;
       bar.firstElementChild.style.transform='scaleX('+f+')';
-      bar.classList.toggle('low',f<.35);screen.classList.toggle('hurt',f<.35);
+      bar.classList.toggle('low',f<.35);screen.classList.toggle('hurt',f<.35);hpRead.classList.toggle('low',f<.35);
+      hpText.textContent=Math.ceil(hero.hp);
+      if(max!==old.maxHp){
+        old.maxHp=max;hpMax.textContent='/'+max;
+        // One notch per HP (two per notch past 12), so damage reads without color.
+        bar.style.setProperty('--notch',(100*Math.ceil(max/12)/max)+'%');
+      }
+      // Gemini review: a hit was easy to miss on a busy phone. A short red edge pulse (off with Reduce Motion).
+      if(lost){screen.classList.remove('hit');void screen.offsetWidth;screen.classList.add('hit');}
     }
     if(!hint.hidden&&(hero.walking||run.seconds>hintUntil))hint.hidden=true;
     route();

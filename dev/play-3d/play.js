@@ -316,6 +316,10 @@
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;
     hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
     deck=createDeck(hero,params,m);
+    // New Hire Orientation (as in 2D): a fresh save's first shifts start with +2 health. A resumed shift keeps its saved health.
+    const NH=OFFICE.bill.newHire;
+    hero.newHire=(m.runsPlayed||0)<NH.runs;
+    if(hero.newHire)hero.hp=hero.maxHp+=NH.bonusMaxHp;
     saves.start(saved);
     bosses.begin(!!saved);
     if(saved){
