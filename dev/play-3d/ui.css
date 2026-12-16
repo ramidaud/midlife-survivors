@@ -9,6 +9,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #hapt{position:fixed;left:calc(-1 * var(--ms-touch));top:0;width:calc(var(--ms-border-w) / 2);height:calc(var(--ms-border-w) / 2);overflow:hidden;opacity:0}
 
 #herohp.low i{background:var(--ms-danger);animation:beat var(--ms-moment) ease-in-out infinite}
+#screen.hit #lowhp{animation:hit calc(2 * var(--ms-moment)) var(--ms-ease)}
+@keyframes hit{from{opacity:.5}}
 #lowhp{position:absolute;inset:0;z-index:var(--ms-z-hud);pointer-events:none;opacity:0;box-shadow:inset 0 0 calc(var(--ms-space-7) + var(--ms-space-5)) calc(var(--ms-border-w) * 5.0) var(--ms-danger);transition:opacity var(--ms-slow)}
 #screen.hurt #lowhp{opacity:.72}
 @keyframes beat{50%{opacity:.25}}
@@ -87,6 +89,10 @@ h2{margin:var(--ms-space-2) 0 var(--ms-space-3);font:var(--ms-display-s) var(--m
 .clock{font:var(--ms-body-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-text-quiet);font-variant-numeric:tabular-nums}
 .score{font:var(--ms-body-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-text-quiet);margin-top:var(--ms-border-w)}
 .score b{color:var(--ms-text);font-weight:400;font-variant-numeric:tabular-nums}
+.hp{font:var(--ms-body-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-text-quiet);margin-top:var(--ms-border-w);font-variant-numeric:tabular-nums}
+.hp b{color:var(--ms-text);font-weight:400}
+.hp small{font-size:inherit;color:var(--ms-text-quiet)}
+.hp.low b{animation:beat var(--ms-moment) ease-in-out infinite}
 .slots{display:flex;gap:var(--ms-space-1);margin-top:var(--ms-space-2)}
 .slot{width:var(--ms-title);height:var(--ms-title);border-radius:var(--ms-radius-s);background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-border);position:relative}
 .hud-right{display:flex;align-items:center;gap:var(--ms-space-2)}
@@ -168,7 +174,9 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 #beacon,#herohp{position:absolute;transform:translate(-50%,-50%)}
 #beacon{width:var(--diameter);height:calc(var(--diameter) * .64);border-radius:50%;border:var(--ms-border-w-strong) solid var(--ms-accent);box-shadow:0 0 0 var(--ms-border-w) var(--ms-scrim);clip-path:polygon(0 0,25% 0,25% 50%,75% 50%,75% 0,100% 0,100% 100%,0 100%)}
 #herohp{top:calc(var(--diameter) * .32 + var(--ms-space-2));height:var(--ms-space-2);width:calc(var(--ms-touch) + var(--ms-space-3));background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-bg);border-radius:var(--ms-radius-s)}
-#herohp i{display:block;height:100%;transform-origin:left;background:var(--ms-ok);transition:transform var(--ms-base)}
+#herohp i{display:block;height:100%;transform-origin:left;background:var(--ms-text);transition:transform var(--ms-base)}
+/* Cream fill with navy notches: reads by brightness and count, not hue (colorblind-safe). */
+#herohp::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--notch,100%) - var(--ms-border-w) / 2),var(--ms-bg) calc(var(--notch,100%) - var(--ms-border-w) / 2) var(--notch,100%))}
 #stick{left:0;top:0}#stick i{left:50%;top:50%}
 #stick,#stick i{position:absolute;pointer-events:none;border-radius:50%;width:calc(2 * var(--ms-touch));height:calc(2 * var(--ms-touch));transform:translate(-50%,-50%);background:var(--ms-scrim)}
 #stick i{width:var(--ms-touch);height:var(--ms-touch);background:var(--ms-paper)}
@@ -231,6 +239,8 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 /* Keep the floating stick clear of the lifted ticker. */
 .touch #area{margin-bottom:calc(3 * var(--ms-touch))}
 #hint{bottom:calc(var(--sb) + var(--ms-space-2));margin:0}
+/* Gemini review: on desktop the movement hint sat on the district ticker. Lift the ticker while the hint shows. */
+body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touch)}
 @media(max-height:499px){.touch #area{margin-bottom:0}#rest{left:calc(var(--sl) + 2 * var(--ms-touch))}}
 @media(min-width:1024px){
  .title-top,.title-bottom{width:40%}

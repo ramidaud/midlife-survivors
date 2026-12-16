@@ -38,6 +38,8 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     const stats=OFFICE[kind], years=age-40;
     b.fee=kind==='lateFee';
     b.hp=Math.max(1,Math.round(stats.hp*(1+years*.09)*(1+(hero.level-1)*.10)));
+    const NH=OFFICE.bill.newHire; // New Hire Orientation: softer Bills, so fewer go overdue and split into Late Fees
+    if(kind==='bill'&&hero.newHire&&age<NH.billHpUntilAge)b.hp=Math.min(b.hp,NH.billHp);
     b.speed=Math.round(stats.speed*(1+Math.min(.8,years*.012)));
     b.size=stats.size/OFFICE.bill.size;
     b.radius=body.billRadius*b.size;
