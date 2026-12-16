@@ -32,7 +32,7 @@
   look.setTilt(prefs.tilt);
   const {scene,camera,renderer,bounds}=room;
   const loader=new T.GLTFLoader();
-  const crowdModels=new Map();
+  const crowdModels=new Map(), villainKinds=villainKinds3D(params);
   async function loadCrowd(q) {
     if (!crowdModels.has(q)) {
       const suffix=q==='high'?'-high':'';
@@ -40,6 +40,7 @@
         const glb=await loader.loadAsync('models/'+name+suffix+'.glb');
         return glb.scene.getObjectByProperty('isMesh',true).geometry;
       }));
+      models.villains=await loadVillains3D(loader,villainKinds,q); // Dec 16: Meshy office villains
       crowdModels.set(q,models);
     }
     return crowdModels.get(q);
@@ -572,7 +573,7 @@
     for (const {x,z} of positions.slice(0,n)) {
       const b=reserve.pop();
       b.x=x; b.z=z; b.face=-Math.PI/4+(hero.x-x)*.13;
-      run.init(b,params.get('donut')==='1'?'snackAttack':params.get('spam')==='1'?'spamCall':'bill');
+      run.init(b,params.get('donut')==='1'?'snackAttack':params.get('spam')==='1'?'spamCall':OFFICE[params.get('villain')]?params.get('villain'):'bill');
       bills.push(b);
     }
     pay.textContent='Pay off '+bills.length;

@@ -32,6 +32,7 @@
     document.querySelector('#meter').hidden = key !== 'meter';
     r.shadowMap.autoUpdate = key !== 'shadows';
     P.crowd.mesh.visible = key !== 'bills';
+    if (P.crowd.villains) P.crowd.villains.visible = key !== 'bills';
     P.D.noEvents = key === 'events';
     if (P.room && P.room.setLampsEnabled) P.room.setLampsEnabled(key !== 'lamps');
     P.D.noTilt = key === 'tilt';

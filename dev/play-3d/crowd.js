@@ -1,5 +1,6 @@
 // One shared route map. Flood from Artie's cell only when he crosses a grid line.
-window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
+window.createCrowd = function(room, models, hero, bills, effects) {
+  const [geo,phones,donuts]=models;
   const {scene, bounds, patchCleanFinish, toonSteps} = room;
   // Step 13 Stage B: read through room so the Reorg's rolling desks (bosses.js) count as solid.
   const free=(x,z,r)=>room.free(x,z,r), move=(a,r,dx,dz)=>room.move(a,r,dx,dz);
@@ -69,6 +70,9 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
   group.add(billMesh,phoneMesh,donutMesh);
   if (reactions) reactions.bind(group.children);
   scene.add(group);
+  // Dec 16: Meshy office villains, one textured draw per type (villains.js). Kept outside group,
+  // whose children the title, opening and reactions code index as Bill, phone and donut.
+  const villains=models.villains ? createVillainCrowd(room,models.villains,capacity) : null;
   const M=OFFICE.phoneMotion;
   // The source GLB is already shorter. Normalize before applying the gameplay size.
   const phoneScale=BILL_H/new T.Box3().setFromBufferAttribute(phones.attributes.position).max.y;
@@ -78,6 +82,7 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
   function chase(dt) {
     flood();
     motion.tick(dt);
+    if (villains) villains.tick(dt);
     head.fill(-1);
     for (let i=0;i<bills.length;i++) {
       const b = bills[i];
@@ -172,10 +177,12 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
   function draw(cast=bills) {
     let n=0,m=0,k=0;
     const extra=reactions && cast===bills ? reactions.tails.length : 0;
+    if (villains) villains.begin();
     for (let i=0;i<cast.length+extra;i++) {
       const b=i<cast.length ? cast[i] : reactions.tails[i-cast.length];
       if (b.isBoss) continue; // drawn by bosses.js
       if (i>=cast.length && !reactions.active(b)) continue;
+      if (villains && villains.has(b.kind)) {villains.pose(b,hero,i>=cast.length);continue;}
       const phone=b.kind==='spamCall', snack=b.kind==='snackAttack';
       const slot=snack?k++:phone?m++:n++, target=snack?donutMesh:phone?phoneMesh:billMesh;
       if (snack) donut.pose(slot,b);
@@ -211,6 +218,7 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
     upload(billMesh,gait,n);
     upload(phoneMesh,spam,m);
     upload(donutMesh,donut,k);
+    if (villains) villains.end();
   }
   function upload(batch,motion,count) {
     batch.count=count;
@@ -234,6 +242,7 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
       }
       batch.geometry=next;
     });
+    if (villains && models.villains) villains.setModels(models.villains);
   }
   // An opened age gate frees new floor: rebuild the open map and re-flood (Claude, Dec 14).
   function refresh(reset=false) {
@@ -267,5 +276,5 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
     if (route[dest]>=0 && route[dest]-dest===dest-a) dest=route[dest];
     way.x=xAt(dest); way.z=zAt(dest); return way;
   }
-  return {mesh: group, setModels, draw, chase, refresh, refreshArea, toward, cycle, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
+  return {mesh: group, villains: villains && villains.mesh, setModels, draw, chase, refresh, refreshArea, toward, cycle, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
 };
