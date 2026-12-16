@@ -14,6 +14,12 @@ window.heroSlug3D = function(entry, params) {
   return entry.id === 'officeWorker' && params.get('hero') === 'artie' ? 'artie' : entry.slug;
 };
 
+// Dec 16: the Soccer Dad is the new one-piece Coach, built from a high-detail master (Rami). Both quality
+// levels use its Phone build for now. ?coach=old brings back the first approved model, to compare.
+window.heroModel3D = function(slug, quality, params) {
+  const master = slug === 'coach' && params.get('coach') !== 'old';
+  return 'models/heroes/' + (master ? 'phone/coach-master' : quality + '/' + slug) + '.glb';
+};
 
 // Raises the right arm (upper arm, then forearm) straight up, whatever pose the clip left it in.
 // Bone names are matched loosely: three.js drops the colon from "mixamorig:RightArm".

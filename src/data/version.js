@@ -2,12 +2,19 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.0",
-  displayVersion: "V. 2.55.0",
+  version: "2.55.1",
+  displayVersion: "V. 2.55.1",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 418,
+  build: 419,
   changelog: [
+    {
+      ver: "V. 2.55.1", date: "Dec 16, 2026", title: "New Coach", where: "3D office",
+      teaser: "The Soccer Dad got a new body. Same whistle.",
+      highlights: [
+        "The Soccer Dad in 3D is a new, one-piece model with full fingers and a working face."
+      ]
+    },
     {
       ver: "V. 2.55.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
       teaser: "Four employees, four ways to survive the same office.",
