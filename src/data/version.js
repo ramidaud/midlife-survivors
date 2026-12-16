@@ -2,12 +2,22 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.49.1",
-  displayVersion: "V. 2.49.1",
+  version: "2.49.2",
+  displayVersion: "V. 2.49.2",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 410,
+  build: 411,
   changelog: [
+    {
+      ver: "V. 2.49.2", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
+      teaser: "Orientation week: HR goes easy on you. For now.",
+      highlights: [
+        "New Hire Orientation comes to the 3D office: your first two shifts start with +2 health and softer Bills until 43.",
+        "Your health now shows as a number in the top-left, and the bar under Artie is cream with one notch per hit, so it reads without color.",
+        "A short red edge pulse when you get hit (off with Reduce Motion).",
+        "On desktop the movement tip no longer covers the room joke at the bottom."
+      ]
+    },
     {
       ver: "V. 2.49.1", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
       teaser: "Artie stops knocking politely and starts hammering.",
