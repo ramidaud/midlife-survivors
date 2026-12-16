@@ -16,7 +16,7 @@ for (const kind of kinds) {
   for (const key of Object.keys(data)) {
     if (key==='tint') continue;
     const value=key==='size'?Math.round(data.size*ENEMIES[kind].scale):data[key];
-    assert.equal(value,ENEMIES[kind][key],kind+' '+key);
+    assert.deepEqual(value,ENEMIES[kind][key],kind+' '+key); // deepEqual: bill.newHire is an object
   }
   assert.deepEqual(OFFICE.deaths[kind],DEATHS[kind]);
 }
