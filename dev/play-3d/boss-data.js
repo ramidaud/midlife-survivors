@@ -4,13 +4,13 @@
 OFFICE.bosses={ // Rami: tweak boss numbers here
   // Arrival ages (modes.js midlife). Only "built" bosses arrive; the rest come in Stages B and C.
   ages:{performanceReview:45,newBoss:48,holidayParty:52,theReorg:56,allHands:60},
-  built:['performanceReview','newBoss'],
+  built:['performanceReview','newBoss','holidayParty','theReorg'],
   height:2.1,            // metres on screen (Artie is 1.75). The GLBs are 1.9 m tall.
   hpPerYear:.10, hpPerLevel:.28, // src/data/swarms.js INTENSITY.bossHpPerYear / bossHpPerLevel
   maxWaitYears:3, breather:8,     // BOSS_QUEUE: one boss at a time, then 8 s to open the gift card
   radius:.4,             // metres: what bumps into Artie and what his coffee has to reach
   slowMo:{seconds:.3,scale:.25},  // the defeat beat
-  minTelegraphMs:550, telegraphAgeCutPerYear:4, speedAgeAddPerYear:.012, speedMultCap:1.45, // BOSS_ATTACK_TUNING
+  minTelegraphMs:550, minTelegraphMsArea:750, minTelegraphMsEdgeMarker:900, telegraphAgeCutPerYear:4, speedAgeAddPerYear:.012, speedMultCap:1.45, // BOSS_ATTACK_TUNING
   bonk:{bounceSpeed:260,bounceMs:320,dizzyMs:850,words:['BONK!','OOF!','THUD!','WHO PUT A WALL HERE?','LOAD-BEARING!','NOT IN THE BUDGET']},
   performanceReview:{
     name:'The Performance Review',label:'HR',hp:36,speed:68,damage:2,
@@ -29,12 +29,53 @@ OFFICE.bosses={ // Rami: tweak boss numbers here
       phase2:{atHpFrac:.5,chainCount:3,dashSpeedMult:1.1,walkSpeedMult:1.1,crashEvery:3,crashMs:2000},
       drop:'jolt'}, // he left his spare can (2D: energyDrink)
     swarm:{spawnDelayMult:1.25,packSizeMult:.8,maxOnScreenMult:.8,pauseKinds:['calendarInvite'],pauseEvents:true}
+  },
+  // Stage B (boss-party.js). She leads a conga line of coworkers. While 3 or more dance behind her,
+  // she takes a quarter of your damage: knock them out of line, then punish. Mistletoe circles slow
+  // you for an awkward moment (nothing can hurt you during it). Below half health: Group Hug lunges.
+  holidayParty:{
+    name:'The Holiday Party',label:'PARTY',hp:60,speed:62,damage:2,
+    intro:'She brought a conga line. Break it up to get at her.',
+    attack:{style:'conga',bannerTitle:'MISTLETOE',bannerSub:'Break the conga line to get at her.',
+      telegraphMs:1000,cooldownMs:5200,firstAttackDelayMs:2000,recoverMs:300,
+      conga:{start:6,max:6,joinEveryMs:5000,spacingPx:42,crumbEveryPx:8,waitMs:500,catchUpMult:1.6,leaveLineAtPx:120},
+      shield:{minLine:3,damageMult:.25,tipEveryMs:4000},
+      mistletoe:{zones:2,radius:56,nearMinPx:160,nearMaxPx:240,minAngleDeg:100,edgeGapPx:64,armedMs:2400,
+        slowAltMult:.35,slowAltMs:900,safeAfterMs:400,immuneMs:2500,noFollowUpMs:1500,minGapBetweenFreezesMs:3000,
+        shoveRadius:120,shovePx:80},
+      phase2:{atHpFrac:.5,zones:3,walkSpeed:70,congaMax:8,joinEveryMs:3500,
+        groupHug:{telegraphMs:700,chargeSpeed:300,chargeMaxDist:200,laneWidth:68}},
+      drop:'salad'}, // party platter leftovers
+    swarm:{spawnDelayMult:1.35,packSizeMult:.7,maxOnScreenMult:.7,pauseKinds:['snackAttack','calendarInvite'],pauseEvents:true}
+  },
+  // Stage B (boss-reorg.js). He rolls in his own Hot Desks. Restructure: ghost outlines and arrows show
+  // where desks will slide, then they roll there (never onto you, never boxing you in). New Org Chart:
+  // for a few seconds every new enemy comes from one or two screen edges. Neither hurts; the swarm does.
+  theReorg:{
+    name:'The Reorg',label:'ORG',hp:65,speed:58,damage:2,
+    intro:'He brought his own desks. Keep an exit open.',
+    attack:{style:'reorg',bannerTitle:'RESTRUCTURING',bannerSub:'Desks are moving. Follow the arrows.',
+      cooldownMs:5000,firstAttackDelayMs:2200,recoverMs:300,weights:{restructure:60,orgChart:40},
+      hotDesks:{count:3,scale:.8,placeMinPx:180,placeMaxPx:300,placeTelegraphMs:900,despawnFadeMs:600},
+      restructure:{telegraphMs:1000,moves:2,slideMinPx:128,slideMaxPx:224,slideSpeed:240,
+        playerMarginPx:24,stopShortPx:8,minGapPx:96,gateClearPx:64,reachEdgesMin:2,rerollTries:3},
+      orgChart:{markerLeadMs:1200,durationMs:6000,edges:2},
+      phase2:{atHpFrac:.5,hotDeskCount:4,moves:3,orgChart:{durationMs:8000,edges:1,hopOnce:true}},
+      drop:'pack'}, // everything consolidated (2D: fannyPack)
+    swarm:{spawnDelayMult:1.3,packSizeMult:.75,maxOnScreenMult:.75,pauseKinds:['calendarInvite'],pauseEvents:true}
   }
 };
 // Read by run.js (damage, names, death lines) like any office enemy.
 for (const k of OFFICE.bosses.built) OFFICE[k]={...OFFICE.bosses[k],tint:0xffffff,size:52};
+// The Holiday Party's dancers: ordinary Bills in party colours (2D partyGuest also borrows the Bill art).
+OFFICE.partyGuest={name:'Conga Coworker',label:'',speed:62,hp:8,damage:1,size:34,tint:0x83a89a};
 OFFICE.deaths.performanceReview=["Did not meet expectations in Q3.","Placed on a Performance Improvement Plan.",
   "Asked 'Where do you see yourself in 5 years?' and blanked.","Scheduled for a 'quick sync' with HR and never returned.",
   "Q3 synergy remains undiscussed.","PIP stood for Please Immediately Panic.","Five-year plan loading... error."];
 OFFICE.deaths.newBoss=["Booked into a walking one-on-one at noon.","High-fived into early retirement by a 26-year-old.",
   "You could not match the synergy of a cold-brew habit."];
+OFFICE.deaths.holidayParty=["Swept away by a runaway accounting conga line.","Overheated in a three-ply acrylic reindeer sweater.",
+  "Cornered by the punch bowl for forty-five minutes."];
+OFFICE.deaths.partyGuest=["Conga'd into a corner.","You were the last one on the dance floor.","Someone started the Electric Slide."];
+OFFICE.deaths.theReorg=["Flattened by a brand-new horizontal org chart.","Moved into a cross-functional pod with no chairs.",
+  "Lost in a dotted-line reporting loop until five."];

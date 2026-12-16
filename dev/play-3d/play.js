@@ -208,7 +208,7 @@
     const length=Math.hypot(x,y), px=hero.x,pz=hero.z;
     if (length>view.deadZone) {
       const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
-      const step=hero.speed*jog*run.slow/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow
+      const step=hero.speed*jog*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.pushing=length>view.deadZone;
@@ -413,6 +413,7 @@
   const ping={kind:'groupChat'};
   function hurt(b) {
     if(loot.shield)return false;
+    if(hero.bossSafe>0)return false; // step 13: an awkward mistletoe moment, nobody can hurt you
     // Noise-Cancelling Headphones (weapons-more.js): the bubble eats the hit and pops.
     if(weapons.absorb()){hero.mercy=player.mercy/1000;return false;}
     if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
@@ -744,7 +745,7 @@
   let contextLosses=0;
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
-  window.PLAY={bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

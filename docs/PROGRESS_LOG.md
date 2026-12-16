@@ -3100,3 +3100,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Antigravity painted 40 small pieces for the house dev page with Nano Banana: family photos, Artie through the years, World's Okayest Dad, Live Laugh Lawn, fridge papers, overdue bills, an HOA grass notice, and a fall street outside the window.
 - Claude's review sent it back once: the jokes were too small to read on a phone, the floor clutter had vanished, and the Artie photos didn't look like Artie. Round 2 fixed all of it.
 - Phone still draws the room in 13 calls and stays under 5 MB. Add `?art=old` to compare with the old signs.
+
+## Dec 16: the Holiday Party and the Reorg in 3D (Claude, Codex, Rami)
+- Stage B of the office bosses (V2.50.0). The Holiday Party arrives at 52 with a conga line. While three or more coworkers dance behind her, she shrugs off three quarters of your coffee, so you break the line first.
+- Her mistletoe circles slow you for an awkward moment, but nobody can hurt you during it. Below half health she lunges in for a Group Hug.
+- The Reorg arrives at 56 and rolls in his own Hot Desks (the office's empty desk, rebuilt as one piece). Ghost outlines and arrows show where they'll slide, and they never box you in or block a door. His New Org Chart sends new enemies from marked screen edges.
+- Try it after the merge: midlifesurvivors.com/dev/play-3d/?boss=holidayParty or ?boss=theReorg. Stage C (All-Hands and the Gold Watch) is next.

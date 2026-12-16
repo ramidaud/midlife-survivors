@@ -979,3 +979,6 @@ A sequencer is a loop of 16 slots (one bar of sixteenth notes) where each instru
 ## A state machine (Dec 16, office bosses in 3D)
 A boss is always in exactly one "state": chasing, warning (the telegraph), attacking, recovering or dizzy. Each state has its own small rule for what to do this frame and one or two ways out of it, like "when the warning time runs out, start the charge" or "if the charge hits a wall, go dizzy". That's a state machine. It keeps a fight readable for the player, because the boss can never charge without warning first, and it keeps the code small, because each state only worries about itself.
 
+
+## Wrapping a function (Dec 16, the Reorg's moving desks)
+The office decides what's solid with one question, "is this spot free?", and everything that walks asks it: Artie, the Bills, the bosses, even thrown coffee. The Reorg needed desks that move, but the office map is baked once at load. So instead of rewriting the office, the boss code wraps that question: "is it free in the office, and also not under a rolling desk?" Every walker now respects the desks without any of them changing. It's like putting a sticky note on a form everyone already fills out.

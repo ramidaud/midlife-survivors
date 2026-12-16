@@ -1,5 +1,6 @@
-// Step 13 (Dec 16). The office bosses in 3D, Stage A: the boss system, The Performance Review (45)
-// and Your New Boss (48). Numbers live in OFFICE.bosses (data.js), copied from the 2D files.
+// Step 13 (Dec 16). The office bosses in 3D. Stage A: the boss system, The Performance Review (45)
+// and Your New Boss (48). Stage B: The Holiday Party (52, boss-party.js) and The Reorg (56,
+// boss-reorg.js) plug in through BossStyles. Numbers live in OFFICE.bosses (boss-data.js).
 // A boss borrows one slot from the Bill pool, so coffee, the loadout weapons, PTO Day (which skips
 // it), contact damage and the gift card drop (loot.drop) all treat it like the 2D game does.
 // Models: Meshy + Blender by Codex, approved by Rami on Dec 15 (Phone and High GLBs, baked clips).
@@ -14,6 +15,25 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
   const lines=window.BOSS_ATTACKS||{}; // 2D pep talks, crash line and bonk words (src/data/bosses.js)
   let beaten=[], boss=null, downAt=-Infinity, slowUntil=0;
   const router=run.router;
+
+  // ---------------------------------------------------------------- moving solids (Stage B)
+  // The Reorg's rolling desks. Everything that walks goes through room.free/room.move, so wrapping
+  // them here makes the desks solid for Artie, the crowd, the boss and thrown coffee, without
+  // touching office.js. Anyone a desk ends up on top of may walk out of it.
+  const blockers=[], baseFree=room.free, baseMove=room.move;
+  function blocked(x,z,r) {
+    for (let i=0;i<blockers.length;i++) {
+      const k=blockers[i];
+      if (x+r>k.x0 && x-r<k.x1 && z+r>k.z0 && z-r<k.z1) return true;
+    }
+    return false;
+  }
+  room.free=(x,z,r)=>baseFree(x,z,r) && (!blockers.length || !blocked(x,z,r));
+  room.move=(a,r,dx,dz)=>{
+    if (!blockers.length || blocked(a.x,a.z,r)) return baseMove(a,r,dx,dz);
+    baseMove(a,r,dx && !blocked(a.x+dx,a.z,r) ? dx : 0,0);
+    baseMove(a,r,0,dz && !blocked(a.x,a.z+dz,r) ? dz : 0);
+  };
 
   // ---------------------------------------------------------------- models
   const loads=new Map(), rigs=new Map();
@@ -55,7 +75,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     room.scene.add(root);
     const mixer=new T.AnimationMixer(root), actions={};
     for (const c of g.animations) actions[c.name]=mixer.clipAction(c);
-    for (const n of ['Windup','Hurt','Defeat','Wall bonk','Sugar crash']) if (actions[n]) {
+    for (const n of ['Windup','Hurt','Defeat','Wall bonk','Sugar crash','Mistletoe','Restructure','Redraw']) if (actions[n]) {
       actions[n].setLoop(T.LoopOnce,1); actions[n].clampWhenFinished=true;
     }
     return {root,mixer,actions,meshes,current:null};
@@ -86,6 +106,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     room.scene.add(mesh);
     return {mesh,tex};
   })();
+  function hideLane() {lane.mesh.visible=false;}
   function showLane(b,a,k) {
     const m=lane.mesh;
     m.visible=true; m.position.set(b.x,.03,b.z);
@@ -97,7 +118,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
   // ---------------------------------------------------------------- schedule
   function scaling() {
     const years=Math.max(0,run.age-40);
-    return {tele:ms=>Math.max(B.minTelegraphMs,ms-years*B.telegraphAgeCutPerYear)/1000,
+    return {tele:(ms,floor=B.minTelegraphMs)=>Math.max(floor,ms-years*B.telegraphAgeCutPerYear)/1000,
       speed:Math.min(B.speedMultCap,1+years*B.speedAgeAddPerYear)};
   }
   function due() {
@@ -146,7 +167,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     }
     if (!place(b)) {reserve.push(b); return;}
     const D=B[kind], years=Math.max(0,run.age-40);
-    Object.assign(b,{kind,isBoss:true,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
+    Object.assign(b,{kind,isBoss:true,guard:0,conga:false,tint:null,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
       dying:false,t:0,flash:0,kx:0,kz:0,roll:0,phase:0,stagger:0,lunge:0,hold:0,slowT:0,
       born:run.seconds,radius:B.radius,size:B.radius*2*pixels/OFFICE.bill.size,speed:D.speed,
       popAt:Math.min(2.4,rig.actions.Defeat ? rig.actions.Defeat.getClip().duration : 1.6)});
@@ -155,7 +176,9 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     if (room.reactions) room.reactions.reset(b);
     bills.push(b);
     boss={b,kind,D,rig,a:{state:'chase',next:run.seconds+D.attack.firstAttackDelayMs/1000,announced:false,chains:0,bag:[]},
-      flash:0,hurtAt:-9,phase2:false,downDone:false};
+      flash:0,hurtAt:-9,phase2:false,downDone:false,style:null};
+    const make=(window.BossStyles||{})[D.attack.style];
+    if (make) boss.style=make(ctx);
     rig.root.visible=true; rig.root.position.set(b.x,0,b.z); rig.root.rotation.y=b.face;
     play(rig,'Walking',0);
     run.setHold(D.swarm);
@@ -201,20 +224,12 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
   }
   function think(dt) {
     const {b,D,a,rig}=boss, A=D.attack, Sc=scaling();
+    if (boss.style) return boss.style.think(dt); // Stage B styles keep their own clock and phase
     a.t=(a.t||0)+dt;
     boss.phase2=!!A.phase2 && b.hp/b.hpMax<=A.phase2.atHpFrac;
     if (a.state==='chase' || a.state==='recover') {
       if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase';a.next=run.seconds+A.cooldownMs/1000;}
-      // Walk toward Artie along the crowd's route map (around desks, through open doors).
-      const to=crowd.toward(b), dx=to.x-b.x, dz=to.z-b.z, d=Math.hypot(dx,dz);
-      const walk=b.speed*(boss.phase2&&A.phase2.walkSpeedMult||1)*(b.slowT>0&&b.slowBorn===b.born?b.slow:1)*(a.state==='recover'?.5:1);
-      const far=Math.hypot(hero.x-b.x,hero.z-b.z)>B.radius+OFFICE.body.heroRadius;
-      if (d>.01 && far) {
-        const step=walk/pixels*dt;
-        room.move(b,.3,dx/d*step,dz/d*step);
-        b.face=turn(b.face,Math.atan2(dx,dz),dt*6);
-        if (rig.current!==rig.actions.Hurt || !rig.actions.Hurt.isRunning()) play(rig,'Walking');
-      } else play(rig,'Idle');
+      walk(dt,(boss.phase2&&A.phase2.walkSpeedMult||1)*(a.state==='recover'?.5:1));
       if (a.state==='chase' && run.seconds>=a.next && visible(b)) {
         a.left=A.style==='dashChain' ? (boss.phase2 ? A.phase2.chainCount : A.chainCount) : 1;
         startTelegraph(true);
@@ -255,6 +270,19 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
       if (a.t>(a.state==='crash' ? A.phase2.crashMs : A.windedMs)/1000) {a.state='chase';a.next=run.seconds+A.cooldownMs/1000;}
     }
   }
+  // Walk toward Artie along the crowd's route map (around desks, through open doors).
+  function walk(dt,mult=1,clip='Walking',speed=boss.b.speed) {
+    const {b,rig}=boss;
+    const to=crowd.toward(b), dx=to.x-b.x, dz=to.z-b.z, d=Math.hypot(dx,dz);
+    const v=speed*mult*(b.slowT>0&&b.slowBorn===b.born?b.slow:1);
+    const far=Math.hypot(hero.x-b.x,hero.z-b.z)>B.radius+OFFICE.body.heroRadius;
+    if (d>.01 && far) {
+      const step=v/pixels*dt;
+      room.move(b,.3,dx/d*step,dz/d*step);
+      b.face=turn(b.face,Math.atan2(dx,dz),dt*6);
+      if (rig.current!==rig.actions.Hurt || !rig.actions.Hurt.isRunning()) play(rig,clip);
+    } else play(rig,'Idle');
+  }
   function turn(from,to,max) {
     const diff=to-from, d=diff-2*Math.PI*Math.round(diff/(2*Math.PI));
     return from+Math.max(-max,Math.min(max,d));
@@ -272,11 +300,13 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
         achieve('bossKill',{kind:boss.kind});
         router.story('BOSS DOWN',boss.D.name+' is done. Grab the gift card.',run.seconds);
         effects.bossBurst(b.x,b.z);
+        if (boss.style && boss.style.down) boss.style.down();
       }
     } else {
       if (b.flash>boss.flash && run.seconds-boss.hurtAt>2 && boss.a.state==='chase') {boss.hurtAt=run.seconds;play(rig,'Hurt',.08);}
       think(dt);
     }
+    if (boss.style && boss.style.tick) boss.style.tick(dt);
     b.flash-=dt; boss.flash=b.flash; // the crowd's chase counts this down for Bills; the boss counts its own
     b.px=b.x; b.pz=b.z;
     rig.root.position.set(b.x,0,b.z);
@@ -297,6 +327,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     downAt=run.seconds;
   }
   function clear() {
+    if (boss && boss.style && boss.style.end) boss.style.end();
     if (boss) boss.rig.root.visible=false;
     boss=null; lane.mesh.visible=false;
     b_reset();
@@ -323,11 +354,16 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     if (boss) clear(); else b_reset();
     beaten=[]; downAt=-Infinity; slowUntil=0;
   }
+  // What a boss style (boss-party.js, boss-reorg.js) gets to work with.
+  const ctx={T,B,room,loader,hero,bills,reserve,run,crowd,effects,loot,router,lines,pixels,params,
+    blockers,blocked,baseFree,view,visible,scaling,play,walk,turn,showLane,hideLane,
+    get boss(){return boss;}};
   run.attachBosses({save,restore,reset});
   return {tick,finish,begin,reset,
     scale:()=>performance.now()<slowUntil ? B.slowMo.scale : 1,
     get active(){return boss ? boss.kind : null;},
     get beaten(){return beaten.slice();},
     get boss(){return boss ? boss.b : null;},
-    get state(){return boss ? boss.a.state : null;}};
+    get state(){return boss ? boss.a.state : null;},
+    get style(){return boss ? boss.style : null;}, get blockers(){return blockers.length;}};
 };
