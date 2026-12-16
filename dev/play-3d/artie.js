@@ -58,7 +58,7 @@ window.createArtie = function({scene}, game) {
   function act(name) {
     return name === 'Idle' ? idles[idle] : name === 'Level-up' ? level : name === 'Show' ? show : name === 'Task' ? task : actions[name];
   }
-  let current, lastCheer, taskTime = 0, tilt = 0, turn = 0;
+  let current, lastCheer, taskTime = 0, tilt = 0, poundIn = 0, poundStep = 0;
   root.rotation.order = 'YXZ'; // lean in Artie's own frame, then turn
   // Walk and Jog swap at the same foot phase, and warp their cadence through
   // the 0.2 s fade so the planted foot doesn't skate (Codex job 1 notes).
@@ -142,13 +142,14 @@ window.createArtie = function({scene}, game) {
       .1 + .05 * Math.sin(taskTime * 1.6 * 2 * Math.PI);
     tilt += (lean - tilt) * Math.min(1, dt * 18);
     root.rotation.x = tilt;
-    // Task-Pound: the knocking shoulder turns into the wall (about 46 degrees), which also swings the
-    // mug arm back so the mug clears the drywall, and he stands a fist from the panel face.
+    // Task-Pound (round 2) swings overhead and keeps the mug tucked, so he squares up to the wall and
+    // steps in until his fist meets the panel (0.30 m from the face). The step eases in over the
+    // clip's crossfade, so the Walk/Idle mug never pokes into the drywall on the way.
     const pound = hero.task === 'pound' && tasks.pound && !hero.walking;
-    turn += ((pound ? -.8 : 0) - turn) * Math.min(1, dt * 14);
-    root.rotation.y += turn;
-    if (pound) {
-      const shift = Math.max(-.2, Math.min(.2, (hero.poundGap ?? .37) - .37));
+    poundIn = pound ? Math.min(1, poundIn + dt * 4) : Math.max(0, poundIn - dt * 6);
+    if (pound) poundStep = Math.max(-.2, Math.min(.2, (hero.poundGap ?? .30) - .30));
+    if (poundIn > 0) { // eases back out too, so letting go doesn't pop him 13 cm backwards
+      const shift = poundStep * poundIn * poundIn;
       root.position.x += Math.sin(hero.face) * shift; root.position.z += Math.cos(hero.face) * shift;
     }
     root.position.x += Math.sin(hero.face) * tilt * .35;

@@ -46,7 +46,7 @@
   }
   // Step 8. Reuse downloaded kit, prop and desk buffers for the close shot.
   T.Cache.enabled=true;
-  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb?moves=20'),
+  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb?moves=21'),
     loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
   const lootArt=await createLootArt(room,loader,quality);
   const resetGates=captureDoors(room);

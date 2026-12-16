@@ -3091,3 +3091,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - While a boss is up the swarm thins and swarm events and new errands wait, like 2D. A boss you beat stays beaten after resume.
 - Try it now: midlifesurvivors.com/dev/play-3d/?boss=all (after the merge). The other four bosses come in Stages B and C.
 
+
+## Dec 16: the overhead wall pound (Claude, Codex, Rami)
+- Codex redid Task-Pound: fist raised overhead, weight drops into the hit, mug tucked within a quarter meter. It reads from behind, where the camera sits.
+- Claude wired it in (V2.49.1) and took out the old 46 degree shoulder turn, since the mug no longer reaches the wall. Artie now squares up to the panel.
