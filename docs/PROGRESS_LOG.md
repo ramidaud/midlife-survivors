@@ -3127,3 +3127,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Option A from the start-page options (Rami's pick, Dec 15) is now on the 3D title: a dial under the employee picker, ages 40 to retirement (V2.53.1).
 - Dragging it grows the waiting crowd from 11 to 40 and pulls the camera up and back. Boss pins and lines come straight from the boss data, so new bosses show up by themselves.
 - Left alone for 7 seconds it plays a life slowly, then rewinds. Arrow keys and a controller's left/right turn it when it has focus. Hidden on phones held sideways. Every shift still starts at 40.
+
+## Dec 16: the All-Hands and the Gold Watch in 3D (Claude, Codex, Rami)
+- Stage C of the office bosses (V2.54.0), so all six office bosses are now in the 3D game. The Quarterly All-Hands arrives at 60 with his own screen and lectern. He clicks through bar, pie and line-graph slides drawn on the floor, and below half health two Q&A spotlights follow you.
+- The Gold Watch floats in 1.5 years before your retirement and can't be beaten. Its hands sweep the floor (only the leading edge hurts), the alarm rings out with a gap at 12, and loose gears bounce around the screen. Your coffee winds it back.
+- Reach retirement with it ticking and the hands stop at 5:00: a short clock-out beat, then the Retirement screen with the bonus and the Five O'Clock achievements.
+- Phone stays under 40 draw calls in both fights (37 at most). Try it: midlifesurvivors.com/dev/play-3d/?boss=allHands or ?boss=goldWatch&age=63.4. Next: Rami's milestone iPhone diag for all six bosses.

@@ -303,6 +303,8 @@
   // Step 13: the office bosses (bosses.js). They borrow a Bill slot, so weapons and the gift card drop just work.
   const bosses=createBosses({room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve:career.achieve,params,test,
     getQuality:()=>quality,view:()=>({cx,cz}),
+    // Stage C: a slide or a clock hand hits like a Bill would (same mercy window), with the attack's own damage.
+    hurt:(kind,damage)=>hero.mercy<=0 && ui.running && hurt({kind,attackDamage:damage}),
     visible(b){
       const dx=b.px-cx,dz=b.pz-cz;
       const y=(dz-dx)*S*sin+(body.hero*.44-body.bill*b.size*.5)*cos;
@@ -620,7 +622,7 @@
     elapsed+=dt;
     aim(dt);
     // Step 6: run.tick opens doors and refreshes routes before retirement.
-    if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
+    if (run.tick(activeSeconds,spawnBill)) {if (!bosses.clockOut(dt)) showChoices(true); return;} // the Watch stops at 5:00 first
     loot.tick(activeSeconds);
     if(!ui.running)return;
     crowd.chase(dt); bosses.tick(dt); combat(dt);

@@ -48,7 +48,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop;
     b.stagger=0; b.lunge=0;
     b.ghost=b.typing=b.ringing=false;
-    b.conga=false; b.tint=null; b.guard=0; // step 13: a recycled conga dancer or boss slot starts clean
+    b.conga=false; b.tint=null; b.guard=0; b.unbeatable=false; b.wind=null; b.attackDamage=undefined; // step 13: a recycled conga dancer or boss slot starts clean
     b.charge=kind==='calendarInvite';
     b.spent=false;b.offset=b.phase*2*Math.PI;
     b.life=0; b.stride=b.speed;
@@ -218,7 +218,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     for(let i=0;i<pack;i++)spawnBill(false,roll());
   }
   return {save,restore,repopulate,router,
-    attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, setSides(s){sides=s;}, get sides(){return sides;}, get start(){return start;},
+    attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, setSides(s){sides=s;}, get sides(){return sides;}, get start(){return start;}, get endAge(){return endAge;},
    get ledger(){return ledger;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
     get seconds(){return seconds;},get paid(){return paid;},
     get score(){return Math.round((age-start)*1000+points+5*(ledger.total+ledger.tapered)+(hero.score||0)+(age>=endAge?25000:0));},
@@ -238,7 +238,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     get slow(){return seconds<slowUntil ? OFFICE.snackAttack.slowFactor : 1;},
     damage(b){
       if (b.kind==='snackAttack') slowUntil=seconds+OFFICE.snackAttack.slowDurationMs/1000;
-      return OFFICE[b.kind].damage+Math.round(curve(I.hitDamageByAge));
+      return (b.attackDamage??OFFICE[b.kind].damage)+Math.round(curve(I.hitDamageByAge)); // step 13: a boss attack names its own damage
     },
     pay(b){
       achieve('kill',{kind:b.kind});
