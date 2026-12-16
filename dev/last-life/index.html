@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10142A">
+<title>Last Life trailer: tell us what you think</title>
+  <!-- DEV-SHARE start (devlog/scripts/dev_share_tags.py) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Midlife Survivors">
+  <meta property="og:title" content="Last Life trailer: tell us what you think">
+  <meta property="og:description" content="Test pages for the 3D game, rooms and cast. Unfinished on purpose.">
+  <meta property="og:url" content="https://midlifesurvivors.com/dev/last-life/">
+  <meta property="og:image" content="https://midlifesurvivors.com/assets/share/dev.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The 3D office bullpen mid-run: Artie in orange slacks surrounded by a swarm of Bills, spam phones and donuts between the desks.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Last Life trailer: tell us what you think">
+  <meta name="twitter:description" content="Test pages for the 3D game, rooms and cast. Unfinished on purpose.">
+  <meta name="twitter:image" content="https://midlifesurvivors.com/assets/share/dev.jpg">
+  <meta name="twitter:image:alt" content="The 3D office bullpen mid-run: Artie in orange slacks surrounded by a swarm of Bills, spam phones and donuts between the desks.">
+  <!-- DEV-SHARE end -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../title-3d/ms-tokens.css">
+<style>
+@font-face{font-family:Silkscreen;src:url(../title-3d/Silkscreen-Regular.ttf)}
+@font-face{font-family:'Atkinson Hyperlegible';src:url(../title-3d/atkinson-hyperlegible-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:'Atkinson Hyperlegible';src:url(../title-3d/atkinson-hyperlegible-latin-700-normal.woff2);font-weight:700}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ms-bg);color:var(--ms-text);font:var(--ms-body)/1.5 var(--ms-font-read)}
+main{max-width:1040px;margin:0 auto;padding:var(--ms-space-5) var(--ms-space-4) var(--ms-space-7);display:grid;gap:var(--ms-space-6);grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){main{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}.film{position:sticky;top:var(--ms-space-4)}}
+.tag{font:var(--ms-label-m) var(--ms-font-label);text-transform:uppercase;color:var(--ms-paper);margin:0 0 var(--ms-space-2)}
+h1{font:700 var(--ms-display-l)/1.1 var(--ms-font-read);margin:0 0 var(--ms-space-3)}
+p{margin:0 0 var(--ms-space-3)}
+.quiet{color:var(--ms-text-quiet)}
+video{display:block;width:100%;max-height:82vh;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:var(--ms-radius-l);box-shadow:var(--ms-shadow-card)}
+form{background:var(--ms-surface);border:var(--ms-border-w) solid var(--ms-raised);border-radius:var(--ms-radius-l);padding:var(--ms-space-5);display:grid;gap:var(--ms-space-5)}
+fieldset{border:0;margin:0;padding:0}
+legend,label.q{display:block;font-weight:700;margin-bottom:var(--ms-space-2)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--ms-space-2)}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label{min-height:var(--ms-touch);display:inline-flex;align-items:center;padding:0 var(--ms-space-4);border:var(--ms-border-w) solid var(--ms-border);border-radius:var(--ms-radius-m);cursor:pointer}
+.chips input:checked+label{background:var(--ms-ok);border-color:var(--ms-ok);color:var(--ms-bg);font-weight:700}
+.chips input:focus-visible+label{outline:3px solid var(--ms-paper);outline-offset:2px}
+textarea,input[type=text]{width:100%;font:16px/1.4 var(--ms-font-read);color:var(--ms-text);background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-raised);border-radius:var(--ms-radius-m);padding:var(--ms-space-3);min-height:var(--ms-touch)}
+textarea{min-height:96px;resize:vertical}
+textarea:focus,input:focus{outline:3px solid var(--ms-border);outline-offset:1px}
+button{min-height:var(--ms-touch-primary);font:var(--ms-label-l) var(--ms-font-label);text-transform:uppercase;background:var(--ms-accent);color:var(--ms-bg);border:0;border-radius:var(--ms-radius-m);padding:0 var(--ms-space-5);cursor:pointer;box-shadow:var(--ms-shadow-button)}
+button:disabled{opacity:.6;cursor:wait}
+#msg{min-height:1.5em;margin:0}
+#msg.bad{color:var(--ms-paper)}
+.done{background:var(--ms-surface);border:var(--ms-border-w) solid var(--ms-ok);border-radius:var(--ms-radius-l);padding:var(--ms-space-5)}
+.done[hidden],form[hidden]{display:none}
+a{color:var(--ms-paper)}
+</style>
+</head>
+<body>
+<main>
+  <section class="film">
+    <video id="vid" controls playsinline preload="metadata" poster="poster.jpg">
+      <source src="last-life-pass2.mp4" type="video/mp4">
+    </video>
+  </section>
+  <section>
+    <p class="tag">Trailer feedback</p>
+    <h1>Last Life, pass 2</h1>
+    <p>A 23-second trailer for Midlife Survivors, a game about surviving your 40s, 50s and 60s. Watch it with sound on, then tell me what you honestly think. Two minutes, tops.</p>
+    <p class="quiet">Rough is fine. Short answers are great.</p>
+
+    <form id="f" novalidate>
+      <fieldset>
+        <legend>How did it land overall?</legend>
+        <div class="chips" id="rating"></div>
+      </fieldset>
+      <fieldset>
+        <legend>After watching, would you try the game?</legend>
+        <div class="chips" id="play"></div>
+      </fieldset>
+      <div><label class="q" for="liked">What moment stuck with you?</label>
+        <textarea id="liked" maxlength="2000"></textarea></div>
+      <div><label class="q" for="confused">Anything confusing, slow or off?</label>
+        <textarea id="confused" maxlength="2000"></textarea></div>
+      <div><label class="q" for="other">Anything else? (music, jokes, ending, length)</label>
+        <textarea id="other" maxlength="2000"></textarea></div>
+      <div><label class="q" for="name">Your name (optional)</label>
+        <input type="text" id="name" maxlength="80" autocomplete="name"></div>
+      <div><button type="submit" id="send">Send feedback</button></div>
+      <p id="msg" role="status"></p>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <p class="tag">Got it</p>
+      <p><strong>Thank you.</strong> Your notes go straight into the next cut.</p>
+      <p>Want to see where it's headed? <a href="https://midlifesurvivors.com/">Play the game free</a>.</p>
+    </div>
+  </section>
+</main>
+<script src="../../src/data/leaderboard.js"></script>
+<script>
+{
+  const VIDEO = "last-life-pass2";
+  const RATINGS = [["1","Not for me"],["2","Meh"],["3","Pretty good"],["4","Really good"],["5","Loved it"]];
+  const PLAY = [["yes","Yes"],["maybe","Maybe"],["no","No"]];
+  const chips = (id, name, list) => {
+    document.getElementById(id).innerHTML = list.map(([v, t]) =>
+      `<input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${t}</label>`).join("");
+  };
+  chips("rating", "rating", RATINGS);
+  chips("play", "play", PLAY);
+
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  let voter = store.get("ms-voter-id");
+  if (!voter) { voter = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); store.set("ms-voter-id", voter); }
+
+  const f = document.getElementById("f"), msg = document.getElementById("msg"), send = document.getElementById("send");
+  const vid = document.getElementById("vid");
+  let watched = 0;
+  vid.addEventListener("timeupdate", () => { watched = Math.max(watched, vid.currentTime); });
+  const val = id => document.getElementById(id).value.trim();
+  const pick = n => (f.querySelector(`input[name=${n}]:checked`) || {}).value || null;
+
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const row = {
+      video: VIDEO, voter,
+      rating: pick("rating") ? Number(pick("rating")) : null,
+      would_play: pick("play"),
+      liked: val("liked") || null, confused: val("confused") || null, other: val("other") || null,
+      name: val("name") || null,
+      watched_s: Math.round(watched),
+      device: innerWidth < 600 ? "phone" : innerWidth < 1024 ? "tablet" : "desktop"
+    };
+    if (!row.rating && !row.would_play && !row.liked && !row.confused && !row.other) {
+      msg.className = "bad"; msg.textContent = "Pick a rating or write a line first."; return;
+    }
+    const L = window.LEADERBOARD;
+    if (!L || !L.supabaseUrl) { msg.className = "bad"; msg.textContent = "Couldn't reach the feedback box. Try again in a minute."; return; }
+    const h = { apikey: L.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" };
+    if (!String(L.supabaseAnonKey).startsWith("sb_")) h.Authorization = "Bearer " + L.supabaseAnonKey;
+    send.disabled = true; msg.className = ""; msg.textContent = "Sending...";
+    try {
+      const r = await fetch(`${L.supabaseUrl}/rest/v1/trailer_feedback`, { method: "POST", headers: h, body: JSON.stringify(row) });
+      if (!r.ok) throw new Error(r.status);
+      f.hidden = true; document.getElementById("done").hidden = false;
+    } catch (err) {
+      msg.className = "bad"; msg.textContent = "That didn't send. Check your connection and tap Send again.";
+      send.disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>
