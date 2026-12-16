@@ -1324,7 +1324,7 @@ window.createOffice = function(stage, quality) {
     if (!g || !g.breach || g.open || g._opening || g.hp <= 0) return false;
     g.hp -= amount;
     const vis = breachVisuals.get(g.id);
-    if (vis) vis.shake = 0.16;
+    if (vis) { vis.shake = 0.16; if (amount >= 2) vis.bump = 0.2; } // a fist knock also dents it in
     if (g.hp > 0) return false;
     g.hp = 0;
     g._opening = true;
@@ -1348,6 +1348,9 @@ window.createOffice = function(stage, quality) {
     }
     vis.shake = Math.max(0, vis.shake - dt);
     vis.panel.position.x = vis.shake > 0 ? Math.sin(vis.shake * 140) * 0.035 : 0;
+    vis.bump = Math.max(0, (vis.bump || 0) - dt);
+    vis.panel.position.z = vis.bump > 0 ? Math.sin(vis.bump / 0.2 * Math.PI) * 0.05 * (g._knockSide || 1) : 0;
+    vis.panel.scale.y = 1 - (vis.bump > 0.12 ? 0.025 : 0);
   }
 
   // ---------------------------------------------------------------- build 6 real animated age-gated doors
