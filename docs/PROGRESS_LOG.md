@@ -3122,3 +3122,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Codex made all seven office villains in Meshy (V2 after one fix round, 210 credits). Rami approved them for the game.
 - Step 1 (V2.53.0): Late Fee now draws as its own model instead of a tinted Bill. It scurries, and hops in to stamp when it's close. One draw for every Late Fee on screen, same crowd cost as Swarm Bill.
 - The other six come one at a time. Preview them all now with `?villains=all`; `?villains=old` turns them off.
+
+## Dec 16: the Life Dial on the real 3D title (Claude, Rami)
+- Option A from the start-page options (Rami's pick, Dec 15) is now on the 3D title: a dial under the employee picker, ages 40 to retirement (V2.53.1).
+- Dragging it grows the waiting crowd from 11 to 40 and pulls the camera up and back. Boss pins and lines come straight from the boss data, so new bosses show up by themselves.
+- Left alone for 7 seconds it plays a life slowly, then rewinds. Arrow keys and a controller's left/right turn it when it has focus. Hidden on phones held sideways. Every shift still starts at 40.

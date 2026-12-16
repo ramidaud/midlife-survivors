@@ -15,6 +15,9 @@ function titleMenu(app, stage, prefs) {
     ${id?'<span class="chev"></span>':''}</button>`;
   let shifts=0,oldest=40,best=0,coins=0,earned=0,source,employee=0,career=null;
   let saves,saved;
+  // Life Dial (Dec 16). Only plays itself while no sheet is open.
+  const dial=window.titleDial?titleDial(app,stage,prefs,()=>sheet.hidden&&app.classList.contains('on')):null;
+  dial?.init();
   function refresh(){
     saved=saves?.read();
     const label=saved?'Age '+Math.floor(saved.run.age)+' · Level '+saved.hero.level:'No saved shift';
@@ -28,6 +31,7 @@ function titleMenu(app, stage, prefs) {
       // The dot means something is affordable right now.
       $('#shop-dot').hidden=!META_SHOP.some(i=>!shopItemLocked(i,m)&&(m.ranks[i.id]||0)<i.maxRank&&shopPrice(i,m)<=coins);
     } else $('#shop-dot').hidden=true;
+    if(career&&window.retirementAge)dial?.setMax(retirementAge(career.latest()));
     $('#f-badge').textContent=oldest;
     $('#f-hello').textContent=saved||shifts||best?'Welcome back.':'Welcome, new hire.';
     $('#f-sub').textContent=saved?label:shifts+' shifts · best '+fmt(best);
@@ -103,7 +107,7 @@ function titleMenu(app, stage, prefs) {
   }
   let start;
   app.addEventListener('pointerdown',e=>{
-    start=sheet.hidden&&!e.target.closest('button,a,#file-panel')?e:null;
+    start=sheet.hidden&&!e.target.closest('button,a,#file-panel,#dial')?e:null;
   });
   app.addEventListener('pointerup',e=>{
     if(!start||stage.busy)return;
@@ -136,10 +140,11 @@ function titleMenu(app, stage, prefs) {
     if(stage.busy){stage.skip();return;}
     if(key==='back')return close();
     if(key==='accept')return document.activeElement?.click();
-    if(sheet.hidden&&Math.abs(key)===2)return pick(Math.sign(key));
-    const list=all((sheet.hidden?'':'#sheet ')+':is(button:not(:disabled),a,.record)').filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
+    // Left and right turn the dial while it has focus, otherwise they change the employee.
+    if(sheet.hidden&&Math.abs(key)===2)return document.activeElement===dial?.el?dial.step(Math.sign(key)):pick(Math.sign(key));
+    const list=all((sheet.hidden?':is(button:not(:disabled),a,#dial)':'#sheet :is(button:not(:disabled),a,.record)')).filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
     list[(list.indexOf(document.activeElement)+Math.sign(key)+list.length)%list.length]?.focus();
   }
-  return {control,refresh,close,reset(){close();pick(stage.current-employee);},
+  return {control,refresh,close,reset(){close();dial?.reset();pick(stage.current-employee);},
     useCareer(c,store){career=c;saves=store;refresh();}};
 }
