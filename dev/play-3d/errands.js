@@ -226,7 +226,7 @@ window.createErrands = function({room, crowd, hero, run, bits, camera, params, o
     if (!active) {
       if (forced && !used.length && run.seconds >= 3) { const at = standSpot(spots.get(forced.id)); if (at) start({e: forced, at}); given++; return; }
       if (forced || given >= E.perRun || run.age < E.startAge || run.seconds < nextAt) return;
-      if (run.doors.speaking) return;
+      if (run.doors.speaking || run.hold) return; // step 13: no new errand while a boss is on the floor
       const o = pick();
       if (o) { start(o); given++; }
       else nextAt = run.seconds + 5;

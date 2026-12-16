@@ -3084,3 +3084,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Rami: "doesn't really look like Artie is pounding into the wall at all." He's right. The camera sees Artie's back, and Codex's knock is small and hidden in front of his chest.
 - Quick fix (V2.48.9): each knock now lands as one hit, so the panel jolts and dents in on the beat with a bigger burst of dust, instead of a steady buzz.
 - Real fix goes to Codex: a big overhead hammer-fist that reads from behind, with the mug tucked in (prompt: briefs/codex-artie-pound-v2-PASTE.md).
+
+## Dec 16: the first two office bosses in 3D (Claude, Codex, Rami)
+- Rami approved all six Meshy bosses (made by Codex). Claude checked them: every Phone model is under 6,000 triangles and one draw, High is about 20,000.
+- Stage A is in (V2.49.0): The Performance Review arrives at 45 and Your New Boss at 48, with the 2D numbers, floor warnings, a health bar and a gift card when they go down.
+- While a boss is up the swarm thins and swarm events and new errands wait, like 2D. A boss you beat stays beaten after resume.
+- Try it now: midlifesurvivors.com/dev/play-3d/?boss=all (after the merge). The other four bosses come in Stages B and C.
+

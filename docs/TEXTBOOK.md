@@ -2583,3 +2583,20 @@ At FULL, a small enemy that touches Dale gets shoved away and stands there for a
  buzz      . . . . . . X . . . . . . . . X    phone buzz, from 56
  melody    A . D . E . G E D . C . A . . .    phone chime, from 60
 ```
+
+## Chapter: A state machine (2026-12-16)
+```
+            first attack timer + on screen
+  CHASE ────────────────────────────────▶ WARNING (lane on the floor)
+    ▲                                         │ time's up
+    │ cooldown                                ▼
+  RECOVER ◀────── reached the end ──────── ATTACK (charge / dash)
+    ▲                                         │ ran into a wall
+    │ dizzy over                              ▼
+    └──────────────────────────────────── DIZZY (BONK!)
+```
+| Boss | Warning | Attack | After |
+|---|---|---|---|
+| The Performance Review | 0.7 s lane | one charge | short recover |
+| Your New Boss | 0.65 s, then 0.6 s | 2 dashes (3 below half health) | winded 1.1 s, or a 2 s sugar crash |
+

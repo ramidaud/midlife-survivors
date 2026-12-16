@@ -474,7 +474,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   }
   const gift=createGiftSheet({show,run,effects,prefs,slots,saves});
   return {gift,start(){
-      if(diag||preview||test||params.has('gift')||params.has('loot')||params.has('drink')||params.has('power')||params.get('title')==='0'&&!saves.read())begin();
+      if(diag||preview||test||params.has('gift')||params.has('loot')||params.has('drink')||params.has('power')||params.has('boss')||params.get('title')==='0'&&!saves.read())begin();
       else {show('title');title.open(begin,best());}
     },
     diagnoseTitle(key){

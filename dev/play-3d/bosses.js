@@ -1,0 +1,333 @@
+// Step 13 (Dec 16). The office bosses in 3D, Stage A: the boss system, The Performance Review (45)
+// and Your New Boss (48). Numbers live in OFFICE.bosses (data.js), copied from the 2D files.
+// A boss borrows one slot from the Bill pool, so coffee, the loadout weapons, PTO Day (which skips
+// it), contact damage and the gift card drop (loot.drop) all treat it like the 2D game does.
+// Models: Meshy + Blender by Codex, approved by Rami on Dec 15 (Phone and High GLBs, baked clips).
+window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve,params,
+  getQuality,view,visible,test}) {
+  const T=THREE, B=OFFICE.bosses, {pixels}=OFFICE, S=Math.SQRT1_2, $=s=>document.querySelector(s);
+  const off=!!test || params.get('diag')==='1' || params.get('bosses')==='0';
+  // Dev switch: ?boss=performanceReview (or any built id) arrives 3 s in; ?boss=all runs them back to back.
+  const ask=params.get('boss');
+  const forced=ask==='all' ? B.built.slice() : B.built.includes(ask) ? [ask] : null;
+  const bar=$('#bossbar'), name=bar && bar.querySelector('b'), fill=bar && bar.querySelector('i');
+  const lines=window.BOSS_ATTACKS||{}; // 2D pep talks, crash line and bonk words (src/data/bosses.js)
+  let beaten=[], boss=null, downAt=-Infinity, slowUntil=0;
+  const router=run.router;
+
+  // ---------------------------------------------------------------- models
+  const loads=new Map(), rigs=new Map();
+  const ramp=new T.DataTexture(new Uint8Array([48,156,255]),3,1,T.LuminanceFormat);
+  ramp.minFilter=ramp.magFilter=T.NearestFilter; ramp.needsUpdate=true;
+  function load(kind) {
+    const q=getQuality(), key=kind+'|'+q;
+    if (!loads.has(key)) loads.set(key,loader.loadAsync('models/boss-'+kind+(q==='high'?'-high':'')+'.glb')
+      .then(g=>{rigs.set(key,dress(g));return true;})
+      .catch(e=>{console.error(e);loads.delete(key);return false;}));
+    return rigs.get(key)||null;
+  }
+  // Clean 3D: three hard toon steps and a dark outline, like Artie (ArtieLook.js).
+  function dress(g) {
+    const root=g.scene, meshes=[];
+    root.traverse(o=>{if (o.isMesh) meshes.push(o);});
+    for (const mesh of meshes) {
+      const {map,color,vertexColors}=mesh.material;
+      const skinning=!!mesh.isSkinnedMesh, morphTargets=!!mesh.morphTargetInfluences;
+      mesh.frustumCulled=false; mesh.castShadow=true;
+      mesh.material=new T.MeshToonMaterial({color,map,vertexColors,skinning,morphTargets,gradientMap:ramp,side:T.DoubleSide});
+      mesh.material.onBeforeCompile=sh=>{
+        sh.fragmentShader=sh.fragmentShader.replace('#include <encodings_fragment>','gl_FragColor = LinearTosRGB(gl_FragColor);');
+      };
+      const ink=new T.MeshBasicMaterial({color:0x171c35,side:T.BackSide,skinning,morphTargets});
+      ink.onBeforeCompile=sh=>{
+        sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed += normal * .006;');
+      };
+      const outline=new (skinning?T.SkinnedMesh:T.Mesh)(mesh.geometry,ink);
+      if (skinning) outline.bind(mesh.skeleton,mesh.bindMatrix);
+      if (morphTargets) outline.morphTargetInfluences=mesh.morphTargetInfluences;
+      outline.frustumCulled=false;
+      mesh.add(outline);
+    }
+    root.updateMatrixWorld(true);
+    const box=new T.Box3().setFromObject(root), raw=box.max.y-Math.max(0,box.min.y);
+    root.scale.setScalar(B.height/(raw>.1?raw:1.9));
+    root.visible=false;
+    room.scene.add(root);
+    const mixer=new T.AnimationMixer(root), actions={};
+    for (const c of g.animations) actions[c.name]=mixer.clipAction(c);
+    for (const n of ['Windup','Hurt','Defeat','Wall bonk','Sugar crash']) if (actions[n]) {
+      actions[n].setLoop(T.LoopOnce,1); actions[n].clampWhenFinished=true;
+    }
+    return {root,mixer,actions,meshes,current:null};
+  }
+  function play(rig,name,fade=.15,fit) {
+    const next=rig.actions[name]||rig.actions.Idle;
+    if (!next) return;
+    if (rig.current===next && !fit) return;
+    next.reset(); next.timeScale=fit ? next.getClip().duration/fit : 1;
+    next.play();
+    if (rig.current && rig.current!==next) rig.current.crossFadeTo(next,fade,false);
+    rig.current=next;
+  }
+
+  // ---------------------------------------------------------------- floor warning (walk-through decal)
+  // A flat lane on the floor: no outline, no shadow, never blocks (World rules). One draw while it shows.
+  const lane=(()=>{
+    const c=document.createElement('canvas'); c.width=64; c.height=128;
+    const g=c.getContext('2d');
+    g.fillStyle='rgba(196,92,75,.7)'; g.fillRect(0,0,64,128);      // --ms-danger
+    g.fillStyle='#f2d7a1';                                          // --ms-paper chevron
+    g.beginPath(); g.moveTo(8,40); g.lineTo(32,16); g.lineTo(56,40); g.lineTo(56,58); g.lineTo(32,34); g.lineTo(8,58); g.closePath(); g.fill();
+    g.fillRect(0,0,4,128); g.fillRect(60,0,4,128);
+    const tex=new T.CanvasTexture(c); tex.wrapS=tex.wrapT=T.RepeatWrapping;
+    const geo=new T.PlaneGeometry(1,1); geo.rotateX(-Math.PI/2); geo.translate(0,0,.5); // from the boss forward along +z
+    const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:.6}));
+    mesh.renderOrder=2; mesh.visible=false; mesh.frustumCulled=false;
+    room.scene.add(mesh);
+    return {mesh,tex};
+  })();
+  function showLane(b,a,k) {
+    const m=lane.mesh;
+    m.visible=true; m.position.set(b.x,.03,b.z);
+    m.rotation.y=Math.atan2(a.dx,a.dz); m.scale.set(a.width,1,a.len);
+    lane.tex.repeat.set(1,a.len/a.width/2); lane.tex.offset.y-=.02; // chevrons slide away from the boss
+    m.material.opacity=.3+.55*k*(.75+.25*Math.abs(Math.sin(performance.now()/70)));
+  }
+
+  // ---------------------------------------------------------------- schedule
+  function scaling() {
+    const years=Math.max(0,run.age-40);
+    return {tele:ms=>Math.max(B.minTelegraphMs,ms-years*B.telegraphAgeCutPerYear)/1000,
+      speed:Math.min(B.speedMultCap,1+years*B.speedAgeAddPerYear)};
+  }
+  function due() {
+    if (off || boss) return null;
+    if (forced) {
+      const k=forced.find(k=>!beaten.includes(k));
+      if (k) load(k);
+      return k && run.seconds>=Math.max(3,downAt+3) ? k : null;
+    }
+    for (const k of B.built) {
+      if (beaten.includes(k)) continue;
+      if (run.age>=B.ages[k]-.4) load(k); // fetch the model a few seconds early
+      if (run.age<B.ages[k] || run.seconds-downAt<B.breather) return null;
+      return k;
+    }
+    return null;
+  }
+  // Just off screen, on open floor Artie's crowd can reach, never on top of him.
+  function place(b) {
+    const {camera,bounds}=room, {cx,cz}=view(), el=OFFICE.view.elevation*Math.PI/180;
+    const sin=Math.sin(el), cos=Math.cos(el), pad=.9;
+    for (let n=0;n<160;n++) {
+      let u=Math.random()*2-1, v=Math.random()*2-1;
+      if (n<120) {if (Math.random()<.5) u=Math.sign(u); else v=Math.sign(v);}
+      else {u*=1.6; v*=1.6;}
+      u*=camera.right+pad; v=(v*(camera.top+pad)-OFFICE.body.hero*.44*cos)/sin;
+      b.x=cx+(u-v)*S; b.z=cz+(u+v)*S;
+      if (b.x<bounds.x0||b.x>bounds.x1||b.z<bounds.z0||b.z>bounds.z1) continue;
+      if (Math.hypot(b.x-hero.x,b.z-hero.z)<3 || !room.free(b.x,b.z,.34) || !crowd.reachable(b,.3)) continue;
+      return true;
+    }
+    return false;
+  }
+  function spawn(kind) {
+    const rig=rigs.get(kind+'|'+getQuality()) || [...rigs.entries()].find(([k])=>k.startsWith(kind+'|'))?.[1];
+    if (!rig) return;
+    let b=reserve.pop();
+    if (!b) { // a full floor: the farthest Bill steps out for the boss
+      let far=-1, best=-1;
+      for (let i=0;i<bills.length;i++) {
+        const d=(bills[i].x-hero.x)**2+(bills[i].z-hero.z)**2;
+        if (!bills[i].dying && d>best) {best=d;far=i;}
+      }
+      if (far<0) return;
+      b=bills[far]; bills[far]=bills[bills.length-1]; bills.pop();
+    }
+    if (!place(b)) {reserve.push(b); return;}
+    const D=B[kind], years=Math.max(0,run.age-40);
+    Object.assign(b,{kind,isBoss:true,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
+      dying:false,t:0,flash:0,kx:0,kz:0,roll:0,phase:0,stagger:0,lunge:0,hold:0,slowT:0,
+      born:run.seconds,radius:B.radius,size:B.radius*2*pixels/OFFICE.bill.size,speed:D.speed,
+      popAt:Math.min(2.4,rig.actions.Defeat ? rig.actions.Defeat.getClip().duration : 1.6)});
+    b.hp=b.hpMax=Math.max(1,Math.round(D.hp*(1+Math.max(0,hero.level-1)*B.hpPerLevel)*(1+years*B.hpPerYear)));
+    b.px=b.x; b.pz=b.z; b.face=Math.atan2(hero.x-b.x,hero.z-b.z);
+    if (room.reactions) room.reactions.reset(b);
+    bills.push(b);
+    boss={b,kind,D,rig,a:{state:'chase',next:run.seconds+D.attack.firstAttackDelayMs/1000,announced:false,chains:0,bag:[]},
+      flash:0,hurtAt:-9,phase2:false,downDone:false};
+    rig.root.visible=true; rig.root.position.set(b.x,0,b.z); rig.root.rotation.y=b.face;
+    play(rig,'Walking',0);
+    run.setHold(D.swarm);
+    router.alarm({badge:D.name.toUpperCase(),text:D.intro},run.seconds,true);
+    effects.whoomp();
+    bar.hidden=false; name.textContent=D.name.toUpperCase(); fill.style.transform='scaleX(1)';
+  }
+
+  // ---------------------------------------------------------------- the fight
+  function startTelegraph(first) {
+    const {b,D,a,rig}=boss, A=D.attack, Sc=scaling();
+    a.state='telegraph'; a.t=0;
+    a.dur=Sc.tele(first ? A.telegraphMs : A.chainTelegraphMs||A.telegraphMs);
+    const dx=hero.x-b.x, dz=hero.z-b.z, d=Math.hypot(dx,dz)||1;
+    a.dx=dx/d; a.dz=dz/d; // locked now: no leading, no tracking
+    a.width=A.laneWidth/pixels;
+    const cam=room.camera;
+    a.len=A.style==='charge' ? A.chargeMaxDist/pixels :
+      Math.min(A.dashMaxDist/pixels,A.dashMaxViewFrac*Math.min(2*cam.right,2*cam.top));
+    b.face=Math.atan2(a.dx,a.dz);
+    play(rig,'Windup',.12,a.dur);
+    if (!a.announced) {a.announced=true;router.alarm({badge:A.bannerTitle,text:A.bannerSub},run.seconds,true);}
+    else if (boss.kind==='newBoss') pep();
+  }
+  function pep(text) {
+    const L=lines.newBoss||{}, a=boss.a;
+    if (!text) {
+      if (!a.bag.length) a.bag=(L.pepTalks||["Let's sync!"]).slice().sort(()=>Math.random()-.5);
+      text=a.bag.pop();
+    }
+    router.story('YOUR NEW BOSS',text,run.seconds);
+  }
+  function bonk() {
+    const {b,a,rig,kind}=boss, W=B.bonk, own=(lines[kind]||{}).bonkWords;
+    a.state='stagger'; a.t=0;
+    a.bx=-a.dx*W.bounceSpeed/pixels; a.bz=-a.dz*W.bounceSpeed/pixels;
+    lane.mesh.visible=false;
+    const words=own && Math.random()<.6 ? own : W.words;
+    router.story(B[kind].label,words[Math.floor(Math.random()*words.length)],run.seconds);
+    play(rig,rig.actions['Wall bonk'] ? 'Wall bonk' : 'Hurt',.08);
+    effects.whoomp();
+    for (let i=0;i<5;i++) effects.fragment('paper',b.x+a.dx*.4,b.z+a.dz*.4,(Math.random()-.5)*2-a.dx,(Math.random()-.5)*2-a.dz,Math.random());
+  }
+  function think(dt) {
+    const {b,D,a,rig}=boss, A=D.attack, Sc=scaling();
+    a.t=(a.t||0)+dt;
+    boss.phase2=!!A.phase2 && b.hp/b.hpMax<=A.phase2.atHpFrac;
+    if (a.state==='chase' || a.state==='recover') {
+      if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase';a.next=run.seconds+A.cooldownMs/1000;}
+      // Walk toward Artie along the crowd's route map (around desks, through open doors).
+      const to=crowd.toward(b), dx=to.x-b.x, dz=to.z-b.z, d=Math.hypot(dx,dz);
+      const walk=b.speed*(boss.phase2&&A.phase2.walkSpeedMult||1)*(b.slowT>0&&b.slowBorn===b.born?b.slow:1)*(a.state==='recover'?.5:1);
+      const far=Math.hypot(hero.x-b.x,hero.z-b.z)>B.radius+OFFICE.body.heroRadius;
+      if (d>.01 && far) {
+        const step=walk/pixels*dt;
+        room.move(b,.3,dx/d*step,dz/d*step);
+        b.face=turn(b.face,Math.atan2(dx,dz),dt*6);
+        if (rig.current!==rig.actions.Hurt || !rig.actions.Hurt.isRunning()) play(rig,'Walking');
+      } else play(rig,'Idle');
+      if (a.state==='chase' && run.seconds>=a.next && visible(b)) {
+        a.left=A.style==='dashChain' ? (boss.phase2 ? A.phase2.chainCount : A.chainCount) : 1;
+        startTelegraph(true);
+      }
+    } else if (a.state==='telegraph') {
+      showLane(b,a,Math.min(1,a.t/a.dur));
+      if (a.t>=a.dur) {
+        a.state='attack'; a.t=0; a.sx=b.x; a.sz=b.z;
+        play(rig,A.style==='charge' ? 'Charge' : 'Dash',.06);
+      }
+    } else if (a.state==='attack') {
+      showLane(b,a,1);
+      const spd=(A.style==='charge' ? A.chargeSpeed : A.dashSpeed*(boss.phase2?A.phase2.dashSpeedMult:1))*Sc.speed/pixels;
+      const step=spd*dt, ox=b.x, oz=b.z;
+      room.move(b,.3,a.dx*step,a.dz*step);
+      b.face=Math.atan2(a.dx,a.dz);
+      const went=Math.hypot(b.x-a.sx,b.z-a.sz);
+      // Walls and big furniture stop a charge: bounce back, wobble, then chase again.
+      if (a.t>.06 && Math.hypot(b.x-ox,b.z-oz)<step*.35) {
+        bonk(); if (A.style==='dashChain') a.chains++; return;
+      }
+      const done=A.style==='charge' ? a.t>A.chargeDurationMs/1000 || went>=a.len : went>=a.len || a.t>a.len/spd+.4;
+      if (done) {
+        lane.mesh.visible=false;
+        if (A.style==='charge') {a.state='recover';a.t=0;play(rig,'Walking',.2);return;}
+        if (--a.left>0) {startTelegraph(false);return;}
+        a.chains++;
+        const crash=boss.phase2 && a.chains%A.phase2.crashEvery===0;
+        a.state=crash ? 'crash' : 'winded'; a.t=0;
+        if (crash) {pep((lines.newBoss||{}).crashLine||'Sugar crash. Need a minute.');play(rig,'Sugar crash',.15);}
+        else play(rig,rig.actions['Check phone'] ? 'Check phone' : 'Idle',.15);
+      }
+    } else if (a.state==='stagger') {
+      const W=B.bonk, bounce=W.bounceMs/1000;
+      if (a.t<bounce) {const k=1-a.t/bounce; room.move(b,.3,a.bx*k*dt,a.bz*k*dt);}
+      if (a.t>bounce+W.dizzyMs/1000) {a.state='chase';a.next=run.seconds+A.cooldownMs/1000;}
+    } else if (a.state==='winded' || a.state==='crash') {
+      if (a.t>(a.state==='crash' ? A.phase2.crashMs : A.windedMs)/1000) {a.state='chase';a.next=run.seconds+A.cooldownMs/1000;}
+    }
+  }
+  function turn(from,to,max) {
+    const diff=to-from, d=diff-2*Math.PI*Math.round(diff/(2*Math.PI));
+    return from+Math.max(-max,Math.min(max,d));
+  }
+  function tick(dt) {
+    const k=due();
+    if (k) spawn(k);
+    if (!boss) return;
+    const {b,rig}=boss;
+    if (b.dying) {
+      if (!boss.downDone) { // the defeat beat: a short slow-mo, the crumple, then the gift card
+        boss.downDone=true; lane.mesh.visible=false;
+        slowUntil=performance.now()+B.slowMo.seconds*1000;
+        play(rig,'Defeat',.1);
+        achieve('bossKill',{kind:boss.kind});
+        router.story('BOSS DOWN',boss.D.name+' is done. Grab the gift card.',run.seconds);
+        effects.bossBurst(b.x,b.z);
+      }
+    } else {
+      if (b.flash>boss.flash && run.seconds-boss.hurtAt>2 && boss.a.state==='chase') {boss.hurtAt=run.seconds;play(rig,'Hurt',.08);}
+      think(dt);
+    }
+    b.flash-=dt; boss.flash=b.flash; // the crowd's chase counts this down for Bills; the boss counts its own
+    b.px=b.x; b.pz=b.z;
+    rig.root.position.set(b.x,0,b.z);
+    rig.root.rotation.y=b.face;
+    const glow=b.flash>0 ? .45 : 0;
+    for (const m of rig.meshes) m.material.emissive.setScalar(glow);
+    rig.mixer.update(dt);
+    fill.style.transform='scaleX('+Math.max(0,b.hp/b.hpMax).toFixed(3)+')';
+    bar.classList.toggle('low',boss.phase2);
+  }
+  // Called by play.js when the boss's slot is recycled (its defeat finished).
+  function finish(b) {
+    if (!boss || boss.b!==b) return;
+    beaten.push(boss.kind);
+    if (boss.D.attack.drop) loot.spawn(boss.D.attack.drop,b.x+.7,b.z-.7);
+    effects.bossBurst(b.x,b.z,true);
+    clear();
+    downAt=run.seconds;
+  }
+  function clear() {
+    if (boss) boss.rig.root.visible=false;
+    boss=null; lane.mesh.visible=false;
+    b_reset();
+  }
+  function b_reset() {
+    bar.hidden=true; bar.classList.remove('low');
+    run.setHold(null);
+  }
+  // Saves (step 11): bosses already beaten stay beaten after resume. A boss you were fighting comes back.
+  function save() {return {beaten:beaten.slice()};}
+  function restore(s,age) {
+    beaten=Array.isArray(s?.beaten) ? s.beaten.filter(k=>B.ages[k]) :
+      Object.keys(B.ages).filter(k=>B.ages[k]<age); // a shift saved before bosses existed
+    downAt=-Infinity; slowUntil=0;
+    if (boss) clear();
+  }
+  // A new shift: bosses before the starting age don't come (2D beginFreshRunAtDecade).
+  function begin(saved) {
+    if (boss) clear();
+    if (!saved) beaten=Object.keys(B.ages).filter(k=>B.ages[k]<run.start);
+    downAt=-Infinity; slowUntil=0;
+  }
+  function reset() {
+    if (boss) clear(); else b_reset();
+    beaten=[]; downAt=-Infinity; slowUntil=0;
+  }
+  run.attachBosses({save,restore,reset});
+  return {tick,finish,begin,reset,
+    scale:()=>performance.now()<slowUntil ? B.slowMo.scale : 1,
+    get active(){return boss ? boss.kind : null;},
+    get beaten(){return beaten.slice();},
+    get boss(){return boss ? boss.b : null;},
+    get state(){return boss ? boss.a.state : null;}};
+};

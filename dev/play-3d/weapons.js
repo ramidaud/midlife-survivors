@@ -39,7 +39,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     b.flash=mix.flash;
     if (h.checkedOff>0) damage*=OFFICE_ERRANDS.payoff.damage; // errand CHECKED OFF
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
-    if (kind==='no' && b.hp>0) {
+    if (kind==='no' && b.hp>0 && !b.isBoss) {
       // Step along the collision map so even a capped shove respects walls.
       for (let left=Math.min(520,h.noPush)/pixels;left>0;left-=.1) {
         const step=Math.min(.1,left);
@@ -48,7 +48,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     }
     if (b.hp<=0) {
       run.pay(b); effects.defeat(b); b.kx=dx*2.2; b.kz=dz*2.2;
-    } else if (kind==='joke') {
+    } else if (kind==='joke' && !b.isBoss) {
       b.stagger=.24; b.staggerBorn=b.born;
       b.sx=dx*70/pixels; b.sz=dz*70/pixels;
     } else if (kind!=='no') room.move(b,b.radius,dx*.12,dz*.12);

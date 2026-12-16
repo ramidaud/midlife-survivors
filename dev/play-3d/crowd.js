@@ -79,14 +79,14 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
     head.fill(-1);
     for (let i=0;i<bills.length;i++) {
       const b = bills[i];
-      if (b.dying) continue;
+      if (b.dying || b.isBoss) continue; // step 13: bosses.js moves the boss
       const a = index(b);
       b.cell=a; next[i] = head[a]; head[a] = i;
     }
     const blend = 1-Math.exp(-dt/nav.blend);
     for (let i=0;i<bills.length;i++) {
       const b = bills[i];
-      if (b.dying) continue;
+      if (b.dying || b.isBoss) continue;
       const a = b.cell;
       let dest = route[a];
       if (dest<0) {
@@ -172,6 +172,7 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
     const extra=reactions && cast===bills ? reactions.tails.length : 0;
     for (let i=0;i<cast.length+extra;i++) {
       const b=i<cast.length ? cast[i] : reactions.tails[i-cast.length];
+      if (b.isBoss) continue; // drawn by bosses.js
       if (i>=cast.length && !reactions.active(b)) continue;
       const phone=b.kind==='spamCall', snack=b.kind==='snackAttack';
       const slot=snack?k++:phone?m++:n++, target=snack?donutMesh:phone?phoneMesh:billMesh;
@@ -247,5 +248,15 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
     }
     target = -1; flood();
   }
-  return {mesh: group, setModels, draw, chase, refresh, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
+  // Step 13: the next waypoint toward Artie on the shared route map (bosses walk around desks too).
+  const way={x:0,z:0};
+  function toward(b) {
+    const a=index(b);
+    let dest=route[a];
+    if (dest<0) for (let k=0;k<dirs.length;k++) {const n=a+dirs[k]; if (route[n]>=0 && Math.abs(n%w-a%w)<=1) {dest=n;break;}}
+    if (dest<0 || dest===target || (hero.x-b.x)**2+(hero.z-b.z)**2<cell*cell*4) {way.x=hero.x;way.z=hero.z;return way;}
+    if (route[dest]>=0 && route[dest]-dest===dest-a) dest=route[dest];
+    way.x=xAt(dest); way.z=zAt(dest); return way;
+  }
+  return {mesh: group, setModels, draw, chase, refresh, toward, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
 };
