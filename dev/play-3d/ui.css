@@ -371,3 +371,20 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
 #bossbar i{display:block;height:100%;transform-origin:left;background:var(--ms-paper);transition:transform var(--ms-fast) var(--ms-ease)}
 #bossbar.low{border-color:var(--ms-danger)}#bossbar.low i{background:var(--ms-danger)}
 #bossbar[hidden]{display:none}
+/* Step 13 Stage B: the Reorg's New Org Chart. A Chip on each screen edge where the next enemies come from. */
+.orgchart{position:fixed;inset:0;pointer-events:none;z-index:var(--ms-z-status)}
+.orgchart-chip{position:absolute;display:flex;align-items:center;justify-content:center;gap:var(--ms-space-2)}
+.orgchart-chip[hidden]{display:none}
+.orgchart-chip b{font:var(--ms-label-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-bg);
+  background:var(--ms-paper);border:var(--ms-border-w) solid var(--ms-surface);border-radius:var(--ms-radius-m);
+  box-shadow:var(--ms-shadow-button);padding:var(--ms-space-1) var(--ms-space-2);white-space:nowrap}
+.orgchart-chip i{display:block;width:0;height:0;border:var(--ms-space-3) solid transparent}
+.orgchart-chip.T{top:28%;left:0;right:0}.orgchart-chip.B{bottom:22%;left:0;right:0}
+.orgchart-chip.L{left:var(--ms-space-2);top:0;bottom:0;flex-direction:column}
+.orgchart-chip.R{right:var(--ms-space-2);top:0;bottom:0;flex-direction:column}
+.orgchart-chip.L b,.orgchart-chip.R b{writing-mode:vertical-rl}
+.orgchart-chip.L b{transform:rotate(180deg)}
+.orgchart-chip.T i{border-bottom-color:var(--ms-paper);border-top:0}.orgchart-chip.B i{border-top-color:var(--ms-paper);border-bottom:0}
+.orgchart-chip.L i{border-right-color:var(--ms-paper);border-left:0}.orgchart-chip.R i{border-left-color:var(--ms-paper);border-right:0}
+@media (prefers-reduced-motion:no-preference){.orgchart-chip i{animation:orgchart-blink var(--ms-moment) steps(2) infinite}}
+@keyframes orgchart-blink{50%{opacity:.35}}

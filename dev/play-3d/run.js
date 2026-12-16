@@ -12,7 +12,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   let age=start, seconds=0, paid=0, next=0, wave=0;
   let ledger=createLedger(start,hero);
   // Step 13: while a boss is up the swarm thins (its BOSS_ATTACKS swarm block), events wait.
-  let hold=null, bosses=null;
+  let hold=null, bosses=null, sides=null; // sides: the Reorg's New Org Chart (T, B, L, R screen edges)
   function curve(table) {
     for (let i=1;i<table.length;i++) {
       const a=table[i-1],b=table[i];
@@ -48,6 +48,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop;
     b.stagger=0; b.lunge=0;
     b.ghost=b.typing=b.ringing=false;
+    b.conga=false; b.tint=null; b.guard=0; // step 13: a recycled conga dancer or boss slot starts clean
     b.charge=kind==='calendarInvite';
     b.spent=false;b.offset=b.phase*2*Math.PI;
     b.life=0; b.stride=b.speed;
@@ -90,6 +91,10 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
         let u=Math.random()*2-1,v=Math.random()*2-1;
         if (!visible) {
           if (Math.random()<.5) u=Math.sign(u); else v=Math.sign(v);
+          if (sides) {
+            const s=sides[Math.floor(Math.random()*sides.length)];
+            if (s==='L'||s==='R') {u=s==='L'?-1:1; v=Math.random()*2-1;} else {v=s==='T'?-1:1; u=Math.random()*2-1;} // v=-1 is the top of the screen
+          }
         }
         u*=camera.right+pad;
         v=(v*(camera.top+pad)-body.hero*.44*cos)/sin;
@@ -212,7 +217,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     for(let i=0;i<pack;i++)spawnBill(false,roll());
   }
   return {save,restore,repopulate,router,
-    attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, get start(){return start;},
+    attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, setSides(s){sides=s;}, get sides(){return sides;}, get start(){return start;},
    get ledger(){return ledger;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
     get seconds(){return seconds;},get paid(){return paid;},
     get score(){return Math.round((age-start)*1000+points+5*(ledger.total+ledger.tapered)+(hero.score||0)+(age>=endAge?25000:0));},
@@ -222,7 +227,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       return jokes ? OFFICE[killer].name+' · '+jokes[Math.floor(Math.random()*jokes.length)] : 'You clocked out early.';
     },
     reset(){
-      router.reset();elapsedOffset=0;nextBirthday=41;hold=null;if(bosses)bosses.reset();
+      router.reset();elapsedOffset=0;nextBirthday=41;hold=null;sides=null;if(bosses)bosses.reset();
       age=start=40; ledger=createLedger(start,hero); seconds=paid=next=wave=slowUntil=points=yearPaid=0; year=-1;
       doors=createDoorStories(room,crowd,hero,start,test,diag,router);
       swarms=createSwarms(room,hero,router,achieve);

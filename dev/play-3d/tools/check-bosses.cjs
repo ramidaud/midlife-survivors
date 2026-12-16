@@ -5,6 +5,13 @@ global.window=global;
 for (const f of ['enemies','swarms','deaths','modes','bosses','pickups'])require('../../../src/data/'+f);
 for (const f of ['data','boss-data','benefits','achievements','career','midlife','office-layout','events','run','loot'])require('../'+f);
 const B=OFFICE.bosses, M=RUN_MODES.midlife;
+function same(mine,theirs,path) {
+  for (const key of Object.keys(mine)) {
+    if (!(key in theirs)) continue;
+    if (mine[key] && typeof mine[key]==='object' && !Array.isArray(mine[key])) same(mine[key],theirs[key],path+'.'+key);
+    else assert.deepEqual(mine[key],theirs[key],path+'.'+key);
+  }
+}
 // Ages: modes.js ages override enemies.js spawnAge (Holiday Party 52).
 for (const k of Object.keys(B.ages)) assert.equal(B.ages[k],(M.ages&&M.ages[k])||ENEMIES[k].spawnAge,k+' age');
 assert.deepEqual(Object.keys(B.ages),M.bosses.filter(k=>k in B.ages));
@@ -15,12 +22,21 @@ for (const k of B.built) {
   const D=B[k], E=ENEMIES[k], A=BOSS_ATTACKS[k];
   for (const key of ['name','label','hp','speed','damage']) assert.equal(D[key],E[key],k+' '+key);
   for (const key of ms) if (key in D.attack && key in A) assert.deepEqual(D.attack[key],A[key],k+' '+key);
-  if (A.phase2) for (const key of Object.keys(D.attack.phase2)) assert.equal(D.attack.phase2[key],A.phase2[key],k+' phase2 '+key);
+  if (A.phase2) same(D.attack.phase2,A.phase2,k+' phase2');
+  // Stage B blocks: every number both sides share must match 2D (3D-only keys such as laneWidth are skipped).
+  for (const key of ['conga','shield','mistletoe','hotDesks','restructure','orgChart','weights'])
+    if (D.attack[key] && A[key]) same(D.attack[key],A[key],k+' '+key);
+  if (D.attack.drop) assert.ok(['jolt','salad','pack'].includes(D.attack.drop),k+' drop');
   for (const key of ['spawnDelayMult','packSizeMult','maxOnScreenMult','pauseEvents']) assert.equal(D.swarm[key],(A.swarm||BOSS_ATTACKS.newBoss.swarm)[key],k+' swarm '+key);
-  assert.ok(D.attack.telegraphMs>=BOSS_ATTACK_TUNING.minTelegraphMs,k+' telegraph floor');
+  const tele=D.attack.telegraphMs||D.attack.restructure.telegraphMs;
+  assert.ok(tele>=BOSS_ATTACK_TUNING.minTelegraphMs,k+' telegraph floor');
   assert.equal(OFFICE[k].damage,E.damage); assert.ok(OFFICE.deaths[k].length>=3);
 }
 assert.equal(B.minTelegraphMs,BOSS_ATTACK_TUNING.minTelegraphMs);
+assert.equal(B.minTelegraphMsArea,BOSS_ATTACK_TUNING.minTelegraphMsArea);
+assert.equal(B.minTelegraphMsEdgeMarker,BOSS_ATTACK_TUNING.minTelegraphMsEdgeMarker);
+for (const key of ['hp','speed','damage','size']) assert.equal(OFFICE.partyGuest[key],ENEMIES.partyGuest[key],'partyGuest '+key);
+assert.ok(OFFICE.deaths.partyGuest.length>=3);
 assert.equal(B.hpPerYear,INTENSITY.bossHpPerYear); assert.equal(B.hpPerLevel,INTENSITY.bossHpPerLevel);
 assert.equal(B.breather*1000,BOSS_QUEUE.breatherMs); assert.equal(B.maxWaitYears,BOSS_QUEUE.maxWaitYears);
 // The 2D table's gift tiers for every office boss.
@@ -48,6 +64,19 @@ function makeRun(){
   for (let i=0;i<3000;i++) run.tick(.05,()=>{});
   assert.ok(fired.length>0,'events resume after the boss');
 }
+// The Reorg's New Org Chart: with a side set, every off-screen spawn comes from that screen edge.
+{
+  const {run,bills}=makeRun(), S=Math.SQRT1_2;
+  for (const [side,test] of [['L',u=>u<0],['R',u=>u>0]]) {
+    run.setSides([side]);
+    for (let i=0;i<20;i++) {const b=run.spawnBill(0,0,false,'bill'); assert.ok(test((b.x+b.z)*S),side+' edge');}
+    assert.deepEqual(run.sides,[side]);
+  }
+  run.setSides(null); assert.equal(run.sides,null);
+  // A recycled conga dancer or boss slot starts clean.
+  const b=bills[0]; b.conga=true; b.tint={}; b.guard=.25; run.init(b,'bill');
+  assert.ok(!b.conga && !b.tint && !b.guard,'slot reset');
+}
 // Saves: beaten bosses round-trip through the run checkpoint; an old save skips bosses already passed.
 {
   const {run}=makeRun(); let got=null;
@@ -70,4 +99,4 @@ function makeRun(){
   const gift=loot.floor.find(p=>p.kind==='gift');
   assert.equal(gift.value,1); assert.equal(gift.x,2);
 }
-console.log('Boss ages, 2D stats and attacks, telegraph floor, swarm hold, gift tiers, PTO Day and save round trip passed.');
+console.log('Boss ages, 2D stats and attacks (Stage B blocks too), telegraph floors, swarm hold, spawn edges, slot reset, gift tiers, PTO Day and save round trip passed.');

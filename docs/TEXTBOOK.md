@@ -2630,3 +2630,29 @@ At FULL, a small enemy that touches Dale gets shoved away and stands there for a
 | Soccer Dad / Grad / Cowboy | their Phone or High model, once | weapons, HUD, save, run |
 | Quality switch mid-run | the same hero in the other tier | where they're standing |
 
+## Chapter: Wrapping a function (2026-12-16)
+
+The office has one question that decides what's solid: **"is this spot free?"** Every walker asks it.
+
+```
+   Artie ─┐
+   Bills ─┼──►  room.free(x, z)  ──►  walls? furniture? closed doors?
+  Bosses ─┤
+  Coffee ─┘
+```
+
+The Reorg's desks move, but the office map is built once. So the boss code slips a new layer in front of the old question:
+
+```
+   everyone ──►  room.free (new)  ──►  old room.free  ──►  walls, furniture, doors
+                      │
+                      └──►  under a rolling desk?   ──►  blocked
+```
+
+| Before | After |
+|---|---|
+| Desks are part of the baked map | Desks live in a small list that changes every frame |
+| Moving a desk means rebuilding the office | Moving a desk means changing four numbers |
+| Each walker would need new code | No walker changed at all |
+
+Nothing that asks the question had to learn anything new. That's the trick of wrapping: change the answer in one place, and everyone who asks gets the new answer.

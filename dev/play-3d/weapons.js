@@ -38,6 +38,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     fx.hit(look,b.x,b.z,dx,dz);
     b.flash=mix.flash;
     if (h.checkedOff>0) damage*=OFFICE_ERRANDS.payoff.damage; // errand CHECKED OFF
+    if (b.guard) damage=Math.max(1,Math.round(damage*b.guard)); // step 13: the Holiday Party's conga line soaks 3/4
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
     if (kind==='no' && b.hp>0 && !b.isBoss) {
       // Step along the collision map so even a capped shove respects walls.

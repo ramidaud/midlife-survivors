@@ -3112,3 +3112,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Dad Jokes use the hero's own voice, the last pick is remembered, and a saved shift resumes with the same hero.
 - Still open: which Artie stays (classic rig or Meshy, try `?hero=artie`), each hero's own weapon and habit, and an iPhone check.
 
+## Dec 16: the Holiday Party and the Reorg in 3D (Claude, Codex, Rami)
+- Stage B of the office bosses (V2.52.0). The Holiday Party arrives at 52 with a conga line. While three or more coworkers dance behind her, she shrugs off three quarters of your coffee, so you break the line first.
+- Her mistletoe circles slow you for an awkward moment, but nobody can hurt you during it. Below half health she lunges in for a Group Hug.
+- The Reorg arrives at 56 and rolls in his own Hot Desks (the office's empty desk, rebuilt as one piece). Ghost outlines and arrows show where they'll slide, and they never box you in or block a door. His New Org Chart sends new enemies from marked screen edges.
+- Try it after the merge: midlifesurvivors.com/dev/play-3d/?boss=holidayParty or ?boss=theReorg. Stage C (All-Hands and the Gold Watch) is next.

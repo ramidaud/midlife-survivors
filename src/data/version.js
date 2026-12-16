@@ -2,12 +2,22 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.51.0",
-  displayVersion: "V. 2.51.0",
+  version: "2.52.0",
+  displayVersion: "V. 2.52.0",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 413,
+  build: 414,
   changelog: [
+    {
+      ver: "V. 2.52.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
+      teaser: "The office party has a conga line. Then the desks start moving.",
+      highlights: [
+        "The Holiday Party (age 52) arrives with a conga line of coworkers. While three or more dance behind her, she shrugs off most of your coffee. Break the line, then go for her.",
+        "Mistletoe circles land around you. Step in one and you slow down for an awkward moment, but nothing can hurt you during it.",
+        "The Reorg (age 56) rolls in his own Hot Desks and slides them around the floor. Ghost outlines and arrows show where they land, and they never box you in.",
+        "His New Org Chart sends every new enemy from one or two screen edges for a few seconds. Chips on the edge show where."
+      ]
+    },
     {
       ver: "V. 2.51.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
       teaser: "The cardboard cutouts got real jobs.",

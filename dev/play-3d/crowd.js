@@ -1,6 +1,8 @@
 // One shared route map. Flood from Artie's cell only when he crosses a grid line.
 window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
-  const {scene, bounds, free, move, patchCleanFinish, toonSteps} = room;
+  const {scene, bounds, patchCleanFinish, toonSteps} = room;
+  // Step 13 Stage B: read through room so the Reorg's rolling desks (bosses.js) count as solid.
+  const free=(x,z,r)=>room.free(x,z,r), move=(a,r,dx,dz)=>room.move(a,r,dx,dz);
   const {body, navigation:nav, spawn, pixels} = OFFICE;
   const T = THREE, MAX_BILLS = spawn.max, BILL_H = body.bill, BILL_R = body.billRadius;
   const cell = nav.cell, left = bounds.x0, top = bounds.z0;
@@ -79,14 +81,14 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
     head.fill(-1);
     for (let i=0;i<bills.length;i++) {
       const b = bills[i];
-      if (b.dying || b.isBoss) continue; // step 13: bosses.js moves the boss
+      if (b.dying || b.isBoss || b.conga) continue; // step 13: bosses.js moves the boss and its conga line
       const a = index(b);
       b.cell=a; next[i] = head[a]; head[a] = i;
     }
     const blend = 1-Math.exp(-dt/nav.blend);
     for (let i=0;i<bills.length;i++) {
       const b = bills[i];
-      if (b.dying || b.isBoss) continue;
+      if (b.dying || b.isBoss || b.conga) continue;
       const a = b.cell;
       let dest = route[a];
       if (dest<0) {
@@ -183,7 +185,7 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
         reactions.draw(target,slot,b,(phone?phoneScale:swarmScale)*b.size);
         continue;
       }
-      tint.copy(b.flash>0 ? hit : phone || snack ? white : b.ghost ? ghost : b.typing||b.ringing ? warning : colors[b.kind]);
+      tint.copy(b.flash>0 ? hit : phone || snack ? white : b.ghost ? ghost : b.typing||b.ringing ? warning : b.tint || colors[b.kind] || white);
       if(b.stageTint)tint.multiplyScalar(b.stageTint);
       let scale = (phone?phoneScale:swarmScale)*b.size;
       if (b.dying && !b.fee && !snack) {
@@ -248,6 +250,13 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
     }
     target = -1; flood();
   }
+  // Step 13 Stage B: the Reorg's desks moved. Recheck the cells under a box and re-flood.
+  function refreshArea(x0,z0,x1,z1) {
+    const a0=Math.max(0,Math.floor((x0-BILL_R-left)/cell)), a1=Math.min(w-1,Math.ceil((x1+BILL_R-left)/cell));
+    const c0=Math.max(0,Math.floor((z0-BILL_R-top)/cell)), c1=Math.min(h-1,Math.ceil((z1+BILL_R-top)/cell));
+    for (let z=c0;z<=c1;z++) for (let x=a0;x<=a1;x++) {const i=z*w+x; open[i]=free(xAt(i),zAt(i),BILL_R);}
+    target = -1; flood();
+  }
   // Step 13: the next waypoint toward Artie on the shared route map (bosses walk around desks too).
   const way={x:0,z:0};
   function toward(b) {
@@ -258,5 +267,5 @@ window.createCrowd = function(room, [geo,phones,donuts], hero, bills, effects) {
     if (route[dest]>=0 && route[dest]-dest===dest-a) dest=route[dest];
     way.x=xAt(dest); way.z=zAt(dest); return way;
   }
-  return {mesh: group, setModels, draw, chase, refresh, toward, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
+  return {mesh: group, setModels, draw, chase, refresh, refreshArea, toward, cycle, reachable: (b,r=BILL_R) => route[index(b)]>=0 && free(b.x,b.z,r)};
 };
