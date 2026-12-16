@@ -3117,3 +3117,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Her mistletoe circles slow you for an awkward moment, but nobody can hurt you during it. Below half health she lunges in for a Group Hug.
 - The Reorg arrives at 56 and rolls in his own Hot Desks (the office's empty desk, rebuilt as one piece). Ghost outlines and arrows show where they'll slide, and they never box you in or block a door. His New Org Chart sends new enemies from marked screen edges.
 - Try it after the merge: midlifesurvivors.com/dev/play-3d/?boss=holidayParty or ?boss=theReorg. Stage C (All-Hands and the Gold Watch) is next.
+
+## Dec 16: Late Fee is the first real 3D office villain (Claude, Codex, Rami)
+- Codex made all seven office villains in Meshy (V2 after one fix round, 210 credits). Rami approved them for the game.
+- Step 1 (V2.53.0): Late Fee now draws as its own model instead of a tinted Bill. It scurries, and hops in to stamp when it's close. One draw for every Late Fee on screen, same crowd cost as Swarm Bill.
+- The other six come one at a time. Preview them all now with `?villains=all`; `?villains=old` turns them off.

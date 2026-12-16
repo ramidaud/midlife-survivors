@@ -2,12 +2,20 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.52.0",
-  displayVersion: "V. 2.52.0",
+  version: "2.53.0",
+  displayVersion: "V. 2.53.0",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 414,
+  build: 415,
   changelog: [
+    {
+      ver: "V. 2.53.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
+      teaser: "Late Fee finally looks like itself.",
+      highlights: [
+        "Late Fee is now its own little 3D villain: a torn, furious scrap of paper with a red stamp. It scurries at you, then hops in to stamp when it gets close.",
+        "The other six office villains are on the way, one at a time."
+      ]
+    },
     {
       ver: "V. 2.52.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
       teaser: "The office party has a conga line. Then the desks start moving.",

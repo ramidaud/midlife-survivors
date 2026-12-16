@@ -58,7 +58,8 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   }
   // Maintain the selected 50/50 stress mix even after uneven kills.
   const mixed=test && (params.get('donut')==='1'?'snackAttack':
-    params.get('spam')==='1'?'spamCall':null);
+    params.get('spam')==='1'?'spamCall':
+    OFFICE[params.get('villain')]?params.get('villain'):null); // Dec 16: ?villain=lateFee stress mix
   function kindForSpawn() {
     if (mixed) {
       let count=0;

@@ -52,6 +52,7 @@ function crowdOutline(root,crowd,renderer) {
       if(o.isMesh)Object.assign(o.material,{stencilWrite:true,stencilRef:ref,stencilZPass:T.ReplaceStencilOp});
     };
     crowd.mesh.traverse(mark(1));
+    if(crowd.villains)crowd.villains.traverse(mark(1));
     root.traverse(mark(0));
     Object.assign(ink,{stencilWrite:true,stencilRef:1,stencilFunc:T.EqualStencilFunc,stencilWriteMask:0});
   }
