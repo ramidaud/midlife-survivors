@@ -462,6 +462,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - New CLAUDE.md rule (approved): keep usage light, about 2-3 build sessions a week.
 - Next: Playtest fix pack.
 
+
 ## 2026-10-31: Playtest fix pack (V. 1.20.0) (Claude)
 - Fixed Ben's phone bugs: steering works after Retry, and perks need a second tap to confirm.
 - Dad Joke speaks on unlock or upgrade plus a bonus joke about every 50 seconds; bubbles wrap and sit higher.
@@ -489,15 +490,18 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Separate leaderboards per mode. Rami needs to run `docs/LEADERBOARD_MIDLIFE.sql` once in Supabase.
 - Next: Content drop + discoverable items.
 
+
 ## 2026-10-31: Reload fix (V. 1.21.1) (Claude)
 - Rami: controls sometimes didn't work until a second reload. Couldn't reproduce locally; cause was a cached old page mixing with new code right after updates.
 - Game code now loads through `src/loader.js`, fetched fresh on every visit. Version bumps now change `BUILD` there instead of `?v=` tags.
+
 
 ## 2026-10-31: Content drop + items (V. 1.22.0) (Claude)
 - Floor items: Fanny Pack, Energy Drink, PTO Day. They drop from smashed plants (22%) and rarely from enemies.
 - Boost cards (Leftover Friday Pizza, PTO Day, Fanny Pack, Standing Desk, Focus Block, HR Snacks) fill in when regular perks run out. Annual Checkup capped at 3.
 - Dad Joke uses stage-specific jokes from Rami's design doc; weak lines retired. 50+ new death lines plus a fallback.
 - Next: Achievements (one unlocks Full Life).
+
 
 ## 2026-10-31: Achievements (V. 1.23.0) (Claude)
 - 29 achievements from Rami's design doc, each paying 401(k) coins. Extras > Achievements shows them; new ones pop in the lower third and on Game Over.
@@ -623,6 +627,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Updated the About lead and share images to the new versioned PNG. Checked desktop rendering, exact 1536x1024 dimensions, phone fit without overflow and clean browser logs. Saved the complete edit prompt and page proof.
 - Moved Buy the Dev a Coffee from Extras to the main menu (cream button next to Devlog). V. 1.28.7.
 
+
 ## 2026-11-01: Restore preferred bio portrait, V. 1.28.8 (Codex)
 - Rami preferred the first studio portrait. Restored v1 on the About page and its social-preview metadata; both revisions remain saved.
 - Returning to the visual handoff. Only Bill's walking sheet is generated from Batch 1; nine enemy sheets and the Group Chat projectile remain. Next object is Late Fee.
@@ -658,6 +663,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Rami moved to the Claude Max plan. CLAUDE.md usage rule updated: normal sessions, full laptop/phone tests. Enemy art integration handed to ChatGPT.
 - Added a pixel-art version of the twins photo to post 05 (hospital wristband hidden).
 
+
 ## 2026-11-01: Hero and Corporate Campus in the main game, V. 1.28.13 (Codex)
 - Rami pointed out that the approved hero and office were still confined to the Art Room. Integrated all three four-direction walking sheets and the seven-area Corporate Campus into normal play.
 - Office sections repeat through a nine-section pool, keeping exploration open-ended. Desk variants, printer/cabinet/plant art, carpets, wood routes, chair mats, wear, paper trails and contact shadows now appear in combat. The old mezzanines are replaced by the approved ground-floor layout.
@@ -667,6 +673,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 
 ## 2026-11-01: Discord community, V. 1.28.14
 - Discord is live (discord.gg/E6N9j5tZe): linked in the devlog follow boxes, footers, About page, coffee post and the game's Extras. V. 1.28.14.
+
 
 ## 2026-11-01: Simplified twins portrait in coffee post, V. 1.28.15 (Codex)
 - Replaced the older twins illustration after the birth announcement in post 05's Why now section with Rami's simplified pixel-art revision. The previous image remains saved.
@@ -683,12 +690,14 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Stage 1 review checks cover desktop/phone loading, controls and layout. Production world, collisions, combat, leaderboard and posts are unchanged. Stop here for Rami’s approval before props/posters, coworker sheets or overworld implementation.
 - Stage structure: one campus with areas that unlock as you age ("promotions"). Added to the stage pass addendum, with an overview v2 before Stage 2.
 
+
 ## 2026-11-01: Campus v2, promotion gates and production plan, V. 1.28.17 (Codex)
 - Revised the overview after Claude's review confirmed by Rami: unequal floor shapes, bigger Bullpen, tiny hidden Archive, dressed fighting spaces and hallway story bays. Kept the approved Parking Lot image unchanged.
 - Added an isolated Art Room review with age and achievement controls, exact measured plan, caption previews and native hero/enemy references. About 7.6 desktop camera areas of starting floor before prop placement.
 - Saved tunable promotion/door/spawn policies and a 72-family modular kit plan with variants, seamless tile contract and readable signs. Assets and runtime behaviors remain planned, not generated or implemented.
 - Physical floor checks passed 18 promotion-boundary/achievement cases including wrapping, without locked-floor leaks. Desktop and 390px phone checks passed with clean logs and contained zoom. Runtime crowd/performance tests remain future work.
 - Stop for v2 review before Stage 2. No live world, balance, save, leaderboard, post or CLAUDE.md changes.
+
 
 ## 2026-11-01: Stage 2A props and posters, V. 1.28.18 (Codex)
 - Rami approved campus v2 and asked to begin Stage 2. Recorded full 224px clear openings for every gate, including Archive/seam gates, with jambs outside the route. Runtime navigation and locked-area spawning remain Claude's work.
@@ -707,6 +716,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - ChatGPT's first 13 prop families now appear in the current office: sticky-note, 2009 and family-photo desks, Hang in There posters, the KPI sign, OPPORTUNITY and PERSEVERANCE posters, two parked cars (one REBRAND, one booted "Dave's idea"), and the FILES cabinet by the lost binder.
 - New "read on approach" captions: walking up to a joke shows the full line as a MEMO in the lower third, once per run.
 - Positions and captions live in `src/data/stage-props.js`, so they're easy to move or rewrite.
+
 
 ## 2026-11-01: Literal office slang and landmarks, V. 1.29.2 (Codex)
 - Continued Stage 2 with 12 new families: ten literal corporate-slang props and the Q4 Goals/company-values landmarks. Added 24 colorways, bringing the kit to 25 families and 55 colorways. Sources and full prompts are saved.
@@ -802,6 +812,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Tests (desktop and phone): each boss cycles warning, attack, recovery, chase. Standing still gets hit; sidestepping the charge, using the gap and leaving the loop avoid it.
 - Not built yet from the spec: off-screen edge arrows (bosses only attack once on screen instead), Close Call credit for grazing attacks.
 
+
 ## 2026-11-02: Breakable props and big boss art ready for review (Codex)
 - Finished Part A first: eight prop families, every existing colorway, unchanged intact pixels, cracked/broken states and six debris pieces per color. Total: 54 state frames and 108 debris cells.
 - Finished Part B: Performance Review, 30-Year Mortgage and Midlife Crisis V8, each with six walk, two wind-up, two attack and one hurt pose, plus a separate floor marker.
@@ -814,6 +825,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Bosses use the new 144x152 art with walk, wind-up, attack and hurt poses; the Performance Review and Mortgage show ChatGPT's floor markers during the warning.
 - Tests: desktop and phone, intact to cracked to broken works, enemies can walk over rubble, boss attacks unchanged, touch fix still holds.
 - ChatGPT's Stage 2D rooms are still unsaved on the Mac; it was asked to pull, finish and push.
+
 
 ## 2026-11-02: Parking Lot and Break Room (Codex, V. 1.36.0)
 - Built both age-45 rooms with wide parking lanes, 27 cars, tree islands, coffee/kitchen landmarks, birthday corner and twenty small breakable-prop placements.
@@ -1178,10 +1190,12 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Built the "Clock in" badge on the employee file and the Badge Office screen (email code, signed-in badge, a "two employee files" chooser when this device and the cloud disagree). Tested sign-in, upload, pull from another device and the conflict chooser with a fake server.
 - Hidden until Rami finishes `docs/handoffs/accounts-setup.md` (URL settings, code in the email template, an email sender for real players, Google and Apple keys). Test with `?accounts=1`.
 
+
 ## 2026-11-04: Wall and floor kit delivered (Codex)
 - Made 60 wall families and ten floor details in three colorways, covering every listed room and the shared office utilities.
 - Added modular metadata, nine 2x wall assembly boards, quiet floor preview and native catalog/review. All 210 cells pass pixel/module/seam checks.
 - Art only. Claude places pieces and preserves clear routes; no room geometry, spawning or gameplay files changed.
+
 
 ## 2026-11-04: Native coworker bodies and chairs (Codex)
 - Finished six seated sheets and six full-body walk/idle sheets, with each room coworker's personal action.
@@ -1624,6 +1638,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - The game code was already fetched fresh, but the page itself (layout and styles) could be stale. Now the page checks itself against the fresh code and reloads once if it's out of date.
 - Claude now waits for the deploy to finish before saying an update is live.
 
+
 ## Nov 6, 2026: Flow character kit
 - Rami wants animated cut scenes (title screen and in-game) made in Google Flow, using its character builder for consistency.
 - Built `art/flow-kit/`: one clean, crisp reference image per main character (4 heroes, June, TJ, Derek, 4 enemies, 3 bosses), plus a description for each and a first title-loop prompt. Copied to Rami's Mac.
@@ -1633,6 +1648,7 @@ Newest entries at the bottom. Each work session and weekly check-in adds one ent
 - Claude pulled the sprites from the Mac, keyed out the magenta background (the game strips it at load, so the sheets still have it), and built merch packs in `art/merch/`: Medical Bill (the one Kevin asked for; it is a separate enemy from regular Bill, caught by Rami), Bill, plus the 9-to-5er, Soccer Dad, Grad Student and Cold War Cowboy. Each has native, 8x, 16x, silhouette and a README with palette and thin-part notes.
 - Decided: keychains, magnets and stickers first; figurines later. Merch to-dos added to ROADMAP, idea logged in GAME_DESIGN.
 - Concept for Rami: a 3D printer needs a mesh (STL or 3MF), and the easy path for pixel art is a voxel standee where every pixel becomes a cube. Nothing generated yet; Kevin is handling the modeling.
+
 
 ## 2026-11-07: Empty Flow backgrounds (Codex)
 - Created day and night reference plates for ten office locations, twenty 1920×1080 PNGs in total. Clear middle floors leave space for characters in Flow.
@@ -1749,6 +1765,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Kevin then had Meshy's agent build a reusable template, "sixteen-bit-to-voxel-3d": a GPT image step that reinterprets the sprite as an isometric voxel concept, then Meshy's Smart Topology to mesh it at ~3,000 faces. He thinks four source views and more style rules would get it close. Kevin offered his Meshy credits and login so Rami can learn the tool; Rami wants to collab on it.
 - Claude checked the GLB: one mesh, not watertight (normal for AI meshes; needs a Blender or Meshy remesh pass before printing), about 1.4 x 1.9 x 1.0 units. The 4K texture is a fragmented atlas, so painting it by hand is impractical; retexturing from the sprite palette is the better route.
 - Rami's reaction: "I did not expect it to be that good." Next: get it closer to the pixel feel, try it in Blender.
+
 
 ## Nov 8, 2026: catch-up XP (V. 2.10.23)
 - Rami added the `build` column, so run stats now record each player's final loadout.
@@ -2170,6 +2187,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Sitting 2 (true sprite sizes) needs no new art, so Claude builds it while Codex draws.
 - Rami pasted the Pixel rules into the Project instructions.
 
+
 ## 2026-11-11 (1:45 AM): the boundary, backyards and world rules
 - Rami: trees should contain the level, backyards are hard to get around, and we need rules for what's passable, breakable or a real barrier.
 - Found why the yards feel bad: gates are 64 px and the hedge steps 52 px for a 48 px wide hero, and all the yard furniture is painted into the ground, so you walk over it.
@@ -2289,6 +2307,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Only the curved part of each end is used, and the street's own art runs out to meet it. The grass strip at each end of town grew from 136 to 232 px to make room.
 - The lawns, the street's grass strips and the strips beside each house are now the lighter green. House siding painted the same old green was left alone.
 - Known nit: a 3 px jog in the curb where each curve starts (Codex's caps sit a few pixels off the street's rows). The five old backyards stay darker until they're rebuilt.
+
 
 ## 2026-11-12: V. 2.29.12, Ben's missing scores (Claude)
 - Ben's Full Life scores hadn't posted for two weeks. Cause: the Full Life board only accepted ages up to 101, and runs keep going past Father Time (Ben reached 103; one run in the stats reached 144). The game tried 3 times, then dropped them.
@@ -2413,6 +2432,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - New Codex brief `docs/handoffs/codex-house-interior.md`: every room repainted from the photos, wall decor face-on on north walls, neutral light with glowing neons, density targets, room mock-ups for approval. Ground floor first, then upstairs.
 - Photos stay out of the repo (it's public and they show family). Rami attaches them to Codex directly. No real names, usernames or plates in the art.
 
+
 ## 2026-11-13: house mock-up review revisions (Codex)
 - Repainted chairs to 40px visible height and floor to fine laminate.
 - Removed rug backing, moved office chair to desk, restored concrete garage.
@@ -2466,12 +2486,14 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Fix: chests and the door now wait only for a menu that's actually on screen. A stuck flag gets cleared and noted in the browser (`ms-chest-err`) so we can find who leaves it set. The stuck-pause watchdog checks the screen the same way.
 - Tested at laptop and phone size: office boss chests and the house, with the stuck flag forced on, both recover; normal play unchanged.
 
+
 ## 2026-11-13: upstairs art and oak coffee table ready for review (Codex)
 - New branch for house job 2: 37 painted pieces and nine room mock-ups, including the twins by the main-bedroom window and Abe's music and space decor.
 - Every room passes its actual-door 96px route check; Abe's room connects both exits and keeps a 224px open square. The existing 144px hall stays clear.
 - Repainted the desk, dresser, clothes rack and vanity wider after native-size QA. Footprints fit the visible furniture; north-wall art clears doorways.
 - Coffee-table top is three-tone warm light oak. Its exact size, silhouette, base, footprint and prop pixels are preserved.
 - Sources appear once; manifests, editor layout, native/3x previews and checks included. Written brief used because private photos were not attached. Local browser access was blocked; image QA completed. No runtime placement or version change. Await Rami's review.
+
 
 ## 2026-11-13: PR #11 room-density and branding revisions (Codex)
 - Replaced the agency wordmark with 60 YEARS IN SPACE and the branded shape neon with a generic game-pad. The TV shelf now has a plain globe lamp.
@@ -2495,6 +2517,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Three wall faces upstairs (top, linen/walk-in row, Abe's room and utility) with doorways where the hall connects. The bathroom, closets and stairs keep their art on the thin walls.
 - Route fixes in Abe's room: the gaming chair tucked under the desk, the beanbag slid toward the TV, the guitar amp moved to the southeast corner. Every upstairs room passes the route check.
 - Bug caught in testing: the upstairs carpet name was skipped by the game, so a teal carpet showed; renamed.
+
 
 ## 2026-11-13: round-three house repaints, art review only (Codex)
 - Started a follow-up branch after PR #11 was approved and merged. Ten painted size/angle variants are isolated from the live house art.
@@ -2617,6 +2640,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Waiting on Rami: the cover (docs/devlog-plans/17-cover-prompt.md) and his read.
 - Memo 17 cover: Rami's first ChatGPT cover read as "chased," not "lost." Version 2 (Rami picked it): lost at an intersection with the map, four THIS WAY arrows, the glowing strip mall behind him. Now the cover.
 - Memo 17 cover touch-up (Rami): four arrows now point four ways, the top tip is whole, and the squirrel is a black Kent squirrel. Face and layout unchanged.
+
 
 ## 2026-11-16 (late): Memo 18 draft, "A little jealous."
 - Drafted the Deep Rock Galactic: Survivor memo from Rami's Nov 14 voice interview, as a hidden draft.
@@ -2873,6 +2897,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Same clock icon, plus 192 and 512 px versions for Android. Safe areas were already handled, so the HUD stays clear of the notch.
 - Checked at phone and laptop sizes: game loads, no errors. Rami checks it on his iPhone after merging.
 
+
 ## 2026-12-14: house polish, lamp lighting and why the 4:59 desk looks better (Antigravity, Codex, Claude, Rami)
 - House polish (Antigravity): darker oak so Bills pop, a much more detailed High kit, bold Nano Banana 3 signs and autumn window views. Rami's iPhone: 60 fps, 0 hitches at every Bill count. Passed.
 - Bake-off: Codex and Antigravity each built the sofa corner. Rami liked neither. Why: the 4:59 desk wears one hand-painted texture (grain, stains, worn edges, shadow in the creases), and Workshop props are flat colors. Next: Codex adds a paint-and-bake step to the Workshop and redoes the sofa.
@@ -2982,6 +3007,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - In the 2D game, a joke now plays the hero's own clip that matches the bubble. The old robot voice only covers a joke with no recording yet.
 - Script: `docs/audio/elevenlabs-voice-script.md`. Clips: `assets/audio/voice/`.
 
+
 ## Dec 15: Dad Jokes and the rest of the weapons in 3D (Claude, Rami)
 - Rami asked for the Dad Jokes and the other weapons back in the 3D game.
 - Dad Joke now shows its punchline in a speech bubble over Artie, read in his own recorded voice, on the same schedule as 2D (when you unlock or upgrade it, then a bonus joke at most every 50 s). A pause or mute stops a joke mid-line.
@@ -3064,6 +3090,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Stage A is in (V2.49.0): The Performance Review arrives at 45 and Your New Boss at 48, with the 2D numbers, floor warnings, a health bar and a gift card when they go down.
 - While a boss is up the swarm thins and swarm events and new errands wait, like 2D. A boss you beat stays beaten after resume.
 - Try it now: midlifesurvivors.com/dev/play-3d/?boss=all (after the merge). The other four bosses come in Stages B and C.
+
 
 ## Dec 16: the overhead wall pound (Claude, Codex, Rami)
 - Codex redid Task-Pound: fist raised overhead, weight drops into the hit, mug tucked within a quarter meter. It reads from behind, where the camera sits.
