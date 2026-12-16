@@ -44,6 +44,8 @@ def main():
         s = f.read_text(encoding="utf-8")
         if f.name == "index.html" and rel == "dev/index.html":
             continue  # the hub page carries its own hand-written tags
+        if "<!-- OWN-SHARE -->" in s:
+            continue  # pages with their own share card (e.g. dev/last-life, Dec 16)
         m = re.search(r"<title>(.*?)</title>", s, re.S)
         if not m:
             print("SKIPPED (no <title>)", rel); continue
