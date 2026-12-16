@@ -3140,3 +3140,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Dale, Marisol and Ben now carry Artie's mug, held upright in the right hand.
 - Try it: midlifesurvivors.com/dev/play-3d/?hero=coach (or grad-student, ben).
 
+
+## 2026-12-16: Counting 3D visits and shares (Claude)
+- The 3D page (`dev/play-3d/`) and the trailer page (`dev/last-life/`) now use the same GoatCounter as the 2D game, with no cookies and nothing personal. Rami's own browsers and test browsers are skipped.
+- 3D counts run start, how a shift ended and taps on a new SHARE button on the results screen. The trailer page counts play, watched to the end, feedback sent, a new Share button and link taps out.
+- Links from the trailer and the share buttons carry `?ref=`, so GoatCounter shows where visits came from.
+- Where to read each number: `docs/stats-3d.md`. Before this, 3D had only the Supabase `perf_3d` rows (about 44 real shifts from 7 players in the first two days).

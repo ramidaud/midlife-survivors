@@ -203,6 +203,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function begin(saved=null){
     controller=false;
     if(!test&&!diag&&!preview)deck=punchIn(saved);
+    if(!test&&!diag&&!preview)window.msCount?.(saved?'3d/run-resume':'3d/run-start');
     if(!saved&&!seen&&!diag&&!test&&!preview){
       hint.textContent=document.body.classList.contains('touch')?
         (prefs.stick==='fixed'?'Drag the ring to walk.':'Drag anywhere low to walk.'):'Move with WASD, arrows or a stick.';
@@ -240,6 +241,8 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     saves.clear();
     const retired=!killer,L=run.ledger;
     window.PLAY_PERF_END?.(killer==='quit'?'quit':killer?'died':'retired');
+    if(!test&&!diag&&!preview)window.msCount?.('3d/run-end-'+(killer==='quit'?'quit':killer?'died':'retired'));
+    $('#share-note').hidden=true;
     L.settle(run.age);
     const points=formatter.format(run.score);
     $('#results .kicker').textContent=retired?'RETIREMENT':'END OF SHIFT';
@@ -262,6 +265,22 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     $('#balance').textContent=formatter.format(m.coins)+'k';
     title.menu.refresh(); // Step 9: title counters come from the career file
     pull=0;show('results');
+  }
+  // Share (Dec 16, Rami wants to see who shares the 3D game): the phone's share sheet, or copy the link.
+  // The link carries ?ref=3d-share so GoatCounter shows visits that came from a shared link.
+  function shareRun(){
+    const url='https://midlifesurvivors.com/dev/play-3d/?ref=3d-share';
+    const text='I made it to age '+Math.floor(run.age)+' in Midlife Survivors 3D. How far can you get?';
+    const note=$('#share-note'),done=msg=>{note.textContent=msg;note.hidden=false;};
+    window.msCount?.('3d/share');
+    if(navigator.share){
+      navigator.share({title:'Midlife Survivors 3D',text,url})
+        .then(()=>{window.msCount?.('3d/share-sent');done('Shared. Thanks for spreading the word.');}).catch(()=>{});
+      return;
+    }
+    (navigator.clipboard?navigator.clipboard.writeText(text+' '+url):Promise.reject())
+      .then(()=>{window.msCount?.('3d/share-sent');done('Link copied. Paste it anywhere.');})
+      .catch(()=>done('Copy this link: '+url));
   }
   function promote(d,swap=false){
     deck=d;chosen=-1;pick.disabled=true;
@@ -302,6 +321,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
     }
+    if(b.id==='share-run')return shareRun();
     if(b.id==='save-quit'){
       if(!saves.quit()){$('#save-error').hidden=false;return;}
       window.PLAY_PERF_END?.('saved');

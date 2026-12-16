@@ -6,6 +6,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10142A">
 <title>Last Life trailer: tell us what you think</title>
+<script>
+// Visit counts (Dec 16, Rami): GoatCounter, the same counter as the 2D game. No cookies, nothing personal.
+// Counts the visit, plus trailer/play, trailer/watched-end, trailer/feedback-sent, trailer/share(-sent), trailer/to-3d.
+// Sends nothing with ?nostats=1, in automated test browsers, or on Rami's devices (midlifesurvivors.com/?me=1).
+(function(){
+  var skip=false; try{skip=localStorage.getItem('skipgc')==='t';}catch(e){}
+  var queue=[]; window.msCount=function(){};
+  if(skip||navigator.webdriver||/[?&]nostats=1/.test(location.search))return;
+  function send(n){try{goatcounter.count({path:n,title:n,event:true});}catch(e){}}
+  window.msCount=function(n){if(window.goatcounter&&goatcounter.count)send(n);else if(queue.length<10)queue.push(n);};
+  var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter='https://midlifesurvivors.goatcounter.com/count';
+  s.onload=function(){queue.splice(0).forEach(send);};
+  document.head.appendChild(s);
+})();
+</script>
   <!-- OWN-SHARE --> <!-- this page keeps its own card; dev_share_tags.py skips it -->
   <meta name="description" content="Watch the 23-second trailer, then tell us what landed and what didn't. Two minutes, no sign-up.">
   <meta property="og:type" content="video.other">
@@ -56,6 +72,8 @@ button{min-height:var(--ms-touch-primary);font:var(--ms-label-l) var(--ms-font-l
 button:disabled{opacity:.6;cursor:wait}
 #msg{min-height:1.5em;margin:0}
 #msg.bad{color:var(--ms-paper)}
+button.alt{width:100%;margin-top:var(--ms-space-3);background:transparent;color:var(--ms-text);border:var(--ms-border-w) solid var(--ms-border);box-shadow:none}
+#share-msg{margin-top:var(--ms-space-2);font-size:var(--ms-body-s);color:var(--ms-text-quiet);overflow-wrap:anywhere}
 .done{background:var(--ms-surface);border:var(--ms-border-w) solid var(--ms-ok);border-radius:var(--ms-radius-l);padding:var(--ms-space-5)}
 .done[hidden],form[hidden]{display:none}
 a{color:var(--ms-paper)}
@@ -71,6 +89,8 @@ a{color:var(--ms-paper)}
     <video id="vid" controls playsinline preload="metadata" poster="poster.jpg">
       <source src="last-life-pass2.mp4" type="video/mp4">
     </video>
+    <button type="button" class="alt" id="share">Share the trailer</button>
+    <p id="share-msg" role="status" hidden></p>
   </section>
   <section>
     <p class="tag">Trailer feedback</p>
@@ -107,9 +127,9 @@ a{color:var(--ms-paper)}
 
     <nav class="more" aria-label="More Midlife Survivors">
       <p class="tag">Keep going</p>
-      <a class="row" href="https://midlifesurvivors.com/dev/play-3d/"><strong>Try the 3D version</strong><span>The new build the trailer announces. Unfinished, and free in your browser.</span></a>
-      <a class="row" href="https://midlifesurvivors.com/devlog/14-achievement-unlocked-gaussian-splatting/"><strong>Read the latest update</strong><span>Devlog memo 14: Achievement Unlocked, Gaussian Splatting.</span></a>
-      <a class="row" href="https://midlifesurvivors.com/"><strong>Play the original 2D game</strong><span>The full run, ages 40 to 65.</span></a>
+      <a class="row" href="https://midlifesurvivors.com/dev/play-3d/?ref=trailer" data-count="trailer/to-3d"><strong>Try the 3D version</strong><span>The new build the trailer announces. Unfinished, and free in your browser.</span></a>
+      <a class="row" href="https://midlifesurvivors.com/devlog/14-achievement-unlocked-gaussian-splatting/" data-count="trailer/to-devlog"><strong>Read the latest update</strong><span>Devlog memo 14: Achievement Unlocked, Gaussian Splatting.</span></a>
+      <a class="row" href="https://midlifesurvivors.com/?ref=trailer" data-count="trailer/to-2d"><strong>Play the original 2D game</strong><span>The full run, ages 40 to 65.</span></a>
     </nav>
   </section>
 </main>
@@ -134,6 +154,25 @@ a{color:var(--ms-paper)}
   const vid = document.getElementById("vid");
   let watched = 0;
   vid.addEventListener("timeupdate", () => { watched = Math.max(watched, vid.currentTime); });
+  // Counts (Dec 16): first play, watched to the end, link taps, shares. Once each per visit.
+  const counted = {}, count = n => { if (!counted[n]) { counted[n] = 1; window.msCount(n); } };
+  vid.addEventListener("play", () => count("trailer/play"));
+  vid.addEventListener("ended", () => count("trailer/watched-end"));
+  document.querySelectorAll("[data-count]").forEach(a => a.addEventListener("click", () => count(a.dataset.count)));
+  const shareMsg = document.getElementById("share-msg"), said = t => { shareMsg.textContent = t; shareMsg.hidden = false; };
+  document.getElementById("share").addEventListener("click", () => {
+    const url = "https://midlifesurvivors.com/dev/last-life/?ref=trailer-share";
+    const text = "A 23-second trailer for Midlife Survivors, a game about surviving your 40s, 50s and 60s.";
+    window.msCount("trailer/share");
+    if (navigator.share) {
+      navigator.share({ title: "Last Life: Midlife Survivors trailer", text, url })
+        .then(() => { window.msCount("trailer/share-sent"); said("Shared. Thank you."); }).catch(() => {});
+      return;
+    }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(() => { window.msCount("trailer/share-sent"); said("Link copied. Paste it anywhere."); })
+      .catch(() => said("Copy this link: " + url));
+  });
   const val = id => document.getElementById(id).value.trim();
   const pick = n => (f.querySelector(`input[name=${n}]:checked`) || {}).value || null;
 
@@ -160,6 +199,7 @@ a{color:var(--ms-paper)}
       const r = await fetch(`${L.supabaseUrl}/rest/v1/trailer_feedback`, { method: "POST", headers: h, body: JSON.stringify(row) });
       if (!r.ok) throw new Error(r.status);
       f.hidden = true; document.getElementById("done").hidden = false;
+      window.msCount("trailer/feedback-sent");
     } catch (err) {
       msg.className = "bad"; msg.textContent = "That didn't send. Check your connection and tap Send again.";
       send.disabled = false;
