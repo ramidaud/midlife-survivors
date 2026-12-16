@@ -5,7 +5,6 @@
 // (src/voice-lines.js, clips in assets/audio/voice/). A line with no clip only shows the bubble.
 window.createJokes=function(hero,run,effects){
   const J=window.WEAPONS&&WEAPONS.dadJoke, el=document.getElementById('joke');
-  const heroId='officeWorker'; // Artie is the only 3D hero so far
   const show=(J&&J.bubbleMs||3400)/1000, every=(J&&J.bonusEveryMs||50000)/1000;
   let last=-Infinity, until=0, recent=[];
   function lines(){
@@ -19,7 +18,7 @@ window.createJokes=function(hero,run,effects){
     recent.push(line); if(recent.length>8)recent.shift();
     el.textContent=line; el.hidden=false; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     until=run.seconds+show; last=run.seconds;
-    const url=window.VoiceLines&&VoiceLines.clipFor(heroId,line);
+    const url=window.VoiceLines&&VoiceLines.clipFor(hero.who||'officeWorker',line); // Dec 16: each hero reads in their own voice
     if(url)effects.clip('../../'+url+'?v='+(window.VOICE_VER||1));
     return line;
   }

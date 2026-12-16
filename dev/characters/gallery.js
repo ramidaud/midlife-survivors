@@ -190,7 +190,7 @@
     // Every mesh with face shapes, outlines included (they share the weights array).
     const faces = [];
     root.traverse(o => { if (o.isMesh && o.morphTargetDictionary && !o.userData.ink) faces.push({ w: o.morphTargetInfluences, d: o.morphTargetDictionary }); });
-    const head = root.getObjectByName('mixamorigHead');
+    const head = root.getObjectByName('mixamorigHead') || root.getObjectByName('Head');
     let action = null, clipName = null, surprised = false;
     const speeds = { walk: 1, jog: 1.08, sprint: 1.5 };
     function set(m) {

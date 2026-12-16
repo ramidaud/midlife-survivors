@@ -120,7 +120,7 @@ function titleSet(room,loader,start,params){
     card.beginPath();card.ellipse(128,370,92,175,0,0,7);card.fill();
     card.fillStyle=paper;card.fillRect(16,390,224,92);
     card.font='bold 30px monospace';card.textAlign='center';card.fillStyle=navy;
-    card.fillText(label,128,432);card.font='20px monospace';card.fillText('STAND-IN',128,462);
+    card.fillText(label,128,432);card.font='20px monospace';card.fillText('ON THE WAY',128,462);
     board.needsUpdate=true;
   }
   // Dissolve the set in place. Keep the glass highlights translucent.

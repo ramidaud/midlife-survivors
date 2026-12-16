@@ -3100,3 +3100,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Antigravity painted 40 small pieces for the house dev page with Nano Banana: family photos, Artie through the years, World's Okayest Dad, Live Laugh Lawn, fridge papers, overdue bills, an HOA grass notice, and a fall street outside the window.
 - Claude's review sent it back once: the jokes were too small to read on a phone, the floor clutter had vanished, and the Artie photos didn't look like Artie. Round 2 fixed all of it.
 - Phone still draws the room in 13 calls and stays under 5 MB. Add `?art=old` to compare with the old signs.
+
+## Dec 16: the four heroes in the 3D game (Claude, Codex, Rami)
+- The Soccer Dad, The Grad Student and The Coldwar Cowboy replace their cardboard stand-ins on the 3D title. Swipe to one and punch in (V2.50.0).
+- The models are Codex's approved Meshy V5 set, Phone and High, all at Artie's 1.75 m. Jog and Sprint reuse their Running clip and the show-off is their cheer until they get moves of their own.
+- Dad Jokes use the hero's own voice, the last pick is remembered, and a saved shift resumes with the same hero.
+- Still open: which Artie stays (classic rig or Meshy, try `?hero=artie`), each hero's own weapon and habit, and an iPhone check.
+

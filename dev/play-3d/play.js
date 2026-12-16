@@ -46,17 +46,46 @@
   }
   // Step 8. Reuse downloaded kit, prop and desk buffers for the close shot.
   T.Cache.enabled=true;
-  const [game,models]=await Promise.all([loader.loadAsync('models/artie-game.glb?moves=21'),
+  // Dec 16: the four Meshy heroes. One rig object for the session; the title lineup swaps
+  // the model behind it (heroes.js). The last pick is remembered on this device.
+  const heroRigs=new Map();
+  function heroRig(slug,q){
+    const key=slug?slug+'|'+q:'classic';
+    if(!heroRigs.has(key))heroRigs.set(key,loader.loadAsync(slug?'models/heroes/'+q+'/'+slug+'.glb':'models/artie-game.glb?moves=21')
+      .then(g=>{
+        const r=slug?createMeshyHero(g):createArtie(room,g);
+        if(r.root.parent&&heroRigs.size>1)r.root.parent.remove(r.root); // only the rig in use is in the scene
+        return r;
+      }).catch(e=>{heroRigs.delete(key);throw e;}));
+    return heroRigs.get(key);
+  }
+  const heroParam=params.has('hero')?HEROES_3D.findIndex(h=>h.slug&&h.slug===params.get('hero')):-1;
+  let heroPick=params.get('hero')==='artie'||params.get('hero')==='classic'?0:heroParam>=0?heroParam:
+    Math.max(0,HEROES_3D.findIndex(h=>{try{return h.id===localStorage.getItem('ms3d-hero');}catch{return false;}}));
+  const [game,models]=await Promise.all([heroRig(heroSlug3D(HEROES_3D[heroPick],params),quality),
     loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
   const lootArt=await createLootArt(room,loader,quality);
   const resetGates=captureDoors(room);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
-    walking:false,clean:0,still:0,jogging:false,unhit:0,showGap:0,showOff:false,kills:[],clock:0,xp:0,level:1,need:level.first,mercy:0};
+    who:'officeWorker',walking:false,clean:0,still:0,jogging:false,unhit:0,showGap:0,showOff:false,kills:[],clock:0,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[];
-  const rig=createArtie(room,game), effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
+  const rig=createHeroRig(scene); rig.use(game,heroSlug3D(HEROES_3D[heroPick],params));
+  hero.who=HEROES_3D[heroPick].id;
+  const effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
   const power=createPowerFX(room,rig); // Dec 15: PTO slow-mo waves, Energy Drink glow
   const fresh={...hero};
+  let heroTurn=0;
+  // Swap the hero model in place (title lineup, a resumed shift, a quality change).
+  async function useHero(i,q=quality){
+    const turn=++heroTurn,entry=HEROES_3D[i],slug=heroSlug3D(entry,params);
+    const next=await heroRig(slug,q);
+    if(turn!==heroTurn)return false; // a newer pick won
+    heroPick=i;hero.who=fresh.who=entry.id;
+    try{localStorage.setItem('ms3d-hero',entry.id);}catch{}
+    rig.use(next,slug);rig.tick(hero,0,false);
+    return true;
+  }
   let elapsed=0, playing=false, celebration=0;
   const clamp=T.MathUtils.clamp, S=Math.SQRT1_2;
   const elevation=view.elevation*Math.PI/180, sin=Math.sin(elevation), cos=Math.cos(elevation);
@@ -121,6 +150,7 @@
       await lootArt.load(q);
       await room.setQuality(q);
       await title.load(q); // Step 8
+      if(rig.slug)await useHero(heroPick,q); // Meshy heroes come in Phone and High
       crowd.setModels(nextModels);
       quality=q;
       resize();
@@ -576,7 +606,7 @@
     if (!ui.running) return;
     if (celebration>0) {
       ui.push(1-celebration/rig.duration);
-      rig.tick(hero,dt*(1-(1-celebration/rig.duration)**3),true);
+      rig.tick(hero,rig.fullClock?dt:dt*(1-(1-celebration/rig.duration)**3),true); // Meshy heroes play their whole cheer
       celebration-=dt;
       if (celebration<=0) {ui.push(1);showChoices(false);}
       return;
@@ -624,7 +654,8 @@
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
-  const title=createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill});
+  const title=createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,
+    heroes:{use:useHero,get pick(){return heroPick;}}});
   await title.load(quality);
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
@@ -744,7 +775,7 @@
   let contextLosses=0;
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
-  window.PLAY={bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={rig,useHero,bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

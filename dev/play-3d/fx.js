@@ -2,7 +2,9 @@
 // All geometry, texture, hit records and transform scratch live for the run.
 window.createWeaponFX=function(room,rig,h,effects) {
   const T=THREE, {scene,camera,col,toonSteps}=room, tau=Math.PI*2;
-  const mug=rig.root.getObjectByName('MugSocket'), hand=new T.Vector3();
+  // Dec 16: the hero model can change on the title, so find the cup socket on the current one.
+  let mugRoot=null, mugAt=null; const hand=new T.Vector3();
+  const mug={getWorldPosition(v){if(mugRoot!==rig.root){mugRoot=rig.root;mugAt=rig.root.getObjectByName('MugSocket')||rig.root;}return mugAt.getWorldPosition(v);}};
   const dummy=new T.Object3D(), mat=new T.Matrix4();
   const ink=0x10142a, cream=0xfff0cf, orange=0xef9347, mint=0x88bfaf;
   const batches=[];

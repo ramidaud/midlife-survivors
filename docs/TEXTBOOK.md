@@ -2600,3 +2600,17 @@ At FULL, a small enemy that touches Dale gets shoved away and stands there for a
 | The Performance Review | 0.7 s lane | one charge | short recover |
 | Your New Boss | 0.65 s, then 0.6 s | 2 dashes (3 below half health) | winded 1.1 s, or a 2 s sugar crash |
 
+## Chapter: Swapping the actor, keeping the role (2026-12-16)
+```
+  weapons ─┐                        ┌─ classic Artie (rig + mug IK)
+  saves ───┤                        ├─ Coach   (models/heroes/…/coach.glb)
+  glow ────┼──▶  rig  (never changes) ──▶ ├─ Grad    (…/grad-student.glb)
+  title ───┤       .play() .tick()  ├─ Ben     (…/ben.glb)
+  HUD ─────┘       .use(new model)  └─ Meshy Artie (?hero=artie)
+```
+| Picked on the title | What loads | What stays the same |
+|---|---|---|
+| The 9-to-5er | classic Artie, all his moves | everything |
+| Soccer Dad / Grad / Cowboy | their Phone or High model, once | weapons, HUD, save, run |
+| Quality switch mid-run | the same hero in the other tier | where they're standing |
+

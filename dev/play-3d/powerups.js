@@ -77,10 +77,20 @@ window.createPowerFX=function(room,rig){
   // ------------------------------------------------------------ energy drink glow
   // Artie's toon body gets a faint blue light and his ink outline turns blue.
   const bodies=[],inks=[];
-  rig.root.traverse(m=>{
-    if(!m.material)return;
-    if(m.material.isMeshToonMaterial)bodies.push(m.material);
-    else if(m.material.isMeshBasicMaterial&&m.material.side===T.BackSide)inks.push({m:m.material,c:m.material.color.clone()});
+  function collect(){
+    bodies.length=inks.length=0;
+    rig.root.traverse(m=>{
+      if(!m.material)return;
+      if(m.material.isMeshToonMaterial)bodies.push(m.material);
+      else if(m.material.isMeshBasicMaterial&&m.material.side===T.BackSide)inks.push({m:m.material,c:m.material.color.clone()});
+    });
+  }
+  collect();
+  // Dec 16: a new hero model from the title lineup. Leave the old one unlit, light the new one.
+  rig.onSwap?.(()=>{
+    for(const m of bodies)m.emissive.setScalar(0);
+    for(const o of inks)o.m.color.copy(o.c);
+    collect();
   });
   const glowBlue=room.col(P.water),outlineBlue=new T.Color(P.water); // the ink outline has no colour encoding
   let glow=0,clock=0,wasDrinking=false;

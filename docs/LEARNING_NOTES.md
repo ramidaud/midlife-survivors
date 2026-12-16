@@ -979,3 +979,6 @@ A sequencer is a loop of 16 slots (one bar of sixteenth notes) where each instru
 ## A state machine (Dec 16, office bosses in 3D)
 A boss is always in exactly one "state": chasing, warning (the telegraph), attacking, recovering or dizzy. Each state has its own small rule for what to do this frame and one or two ways out of it, like "when the warning time runs out, start the charge" or "if the charge hits a wall, go dizzy". That's a state machine. It keeps a fight readable for the player, because the boss can never charge without warning first, and it keeps the code small, because each state only worries about itself.
 
+## Swapping the actor, keeping the role (Dec 16, four heroes in 3D)
+The weapons, the save file, the power-up glow and the title camera all hold on to "the hero rig". Instead of rebuilding all of them when you pick Coach, the game hands them one stand-in object that never changes, and swaps the 3D model behind it. It's like a theater role: the script says "the hero walks left", and whoever is in the costume tonight does it. The few parts that need the actual body (the cup socket, the head the title camera tilts) look it up again when the actor changes.
+
