@@ -10,7 +10,7 @@ window.OFFICE = {
     // Energy Drink (Dec 15, Rami): nothing can hurt Artie for the whole drink, moving or not.
     drink:{seconds:12,speed:1.35},
     // Power-up moments (powerups.js). Seconds are real time; slow is the world's clock speed.
-    power:{slow:.25,slowHold:.45,slowEase:.85,waves:4,sweep:.62,sweepDelay:.1,
+    power:{slow:.25,slowHold:.7,slowEase:.9,hop:1.05,hopHeight:.55,aura:.55,auraRadius:.8,waves:4,sweep:.62,sweepDelay:.1,
       glow:.28,warn:2.5,blinkHz:4,trail:.42,trailWidth:.34,packRing:3.2},
     // Boss chest table from src/data/pickups.js. No elite or age drops.
     giftSources:{defaultTier:3,

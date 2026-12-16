@@ -11,27 +11,37 @@ window.createPowerFX=function(room,rig){
   geo.setAttribute('aTint',tintA);geo.setAttribute('aKind',kindA);
   const mesh=new T.InstancedMesh(geo,new T.ShaderMaterial({
     transparent:true,depthWrite:false,
-    vertexShader:`attribute vec4 aTint; attribute float aKind; varying vec2 vUv; varying vec4 vTint; varying float vKind;
+    uniforms:{uTime:{value:0}},
+    vertexShader:`attribute vec4 aTint; attribute float aKind; varying vec2 vUv; varying vec4 vTint; varying float vKind; varying float vSeed;
       void main(){vUv=uv;vTint=aTint;vKind=aKind;
+        vSeed=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453)*6.2832; // each wave has its own phase
         gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec2 vUv; varying vec4 vTint; varying float vKind;
+    fragmentShader:`uniform float uTime; varying vec2 vUv; varying vec4 vTint; varying float vKind; varying float vSeed;
       void main(){
         float a;
         if(vKind<.5){
-          // A crisp front edge with a short soft wake inside it.
-          float r=length(vUv-.5)*2.;
-          a=smoothstep(.88,.98,r)*(1.-smoothstep(.98,1.,r));
+          // Dec 16 (Rami): not a hard circle but energy: a soft band whose edge undulates, with a
+          // second thinner wave behind it and a few motes drifting along the crest.
+          vec2 p=(vUv-.5)*2.;
+          float r=length(p),ang=atan(p.y,p.x),t=uTime+vSeed;
+          float wob=.028*sin(ang*5.+t*2.4)+.016*sin(ang*9.-t*3.3)+.01*sin(ang*13.+t*4.1);
+          float d1=(r+wob-.9)/.055, d2=(r-wob*.8-.79)/.04;
+          a=exp(-d1*d1)*.85+exp(-d2*d2)*.4;
+          float mote=smoothstep(.55,1.,sin(ang*17.+t*2.+sin(ang*3.)*4.))*smoothstep(.55,1.,sin(ang*11.-t*1.6));
+          a+=mote*exp(-d1*d1*.35)*.7;
+          a*=1.-smoothstep(.95,1.,r);
         }else{
           float u=abs(vUv.x*2.-1.);
           a=(1.-u*u)*(.55+.45*step(u,.35));
         }
         gl_FragColor=vec4(LinearTosRGB(vec4(vTint.rgb,1.)).rgb,a*vTint.a);
       }`}),cap);
+  const timeU=mesh.material.uniforms.uTime;
   mesh.frustumCulled=false;mesh.renderOrder=3;mesh.count=0;mesh.visible=false;
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   room.scene.add(mesh);
   // The office floor is light, so rings read as ink-like colour, not as added light.
-  const colors={teal:room.col(P.teal),navy:room.col(P.navy),blue:room.col(P.water),sage:room.col(P.sage),slate:room.col(P.slateLight)};
+  const colors={teal:room.col(P.teal),navy:room.col(P.navy),blue:room.col(P.water),sage:room.col(P.sage),slate:room.col(P.slateLight),orange:room.col(0xef9347)};
   const pose=new T.Object3D();
 
   // ------------------------------------------------------------ rings
@@ -68,10 +78,24 @@ window.createPowerFX=function(room,rig){
       waves[k].list.push(b);
     }
     waves.hit=hit;waves.t=0;
-    slowAt=0;
+    slowAt=0;hop=0;
     pulse(hero.x,hero.z,1.1,.3,'teal',.7);
     pulse(hero.x,hero.z,far*1.04,F.sweep,'teal',.62,F.sweepDelay,true);
     pulse(hero.x,hero.z,far*.98,F.sweep,'sage',.4,F.sweepDelay+.07,true);
+  }
+
+  // ------------------------------------------------------------ PTO hop
+  // Real seconds, so the hop always fits the slow-mo window. heroes.js raises the right arm and lifts the root.
+  let hop=Infinity;
+  function celebrate(dt){
+    if(hop===Infinity){rig.fist.jump=rig.fist.pump=0;return;}
+    hop+=dt;
+    const u=hop/F.hop;
+    if(u>=1){hop=Infinity;rig.fist.jump=rig.fist.pump=0;return;}
+    const ease=x=>x*x*(3-2*x);
+    rig.fist.jump=F.hopHeight*4*u*(1-u);
+    // Up fast, two small punches at the top, down just before landing.
+    rig.fist.pump=ease(Math.min(1,u/.2))*(1-ease(Math.max(0,(u-.82)/.18)))*(.92+.08*Math.sin(u*Math.PI*4));
   }
 
   // ------------------------------------------------------------ energy drink glow
@@ -113,8 +137,14 @@ window.createPowerFX=function(room,rig){
   }
 
   // ------------------------------------------------------------ per frame
+  // Dec 16 (Rami): the circle around the hero is now a soft wave of energy on the floor (?aura=old keeps the hard ring).
+  let auraOn=false,auraHero=null;
+  const classic=new URLSearchParams(location.search).get('aura')==='old';
+  function setAura(on){auraOn=on&&!classic;}
   function tick(dt,hero){
-    clock+=dt;
+    auraHero=hero;
+    clock+=dt;timeU.value=clock;
+    celebrate(dt);
     if(slowAt<Infinity)slowAt+=dt;
     edge.style.opacity=slowAt<F.slowHold+F.slowEase?((1-scale())/(1-F.slow)*.55).toFixed(3):'0';
     if(waves.t!==undefined){
@@ -145,6 +175,11 @@ window.createPowerFX=function(room,rig){
       const u=p.t/p.seconds,r=p.radius*(p.linear?u:1-(1-u)**3);
       add(p.x,p.z,0,r*2,r*2,0,p.color,p.strength*(p.linear?1-u*u:(1-u)**1.5));
     }
+    if(auraOn&&auraHero){
+      const r=F.auraRadius*(1+.03*Math.sin(clock*2.2));
+      add(auraHero.x,auraHero.z,0,r*2,r*2,0,colors.orange,F.aura);
+      add(auraHero.x,auraHero.z,0,r*2.5,r*2.5,0,colors.orange,F.aura*.4);
+    }
     for(let i=1;i<trail.length;i++){
       const a=trail[i-1],b=trail[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
       if(len<1e-4)continue;
@@ -162,9 +197,9 @@ window.createPowerFX=function(room,rig){
     else if(kind==='pizza'||kind==='salad'||kind==='cake')pulse(hero.x,hero.z,1.2,.4,'sage',.6);
   }
   function reset(){
-    pulses.length=trail.length=0;waves={};slowAt=Infinity;glow=0;wasDrinking=false;edge.style.opacity='0';
+    pulses.length=trail.length=0;waves={};slowAt=Infinity;hop=Infinity;rig.fist.jump=rig.fist.pump=0;glow=0;wasDrinking=false;edge.style.opacity='0';
     for(const m of bodies)m.emissive.setScalar(0);
     for(const o of inks)o.m.color.copy(o.c);
   }
-  return {scale,sweep,tick,draw,taken,reset,pulse};
+  return {scale,sweep,tick,draw,taken,reset,pulse,setAura};
 };

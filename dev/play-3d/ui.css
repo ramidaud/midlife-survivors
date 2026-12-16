@@ -389,3 +389,6 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
 .orgchart-chip.L i{border-right-color:var(--ms-paper);border-left:0}.orgchart-chip.R i{border-left-color:var(--ms-paper);border-right:0}
 @media (prefers-reduced-motion:no-preference){.orgchart-chip i{animation:orgchart-blink var(--ms-moment) steps(2) infinite}}
 @keyframes orgchart-blink{50%{opacity:.35}}
+
+/* Dec 16: the soft energy aura (powerups.js) replaces the ring, unless ?aura=old. */
+body:not(.aura-old) #beacon{display:none}
