@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.4",
-  displayVersion: "V. 2.55.4",
+  version: "2.55.5",
+  displayVersion: "V. 2.55.5",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 422,
+  build: 423,
   changelog: [
+    {
+      ver: "V. 2.55.5", date: "Dec 16, 2026", title: "Printer, meet fist", where: "3D office",
+      teaser: "Office supplies fall apart properly now.",
+      highlights: [
+        "The printer, cabinet, vending machine, coolers, plants and the rest wobble when hit, crack at half health and burst into pieces.",
+        "They put themselves back together a minute and a half later.",
+        "Add ?rigs=0 to the address to bring back the old squash."
+      ]
+    },
     {
       ver: "V. 2.55.4", date: "Dec 16, 2026", title: "Facilities has a ticket", where: "3D office",
       teaser: "There was a note on that cable.",

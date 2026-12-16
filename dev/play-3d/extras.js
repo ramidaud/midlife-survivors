@@ -169,8 +169,11 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
   function occupied(p,a,r){
     return Math.abs(a.x-p.x)<p.w/2+r && Math.abs(a.z-p.z)<p.d/2+r;
   }
-  function sync(p){
-    for(const v of p.views)v.scale.y=p.open?.08:p.hp<=BREAKABLES.props[p.id].hp/2?.72:1;
+  // Rigged props play baked clips (intact, hit, crack, break, regrow). Props without a rig squash instead.
+  function state(p){return p.open?'broken':p.hp<=BREAKABLES.props[p.id].hp/2?'cracked':'intact';}
+  function sync(p,animate){
+    if(p.rigs)for(const r of p.rigs)r.show(state(p),animate);
+    else for(const v of p.views)v.scale.y=p.open?.08:p.hp<=BREAKABLES.props[p.id].hp/2?.72:1;
     crowd.refreshArea(p.x-p.w/2,p.z-p.d/2,p.x+p.w/2,p.z+p.d/2);
   }
   room.smash=(p,n)=>{
@@ -178,8 +181,14 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     const def=BREAKABLES.props[p.id];
     p.hp-=n;
     for(let i=0;i<(p.hp>0?2:8);i++)bits.emit(p.id==='plant'?'leaf':'paper',p.x,.65,p.z,Math.random()*3-1.5,2,Math.random()*3-1.5);
-    if(p.hp>0){if(p.hp<=def.hp/2)for(const v of p.views)v.scale.y=.72;return;}
-    p.open=true;p.back=run.seconds+BREAKABLES.regrowMs/1000;sync(p);effects.pop(2);
+    if(p.hp>0){
+      if(p.rigs){
+        if(state(p)!==p.rigs[0].state)sync(p,true);
+        else for(const r of p.rigs)r.hit();
+      }else if(p.hp<=def.hp/2)for(const v of p.views)v.scale.y=.72;
+      return;
+    }
+    p.open=true;p.back=run.seconds+BREAKABLES.regrowMs/1000;sync(p,true);effects.pop(2);
     const s={x:p.x,z:p.z,t:OFFICE.mix.gem},L=def.loot;
     for(let i=0;i<(L.coins||0);i++)drop(s,0,1,24*i-10);
     for(let i=0;i<(L.gems||0);i++)drop(s,0,0,-16*i);
@@ -194,7 +203,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     for(const p of props){
       if(p.open){
         if(run.seconds<p.back||occupied(p,hero,.42)||bills.some(b=>occupied(p,b,b.radius+.1)))continue;
-        p.open=false;p.hp=BREAKABLES.props[p.id].hp;sync(p);
+        p.open=false;p.hp=BREAKABLES.props[p.id].hp;sync(p,true);
       }else if(hero.pushing&&run.seconds>=nextHit&&occupied(p,hero,OFFICE.body.heroRadius+E.reach)){
         const dot=(p.x-hero.x)*hero.pushX+(p.z-hero.z)*hero.pushZ;
         if(dot>0){room.smash(p,E.shove);nextHit=run.seconds+E.knock;}

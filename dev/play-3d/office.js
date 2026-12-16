@@ -5,6 +5,57 @@ window.createOffice = function(stage, quality) {
   const T = THREE;
   const urlParams = new URLSearchParams(location.search);
 
+  // Rigged breakables (Workshop smash-* GLBs, Dec 16): one skeleton per prop, baked clips
+  // intact / hit / crack / cracked / break / broken / regrow. ?rigs=0 falls back to the old squash.
+  const useRigs = urlParams.get('rigs') !== '0';
+  const activeRigs = new Set();
+  function cloneSkinned(src) {
+    const clone = src.clone(true), a = [], b = [];
+    src.traverse(o => a.push(o)); clone.traverse(o => b.push(o));
+    for (let i = 0; i < a.length; i++) {
+      if (!a[i].isSkinnedMesh) continue;
+      const bones = a[i].skeleton.bones.map(bone => b[a.indexOf(bone)]);
+      b[i].bind(new THREE.Skeleton(bones, a[i].skeleton.boneInverses), a[i].bindMatrix);
+    }
+    return clone;
+  }
+  function makeRig(gltf) {
+    const root = cloneSkinned(gltf.scene), mixer = new THREE.AnimationMixer(root), acts = {};
+    for (const clip of gltf.animations) {
+      acts[clip.name] = mixer.clipAction(clip);
+      acts[clip.name].setLoop(THREE.LoopOnce, 1);
+      acts[clip.name].clampWhenFinished = true;
+    }
+    let cur = 'intact', left = 0, then = null;
+    const rig = {
+      root, get state() { return cur; },
+      hold(name) {
+        mixer.stopAllAction(); acts[name].reset().play(); mixer.update(0);
+        cur = name; left = 0; then = null; activeRigs.delete(rig);
+      },
+      once(name, next) {
+        mixer.stopAllAction(); acts[name].reset().play();
+        left = acts[name].getClip().duration; then = next; activeRigs.add(rig);
+      },
+      // Move to a state. With animate, play the matching clip on the way.
+      show(state, animate) {
+        if (!animate || state === cur) { rig.hold(state); return; }
+        if (state === 'broken') rig.once('break', 'broken');
+        else if (state === 'intact' && cur === 'broken') rig.once('regrow', 'intact');
+        else if (state === 'cracked' && cur === 'intact') rig.once('crack', 'cracked');
+        else rig.hold(state);
+        if (activeRigs.has(rig)) cur = state;
+      },
+      hit() { if (cur !== 'broken') rig.once('hit', cur); },
+      update(dt) {
+        mixer.update(dt); left -= dt;
+        if (left <= 0) rig.hold(then || cur);
+      },
+    };
+    rig.hold('intact');
+    return rig;
+  }
+
   // Devlog palette (coffee orange stays with Artie's mug and weapons only)
   const P = {
     navy:       0x171c35,
@@ -2172,6 +2223,17 @@ window.createOffice = function(stage, quality) {
     }
 
     const props = { ...catalog, ...collectCampusKit(kit.scene), ...workshopProps };
+    // Rigged breakables. A missing file keeps the old merged, squashing prop.
+    const rigSrc = {};
+    if (useRigs && window.BREAKABLES) {
+      await Promise.all(Object.keys(BREAKABLES.props).map(async id => {
+        try {
+          const g = await loader.loadAsync('models/breakables/' + q + '/' + id + '.glb');
+          applyArtieLook(g.scene);
+          rigSrc[id] = g;
+        } catch (_) { /* no rig for this one yet */ }
+      }));
+    }
     if (high) desk.scene.traverse(o => {
       if (!o.isMesh) return;
       if (painted.material) alignDeskLamp(o);
@@ -2229,6 +2291,16 @@ window.createOffice = function(stage, quality) {
         const sx = p.sx ?? p.scale ?? 1, sy = p.sy ?? p.scale ?? 1, sz = p.sz ?? p.scale ?? 1;
         const m = transform(p.x, p.y, p.z, p.ry, sx, sy, sz);
         // Smashables have independent transforms for recoil, collapse and repair.
+        const rigGltf=p.smash&&rigSrc[p.smash.id];
+        if(rigGltf){
+          const rig=makeRig(rigGltf),wrap=new T.Group();
+          wrap.position.set(p.x,p.y,p.z);wrap.rotation.y=p.ry;wrap.scale.set(sx,sy,sz);
+          wrap.add(rig.root);
+          wrap.userData.bounds=new T.Box3().setFromCenterAndSize(new T.Vector3(p.x,p.y+1,p.z),new T.Vector3(3,4,3));
+          (chunk.userData.props ||= []).push(wrap);
+          chunk.add(wrap);p.smash.views.push(wrap);(p.smash.rigs ||= []).push(rig);
+          continue;
+        }
         const batch=p.smash?makeMerger(painted.material):merge;
         const tile = painted.nodes.get(paintedKey(p));
         if (tile) {
@@ -2406,6 +2478,7 @@ window.createOffice = function(stage, quality) {
 
   function tick(dt) {
     uLoopTime.value += dt;
+    for (const r of activeRigs) r.update(dt);
     tickDoorGlows(dt);
     if (lamps && lampsEnabled) lamps.update(dt, focusX, focusZ);
     // Animate any opening gate door over 320 ms (release collision after final frame)
