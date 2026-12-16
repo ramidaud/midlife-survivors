@@ -2656,3 +2656,27 @@ The Reorg's desks move, but the office map is built once. So the boss code slips
 | Each walker would need new code | No walker changed at all |
 
 Nothing that asks the question had to learn anything new. That's the trick of wrapping: change the answer in one place, and everyone who asks gets the new answer.
+
+## Chapter: Changing the frame, keeping the numbers (2026-12-16)
+
+The 2D All-Hands and Gold Watch were written on the **screen**: x runs right, y runs down. The 3D office floor runs **diagonally** under the camera.
+
+```
+   2D screen               3D floor (seen from above)
+   ┌──────────►x                 z
+   │                              ▲   ╱ u (screen right)
+   │   12 o'clock = up            │ ╱
+   ▼ y                            ┼─────► x
+                                    ╲
+                                      ╲ v (screen down)
+```
+
+Instead of rewriting each attack, the 3D code draws a ruler on the floor (u, v) that matches the screen, and turns it 45 degrees in one place:
+
+| Step | What happens |
+|---|---|
+| 1 | Put the hero into the ruler: u = (x + z) × 0.707, v = (z − x) × 0.707 |
+| 2 | Run the 2D rule as written (hand length 280 px, gap at 12, bars 72 × 300 px) |
+| 3 | Turn the floor art by −45° so it lands where the screen expects |
+
+Because the numbers never change, the boss check can compare every one of them with the 2D file. The same trick is why "the gap at 12" really is at the top of your phone.

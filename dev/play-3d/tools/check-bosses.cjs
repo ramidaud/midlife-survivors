@@ -24,17 +24,27 @@ for (const k of B.built) {
   for (const key of ms) if (key in D.attack && key in A) assert.deepEqual(D.attack[key],A[key],k+' '+key);
   if (A.phase2) same(D.attack.phase2,A.phase2,k+' phase2');
   // Stage B blocks: every number both sides share must match 2D (3D-only keys such as laneWidth are skipped).
-  for (const key of ['conga','shield','mistletoe','hotDesks','restructure','orgChart','weights'])
-    if (D.attack[key] && A[key]) same(D.attack[key],A[key],k+' '+key);
+  for (const key of ['conga','shield','mistletoe','hotDesks','restructure','orgChart','weights',
+    'barChart','pieChart','lineGraph','minuteHand','hourHand','alarm','gears','wind','phases','phase3','banners','latePhaseAfterYears',
+    'holdDistance','arrivesYearsBeforeEnd','lateArrivesYearsBeforeEnd','killBonusCoins','standPx'])
+    if (D.attack[key]!=null && A[key]!=null) {
+      if (typeof A[key]==='object') same(D.attack[key],A[key],k+' '+key); else assert.equal(D.attack[key],A[key],k+' '+key);
+    }
   if (D.attack.drop) assert.ok(['jolt','salad','pack'].includes(D.attack.drop),k+' drop');
   for (const key of ['spawnDelayMult','packSizeMult','maxOnScreenMult','pauseEvents']) assert.equal(D.swarm[key],(A.swarm||BOSS_ATTACKS.newBoss.swarm)[key],k+' swarm '+key);
-  const tele=D.attack.telegraphMs||D.attack.restructure.telegraphMs;
-  assert.ok(tele>=BOSS_ATTACK_TUNING.minTelegraphMs,k+' telegraph floor');
+  // every warning in the block (top level or per attack) is at least the 2D floor
+  const teles=[]; (function walk(o){for (const [key,v] of Object.entries(o)) {if (key==='telegraphMs') teles.push(v); else if (v && typeof v==='object' && !Array.isArray(v)) walk(v);}})(D.attack);
+  assert.ok(teles.length && teles.every(t=>t>=BOSS_ATTACK_TUNING.minTelegraphMs),k+' telegraph floor');
   assert.equal(OFFICE[k].damage,E.damage); assert.ok(OFFICE.deaths[k].length>=3);
 }
 assert.equal(B.minTelegraphMs,BOSS_ATTACK_TUNING.minTelegraphMs);
 assert.equal(B.minTelegraphMsArea,BOSS_ATTACK_TUNING.minTelegraphMsArea);
 assert.equal(B.minTelegraphMsEdgeMarker,BOSS_ATTACK_TUNING.minTelegraphMsEdgeMarker);
+assert.equal(B.minTelegraphMsWatch,BOSS_ATTACK_TUNING.minTelegraphMsWatch);
+// Stage C: the All-Hands Q&A and the Watch's victory words come from 2D too.
+assert.equal(B.allHands.attack.phase2.qa.line,BOSS_ATTACKS.allHands.phase2.qa.line);
+assert.equal(B.goldWatch.attack.victory.title,BOSS_ATTACKS.goldWatch.victory.title);
+assert.equal(B.goldWatch.attack.victory.line,BOSS_ATTACKS.goldWatch.victory.lines.any);
 for (const key of ['hp','speed','damage','size']) assert.equal(OFFICE.partyGuest[key],ENEMIES.partyGuest[key],'partyGuest '+key);
 assert.ok(OFFICE.deaths.partyGuest.length>=3);
 assert.equal(B.hpPerYear,INTENSITY.bossHpPerYear); assert.equal(B.hpPerLevel,INTENSITY.bossHpPerLevel);
@@ -99,4 +109,4 @@ function makeRun(){
   const gift=loot.floor.find(p=>p.kind==='gift');
   assert.equal(gift.value,1); assert.equal(gift.x,2);
 }
-console.log('Boss ages, 2D stats and attacks (Stage B blocks too), telegraph floors, swarm hold, spawn edges, slot reset, gift tiers, PTO Day and save round trip passed.');
+console.log('Boss ages, 2D stats and attacks (Stage B and C blocks too), telegraph floors, swarm hold, spawn edges, slot reset, gift tiers, PTO Day and save round trip passed.');

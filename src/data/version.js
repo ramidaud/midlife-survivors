@@ -2,12 +2,22 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.53.1",
-  displayVersion: "V. 2.53.1",
+  version: "2.54.0",
+  displayVersion: "V. 2.54.0",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 416,
+  build: 417,
   changelog: [
+    {
+      ver: "V. 2.54.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
+      teaser: "The meeting that could have been an email. Then the clock.",
+      highlights: [
+        "The Quarterly All-Hands (age 60) plants behind his lectern and clicks through slides. The screen behind him shows what's next, and the dashed shape on the floor is the rule: bar chart, pie chart or line graph.",
+        "Below half health he opens the floor to questions. Two spotlights follow you, and standing still in one gets you called on.",
+        "The Gold Watch floats in a year and a half before retirement. It can't be beaten: its hands sweep the floor, the alarm rings out with a gap at 12, and loose gears bounce around the screen. Your hits wind it back.",
+        "Make it to five o'clock and the hands stop. You clock out with the keepsake, a bonus and the Five O'Clock Somewhere achievement."
+      ]
+    },
     {
       ver: "V. 2.53.1", date: "Dec 16, 2026", title: "Version Two", where: "3D title",
       teaser: "Drag the years on the title. Watch it get worse.",

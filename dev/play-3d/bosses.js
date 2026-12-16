@@ -1,11 +1,12 @@
 // Step 13 (Dec 16). The office bosses in 3D. Stage A: the boss system, The Performance Review (45)
 // and Your New Boss (48). Stage B: The Holiday Party (52, boss-party.js) and The Reorg (56,
-// boss-reorg.js) plug in through BossStyles. Numbers live in OFFICE.bosses (boss-data.js).
+// boss-reorg.js) plug in through BossStyles. Stage C: The Quarterly All-Hands (60, boss-allhands.js) and
+// The Gold Watch (1.5 years before retirement, boss-watch.js). Numbers live in OFFICE.bosses (boss-data.js).
 // A boss borrows one slot from the Bill pool, so coffee, the loadout weapons, PTO Day (which skips
 // it), contact damage and the gift card drop (loot.drop) all treat it like the 2D game does.
 // Models: Meshy + Blender by Codex, approved by Rami on Dec 15 (Phone and High GLBs, baked clips).
 window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve,params,
-  getQuality,view,visible,test}) {
+  getQuality,view,visible,test,hurt=()=>false}) {
   const T=THREE, B=OFFICE.bosses, {pixels}=OFFICE, S=Math.SQRT1_2, $=s=>document.querySelector(s);
   const off=!!test || params.get('diag')==='1' || params.get('bosses')==='0';
   // Dev switch: ?boss=performanceReview (or any built id) arrives 3 s in; ?boss=all runs them back to back.
@@ -42,22 +43,25 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
   function load(kind) {
     const q=getQuality(), key=kind+'|'+q;
     if (!loads.has(key)) loads.set(key,loader.loadAsync('models/boss-'+kind+(q==='high'?'-high':'')+'.glb')
-      .then(g=>{rigs.set(key,dress(g));return true;})
+      .then(g=>{rigs.set(key,dress(g,kind));return true;})
       .catch(e=>{console.error(e);loads.delete(key);return false;}));
     return rigs.get(key)||null;
   }
   // Clean 3D: three hard toon steps and a dark outline, like Artie (ArtieLook.js).
-  function dress(g) {
-    const root=g.scene, meshes=[];
+  function dress(g,kind) {
+    const root=g.scene, meshes=[], D=B[kind]||{};
+    if (kind==='goldWatch') mergeWatch(root);
     root.traverse(o=>{if (o.isMesh) meshes.push(o);});
     for (const mesh of meshes) {
       const {map,color,vertexColors}=mesh.material;
       const skinning=!!mesh.isSkinnedMesh, morphTargets=!!mesh.morphTargetInfluences;
       mesh.frustumCulled=false; mesh.castShadow=true;
       mesh.material=new T.MeshToonMaterial({color,map,vertexColors,skinning,morphTargets,gradientMap:ramp,side:T.DoubleSide});
+      const gold=kind==='goldWatch';
       mesh.material.onBeforeCompile=sh=>{
-        sh.fragmentShader=sh.fragmentShader.replace('#include <encodings_fragment>','gl_FragColor = LinearTosRGB(gl_FragColor);');
+        sh.fragmentShader=sh.fragmentShader.replace('#include <encodings_fragment>',(gold ? GLINT : '')+'gl_FragColor = LinearTosRGB(gl_FragColor);');
       };
+      if (mesh.userData.noInk) continue; // the watch's small hands and crown: no outline, two fewer draws each
       const ink=new T.MeshBasicMaterial({color:0x171c35,side:T.BackSide,skinning,morphTargets});
       ink.onBeforeCompile=sh=>{
         sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed += normal * .006;');
@@ -69,16 +73,70 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
       mesh.add(outline);
     }
     root.updateMatrixWorld(true);
-    const box=new T.Box3().setFromObject(root), raw=box.max.y-Math.max(0,box.min.y);
-    root.scale.setScalar(B.height/(raw>.1?raw:1.9));
+    const box=new T.Box3().setFromObject(root), raw=D.height ? box.max.y : box.max.y-Math.max(0,box.min.y);
+    root.scale.setScalar((D.height||B.height)/(raw>.1?raw:1.9)); // the watch keeps its baked hover: height is to the top
     root.visible=false;
     room.scene.add(root);
     const mixer=new T.AnimationMixer(root), actions={};
     for (const c of g.animations) actions[c.name]=mixer.clipAction(c);
-    for (const n of ['Windup','Hurt','Defeat','Wall bonk','Sugar crash','Mistletoe','Restructure','Redraw']) if (actions[n]) {
+    for (const n of ['Windup','Hurt','Defeat','Wall bonk','Sugar crash','Mistletoe','Restructure','Redraw',
+      'Bar chart','Pie chart','Line graph','Q and A','Wind push','Clock out']) if (actions[n]) {
       actions[n].setLoop(T.LoopOnce,1); actions[n].clampWhenFinished=true;
     }
     return {root,mixer,actions,meshes,current:null};
+  }
+  // The gold: Clean 3D toon steps plus a cream rim glint, so the case reads as polished metal without an
+  // environment map (no extra texture, no extra light). Only the watch uses it.
+  const GLINT=`{ vec3 n=normalize(vNormal); float rim=pow(1.0-abs(n.z),3.0); float band=step(.55,n.y)*step(n.x,.15)*.35;
+    gl_FragColor.rgb+=vec3(1.0,.94,.81)*(step(.62,rim)*.32+band); }\n`;
+  // The watch arrives as ten pieces. The dial, collar and ball never move on their own, so they become one
+  // vertex-coloured piece on the case; only the case and that piece get outlines. Phone: 7 draws instead of 20.
+  function mergeWatch(root) {
+    root.updateMatrixWorld(true);
+    let body=null; root.traverse(o=>{if (o.name==='Body') body=o;});
+    if (!body) return;
+    const moving=new Set(), parts=[];
+    for (const n of ['Crown','Hour','Minute','Chain']) body.traverse(o=>{if (o.name===n) o.traverse(c=>moving.add(c));});
+    body.traverse(o=>{
+      if (!o.isMesh) return;
+      if (moving.has(o)) {o.userData.noInk=true; return;}
+      parts.push(o);
+    });
+    if (parts.length<2) return;
+    const inv=new T.Matrix4().copy(body.matrixWorld).invert(), m=new T.Matrix4(), pos=[], nor=[], col=[];
+    for (const o of parts) {
+      const g=(o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld));
+      const c=o.material.color||new T.Color(1,1,1);
+      pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
+      for (let i=0;i<g.attributes.position.count;i++) col.push(c.r,c.g,c.b);
+      g.dispose(); o.parent.remove(o);
+    }
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(col,3));
+    const merged=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true}));
+    merged.name='Dial (merged)'; body.add(merged);
+  }
+  // Stage props (the All-Hands' lectern and screen): toon + outline like the bosses, no animation.
+  const props=new Map();
+  function prop(name,scale) {
+    if (!props.has(name)) props.set(name,loader.loadAsync('models/boss-'+name+'.glb').then(g=>{
+      const root=g.scene, meshes=[];
+      root.traverse(o=>{if (o.isMesh) meshes.push(o);}); // collect first: each one gets an outline child
+      for (const o of meshes) {
+        const {map,color,vertexColors}=o.material;
+        o.castShadow=true; o.frustumCulled=false;
+        o.material=new T.MeshToonMaterial({color,map,vertexColors,gradientMap:ramp});
+        o.material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <encodings_fragment>','gl_FragColor = LinearTosRGB(gl_FragColor);');};
+        const ink=new T.MeshBasicMaterial({color:0x171c35,side:T.BackSide});
+        ink.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed += normal * .012;');};
+        const line=new T.Mesh(o.geometry,ink); line.frustumCulled=false; o.add(line);
+      }
+      root.scale.setScalar(scale); root.visible=false; room.scene.add(root);
+      return root;
+    }).catch(e=>{console.error(e); props.delete(name); return null;}));
+    return props.get(name);
   }
   function play(rig,name,fade=.15,fit) {
     const next=rig.actions[name]||rig.actions.Idle;
@@ -130,11 +188,19 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     }
     for (const k of B.built) {
       if (beaten.includes(k)) continue;
-      if (run.age>=B.ages[k]-.4) load(k); // fetch the model a few seconds early
-      if (run.age<B.ages[k] || run.seconds-downAt<B.breather) return null;
+      if (run.age>=ageOf(k)-.4) load(k); // fetch the model a few seconds early
+      if (run.age<ageOf(k) || (k!=='goldWatch' && run.seconds-downAt<B.breather)) return null;
       return k;
     }
     return null;
+  }
+  // The Gold Watch arrives 1.5 years before YOUR retirement (Delayed Retirement moves it). Past 65 the years
+  // are short, so in Overtime it comes 2.7 years early instead: the same 67.5 s duel (2D GoldWatch.arrivalAge).
+  function late() {return run.endAge>OFFICE.endAge+.01;}
+  function ageOf(k) {
+    if (k!=='goldWatch') return B.ages[k];
+    const A=B.goldWatch.attack;
+    return run.endAge-(late() ? A.lateArrivesYearsBeforeEnd : A.arrivesYearsBeforeEnd);
   }
   // Just off screen, on open floor Artie's crowd can reach, never on top of him.
   function place(b) {
@@ -166,10 +232,10 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
       b=bills[far]; bills[far]=bills[bills.length-1]; bills.pop();
     }
     if (!place(b)) {reserve.push(b); return;}
-    const D=B[kind], years=Math.max(0,run.age-40);
-    Object.assign(b,{kind,isBoss:true,guard:0,conga:false,tint:null,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
+    const D=B[kind], years=Math.max(0,run.age-40), radius=D.radius||B.radius;
+    Object.assign(b,{kind,isBoss:true,unbeatable:false,attackDamage:undefined,guard:0,conga:false,tint:null,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
       dying:false,t:0,flash:0,kx:0,kz:0,roll:0,phase:0,stagger:0,lunge:0,hold:0,slowT:0,
-      born:run.seconds,radius:B.radius,size:B.radius*2*pixels/OFFICE.bill.size,speed:D.speed,
+      born:run.seconds,radius,size:radius*2*pixels/OFFICE.bill.size,speed:D.speed,
       popAt:Math.min(2.4,rig.actions.Defeat ? rig.actions.Defeat.getClip().duration : 1.6)});
     b.hp=b.hpMax=Math.max(1,Math.round(D.hp*(1+Math.max(0,hero.level-1)*B.hpPerLevel)*(1+years*B.hpPerYear)));
     b.px=b.x; b.pz=b.z; b.face=Math.atan2(hero.x-b.x,hero.z-b.z);
@@ -303,7 +369,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
         if (boss.style && boss.style.down) boss.style.down();
       }
     } else {
-      if (b.flash>boss.flash && run.seconds-boss.hurtAt>2 && boss.a.state==='chase') {boss.hurtAt=run.seconds;play(rig,'Hurt',.08);}
+      if (b.flash>boss.flash && run.seconds-boss.hurtAt>2 && boss.a.state==='chase' && !b.unbeatable) {boss.hurtAt=run.seconds;play(rig,'Hurt',.08);}
       think(dt);
     }
     if (boss.style && boss.style.tick) boss.style.tick(dt);
@@ -314,8 +380,15 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     const glow=b.flash>0 ? .45 : 0;
     for (const m of rig.meshes) m.material.emissive.setScalar(glow);
     rig.mixer.update(dt);
-    fill.style.transform='scaleX('+Math.max(0,b.hp/b.hpMax).toFixed(3)+')';
+    const frac=boss.style && boss.style.bar!=null ? boss.style.bar : b.hp/b.hpMax; // the Watch shows time left, not health
+    fill.style.transform='scaleX('+Math.max(0,Math.min(1,frac)).toFixed(3)+')';
     bar.classList.toggle('low',boss.phase2);
+  }
+  // Retirement with the Watch still ticking: the hands stop at 5:00 and you clock out. play.js holds the
+  // results screen while this returns true (about 2.4 s), so the moment gets its beat.
+  function clockOut(dt) {
+    if (!boss || !boss.style || !boss.style.clockOut) return false;
+    return boss.style.clockOut(dt);
   }
   // Called by play.js when the boss's slot is recycled (its defeat finished).
   function finish(b) {
@@ -340,14 +413,14 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
   function save() {return {beaten:beaten.slice()};}
   function restore(s,age) {
     beaten=Array.isArray(s?.beaten) ? s.beaten.filter(k=>B.ages[k]) :
-      Object.keys(B.ages).filter(k=>B.ages[k]<age); // a shift saved before bosses existed
+      Object.keys(B.ages).filter(k=>k!=='goldWatch' && B.ages[k]<age); // a shift saved before bosses existed (the Watch always comes)
     downAt=-Infinity; slowUntil=0;
     if (boss) clear();
   }
   // A new shift: bosses before the starting age don't come (2D beginFreshRunAtDecade).
   function begin(saved) {
     if (boss) clear();
-    if (!saved) beaten=Object.keys(B.ages).filter(k=>B.ages[k]<run.start);
+    if (!saved) beaten=Object.keys(B.ages).filter(k=>k!=='goldWatch' && B.ages[k]<run.start); // the Watch waits for your retirement
     downAt=-Infinity; slowUntil=0;
   }
   function reset() {
@@ -355,11 +428,11 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     beaten=[]; downAt=-Infinity; slowUntil=0;
   }
   // What a boss style (boss-party.js, boss-reorg.js) gets to work with.
-  const ctx={T,B,room,loader,hero,bills,reserve,run,crowd,effects,loot,router,lines,pixels,params,
-    blockers,blocked,baseFree,view,visible,scaling,play,walk,turn,showLane,hideLane,
+  const ctx={T,B,room,loader,hero,bills,reserve,run,crowd,effects,loot,router,lines,pixels,params,achieve,
+    blockers,blocked,baseFree,view,visible,scaling,play,walk,turn,showLane,hideLane,hurt,prop,ageOf,late,
     get boss(){return boss;}};
   run.attachBosses({save,restore,reset});
-  return {tick,finish,begin,reset,
+  return {tick,finish,begin,reset,clockOut,ageOf,
     scale:()=>performance.now()<slowUntil ? B.slowMo.scale : 1,
     get active(){return boss ? boss.kind : null;},
     get beaten(){return beaten.slice();},
