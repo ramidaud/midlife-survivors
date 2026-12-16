@@ -152,7 +152,7 @@
   function next(now) {
     const p2=boss.phase2;
     n++;
-    slide=p2 && n%P2.qaEvery===0 ? 'qa' : SLIDES.filter(s=>s!==last)[Math.floor(Math.random()*2)];
+    slide=n===1 ? 'barChart' : p2 && n%P2.qaEvery===0 ? 'qa' : SLIDES.filter(s=>s!==last)[Math.floor(Math.random()*2)];
     last=slide;
     const K=A[slide]||{}, Sc=scaling();
     if (slide==='barChart') plan=planBars(K);
@@ -169,7 +169,7 @@
   }
   function endSlide(now) {
     hide(); plan=null; slide=null; showIcon('blank');
-    a.state='walk'; a.t=0; a.next=now+(boss.phase2 ? P2.cooldownMs : A.cooldownMs)/1000;
+    a.state='walk'; a.t=0; a.next=now+B.cooldown*(boss.phase2 ? P2.cooldownMs : A.cooldownMs)/1000;
     play(rig,'Idle',.25);
   }
   const hit=dmg=>hurt('allHands',dmg);

@@ -336,7 +336,7 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
   background:repeating-linear-gradient(135deg,var(--ms-text-quiet) 0 var(--ms-space-2),color-mix(in srgb,var(--ms-text-quiet) 75%,var(--ms-line)) var(--ms-space-2) var(--ms-space-4))}
 #payout{list-style:none;padding:var(--ms-space-2);margin:0;min-height:calc(var(--rows) * 1.65em + var(--ms-space-4));background:var(--ms-raised);border-radius:var(--ms-radius-m)}
 #payout li{line-height:1.65;font-weight:700}
-#payout li:last-child{color:var(--ms-ok)}
+#payout li{color:var(--ms-text)}
 #fine{font-size:var(--ms-body-s);color:var(--ms-text-quiet);border-left:var(--ms-border-w) solid var(--ms-line);padding-left:var(--ms-space-3);margin-block:var(--ms-space-4)}
 #pause .actions .btn{flex:1;min-height:var(--ms-touch-primary);padding-inline:var(--ms-space-2)}
 #save-error{color:var(--ms-paper);font-size:var(--ms-body-s)}
@@ -348,7 +348,7 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
 #todo i{font:var(--ms-label-m) var(--ms-font-label);font-style:normal;color:var(--ms-paper);margin-left:auto;padding-left:var(--ms-space-1);white-space:nowrap}
 #todo.low i{color:var(--ms-danger)}
 #todo.done{border-color:var(--ms-ok)}#todo.done b{color:var(--ms-ok)}
-#todo-arrow{position:absolute;left:0;top:0;width:0;height:0;margin:-12px 0 0 -13px;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:24px solid var(--ms-paper);
+#boss-arrow,#todo-arrow{position:absolute;left:0;top:0;width:0;height:0;margin:-12px 0 0 -13px;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:24px solid var(--ms-paper);
   filter:drop-shadow(0 0 1px var(--ms-bg)) drop-shadow(2px 2px 0 var(--ms-scrim));pointer-events:none;z-index:var(--ms-z-status)}
 #taskbar{position:absolute;transform:translate(-50%,-50%);top:calc(var(--diameter) * .32 + var(--ms-space-5));height:var(--ms-space-2);width:calc(var(--ms-touch) + var(--ms-space-3));
   background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-bg);border-radius:var(--ms-radius-s)}
@@ -393,3 +393,10 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
 
 /* Dec 16: the soft energy aura (powerups.js) replaces the ring, unless ?aura=old. */
 body:not(.aura-old) #beacon{display:none}
+#payout:has(button){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ms-space-2);max-height:34vh;overflow:auto}
+#payout button{width:100%;min-height:var(--ms-touch);font:700 var(--ms-body-s) var(--ms-font-read)}
+#foil[hidden]{display:none}
+#boss-arrow{border-bottom-color:var(--ms-danger)} #boss-arrow[hidden],#bossbar:not([hidden]) ~ #todo-arrow{display:none}
+@media(max-width:599px),(max-height:599px){
+  #bossbar:not([hidden]) ~ #area{display:none}
+}

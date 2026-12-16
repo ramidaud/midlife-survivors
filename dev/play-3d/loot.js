@@ -1,23 +1,34 @@
 // The run clock owns all lifetimes. Opening a sheet stops calls to tick.
-window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,sweep,taken,extraGem,achieve,pop,open}){
-  const L=OFFICE.loot, sources=L.giftSources, floor=[], spare=[];
+window.createLoot=function({hero,run,gems,bills,desks,visible,leave,sweep,taken,extraGem,achieve,pop,open}){
+  const L=OFFICE.loot,  floor=[], spare=[];
   const weights=L.items.weights, kinds=Object.keys(weights);
   const total=kinds.reduce((n,k)=>n+weights[k],0);
   const names={pizza:'Leftover Pizza',salad:'Desk Salad',cake:'Birthday Cake',
     pack:'Fanny Pack',jolt:'Energy Drink',pto:'PTO Day'};
-  const eaten=[];
+  const eaten=[],meals=[];
   let dry=0,pizzaAt=0,count=0,clock=0;
   function reset(){
-    eaten.length=0;
+    meals.length=eaten.length=0;
     while(floor.length)spare.push(floor.pop());
     hero.drink=hero.velocity=dry=pizzaAt=count=clock=0;
   }
   function spawn(kind,x,z,value=0,desk=false,preview=false){
+    if(kind==='gift')return false;
+    const early=L.earlyDrink;
+    if(!preview && kind==='jolt' && clock<early.seconds &&
+        (Math.hypot(hero.x-x,hero.z-z)<early.distance || Math.random()>=early.keep))return false;
     const item=!!weights[kind];
     if(!preview&&(item||kind==='salad')){
       let n=0;
       for(let i=0;i<floor.length;i++)if(item?weights[floor[i].kind]:floor[i].kind==='salad')n++;
       if(n>=(item?L.items.cap:L.salad.cap))return false;
+    }
+    if(!preview && (kind==='pizza'||kind==='salad')){
+      const {window,cap,spacing}=L.meals;
+      while(meals.length && clock-meals[0].at>=window)meals.shift();
+      const near=p=>Math.hypot(p.x-x,p.z-z)<spacing;
+      if(meals.length>=cap || meals.some(near) || floor.some(p=>(p.kind==='pizza'||p.kind==='salad')&&near(p)))return false;
+      meals.push({x,z,at:clock});
     }
     const p=spare.pop()||{};
     p.x=x;p.z=z;p.kind=kind;p.value=value;p.desk=desk;p.born=clock;
@@ -25,16 +36,13 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,sw
     floor.push(p);
     return true;
   }
-  // Pass the defeated boss for its world position, or use the nearby stand.
-  function bossDefeated(tier,position){
-    if(!L.gifts[tier])return false;
-    spawn('gift',position?.x??hero.x,position?.z??hero.z,tier);
-    if(!position)placeGift(floor[floor.length-1]);
-    return true;
+  function bonus(){
+    const roll=Math.random(), odds=L.bonus;
+    open(roll<odds.five?5:roll<odds.five+odds.three?3:1);
   }
   function drop(b){
     if(b.isBoss||b.boss){
-      bossDefeated(sources.tiers[b.kind]??sources.defaultTier,b);
+      bonus();
       return;
     }
     if(b.kind==='bill'&&clock>=pizzaAt&&Math.random()<L.pizza.chance){
@@ -65,7 +73,6 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,sw
   }
   function take(p){
     count++;pop();
-    if(p.kind==='gift'){open(p.value);return;}
     let text;
     if(p.kind==='jolt'){
       hero.drink=L.drink.seconds;text='Nothing can touch you · '+hero.drink+'s';
@@ -92,6 +99,7 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,sw
         const cake=L.cakes[p.value];
         amount=Math.max(cake?cake[1]:L.salad.min,Math.floor(max*(cake?cake[0]:L.salad.fraction)));
       }
+      if(p.kind!=='cake')amount=Math.round(amount*(hero.foodMult||1));
       const before=hero.hp;
       hero.hp=Math.min(max,before+amount);
       text=hero.hp>before?'+'+(hero.hp-before)+' HP':'Full already.';
@@ -110,17 +118,16 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,sw
       floor[i]=floor[floor.length-1];floor.pop();spare.push(p);
       if(p.life<=0)continue;
       take(p);
-      if(p.kind==='gift')break;
     }
   }
   function start(params){
     reset();
     if(params.get('loot')==='all'){
       // Three items together only for this contact sheet. Normal drops still obey the cap.
-      ['pizza','salad','cake','pack','jolt','pto','gift','gift','gift'].forEach((k,i)=>{
+      ['pizza','salad','cake','pack','jolt','pto'].forEach((k,i)=>{
         const x=(i%3-1)*1.46,y=[-2.15,1.37,2.94][Math.floor(i/3)];
         spawn(k,hero.x+(x-y)*Math.SQRT1_2,hero.z+(x+y)*Math.SQRT1_2,
-          k==='cake'?45:k==='gift'?[1,3,5][i-6]:0,false,true);
+          k==='cake'?45:0,false,true);
       });
     }
     if(params.get('drink')==='1')hero.drink=L.drink.seconds;
@@ -131,18 +138,13 @@ window.createLoot=function({hero,run,gems,bills,desks,placeGift,visible,leave,sw
     if(L.gifts[tier])open(tier);
   }
   function save(out){
-    out.clock=clock;out.dry=dry;out.pizzaAt=pizzaAt;out.count=count;out.eaten=eaten;
+    out.meals=meals;out.clock=clock;out.dry=dry;out.pizzaAt=pizzaAt;out.count=count;out.eaten=eaten;
   }
   function restore(s){
     reset();({clock,dry,pizzaAt,count}=s);
+    if(Array.isArray(s.meals))meals.push(...s.meals.slice(-L.meals.cap));
     for(const age of s.eaten)eaten.push(age);
   }
-  return {save,restore,floor,spawn,tick,bossDefeated,birthday,drop,start,reset,get count(){return count;},get clock(){return clock;},
+  return {save,restore,floor,spawn,tick,bonus,birthday,drop,start,reset,get count(){return count;},get clock(){return clock;},
     get shield(){return hero.drink>0;}};
-};
-
-window.redeemGift=function(tier,deck,run){
-  const rewards=[];
-  for(let i=0;i<tier;i++)rewards.push(deck.upgrade());
-  return {rewards,coins:run.ledger.gift(OFFICE.loot.gifts[tier].coins,run.age)};
 };

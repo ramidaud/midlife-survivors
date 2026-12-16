@@ -993,3 +993,6 @@ The 2D bosses were written in screen pixels: x runs right, y runs down. The 3D f
 ## Weighted random (Dec 16, hero favorites in 3D)
 A plain random pick gives every card the same chance, like drawing one ticket from a hat where each card has one ticket. A weighted pick gives some cards more tickets. Each hero's favorite weapons get 2 tickets and everything else gets 1, so a favorite shows up about twice as often, but every card can still appear. That keeps each hero leaning toward their own style without locking anyone out of a build.
 
+
+### Dec 16, 2026. Reusing enemies (Codex)
+An object pool saves time by reusing an enemy's place in memory. When a boss leaves, that place can become a Bill. The game must clear the boss flag first, or the crowd skips drawing the Bill while contact can still hurt you.

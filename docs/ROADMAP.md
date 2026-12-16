@@ -575,3 +575,7 @@ The game already runs in a phone browser, so this is a wrapper, not a rebuild. R
 - [x] Resolve exact 320px road connections; all 24 open connections pass (Nov 14)
 - [x] Woods art completed in the same PR at Rami’s request (Nov 14)
 - [ ] Rami: approve roads and Woods art in draft PR #13 before placement
+
+### Dec 16 playthrough (Codex)
+- [x] Group A draft, balance and bosses in the 3D office.
+- [ ] Rami plays the draft and weighs in on difficulty before Group B.

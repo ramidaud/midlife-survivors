@@ -85,11 +85,29 @@ window.createDeck=function(hero,params,meta) {
   card('goodSleep',"Good Night’s Sleep",'All weapons fire 14% faster.',3,null,()=>s.cd*=.86);
   card('readingGlasses','Reading Glasses','Pull in gems from 35% farther away.',3,null,()=>s.magnet=round(s.magnet*1.35));
 
+  const tuning=OFFICE.balance;
+  Object.assign(s,{regen:0,regenAt:0,foodMult:1,cardigan:0,shieldAt:0,armor:0,dodge:0,crit:0});
+  function passive(id,name,text,max,apply){
+    late.add(id);
+    card(id,name,text,max,null,apply);
+  }
+  passive('multivitamin','Multivitamin','Recover 1 HP every 20, 15 or 10 seconds.',3,r=>{
+    s.regen=tuning.regen[r-1];s.regenAt=(s.clock||0)+s.regen;
+  });
+  passive('mealPrep','Meal Prep Sunday','Meals heal 50% more per rank.',3,r=>s.foodMult=1+tuning.meal*r);
+  passive('cardigan','Cardigan','Block a hit every 30, 25 or 20 seconds.',3,r=>s.cardigan=tuning.cardigan[r-1]);
+  passive('lumbar','Lumbar Support','Take 1 less damage per hit, down to 1.',2,r=>s.armor=r);
+  passive('fitnessTracker','Fitness Tracker','Add an 8% chance to dodge.',3,r=>s.dodge=tuning.chance*r);
+  passive('bifocals','Bifocals','Add an 8% chance to deal double damage.',3,r=>s.crit=tuning.chance*r);
+
   // Hands full (src/data/loadout.js weaponSlots): Coffee plus five more, so a run can't hold them all.
   const slotsMax=L.slots;
   const held=()=>1+Object.keys(weapons).filter(k=>s[k]).length;
   const isUnlock=c=>c.max===1&&!c.needs&&Object.values(weapons).includes(c);
-  function eligible(c) {return ranks[c.id]<c.max && (!c.needs || s[c.needs]) && !(isUnlock(c) && held()>=slotsMax && !allowAll);}
+  const passives=pool.slice(pool.findIndex(c=>c.id==='comfyShoes'));
+  function eligible(c) {
+    if(!ranks[c.id] && passives.includes(c) && passives.filter(p=>ranks[p.id]).length>=L.passiveSlots)return false;
+    return ranks[c.id]<c.max && (!c.needs || s[c.needs]) && !(isUnlock(c) && held()>=slotsMax && !allowAll);}
   function take(c) {if (eligible(c)) c.apply(++ranks[c.id]);}
   // Weapon level 1 is the unlock. Coffee has three independent tracks.
   function give(key,n) {
@@ -121,6 +139,19 @@ window.createDeck=function(hero,params,meta) {
     {name:'Desk Salad',text:'Recover 2 HP.',apply:()=>s.hp=Math.min(s.maxHp||OFFICE.player.hp,s.hp+2)},
     {name:'Signing Bonus',text:'Bank 500 bonus points this run.',apply:()=>s.score+=500}
   ];
+  // Permanent room for small improvements to owned equipment after the last rank.
+  const overtime=[
+    {name:'Dark Roast',text:'Coffee deals 1 more damage.',apply:()=>s.damage++},
+    {name:'Long Pour',text:'Add 8 pixels to coffee range.',apply:()=>s.range+=8},
+    {name:'Reading Glasses',text:'Pull gems from 5 pixels farther.',apply:()=>s.magnet+=5}
+  ];
+  function extended(){
+    return overtime.filter((c,i)=>i<2||ranks.readingGlasses);
+  }
+  function bonusChoices(){
+    const own=pool.filter(c=>eligible(c)&&!isUnlock(c)&&(c.needs||ranks[c.id]||pool.indexOf(c)<3));
+    return own.length?own:extended();
+  }
   const picks=[];
   let savedPicks;
   function save(out,choosing){
@@ -149,7 +180,7 @@ window.createDeck=function(hero,params,meta) {
   function deal(buttons,reroll=false) {
     const choices=pool.filter(eligible);
     const maxed=!choices.length;
-    if (maxed) choices.push(...rewards);
+    if (maxed) choices.push(...extended(),...rewards);
     if(reroll){
       const fresh=choices.filter(c=>!picks.includes(c));
       if(fresh.length>=3)choices.splice(0,choices.length,...fresh);
@@ -172,21 +203,5 @@ window.createDeck=function(hero,params,meta) {
     savedPicks=null;
     return picks.length;
   }
-  function upgrade(){
-    const choices=pool.filter(eligible);
-    if(choices.length){
-      const c=choices[Math.floor(Math.random()*choices.length)];
-      take(c);
-      return c.name+' · '+ranks[c.id]+'/'+c.max;
-    }
-    const bonuses=OFFICE.loot.seniority;
-    const bonus=bonuses[Math.floor(Math.random()*bonuses.length)];
-    if(bonus.damage)s.seniorityDmg=(s.seniorityDmg||1)*(1+bonus.damage);
-    if(bonus.maxHp){
-      s.maxHp+=bonus.maxHp;
-      s.hp=Math.min(s.maxHp,s.hp+bonus.heal);
-    }
-    return bonus.name+' · Seniority';
-  }
-  return {save,restore,validRanks,clearPicks(){picks.length=0;},deal,upgrade,give,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
+  return {bonusChoices,redeem:c=>c.id?take(c):c.apply(),save,restore,validRanks,clearPicks(){picks.length=0;},deal,give,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
 };

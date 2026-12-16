@@ -59,14 +59,39 @@
   garland.frustumCulled=false; garland.visible=false; room.scene.add(garland);
 
   // ---------------------------------------------------------------- the conga line
-  function addGuest() {
+  // Seed a trail across open floor so all six dancers have different targets
+  // before the leader has taken her first step.
+  function entrance(){
+    const step=C.crumbEveryPx/pixels;
+    const length=Math.ceil(C.start*C.spacingPx/C.crumbEveryPx);
+    for(let k=0;k<16;k++){
+      const a=k*Math.PI/8, trail=[];
+      for(let j=0;j<=length;j++){
+        const x=b.x+Math.cos(a)*step*j,z=b.z+Math.sin(a)*step*j;
+        if(!room.free(x,z,.28)||Math.hypot(x-hero.x,z-hero.z)<1.7)break;
+        const p={x,z,px:x,pz:z,size:1};
+        if(!visible(p))break;
+        trail.push(p);
+      }
+      if(trail.length>crumbs.length)crumbs.splice(0,crumbs.length,...trail);
+      if(crumbs.length>length)break;
+    }
+    for(let i=0;i<C.start;i++)addGuest(crumbs[Math.round((i+1)*C.spacingPx/C.crumbEveryPx)]);
+  }
+  function addGuest(at) {
+    // At the crowd cap replace a distant ordinary Bill so she still has guests.
+    if(!reserve.length){
+      const i=bills.findIndex(q=>q.kind==='bill'&&!q.dying&&!visible(q));
+      if(i>=0)reserve.push(bills.splice(i,1)[0]);
+    }
     const g=reserve.pop();
     if (!g) return;
     const tail=line.length ? line[line.length-1].g : b;
     g.x=tail.x-Math.sin(b.face)*.4; g.z=tail.z-Math.cos(b.face)*.4;
+    if(at){g.x=at.x;g.z=at.z;}
     if (!room.free(g.x,g.z,.2)) {g.x=tail.x; g.z=tail.z;}
     run.init(g,'partyGuest');
-    g.conga=true; g.tint=tints[joined%tints.length]; g.face=b.face; g.waitUntil=0;
+    g.conga=true; g.tint=tints[joined%tints.length]; g.face=b.face; g.waitUntil=run.seconds+.3;
     bills.push(g); line.push({g,born:g.born}); joined++;
     for (let i=0;i<3;i++) effects.fragment('paper',g.x,g.z,Math.random()-.5,Math.random()-.5,Math.random());
   }
@@ -184,10 +209,11 @@
     const now=run.seconds, Sc=scaling();
     a.t=(a.t||0)+dt;
     boss.phase2=b.hp/b.hpMax<=P2.atHpFrac;
-    const lead=(boss.phase2 ? P2.walkSpeed : D.speed)/pixels;
-    if (!started) {started=true; for (let i=0;i<C.start;i++) addGuest(); nextJoin=now+C.joinEveryMs/1000;}
+    const lead=(boss.phase2 ? P2.walkSpeed : D.speed)*B.pressure.holidayParty.pace/pixels;
+    if (!started && !visible(b)){walk(dt);return;}
+    if (!started) {started=true; entrance(); nextJoin=now+B.guestInterval;}
     else if (now>=nextJoin) {
-      nextJoin=now+(boss.phase2 ? P2.joinEveryMs : C.joinEveryMs)/1000;
+      nextJoin=now+B.guestInterval*(boss.phase2?.75:1);
       if (line.length<(boss.phase2 ? P2.congaMax : C.max)) addGuest();
     }
     const last=crumbs[0];
@@ -208,7 +234,7 @@
     flash=b.flash;
 
     if (a.state==='chase' || a.state==='recover') {
-      if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase'; a.next=now+A.cooldownMs/1000;}
+      if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase'; a.next=now+B.cooldown*A.cooldownMs/1000;}
       walk(dt,1,line.length ? 'Conga' : 'Walking',lead*pixels);
       if (a.state==='chase' && now>=a.next && visible(b)) {
         const hug=boss.phase2 && flip++%2===1;

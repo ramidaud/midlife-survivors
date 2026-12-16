@@ -33,7 +33,7 @@ function create(query=''){
   const saves=context.createShiftSave({params,hero,run,career,loot,getDeck:()=>deck});
   return {saves,career,run,hero,loot,deck,gates};
 }
-const noop=()=>{},read=()=>JSON.parse(data[active]);
+const noop=()=>({}),read=()=>JSON.parse(data[active]);
 const a=create('speed=50');
 a.saves.start();
 a.run.tick(2.99,noop);a.saves.frame(16,2);assert.equal(writes,0);
@@ -41,17 +41,17 @@ a.run.tick(.02,noop);a.saves.frame(44,3);a.saves.frame(16,28);assert.equal(write
 a.saves.frame(16,1);assert.equal(writes,1);
 a.saves.write();assert.equal(writes,1);
 a.run.tick(1.6,noop);
-a.loot.spawn('jolt',0,1);a.loot.tick(.02);a.loot.tick(.3);
+a.loot.spawn('jolt',0,1,0,false,true);a.loot.tick(.02);a.loot.tick(.3);
 a.loot.spawn('pizza',20,5);
 for(let i=0;i<50;i++)a.run.pay({kind:'bill'});
 a.run.pay({kind:'officeGossip'});a.career.walk(4.4);a.career.achieve('split');
 a.run.damage({kind:'snackAttack'});
 a.run.ledger.walk(22);a.run.ledger.collect(2,a.run.age);a.run.ledger.gift(10,60);
-for(let i=0;i<55;i++)a.deck.upgrade();
+for(const id of ['remote','spreadsheet','cardigan','multivitamin','bifocals','mealPrep'])a.deck.give(id,3);
 Object.assign(a.hero,{hp:7,level:18,need:315,xp:13,xpFrac:.5,rerolls:2,revives:1,score:500,kills:[1,2]});
-a.saves.choice(false,3);
+a.saves.choice(false,4,true);
 const snapshot=read();
-assert.equal(snapshot.gift,3);assert.equal(snapshot.run.endAge,75);assert.equal(snapshot.loot.count,2);
+assert.equal(snapshot.gift,4);assert.equal(snapshot.revealed,true);assert.equal(snapshot.run.endAge,75);assert.equal(snapshot.loot.count,2);
 assert.deepEqual(snapshot.loot.eaten,[45]);assert.equal(snapshot.hero.drink,11.7);
 assert.equal(snapshot.run.ledger.fraction,.5);assert(snapshot.run.ledger.tapered>0);
 assert.equal(snapshot.shift.bills,50);assert(snapshot.shift.newly.includes('firstCoffee'));

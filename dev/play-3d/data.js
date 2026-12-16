@@ -1,7 +1,16 @@
 // Gameplay values in original pixels and milliseconds. Source paths are relative to src/data/.
 window.OFFICE = {
   // Loot uses seconds and metres except for player speeds (original px/s).
+  balance:{
+    fronts:['L','T','R','B','L','B','R','T'], frontSeconds:12,
+    hp:{calendarInvite:4,backTwinge:3,officeGossip:10,groupChat:6,mathWorksheet:9},
+    bossScore:{base:5000,fast:5000,full:30,expiry:120},
+    regen:[20,15,10], cardigan:[30,25,20], chance:.08, meal:.5
+  },
   loot: {
+    meals:{window:24,cap:2,spacing:3.5},
+    earlyDrink:{seconds:180,keep:.15,distance:3.4},
+    bonus:{five:.02,three:.1,heal:2},
     radius:.51, giftDistance:1.22, deskReach:1.36, deskHeight:.98, scale:.78, turn:.49, blinkHz:3,
     pizza:{heal:2,life:60,blink:5,chance:.02,cooldown:20,afterSlow:8}, // Maple Hollow snackDrop, the enemy pizza source
     salad:{fraction:.22,min:3,life:14,fade:3,cap:2,chance:.45,pity:3},
@@ -12,10 +21,6 @@ window.OFFICE = {
     // Power-up moments (powerups.js). Seconds are real time; slow is the world's clock speed.
     power:{slow:.25,slowHold:.7,slowEase:.9,hop:1.05,hopHeight:.55,aura:.55,auraRadius:.8,waves:4,sweep:.62,sweepDelay:.1,
       glow:.28,warn:2.5,blinkHz:4,trail:.42,trailWidth:.34,packRing:3.2},
-    // Boss chest table from src/data/pickups.js. No elite or age drops.
-    giftSources:{defaultTier:3,
-      tiers: { supplyCloset: 1, performanceReview: 1, mathHomework: 1, newBoss: 1, openEnrollment: 3, annualEnrollment: 3, grandkids: 1, grandkids2: 1, cleanOutDesk: 3, reunion: 1, keyHunt: 3, holidayParty: 3, theReorg: 3, mortgageRefinance: 3, midlifeCrisis: 5, allHands: 5, goldWatch: 5, hoaPresident: 3, retirementBoss: 5, pickleballChamp: 5 },
-    },
     gifts:{
       1:{name:'Thank You E-Card',price:5,tag:'A Token of Our Appreciation',coins:4,
         fine:'Valid for one small drip coffee. Tip not included. Not valid on Tuesdays, holidays or any day ending in Y.'},
@@ -24,13 +29,7 @@ window.OFFICE = {
       5:{name:'Prepaid Rewards',price:50,tag:'Accepted Almost Anywhere*',coins:18,
         fine:'*Activation fee $4.95. Monthly fee after six months. Balance may be used toward the activation fee.'}
     },
-    fine:['Steakhouse gift card, $10. Covers the bread.','Spa day voucher. Twenty-minute chair massage, next opening in 2029.',
-      'Online mega-store credit. Shipping not included.','Employee of the Month. Parking spot sold separately.'],
-    rollMs:210,countMs:660,
-    seniority:[
-      {name:'Cost-of-Living Raise',damage:.06},{name:'Comp Time',maxHp:2,heal:6},
-      {name:'Tenure',damage:.04,maxHp:1,heal:2},{name:'Corner Office',maxHp:3,heal:3}
-    ]
+    countMs:660
   },
   pixels: 80, // whole-game-3d.md, pixels per metre
   player: {speed:230, hp:12, mercy:550, size:32,
@@ -63,7 +62,7 @@ window.OFFICE = {
     ooo:{radius:120, slow:.55},
     sticky:{every:1500, count:2, stick:1500, popRadius:50, damage:2, life:9000, max:10},
     thermo:{every:7000, radius:150, freeze:1600, damage:1},
-    slots:6 // loadout.js LOADOUT.weaponSlots: Coffee plus five more
+    passiveSlots:6,slots:6 // loadout.js LOADOUT.weaponSlots: Coffee plus five more
   },
   gem: {xp:1, size:10, color:0x5fb3f0, radius:110, speed:380}, // pickups.js PICKUPS.wisdomGem
   level: {first:8, growth:1.35, step:4}, // pickups.js LEVELING firstLevelXp, growth, stepXp

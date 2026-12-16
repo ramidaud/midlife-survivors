@@ -49,8 +49,6 @@ for (const key of ['hp','speed','damage','size']) assert.equal(OFFICE.partyGuest
 assert.ok(OFFICE.deaths.partyGuest.length>=3);
 assert.equal(B.hpPerYear,INTENSITY.bossHpPerYear); assert.equal(B.hpPerLevel,INTENSITY.bossHpPerLevel);
 assert.equal(B.breather*1000,BOSS_QUEUE.breatherMs); assert.equal(B.maxWaitYears,BOSS_QUEUE.maxWaitYears);
-// The 2D table's gift tiers for every office boss.
-for (const k of Object.keys(B.ages)) assert.ok([1,3,5].includes(OFFICE.loot.giftSources.tiers[k]),k+' tier');
 // Swarm hold: a boss thins the waves, swaps paused kinds for Bills and holds swarm events.
 const stub=()=>({});
 global.createDoorStories=()=>({tick(){},save(){},restore(){},speaking:false});
@@ -84,8 +82,21 @@ function makeRun(){
   }
   run.setSides(null); assert.equal(run.sides,null);
   // A recycled conga dancer or boss slot starts clean.
-  const b=bills[0]; b.conga=true; b.tint={}; b.guard=.25; run.init(b,'bill');
-  assert.ok(!b.conga && !b.tint && !b.guard,'slot reset');
+  const b=bills[0]; b.isBoss=true; b.conga=true; b.tint={}; b.guard=.25; run.init(b,'bill');
+  assert.ok(!b.isBoss && !b.conga && !b.tint && !b.guard,'slot reset');
+}
+// Ordinary fronts stay together for twelve seconds, then turn.
+{
+  const {run}=makeRun();
+  for(let i=0;i<10;i++){
+    const b=run.spawnBill(0,0,false,'bill');
+    assert.ok((b.x+b.z)*Math.SQRT1_2 < -5);
+  }
+  run.tick(OFFICE.balance.frontSeconds,()=>{});
+  const b=run.spawnBill(0,0,false,'bill');
+  assert.ok((b.z-b.x)*Math.SQRT1_2 < -5);
+  const hp=k=>{const b={x:0,z:0};run.init(b,k);return b.hp;};
+  assert.ok(hp('officeGossip')>hp('calendarInvite')&&hp('calendarInvite')>hp('spamCall'));
 }
 // Saves: beaten bosses round-trip through the run checkpoint; an old save skips bosses already passed.
 {
@@ -96,17 +107,22 @@ function makeRun(){
   run.restore(JSON.parse(JSON.stringify(out)));
   assert.deepEqual(got.s,{beaten:['performanceReview']});
 }
-// A boss in the Bill list: PTO Day never takes it, and its defeat drops its gift card tier.
+// A boss in the Bill list: PTO Day never takes it, and its defeat opens a bonus without a ground pickup.
 {
   const hero={x:0,z:0,hp:5,maxHp:10};
   const boss={kind:'newBoss',isBoss:true,x:2,z:3};
   const bills=[boss,{kind:'bill',x:1,z:1}], swept=[];
-  const loot=createLoot({hero,run:{age:48,doors:{},ledger:{collect(){}},router:{story(){}}},gems:[],bills,desks:[],placeGift(){},visible:()=>true,
-    leave(b,i){bills.splice(i,1);},sweep:list=>swept.push(...list),extraGem(){},achieve(){},pop(){},open(){}});
+  let opened;const loot=createLoot({hero,run:{age:48,doors:{},ledger:{collect(){}},router:{story(){}}},gems:[],bills,desks:[],visible:()=>true,
+    leave(b,i){bills.splice(i,1);},sweep:list=>swept.push(...list),extraGem(){},achieve(){},pop(){},open(t){opened=t;}});
   loot.spawn('pto',0,0); loot.tick(.01);
   assert.ok(!swept.includes(boss)&&!bills.every(b=>b!==boss),'PTO Day spares the boss');
   loot.drop(boss);
-  const gift=loot.floor.find(p=>p.kind==='gift');
-  assert.equal(gift.value,1); assert.equal(gift.x,2);
+  assert.equal(loot.floor.length,0);assert.ok([1,3,5].includes(opened));
+  const {run}=makeRun();
+  for(const [elapsed,points] of [[30,10000],[75,7500],[120,5000]]){
+    const score=run.score;
+    run.pay({...boss,born:run.seconds-elapsed});
+    assert.equal(run.score-score,points+2);
+  }
 }
 console.log('Boss ages, 2D stats and attacks (Stage B and C blocks too), telegraph floors, swarm hold, spawn edges, slot reset, gift tiers, PTO Day and save round trip passed.');

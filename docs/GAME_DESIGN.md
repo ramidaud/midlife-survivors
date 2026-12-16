@@ -812,3 +812,10 @@ Art proposals retain the glasses push, coffee sip and notebook check, plus a flo
 
 ## 2026-12-13: Route 1 walk test (Codex)
 At 36 pixels tall, Swarm Bill takes four steps per second at his base speed of 84 pixels per second. The crowd uses the walk for pursuit. Reserve Stomp for the attack lunge. This test changes no combat values.
+
+### 3D office balance draft, Dec 16 (Codex)
+Regular packs favor one screen edge for 12 seconds. A blocked edge gives way to another. Special formations and the Reorg can override the pattern. During the first three minutes only 15% of drink rolls survive and the can must be at least 3.4 metres away. Salads and pizzas share two spots per 24 seconds and stay 3.5 metres apart.
+
+A finished errand or ordinary boss win pays a Holiday Bonus. It heals up to two HP, pays coins and offers one upgrade (88%), three (10%) or five (2%). Each pick belongs to gear already held. After the ranked cards run out, coffee and owned glasses can keep improving. The Gold Watch still ends the shift at retirement.
+
+Proposal only. Offer the existing 2D Tax Bracket scale on the title screen, defaulting to Standard Deduction. Show the score and difficulty changes before the player commits.
