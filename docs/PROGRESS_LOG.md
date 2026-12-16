@@ -3147,8 +3147,13 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Links from the trailer and the share buttons carry `?ref=`, so GoatCounter shows where visits came from.
 - Where to read each number: `docs/stats-3d.md`. Before this, 3D had only the Supabase `perf_3d` rows (about 44 real shifts from 7 players in the first two days).
 
+## Dec 16: new Coach on a branch, waiting for Rami's look (Claude, Rami)
+- The Soccer Dad in 3D can use a new one-piece Coach, built from a high-detail master with full fingers and a working face.
+- Phone and desktop both use the light version for now. Add `coach=old` to the address to compare with the first one.
+- Draft pull request only. Next: Rami plays it and picks which Coach stays.
+
 ## 2026-12-16: Group A, 3D office balance (Codex)
-- Version 2.55.1, build 419. Five bosses open faster. Look for incoming papers, the conga line and a longer exit with a last complaint.
+- Version 2.55.2, build 420. Five bosses open faster. Look for incoming papers, the conga line and a longer exit with a last complaint.
 - Waves approach from one direction at a time. Early drinks are scarcer, meals stay apart and six more passives can turn up.
 - Bosses and completed errands open a Holiday Bonus. Choose each upgrade. The pause screen reports permanent upgrades.
 - Fixed invisible enemies after a boss, offscreen boss damage and missing speed bonuses. Waiting for Rami to play before Group B.

@@ -56,7 +56,7 @@
   const mugSource=()=>mugFile||(mugFile=loader.loadAsync('models/artie-game.glb?moves=21').catch(()=>null));
   function heroRig(slug,q){
     const key=slug?slug+'|'+q:'classic';
-    if(!heroRigs.has(key))heroRigs.set(key,Promise.all([loader.loadAsync(slug?'models/heroes/'+q+'/'+slug+'.glb':'models/artie-game.glb?moves=21'),
+    if(!heroRigs.has(key))heroRigs.set(key,Promise.all([loader.loadAsync(slug?heroModel3D(slug,q,params):'models/artie-game.glb?moves=21'),
       slug?mugSource():null])
       .then(([g,mug])=>{
         const r=slug?createMeshyHero(g,mug):createArtie(room,g);
