@@ -14,11 +14,43 @@ window.heroSlug3D = function(entry, params) {
   return entry.id === 'officeWorker' && params.get('hero') === 'artie' ? 'artie' : entry.slug;
 };
 
+
+// Raises the right arm (upper arm, then forearm) straight up, whatever pose the clip left it in.
+// Bone names are matched loosely: three.js drops the colon from "mixamorig:RightArm".
+window.fistPump = function(root) {
+  const T = THREE, find = re => { let f; root.traverse(o => { if (!f && re.test(o.name)) f = o; }); return f; };
+  const arm = find(/RightArm$/), fore = find(/RightForeArm$/), hand = find(/RightHand$/), left = find(/LeftArm$/);
+  if (!arm || !fore || !hand || !left) return () => {};
+  const a = new T.Vector3(), b = new T.Vector3(), cur = new T.Vector3(), out = new T.Vector3(), dir = new T.Vector3(),
+    q = new T.Quaternion(), wq = new T.Quaternion(), pq = new T.Quaternion(), id = new T.Quaternion();
+  function aim(bone, child, target, w) {
+    bone.updateWorldMatrix(true, false); child.updateWorldMatrix(true, false);
+    bone.getWorldPosition(a); child.getWorldPosition(b);
+    cur.subVectors(b, a).normalize();
+    q.setFromUnitVectors(cur, target); id.set(0, 0, 0, 1); id.slerp(q, w);
+    bone.getWorldQuaternion(wq); wq.premultiply(id);
+    bone.parent.getWorldQuaternion(pq);
+    bone.quaternion.copy(pq.invert().multiply(wq));
+    bone.updateMatrixWorld(true);
+  }
+  return w => {
+    if (w <= .001) return;
+    arm.getWorldPosition(a); left.getWorldPosition(b);
+    out.subVectors(a, b); out.y = 0; out.normalize(); // the hero's right-hand side
+    aim(arm, fore, dir.set(0, 1, 0).multiplyScalar(.93).addScaledVector(out, .3).normalize(), w);
+    aim(fore, hand, dir.set(0, 1, 0).multiplyScalar(.97).addScaledVector(out, .1).normalize(), w);
+  };
+};
+
 // One stable rig object for the whole session. use() swaps the model behind it.
 window.createHeroRig = function(scene) {
   let inner = null, slug = null;
-  const swaps = [];
+  const swaps = [], fits = new WeakMap();
+  // PTO Day (Dec 16, Rami): the hero hops with a fist pumped high. powerups.js writes jump (metres) and
+  // pump (0..1) in real seconds; every rig is raised the same way, so no hero needs its own clip.
+  const fist = {jump: 0, pump: 0};
   return {
+    fist,
     get root() { return inner.root; },
     get duration() { return inner.duration; },
     get pose() { return inner.pose; },
@@ -26,7 +58,16 @@ window.createHeroRig = function(scene) {
     get fullClock() { return !!inner.fullClock; },
     get slug() { return slug; },
     play(name) { return inner.play(name); },
-    tick(hero, dt, celebrating) { return inner.tick(hero, dt, celebrating); },
+    tick(hero, dt, celebrating) {
+      const out = inner.tick(hero, dt, celebrating);
+      if (fist.jump > 0 || fist.pump > 0) {
+        if (!fits.has(inner.root)) fits.set(inner.root, fistPump(inner.root));
+        inner.root.position.y += fist.jump;
+        fits.get(inner.root)(fist.pump);
+        inner.after?.(hero); // the mug follows the raised hand
+      }
+      return out;
+    },
     use(next, nextSlug) {
       if (next === inner) return;
       const old = inner;
@@ -165,6 +206,6 @@ window.createMeshyHero = function(game, mugSource) {
     mixer.update(dt);
     carry(hero);
   }
-  return {play, tick, root, fullClock: true, get duration() { return level.getClip().duration; },
+  return {play, tick, root, fullClock: true, after: hero => carry(hero), get duration() { return level.getClip().duration; },
     get pose() { return current === 'Show' ? 'Show-Cheer' : current; }};
 };

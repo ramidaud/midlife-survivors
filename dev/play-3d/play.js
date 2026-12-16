@@ -19,6 +19,7 @@
   const mode=$('#mode'), pay=$('#pay');
   document.body.classList.toggle('touch',touch);
   document.body.classList.toggle('preview',preview);
+  document.body.classList.toggle('aura-old',params.get('aura')==='old');
   $('#trial').hidden=!preview;
   mode.textContent=preview?'Back to office':'Try payoffs';
   mode.onclick=()=>{
@@ -657,7 +658,7 @@
     rig.tick(hero,dt,celebration>0);
   }
   function draw() {
-    crowd.draw(D.titleCast||bills);drawLoot();bits.draw();power.draw(); // Step 8
+    crowd.draw(D.titleCast||bills);drawLoot();bits.draw();power.setAura(ui.running&&!preview);power.draw(); // Step 8
     look.render(D.blank?empty:scene,hero,D); // Diorama
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
