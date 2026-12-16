@@ -162,6 +162,7 @@ window.createSwarms=function({camera},hero,router=createMessageRouter(),achieve)
     const count=Math.min(space,Math.round(ev.count*(1+(age-ev.minAge)*intensity.swarmGrowthPerYear)));
     const margin=90/pixels, half=camera.right, deep=camera.top/Math.sin(OFFICE.view.elevation*Math.PI/180);
     const r=Math.hypot(half,deep)+margin,angle=Math.random()*Math.PI*2,side=Math.floor(Math.random()*4);
+    let spawned=0;
     for (let i=0;i<count;i++) {
       const t=(i+.5)*2/count-1;
       let x,z;
@@ -173,8 +174,11 @@ window.createSwarms=function({camera},hero,router=createMessageRouter(),achieve)
         const a=ev.pattern==='ring'?i*2*Math.PI/count:angle;
         x=r*Math.cos(a); z=r*Math.sin(a);
       }
-      spawn(false,ev.kind,hero.x+x,hero.z+z,ev.pattern==='pack'?1:0);
+      // Homework used to orbit beyond the diagonal of the entire viewport.
+      const scale=ev.kind==='mathWorksheet' ? Math.min(1,.85*Math.min(half,deep)/r) : 1;
+      if(spawn(false,ev.kind,hero.x+x*scale,hero.z+z*scale,ev.pattern==='pack'?1:0))spawned++;
     }
+    if(!spawned)return;
     if(achieve)active.push({id:ev.id,end:now+20});
     router.alarm(ev,now);
   }

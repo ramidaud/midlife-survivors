@@ -37,6 +37,8 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   }
   // look: which hit spark to show (the loadout weapons borrow the existing ones).
   function hit(b,kind,damage,dx,dz,look=kind) {
+    if (b.isBoss && b.offscreen) return;
+    if (h.crit && Math.random()<h.crit) damage*=2;
     if (room.reactions) room.reactions.hit(b,dx,dz);
     fx.hit(look,b.x,b.z,dx,dz);
     b.flash=mix.flash;

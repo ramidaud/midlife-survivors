@@ -194,10 +194,14 @@ window.createWeaponFX=function(room,rig,h,effects) {
       if (!p.y) sprite(p.id,hand.x,hand.y+.12,hand.z,p.size*(.55+.5*f),0,1-f*f);
       else sprite(p.id,p.x,p.y,p.z,p.size*(.25+f),0,1-f);
     }
+    for(const p of h.bossPapers||[]){
+      sprite(chip,p.x,.82,p.z,.55,p.age*5);
+      sprite(star,p.x-p.dx*.055,.82,p.z-p.dz*.055,.29);
+    }
     // Group Chat shares the existing atlas and sprite draw.
     for (let i=0;i<h.pings.length;i++) {
       const p=h.pings[i];
-      if (p.left>0) sprite(chip,p.x,.72,p.z,.25);
+      if (p.left>0) sprite(chip,p.x,.82,p.z,.44);
     }
     blast(big[0]); blast(big[1]);
     for (let i=0;i<shots.length;i++) {

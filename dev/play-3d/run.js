@@ -34,10 +34,10 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   }
   function init(b,kind) {
     if (room.reactions) room.reactions.reset(b);
-    b.kind=kind;
+    b.kind=kind; b.isBoss=false; b.offscreen=false;
     const stats=OFFICE[kind], years=age-40;
     b.fee=kind==='lateFee';
-    b.hp=Math.max(1,Math.round(stats.hp*(1+years*.09)*(1+(hero.level-1)*.10)));
+    b.hp=Math.max(1,Math.round((OFFICE.balance.hp[kind]??stats.hp)*(1+years*.09)*(1+(hero.level-1)*.10)));
     const NH=OFFICE.bill.newHire; // New Hire Orientation: softer Bills, so fewer go overdue and split into Late Fees
     if(kind==='bill'&&hero.newHire&&age<NH.billHpUntilAge)b.hp=Math.min(b.hp,NH.billHp);
     b.speed=Math.round(stats.speed*(1+Math.min(.8,years*.012)));
@@ -91,11 +91,12 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       } else {
         let u=Math.random()*2-1,v=Math.random()*2-1;
         if (!visible) {
-          if (Math.random()<.5) u=Math.sign(u); else v=Math.sign(v);
-          if (sides) {
-            const s=sides[Math.floor(Math.random()*sides.length)];
-            if (s==='L'||s==='R') {u=s==='L'?-1:1; v=Math.random()*2-1;} else {v=s==='T'?-1:1; u=Math.random()*2-1;} // v=-1 is the top of the screen
-          }
+          // Keep each wave on one front. If blocked, try adjacent edges in order.
+          const {fronts,frontSeconds}=OFFICE.balance;
+          const s=sides ? sides[Math.floor(Math.random()*sides.length)] :
+            fronts[(Math.floor(seconds/frontSeconds)+Math.floor(n/25))%fronts.length];
+          if (s==='L'||s==='R') u=s==='L'?-1:1;
+          else v=s==='T'?-1:1;
         }
         u*=camera.right+pad;
         v=(v*(camera.top+pad)-body.hero*.44*cos)/sin;
@@ -243,6 +244,10 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     pay(b){
       achieve('kill',{kind:b.kind});
       if (b.fee) return;
+      if(b.isBoss){
+        const {base,fast,full,expiry}=OFFICE.balance.bossScore;
+        points+=base+Math.round(fast*Math.min(1,Math.max(0,(expiry-seconds+b.born)/(expiry-full))));
+      }
       paid++;
       if (year!==Math.floor(age)) {year=Math.floor(age);yearPaid=0;}
       points+=++yearPaid<=400 ? 2 : .25;

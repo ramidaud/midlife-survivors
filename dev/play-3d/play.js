@@ -283,11 +283,6 @@
     for(const p of c.props)if(p.key==='executive_desk'||p.key==='reception_counter')desks.push(p);
   }
   const loot=createLoot({hero,run,gems,bills,desks,achieve:career.achieve,pop:effects.pickup,
-    placeGift(p){
-      // Slide the stand out along a walkable path, even beside a wall.
-      const step=OFFICE.loot.giftDistance*S/10;
-      for(let i=0;i<10;i++)room.move(p,body.heroRadius,step,step);
-    },
     visible(b){
       const dx=b.px-cx,dz=b.pz-cz;
       const y=(dz-dx)*S*sin+(body.hero*.44-body.bill*b.size*.5)*cos;
@@ -324,6 +319,7 @@
   function punchIn(saved){
     career.begin();
     const m=career.latest();
+    hero.benefits=Object.values(m.ranks).some(n=>n>0);
     run.setEndAge(retirementAge(m));
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;
     hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
@@ -364,6 +360,7 @@
       drop(spot,0,0,0);
       const g=gems[gems.length-1];if(g&&!g.coin)g.value=value/(hero.xpMult||1);
       effects.ding();
+      loot.bonus();
     },
     defeatNear(x,z,radius){
       for(const b of bills){
@@ -465,7 +462,14 @@
     if(hero.bossSafe>0)return false; // step 13: an awkward mistletoe moment, nobody can hurt you
     // Noise-Cancelling Headphones (weapons-more.js): the bubble eats the hit and pops.
     if(weapons.absorb()){hero.mercy=player.mercy/1000;return false;}
-    if (!test) hero.hp=Math.max(0,hero.hp-run.damage(b));
+    const shield=hero.cardigan && run.seconds>=hero.shieldAt;
+    if(shield || (hero.dodge && Math.random()<hero.dodge)){
+      if(shield)hero.shieldAt=run.seconds+hero.cardigan;
+      hero.mercy=player.mercy/1000;
+      effects.ding();
+      return false;
+    }
+    if (!test) hero.hp=Math.max(0,hero.hp-Math.max(1,run.damage(b)-(hero.armor||0)));
     hero.mercy=player.mercy/1000;
     hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;style.hit();
     rig.play('Hurt');
@@ -478,11 +482,16 @@
   function combat(dt) {
     hero.mercy-=dt;
     payoffs(dt);
+    if(!ui.running)return;
+    if(hero.regen && hero.clock>=hero.regenAt){
+      hero.hp=Math.min(hero.maxHp,hero.hp+1);
+      hero.regenAt=hero.clock+hero.regen;
+    }
     if (hero.messageHit && hero.mercy<=0 && hurt(ping)) return;
     let nearest=null, distance=Infinity;
     for(let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
-      if (b.dying || b.ghost) continue; // Step 6: phased Thoughts
+      if (b.dying || b.ghost || (b.isBoss && b.offscreen)) continue; // Step 6: phased Thoughts
       const d=Math.hypot(hero.x-b.x,hero.z-b.z);
       if (d<=distance) {nearest=b;distance=d;}
       if (d<body.heroRadius+b.radius && hero.mercy<=0 && hurt(b)) return;
@@ -491,7 +500,7 @@
     weapons.tick(dt,nearest,D.noEvents);
     breaches(dt);
     collect(dt);
-    errands.tick(dt);
+    if(ui.running)errands.tick(dt);
   }
   // Breakable walls (breaches.js): Artie can shoulder into one, and a smashed
   // wall pays out a few coins and maybe a treat.

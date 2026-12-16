@@ -206,12 +206,12 @@
     for (let i=ghosts.length-1;i>=0;i--) if (now>=ghosts[i].until) {makeDesk(ghosts[i].x,ghosts[i].z); ghosts.splice(i,1);}
 
     if (a.state==='chase' || a.state==='recover') {
-      if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase'; a.next=now+A.cooldownMs/1000;}
+      if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase'; a.next=now+B.cooldown*A.cooldownMs/1000;}
       walk(dt,a.state==='recover' ? .5 : 1);
       if (a.state!=='chase' || now<a.next || !visible(b) || desks.filter(d=>!d.gone).length<2) return;
       // Restructure 60, New Org Chart 40, never the same one three times running.
       const w=A.weights;
-      let pick=Math.random()*(w.restructure+w.orgChart)<w.restructure ? 'restructure' : 'orgChart';
+      let pick=!recent.length ? 'restructure' : Math.random()*(w.restructure+w.orgChart)<w.restructure ? 'restructure' : 'orgChart';
       if (recent.length>=2 && recent[0]===pick && recent[1]===pick) pick=pick==='restructure' ? 'orgChart' : 'restructure';
       recent.unshift(pick); recent.length=Math.min(recent.length,2);
       a.move=pick; a.state='telegraph'; a.t=0;

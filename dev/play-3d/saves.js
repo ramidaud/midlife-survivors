@@ -6,7 +6,7 @@ const SHIFT_STATS=('x z face hp maxHp speed interval damage range magnet cd '+
   'rerolls revives score clock clean still unhit showGap drink').split(' ');
 const SHIFT_WEAPONS=['dadJoke','wordNo','remote','spreadsheet','podcast'];
 // Dec 15: the loadout weapons. Optional, so a shift saved before them still resumes.
-const SHIFT_MORE=('casserole phones chair replyAll ooo sticky thermo casMs casRadius casDamage phonesMs phonesPopRadius '+
+const SHIFT_MORE=('regen regenAt foodMult cardigan shieldAt armor dodge crit benefits casserole phones chair replyAll ooo sticky thermo casMs casRadius casDamage phonesMs phonesPopRadius '+
   'phonesPopDamage chairMs chairSpeed chairDamage replyMs replyChains replyDamage oooRadius oooSlow stickyEveryMs '+
   'stickyCount stickyMs stickyDamage thermoMs thermoRadius thermoFreezeMs thermoDamage').split(' ');
 function validShift(s){
@@ -27,7 +27,7 @@ function validShift(s){
     Array.isArray(s.loot.eaten)&&s.loot.eaten.every(Number.isFinite)&&
     strings(s.deck?.picks)&&s.deck.ranks&&Object.keys(s.deck.ranks).length>0&&
     Object.values(s.deck.ranks).every(n=>Number.isInteger(n)&&n>=0)&&
-    typeof s.promoting==='boolean'&&[0,1,3,5].includes(s.gift);
+    typeof s.promoting==='boolean'&&[0,1,2,3,4,5].includes(s.gift);
 }
 
 function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
@@ -48,7 +48,7 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
   }
   function start(saved){
     if(!enabled)return;
-    out.gift=saved?.gift||0;out.promoting=!!saved?.promoting;
+    out.revealed=!!saved?.revealed;out.gift=saved?.gift||0;out.promoting=!!saved?.promoting;
     if(!saved)clear();
     else{
       run.restore(saved.run);career.restoreShift(saved.shift);loot.restore(saved.loot);
@@ -91,8 +91,9 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
     }
   }
   // A pending choice is kept even during the promotion animation. Scratching
-  // commits the new ranks and clears the pending tier in the same write.
-  function choice(promoting=false,gift=0){
+  // pays once. Each chosen rank and remaining pick count are saved together.
+  function choice(promoting=false,gift=0,revealed=false){
+    out.revealed=gift>0&&revealed;
     out.promoting=promoting;out.gift=gift;
     write();
   }

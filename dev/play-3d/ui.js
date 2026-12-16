@@ -154,7 +154,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   // Confirm: the focused button, or the screen's one primary button.
   function activate(){
     const f=document.activeElement;
-    if(state==='gift')return $('#gift button:not([hidden]):not(:disabled)')?.click();
+
     if(f?.matches('.mystery,#earned-lines p'))return;
     if(f&&f.matches('.layer.on button:not(:disabled)'))return f.click();
     all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
@@ -195,6 +195,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   $('#save-quit').hidden=!saves.enabled;
   function pause(){
     if(state!=='run'||preview)return;
+    $('#pause h2').textContent='Paused · Permanent upgrades '+(hero.benefits?'ON':'OFF');
     $('#p-age').textContent=Math.floor(run.age);
     $('#p-paid').textContent=run.paid;$('#p-level').textContent=hero.level;
     $('#save-error').hidden=!saves.enabled||saves.write();
@@ -212,7 +213,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(hero.newHire&&!saved)run.router.story('NEW HIRE ORIENTATION','+'+OFFICE.bill.newHire.bonusMaxHp+' health and softer Bills until '+OFFICE.bill.newHire.billHpUntilAge+'. HR says it gets harder.',run.seconds);
     camera.zoom=1;look.project();aim(10);slots();show('run');
     if(saved?.promoting){promoting=true;promote(deck);}
-    else if(saved?.gift)gift(saved.gift,deck);
+    else if(saved?.gift)gift(saved.gift,deck,saved.revealed===true);
     else if(!saved)loot.start(params);
   }
   function navigate(to,reverse=true){
@@ -507,7 +508,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     const diameter=Math.round(innerWidth*.49*camera.zoom/camera.right);
     if(diameter!==old.diameter){marker.style.setProperty('--diameter',diameter+'px');old.diameter=diameter;}
   }
-  const gift=createGiftSheet({show,run,effects,prefs,slots,saves});
+  const gift=createGiftSheet({hero,show,run,effects,prefs,slots,saves});
   return {gift,start(){
       if(diag||preview||test||params.has('gift')||params.has('loot')||params.has('drink')||params.has('power')||params.has('boss')||params.get('title')==='0'&&!saves.read())begin();
       else {show('title');title.open(begin,best());}

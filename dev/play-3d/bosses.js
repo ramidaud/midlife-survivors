@@ -15,7 +15,38 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
   const bar=$('#bossbar'), name=bar && bar.querySelector('b'), fill=bar && bar.querySelector('i');
   const lines=window.BOSS_ATTACKS||{}; // 2D pep talks, crash line and bonk words (src/data/bosses.js)
   let beaten=[], boss=null, downAt=-Infinity, slowUntil=0;
-  const router=run.router;
+  const router=run.router, arrow=$('#boss-arrow'), point=new T.Vector3();
+  const papers=hero.bossPapers=[];
+  function locate(b){
+    point.set(b.x,1,b.z).project(room.camera);
+    b.offscreen=Math.abs(point.x)>1 || Math.abs(point.y)>1;
+    arrow.hidden=!b.offscreen || b.dying;
+    if(arrow.hidden)return;
+    const k=Math.min(.88/Math.abs(point.x),.82/Math.abs(point.y));
+    const x=point.x*innerWidth/2,y=-point.y*innerHeight/2;
+    const top=innerWidth<600 ? innerHeight*.36 : innerHeight*.24;
+    const ty=Math.max(top,innerHeight/2+y*k);
+    const tx=innerHeight/2+y*k<top ? innerWidth*(x<0?.06:.94) : innerWidth/2+x*k;
+    arrow.style.transform='translate('+tx+'px,'+ty+'px) rotate('+(Math.atan2(y,x)+Math.PI/2)+'rad)';
+  }
+  function volley(){
+    const {b,kind}=boss, p=B.pressure[kind];
+    const aim=kind==='performanceReview'?Math.atan2(boss.a.dz,boss.a.dx):Math.atan2(hero.z-b.z,hero.x-b.x);
+    for(let i=0;i<p.fan;i++){
+      const a=aim+(i-(p.fan-1)/2)*p.spread;
+      papers.push({x:b.x,z:b.z,dx:Math.cos(a)*p.speed,dz:Math.sin(a)*p.speed,age:0});
+    }
+    effects.whoomp();
+  }
+  function paperwork(dt){
+    for(let i=papers.length-1;i>=0;i--){
+      const p=papers[i];
+      p.age+=dt;p.x+=p.dx*dt;p.z+=p.dz*dt;
+      const hit=p.age>.18 && Math.hypot(p.x-hero.x,p.z-hero.z)<OFFICE.body.heroRadius+.16;
+      if(hit || p.age>3 || !baseFree(p.x,p.z,.06))papers.splice(i,1);
+      if(hit)hurt(boss.kind,2);
+    }
+  }
 
   // ---------------------------------------------------------------- moving solids (Stage B)
   // The Reorg's rolling desks. Everything that walks goes through room.free/room.move, so wrapping
@@ -83,7 +114,11 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
       'Bar chart','Pie chart','Line graph','Q and A','Wind push','Clock out']) if (actions[n]) {
       actions[n].setLoop(T.LoopOnce,1); actions[n].clampWhenFinished=true;
     }
-    return {root,mixer,actions,meshes,current:null};
+    const arms=[];
+    root.traverse(o=>{
+      if(/(LeftArm|RightArm|^Arm-?1)$/.test(o.name))arms.push({bone:o,rest:o.quaternion.clone()});
+    });
+    return {root,mixer,actions,meshes,arms,current:null};
   }
   // The gold: Clean 3D toon steps plus a cream rim glint, so the case reads as polished metal without an
   // environment map (no extra texture, no extra light). Only the watch uses it.
@@ -170,7 +205,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     m.visible=true; m.position.set(b.x,.03,b.z);
     m.rotation.y=Math.atan2(a.dx,a.dz); m.scale.set(a.width,1,a.len);
     lane.tex.repeat.set(1,a.len/a.width/2); lane.tex.offset.y-=.02; // chevrons slide away from the boss
-    m.material.opacity=.3+.55*k*(.75+.25*Math.abs(Math.sin(performance.now()/70)));
+    m.material.opacity=.55+.45*k*(.75+.25*Math.abs(Math.sin(performance.now()/70)));
   }
 
   // ---------------------------------------------------------------- schedule
@@ -202,13 +237,16 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     const A=B.goldWatch.attack;
     return run.endAge-(late() ? A.lateArrivesYearsBeforeEnd : A.arrivesYearsBeforeEnd);
   }
-  // Just off screen, on open floor Artie's crowd can reach, never on top of him.
+  // Prefer a visible entrance outside contact range, away from the phone HUD.
   function place(b) {
     const {camera,bounds}=room, {cx,cz}=view(), el=OFFICE.view.elevation*Math.PI/180;
-    const sin=Math.sin(el), cos=Math.cos(el), pad=.9;
+    const sin=Math.sin(el), cos=Math.cos(el), pad=-.65;
     for (let n=0;n<160;n++) {
       let u=Math.random()*2-1, v=Math.random()*2-1;
-      if (n<120) {if (Math.random()<.5) u=Math.sign(u); else v=Math.sign(v);}
+      if (n<120) {
+        u*=.84; v=v*.36+.29;
+        if (Math.abs(u)<.5 && Math.abs(v)<.35) continue;
+      }
       else {u*=1.6; v*=1.6;}
       u*=camera.right+pad; v=(v*(camera.top+pad)-OFFICE.body.hero*.44*cos)/sin;
       b.x=cx+(u-v)*S; b.z=cz+(u+v)*S;
@@ -235,13 +273,13 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     const D=B[kind], years=Math.max(0,run.age-40), radius=D.radius||B.radius;
     Object.assign(b,{kind,isBoss:true,unbeatable:false,attackDamage:undefined,guard:0,conga:false,tint:null,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
       dying:false,t:0,flash:0,kx:0,kz:0,roll:0,phase:0,stagger:0,lunge:0,hold:0,slowT:0,
-      born:run.seconds,radius,size:radius*2*pixels/OFFICE.bill.size,speed:D.speed,
-      popAt:Math.min(2.4,rig.actions.Defeat ? rig.actions.Defeat.getClip().duration : 1.6)});
-    b.hp=b.hpMax=Math.max(1,Math.round(D.hp*(1+Math.max(0,hero.level-1)*B.hpPerLevel)*(1+years*B.hpPerYear)));
+      born:run.seconds,radius,size:radius*2*pixels/OFFICE.bill.size,speed:D.speed*(B.pressure[kind]?.pace||1),
+      popAt:B.finale});
+    b.hp=b.hpMax=Math.max(1,Math.round(D.hp*(B.pressure[kind]?.hp||1)*(1+Math.max(0,hero.level-1)*B.hpPerLevel)*(1+years*B.hpPerYear)));
     b.px=b.x; b.pz=b.z; b.face=Math.atan2(hero.x-b.x,hero.z-b.z);
     if (room.reactions) room.reactions.reset(b);
     bills.push(b);
-    boss={b,kind,D,rig,a:{state:'chase',next:run.seconds+D.attack.firstAttackDelayMs/1000,announced:false,chains:0,bag:[]},
+    boss={b,kind,D,rig,a:{state:'chase',next:run.seconds+(B.pressure[kind]?B.opening:D.attack.firstAttackDelayMs/1000),announced:false,chains:0,bag:[]},
       flash:0,hurtAt:-9,phase2:false,downDone:false,style:null};
     const make=(window.BossStyles||{})[D.attack.style];
     if (make) boss.style=make(ctx);
@@ -266,7 +304,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
       Math.min(A.dashMaxDist/pixels,A.dashMaxViewFrac*Math.min(2*cam.right,2*cam.top));
     b.face=Math.atan2(a.dx,a.dz);
     play(rig,'Windup',.12,a.dur);
-    if (!a.announced) {a.announced=true;router.alarm({badge:A.bannerTitle,text:A.bannerSub},run.seconds,true);}
+    if (!a.announced) {a.announced=true;router.alarm({badge:A.bannerTitle,text:boss.kind==='performanceReview'?'Dodge the papers and charge.':A.bannerSub},run.seconds,true);}
     else if (boss.kind==='newBoss') pep();
   }
   function pep(text) {
@@ -294,7 +332,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     a.t=(a.t||0)+dt;
     boss.phase2=!!A.phase2 && b.hp/b.hpMax<=A.phase2.atHpFrac;
     if (a.state==='chase' || a.state==='recover') {
-      if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase';a.next=run.seconds+A.cooldownMs/1000;}
+      if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase';a.next=run.seconds+B.cooldown*A.cooldownMs/1000;}
       walk(dt,(boss.phase2&&A.phase2.walkSpeedMult||1)*(a.state==='recover'?.5:1));
       if (a.state==='chase' && run.seconds>=a.next && visible(b)) {
         a.left=A.style==='dashChain' ? (boss.phase2 ? A.phase2.chainCount : A.chainCount) : 1;
@@ -303,12 +341,13 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     } else if (a.state==='telegraph') {
       showLane(b,a,Math.min(1,a.t/a.dur));
       if (a.t>=a.dur) {
+        if(A.style==='charge' && !b.offscreen)volley();
         a.state='attack'; a.t=0; a.sx=b.x; a.sz=b.z;
         play(rig,A.style==='charge' ? 'Charge' : 'Dash',.06);
       }
     } else if (a.state==='attack') {
       showLane(b,a,1);
-      const spd=(A.style==='charge' ? A.chargeSpeed : A.dashSpeed*(boss.phase2?A.phase2.dashSpeedMult:1))*Sc.speed/pixels;
+      const spd=(A.style==='charge' ? A.chargeSpeed : A.dashSpeed*B.dashBoost*(boss.phase2?A.phase2.dashSpeedMult:1))*Sc.speed/pixels;
       const step=spd*dt, ox=b.x, oz=b.z;
       room.move(b,.3,a.dx*step,a.dz*step);
       b.face=Math.atan2(a.dx,a.dz);
@@ -362,15 +401,27 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
       if (!boss.downDone) { // the defeat beat: a short slow-mo, the crumple, then the gift card
         boss.downDone=true; lane.mesh.visible=false;
         slowUntil=performance.now()+B.slowMo.seconds*1000;
-        play(rig,'Defeat',.1);
+        papers.length=0;
+        play(rig,'Defeat',.1,B.finale);
+        effects.whoomp();
         achieve('bossKill',{kind:boss.kind});
-        router.story('BOSS DOWN',boss.D.name+' is done. Grab the gift card.',run.seconds);
+        router.alarm({badge:'BOSS DOWN',text:B.pressure[boss.kind]?.shout||'TIME IS UP!'},run.seconds,true);
         effects.bossBurst(b.x,b.z);
         if (boss.style && boss.style.down) boss.style.down();
       }
     } else {
       if (b.flash>boss.flash && run.seconds-boss.hurtAt>2 && boss.a.state==='chase' && !b.unbeatable) {boss.hurtAt=run.seconds;play(rig,'Hurt',.08);}
       think(dt);
+      if(boss.kind==='theReorg' && visible(b) && run.seconds>=(boss.volleyAt??b.born+B.opening)){
+        if(!boss.warning){
+          boss.warning=run.seconds+1;
+          play(rig,'Redraw',.1,1);
+          router.alarm({badge:'PAPER CUTS',text:'Dodge the spread of memos.'},run.seconds,true);
+        }else if(run.seconds>=boss.warning){
+          volley();boss.warning=0;boss.volleyAt=run.seconds+4;
+        }
+      }
+      paperwork(dt);
     }
     if (boss.style && boss.style.tick) boss.style.tick(dt);
     b.flash-=dt; boss.flash=b.flash; // the crowd's chase counts this down for Bills; the boss counts its own
@@ -379,7 +430,18 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     rig.root.rotation.y=b.face;
     const glow=b.flash>0 ? .45 : 0;
     for (const m of rig.meshes) m.material.emissive.setScalar(glow);
+    locate(b);
     rig.mixer.update(dt);
+    if(b.dying){
+      // Raise both upper arms toward world up, then release into the baked collapse.
+      const weight=Math.min(1,b.t*4,Math.max(0,(1.45-b.t)*3));
+      for(const {bone} of rig.arms){
+        const direction=new T.Vector3(0,1,0).applyQuaternion(bone.parent.getWorldQuaternion(new T.Quaternion()).invert());
+        const axis=new T.Vector3(0,bone.name.startsWith('Arm')?-1:1,0);
+        bone.quaternion.slerp(new T.Quaternion().setFromUnitVectors(axis,direction),weight);
+      }
+      if(b.t>1.25&&!boss.burst){boss.burst=true;effects.bossBurst(b.x,b.z);}
+    }
     const frac=boss.style && boss.style.bar!=null ? boss.style.bar : b.hp/b.hpMax; // the Watch shows time left, not health
     fill.style.transform='scaleX('+Math.max(0,Math.min(1,frac)).toFixed(3)+')';
     bar.classList.toggle('low',boss.phase2);
@@ -401,7 +463,11 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
   }
   function clear() {
     if (boss && boss.style && boss.style.end) boss.style.end();
-    if (boss) boss.rig.root.visible=false;
+    arrow.hidden=true;papers.length=0;
+    if (boss) {
+      boss.rig.root.visible=false;
+      for(const {bone,rest} of boss.rig.arms)bone.quaternion.copy(rest);
+    }
     boss=null; lane.mesh.visible=false;
     b_reset();
   }

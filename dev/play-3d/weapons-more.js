@@ -170,7 +170,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if ((o.tick-=dt)<=0) {o.tick+=L.casserole.tick/1000; near(o.x,o.z,r,(b,dx,dz)=>hit(b,'more',h.casDamage,dx*.2,dz*.2,'no'));}
     }
     if (inBowl && h.hp<(h.maxHp||OFFICE.player.hp)) {
-      if ((heal+=dt)>=L.casserole.healEvery/1000) {heal=0;h.hp=Math.min(h.maxHp||OFFICE.player.hp,h.hp+L.casserole.heal);effects.ding();}
+      if ((heal+=dt)>=L.casserole.healEvery/1000) {heal=0;h.hp=Math.min(h.maxHp||OFFICE.player.hp,h.hp+Math.round(L.casserole.heal*(h.foodMult||1)));effects.ding();}
     } else heal=0;
 
     // Headphones recharge

@@ -79,7 +79,9 @@ for (const event of events) {
   for (const age of [event.minAge,80]) {
     let count=0;
     swarms.fire(age,0,(visible,kind,x,z)=>{
-      assert.equal(kind,event.kind);assert.ok(Number.isFinite(x+z));count++;
+      assert.equal(kind,event.kind);assert.ok(Number.isFinite(x+z));
+      if(kind==='mathWorksheet')assert.ok(Math.abs(x+z)*Math.SQRT1_2<=room.camera.right);
+      count++;return {};
     },300);
     assert.equal(count,Math.round(event.count*(1+(age-event.minAge)*.035)));
     assert.equal(nodes['#alarm'].firstElementChild.textContent,event.badge);
@@ -189,12 +191,12 @@ console.log('Donut stats, 1.4 second slow and mixed stress replacement passed.')
 // Achievement events come from the actual run clock and successful splits.
 const log=[],record=(on,data)=>log.push([on,data]),worker={x:0,z:0,level:1,hp:1};
 const wave=createSwarms(room,worker,{alarm:noop,tick:noop},record);
-wave.fire(43,1,noop,100);
+wave.fire(43,1,()=>({}),100);
 wave.tick(20.99);
 assert.equal(log.length,0);
 wave.tick(21);
 assert.deepEqual(log,[['swarmSurvived',{id:'taxSeason'}]]);
-wave.fire(43,22,noop,100);
+wave.fire(43,22,()=>({}),100);
 worker.hp=0;
 wave.tick(42);
 assert.equal(log.length,1);

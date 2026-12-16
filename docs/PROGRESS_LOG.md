@@ -3146,3 +3146,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - 3D counts run start, how a shift ended and taps on a new SHARE button on the results screen. The trailer page counts play, watched to the end, feedback sent, a new Share button and link taps out.
 - Links from the trailer and the share buttons carry `?ref=`, so GoatCounter shows where visits came from.
 - Where to read each number: `docs/stats-3d.md`. Before this, 3D had only the Supabase `perf_3d` rows (about 44 real shifts from 7 players in the first two days).
+
+## 2026-12-16: Group A, 3D office balance (Codex)
+- Version 2.55.1, build 419. Five bosses open faster. Look for incoming papers, the conga line and a longer exit with a last complaint.
+- Waves approach from one direction at a time. Early drinks are scarcer, meals stay apart and six more passives can turn up.
+- Bosses and completed errands open a Holiday Bonus. Choose each upgrade. The pause screen reports permanent upgrades.
+- Fixed invisible enemies after a boss, offscreen boss damage and missing speed bonuses. Waiting for Rami to play before Group B.

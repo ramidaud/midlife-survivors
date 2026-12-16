@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.0",
-  displayVersion: "V. 2.55.0",
+  version: "2.55.1",
+  displayVersion: "V. 2.55.1",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 418,
+  build: 419,
   changelog: [
+    {
+      ver: "V. 2.55.1", date: "Dec 16, 2026", title: "Holiday Bonus", where: "3D office",
+      teaser: "Management came prepared. So did Payroll.",
+      highlights: [
+        "Bosses attack earlier and pay a speed bonus. Watch the edge for anyone who leaves the screen.",
+        "Finish an errand or beat a boss to pick upgrades for gear you already own.",
+        "Six more passives, directional waves and fewer early energy drinks."
+      ]
+    },
     {
       ver: "V. 2.55.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
       teaser: "Four employees, four ways to survive the same office.",

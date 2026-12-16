@@ -2706,3 +2706,12 @@ Soccer Dad's hat (favorites: Dad Joke, Casserole, Phones)
 
 **Why not just give favorites every time?** Then every run with a hero would look the same. Tickets lean the run, they don't decide it.
 
+
+### Dec 16, 2026. How an invisible Bill happens (Codex)
+The boss gets its own model, so the crowd skips any slot marked as a boss. Reusing a slot should start by clearing every flag that can change what gets drawn.
+
+| Slot | Boss flag | What you see |
+| --- | --- | --- |
+| Boss arrives | On | Boss model |
+| Bill inherits flag | On | Nothing, but contact still hurts |
+| Bill after reset | Off | Bill model |

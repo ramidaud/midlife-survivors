@@ -5,6 +5,16 @@ OFFICE.bosses={ // Rami: tweak boss numbers here
   // Arrival ages (modes.js midlife). Only "built" bosses arrive; the rest come in Stages B and C.
   ages:{performanceReview:45,newBoss:48,holidayParty:52,theReorg:56,allHands:60,goldWatch:63.5}, // the Watch really comes 1.5 years before YOUR retirement
   built:['performanceReview','newBoss','holidayParty','theReorg','allHands','goldWatch'],
+  // 3D adjustments over the original 2D moves. Speeds in metres/s for projectiles.
+  finale:3.2,
+  pressure:{
+    performanceReview:{pace:1.3,hp:1.5,shout:'I EXCEEDED EXPECTATIONS!',fan:3,spread:.32,speed:4.8},
+    newBoss:{pace:1.65,hp:1.35,shout:'BUT I JUST GOT PROMOTED!'},
+    holidayParty:{pace:1.3,hp:1.25,shout:'THE DJ IS NONREFUNDABLE!'},
+    theReorg:{pace:1.45,hp:1.4,shout:'MY DIRECT REPORTS!',fan:5,spread:.4,speed:3.7},
+    allHands:{pace:1.5,hp:1.25,shout:'ONE MORE SLIDE!'}
+  },
+  opening:.45, cooldown:.65, dashBoost:1.28, guestInterval:2.3,
   height:2.1,            // metres on screen (Artie is 1.75). The GLBs are 1.9 m tall.
   hpPerYear:.10, hpPerLevel:.28, // src/data/swarms.js INTENSITY.bossHpPerYear / bossHpPerLevel
   maxWaitYears:3, breather:8,     // BOSS_QUEUE: one boss at a time, then 8 s to open the gift card

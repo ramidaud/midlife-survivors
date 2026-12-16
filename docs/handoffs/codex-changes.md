@@ -1110,3 +1110,8 @@ ready for Rami
 1,115,684 bytes, 4,999 triangles and 20 bones. SHA-256 for both stress and title copies of artie-game.glb is `bc982d0fdb8195aeb97d665f80ffc103cb90e4c2fb7fd8f6e106e98849632030`.
 
 ready for Rami
+
+## 2026-12-16 Group A, codex/office-balance
+- 3D office only, plus version metadata and docs. Keep this in draft until Rami plays. No merge or Group B yet.
+- Try /dev/play-3d/?nostats=1&save=fresh&boss=all or use gift=5. The timing and odds live in the office data and boss data.
+- Score now includes 5,000 to 10,000 per ordinary boss. Check the faster openings and whether the extra passive choices make long shifts too forgiving.

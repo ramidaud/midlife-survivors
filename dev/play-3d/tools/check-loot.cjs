@@ -20,10 +20,10 @@ const bills=[{id:1},{id:2,isBoss:true},{id:3,out:true},{id:4,ghost:true}];
 const gems=[{coin:1},{coin:0}],awards=[],opened=[];
 let extras=0,pops=0;
 const loot=createLoot({hero,run,gems,bills,desks:[{x:7,z:0},{x:1,z:0}],
-  placeGift:p=>p.x=3,visible:b=>!b.out,leave:(b,i)=>bills.splice(i,1),
+  visible:b=>!b.out,leave:(b,i)=>bills.splice(i,1),
   extraGem:()=>extras++,achieve:id=>awards.push(id),pop:()=>pops++,open:t=>opened.push(t)});
 const {floor,spawn,tick}=loot;
-function grab(k,tier){assert.ok(spawn(k,0,0,tier));tick(.01);}
+function grab(k,tier){assert.ok(spawn(k,0,0,tier,false,true));tick(.01);}
 loot.reset();
 grab('pizza');assert.equal(hero.hp,3);assert.equal(awards.length,0);
 run.pizzaAfterSlow=true;grab('pizza');assert.deepEqual(awards,['pizzaAfterSlow']);
@@ -41,8 +41,8 @@ grab('pto');assert.deepEqual(bills.map(b=>b.id),[2,3]);
 grab('jolt');assert.equal(hero.drink,12);
 hero.velocity=0;assert.equal(loot.shield,true); // 3D: the whole drink, moving or not
 spawn('pack',5,5);spawn('pto',6,6);assert.equal(spawn('jolt',7,7),false);
-spawn('salad',5,5);spawn('salad',6,6);assert.equal(spawn('salad',7,7),false);
-spawn('pizza',6,6);
+spawn('salad',5,5);assert.equal(spawn('salad',6,6),false);assert.equal(spawn('salad',7,7),false);
+assert.ok(spawn('pizza',10,6));assert.equal(spawn('salad',20,6),false);
 const snapshot=JSON.stringify(floor);
 tick(0);assert.equal(JSON.stringify(floor),snapshot);assert.equal(hero.drink,12);
 tick(12);assert.equal(loot.shield,false);assert.equal(hero.drink,0);
@@ -54,35 +54,24 @@ const random=Math.random;
 try{
   Math.random=()=>0;
   for(const kind of ['lateFee','officeGossip','lateFee'])loot.drop({kind,x:5,z:5});
-  assert.equal(extras,1);
+  assert.equal(extras,2);
   assert.equal(floor.filter(p=>p.kind==='gift').length,0);
   assert.equal(floor.filter(p=>p.kind==='pack').length,2);
   loot.reset();
-  const chest=PICKUPS.bossChest;
-  for(const kind of [...Object.keys(chest.tiers),'futureBoss']){
-    loot.drop({isBoss:true,kind,x:0,z:0});tick(.01);
-    assert.equal(opened.pop(),chest.tiers[kind]??chest.defaultTier);
+  assert.equal(spawn('gift',0,0),false);
+  assert.equal(spawn('jolt',1,1),false);
+  assert.ok(spawn('jolt',5,5));
+  for(const [roll,tier] of [[.01,5],[.08,3],[.13,1]]){
+    Math.random=()=>roll;
+    loot.drop({isBoss:true,kind:'newBoss',x:0,z:0});
+    assert.equal(opened.pop(),tier);
+    loot.bonus();assert.equal(opened.pop(),tier);
   }
-  assert.ok(loot.bossDefeated(3));assert.equal(floor[0].x,3);
-  hero.x=3;tick(.01);hero.x=0;assert.equal(opened.pop(),3);
-  loot.drop({kind:'bill',x:8,z:0});loot.drop({kind:'bill',x:8,z:0});
-  assert.equal(floor.filter(p=>p.kind==='pizza').length,1);
-  for(const tier of [1,3,5]){
-    const deck=createDeck(hero,new URLSearchParams());
-    const before=run.ledger.total;
-    const result=redeemGift(tier,deck,run);
-    assert.equal(result.rewards.length,tier);
-    assert.equal(result.coins,PICKUPS.bossChest.coinMultPerTier[tier]);
-    assert.equal(run.ledger.total-before,result.coins);
-    assert.ok(result.rewards.every(name=>!name.includes('Seniority')));
-  }
-  const max=createDeck(hero,new URLSearchParams('weapons=all&give=comfyShoes:3,goodSleep:3,readingGlasses:3'));
-  run.age=60;
-  const bonus=redeemGift(5,max,run);
-  assert.equal(bonus.coins,27);
-  assert.ok(bonus.rewards.every(name=>name.includes('Seniority')));
-  assert.ok(Math.abs(hero.seniorityDmg-1.06**5)<1e-10);
-  Math.random=()=>.26;hero.hp=1;max.upgrade();
-  assert.equal(hero.hp,7);assert.equal(hero.maxHp,102);
+  const deck=createDeck(hero,new URLSearchParams());
+  assert.deepEqual(deck.bonusChoices().map(c=>c.id),['extraShot','darkRoast','longPour']);
+  deck.give('readingGlasses',1);
+  assert.ok(deck.bonusChoices().some(c=>c.id==='readingGlasses'));
+  for(let i=0;i<80;i++)deck.redeem(deck.bonusChoices()[0]);
+  assert.ok(!hero.remote&&!hero.dadJoke);
 }finally{Math.random=random;}
-console.log('Healing, Donut recovery, birthday sources, items, shield, caps, pause, expiry, payouts and seniority passed.');
+console.log('Healing, Donut recovery, birthday sources, items, shield, caps, pause, expiry, bonus odds and owned-only choices passed.');
