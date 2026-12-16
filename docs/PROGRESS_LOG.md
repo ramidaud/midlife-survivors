@@ -3100,3 +3100,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Antigravity painted 40 small pieces for the house dev page with Nano Banana: family photos, Artie through the years, World's Okayest Dad, Live Laugh Lawn, fridge papers, overdue bills, an HOA grass notice, and a fall street outside the window.
 - Claude's review sent it back once: the jokes were too small to read on a phone, the floor clutter had vanished, and the Artie photos didn't look like Artie. Round 2 fixed all of it.
 - Phone still draws the room in 13 calls and stays under 5 MB. Add `?art=old` to compare with the old signs.
+
+## Dec 16: a kinder first shift in 3D (Claude, Gemini, Rami)
+- Gemini's full review found new players dying at 41 to 45 to Late Fees. 3D now has 2D's New Hire Orientation: your first two shifts get +2 health and 2-HP Bills until 43, and a ticker line says so.
+- Health is easier to read on a phone: an HP number in the top-left box, a cream bar under Artie with one notch per hit (reads without color), and a short red edge pulse on each hit.
+- On desktop the "Move with WASD" tip no longer sits on the room joke; the joke lifts above it until you move (V2.49.2).
