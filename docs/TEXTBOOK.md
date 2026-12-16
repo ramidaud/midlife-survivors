@@ -2680,3 +2680,29 @@ Instead of rewriting each attack, the 3D code draws a ruler on the floor (u, v) 
 | 3 | Turn the floor art by −45° so it lands where the screen expects |
 
 Because the numbers never change, the boss check can compare every one of them with the 2D file. The same trick is why "the gap at 12" really is at the top of your phone.
+
+## Chapter: Weighted random (2026-12-16)
+When a promotion deals cards, each possible card gets tickets in a hat. Favorites get two.
+
+```
+Soccer Dad's hat (favorites: Dad Joke, Casserole, Phones)
+
+  Dad Joke     [T][T]      <- favorite, 2 tickets
+  Casserole    [T][T]      <- favorite, 2 tickets
+  Phones       [T][T]      <- favorite, 2 tickets
+  Sticky Notes [T]
+  Thermostat   [T]
+  Chair        [T]
+
+  Draw a ticket, set that card aside, draw again until 3 cards are out.
+```
+
+| Hero | Favorites (2 tickets) | Habit |
+|---|---|---|
+| Artie | Coffee upgrades, Sticky Notes, Chair | Clocked In |
+| Dale | Dad Joke, Casserole, Phones | Breakaway |
+| Marisol | The Word No, Reply All, Out of Office | Office Hours (4 cards) |
+| Ben | TV Remote, Thermostat, Sticky Notes | Reboot |
+
+**Why not just give favorites every time?** Then every run with a hero would look the same. Tickets lean the run, they don't decide it.
+

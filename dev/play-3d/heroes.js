@@ -42,9 +42,52 @@ window.createHeroRig = function(scene) {
   };
 };
 
+// Dec 16: every hero gets Artie's coffee mug (the game's one coffee-orange prop) on their MugSocket,
+// the right-hand socket Codex left in each Meshy model. Same size in the world as Artie's.
+window.attachMug = function(root, source) {
+  const T = THREE, socket = root.getObjectByName('MugSocket'), src = source.scene;
+  const mug = src.getObjectByName('Mug');
+  if (!socket || !mug || socket.getObjectByName('Mug')) return;
+  // Artie's mug height in metres, with Artie scaled to the 1.75 m game rule.
+  src.updateMatrixWorld(true);
+  const body = new T.Box3().setFromObject(src.getObjectByName('Artie') || src);
+  const artieScale = OFFICE.body.hero / Math.max(.01, body.max.y - body.min.y);
+  const want = new T.Box3().setFromObject(mug).getSize(new T.Vector3()).multiplyScalar(artieScale);
+  const cup = new T.Mesh(mug.geometry.clone(), mug.material.clone());
+  cup.name = 'Mug';
+  cup.geometry.computeBoundingBox();
+  cup.geometry.translate(...cup.geometry.boundingBox.getCenter(new T.Vector3()).negate().toArray()); // sit on the socket
+  applyArtieLook(cup); // toon steps and the ink outline, like Artie's
+  socket.add(cup);
+  root.updateMatrixWorld(true);
+  const got = new T.Box3().setFromObject(cup).getSize(new T.Vector3());
+  cup.scale.multiplyScalar(Math.max(want.x, want.y, want.z) / Math.max(.001, got.x, got.y, got.z));
+};
+
+// The Meshy clips weren't made with a mug, so the hand turns every which way. Each frame the cup
+// is set upright in the world (rim level, like Artie's), held by its handle, with the handle toward the body.
+// Artie's mug: height on its Y axis, handle on its -Z side, about 11 cm from the middle of the cup.
+window.carryMug = function(root) {
+  const T = THREE, socket = root.getObjectByName('MugSocket'), cup = socket && socket.getObjectByName('Mug');
+  if (!cup) return () => {};
+  const qs = new T.Quaternion(), want = new T.Quaternion(), ps = new T.Vector3(), dir = new T.Vector3(), up = new T.Vector3(0, 1, 0);
+  return hero => {
+    socket.updateWorldMatrix(true, false);
+    socket.getWorldQuaternion(qs); socket.getWorldPosition(ps);
+    let ox = ps.x - root.position.x, oz = ps.z - root.position.z;
+    const l = Math.hypot(ox, oz);
+    if (l < 1e-4) { ox = Math.sin(hero.face); oz = Math.cos(hero.face); } else { ox /= l; oz /= l; }
+    want.setFromAxisAngle(up, Math.atan2(ox, oz)); // handle (-Z) points back toward the body
+    qs.invert();
+    cup.quaternion.copy(qs).multiply(want);
+    dir.set(ox, 0, oz).applyQuaternion(qs);
+    cup.position.copy(dir).multiplyScalar(.11 * cup.scale.x); // the hand holds the handle, the cup sits outside it
+  };
+};
+
 // Meshy hero rig, from Codex's V5 playtest (studio/heroes-v5-playtest/dev/play-3d/v5.js).
 // Jog and Sprint reuse Running, the show-off is the Celebrate clip, tasks use the lean fallback.
-window.createMeshyHero = function(game) {
+window.createMeshyHero = function(game, mugSource) {
   const T = THREE, root = game.scene;
   applyArtieLook(root);
   // Same 1.75 m game rule as Artie, measured on the whole model in its rest pose.
@@ -52,6 +95,8 @@ window.createMeshyHero = function(game) {
   const box = new T.Box3().setFromObject(root);
   const rawH = box.max.y - box.min.y;
   if (rawH > 0.1) root.scale.setScalar(OFFICE.body.hero / rawH); // the rig adds it to the scene on use()
+  if (mugSource) attachMug(root, mugSource);
+  const carry = carryMug(root);
   const mixer = new T.AnimationMixer(root);
   const clip = name => T.AnimationClip.findByName(game.animations, name);
   // Upper body only, as an overlay on the current stride.
@@ -118,6 +163,7 @@ window.createMeshyHero = function(game) {
     root.position.x += Math.sin(hero.face) * tilt * .35;
     root.position.z += Math.cos(hero.face) * tilt * .35;
     mixer.update(dt);
+    carry(hero);
   }
   return {play, tick, root, fullClock: true, get duration() { return level.getClip().duration; },
     get pose() { return current === 'Show' ? 'Show-Cheer' : current; }};

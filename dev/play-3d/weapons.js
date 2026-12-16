@@ -11,7 +11,9 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   // Track its incarnation separately from the projectile's repeat window.
   reserve.forEach((b,i)=>{b.weaponSlot=i; b.stagger=0;});
   // Coffee leaves from the cup itself, wherever the arm is (walk, jog, flourish).
-  const mug=rig && rig.root.getObjectByName('MugSocket'), cup=mug && new THREE.Vector3();
+  // Looked up again after a hero swap (Dec 16), so every hero's coffee leaves their own cup.
+  let mugRoot=null,mugAt=null; const cup=new THREE.Vector3();
+  const mugNow=()=>{if(rig&&mugRoot!==rig.root){mugRoot=rig.root;mugAt=rig.root.getObjectByName('MugSocket');}return mugAt;};
   function projectile() {
     return {kind:'',x:0,z:0,y0:0,dx:0,dz:0,dist:0,back:false,age:0,hits:0,
       until:new Float64Array(reserve.length),born:new Float64Array(reserve.length)};
@@ -24,7 +26,8 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       if (p.kind) continue;
       p.kind=kind; p.dx=Math.sin(a); p.dz=Math.cos(a);
       p.x=h.x; p.z=h.z; p.y0=0; p.age=p.dist=p.hits=0; p.back=false; p.wallUntil=0;
-      if (kind==='coffee' && mug) {
+      const mug=kind==='coffee'&&mugNow();
+      if (mug) {
         mug.getWorldPosition(cup);
         p.x=cup.x; p.z=cup.z; p.y0=cup.y;
       }

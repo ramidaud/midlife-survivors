@@ -68,6 +68,7 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
     if(!active)return false;
     const h=out.hero;
     for(const k of SHIFT_STATS)h[k]=hero[k];
+    if(hero.steady)h.cd=hero.cd/OFFICE.heroStyles.officeWorker.steadyCd; // Clocked In's steady hands aren't saved
     for(const k of SHIFT_WEAPONS)h[k]=!!hero[k];
     for(const k of SHIFT_MORE)h[k]=typeof hero[k]==='number'?hero[k]:!!hero[k];
     h.seniorityDmg=hero.seniorityDmg||1;h.kills=hero.kills;

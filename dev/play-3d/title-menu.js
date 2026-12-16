@@ -92,10 +92,11 @@ function titleMenu(app, stage, prefs) {
     sheet.hidden=scrim.hidden=true;source?.focus({preventScroll:true});
   }
   const crew=[
-    ['THE 9-TO-5ER','Starts with Coffee Splash.',''],
-    ['THE SOCCER DAD','Dad Joke Aura · Coming soon','COACH'],
-    ['THE GRAD STUDENT','The word “No” · Coming soon','AT 45'],
-    ['THE COLDWAR COWBOY','Floppy Disk · Coming soon','BEN']
+    // Dec 16: each hero's habit (hero-styles.js). Plain line first, the joke is in the habit's name.
+    ['THE 9-TO-5ER','Clocked In · Coffee. 14 health. Errands go faster, and standing still steadies his aim.',''],
+    ['THE SOCCER DAD','Breakaway · Dad Joke. 10 health. Run straight to speed up and bump small Bills aside.','COACH'],
+    ['THE GRAD STUDENT','Office Hours · The Word “No.” 9 health. Four cards at every promotion.','AT 45'],
+    ['THE COLDWAR COWBOY','Reboot · TV Remote. 16 health, slower. Comes back once, and gadgets last longer.','BEN']
   ];
   function pick(dir){
     employee=(employee+dir+crew.length)%crew.length;

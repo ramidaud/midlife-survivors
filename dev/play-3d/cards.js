@@ -135,6 +135,17 @@ window.createDeck=function(hero,params,meta) {
     for(const c of pool)ranks[c.id]=s.ranks[c.id]||0;
     savedPicks=s.picks;
   }
+  // Dec 16: each hero's favorite weapons (data.js heroStyles) come up more often. Coffee means Coffee's own three upgrades.
+  function favorite(c){
+    const fav=(OFFICE.heroStyles[s.who]||{}).favorites||[];
+    return fav.some(k=>k==='coffee'?pool.indexOf(c)<3:c===weapons[k]||c.needs===k);
+  }
+  function weighted(list){
+    const w=OFFICE.heroStyles.favoriteWeight||1, weight=c=>favorite(c)?w:1;
+    let r=Math.random()*list.reduce((t,c)=>t+weight(c),0);
+    for(const c of list)if((r-=weight(c))<0)return c;
+    return list[list.length-1];
+  }
   function deal(buttons,reroll=false) {
     const choices=pool.filter(eligible);
     const maxed=!choices.length;
@@ -152,7 +163,7 @@ window.createDeck=function(hero,params,meta) {
       if (!choices.length) return;
       const options=first && !i ? choices.filter(starter) : choices;
       const prior=savedPicks?.[i];
-      const c=(prior&&choices.find(c=>(c.id||c.name)===prior))||options[Math.floor(Math.random()*options.length)];
+      const c=(prior&&choices.find(c=>(c.id||c.name)===prior))||weighted(options);
       choices.splice(choices.indexOf(c),1); picks.push(c);
       button.firstChild.textContent=c.name;
       button.querySelector('small').textContent=maxed ? c.text : (c.max===1 ? first&&!i?'Good first pick':'New weapon' :
@@ -177,5 +188,5 @@ window.createDeck=function(hero,params,meta) {
     }
     return bonus.name+' · Seniority';
   }
-  return {save,restore,validRanks,clearPicks(){picks.length=0;},deal,upgrade,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
+  return {save,restore,validRanks,clearPicks(){picks.length=0;},deal,upgrade,give,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
 };

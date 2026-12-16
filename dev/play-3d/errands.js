@@ -240,7 +240,7 @@ window.createErrands = function({room, crowd, hero, run, bits, camera, params, o
     const on = Math.hypot(hero.x - active.at.x, hero.z - active.at.z) < E.reach && hero.task !== 'pound';
     if (on && !hero.walking) {
       if (!active.held) chip.children[1].textContent = active.e.doing + '. Hold still!';
-      active.held += dt;
+      active.held += dt * (hero.errandSpeed || 1); // Clocked In: Artie works 40% faster
       hero.task = active.e.task;
       hero.face = Math.atan2(active.prop.x - hero.x, active.prop.z - hero.z);
       hero.showOff = false;
