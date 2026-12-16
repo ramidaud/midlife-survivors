@@ -94,6 +94,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
     for (let i=0;i<bills.length;i++) {
       const b = bills[i];
       if (b.dying || b.isBoss || b.conga) continue;
+      if(b.reboot>0){b.reboot-=dt;continue;}
       const a = b.cell;
       let dest = route[a];
       if (dest<0) {

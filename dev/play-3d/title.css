@@ -286,3 +286,22 @@
 }
 /* phones held sideways: no room for the dial */
 @media (max-height:499px){#title .dial{display:none}#title #picker{bottom:calc(var(--sb) + 12px)}}
+/* On short displays reserve the middle of the stage for the employee. */
+@media (min-height:500px) and (max-height:740px) and (max-width:1023px){
+  #title #brand .sub,#title #brand .ver{display:none}
+  #title #memo{display:none}
+  #title #brand{top:var(--ms-space-3)}
+}
+@media (min-width:740px) and (min-height:500px) and (max-height:740px) and (max-width:1023px){
+  #title #memo{display:flex;position:absolute;right:var(--ms-space-4);top:var(--ms-touch-primary);max-width:23vw}
+  #title #memo :is(.memo-no,.memo-title){display:none}
+  #title #brand .ver{display:inline-flex;position:absolute;left:var(--ms-space-4);top:var(--ms-touch-primary);max-width:23vw}
+  #title #ver-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+/* Keep the short benefit line inside the arrows. The full description stays accessible. */
+@media(max-width:739px){
+  #title #picker{grid-template-columns:var(--ms-touch) minmax(0,1fr) var(--ms-touch)}
+  #title #picker .plate{min-width:0}
+  #title #picker .line{font-size:0}
+  #title #picker .line::after{content:attr(data-brief);font-size:var(--ms-body-s);white-space:normal}
+}

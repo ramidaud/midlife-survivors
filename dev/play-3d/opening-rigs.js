@@ -172,11 +172,19 @@ export function villains(room,crowd,cast){
     return {mesh,bones};
   });
   return {
+    show(on){for(const a of actors)a.mesh.visible=on;},
     pose(b,i,rock){
       const {mesh,bones}=actors[i];
       mesh.position.set(b.px,.031*Math.abs(rock),b.pz);mesh.rotation.set(0,b.face,b.roll,'YXZ');
+      if(b.table){
+        const bounce=Math.abs(rock),squash=b.id===2?.20*(1-bounce)**4:0;
+        mesh.position.y=b.table+(b.id===2?.24:.055)*bounce;
+        mesh.rotation.z+=b.id===2?.17*rock:.09*rock;
+        mesh.rotation.x+=b.id===2?0:.13*Math.sin(b.phase*12.56);
+        bones[0].scale.set(1+squash*.65,1-squash,1);
+      }
       mesh.material.color.setScalar(b.stageTint);
-      bones[0].scale.set(1-.032*rock,1+.055*rock,1);
+      if(!b.table)bones[0].scale.set(1-.032*rock,1+.055*rock,1);
       for(const bone of bones){
         const side=Math.sign(bone.position.x);
         if(bone.name.startsWith('Eye'))bone.position.x=(b.id===2?.054:.045)*side-.005*Math.sign(b.x);

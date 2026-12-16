@@ -86,6 +86,10 @@ function openCareer(params) {
   }
   const raw=read(key);
   current=normalize(raw||(!SAVE_SHARED&&read(original)));
+  if(memory&&params.get('lab')==='1'&&params.get('profile')==='sample'&&typeof location!=='undefined'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+    current.ranks={compoundInterest:3,espressoMachine:2,pensionPlan:2,taxWriteOff:1};
+    current.runsPlayed=3;
+  }
   if(!enabled)memory=true; // Test shifts may read existing preferences but never bank a result.
   if(!raw&&!memory){
     current.settings3d={...parse(read('midlife.3d.settings')),...current.settings3d};
@@ -294,3 +298,7 @@ window.createLedger=function(start,hero){
   };
   return ledger;
 };
+
+function benefitList(m){
+  return META_SHOP.filter(i=>m.ranks[i.id]>0).map(i=>i.name+' ×'+m.ranks[i.id]).join(' · ')||'No permanent upgrades';
+}

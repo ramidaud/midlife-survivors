@@ -66,7 +66,7 @@ function titleMenu(app, stage, prefs) {
       '<a class="row" target="_blank" rel="noopener" href="https://discord.gg/E6N9j5tZe">Discord</a><a class="row" target="_blank" rel="noopener" href="https://ko-fi.com/ramidaud">Buy the dev a coffee</a>'+row('Credits','Behind the game','credits')+'<button class="row" data-go="help">How to play</button>'],
     credits:()=>['HR','Credits','Midlife Survivors by Rami Daud · 3D rendering with Three.js'],
     ach:records,
-    shift:()=>["TODAY’S SHIFT","The Office",row('Midlife · 40 to 65','Tax bracket 0 · Current shift',null,'clock')+row('Full Life · 40 to 100','Coming soon',null,'clock')+row('Tax brackets 1–5','Coming soon')],
+    shift:()=>["TODAY’S SHIFT","The Office",row('Midlife · 40 to 65','Tax bracket 0 · Current shift',null,'clock')+row('Permanent upgrades',benefitList(career.latest()))+row('Full Life · 40 to 100','Coming soon',null,'clock')+row('Tax brackets 1–5','Coming soon')],
     memo:()=>['DEVLOG','Memo 14','<p>Achievement Unlocked · Gaussian Splatting</p><p>'+$('.memo-sum').textContent+'</p><a class="btn primary wide" target="_blank" rel="noopener" href="/devlog/?post=14-achievement-unlocked-gaussian-splatting">READ IT</a>'],
     news:()=>['WHAT’S NEW',shortVer(latestNote.ver),notes.slice(0,8).map(n=>`<div class="note">
       <p class="note-tag">${esc(shortVer(n.ver))} · ${esc((n.date||'').replace(/, \d{4}$/,'').toUpperCase())}${n.where?' · '+esc(n.where.toUpperCase()):''}</p>
@@ -103,6 +103,7 @@ function titleMenu(app, stage, prefs) {
     const [name,line]=crew[employee];
     $('#h-code').textContent='EMPLOYEE '+(employee+1)+' OF 4';
     $('#h-name').textContent=name;$('#h-line').textContent=line;
+    $('#h-line').dataset.brief=['Coffee · Faster errands','Dad Joke · Charge','No · Four choices','Remote · One revive'][employee];
     all('.dots i').forEach((dot,i)=>dot.classList.toggle('on',employee===i));
     return stage.pick(employee); // Dec 16: every employee can work a shift now
   }

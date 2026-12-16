@@ -108,7 +108,7 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
         const g=gates[i];
         if (!g.open || g._routed) continue;
         g._routed=true;
-        if (test || ending || g.breach) continue;
+        if (test || ending || g.breach || !Number.isFinite(g.age)) continue;
         const wing=OFFICE_LAYOUT.departments.find(d=>d.id===g.toDistrict);
         const x=g.x+2*Math.sign(wing.x/OFFICE.pixels-g.x);
         for (let j=-1;j<=1;j++) spawn(false,'bill',x,g.z+j*.65,.32);
@@ -120,7 +120,7 @@ window.createDoorStories=function(room,crowd,hero,start,test,diag,router=createM
     if (queue.length) {
       if (queue.length>1 && distance(queue[1])<distance(queue[0])) queue.reverse();
       const g=queue.shift();
-      router.story(g.name.toUpperCase(),'Age '+g.age+'. '+lines[g.id],seconds);
+      if(!router.feature?.('room',g.toDistrict))router.story(g.name.toUpperCase(),'Age '+g.age+'. '+lines[g.id],seconds);
       speaking=true;until=seconds+4.8;
     } else if(speaking) {
       speaking=false;

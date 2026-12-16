@@ -46,6 +46,7 @@ window.createTaskBits = function(room) {
   room.scene.add(mesh);
   const bits = [], spare = Array.from({length: cap}, () => ({})), dummy = new T.Object3D(), tint = new T.Color();
   const looks = {
+    spark:  {color: OFFICE.pack?.spark??P.water, size: [.085,.085,.085], gravity: 10, drag: 3, life: .24},
     paper:  {color: P.paper, size: [.22, .012, .3], gravity: 2.2, drag: 2.4, life: 1.6},
     drop:   {color: P.water, size: [.05, .07, .05], gravity: 9, drag: 0, life: .9},
     crumb:  {color: P.oak, size: [.045, .045, .045], gravity: 9, drag: 0, life: .8},
@@ -197,12 +198,14 @@ window.createErrands = function({room, crowd, hero, run, bits, camera, params, o
       if (task === 'printer') bits.emit('paper', p.x + rnd() * .3, 1.05, p.z + rnd() * .3, -ux * 1.2 + rnd() * 1.6, 1.8 + Math.random(), -uz * 1.2 + rnd() * 1.6);
       else if (task === 'water') {
         if (k) bits.emit(i % 2 ? 'fruit' : 'leaf', p.x + rnd() * 1.1, 1.6 + Math.random() * .9, p.z + rnd() * 1.1, rnd(), k && i % 2 ? .4 : 1, rnd());
-        else for (let j = 0; j < 3; j++) bits.emit('drop', hx + ux * .45 + rnd() * .1, 1.15, hz + uz * .45 + rnd() * .1, ux * 1.4 + rnd() * .3, 1.4, uz * 1.4 + rnd() * .3);
+        else for (let j = 0; j < 3; j++) bits.emit('drop', hx + ux * .45 + rnd() * .1, 1.15, hz + uz * .45 + rnd() * .1, ux * Math.max(.6,(d-.45)*2.7) + rnd() * .2, 1.4, uz * Math.max(.6,(d-.45)*2.7) + rnd() * .2);
       } else if (task === 'snack') bits.emit('crumb', p.x - ux * .5 + rnd() * .3, 1.0, p.z - uz * .5 + rnd() * .3, rnd() * 1.4, .8 + Math.random(), rnd() * 1.4);
       else if (task === 'whiteboard') {
         const sx = -uz, sz = ux; // along the board
-        const beat = Math.floor(active ? active.beat : 0), along = beat % 5 - 2 + rnd() * .2;
-        bits.emit('ink', p.x - ux * .12 + sx * along * .14, 1.0 + (beat % 4) * .14 + rnd() * .05, p.z - uz * .12 + sz * along * .14, 0, 0, 0, Math.atan2(sx, sz) + Math.PI / 2 + rnd() * .5);
+        const beat = k ? i : Math.floor(active ? active.beat : 0), along = beat % 5 - 2;
+        // A rising earnings graph with a spectacular dive at the end.
+        const graph=[0,.14,.20,.38,-.08];
+        bits.emit('ink', p.x - ux * .12 + sx * along * .14, 1.22 + graph[beat%5] + rnd() * .05, p.z - uz * .12 + sz * along * .14, 0, 0, 0, Math.atan2(sx, sz) + Math.PI / 2);
       } else if (task === 'cooler') bits.emit('bubble', p.x + rnd() * .18, .95 + Math.random() * .2, p.z + rnd() * .18, 0, .6 + Math.random() * .5, 0);
     }
   }

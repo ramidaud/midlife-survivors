@@ -181,6 +181,11 @@ window.createDeck=function(hero,params,meta) {
     const choices=pool.filter(eligible);
     const maxed=!choices.length;
     if (maxed) choices.push(...extended(),...rewards);
+    else if(choices.length<buttons.length){
+      // Offer the last ranked cards first. Only fill spare seats, never displace a rank.
+      const spare=[...rewards,...extended()].filter(c=>!choices.some(p=>p.name===c.name));
+      choices.push(...spare.slice(0,buttons.length-choices.length));
+    }
     if(reroll){
       const fresh=choices.filter(c=>!picks.includes(c));
       if(fresh.length>=3)choices.splice(0,choices.length,...fresh);
@@ -192,16 +197,27 @@ window.createDeck=function(hero,params,meta) {
     buttons.forEach((button,i)=>{
       button.disabled=button.hidden=!choices.length;
       if (!choices.length) return;
-      const options=first && !i ? choices.filter(starter) : choices;
+      const ranked=choices.filter(c=>c.id);
+      const options=first && !i ? choices.filter(starter) : ranked.length ? ranked : choices;
       const prior=savedPicks?.[i];
       const c=(prior&&choices.find(c=>(c.id||c.name)===prior))||weighted(options);
       choices.splice(choices.indexOf(c),1); picks.push(c);
       button.firstChild.textContent=c.name;
-      button.querySelector('small').textContent=maxed ? c.text : (c.max===1 ? first&&!i?'Good first pick':'New weapon' :
+      button.querySelector('small').textContent=!c.id ? c.text : (c.max===1 ? first&&!i?'Good first pick':'New weapon' :
         'Rank '+(ranks[c.id]+1)+'/'+c.max)+' · '+c.text;
     });
     savedPicks=null;
     return picks.length;
   }
-  return {bonusChoices,redeem:c=>c.id?take(c):c.apply(),save,restore,validRanks,clearPicks(){picks.length=0;},deal,give,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
+  const track=c=>c.needs||Object.keys(weapons).find(k=>weapons[k]===c)||
+    (passives.includes(c)?c.id:'coffee');
+  function loadout(){
+    const levels={coffee:1};
+    for(const c of pool)if(ranks[c.id]){
+      const k=track(c);
+      levels[k]=(levels[k]||0)+ranks[c.id];
+    }
+    return {levels,passives:passives.filter(c=>ranks[c.id])};
+  }
+  return {loadout,iconAt:i=>track(picks[i]),bonusChoices,redeem:c=>c.id?take(c):c.apply(),save,restore,validRanks,clearPicks(){picks.length=0;},deal,give,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
 };

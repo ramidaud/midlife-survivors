@@ -104,6 +104,7 @@ window.createOffice = function(stage, quality) {
     const list = buckets[cx + cz * gridW];
     for (let k = 0, len = list.length; k < len; k++) {
       const i = list[k];
+      if(plan.solids[i].open)continue;
       if (x + r > sx0[i] && x - r < sx1[i] && z + r > sz0[i] && z - r < sz1[i]) return false;
     }
     return true;
@@ -1392,7 +1393,7 @@ window.createOffice = function(stage, quality) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#FFF0CF';
     ctx.font = '700 28px Silkscreen, monospace';
-    ctx.fillText(`AGE ${age} SECURITY DOOR`, 256, 54);
+    ctx.fillText(Number.isFinite(age)?`AGE ${age} SECURITY DOOR`:'BADGE READER', 256, 54);
     ctx.fillStyle = '#171C35';
     ctx.font = '700 46px Silkscreen, monospace';
     ctx.fillText(label, 256, 123, 456);
@@ -2227,27 +2228,36 @@ window.createOffice = function(stage, quality) {
       for (const p of c.props) {
         const sx = p.sx ?? p.scale ?? 1, sy = p.sy ?? p.scale ?? 1, sz = p.sz ?? p.scale ?? 1;
         const m = transform(p.x, p.y, p.z, p.ry, sx, sy, sz);
+        // Smashables have independent transforms for recoil, collapse and repair.
+        const batch=p.smash?makeMerger(painted.material):merge;
         const tile = painted.nodes.get(paintedKey(p));
         if (tile) {
           if (p.key === 'visitor_chair') {
             // Fit the kit 1 swivel chair into the original 0.58 x 0.88 x 0.54 visitor seat.
             m.multiply(transform(0, -0.0075, 0.0064, 0, 1.082, 0.843, 1.067));
           }
-          merge.addObject(tile, m, { painted: true, walkthrough: p.flat, tall: p.tall,
+          batch.addObject(tile, m, { painted: true, walkthrough: p.flat, tall: p.tall,
             rack: p.key === 'server_rack', offline: p.key === 'offline_lamp' });
-          continue;
-        }
+        } else {
         const directGlb = props[p.key];
         const aliasGlb = !directGlb && PROP_ALIAS[p.key] ? props[PROP_ALIAS[p.key]] : null;
         if (directGlb) {
           let remap = null;
           if (p.key === 'car_compact_campus') remap = { mat_teal: CAR_COLORS[p.variant % CAR_COLORS.length] };
           else if (p.key === 'vending_machine' && (p.variant % 2 === 1)) remap = { mat_teal: 'mat_russet' };
-          merge.addObject(directGlb, m, { walkthrough: p.flat, tall: !!p.tall, ledBlink: p.key === 'server_rack', remap });
+          batch.addObject(directGlb, m, { walkthrough: p.flat, tall: !!p.tall, ledBlink: p.key === 'server_rack', remap });
         } else if (aliasGlb) {
-          merge.addObject(aliasGlb, m, { walkthrough: p.flat, tall: !!p.tall });
+          batch.addObject(aliasGlb, m, { walkthrough: p.flat, tall: !!p.tall });
         } else {
-          addProceduralProp(merge, p, m);
+          addProceduralProp(batch, p, m);
+        }
+        }
+        if(p.smash){
+          const part=batch.finalize().group;
+          part.scale.y=p.smash.open?.08:p.smash.hp<=BREAKABLES.props[p.smash.id].hp/2?.72:1;
+          part.userData.bounds=new T.Box3().setFromObject(part);
+          (chunk.userData.props ||= []).push(part);
+          chunk.add(part);p.smash.views.push(part);
         }
       }
 
@@ -2337,6 +2347,9 @@ window.createOffice = function(stage, quality) {
     if (qg) {
       for (const chunk of qg.children) {
         chunk.visible = frustum.intersectsBox(padded.copy(chunk.userData.box).expandByScalar(1.1));
+        if(chunk.visible && chunk.userData.props){
+          for(const part of chunk.userData.props)part.visible=inView(part.userData.bounds);
+        }
         const batch = chunk.userData.paintBatch;
         if (chunk.visible && batch) batch.visible = batch.userData.bounds.some(inView);
       }
@@ -2441,6 +2454,7 @@ window.createOffice = function(stage, quality) {
   }
 
   return {
+    get officeLights(){return [sun,hemi,ambient];},
     plan, gates, openGate, damageBreach, follow, scene, camera, renderer, tick, load, setQuality,
     free, move, bounds, updateSkyParallax, toonSteps, patchCleanFinish, yaw, col, P,
     lamps, setLampsEnabled,

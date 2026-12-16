@@ -819,3 +819,6 @@ Regular packs favor one screen edge for 12 seconds. A blocked edge gives way to 
 A finished errand or ordinary boss win pays a Holiday Bonus. It heals up to two HP, pays coins and offers one upgrade (88%), three (10%) or five (2%). Each pick belongs to gear already held. After the ranked cards run out, coffee and owned glasses can keep improving. The Gold Watch still ends the shift at retirement.
 
 Proposal only. Offer the existing 2D Tax Bracket scale on the title screen, defaulting to Standard Deduction. Show the score and difficulty changes before the player commits.
+
+### Dec 16 · Exploring the Office in 3D
+Finding the reception map unlocks a rotating mini-map for the shift. M or View opens the full floor plan. IJKL and the right stick peek toward a route. Space pauses. Furniture can pay out and regrows after 90 seconds if clear. The Server Room has a five-second badge reader and a one-use power cord. The Fanny Pack holds gems for 240 ms before pulling them in. Coins move immediately. These values live in extras-data.js and pack.js in dev/play-3d.

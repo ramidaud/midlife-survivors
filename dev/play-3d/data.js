@@ -45,7 +45,14 @@ window.OFFICE = {
       errandSpeed:1.4, steadyAfter:2, steadyCd:.9}, // errands 40% faster; stand still 2 s and weapons fire 10% faster
     photographer:{habit:'Breakaway', hpAdd:-2, speed:1.12, start:'dadJoke', favorites:['dadJoke','casserole','phones'],
       breakaway:{buildAfter:.5, fullAt:2, bonus:.15, turn:.6, lose:4, push:340, stagger:.42, calloutGap:20}},
-    gradStudent:{habit:'Office Hours', hpAdd:-3, magnet:1.5, cd:.9, xp:1.1, start:'wordNo', favorites:['wordNo','replyAll','ooo'],
+    gradStudent:{jokes:[
+      'My thesis has a dependent. It’s me.',
+      'I’m raising two kids and a sample size.',
+      'I cited my toddler. He was the primary source of the noise.',
+      'Office hours are over. Apparently the laundry has follow-up questions.',
+      'My kid asked why. Finally, a peer reviewer who read the paper.',
+      'I packed a balanced lunch. It’s sitting perfectly level on the kitchen counter.'
+    ],habit:'Office Hours', hpAdd:-3, magnet:1.5, cd:.9, xp:1.1, start:'wordNo', favorites:['wordNo','replyAll','ooo'],
       cards:4}, // four promotion cards instead of three; gems worth 10% more
     coldWarCowboy:{habit:'Reboot', hpAdd:4, speed:.92, start:'remote', favorites:['remote','thermo','sticky'],
       reboots:1, rebootRadius:3.2, gadgetLife:1.25} // one free restart with a shockwave; spaghetti, notes and freezes last 25% longer

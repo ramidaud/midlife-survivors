@@ -1,5 +1,5 @@
 // The run clock owns all lifetimes. Opening a sheet stops calls to tick.
-window.createLoot=function({hero,run,gems,bills,desks,visible,leave,sweep,taken,extraGem,achieve,pop,open}){
+window.createLoot=function({trace,hero,run,gems,bills,desks,visible,leave,sweep,taken,extraGem,achieve,pop,open}){
   const L=OFFICE.loot,  floor=[], spare=[];
   const weights=L.items.weights, kinds=Object.keys(weights);
   const total=kinds.reduce((n,k)=>n+weights[k],0);
@@ -34,6 +34,7 @@ window.createLoot=function({hero,run,gems,bills,desks,visible,leave,sweep,taken,
     p.x=x;p.z=z;p.kind=kind;p.value=value;p.desk=desk;p.born=clock;
     p.life=item?L.items.life:L[kind]?.life||Infinity;
     floor.push(p);
+    trace?.('drop',{kind,x,z});
     return true;
   }
   function bonus(){
@@ -42,6 +43,8 @@ window.createLoot=function({hero,run,gems,bills,desks,visible,leave,sweep,taken,
   }
   function drop(b){
     if(b.isBoss||b.boss){
+      if(b.bonusPaid)return;
+      b.bonusPaid=true;
       bonus();
       return;
     }
@@ -72,7 +75,7 @@ window.createLoot=function({hero,run,gems,bills,desks,visible,leave,sweep,taken,
     }
   }
   function take(p){
-    count++;pop();
+    count++;pop(p.kind);
     let text;
     if(p.kind==='jolt'){
       hero.drink=L.drink.seconds;text='Nothing can touch you · '+hero.drink+'s';

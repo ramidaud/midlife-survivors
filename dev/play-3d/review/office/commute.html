@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Maple Falls · visual study</title>
+<style>body{margin:0;background:#171c35;color:linen;font:17px system-ui}canvas{width:100%;display:block}nav{display:flex;gap:16px;flex-wrap:wrap;padding:16px}a{color:#ace1d5}</style>
+<canvas></canvas><nav><a href="./">Playtest desk</a></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="../../GLTFLoader.js"></script>
+<script>
+// A single locked shot. Change only the rendering treatment.
+(async()=>{
+const T=THREE,styles=['Miniature','Painted Americana','Tactile clay','Atmospheric low-poly','Cartoon realism'];
+const k=Number(location.hash.slice(1))||0;
+styles.forEach((name,i)=>document.querySelector('nav').insertAdjacentHTML('beforeend','<a href="#'+i+'">'+name+'</a>'));
+window.onhashchange=()=>location.reload();
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-14,14,8,-8,.1,160),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true});
+camera.position.set(16,16,22);camera.lookAt(0,1.25,0);
+r.setSize(1400,800,false);r.outputEncoding=T.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+scene.background=new T.Color(0x977fa0);
+scene.fog=new T.FogExp2([0x191428,0x763847,0x361936,0x45355e,0x301540][k],[.008,.013,.007,.019,.008][k]);
+scene.add(new T.HemisphereLight(0xb5c6ff,0x584a98,.52));
+const sun=new T.DirectionalLight(0xffa086,.82);sun.position.set(-10,13,-10);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;scene.add(sun);
+let seed=1216;function rand(){return (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296}
+const clay=k===2,flat=k===3,toon=k===4;
+const boxGeo=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(1,clay?3:flat?0:1);
+const paint=new Map();
+function obj(x,y,z,w,h,d,c,g=boxGeo,lamp=false){
+ if(!paint.has(c)){
+  const mat=lamp?new T.MeshBasicMaterial({color:c}):toon?new T.MeshToonMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:clay?1:.82,flatShading:!clay});
+  if(!lamp)mat.color.convertSRGBToLinear();paint.set(c,mat);
+ }
+ const m=new T.Mesh(g,paint.get(c));m.position.set(x,y,z);m.scale.set(w,h,d);m.castShadow=m.receiveShadow=true;scene.add(m);return m;
+}
+const lane=0x3c4364,sidewalk=0x9593a7,ink=0x232d4a,milk=0xffc969;
+obj(0,-.26,0,110,.48,110,lane);
+for(const sx of [-1,1])for(const sz of [-1,1]){
+ obj(23*sx,0,23*sz,39,.16,39,sidewalk);
+ obj(24*sx,.08,24*sz,38,.12,38,0x496561);
+ for(let i=0;i<7;i++){
+  obj(sx*(i+.5)*.44,0,sz*4,.24,.02,1.05,0xa7a3ad);
+  obj(sx*4,0,sz*(i+.5)*.44,1.05,.02,.24,0xa7a3ad);
+ }
+}
+for(let i=-18;i<19;i++)if(Math.abs(i)>2){
+ obj(0,0,2*i,.09,.02,1.1,milk);obj(2*i,0,0,1.1,.02,.09,milk);
+}
+function house(x,z,i){
+ const wall=[0x9e5558,0x4e7482,0xe3b789,0x8799aa][i%4];
+ obj(x,1.74,z,5.8,3.3,5,wall);
+ for(const s of [-1,1]){
+  obj(x+1.55*s,4.05,z,3.88,.25,5.8,ink).rotation.z=-s*.48;
+  obj(x+s*1.8,1.95,z+2.52,1.2,1.35,.1,ink);
+  obj(x+s*1.8,1.95,z+2.59,1,1.16,.07,milk,boxGeo,true);
+  obj(x+s*1.8,1.95,z+2.65,.06,1.16,.06,ink);
+  obj(x+s*1.8,1.95,z+2.65,1,.06,.06,ink);
+  obj(x+2.93,1.88,z+s, .1,1.12,.94,milk,boxGeo,true);
+ }
+ obj(x+1.5,4.45,z-.7,.7,1.8,.75,wall);
+ obj(x,1.27,z+2.55,1.24,2.36,.1,ink);
+ obj(x,.19,z+3.12,2,.32,1.2,sidewalk);
+}
+function tree(x,z){
+ const h=1.4+rand()*1.7;
+ obj(x,h*.56,z,.26,h,.26,0x473949);
+ const c=[0xb64d55,0xc97b54,0x685776,0x3c706c][Math.floor(rand()*4)];
+ for(let j=0;j<4;j++)obj(x+rand()*1.5-.75,h+.72+rand(),z+rand()*1.5-.75,1.4,1.66,1.4,c,ball);
+}
+for(let i=0;i<6;i++)for(let j=0;j<3;j++){
+ house(-24+8*i,-10-j*10,i+j);tree(-20+8*i,-7-j*10);
+}
+for(const x of [-16,-8,13,19]){tree(x,8);house(x,11,Math.abs(x)%4)}
+for(const s of [-1,1]){
+ obj(s*4.2,2.45,-3.95,.13,5,.13,ink);
+ obj(s*2.95,4.8,-3.95,2.6,.12,.12,ink);
+ obj(s*1.8,4.23,-3.95,.55,1.3,.43,ink);
+ for(let i=0;i<3;i++)obj(s*1.8,4.6-i*.38,-3.69,.16,.16,.08,i===0?0xff0b0b:0x050713,ball,true);
+ obj(s*4.2,2.6,4.2,.12,5.2,.12,ink);
+ obj(s*4.2,5.25,4.2,.73,.18,.73,milk,boxGeo,true);
+ const light=new T.PointLight(0xffbc7c,2.4,8);light.position.set(s*4.2,4.98,4.2);scene.add(light);
+}
+const kit=await new T.GLTFLoader().loadAsync('../../models/office-kit-2-phone.glb');
+function car(x,z,color,angle){
+ const body=kit.scene.getObjectByName('car_compact_campus'+color).clone();
+ body.position.set(x,.02,z);body.rotation.y=angle;body.scale.set(2.5,1.15,2.1);body.castShadow=true;scene.add(body);
+ for(const s of [-1,1]){
+  const p=new T.Vector3(-1.82,.51,s*.61).applyAxisAngle(new T.Vector3(0,1,0),angle).add(body.position);
+  obj(p.x,p.y,p.z,.16,.12,.16,0xfff3c2,ball,true);
+  const head=new T.PointLight(0xffe49d,3,4.6);head.position.copy(p);scene.add(head);
+ }
+}
+car(-1.7,6.6,'',-Math.PI/2);car(7,1.55,'_russet',0);car(-8,-1.6,'_slate_light',Math.PI);
+// One last goose has the right of way.
+for(let i=0;i<5;i++){
+ const x=-2.8+i*1.14,z=3.9+Math.cos(i)*.29;
+ obj(x,.31,z,.39,.29,.23,0xf8ead7,ball);obj(x+.22,.5,z,.07,.3,.08,ink,ball);
+ obj(x+.26,.77,z,.16,.16,.14,ink,ball);obj(x+.43,.77,z,.13,.06,.07,0xd89b50,ball);
+ for(const a of [-1,1])obj(x,.1,z+a*.07,.045,.2,.045,0xd89b50);
+}
+r.render(scene,camera);
+// Surface studies on the same fixed shot. Brush dabs sample local pigment.
+const view=document.createElement('canvas');view.width=1400;view.height=800;
+const c=view.getContext('2d');c.drawImage(r.domElement,0,0);r.domElement.replaceWith(view);
+if(k===0){
+ const g=c.createLinearGradient(0,0,0,800);g.addColorStop(0,'#ffffff');g.addColorStop(.38,'#ffffff00');g.addColorStop(.73,'#ffffff00');g.addColorStop(1,'#ffffff');
+ const b=document.createElement('canvas');b.width=1400;b.height=800;const cx=b.getContext('2d');cx.filter='blur(6px)';cx.drawImage(view,0,0);cx.filter='none';cx.globalCompositeOperation='destination-in';cx.fillStyle=g;cx.fillRect(0,0,1400,800);c.drawImage(b,0,0);
+}
+if(k===1||clay){
+ const img=c.getImageData(0,0,1400,800),a=img.data;
+ for(let i=0;i<a.length;i+=4){
+  const d=rand()*(clay?28:18)-(clay?14:9);
+  for(let j=0;j<3;j++)a[i+j]+=d;
+ }
+ c.putImageData(img,0,0);
+ if(k===1)for(let i=0;i<115000;i++){
+  const x=Math.floor(rand()*1400),y=Math.floor(rand()*800),idx=4*(x+y*1400);
+  c.fillStyle='rgba('+a[idx]+','+a[idx+1]+','+a[idx+2]+',.48)';
+  c.beginPath();c.ellipse(x,y,2+rand()*7,1+rand()*1.8,-.4+rand()*.5,0,Math.PI*2);c.fill();
+ }
+}
+document.body.dataset.ready=1;
+})()
+</script></html>

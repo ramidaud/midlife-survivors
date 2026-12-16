@@ -51,13 +51,18 @@ window.fistPump = function(root) {
 // One stable rig object for the whole session. use() swaps the model behind it.
 window.createHeroRig = function(scene) {
   let inner = null, slug = null;
-  const swaps = [], fits = new WeakMap();
+  const swaps = [], fits = new WeakMap(), soles = new WeakMap();
   // PTO Day (Dec 16, Rami): the hero hops with a fist pumped high. powerups.js writes jump (metres) and
   // pump (0..1) in real seconds; every rig is raised the same way, so no hero needs its own clip.
   const fist = {jump: 0, pump: 0};
   return {
     fist,
     get root() { return inner.root; },
+    plant(){
+      if(!soles.has(inner.root))soles.set(inner.root,shoeContact(inner.root));
+      soles.get(inner.root)();
+    },
+    get clips() { return inner.actions; },
     get duration() { return inner.duration; },
     get pose() { return inner.pose; },
     get classic() { return !slug; },        // the classic rig has the mug IK, show-offs and task clips
@@ -66,6 +71,7 @@ window.createHeroRig = function(scene) {
     play(name) { return inner.play(name); },
     tick(hero, dt, celebrating) {
       const out = inner.tick(hero, dt, celebrating);
+      if(!celebrating&&!hero.showOff&&!/^Show|Level/.test(inner.pose))this.plant();
       if (fist.jump > 0 || fist.pump > 0) {
         if (!fits.has(inner.root)) fits.set(inner.root, fistPump(inner.root));
         inner.root.position.y += fist.jump;
@@ -117,6 +123,11 @@ window.attachMug = function(root, source) {
 window.carryMug = function(root) {
   const T = THREE, socket = root.getObjectByName('MugSocket'), cup = socket && socket.getObjectByName('Mug');
   if (!cup) return () => {};
+  // Locate the handle at the first knuckle. Hand lengths vary by rig.
+  const knuckle=socket.parent.children.find(c=>/RightHandMiddle1$/.test(c.name));
+  if(knuckle)socket.position.copy(knuckle.position);
+  const scale=socket.getWorldScale(new T.Vector3()).x;
+  const reach=(cup.userData.bottle ? .042 : .089)/scale;
   const qs = new T.Quaternion(), want = new T.Quaternion(), ps = new T.Vector3(), dir = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   return hero => {
     socket.updateWorldMatrix(true, false);
@@ -128,13 +139,31 @@ window.carryMug = function(root) {
     qs.invert();
     cup.quaternion.copy(qs).multiply(want);
     dir.set(ox, 0, oz).applyQuaternion(qs);
-    cup.position.copy(dir).multiplyScalar(.11 * cup.scale.x); // the hand holds the handle, the cup sits outside it
+    cup.position.copy(dir).multiplyScalar(reach); // the hand holds the handle, the cup sits outside it
   };
 };
 
 // Meshy hero rig, from Codex's V5 playtest (studio/heroes-v5-playtest/dev/play-3d/v5.js).
 // Jog and Sprint reuse Running, the show-off is the Celebrate clip, tasks use the lean fallback.
-window.createMeshyHero = function(game, mugSource) {
+// The graduate assistant's two-tone insulated bottle, in metres.
+function attachBottle(root){
+  const T=THREE,socket=root.getObjectByName('MugSocket');
+  if(!socket)return;
+  const bottle=new T.Group();bottle.name='Mug';bottle.userData.bottle=true;
+  socket.add(bottle);
+  const scale=socket.getWorldScale(new T.Vector3()).x;
+  bottle.scale.setScalar(1/scale);
+  const piece=(g,c,y)=>{
+    const part=new T.Mesh(g,new T.MeshToonMaterial({color:c}));
+    part.position.y=y;bottle.add(part);return part;
+  };
+  piece(new T.LatheGeometry([[0,-.145],[.042,-.145],[.052,-.136],[.052,.065],[.042,.082],[.042,.094],[0,.094]].map(([x,y])=>new T.Vector2(x,y)),12),0x69bab3,0);
+  piece(new T.CylinderGeometry(.053,.053,.043,12),0x584670,.108);
+  piece(new T.BoxGeometry(.057,.033,.054),0xefd6b1,.143).position.z=.012;
+  piece(new T.TorusGeometry(.042,.009,5,12,Math.PI),0xb985c9,.124).rotation.y=Math.PI/2;
+  applyArtieLook(bottle);
+}
+window.createMeshyHero = function(game, mugSource, slug) {
   const T = THREE, root = game.scene;
   applyArtieLook(root);
   // Same 1.75 m game rule as Artie, measured on the whole model in its rest pose.
@@ -142,7 +171,9 @@ window.createMeshyHero = function(game, mugSource) {
   const box = new T.Box3().setFromObject(root);
   const rawH = box.max.y - box.min.y;
   if (rawH > 0.1) root.scale.setScalar(OFFICE.body.hero / rawH); // the rig adds it to the scene on use()
-  if (mugSource) attachMug(root, mugSource);
+  const grad=slug==='grad-student';
+  if(grad)attachBottle(root);
+  else if (mugSource) attachMug(root, mugSource);
   const carry = carryMug(root);
   const mixer = new T.AnimationMixer(root);
   const clip = name => T.AnimationClip.findByName(game.animations, name);
@@ -162,6 +193,11 @@ window.createMeshyHero = function(game, mugSource) {
   for (const [name, speed] of [['Jog', 1], ['Sprint', 1.22]]) {
     const c = clip('Running').clone(); c.name = name;
     actions[name] = mixer.clipAction(c); actions[name].timeScale = speed;
+  }
+  if(grad){
+    // Match the stride cadence to her travel speed.
+    actions.Walking.timeScale=1.14;
+    actions.Jog.timeScale=1.08;
   }
   const cheer = clip('Celebrate').clone(); cheer.name = 'Show-Cheer';
   actions.Show = mixer.clipAction(cheer);
@@ -212,6 +248,34 @@ window.createMeshyHero = function(game, mugSource) {
     mixer.update(dt);
     carry(hero);
   }
-  return {play, tick, root, fullClock: true, after: hero => carry(hero), get duration() { return level.getClip().duration; },
+  return {actions,play, tick, root, fullClock: true, after: hero => carry(hero), get duration() { return level.getClip().duration; },
     get pose() { return current === 'Show' ? 'Show-Cheer' : current; }};
 };
+
+// Sample the sole along its length, so planting a toe and planting a heel
+// work independently. Only a handful of skinned points need resampling.
+function shoeContact(root){
+  const T=THREE,points=new Map(),p=new T.Vector3();
+  root.updateMatrixWorld(true);
+  root.traverse(mesh=>{
+    if(!mesh.isSkinnedMesh||mesh.material.side===T.BackSide)return;
+    const {position,skinIndex}=mesh.geometry.attributes;
+    const feet=mesh.skeleton.bones.map(b=>/(Foot|ToeBase|Toe_End)$/.test(b.name));
+    if(!feet.some(Boolean))return;
+    for(let i=0;i<position.count;i++){
+      if(!feet[skinIndex.getX(i)])continue;
+      p.fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld);
+      const key=Math.round(p.x*8)+','+Math.round(p.z*18);
+      if(!points.has(key)||points.get(key).y>p.y)points.set(key,{mesh,i,y:p.y});
+    }
+  });
+  return ()=>{
+    if(!points.size)return;
+    root.updateMatrixWorld(true);
+    let low=Infinity;
+    for(const {mesh,i} of points.values()){
+      mesh.boneTransform(i,p);p.applyMatrix4(mesh.matrixWorld);low=Math.min(low,p.y);
+    }
+    if(Number.isFinite(low))root.position.y+=T.MathUtils.clamp(.008-low,-.14,.14);
+  };
+}

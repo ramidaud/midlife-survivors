@@ -61,7 +61,8 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     } else if (kind!=='no') room.move(b,b.radius,dx*.12,dz*.12);
   }
   // Breakable walls (breaches.js) soak up hits like a very patient Bill.
-  const walls=room.gates.filter(g=>g.breach);
+  const walls=room.gates.filter(g=>g.breach).concat(room.breakables||[]);
+  const strike=(g,n)=>g.views?room.smash(g,n):room.damageBreach(g,n);
   function wallAt(x,z,r) {
     for (let i=0;i<walls.length;i++) {
       const g=walls[i];
@@ -75,7 +76,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     fx.fire(kind,radius);
     for (const g of walls) {
       const dx=Math.max(Math.abs(h.x-g.x)-g.w/2,0), dz=Math.max(Math.abs(h.z-g.z)-g.d/2,0);
-      if (!g.open && dx*dx+dz*dz<=radius*radius) room.damageBreach(g,damage);
+      if (!g.open && dx*dx+dz*dz<=radius*radius) strike(g,damage);
     }
     for (let i=0;i<bills.length;i++) {
       const b=bills[i], dx=b.x-h.x,dz=b.z-h.z,d2=dx*dx+dz*dz;
@@ -145,7 +146,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     const wall=walls.length && wallAt(p.x,p.z,radius/pixels);
     if (wall && !(p.wallUntil>now)) {
       fx.hit(k,p.x,p.z,-p.dx,-p.dz);
-      room.damageBreach(wall,damage);
+      strike(wall,damage);
       p.wallUntil=now+(k==='coffee'?0:delay);
       if (k==='coffee'||k==='pod') {p.kind='';return;}
       if (k==='remote') p.back=true;
