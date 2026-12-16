@@ -2,12 +2,20 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.2",
-  displayVersion: "V. 2.55.2",
+  version: "2.55.3",
+  displayVersion: "V. 2.55.3",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 420,
+  build: 421,
   changelog: [
+    {
+      ver: "V. 2.55.3", date: "Dec 16, 2026", title: "A Better Grip", where: "3D office",
+      teaser: "The Soccer Dad finally holds his coffee.",
+      highlights: [
+        "The Soccer Dad holds his mug in his fist now, instead of letting it hover next to his hand.",
+        "On desktop he is drawn in much finer detail."
+      ]
+    },
     {
       ver: "V. 2.55.2", date: "Dec 16, 2026", title: "Holiday Bonus", where: "3D office",
       teaser: "Management came prepared. So did Payroll.",
