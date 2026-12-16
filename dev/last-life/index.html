@@ -59,6 +59,10 @@ button:disabled{opacity:.6;cursor:wait}
 .done{background:var(--ms-surface);border:var(--ms-border-w) solid var(--ms-ok);border-radius:var(--ms-radius-l);padding:var(--ms-space-5)}
 .done[hidden],form[hidden]{display:none}
 a{color:var(--ms-paper)}
+.more{margin-top:var(--ms-space-6);display:grid;gap:var(--ms-space-2)}
+.more .row{display:grid;gap:2px;min-height:var(--ms-touch);padding:var(--ms-space-3) var(--ms-space-4);background:var(--ms-surface);border:var(--ms-border-w) solid var(--ms-raised);border-radius:var(--ms-radius-m);text-decoration:none;color:var(--ms-text)}
+.more .row span{color:var(--ms-text-quiet)}
+.more .row:hover,.more .row:focus-visible{border-color:var(--ms-border)}
 </style>
 </head>
 <body>
@@ -98,8 +102,15 @@ a{color:var(--ms-paper)}
     <div class="done" id="done" hidden>
       <p class="tag">Got it</p>
       <p><strong>Thank you.</strong> Your notes go straight into the next cut.</p>
-      <p>Want to see where it's headed? <a href="https://midlifesurvivors.com/">Play the game free</a>.</p>
+      <p>Want to see where it's headed? Try the links below.</p>
     </div>
+
+    <nav class="more" aria-label="More Midlife Survivors">
+      <p class="tag">Keep going</p>
+      <a class="row" href="https://midlifesurvivors.com/dev/play-3d/"><strong>Try the 3D version</strong><span>The new build the trailer announces. Unfinished, and free in your browser.</span></a>
+      <a class="row" href="https://midlifesurvivors.com/devlog/14-achievement-unlocked-gaussian-splatting/"><strong>Read the latest update</strong><span>Devlog memo 14: Achievement Unlocked, Gaussian Splatting.</span></a>
+      <a class="row" href="https://midlifesurvivors.com/"><strong>Play the original 2D game</strong><span>The full run, ages 40 to 65.</span></a>
+    </nav>
   </section>
 </main>
 <script src="../../src/data/leaderboard.js"></script>
