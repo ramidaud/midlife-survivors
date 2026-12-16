@@ -248,3 +248,41 @@
 #sheet .note .note-head{margin:0 0 var(--ms-space-1);font:700 var(--ms-body) var(--ms-font-read)}
 #sheet .note ul{margin:0;padding-left:var(--ms-space-4);font:var(--ms-body) var(--ms-font-read)}
 #sheet .note li{margin:0 0 var(--ms-space-1)}
+
+/* ---------- Life Dial (Dec 16, from dev/start-options option A) ---------- */
+#title{--dial-h:calc(var(--ms-touch) * 2.6)}
+#title .dial{position:relative;height:var(--dial-h);margin-bottom:var(--ms-space-1);padding:var(--ms-space-1) var(--ms-space-3);cursor:grab;touch-action:none;outline-offset:var(--ms-space-1);border-radius:var(--ms-radius-m);background:var(--ms-plate)}
+#title .dial:active{cursor:grabbing}
+#title .dial-read{display:flex;gap:var(--ms-space-2);align-items:baseline;margin:0;font-size:var(--ms-body-s);color:var(--ms-text-quiet);white-space:nowrap}
+#title .dial-read #dial-what{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#title .dial-read b{color:var(--ms-paper)}
+#title .dial.boss .dial-read b{color:var(--ms-danger)}
+#title .dial-count{flex:none;font:var(--ms-label-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-ok)}
+#title .dial-rail{position:absolute;left:var(--ms-space-5);right:var(--ms-space-5);bottom:var(--ms-space-5);height:calc(var(--ms-touch) * 1.2)}
+#title .dial-rail::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--ms-border-w-strong);background:var(--ms-raised)}
+#title .dial-track{position:absolute;inset:0}
+#title .dial-track .tk{position:absolute;bottom:0;width:var(--ms-border-w);height:25%;background:var(--ms-line);transform:translateX(-50%)}
+#title .dial-track .tk.five{height:45%;background:var(--ms-text-quiet)}
+#title .dial-track .yr{position:absolute;bottom:calc(var(--ms-space-4) * -1 - var(--ms-border-w));transform:translateX(-50%);font:var(--ms-label-s) var(--ms-font-label);color:var(--ms-text-quiet)}
+#title .dial-track .pin-age{position:absolute;bottom:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:var(--ms-border-w);
+  font:var(--ms-label-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-paper);white-space:nowrap;transition:opacity var(--ms-fast)}
+#title .dial-track .pin-age::after{content:"";width:var(--ms-space-2);height:var(--ms-space-2);background:var(--ms-danger);border:var(--ms-border-w) solid var(--ms-paper);transform:rotate(45deg)}
+#title .dial-track .pin-age.end::after{background:var(--ms-ok)}
+#title .dial-track .pin-age.passed{opacity:.45}
+#title .dial-fill{position:absolute;left:0;bottom:0;height:var(--ms-border-w-strong);width:0;background:var(--ms-paper)}
+#title .needle{position:absolute;bottom:calc(var(--ms-space-2) * -1);left:0;width:var(--ms-border-w-strong);height:calc(100% + var(--ms-space-2));background:var(--ms-paper);transform:translateX(-50%);pointer-events:none}
+#title .needle::after{content:"";position:absolute;left:50%;bottom:0;width:var(--ms-space-4);height:var(--ms-space-4);transform:translate(-50%,50%);border-radius:50%;background:var(--ms-paper);border:var(--ms-border-w-strong) solid var(--ms-bg)}
+#title .needle-tag{position:absolute;left:50%;top:calc(var(--ms-space-3) * -1);transform:translateX(-50%);min-width:calc(var(--ms-touch) * .8);padding:0 var(--ms-space-1);text-align:center;
+  font:var(--ms-label-m) var(--ms-font-label);background:var(--ms-paper);color:var(--ms-bg);border-radius:var(--ms-radius-s)}
+#title .needle-tag.bump{animation:dialBump var(--ms-fast) var(--ms-ease)}
+#title .dial.boss .needle-tag{background:var(--ms-danger);color:var(--ms-paper)}
+.nav #title .dial:focus{outline:var(--ms-border-w-strong) solid var(--ms-paper)}
+@keyframes dialBump{50%{transform:translateX(-50%) scale(1.15)}}
+/* the picker moves up by the dial's height */
+#title #picker{bottom:calc(var(--sb) + var(--ms-touch-primary) + var(--ms-touch) + var(--ms-touch) + var(--ms-space-4) + var(--ms-space-5) + var(--ms-space-5) + var(--dial-h))}
+@media (max-width:599px){#title .dial-track .pin-age span{display:none}#title .dial-track .yr:not(.big){display:none}}
+@media (min-width:1024px) and (min-height:600px){
+  #title #picker{bottom:calc(var(--ms-touch-primary) + 2 * var(--ms-touch) + var(--ms-space-7) + var(--ms-space-6) + var(--dial-h))}
+}
+/* phones held sideways: no room for the dial */
+@media (max-height:499px){#title .dial{display:none}#title #picker{bottom:calc(var(--sb) + 12px)}}

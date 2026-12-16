@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.53.0",
-  displayVersion: "V. 2.53.0",
+  version: "2.53.1",
+  displayVersion: "V. 2.53.1",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 415,
+  build: 416,
   changelog: [
+    {
+      ver: "V. 2.53.1", date: "Dec 16, 2026", title: "Version Two", where: "3D title",
+      teaser: "Drag the years on the title. Watch it get worse.",
+      highlights: [
+        "The 3D title has a Life Dial under the employee picker. Drag it from 40 to retirement and the crowd grows from 11 to 40 while the camera pulls back.",
+        "Each boss sits on the dial at the age it arrives, with its own line. Reach retirement and your employee cheers.",
+        "Leave the title alone for a few seconds and the dial plays a life by itself. It is only a preview: every shift still starts at 40."
+      ]
+    },
     {
       ver: "V. 2.53.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
       teaser: "Late Fee finally looks like itself.",

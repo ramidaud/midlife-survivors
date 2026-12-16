@@ -30,6 +30,15 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   ].map(([x,z,kind])=>{
     const b={x,z};run.init(b,kind);return b;
   });
+  // Life Dial (Dec 16): up to 29 more wait in rings around the rug, behind and to
+  // the sides, never between the camera and the hero. The first 11 stay as they were.
+  const kinds=['bill','bill','spamCall','snackAttack'];
+  for(let i=0;i<29;i++){
+    const a=(i*137.5%250-125)*Math.PI/180,r0=2.3+(i%5)*.55;
+    const r=Math.cos(a)>0?Math.min(r0,2.9/Math.cos(a)):r0;
+    const b={x:r*Math.sin(a),z:-r*Math.cos(a)};run.init(b,kinds[i%4]);cast.push(b);
+  }
+  let crowdSize=11,pull=0,pullTo=0;const view=[];
   // Direct instanced meshes belong to the run's gem, weapon and payoff
   // pools. The cast lives inside crowd.mesh and remains on camera.
   const pools=scene.children.filter(o=>o.isInstancedMesh||o.geometry?.isInstancedBufferGeometry);
@@ -149,6 +158,11 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       },e=>{console.warn('Hero model unavailable',e);return false;});
     },
     ready(i){return ready&&heroes.pick===i;},
+    // Life Dial: 0 at 40, 1 at retirement. Returns how many are after you.
+    age(f){
+      crowdSize=Math.round(11+29*Math.pow(Math.max(0,Math.min(1,f)),1.35));
+      pullTo=f;return crowdSize;
+    },
     get current(){return heroes.pick;},
     cheer(){if(!set.stand.visible&&!cheer){rig.play('Level-up');cheer=rig.duration;}},
     hit(x,y){
@@ -212,7 +226,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   }
   function shot(k){
     const aspect=innerWidth/innerHeight,wide=innerWidth>=1024&&innerHeight>=600;
-    const span=Math.max(wide?4.75:5.25,2.65/aspect,1.75/space);
+    const span=Math.max(wide?4.75:5.25,2.65/aspect,1.75/space)*(1+.5*pull);
     const a=film||mode!=='intro'?6:!prefs.motion?time:time<2?0:time<4?3.2:6;
     const u=smooth(a,1,3.42),w=smooth(a,2.64,5.54);
     const drift=prefs.motion?0:w*(1-k)*(handoff&&handoff.t0?1:smooth(settle,0,1));
@@ -220,11 +234,11 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     // Clock > CRT > portrait. The camera clears the desk before turning.
     const x=mix(mix(1.04,-1.08,u),0,w),y=mix(mix(1.51,1.04,u), .875+span*(center-.5),w);
     const z=mix(mix(-3.215,-2.24,u),0,w);
-    const distance=mix(mix(Math.max(2.85,2.29/aspect),Math.max(3.15,1.85/aspect),u),9.4,w);
+    const distance=mix(mix(Math.max(2.85,2.29/aspect),Math.max(3.15,1.85/aspect),u),9.4*(1+.35*pull),w);
     const height=mix(mix(Math.max(1.41,1.16/aspect),Math.max(1.62,.98/aspect),u),span,w);
     // Film handoff: the sway continues from where the film's camera was.
     const angle=mix(.12,.19,u)*(1-w)+drift*(.047*Math.sin(st*.33)+mouseX*.1);
-    const pitch=mix(.025,.16,u)*(1-w)+w*.075+drift*(.008*Math.sin(st*.48)-mouseY*.034);
+    const pitch=mix(.025,.16,u)*(1-w)+w*(.075+.62*pull)+drift*(.008*Math.sin(st*.48)-mouseY*.034);
     const d=game.isPerspectiveCamera?game.near+42:60;
     game.getWorldDirection(end).multiplyScalar(d).add(game.position);
     if(continuing){
@@ -284,6 +298,9 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       proof.restore();rig.tick(hero,dt,false);proof.frame(time,lights);
       return true;
     }
+    // The dial eases the camera; punching in or coming back drops it to 40.
+    if(mode!=='loop')pullTo=0,crowdSize=Math.min(crowdSize,11);
+    pull+=(pullTo-pull)*(prefs.motion?1:Math.min(1,dt*3.5));
     const size=shot(k);
     furniture(k);set.root.visible=true;
     set.shadow.material.opacity=1-smooth(k,.4,.8);
@@ -326,8 +343,9 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       D.titleCast=first?opening:empty;
       return true;
     }
-    for(let i=0;i<cast.length;i++){
-      const b=cast[i];
+    view.length=0;
+    for(let i=0;i<crowdSize;i++){
+      const b=cast[i];view.push(b);
       const surge=1+.064*Math.sin(t*1.6+i*3)-.28*smooth(progress,0,.41);
       const f=smooth(k,.12,.48);
       b.px=start.x+b.x*surge;
@@ -336,7 +354,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       b.face=mix(-Math.sign(b.x)*.29,Math.atan2(-b.x,-b.z),f);
       b.stageTint=mix(i<4 ? .49 : .32,1,smooth(k,.05,.6));
     }
-    D.titleCast=cast;
+    D.titleCast=view;
     return true;
   }
   return {open,load,animate,leave,menu,get intro(){return mode==='intro';},get active(){return !!mode;}};
