@@ -24,8 +24,9 @@ Answered out loud on a call Dec 16. Rough notes from speech recognition, so a fe
 7. What still isn't right yet, and when do you want 3D to replace the 2D game for players?
    - **Rami (Dec 16, voice call):** "Well, I wanted to reach parity with the current game, and then I want to push it a little further with the second level. And the mini game between the two. I think once that's ready, I'll be ready to share it widely."
 
-## Follow-up questions (not answered yet)
+## Follow-up questions
 8. What did the 2D version teach you that you carried into 3D?
+   - **Rami (Dec 16, voice call):** "Going back and forth with the difficulty and the pacing of the game, I think was something I was able to consider a lot sooner with the 3D version, since I kind of knew what I wanted. I'm still tuning it, but it's getting better."
 9. What's the PTO jump in slow motion supposed to feel like for a player?
 10. What does level two look like, and what's the mini game between levels?
 11. What would you tell someone who loved the 2D game and is nervous about the switch?
