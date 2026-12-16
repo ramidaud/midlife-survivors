@@ -3095,3 +3095,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## Dec 16: the overhead wall pound (Claude, Codex, Rami)
 - Codex redid Task-Pound: fist raised overhead, weight drops into the hit, mug tucked within a quarter meter. It reads from behind, where the camera sits.
 - Claude wired it in (V2.49.1) and took out the old 46 degree shoulder turn, since the mug no longer reaches the wall. Artie now squares up to the panel.
+
+## Dec 16: Maple Hollow house art (Antigravity, Claude, Rami)
+- Antigravity painted 40 small pieces for the house dev page with Nano Banana: family photos, Artie through the years, World's Okayest Dad, Live Laugh Lawn, fridge papers, overdue bills, an HOA grass notice, and a fall street outside the window.
+- Claude's review sent it back once: the jokes were too small to read on a phone, the floor clutter had vanished, and the Artie photos didn't look like Artie. Round 2 fixed all of it.
+- Phone still draws the room in 13 calls and stays under 5 MB. Add `?art=old` to compare with the old signs.
