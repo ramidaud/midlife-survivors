@@ -3079,3 +3079,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - 3D Settings has a new Music row: SONGS (the tracks) or BAND, a song made only from the game's own sounds.
 - It starts with a wall-bonk kick and a bass line at 40, then adds paper rips (46), gem ticks (52), a phone buzz (56) and a phone-chime melody (60).
 - Pops, gems and jokes snap to the band's beat and key like they do with the songs. All the numbers live in `src/data/music.js` (band). V. 2.48.8.
+
+## Dec 16: wall knocks you can see (Claude, Rami)
+- Rami: "doesn't really look like Artie is pounding into the wall at all." He's right. The camera sees Artie's back, and Codex's knock is small and hidden in front of his chest.
+- Quick fix (V2.48.9): each knock now lands as one hit, so the panel jolts and dents in on the beat with a bigger burst of dust, instead of a steady buzz.
+- Real fix goes to Codex: a big overhead hammer-fist that reads from behind, with the mug tucked in (prompt: briefs/codex-artie-pound-v2-PASTE.md).
