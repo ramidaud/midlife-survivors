@@ -74,7 +74,7 @@ function titleDial(app, stage, prefs, idle){
   root.addEventListener('pointermove',e=>{if(root.hasPointerCapture(e.pointerId))set(ageAt(e));});
   return {
     el:root,
-    step(d){set(Math.floor(age)+d);},
+    step(d){wake();set(Math.floor(age)+d);},
     setMax(m){if(m!==max){max=m;root.setAttribute('aria-valuemax',m);build();}},
     reset(){wake();set(MIN,true);},
     init:build
