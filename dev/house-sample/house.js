@@ -644,7 +644,7 @@
     return { mesh, tris: pos.length / 9 };
   }
 
-  // ---------------------------------------------------------------- Grown-up Miniature House Art Atlas (8x4, 32 slots)
+  // ---------------------------------------------------------------- Grown-up Miniature House Art Atlas (8x5, 40 slots)
   const HOUSE_ART_ORDER = [
     'photo-wedding', 'photo-school', 'photo-fishing', 'photo-bday40',
     'photo-pet', 'cert-dad', 'artie-25', 'artie-32',
@@ -654,11 +654,13 @@
     'bills-overdue', 'stmt-401k', 'hoa-notice', 'coupons',
     'light-switch', 'outlet-cover', 'growth-chart', 'welcome-mat',
     'cereal-front', 'toys-label', 'bricks', 'scuffs',
+    'toy-car-ball', 'homework', 'drawing', 'teal-brick',
+    'red-brick', 'drawing-alt', 'bricks-alt', 'scuffs-alt',
   ];
   const HOUSE_ART_UV = {};
   HOUSE_ART_ORDER.forEach((key, idx) => {
     const r = Math.floor(idx / 8), c = idx % 8;
-    HOUSE_ART_UV[key] = [c / 8, r / 4, 1 / 8, 1 / 4];
+    HOUSE_ART_UV[key] = [c / 8, r / 5, 1 / 8, 1 / 5];
   });
 
   function buildHouseArtMesh(artTex, isHigh) {
@@ -707,59 +709,71 @@
       }
     }
 
-    // 1. Fireplace Mantel Row (West wall x=0.028, z=7.9..11.1, facing East)
-    add('photo-wedding',   0.46, 0.54, 0.028, 1.92,  8.42, 0, Math.PI/2,  0.00, 0x1e2436);
-    add('photo-school',    0.42, 0.50, 0.028, 1.90,  8.96, 0, Math.PI/2,  0.01, 0x9a754c);
-    add('photo-bday40',    0.48, 0.56, 0.028, 1.94,  9.52, 0, Math.PI/2,  0.00, 0xb89a5a);
-    add('photo-fishing',   0.44, 0.52, 0.028, 1.91, 10.06, 0, Math.PI/2,  0.00, 0x526078);
-    add('photo-pet',       0.42, 0.50, 0.028, 1.89, 10.58, 0, Math.PI/2, -0.06, 0x26344d); // slightly crooked!
+    // 1. Dense Salon-Style Family Photo Gallery Cluster above Fireplace Mantel (West wall x=0.028, z=8.0..10.9)
+    add('photo-wedding',   0.58, 0.66, 0.028, 2.08,  8.52, 0, Math.PI/2,  0.00, 0x1e2436);
+    add('photo-bday40',    0.62, 0.70, 0.028, 2.08,  9.20, 0, Math.PI/2,  0.00, 0xb89a5a);
+    add('photo-fishing',   0.58, 0.66, 0.028, 2.08,  9.88, 0, Math.PI/2,  0.00, 0x526078);
+    add('photo-pet',       0.56, 0.64, 0.028, 2.06, 10.54, 0, Math.PI/2, -0.06, 0x26344d); // slightly crooked!
+    add('photo-school',    0.50, 0.58, 0.028, 1.54,  8.30, 0, Math.PI/2,  0.03, 0x9a754c); // lower-left salon cluster
 
-    // 2. Hallway / NW Living Gallery Wall ("Artie through the years" tucked cleanly below NW ledges + Certificate + Kid's art + Office poster above TV)
-    add('artie-25',        0.44, 0.52, 0.028, 1.36,  0.96, 0, Math.PI/2,  0.00, 0x1e2436);
-    add('artie-32',        0.44, 0.52, 0.028, 1.36,  1.56, 0, Math.PI/2,  0.00, 0x3b4860);
-    add('artie-38',        0.44, 0.52, 0.028, 1.35,  2.16, 0, Math.PI/2,  0.06, 0xb89a5a); // slightly crooked!
-    add('cert-dad',        0.48, 0.58, 0.028, 1.88,  2.98, 0, Math.PI/2,  0.00, 0x1e2436);
-    add('kid-framed-art',  0.68, 0.56, 0.028, 1.86,  4.18, 0, Math.PI/2,  0.00, 0x9a754c);
-    add('hang-in-there',   0.52, 0.64, 0.028, 1.86,  5.32, 0, Math.PI/2,  0.00, 0x1e2436);
-    add('light-switch',    0.14, 0.22, 0.026, 1.24,  5.92, 0, Math.PI/2,  0.00);
-    add('outlet-cover',    0.13, 0.20, 0.026, 0.42,  4.85, 0, Math.PI/2,  0.00);
+    // 2. NW Gallery Wall: Matched "Artie through the years" (below NW ledges) + Large Readable Signs above TV
+    add('artie-25',        0.56, 0.64, 0.028, 1.38,  0.78, 0, Math.PI/2,  0.00, 0x1e2436);
+    add('artie-32',        0.56, 0.64, 0.028, 1.38,  1.44, 0, Math.PI/2,  0.00, 0x3b4860);
+    add('artie-38',        0.56, 0.64, 0.028, 1.37,  2.10, 0, Math.PI/2,  0.06, 0xb89a5a); // slightly crooked!
+    add('cert-dad',        0.88, 1.04, 0.028, 1.82,  3.10, 0, Math.PI/2,  0.00, 0x1e2436);
+    add('kid-framed-art',  0.94, 0.78, 0.028, 1.82,  4.28, 0, Math.PI/2,  0.00, 0x9a754c);
+    add('hang-in-there',   0.88, 1.06, 0.028, 1.82,  5.42, 0, Math.PI/2,  0.00, 0x1e2436);
+    add('light-switch',    0.15, 0.23, 0.026, 1.24,  5.96, 0, Math.PI/2,  0.00);
+    add('outlet-cover',    0.14, 0.21, 0.026, 0.42,  4.85, 0, Math.PI/2,  0.00);
 
-    // 3. SW Living Corner (Toy box label) + Front Entry ("Bless This Mess" plaque)
-    add('bless-this-mess', 0.68, 0.48, 19.40, 1.78, 0.028, 0, 0,          0.00, 0x7b968a);
-    add('toys-label',      0.64, 0.36, 0.735, 0.24, 12.48, 0, Math.PI/2,  0.00);
+    // 3. SW Living Corner (Toy box label) + Front Entry ("Bless This Mess" scaled 1.65x)
+    add('bless-this-mess', 1.12, 0.78, 19.42, 1.72, 0.028, 0, 0,          0.00, 0x7b968a);
+    add('toys-label',      0.72, 0.40, 0.735, 0.24, 12.48, 0, Math.PI/2,  0.00);
 
-    // 4. North Wall (Back door growth chart, Command center calendar, Live Laugh Lawn, Kitchen & Entry)
-    add('growth-chart',    0.24, 1.24,  1.34, 1.18, 0.028, 0, 0,  0.00);
-    add('light-switch',    0.14, 0.22,  4.82, 1.24, 0.026, 0, 0,  0.00);
-    add('family-calendar', 0.80, 0.80,  5.32, 1.82, 0.028, 0, 0,  0.00);
-    add('live-laugh-lawn', 0.88, 1.02,  9.72, 1.84, 0.028, 0, 0,  0.00, 0x3e5464);
-    add('outlet-cover',    0.13, 0.20, 11.45, 1.18, 0.026, 0, 0,  0.00);
-    add('sticky-roofer',   0.26, 0.26, 13.92, 1.62, 0.028, 0, 0, -0.05);
-    add('keys-go-here',    0.66, 0.42, 15.56, 1.54, 0.028, 0, 0,  0.00, 0x866748);
-    add('light-switch',    0.14, 0.22, 15.68, 1.10, 0.026, 0, 0,  0.00);
-    add('outlet-cover',    0.13, 0.20, 19.42, 0.42, 0.026, 0, 0,  0.00);
+    // 4. North Wall (Growth chart, 1.5-1.7x Scaled Calendar, Live Laugh Lawn, Keys Go Here, Switches)
+    add('growth-chart',    0.28, 1.32,  1.34, 1.20, 0.028, 0, 0,  0.00);
+    add('light-switch',    0.15, 0.23,  4.78, 1.20, 0.026, 0, 0,  0.00);
+    add('family-calendar', 1.18, 1.18,  5.30, 1.74, 0.028, 0, 0,  0.00);
+    add('live-laugh-lawn', 1.35, 1.52,  9.72, 1.76, 0.028, 0, 0,  0.00, 0x3e5464);
+    add('outlet-cover',    0.14, 0.21, 11.45, 1.18, 0.026, 0, 0,  0.00);
+    add('sticky-roofer',   0.36, 0.36, 13.88, 1.62, 0.028, 0, 0, -0.05);
+    add('keys-go-here',    1.04, 0.66, 15.56, 1.56, 0.028, 0, 0,  0.00, 0x866748);
+    add('light-switch',    0.15, 0.23, 15.68, 1.06, 0.026, 0, 0,  0.00);
+    add('outlet-cover',    0.14, 0.21, 19.42, 0.42, 0.026, 0, 0,  0.00);
 
-    // 5. Kitchen Fridge Front (z=0.822, x=14.5..15.45)
-    add('fridge-drawings', 0.44, 0.38, 14.76, 1.56, 0.822, 0, 0,  0.03);
-    add('chore-chart',     0.38, 0.44, 15.20, 1.54, 0.822, 0, 0, -0.02);
-    add('lunch-menu',      0.32, 0.38, 14.78, 1.06, 0.822, 0, 0, -0.04);
-    add('takeout-menu',    0.36, 0.34, 15.20, 1.06, 0.822, 0, 0,  0.04);
-    add('sticky-roofer',   0.22, 0.22, 14.98, 1.31, 0.825, 0, 0,  0.06);
+    // 5. Kitchen Fridge Front: Fewer, Bigger, Overlapping Papers (z=0.822..0.826)
+    add('fridge-drawings', 0.62, 0.52, 14.78, 1.58, 0.822, 0, 0,  0.03);
+    add('chore-chart',     0.58, 0.66, 15.18, 1.52, 0.824, 0, 0, -0.03);
+    add('lunch-menu',      0.54, 0.62, 14.94, 1.00, 0.822, 0, 0, -0.03);
+    add('sticky-roofer',   0.36, 0.36, 15.22, 1.18, 0.826, 0, 0,  0.06);
 
-    // 6. Tabletops, Desk & Kitchen Island (Mail, 401k, HOA, Coupons, Cereal Box)
-    add('cereal-front',    0.34, 0.38, 13.91, 1.11,  2.93, 0, 0,  0.00);
-    add('bills-overdue',   0.46, 0.46,  6.56, 0.818, 0.56, -Math.PI/2, 0,  0.18);
-    add('stmt-401k',       0.42, 0.32,  7.22, 0.818, 0.62, -Math.PI/2, 0, -0.14);
-    add('hoa-notice',      0.38, 0.44, 12.60, 0.952, 3.12, -Math.PI/2, 0, -0.22);
-    add('coupons',         0.40, 0.32, 13.28, 0.952, 3.18, -Math.PI/2, 0,  0.15);
+    // 6. Tabletops, Desk & Kitchen Island (Mail, 401k, HOA, Takeout, Coupons, Cereal Box)
+    add('cereal-front',    0.36, 0.40, 13.91, 1.11,  2.93, 0, 0,  0.00);
+    add('bills-overdue',   0.52, 0.52,  6.56, 0.818, 0.56, -Math.PI/2, 0,  0.18);
+    add('stmt-401k',       0.46, 0.35,  7.22, 0.818, 0.62, -Math.PI/2, 0, -0.14);
+    add('hoa-notice',      0.44, 0.50, 12.60, 0.952, 3.12, -Math.PI/2, 0, -0.22);
+    add('takeout-menu',    0.42, 0.38, 13.28, 0.952, 3.16, -Math.PI/2, 0,  0.14);
+    add('coupons',         0.42, 0.34, 12.95, 0.952, 2.74, -Math.PI/2, 0, -0.10);
 
-    // 7. Floor Decals (Doormats, Doorway Scuffs, Stray LEGO Bricks, Entry Mail - never block Bills!)
-    add('welcome-mat',     1.48, 0.94, 17.40, 0.012, 0.72, -Math.PI/2, 0,  0.00);
-    add('welcome-mat',     1.34, 0.86,  3.10, 0.012, 0.72, -Math.PI/2, 0,  0.00);
-    add('scuffs',          1.25, 0.85,  3.10, 0.009, 1.42, -Math.PI/2, 0,  0.10);
-    add('scuffs',          1.18, 0.78, 17.40, 0.009, 1.42, -Math.PI/2, 0, -0.15);
-    add('bricks',          0.76, 0.76,  8.95, 0.011, 10.95, -Math.PI/2, 0,  0.22);
-    add('bills-overdue',   0.50, 0.50, 16.45, 0.011, 11.45, -Math.PI/2, 0, -0.40);
+    // 7. Restored Lived-In Floor Clutter + Scaled Doormats + Faint Doorway Scuffs (NEVER block Bills!)
+    add('welcome-mat',     1.95, 1.24, 17.40, 0.012, 0.76, -Math.PI/2, 0,  0.00);
+    add('welcome-mat',     1.80, 1.14,  3.10, 0.012, 0.76, -Math.PI/2, 0,  0.00);
+    add('scuffs',          1.25, 0.85,  3.10, 0.009, 1.62, -Math.PI/2, 0,  0.10);
+    add('scuffs',          1.18, 0.78, 17.40, 0.009, 1.62, -Math.PI/2, 0, -0.15);
+    add('scuffs',          1.10, 0.78, 18.60, 0.009, 7.20, -Math.PI/2, 0,  1.20);
+    add('bricks',          0.78, 0.78,  8.95, 0.011, 10.95, -Math.PI/2, 0,  0.22);
+    add('toy-car-ball',    0.84, 0.84, 11.45, 0.011, 12.15, -Math.PI/2, 0, -0.35);
+    add('homework',        0.86, 0.86, 15.05, 0.011, 10.65, -Math.PI/2, 0,  0.18);
+    add('bills-overdue',   0.74, 0.74, 16.45, 0.011, 11.45, -Math.PI/2, 0, -0.40);
+    add('drawing',         0.66, 0.66, 13.15, 0.011,  9.55, -Math.PI/2, 0,  0.32);
+    add('bricks',          0.68, 0.68, 12.80, 0.011, 12.95, -Math.PI/2, 0,  1.25);
+    if (isHigh) {
+      add('teal-brick',    0.34, 0.34,  9.65, 0.012, 12.55, -Math.PI/2, 0,  0.55);
+      add('red-brick',     0.34, 0.34, 10.25, 0.012, 11.75, -Math.PI/2, 0, -0.80);
+      add('drawing-alt',   0.58, 0.58, 11.95, 0.012, 10.55, -Math.PI/2, 0, -0.50);
+      add('scuffs',        1.15, 0.75,  6.45, 0.009, 13.15, -Math.PI/2, 0,  0.15);
+      add('scuffs',        1.10, 0.75, 13.05, 0.009,  4.10, -Math.PI/2, 0, -0.10);
+    }
 
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
@@ -1490,7 +1504,7 @@
       const [propsGltf, oakTex, decalTex, kitGltf] = await Promise.all([
         loadGLB('models/house-props-phone.glb?v=2'),
         loadTex('textures/phone/oak.png?v=3'),
-        loadTex(ART_OLD ? 'textures/phone/decals-old.png?v=3' : 'textures/phone/decals.png?v=4'),
+        loadTex(ART_OLD ? 'textures/phone/decals-old.png?v=3' : 'textures/phone/decals.png?v=5'),
         KIT_ON ? loadGLB('models/living-room-kit-phone.glb?v=1') : Promise.resolve(null),
       ]);
       oakTex.encoding = T.sRGBEncoding;
@@ -1535,8 +1549,8 @@
         calls: built.calls + kit.calls + closet.calls + rugs.calls + glass.calls + 1 + fire.calls,
         tris: built.tris + kit.tris + closet.tris + rugs.tris + glass.tris + decals.tris + fire.tris,
         extraMats: 2 + kit.materials + glass.materials + 1 + fire.materials, // unchanged: 0 extra draw calls or materials!
-        mb: KIT_ON ? (ART_OLD ? '4.33' : '4.61') : (ART_OLD ? '1.70' : '2.10'),
-        objects: ART_OLD ? 44 : 76,
+        mb: KIT_ON ? (ART_OLD ? '4.33' : '4.56') : (ART_OLD ? '1.70' : '2.05'),
+        objects: ART_OLD ? 44 : 84,
       };
       return grp;
     } else {
@@ -1547,11 +1561,11 @@
         loadTex('textures/high/dining.jpg?v=3'),
         loadTex('textures/high/runner.jpg?v=3'),
         loadTex('textures/high/fabric.jpg?v=3'),
-        ART_OLD ? loadTex('textures/high/decals.png?v=3') : loadTex('textures/high/house-art.png?v=1'),
+        ART_OLD ? loadTex('textures/high/decals.png?v=3') : loadTex('textures/high/house-art.png?v=2'),
         ART_OLD ? loadTex('textures/high/rich-signs.png?v=3') : Promise.resolve(null),
-        ART_OLD ? loadTex('textures/high/far-trees-sky.png?v=1') : loadTex('textures/high/window-view.jpg?v=1'),
-        ART_OLD ? loadTex('textures/high/street.png?v=3') : Promise.resolve(null),
-        ART_OLD ? loadTex('textures/high/near-yard.png?v=3') : Promise.resolve(null),
+        loadTex('textures/high/far-trees-sky.png?v=1'),
+        ART_OLD ? loadTex('textures/high/street.png?v=3') : loadTex('textures/high/window-street.png?v=1'),
+        loadTex('textures/high/near-yard.png?v=3'),
         KIT_ON ? loadGLB('models/living-room-kit-high.glb?v=1') : Promise.resolve(null),
       ]);
       oakTex.encoding = T.sRGBEncoding;
@@ -1587,7 +1601,7 @@
       const rugs = buildHighRugs(livTex, dinTex, runTex);
       grp.add(rugs.group);
 
-      const win = ART_OLD ? buildHighWindowParallax(farTex, strTex, yrdTex) : buildHighWindowPanorama(farTex);
+      const win = buildHighWindowParallax(farTex, strTex, yrdTex);
       grp.add(win.group);
 
       let artCalls = 0, artTris = 0, artMats = 0;
@@ -1624,8 +1638,8 @@
         calls: built.calls + kit.calls + closet.calls + rugs.calls + win.calls + artCalls + fire.calls + hiFX.calls,
         tris: built.tris + kit.tris + closet.tris + rugs.tris + win.tris + artTris + fire.tris + hiFX.tris,
         extraMats: 2 + kit.materials + rugs.materials + win.materials + artMats + fire.materials + hiFX.materials,
-        mb: KIT_ON ? (ART_OLD ? '21.3' : '21.0') : (ART_OLD ? '10.2' : '10.5'),
-        objects: ART_OLD ? 88 : 112,
+        mb: KIT_ON ? (ART_OLD ? '21.3' : '22.5') : (ART_OLD ? '10.2' : '11.8'),
+        objects: ART_OLD ? 88 : 120,
       };
       return grp;
     }

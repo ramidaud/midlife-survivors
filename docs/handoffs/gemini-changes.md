@@ -636,3 +636,15 @@ All `busy` peaks stay at or below today's budget (Phone 30 <= 34, High 42 <= 46)
   - **High (1440x900, `?q=high`):** Room calls `24 -> 21` (46 -> 45 total, **-3 room calls**), Room tris `99,734 -> 99,934`, Materials `18 -> 17`, Download `20.71 MB -> 20.84 MB` (limit 25.0 MB), Console errors: **0**.
 - **Review captures:** `dev/house-sample/review/house-art/` (before/after pairs for living room, kitchen, entry/hallway, and window wall at Phone 390x844 and High 1440x900, plus `framed-photos-phone-closeup.jpg`).
 - **What I'd do next:** Add a small interactive photo-inspection zoom or subtle hover tooltip on the framed photos for desktop visitors, and bring the same "grown-up miniature" paper/frame pass to the office story props once Rami approves this look.
+
+## 2026-12-16: Maple Hollow house art review fixes (Antigravity)
+- **Branch:** `gemini/house-art` (5 review fixes from Claude/Rami, `dev/house-sample/` only; `?art=old` preserved).
+- **Fix 1 (Readability at Phone Close view):** Scaled all key text signs 1.6x to 2x (`Live Laugh Lawn`, `Bless This Mess`, `Keys Go Here`, `World's Okayest Dad`, `Hang In There`, `OCTOBER` calendar, `Wipe Your Paws`), grouped the mantel family photos into a denser 2-row salon cluster, and switched the fridge to fewer, larger overlapping papers (`fridge-drawings`, `chore-chart`, `lunch-menu`, `sticky-roofer`).
+- **Fix 2 (Restored floor clutter):** Expanded the atlas to 8x5 (40 slots) and restored all original floor clutter (`bricks`, `toy-car-ball`, `homework`, `drawing`, `teal-brick`, `red-brick`, `drawing-alt`, plus mail and doorway scuffs) so the house feels more lived-in than `?art=old`.
+- **Fix 3 (Matched Artie portraits):** Regenerated Artie at 25, 32, 38, and his 40th birthday from the in-game Artie reference (curly auburn hair, thick black glasses, short beard, white short-sleeve shirt, red tie, coffee-orange mug, greying temples by 38 and 40). Master saved outside Git at `~/Desktop/10 Midlife Survivors/studio/maple-hollow-concepts/house-art/07_artie_portraits_matched.png`.
+- **Fix 4 (Neutral daylight + 3-layer window parallax):** Removed `window-view.jpg`, keyed the warm sky out of our painted neighborhood view into `textures/high/window-street.png` with cool-neutral daylight balance, and restored true 3-layer parallax (`far-trees-sky.png` -> `window-street.png` -> `near-yard.png`).
+- **Fix 5 (Cleanups):** Replaced the dark scuff blob with faint low-contrast shoe-scuff streaks, stripped the stray pixel sliver right of the 401(k) envelope, and trimmed `textures/phone/decals.png` to `896x560` (648 KB, full RGBA, zero dithering artifacts).
+- **Verified budgets (0 console errors at 390x844 and 1440x900):**
+  - **Phone (`?q=phone`, 390x844 Close):** `13` room calls (**+0 calls**), `18,464` room tris, `9` materials, `4.56 MB` download (limit 5 MB), 60 fps, 0 hitches > 25 ms.
+  - **High (`?q=high`, 1440x900 Close):** `25` room calls (limit 60), `99,962` room tris (limit 600k), `19` materials, `22.62 MB` download (limit 25 MB).
+- **Updated captures:** `dev/house-sample/review/house-art/` (Phone Close and High Close before/after pairs + `framed-photos-phone-closeup.jpg`).
