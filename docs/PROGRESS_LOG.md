@@ -3146,3 +3146,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - 3D counts run start, how a shift ended and taps on a new SHARE button on the results screen. The trailer page counts play, watched to the end, feedback sent, a new Share button and link taps out.
 - Links from the trailer and the share buttons carry `?ref=`, so GoatCounter shows where visits came from.
 - Where to read each number: `docs/stats-3d.md`. Before this, 3D had only the Supabase `perf_3d` rows (about 44 real shifts from 7 players in the first two days).
+
+## Dec 16: new Coach on a branch, waiting for Rami's look (Claude, Rami)
+- The Soccer Dad in 3D can use a new one-piece Coach, built from a high-detail master with full fingers and a working face.
+- Phone and desktop both use the light version for now. Add `coach=old` to the address to compare with the first one.
+- Draft pull request only. Next: Rami plays it and picks which Coach stays.
