@@ -39,8 +39,9 @@
     geo.computeBoundingBox();
     const bb=geo.boundingBox;
     geo.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);
-    geo.scale(H.scale,H.scale,H.scale);
+    // read the footprint before scaling: three.js rescales geo.boundingBox in place
     foot={hw:(bb.max.x-bb.min.x)*H.scale/2,hd:(bb.max.z-bb.min.z)*H.scale/2};
+    geo.scale(H.scale,H.scale,H.scale);
     mesh=new T.InstancedMesh(geo,room.patchCleanFinish(new T.MeshToonMaterial({vertexColors:true,gradientMap:room.toonSteps}),{key:'hot-desk'}),MAX);
     const line=new T.MeshBasicMaterial({color:0x171c35,side:T.BackSide});
     line.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed += normal * .012;');};
