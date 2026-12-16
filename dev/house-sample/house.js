@@ -207,6 +207,8 @@
   const LAMPS_ON = !/[?&]lights=off/.test(location.search);
   // Codex living-room kit (Dec 14): painted Workshop props replace the old living-room set. ?kit=0 shows the old set.
   const KIT_ON = !/[?&]kit=0/.test(location.search);
+  // House art pass (Dec 15, Antigravity): grown-up miniature photos, signs, fridge, mail & window view. ?art=old shows previous graphics.
+  const ART_OLD = /[?&]art=old\b/i.test(location.search);
   const KIT_REPLACES = new Set(['01a_sofa_long', '01b_sofa_return', '02_recliner', '03_tv_console', '05_fireplace', '11_coffee_table', '12_floor_lamp', '14_end_tables']);
   let lastBufW = 0, lastBufH = 0;
   const roomMetrics = { calls: 0, tris: 0, materials: 0 };
@@ -642,6 +644,202 @@
     return { mesh, tris: pos.length / 9 };
   }
 
+  // ---------------------------------------------------------------- Grown-up Miniature House Art Atlas (8x4, 32 slots)
+  const HOUSE_ART_ORDER = [
+    'photo-wedding', 'photo-school', 'photo-fishing', 'photo-bday40',
+    'photo-pet', 'cert-dad', 'artie-25', 'artie-32',
+    'artie-38', 'live-laugh-lawn', 'bless-this-mess', 'keys-go-here',
+    'hang-in-there', 'kid-framed-art', 'fridge-drawings', 'chore-chart',
+    'lunch-menu', 'takeout-menu', 'family-calendar', 'sticky-roofer',
+    'bills-overdue', 'stmt-401k', 'hoa-notice', 'coupons',
+    'light-switch', 'outlet-cover', 'growth-chart', 'welcome-mat',
+    'cereal-front', 'toys-label', 'bricks', 'scuffs',
+  ];
+  const HOUSE_ART_UV = {};
+  HOUSE_ART_ORDER.forEach((key, idx) => {
+    const r = Math.floor(idx / 8), c = idx % 8;
+    HOUSE_ART_UV[key] = [c / 8, r / 4, 1 / 8, 1 / 4];
+  });
+
+  function buildHouseArtMesh(artTex, isHigh) {
+    artTex.encoding = T.sRGBEncoding;
+    artTex.anisotropy = 4;
+    artTex.minFilter = T.LinearMipMapLinearFilter;
+    artTex.magFilter = T.LinearFilter;
+    const mat = new T.MeshBasicMaterial({
+      map: artTex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    const pos = [], nor = [], uv = [], framed = [];
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
+    const tv = new T.Vector3(), tn = new T.Vector3(), nm = new T.Matrix3();
+    const euler = new T.Euler(0, 0, 0, 'YXZ');
+
+    function add(key, w, h, x, y, z, rx, ry, rz, frameColor = null) {
+      const r = HOUSE_ART_UV[key];
+      const padX = 0.0028, padY = 0.0055;
+      const u0 = r[0] + padX, u1 = r[0] + r[2] - padX;
+      const v1 = 1 - (r[1] + padY), v0 = 1 - (r[1] + r[3] - padY);
+      const hw = w * 0.5, hh = h * 0.5;
+      // On High, nudge framed prints forward onto the 3D frame backing
+      const zOff = (isHigh && frameColor) ? 0.022 : 0;
+      const fx = x + (ry > 0.5 ? zOff : 0);
+      const fz = z + (ry < 0.5 && rx === 0 ? zOff : 0);
+      euler.set(rx, ry, rz, 'YXZ');
+      q.setFromEuler(euler);
+      m4.compose(tv.set(fx, y, fz), q, sc);
+      nm.getNormalMatrix(m4);
+      tn.set(0, 0, 1).applyMatrix3(nm).normalize();
+      const corners = [[-hw, -hh, u0, v0], [hw, -hh, u1, v0], [hw, hh, u1, v1], [-hw, hh, u0, v1]];
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        const c = corners[k];
+        tv.set(c[0], c[1], 0).applyMatrix4(m4);
+        pos.push(tv.x, tv.y, tv.z);
+        nor.push(tn.x, tn.y, tn.z);
+        uv.push(c[2], c[3]);
+      }
+      if (isHigh && frameColor) {
+        framed.push({ w, h, x, y, z, rx, ry, rz, color: frameColor });
+      }
+    }
+
+    // 1. Fireplace Mantel Row (West wall x=0.028, z=7.9..11.1, facing East)
+    add('photo-wedding',   0.46, 0.54, 0.028, 1.92,  8.42, 0, Math.PI/2,  0.00, 0x1e2436);
+    add('photo-school',    0.42, 0.50, 0.028, 1.90,  8.96, 0, Math.PI/2,  0.01, 0x9a754c);
+    add('photo-bday40',    0.48, 0.56, 0.028, 1.94,  9.52, 0, Math.PI/2,  0.00, 0xb89a5a);
+    add('photo-fishing',   0.44, 0.52, 0.028, 1.91, 10.06, 0, Math.PI/2,  0.00, 0x526078);
+    add('photo-pet',       0.42, 0.50, 0.028, 1.89, 10.58, 0, Math.PI/2, -0.06, 0x26344d); // slightly crooked!
+
+    // 2. Hallway / NW Living Gallery Wall ("Artie through the years" tucked cleanly below NW ledges + Certificate + Kid's art + Office poster above TV)
+    add('artie-25',        0.44, 0.52, 0.028, 1.36,  0.96, 0, Math.PI/2,  0.00, 0x1e2436);
+    add('artie-32',        0.44, 0.52, 0.028, 1.36,  1.56, 0, Math.PI/2,  0.00, 0x3b4860);
+    add('artie-38',        0.44, 0.52, 0.028, 1.35,  2.16, 0, Math.PI/2,  0.06, 0xb89a5a); // slightly crooked!
+    add('cert-dad',        0.48, 0.58, 0.028, 1.88,  2.98, 0, Math.PI/2,  0.00, 0x1e2436);
+    add('kid-framed-art',  0.68, 0.56, 0.028, 1.86,  4.18, 0, Math.PI/2,  0.00, 0x9a754c);
+    add('hang-in-there',   0.52, 0.64, 0.028, 1.86,  5.32, 0, Math.PI/2,  0.00, 0x1e2436);
+    add('light-switch',    0.14, 0.22, 0.026, 1.24,  5.92, 0, Math.PI/2,  0.00);
+    add('outlet-cover',    0.13, 0.20, 0.026, 0.42,  4.85, 0, Math.PI/2,  0.00);
+
+    // 3. SW Living Corner (Toy box label) + Front Entry ("Bless This Mess" plaque)
+    add('bless-this-mess', 0.68, 0.48, 19.40, 1.78, 0.028, 0, 0,          0.00, 0x7b968a);
+    add('toys-label',      0.64, 0.36, 0.735, 0.24, 12.48, 0, Math.PI/2,  0.00);
+
+    // 4. North Wall (Back door growth chart, Command center calendar, Live Laugh Lawn, Kitchen & Entry)
+    add('growth-chart',    0.24, 1.24,  1.34, 1.18, 0.028, 0, 0,  0.00);
+    add('light-switch',    0.14, 0.22,  4.82, 1.24, 0.026, 0, 0,  0.00);
+    add('family-calendar', 0.80, 0.80,  5.32, 1.82, 0.028, 0, 0,  0.00);
+    add('live-laugh-lawn', 0.88, 1.02,  9.72, 1.84, 0.028, 0, 0,  0.00, 0x3e5464);
+    add('outlet-cover',    0.13, 0.20, 11.45, 1.18, 0.026, 0, 0,  0.00);
+    add('sticky-roofer',   0.26, 0.26, 13.92, 1.62, 0.028, 0, 0, -0.05);
+    add('keys-go-here',    0.66, 0.42, 15.56, 1.54, 0.028, 0, 0,  0.00, 0x866748);
+    add('light-switch',    0.14, 0.22, 15.68, 1.10, 0.026, 0, 0,  0.00);
+    add('outlet-cover',    0.13, 0.20, 19.42, 0.42, 0.026, 0, 0,  0.00);
+
+    // 5. Kitchen Fridge Front (z=0.822, x=14.5..15.45)
+    add('fridge-drawings', 0.44, 0.38, 14.76, 1.56, 0.822, 0, 0,  0.03);
+    add('chore-chart',     0.38, 0.44, 15.20, 1.54, 0.822, 0, 0, -0.02);
+    add('lunch-menu',      0.32, 0.38, 14.78, 1.06, 0.822, 0, 0, -0.04);
+    add('takeout-menu',    0.36, 0.34, 15.20, 1.06, 0.822, 0, 0,  0.04);
+    add('sticky-roofer',   0.22, 0.22, 14.98, 1.31, 0.825, 0, 0,  0.06);
+
+    // 6. Tabletops, Desk & Kitchen Island (Mail, 401k, HOA, Coupons, Cereal Box)
+    add('cereal-front',    0.34, 0.38, 13.91, 1.11,  2.93, 0, 0,  0.00);
+    add('bills-overdue',   0.46, 0.46,  6.56, 0.818, 0.56, -Math.PI/2, 0,  0.18);
+    add('stmt-401k',       0.42, 0.32,  7.22, 0.818, 0.62, -Math.PI/2, 0, -0.14);
+    add('hoa-notice',      0.38, 0.44, 12.60, 0.952, 3.12, -Math.PI/2, 0, -0.22);
+    add('coupons',         0.40, 0.32, 13.28, 0.952, 3.18, -Math.PI/2, 0,  0.15);
+
+    // 7. Floor Decals (Doormats, Doorway Scuffs, Stray LEGO Bricks, Entry Mail - never block Bills!)
+    add('welcome-mat',     1.48, 0.94, 17.40, 0.012, 0.72, -Math.PI/2, 0,  0.00);
+    add('welcome-mat',     1.34, 0.86,  3.10, 0.012, 0.72, -Math.PI/2, 0,  0.00);
+    add('scuffs',          1.25, 0.85,  3.10, 0.009, 1.42, -Math.PI/2, 0,  0.10);
+    add('scuffs',          1.18, 0.78, 17.40, 0.009, 1.42, -Math.PI/2, 0, -0.15);
+    add('bricks',          0.76, 0.76,  8.95, 0.011, 10.95, -Math.PI/2, 0,  0.22);
+    add('bills-overdue',   0.50, 0.50, 16.45, 0.011, 11.45, -Math.PI/2, 0, -0.40);
+
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    const mesh = new T.Mesh(geo, mat);
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    mesh.renderOrder = 3;
+    return { mesh, tris: pos.length / 9, framed };
+  }
+
+  // High-only 3D picture-frame moulding backs & subtle diagonal glass highlights (2 draw calls total!)
+  function buildHighFrameGeometry(framed) {
+    const grp = new T.Group();
+    const fPos = [], fNor = [], fCol = [];
+    const gPos = [], gNor = [];
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
+    const euler = new T.Euler(0, 0, 0, 'YXZ');
+    const cTmp = new T.Color(), vTmp = new T.Vector3(), nTmp = new T.Vector3(), nm = new T.Matrix3();
+
+    for (const f of framed) {
+      cTmp.setHex(f.color).convertSRGBToLinear();
+      // Extruded thin 3D box behind each framed print (real frame depth & shadow catch)
+      const box = new T.BoxGeometry(f.w * 0.94, f.h * 0.94, 0.022);
+      euler.set(f.rx, f.ry, f.rz, 'YXZ');
+      q.setFromEuler(euler);
+      const bx = f.x + (f.ry > 0.5 ? 0.009 : 0);
+      const bz = f.z + (f.ry < 0.5 ? 0.009 : 0);
+      m4.compose(vTmp.set(bx, f.y, bz), q, sc);
+      box.applyMatrix4(m4);
+      const nonIdx = box.index ? box.toNonIndexed() : box;
+      const p = nonIdx.attributes.position, n = nonIdx.attributes.normal;
+      for (let i = 0; i < p.count; i++) {
+        fPos.push(p.getX(i), p.getY(i), p.getZ(i));
+        fNor.push(n.getX(i), n.getY(i), n.getZ(i));
+        fCol.push(cTmp.r, cTmp.g, cTmp.b);
+      }
+      box.dispose(); nonIdx.dispose();
+
+      // Subtle diagonal glass highlight strip on the upper-left corner of framed prints
+      const gx = f.x + (f.ry > 0.5 ? 0.025 : 0);
+      const gz = f.z + (f.ry < 0.5 ? 0.025 : 0);
+      m4.compose(vTmp.set(gx, f.y, gz), q, sc);
+      nm.getNormalMatrix(m4);
+      nTmp.set(0, 0, 1).applyMatrix3(nm).normalize();
+      const hw = f.w * 0.36, hh = f.h * 0.36;
+      const tri = [
+        [-hw, hh * 0.15, 0],
+        [-hw, hh, 0],
+        [hw * 0.35, hh, 0],
+      ];
+      for (const pt of tri) {
+        vTmp.set(pt[0], pt[1], pt[2]).applyMatrix4(m4);
+        gPos.push(vTmp.x, vTmp.y, vTmp.z);
+        gNor.push(nTmp.x, nTmp.y, nTmp.z);
+      }
+    }
+
+    const fGeo = new T.BufferGeometry();
+    fGeo.setAttribute('position', new T.Float32BufferAttribute(fPos, 3));
+    fGeo.setAttribute('normal', new T.Float32BufferAttribute(fNor, 3));
+    fGeo.setAttribute('color', new T.Float32BufferAttribute(fCol, 3));
+    const fMat = new T.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps });
+    const fMesh = new T.Mesh(fGeo, fMat);
+    fMesh.castShadow = true;
+    fMesh.receiveShadow = true;
+    grp.add(fMesh);
+
+    const gGeo = new T.BufferGeometry();
+    gGeo.setAttribute('position', new T.Float32BufferAttribute(gPos, 3));
+    gGeo.setAttribute('normal', new T.Float32BufferAttribute(gNor, 3));
+    const gMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.11, depthWrite: false });
+    const gMesh = new T.Mesh(gGeo, gMat);
+    gMesh.renderOrder = 4;
+    grp.add(gMesh);
+
+    return { group: grp, calls: 2, tris: (fPos.length + gPos.length) / 9, materials: 2 };
+  }
+
   // ---------------------------------------------------------------- Fireplace shader fire (0 extra lights!)
   function buildFireplaceGlow(isHigh) {
     const grp = new T.Group();
@@ -774,6 +972,47 @@
       }
     }
     return { group: grp, calls, tris, materials: 3 };
+  }
+
+  // Calm neutral-white-balance Maple Hollow window panorama (2 draw calls, 1 material)
+  function buildHighWindowPanorama(winTex) {
+    const grp = new T.Group();
+    winTex.encoding = T.sRGBEncoding;
+    winTex.wrapS = T.RepeatWrapping;
+    winTex.wrapT = T.ClampToEdgeWrapping;
+    winTex.minFilter = T.LinearMipMapLinearFilter;
+    winTex.magFilter = T.LinearFilter;
+    winTex.anisotropy = 4;
+    const mat = new T.MeshBasicMaterial({ map: winTex, depthWrite: true });
+    const banks = [
+      { dir: 'W', w: 7.4, h: 1.60, cx: 0, cy: 1.60, cz: 9.50, spanU: 1.35 },
+      { dir: 'N', w: 3.2, h: 1.60, cx: 7.25, cy: 1.60, cz: 0, spanU: 0.65 },
+    ];
+    let calls = 0, tris = 0;
+    for (let bi = 0; bi < banks.length; bi++) {
+      const B = banks[bi];
+      const geo = new T.PlaneGeometry(B.w, B.h);
+      if (B.dir === 'W') {
+        geo.rotateY(Math.PI / 2);
+        geo.translate(-0.48, B.cy, B.cz);
+      } else {
+        geo.translate(B.cx, B.cy, -0.48);
+      }
+      const uvAttr = geo.attributes.uv;
+      const baseU = bi * 0.30;
+      uvAttr.setXY(0, baseU,           1);
+      uvAttr.setXY(1, baseU + B.spanU, 1);
+      uvAttr.setXY(2, baseU,           0);
+      uvAttr.setXY(3, baseU + B.spanU, 0);
+      uvAttr.needsUpdate = true;
+      const m = new T.Mesh(geo, mat);
+      m.renderOrder = -2;
+      grp.add(m);
+      HUNT.city.push(m);
+      winLayers.push({ uvAttr, spanU: B.spanU, factor: 0.45, baseU });
+      calls++; tris += 2;
+    }
+    return { group: grp, calls, tris, materials: 1 };
   }
 
   function updateWindowParallax(camX, camZ) {
@@ -1247,11 +1486,11 @@
     const loadTex = url => new Promise((ok, fail) => texLoader.load(url, ok, undefined, fail));
 
     if (q === 'phone') {
-      // Phone downloads ONLY 3 files: house-props-phone.glb, phone/oak.png, phone/decals.png!
+      // Phone downloads ONLY 3 files (+ kit): house-props-phone.glb, phone/oak.png, phone/decals.png!
       const [propsGltf, oakTex, decalTex, kitGltf] = await Promise.all([
         loadGLB('models/house-props-phone.glb?v=2'),
         loadTex('textures/phone/oak.png?v=3'),
-        loadTex('textures/phone/decals.png?v=3'),
+        loadTex(ART_OLD ? 'textures/phone/decals-old.png?v=3' : 'textures/phone/decals.png?v=4'),
         KIT_ON ? loadGLB('models/living-room-kit-phone.glb?v=1') : Promise.resolve(null),
       ]);
       oakTex.encoding = T.sRGBEncoding;
@@ -1282,7 +1521,7 @@
       grp.add(glass.mesh);
       HUNT.city.push(glass.mesh);
 
-      const decals = buildDecalMesh(decalTex, false);
+      const decals = ART_OLD ? buildDecalMesh(decalTex, false) : buildHouseArtMesh(decalTex, false);
       grp.add(decals.mesh);
       HUNT.stickers.push(decals.mesh);
 
@@ -1295,9 +1534,9 @@
       qualityStats.phone = {
         calls: built.calls + kit.calls + closet.calls + rugs.calls + glass.calls + 1 + fire.calls,
         tris: built.tris + kit.tris + closet.tris + rugs.tris + glass.tris + decals.tris + fire.tris,
-        extraMats: 2 + kit.materials + glass.materials + 1 + fire.materials, // closetMat+closetEdge + glass + decal + fire = 5 (+3 base = 8 mats!)
-        mb: KIT_ON ? '4.33' : '1.70',
-        objects: 44,
+        extraMats: 2 + kit.materials + glass.materials + 1 + fire.materials, // unchanged: 0 extra draw calls or materials!
+        mb: KIT_ON ? (ART_OLD ? '4.33' : '4.61') : (ART_OLD ? '1.70' : '2.10'),
+        objects: ART_OLD ? 44 : 76,
       };
       return grp;
     } else {
@@ -1308,11 +1547,11 @@
         loadTex('textures/high/dining.jpg?v=3'),
         loadTex('textures/high/runner.jpg?v=3'),
         loadTex('textures/high/fabric.jpg?v=3'),
-        loadTex('textures/high/decals.png?v=3'),
-        loadTex('textures/high/rich-signs.png?v=3'),
-        loadTex('textures/high/far-trees-sky.png?v=1'),
-        loadTex('textures/high/street.png?v=3'),
-        loadTex('textures/high/near-yard.png?v=3'),
+        ART_OLD ? loadTex('textures/high/decals.png?v=3') : loadTex('textures/high/house-art.png?v=1'),
+        ART_OLD ? loadTex('textures/high/rich-signs.png?v=3') : Promise.resolve(null),
+        ART_OLD ? loadTex('textures/high/far-trees-sky.png?v=1') : loadTex('textures/high/window-view.jpg?v=1'),
+        ART_OLD ? loadTex('textures/high/street.png?v=3') : Promise.resolve(null),
+        ART_OLD ? loadTex('textures/high/near-yard.png?v=3') : Promise.resolve(null),
         KIT_ON ? loadGLB('models/living-room-kit-high.glb?v=1') : Promise.resolve(null),
       ]);
       oakTex.encoding = T.sRGBEncoding;
@@ -1348,16 +1587,29 @@
       const rugs = buildHighRugs(livTex, dinTex, runTex);
       grp.add(rugs.group);
 
-      const win = buildHighWindowParallax(farTex, strTex, yrdTex);
+      const win = ART_OLD ? buildHighWindowParallax(farTex, strTex, yrdTex) : buildHighWindowPanorama(farTex);
       grp.add(win.group);
 
-      const decals = buildDecalMesh(decTex, true);
-      grp.add(decals.mesh);
-      HUNT.stickers.push(decals.mesh);
-
-      const richSigns = buildHighRichSigns(richTex);
-      grp.add(richSigns.mesh);
-      HUNT.stickers.push(richSigns.mesh);
+      let artCalls = 0, artTris = 0, artMats = 0;
+      if (ART_OLD) {
+        const decals = buildDecalMesh(decTex, true);
+        grp.add(decals.mesh);
+        HUNT.stickers.push(decals.mesh);
+        const richSigns = buildHighRichSigns(richTex);
+        grp.add(richSigns.mesh);
+        HUNT.stickers.push(richSigns.mesh);
+        artCalls = 2; artTris = decals.tris + richSigns.tris; artMats = 2;
+      } else {
+        const art = buildHouseArtMesh(decTex, true);
+        grp.add(art.mesh);
+        HUNT.stickers.push(art.mesh);
+        const frames = buildHighFrameGeometry(art.framed);
+        grp.add(frames.group);
+        HUNT.stickers.push(frames.group);
+        artCalls = 1 + frames.calls;
+        artTris = art.tris + frames.tris;
+        artMats = 1 + frames.materials;
+      }
 
       const fire = buildFireplaceGlow(true);
       grp.add(fire.group);
@@ -1369,11 +1621,11 @@
       scene.add(grp);
       qualityGroups.high = grp;
       qualityStats.high = {
-        calls: built.calls + kit.calls + closet.calls + rugs.calls + win.calls + 2 + fire.calls + hiFX.calls,
-        tris: built.tris + kit.tris + closet.tris + rugs.tris + win.tris + decals.tris + richSigns.tris + fire.tris + hiFX.tris,
-        extraMats: 2 + kit.materials + rugs.materials + win.materials + 2 + fire.materials + hiFX.materials,
-        mb: KIT_ON ? '21.3' : '10.2',
-        objects: 88,
+        calls: built.calls + kit.calls + closet.calls + rugs.calls + win.calls + artCalls + fire.calls + hiFX.calls,
+        tris: built.tris + kit.tris + closet.tris + rugs.tris + win.tris + artTris + fire.tris + hiFX.tris,
+        extraMats: 2 + kit.materials + rugs.materials + win.materials + artMats + fire.materials + hiFX.materials,
+        mb: KIT_ON ? (ART_OLD ? '21.3' : '21.0') : (ART_OLD ? '10.2' : '10.5'),
+        objects: ART_OLD ? 88 : 112,
       };
       return grp;
     }

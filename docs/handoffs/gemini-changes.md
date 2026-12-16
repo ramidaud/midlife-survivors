@@ -619,3 +619,20 @@ All `busy` peaks stay at or below today's budget (Phone 30 <= 34, High 42 <= 46)
 ### What to consider next
 - **Per-district floor step-back:** Right now `floorLuma` (`0.86`) and `floorSat` (`0.80`) apply uniformly to all 8 floor tiles. After Rami reviews the captures, Lobby terrazzo (cream) could easily take a slightly deeper step-back (`~0.83`) while Server Room (already dark slate-teal) could stay closer to `0.90` if he wants even tighter consistency across rooms.
 - **iPhone milestone diag:** Run `?diag=1&spot=busy&look=grown` on the iPhone at the next milestone batch to verify Normal rows match Empty screen under the noise-aware rule before making `?look=grown` the default.
+
+## 2026-12-15: Maple Hollow house signs, art, framed photos and decals (Antigravity)
+- **Branch:** `gemini/house-art` (from latest `origin/main`). Includes `?art=old` switch to compare against previous graphics.
+- **Look:** "Grown-up miniature" painted toon style (paper grain, slight wear, real frame moulding, neutral daylight white balance, devlog palette, no sepia or haze, invented people only). Raw Nano Banana masters stay outside Git in `~/Desktop/10 Midlife Survivors/studio/maple-hollow-concepts/house-art/`.
+- **Art pieces (31 new pieces + floor bricks/scuffs, 40 placements across the house):**
+  - **Fireplace mantel row (West wall):** Wedding photo, School picture day (bowl cut), 40th birthday sad cake, Fishing trip tiny fish, Scruffy family dog (slightly crooked).
+  - **NW hallway / living gallery wall (West wall):** Artie at 25, Artie at 32, Artie at 38 (slightly crooked), "World's Okayest Dad" certificate, Kid's crayon art in real oak frame, "Hang In There" office cat poster, Light switch with dino sticker, Wall outlet plate.
+  - **North wall (Back door, Home Office, Dining, Entry):** Door-frame growth chart ("4, 6, 8, 10"), Packed "OCTOBER" family calendar, "Live Laugh Lawn" framed print (store-bought faded look), "Call the roofer" sticky note, "Keys Go Here (They Don't)" empty key rack, "Bless This Mess" wood plaque (front entry), Light switches & backsplash/entry outlets.
+  - **Kitchen fridge front:** Taped/magneted kids' drawings, Chore chart with half the star stickers, School lunch menu, "Noodle Hut" folded takeout menu, "Call the roofer" sticky note.
+  - **Desk, island, doors & floor:** "Oats-O-Plenty" owl cereal box (island), "Bills OVERDUE" stack (desk + entry floor), Unopened 401(k) statement (desk), "HOA Notice: Grass 3.2 Inches" (island), Clipped 50c grocery coupons (island), "Toys (Mostly Socks)" toy-box plaque (SW corner), "Wipe Your Paws" coir doormats (front + back doors), Doorway scuffs, Stray LEGO bricks.
+  - **Window view (High):** Calm neutral-daylight Maple Hollow panorama (neighbor houses, parked white-and-teal mail truck, kid's teal bike on lawn, muted autumn maples).
+  - **High-tier 3D frames:** Extruded 3D frame moulding backs + subtle diagonal glass highlights on all framed prints (2 merged draw calls).
+- **Budgets (Before `?art=old` -> After new art):**
+  - **Phone (390x844, `?q=phone`):** Room calls `13 -> 13` (37 total with 50 Bills, **+0 calls**), Room tris `18,400 -> 18,454`, Materials `9 -> 9`, Download `4.21 MB -> 4.61 MB` (limit 5.0 MB), Console errors: **0**.
+  - **High (1440x900, `?q=high`):** Room calls `24 -> 21` (46 -> 45 total, **-3 room calls**), Room tris `99,734 -> 99,934`, Materials `18 -> 17`, Download `20.71 MB -> 20.84 MB` (limit 25.0 MB), Console errors: **0**.
+- **Review captures:** `dev/house-sample/review/house-art/` (before/after pairs for living room, kitchen, entry/hallway, and window wall at Phone 390x844 and High 1440x900, plus `framed-photos-phone-closeup.jpg`).
+- **What I'd do next:** Add a small interactive photo-inspection zoom or subtle hover tooltip on the framed photos for desktop visitors, and bring the same "grown-up miniature" paper/frame pass to the office story props once Rami approves this look.

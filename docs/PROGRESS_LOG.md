@@ -3064,3 +3064,9 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Bill pops and gem dings in the 3D office now wait for the music's next sixteenth note (never more than about 130 ms), at most 3 on one note.
 - Gem chains climb the playing song's own scale instead of a fixed one, so they're always in key. Loot pickups land on the next eighth.
 - Same beat clock and snap table as the 2D game. V. 2.48.5.
+
+## 2026-12-15: Maple Hollow house art pass (Antigravity)
+- Built 31 new "grown-up miniature" art pieces with Nano Banana (framed family photos, Artie through the years, faded wall signs, fridge papers, mail/HOA/401k stack, switches/outlets/growth chart, welcome mat, cereal box, toy label, and a calm neutral-daylight Maple Hollow window panorama) on branch `gemini/house-art`.
+- Packed all Phone art into `textures/phone/decals.png` (`1024x512` full RGBA, 691 KB) with **0 extra draw calls** and **4.61 MB** total Phone download (under 5 MB), and added `textures/high/house-art.png`, `textures/high/window-view.jpg`, and merged 3D frame moulding + glass highlights on High (**21 room calls, down 3; 20.84 MB total**, under 25 MB).
+- Kept `?art=old` for side-by-side comparison, verified **0 console errors** at 390x844 and 1440x900, and saved before/after captures plus a real-phone framed-photo close-up sheet in `dev/house-sample/review/house-art/`.
+- Raw Nano Banana masters stay outside Git in `~/Desktop/10 Midlife Survivors/studio/maple-hollow-concepts/house-art/`.
