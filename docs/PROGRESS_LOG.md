@@ -3158,7 +3158,11 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Bosses and completed errands open a Holiday Bonus. Choose each upgrade. The pause screen reports permanent upgrades.
 - Fixed invisible enemies after a boss, offscreen boss damage and missing speed bonuses. Waiting for Rami to play before Group B.
 
-## 2026-12-16 · Codex · Office review build 421
+## Dec 16: the Coach's grip and desktop detail (Claude, Rami)
+- On High (desktop) the Soccer Dad is now the detailed master model. Phones keep the light one, with smoother shading.
+- He holds the mug in curled fingers. The mug was attached at the old Coach's hand position, with the new hand left open.
+- Draft pull request only. Next: Rami looks at him on desktop and phone.
+## 2026-12-16 · Codex · Office review build 422 (2.55.4)
 - Restored Office exploration, map, Space, camera pan, intro cards and server secrets on codex/office-extras.
 - Added the local [playtest desk](../dev/play-3d/review/office/index.html) with first-boss, pose and effects rehearsals. Sample upgrades are synthetic.
 - Checked the pack, gift, deck and damage path. The ordinary scripted run ended at level 5. A deck simulation covers later choices.

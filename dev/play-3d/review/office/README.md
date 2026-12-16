@@ -1,4 +1,4 @@
-# Artie in the Office | Dec 16 · 2.55.3 · build 421
+# Artie in the Office | Dec 16 · 2.55.4 · build 422
 
 [Play first](http://127.0.0.1:8347/dev/play-3d/?nostats=1&save=fresh&lab=1&seed=1216&hero=artie&spot=map&boss=performanceReview&give=coffee:5&packAt=1.6) · [Review desk and two-minute route](http://127.0.0.1:8347/dev/play-3d/review/office/). From the repo root use `python3 -m http.server 8347 --bind 127.0.0.1`. Three.js loads from cdnjs. Use a fresh browser context for tests. Local rehearsal mode uses memory. Named takes use only office.rehearsals.v1.
 

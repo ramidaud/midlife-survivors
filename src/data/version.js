@@ -2,19 +2,27 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.3",
-  displayVersion: "V. 2.55.3",
+  version: "2.55.4",
+  displayVersion: "V. 2.55.4",
   lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 421,
+  build: 422,
   changelog: [
     {
-      ver: "V. 2.55.3", date: "Dec 16, 2026", title: "Facilities has a ticket", where: "3D office",
+      ver: "V. 2.55.4", date: "Dec 16, 2026", title: "Facilities has a ticket", where: "3D office",
       teaser: "There was a note on that cable.",
       highlights: [
         "Find the lobby map, press Space to pause and look around with IJKL or the right stick.",
         "Smash office supplies and find the secret route out of the server room.",
         "Gems hang in the air for a beat before the fanny pack reels them in."
+      ]
+    },
+    {
+      ver: "V. 2.55.3", date: "Dec 16, 2026", title: "A Better Grip", where: "3D office",
+      teaser: "The Soccer Dad finally holds his coffee.",
+      highlights: [
+        "The Soccer Dad holds his mug in his fist now, instead of letting it hover next to his hand.",
+        "On desktop he is drawn in much finer detail."
       ]
     },
     {
