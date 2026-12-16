@@ -9,6 +9,15 @@
 //   'donut' Late-Night Donut's roll
 // sheet: the 2D sprite sheets, newest first. frames x rows of size px.
 // Exact magenta (#FF00FF) is cleared, like the 2D game does.
+// Dec 16: the Meshy heroes share one clip set: [Phone clip, High clip].
+const MESHY_MOTIONS = [
+  { id: 'walk', label: 'Walk', clips: ['Walking', 'Walking'], sheet: 'walk' },
+  { id: 'jog', label: 'Run', clips: ['Running', 'Running'], sheet: 'walk', sheetSpeed: 1.4 },
+  { id: 'idle', label: 'Idle', clips: ['Idle', 'Idle'], sheet: 'idle' },
+  { id: 'hurt', label: 'Hurt', clips: ['Hurt', 'Hurt'], sheet: 'idle', flash: true },
+  { id: 'level', label: 'Level-up', clips: ['Level-up', 'Level-up'], sheet: 'idle' },
+  { id: 'faces', label: 'Expressions', clips: ['Expressions', 'Expressions'], sheet: 'idle' }
+];
 window.CAST = [
   {
     id: 'artie', name: 'Artie', short: 'Artie', role: 'The 9-to-5er (hero)', kind: 'artie',
@@ -76,6 +85,62 @@ window.CAST = [
       { label: 'Motion review', href: '../stress-3d/artie.html' },
       { label: 'See it in the run', href: '../play-3d/?title=0' }
     ]
+  },
+  {
+    id: 'coach', name: 'Dale (Coach)', short: 'Coach', role: 'The Soccer Dad (hero)', kind: 'artie', meshy: true,
+    status: 'Meshy model (Codex V5, approved Dec 15). In the 3D run from the title lineup. Jog and Sprint reuse Running, the show-off is Celebrate.',
+    models: [
+      { label: 'Phone', url: '../play-3d/models/heroes/phone/coach.glb' },
+      { label: 'High', url: '../play-3d/models/heroes/high/coach.glb' }
+    ],
+    motions: MESHY_MOTIONS,
+    sheet: {
+      size: [56, 60], frames: 8, ms: 100, rows: { walk: 3, idle: 4 },
+      versions: [{ label: '2D', url: '../../assets/characters/soccer-dad-walk-56x60-v5.png', note: 'In the 2D game now' }]
+    },
+    links: [{ label: 'Play as Coach', href: '../play-3d/?title=0&hero=coach' }]
+  },
+  {
+    id: 'grad', name: 'Marisol (Grad Student)', short: 'Grad', role: 'The Grad Student at 45 (hero)', kind: 'artie', meshy: true,
+    status: 'Meshy model (Codex V5, approved Dec 15). In the 3D run from the title lineup. Jog and Sprint reuse Running, the show-off is Celebrate.',
+    models: [
+      { label: 'Phone', url: '../play-3d/models/heroes/phone/grad-student.glb' },
+      { label: 'High', url: '../play-3d/models/heroes/high/grad-student.glb' }
+    ],
+    motions: MESHY_MOTIONS,
+    sheet: {
+      size: [56, 60], frames: 8, ms: 100, rows: { walk: 3, idle: 4 },
+      versions: [{ label: '2D', url: '../../assets/characters/grad-student-walk-56x60-v5.png', note: 'In the 2D game now' }]
+    },
+    links: [{ label: 'Play as Grad', href: '../play-3d/?title=0&hero=grad-student' }]
+  },
+  {
+    id: 'ben', name: 'Ben', short: 'Ben', role: 'The Coldwar Cowboy (hero)', kind: 'artie', meshy: true,
+    status: 'Meshy model (Codex V5, approved Dec 15). In the 3D run from the title lineup. Jog and Sprint reuse Running, the show-off is Celebrate.',
+    models: [
+      { label: 'Phone', url: '../play-3d/models/heroes/phone/ben.glb' },
+      { label: 'High', url: '../play-3d/models/heroes/high/ben.glb' }
+    ],
+    motions: MESHY_MOTIONS,
+    sheet: {
+      size: [56, 60], frames: 8, ms: 100, rows: { walk: 3, idle: 4 },
+      versions: [{ label: '2D', url: '../../assets/characters/cold-war-cowboy-walk-56x60-v6.png', note: 'In the 2D game now' }]
+    },
+    links: [{ label: 'Play as Ben', href: '../play-3d/?title=0&hero=ben' }]
+  },
+  {
+    id: 'artie-meshy', name: 'Artie (Meshy)', short: 'Artie M', role: 'The 9-to-5er, Meshy version', kind: 'artie', meshy: true,
+    status: 'Meshy Artie (Codex V5, approved Dec 15). Try it in the run with ?hero=artie. The classic rig stays the default until Rami picks.',
+    models: [
+      { label: 'Phone', url: '../play-3d/models/heroes/phone/artie.glb' },
+      { label: 'High', url: '../play-3d/models/heroes/high/artie.glb' }
+    ],
+    motions: MESHY_MOTIONS,
+    sheet: {
+      size: [56, 60], frames: 8, ms: 100, rows: { walk: 3, idle: 4 },
+      versions: [{ label: '2D', url: '../../assets/characters/office-worker-walk-56x60-v5.png', note: 'In the 2D game now' }]
+    },
+    links: [{ label: 'Play as Artie M', href: '../play-3d/?title=0&hero=artie' }]
   },
   {
     id: 'bill', name: 'Swarm Bill', short: 'Bill', role: 'The first crowd', kind: 'bill', game: 'bill',
@@ -190,3 +255,5 @@ window.CAST = [
     links: [{ label: 'See it in the run', href: '../play-3d/?title=0&age=45' }]
   }
 ];
+// The Meshy heroes use the same ARKit face names as Artie's close-up rig.
+for (const e of CAST) if (e.meshy) { e.expressions = CAST[0].expressions; e.blink = { eyeBlinkLeft: 1, eyeBlinkRight: 1 }; }

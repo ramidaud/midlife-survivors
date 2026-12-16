@@ -1,6 +1,6 @@
 // Step 8. One RAF, room and renderer. The run camera remains the authoritative
 // endpoint, including wall clamping, zoom, alternate lenses and live resizes.
-function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill}){
+function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,heroes}){
   const T=THREE,{scene,camera:game}=room;
   const app=document.querySelector('#title'),hud=document.querySelector('#hud');
   const shutter=document.querySelector('#shutter');
@@ -45,8 +45,17 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   let mode='',time=0,t=0,mouseX=0,mouseY=0,cheer=0,quality,double,loading;
   const opening=[],empty=[];
   let diag=false,land,menu,first,lights=[],last=0;
-  const head=rig.root.getObjectByName('mixamorigHead'),baseHead=new T.Quaternion();
-  let posed=false,space=.33,center=.5;
+  const findHead=()=>rig.root.getObjectByName('mixamorigHead')||rig.root.getObjectByName('Head');
+  let head=findHead();const baseHead=new T.Quaternion();
+  // Dec 16: the lineup swaps the hero model. Put the old head back, aim the new one.
+  // The close-up v07 double belongs to the classic Artie rig only.
+  rig.onSwap?.(()=>{
+    if(posed){head.quaternion.copy(baseHead);posed=false;}
+    head=findHead();
+    if(!rig.classic)double?.(false,0);
+    else loadDouble();
+  });
+  let posed=false,space=.33,center=.5,ready=true,picking=Promise.resolve(true);
   function measure(){
     if(!app.classList.contains('on'))return;
     const top=app.querySelector('#brand'),picker=app.querySelector('#picker');
@@ -85,7 +94,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     if(mode)loadDouble();
   }
   function loadDouble(){
-    if(quality==='high'&&!loading&&!double){
+    if(quality==='high'&&rig.classic&&!loading&&!double){
       loading=true;
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         loading=loader.loadAsync('models/artie-closeup.glb').then(g=>{
@@ -130,7 +139,18 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   const api={
     get busy(){return mode!=='loop';},
     punch,replay,skip(){if(mode==='intro')phase('loop');},
-    pick:set.pick,cheer(){if(!set.stand.visible&&!cheer){rig.play('Level-up');cheer=rig.duration;}},
+    // Dec 16: show the real hero. The cardboard card only covers the download.
+    pick(i){
+      if(heroes.pick===i&&ready){set.pick(null);return picking;}
+      ready=false;set.pick(HEROES_3D[i].label||'ARTIE');
+      return picking=heroes.use(i).then(ok=>{
+        if(ok){ready=true;set.pick(null);}
+        return ok;
+      },e=>{console.warn('Hero model unavailable',e);return false;});
+    },
+    ready(i){return ready&&heroes.pick===i;},
+    get current(){return heroes.pick;},
+    cheer(){if(!set.stand.visible&&!cheer){rig.play('Level-up');cheer=rig.duration;}},
     hit(x,y){
       v.set(start.x,.95,start.z).project(camera);
       return Math.abs(x-(1+v.x)*innerWidth/2)<innerHeight*.115&&Math.abs(y-(1-v.y)*innerHeight/2)<innerHeight*.18;
@@ -288,7 +308,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     // Large monitors can keep even the gameplay hero above 200 CSS px.
     // In that case finish the pose-matched swap near the end of the crane.
     const pixels=size*Math.cos(k*OFFICE.view.elevation*Math.PI/180);
-    double?.(quality==='high'&&pixels>200&&k<.91,lift);
+    if(rig.classic)double?.(quality==='high'&&pixels>200&&k<.91,lift);
     // The waiting crowd rushes the light and dissolves as the campus
     // comes up. The real first Bill advances out from behind the wall.
     const fade=smooth(k,.26,.55);

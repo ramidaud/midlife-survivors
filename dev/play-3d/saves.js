@@ -71,6 +71,7 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
     for(const k of SHIFT_WEAPONS)h[k]=!!hero[k];
     for(const k of SHIFT_MORE)h[k]=typeof hero[k]==='number'?hero[k]:!!hero[k];
     h.seniorityDmg=hero.seniorityDmg||1;h.kills=hero.kills;
+    h.who=hero.who; // Dec 16: which hero worked this shift (optional, older saves resume as The 9-to-5er)
     run.save(out.run);career.saveShift(out.shift);loot.save(out.loot);
     getDeck().save(out.deck,out.promoting);
     try{

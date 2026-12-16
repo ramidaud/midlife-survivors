@@ -44,6 +44,8 @@ Things only Rami can do. Claude adds items as they come up and checks them off w
 - [x] Dale's Breakaway in the 2D game (V2.48.0)
 - [ ] Rami: play the Soccer Dad and run in straight lines. Too fast? Too easy to bump through? Funny?
 - [ ] Next habit (one at a time): Artie's Clocked In, Marisol's Office Hours, or Ben's gadgets
+- [x] The four Meshy heroes in the 3D game: title lineup, Phone and High, own Dad Joke voices (V2.51.0, Dec 16)
+- [ ] Rami: pick a hero on the 3D title and play a shift. Which Artie stays, classic or Meshy (`?hero=artie`)?
 
 **From the Nov 14 drive (Rami by voice)**
 - [ ] "Talk about it" button on each memo, linking to Substack comments and Discord (no on-page comments yet)

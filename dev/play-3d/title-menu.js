@@ -71,7 +71,7 @@ function titleMenu(app, stage, prefs) {
     restart:()=>['HR','Start over?',`<p>Your shift at ${Math.floor(saved.run.age)} will be lost.</p>
       <div class="actions"><button class="btn secondary" id="replace-shift">START OVER</button>
       <button class="btn primary" id="keep-shift">KEEP IT</button></div>`],
-    preview:()=>['HR','Stand-in only','This employee is coming soon. Pick The 9-to-5er to start a shift.']
+    preview:()=>['HR','Still on the way in','This employee is still badging in. Check your connection, then try again.']
   };
   function open(id,from){
     if(sheet.hidden)source=from;
@@ -95,12 +95,11 @@ function titleMenu(app, stage, prefs) {
   ];
   function pick(dir){
     employee=(employee+dir+crew.length)%crew.length;
-    const [name,line,label]=crew[employee];
+    const [name,line]=crew[employee];
     $('#h-code').textContent='EMPLOYEE '+(employee+1)+' OF 4';
     $('#h-name').textContent=name;$('#h-line').textContent=line;
     all('.dots i').forEach((dot,i)=>dot.classList.toggle('on',employee===i));
-    $('.punch-label').textContent=employee?'PREVIEW':'PUNCH IN';
-    stage.pick(label);
+    return stage.pick(employee); // Dec 16: every employee can work a shift now
   }
   let start;
   app.addEventListener('pointerdown',e=>{
@@ -123,11 +122,15 @@ function titleMenu(app, stage, prefs) {
     else if(b.dataset.sheet)open(b.dataset.sheet,b);
     else if(b.dataset.replay){close();stage.replay(b.dataset.replay);} // Floor 40 rotation
     else if(b.id==='replay'){close();stage.replay();}
-    else if(b.id==='continue'&&saved){if(employee)pick(-employee);stage.punch(saved);}
+    else if(b.id==='continue'&&saved){
+      // Resume with the hero who worked the shift (older saves: The 9-to-5er).
+      const who=Math.max(0,HEROES_3D.findIndex(h=>h.id===saved.hero.who));
+      pick(who-employee).then(ok=>ok?stage.punch(saved):open('preview',b));
+    }
     else if(b.id==='keep-shift')close();
     else if(b.id==='replace-shift'){close();stage.punch();}
     else if(b.matches('.arrow'))pick(b.matches('.prev')?-1:1);
-    else if(b===punch)employee?open('preview',b):saved?open('restart',b):stage.punch();
+    else if(b===punch)!stage.ready(employee)?open('preview',b):saved?open('restart',b):stage.punch();
   });
   function control(key){
     if(stage.busy){stage.skip();return;}
@@ -137,6 +140,6 @@ function titleMenu(app, stage, prefs) {
     const list=all((sheet.hidden?'':'#sheet ')+':is(button:not(:disabled),a,.record)').filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
     list[(list.indexOf(document.activeElement)+Math.sign(key)+list.length)%list.length]?.focus();
   }
-  return {control,refresh,close,reset(){close();pick(-employee);},
+  return {control,refresh,close,reset(){close();pick(stage.current-employee);},
     useCareer(c,store){career=c;saves=store;refresh();}};
 }
