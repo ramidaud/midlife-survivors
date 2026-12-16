@@ -352,3 +352,12 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
   border:var(--ms-space-2) solid transparent;border-top-color:var(--ms-bg)}
 #joke.pop{animation:joke-in var(--ms-base) var(--ms-ease-reward)}
 @keyframes joke-in{from{transform:translateX(-50%) scale(.6);opacity:0}}
+/* Step 13: the boss health bar under the HUD (a Chip: plate, paper edge, name in Silkscreen). */
+#bossbar{align-self:center;width:min(100%,26rem);margin-top:var(--ms-space-1);display:flex;flex-direction:column;gap:var(--ms-space-1);
+  background:var(--ms-plate);border:var(--ms-border-w) solid var(--ms-paper);border-radius:var(--ms-radius-l);box-shadow:var(--ms-shadow-button);
+  padding:var(--ms-space-1) var(--ms-space-3) var(--ms-space-2);pointer-events:none}
+#bossbar b{font:var(--ms-label-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-paper);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bossbar span{display:block;height:var(--ms-space-2);background:var(--ms-bg);border-radius:var(--ms-radius-s);overflow:hidden}
+#bossbar i{display:block;height:100%;transform-origin:left;background:var(--ms-paper);transition:transform var(--ms-fast) var(--ms-ease)}
+#bossbar.low{border-color:var(--ms-danger)}#bossbar.low i{background:var(--ms-danger)}
+#bossbar[hidden]{display:none}

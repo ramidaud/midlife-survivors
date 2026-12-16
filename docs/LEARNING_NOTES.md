@@ -975,3 +975,7 @@ Web Audio lets the game say "play this at 12.375 seconds" instead of "play this 
 
 ## A sequencer (Dec 15, beat audio step 6)
 A sequencer is a loop of 16 slots (one bar of sixteenth notes) where each instrument says "play me on slots 1 and 9" and so on. The Office Band is one: every 25 ms it looks 0.4 s ahead on the beat clock and books whatever falls in that window. Each layer also has an age, so the same loop gets fuller as the run goes on, the way the office gets busier.
+
+## A state machine (Dec 16, office bosses in 3D)
+A boss is always in exactly one "state": chasing, warning (the telegraph), attacking, recovering or dizzy. Each state has its own small rule for what to do this frame and one or two ways out of it, like "when the warning time runs out, start the charge" or "if the charge hits a wall, go dizzy". That's a state machine. It keeps a fight readable for the player, because the boss can never charge without warning first, and it keeps the code small, because each state only worries about itself.
+

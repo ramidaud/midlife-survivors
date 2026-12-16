@@ -392,6 +392,14 @@ window.createDefeats = function(room) {
     emit(pools.stamp,b.x,0,b.z,0,0,0,now+mix.stamp-mix.pop,mix.ink,
       count>10 ? .72 : 1,Math.random(),C.stampInk);
   }
+  // Step 13: a boss defeat is the Bill payoff, bigger: a wide paper burst and a big PAID stamp.
+  function bossBurst(x,z,second) {
+    const b={x,z,fee:false,size:3,face:0};
+    burstPaper(b,second?14:26,second?.9:1.3);
+    burstPuff(b,second?5:10,.24,1.4);
+    if (!second) emit(pools.stamp,x,0,z,0,0,0,now+mix.stamp,mix.ink*1.6,2.1,Math.random(),C.stampInk);
+    pop(second?2:4);
+  }
   function burstPaper(b, n, power) {
     power = power || 1;
     for (let k = 0; k < n; k++) {
@@ -482,7 +490,7 @@ window.createDefeats = function(room) {
   }
   const api={get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
     get voice(){return {from:clipFrom,until:clipUntil};},   // step 5: when a Dad Joke is being spoken, so the music can dip
-    leave,pickup,promote,sound,ring, fragment, audioInit, pop, ding, defeat, finish, clip, hush, whoomp, tick(dt) {
+    leave,pickup,promote,sound,ring, fragment, bossBurst, audioInit, pop, ding, defeat, finish, clip, hush, whoomp, tick(dt) {
     uTime.value = now += dt;
     if (reactions) {
       reactions.tick(dt);

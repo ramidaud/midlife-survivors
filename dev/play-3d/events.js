@@ -43,8 +43,8 @@ window.createMessageRouter=function(){
       }
       display();
     },
-    alarm(event,now){
-      if(alarmUntil && now<alarmUntil+1.2)return;
+    alarm(event,now,force){
+      if(!force&&alarmUntil && now<alarmUntil+1.2)return; // step 13: a boss's intro and first attack always show
       headline.firstElementChild.textContent=event.badge;
       headline.lastElementChild.textContent=event.text;
       headline.hidden=false;alarmUntil=now+4.5;

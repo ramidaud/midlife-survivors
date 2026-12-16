@@ -269,6 +269,14 @@
     open(tier){ui.gift(tier,deck);}
   });
   run.router.birthday=loot.birthday;
+  // Step 13: the office bosses (bosses.js). They borrow a Bill slot, so weapons and the gift card drop just work.
+  const bosses=createBosses({room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve:career.achieve,params,test,
+    getQuality:()=>quality,view:()=>({cx,cz}),
+    visible(b){
+      const dx=b.px-cx,dz=b.pz-cz;
+      const y=(dz-dx)*S*sin+(body.hero*.44-body.bill*b.size*.5)*cos;
+      return Math.abs((dx+dz)*S)<=camera.right*.92&&Math.abs(y)<=camera.top*.92;
+    }});
   const saves=createShiftSave({params,hero,run,career,loot,getDeck:()=>deck});
   const jogFree=params.get('dev')==='1';
   function punchIn(saved){
@@ -279,6 +287,7 @@
     hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
     deck=createDeck(hero,params,m);
     saves.start(saved);
+    bosses.begin(!!saved);
     if(saved){
       elapsed=run.seconds;
       weapons.reset();rig.tick(hero,0,false);aim(10);
@@ -375,7 +384,7 @@
     for (let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
       if (!b.dying || b.t<b.popAt) continue;
-      effects.finish(b,popped);
+      if (b.isBoss) bosses.finish(b); else effects.finish(b,popped);
       if(!test&&!preview)hero.kills.push(hero.clock); // show-off kill count
       drop(b,dt,0,0);
       if(!test&&!preview){
@@ -578,7 +587,7 @@
     if (run.tick(activeSeconds,spawnBill)) {showChoices(true);return;}
     loot.tick(activeSeconds);
     if(!ui.running)return;
-    crowd.chase(dt); combat(dt);
+    crowd.chase(dt); bosses.tick(dt); combat(dt);
     // In the mixed stress test replace dashes that leave the camera, so
     // offscreen phones cannot quietly thin out the benchmark.
     if (stressPhones) {
@@ -696,7 +705,7 @@
       ui.poll();
       const active=ui.running;
       // Power-up slow motion runs the whole world's clock slower for a moment.
-      if (active) {const k=power.scale();power.tick(dt,hero);simulate(dt*k,ms/1000*k);}
+      if (active) {const k=power.scale()*bosses.scale();power.tick(dt,hero);simulate(dt*k,ms/1000*k);}
       else if (!ui.animate(dt)) {
         jokes.hush(); // a sheet is open: a joke still talking stops, like the 2D game
         perf.pause(now); dropFrom=0; // A sheet is open: this time isn't play, so it can't lower the fps sample.
@@ -735,7 +744,7 @@
   let contextLosses=0;
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
-  window.PLAY={music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

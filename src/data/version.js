@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.48.9",
-  displayVersion: "V. 2.48.9",
-  lastUpdated: "Dec 15, 2026",
+  version: "2.49.0",
+  displayVersion: "V. 2.49.0",
+  lastUpdated: "Dec 16, 2026",
   codename: "Version Two",
-  build: 408,
+  build: 409,
   changelog: [
+    {
+      ver: "V. 2.49.0", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
+      teaser: "HR would like a quick word. So would your new manager.",
+      highlights: [
+        "The first two office bosses walk into the 3D game: The Performance Review at 45 and Your New Boss (Age 26) at 48.",
+        "Each one warns you on the floor first, then charges or dashes down the lane. A health bar sits under the HUD while they're up.",
+        "Beat one and it crumples in a short slow-motion beat, then leaves a gift card on its stand. Your New Boss also drops his spare energy drink."
+      ]
+    },
     {
       ver: "V. 2.48.9", date: "Dec 16, 2026", title: "Version Two", where: "3D office",
       teaser: "The drywall finally notices it's being punched.",

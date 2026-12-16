@@ -11,6 +11,8 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   let elapsedOffset=0,slowUntil=0,nextBirthday=41;
   let age=start, seconds=0, paid=0, next=0, wave=0;
   let ledger=createLedger(start,hero);
+  // Step 13: while a boss is up the swarm thins (its BOSS_ATTACKS swarm block), events wait.
+  let hold=null, bosses=null;
   function curve(table) {
     for (let i=1;i<table.length;i++) {
       const a=table[i-1],b=table[i];
@@ -27,7 +29,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     let total=0;
     for (let i=0;i<mix.length;i++) total+=mix[i][1];
     let ticket=Math.random()*total;
-    for (let i=0;i<mix.length;i++) if ((ticket-=mix[i][1])<=0) return mix[i][0];
+    for (let i=0;i<mix.length;i++) if ((ticket-=mix[i][1])<=0) return hold&&hold.pauseKinds.includes(mix[i][0]) ? 'bill' : mix[i][0];
     return 'bill';
   }
   function init(b,kind) {
@@ -103,6 +105,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     age=value; wave=0; updateWave();
     for (let i=0;i<bills.length;i++) {
       const b=bills[i],kind=age===44 && i%3===0 ? 'lateFee' : roll();
+      if (b.isBoss) continue;
       if (room.free(b.x,b.z,body.billRadius*OFFICE[kind].size/OFFICE.bill.size)) spawn(b,kind);
       else init(b,'bill');
     }
@@ -144,7 +147,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     const birthday=Math.max(0,(overdue.overdueEarlyUntilAge-age)*secondsPerYear/rate);
     for (let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
-      if (b.dying) continue;
+      if (b.dying || b.isBoss) continue;
       if (mixed) {
         // Recycle completed dashes for sustained stress without changing real waves.
         if (b.kind==='spamCall' && b.spent) init(b,b.kind);
@@ -165,16 +168,20 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     if (test) return false;
     swarms.tick(seconds);
     if (elapsedOffset+seconds*rate>=nextEvent) {
-      nextEvent=elapsedOffset+seconds*rate+curve(I.eventEveryMsByAge)/1000;
-      swarms.fire(age,seconds,spawnBill,reserve.length);
+      // A held swarm checks again every 5 s (MSG_PACING.swarmRetryMs).
+      if (hold && hold.pauseEvents) nextEvent=elapsedOffset+seconds*rate+5;
+      else {
+        nextEvent=elapsedOffset+seconds*rate+curve(I.eventEveryMsByAge)/1000;
+        swarms.fire(age,seconds,spawnBill,reserve.length);
+      }
     }
     if (seconds<next) return false;
     const cur=waves[wave], after=waves[wave+1], levels=hero.level-1;
     const blend=(age-cur.minAge)/(after.minAge-cur.minAge);
-    const delay=cur.everyMs+(after.everyMs-cur.everyMs)*blend;
+    const delay=(cur.everyMs+(after.everyMs-cur.everyMs)*blend)*(hold ? hold.spawnDelayMult : 1);
     next=Math.max(next,seconds-dt)+Math.round(delay*Math.max(.45,1-levels*I.spawnFasterPerLevel))/1000;
-    const cap=Math.round(curve(I.maxOnScreenByAge));
-    const pack=Math.round(curve(I.packSizeByAge))+Math.floor(levels*I.packPerLevel);
+    const cap=Math.round(curve(I.maxOnScreenByAge)*(hold ? hold.maxOnScreenMult : 1));
+    const pack=Math.max(1,Math.round((Math.round(curve(I.packSizeByAge))+Math.floor(levels*I.packPerLevel))*(hold ? hold.packSizeMult : 1)));
     let anchor;
     for (let i=0;i<pack && bills.length<cap;i++) {
       if (!anchor) anchor=spawnBill(false);
@@ -188,6 +195,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     Object.assign(out,{start,age,endAge,seconds,elapsed:elapsedOffset+seconds*rate,paid,
       next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent});
     ledger.save(out.ledger);doors.save(out.doors);out.swarms=swarms.save();
+    if (bosses) out.bosses=bosses.save();
   }
   function restore(s){
     ({start,age,endAge,seconds,paid,next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent}=s);
@@ -195,12 +203,15 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     elapsedOffset=s.elapsed-seconds*rate;
     ledger=createLedger(start,hero);ledger.restore(s.ledger);
     doors.restore(s.doors,age);swarms.restore(s.swarms);
+    if (bosses) bosses.restore(s.bosses,age);
   }
   function repopulate(spawnBill){
     const pack=Math.round(curve(I.packSizeByAge))+Math.floor((hero.level-1)*I.packPerLevel);
     for(let i=0;i<pack;i++)spawnBill(false,roll());
   }
-  return {save,restore,repopulate,router,get ledger(){return ledger;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
+  return {save,restore,repopulate,router,
+    attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, get start(){return start;},
+   get ledger(){return ledger;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
     get seconds(){return seconds;},get paid(){return paid;},
     get score(){return Math.round((age-start)*1000+points+5*(ledger.total+ledger.tapered)+(hero.score||0)+(age>=endAge?25000:0));},
     result(killer){
@@ -209,7 +220,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       return jokes ? OFFICE[killer].name+' · '+jokes[Math.floor(Math.random()*jokes.length)] : 'You clocked out early.';
     },
     reset(){
-      router.reset();elapsedOffset=0;nextBirthday=41;
+      router.reset();elapsedOffset=0;nextBirthday=41;hold=null;if(bosses)bosses.reset();
       age=start=40; ledger=createLedger(start,hero); seconds=paid=next=wave=slowUntil=points=yearPaid=0; year=-1;
       doors=createDoorStories(room,crowd,hero,start,test,diag,router);
       swarms=createSwarms(room,hero,router,achieve);
