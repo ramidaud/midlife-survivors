@@ -79,11 +79,17 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   // Desk film uses the normal loop underneath a skippable, inline layer.
   let deskFilm,film,settle=1,handoff=null,openingsMod=null,activeOpening='desk-codex'; // Floor 40 rotation
   const test=params.get('intro')==='zoom-test'&&params.get('diag')!=='1';
+  let deskCast;
   async function load(q){
     if(q==='high')loader.setMeshoptDecoder(MeshoptDecoder);
     quality=q;
     if(!mode&&params.get('title')==='0'&&params.get('diag')!=='1'&&!saves.read())return;
     await set.load(q);
+    if(!test&&!deskCast&&params.get('diag')!=='1'&&params.get('cast')!=='old'){
+      const {villains}=await import('./opening-rigs.js');
+      deskCast=villains(room,crowd,[{id:0,size:.68},{id:2,size:.72}]);
+      deskCast.show(false);
+    }
     // Floor 40 rotation: load openings list + player unless diag/bills/payoff suppresses intros.
     const reel=params.get('intro');
     if(!mode&&params.get('diag')!=='1'&&!params.has('bills')&&params.get('payoff')!=='1'){
@@ -148,10 +154,10 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   const api={
     get busy(){return mode!=='loop';},
     punch,replay,skip(){if(mode==='intro')phase('loop');},
-    // Dec 16: show the real hero. The cardboard card only covers the download.
+    // Dec 16: keep the previous rig in place while the next model loads.
     pick(i){
       if(heroes.pick===i&&ready){set.pick(null);return picking;}
-      ready=false;set.pick(HEROES_3D[i].label||'ARTIE');
+      ready=false;set.pick(null);
       return picking=heroes.use(i).then(ok=>{
         if(ok){ready=true;set.pick(null);}
         return ok;
@@ -187,7 +193,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     else{
       // Floor 40 rotation: first launch plays desk-codex, then rotates daily via openings.js.
       // Reading localStorage itself can throw where storage is blocked.
-      let store=null;try{store=localStorage;}catch{}
+      let store=null;if(params.get('save')!=='fresh')try{store=localStorage;}catch{}
       const pick=openingsMod?openingsMod.resolveOpening(params,store,diag,proof):null;
       if(pick)activeOpening=pick.id;
       phase(!diag&&(pick||proof)?'intro':'loop',pick?.id);
@@ -198,6 +204,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     if(posed){head.quaternion.copy(baseHead);posed=false;}
   }
   function leave(){
+    deskCast?.show(false);
     if(film){film.dispose();film=null;}
     if(first)first.pz=first.z;
     extras(true);furniture(1);restore();double?.(false,0);
@@ -333,6 +340,8 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       batch.material.opacity=fade===1?1:1-fade;
       batch.castShadow=fade<.5;
     }
+    const onDesk=deskCast&&!film&&mode==='loop';
+    deskCast?.show(!!onDesk);
     if(fade===1){
       if(first){
         first.pz=first.z-1.3*(1-smooth(k,.55,1));
@@ -345,7 +354,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     }
     view.length=0;
     for(let i=0;i<crowdSize;i++){
-      const b=cast[i];view.push(b);
+      const b=cast[i];
       const surge=1+.064*Math.sin(t*1.6+i*3)-.28*smooth(progress,0,.41);
       const f=smooth(k,.12,.48);
       b.px=start.x+b.x*surge;
@@ -353,6 +362,14 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       b.phase=(b.phase+dt*(.64+.07*(i%4)+k))%1;
       b.face=mix(-Math.sign(b.x)*.29,Math.atan2(-b.x,-b.z),f);
       b.stageTint=mix(i<4 ? .49 : .32,1,smooth(k,.05,.6));
+      if(onDesk&&(i===0||i===3)){
+        const donut=i===3;
+        const x=donut ? .2 : -.69,z=.35;
+        const pose={...b,id:donut?2:0,table:.96,roll:0,stageTint:.91,
+          px:start.x-.91+x*Math.cos(.27)+z*Math.sin(.27),
+          pz:start.z-2.32-x*Math.sin(.27)+z*Math.cos(.27)};
+        deskCast.pose(pose,donut?1:0,prefs.motion?0:Math.sin(t*(donut?3.7:2.3)+i));
+      }else view.push(b);
     }
     D.titleCast=view;
     return true;

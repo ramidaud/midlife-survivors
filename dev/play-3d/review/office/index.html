@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Office | Playtest desk</title>
+<style>
+@font-face{font-family:Pixel;src:url(../../Silkscreen-Regular.ttf)}
+@font-face{font-family:Read;src:url(../../atkinson-hyperlegible-latin-400-normal.woff2)}
+*{box-sizing:border-box}body{margin:auto;max-width:1140px;padding:4vw 4vw 8vw;background:#151b31;color:#faf1d9;font:18px/1.44 Read,sans-serif}
+h1,h2,strong,summary{font-family:Pixel,monospace;font-weight:400;line-height:1.2}h1{font-size:clamp(32px,5vw,68px);margin:.2em 0}h2,summary{font-size:23px;margin:2em 0 .7em}strong,small,a{color:#8ed2c5}a{padding:4px 0}a:hover{color:white}
+.button,button{display:inline-block;background:#91d0ba;color:#141a30;padding:12px 16px;border:0;font:16px Pixel;border-radius:5px;text-decoration:none;cursor:pointer}
+.button:hover,button:hover{background:#fff1d3;color:#141a30}select,input{padding:8px;max-width:100%;font:inherit;color:inherit;background:#262e48;border:1px solid #697da0;border-radius:4px}
+p{max-width:76ch}section,details{border-top:1px solid #455173;margin-top:32px}img,video{width:100%;display:block;border-radius:5px}
+.row,.labels,form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.labels{text-align:center;color:#9edbc4;margin:14px 0 6px;font-weight:bold;font-size:clamp(13px,2vw,18px)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}label{display:flex;flex-direction:column;font-size:15px;gap:4px}
+figure{margin:0}figcaption{margin:8px 0 14px;font-size:16px}nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0}summary{cursor:pointer}table{font-size:16px;border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #455173;text-align:left;padding:9px 5px}code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:680px){.row,form{grid-template-columns:1fr 1fr}body{font-size:16px}.two{grid-template-columns:1fr}button{font-size:13px}}
+</style>
+<strong>HR / December 16 · Internal playtest</strong>
+<h1>Artie’s annual review</h1>
+<nav><a class="button" href="../../?nostats=1&save=fresh&lab=1&seed=1216&hero=artie&spot=map&boss=performanceReview&give=coffee:5&packAt=1.6">Play the first boss</a>
+<a href="#lab">Playground</a><a href="#pack">Compare pickups</a><a href="#report">Test results</a></nav>
+<p>The rehearsal starts a clean, temporary shift with upgraded coffee, the lobby map and a scheduled pack. Your career stays separate. The boss arrives at three seconds of play. Space pauses the clock.</p>
+<div class="row" id="sequence"></div>
+<p><b>Two-minute route.</b> Pause to check benefits. Resume and watch the pack. Pick a perk if offered. Sidestep the clipboard’s line, let coffee finish the job, scratch the bonus and choose an owned upgrade. Cash it in and keep walking. Use M for the floor plan, IJKL or the right stick to look around.</p>
+<nav><a href="../../?nostats=1&save=fresh&hero=artie">Ordinary clean start</a><a href="../../?nostats=1&save=fresh&lab=1&hero=artie&profile=sample&spot=map&boss=performanceReview&give=coffee:5&packAt=1.6">Sample benefits</a><a href="../../?nostats=1&save=fresh&lab=1&hero=artie&boss=performanceReview&areas=1">Trace damage</a></nav>
+<section id="lab"><h2>Playground</h2>
+<p>Run locally on 127.0.0.1 or localhost. G drops six gems and a pack, B gives a drink, H toggles hit circles, V prints events to the browser console and R restarts. The animation viewer freezes gameplay.</p>
+<form id="options">
+<label>Shift<select name="profile"><option value="clean">Clean</option><option value="sample">Sample benefits</option></select></label>
+<label>Seed<input name="seed" type="number" value="1216" min="1"></label>
+<label>Hero<select name="hero"><option value="artie">Artie</option><option value="grad-student">Grad student</option><option value="ben">Cold War Cowboy</option><option value="coach">Coach</option><option value="classic">Classic Artie</option></select></label>
+<label>Scene<select id="scenario">
+<option value="spot=map&boss=performanceReview&give=coffee:5&packAt=1.6">First boss rehearsal</option>
+<option value="cart=1&bosses=0">TJ + Derek · stand-ins</option><option value="give=phones:1,wordNo:2,replyAll:2">Defense and email</option><option value="errand=roadmap">Whiteboard</option><option value="errand=fruitTree">Watering</option><option value="studio=1">Animation viewer</option><option value="spot=map">Map pickup</option><option value="spot=smash">Vending machine · hold W</option>
+<option value="spot=wall&drink=1">Cracked wall</option><option value="spot=plate&age=51&bosses=0&drink=1">Badge reader · hold still 5s</option><option value="spot=cable&age=51&bosses=0">Unplug the server</option>
+<option value="boss=performanceReview&edge=1&give=coffee:5">Off-screen review</option><option value="boss=newBoss">New boss (26)</option><option value="boss=holidayParty">Holiday Party</option><option value="boss=theReorg">Reorg</option><option value="boss=allHands">All Hands</option><option value="boss=goldWatch">Gold Watch</option><option value="boss=all">Boss queue</option>
+<option value="packAt=1&bosses=0">Pack</option><option value="power=pto">PTO · hop</option><option value="power=pto&pto=pound">PTO · ground pound</option><option value="power=jolt">Energy drink</option><option value="gift=1">Single gift</option><option value="gift=3">Triple gift</option><option value="gift=5">Five picks</option><option value="age=60&meter=1&bills=150">150 enemies</option><option value="title=1">Selector</option>
+</select></label>
+<label>Starting level<input name="level" type="number" min="1" max="80" value="1"></label>
+<label>Pack<select name="pack"><option value="beat">Suspended beat</option><option value="wave">Wave</option><option value="snap">Snap</option></select></label>
+<label>Rise (seconds)<input name="rise" placeholder="Preset" type="number" min=".04" max="1" step=".01"></label>
+<label>Height (metres)<input name="height" placeholder="Preset" type="number" min=".1" max="2" step=".1"></label>
+<label>Sparks per gem<input name="burst" placeholder="Preset" type="number" min="0" max="6"></label>
+<label>Spark color<input name="spark" type="color" value="#5fb3f0"></label>
+<label>Preset name<input id="name" maxlength="32" placeholder="Take 1"></label><label>Saved on this device<select id="takes"><option value="">Choose a take</option></select></label>
+<button>Launch</button><button type="button" id="store">Save take</button></form>
+<p>Level jumps take the first offer at each promotion. The sample has Employer Match ×3, Home Espresso ×2, CPA ×1 and Pension ×2. No player save was imported. Power items appear just ahead of Artie. Walk up to collect them.</p></section>
+<section id="pack"><h2>Six gems, three timings</h2><div class="labels"><span>Tight snap</span><span>Suspended beat</span><span>Staggered wave</span></div>
+<video src="pack.mp4" controls playsinline autoplay muted loop></video>
+<nav><button onclick="speed(1)">Normal</button><button onclick="speed(.5)">Half speed</button></nav>
+<p>My pick is the middle take. The gems stop long enough to read as a group, then land together. The snap nearly disappears in a crowd. The wave keeps the last few gems in flight longer. These silent takes share one 30 fps timeline. Each banked 6 XP. Each repeated pack test banked 192 XP. The pool test banked 337 XP in 300 slots.</p></section>
+<section><h2>Office changes</h2><div id="matched" class="row two"></div>
+<p>Keep “Cellular service lost”. It reads like a system notice and lands without another speech bubble. Both previews fire the floor effect directly.</p>
+<div class="row" id="phone"></div></section>
+<section><h2>Maple Falls · separate concept</h2><div class="row" id="dusk"></div>
+<p>I’d take the miniature forward. The light isolates the geese and the tiny cars still look like they came from the Office. Clay is a close second. The painted edges bury the last goose. <a href="commute.html">Switch treatments in the scene</a>.</p>
+<p>Leave at 5:01. Miss the green while a single goose considers its options. Wait behind someone waving you through a four-way stop. Follow the only snowplow in town down a dry street. The streetlights blink on, headlights cut across the driveways and a garage door opens just far enough to reveal three recycling bins in your spot.</p></section>
+<details><summary>Additional captures</summary><div id="more" class="row"></div></details>
+<section id="report"><h2>QA notes</h2><table><tr><th>Chrome</th><th>Map</th><th>Server</th><th>150 enemies</th></tr>
+<tr><td>Phone 390 × 844</td><td>32 / 1.66</td><td>48 / 2.34</td><td>35 / 2.25</td></tr>
+<tr><td>High 1440 × 900</td><td>37 / 2.13</td><td>52 / 1.55</td><td>41 / 1.97</td></tr></table>
+<p>Draw calls / JS milliseconds per frame. All six samples reported 60 fps without console errors. The fixed crowd test uses Meshy Artie and disables Office interactions. A separate vending run hit a 617 ms startup hitch under concurrent Chrome load. Physical iPhone, controller and speaker checks remain open.</p>
+<p>Seed 1216, Office, tax 0, coffee 5. The clean rehearsal reached Payroll at 10.1 s with 10,240 points, the sample at 8.1 s with 10,194. Both took 2 HP from visible paperwork. No drink or meal collected. These short runs include a 3 s lead and a 3.2 s defeat. Timing varies with frame rate and kills. The ordinary test route died at 98.6 s, level 5, score 2,463.</p>
+<p>In a five-minute synthetic test with 100 seeds, the median first drink moved from 1 to 101 seconds and meals fell from 12 to 2.78 per minute with the existing restrictions enabled. This deliberately floods the floor with offers. It does not predict live drop rates.</p><p>100 simulated decks through level 80. Short hands through level 60 fell from 321 to zero after filling empty slots with existing rewards. Level 60 is a deck test. The ordinary XP curve asks for 2,727,434,391 XP to get there.</p><p><a href="README.md">Checklist, evidence and restart point</a></p></section>
+<script>
+const form=document.querySelector('form'),scenario=document.querySelector('#scenario'),takes=document.querySelector('#takes');
+const configs=Object.create(null);try{Object.assign(configs,JSON.parse(localStorage.getItem('office.rehearsals.v1')||'{}'))}catch{}
+function refresh(){takes.length=1;for(const n of Object.keys(configs))takes.add(new Option(n,n))}
+refresh();
+document.querySelector('#store').onclick=()=>{
+ const n=document.querySelector('#name').value.trim()||'Take '+(takes.length);
+ configs[n]={...Object.fromEntries(new FormData(form)),scenario:scenario.value};
+ localStorage.setItem('office.rehearsals.v1',JSON.stringify(configs));refresh();takes.value=n;
+};
+takes.onchange=()=>{if(takes.value)for(const [k,v] of Object.entries(configs[takes.value]))form.elements[k].value=v};
+form.onsubmit=e=>{
+ e.preventDefault();const q=new URLSearchParams('lab=1&title=0&save=fresh&nostats=1');
+ for(const [k,v] of new FormData(form))if(v)q.set(k,v);
+ for(const [k,v] of new URLSearchParams(scenario.value))q.set(k,v);
+ location.href='../../?'+q;
+};
+function speed(k){const v=document.querySelector('video');v.currentTime=0;v.playbackRate=k;v.play()}
+function gallery(id,items){
+ document.getElementById(id).innerHTML=items.map(([f,t])=>'<figure><a href="'+f+'.jpg"><img loading="lazy" alt="'+t+'" src="'+f+'.jpg"></a><figcaption>'+t+'</figcaption></figure>').join('');
+}
+gallery('dusk',['Miniature diorama','Painted Americana','Tactile clay','Atmospheric low-poly','Cartoon realism'].map((t,i)=>['dusk'+i,t]));
+gallery('more',[['cleanpause','Clean pause'],['b-high-samplepause','Sample upgrades'],['cleangift','Scratch card'],['grad-before-side','Original · side'],['grad-after-side','Bottle · side'],['b-high-artieside','Artie · side'],['b-high-coachside','Coach · side'],['b-high-benside','Cowboy · side'],['pound','PTO · ground pound'],['b-high-defense','Headphones and email test'],['b-high-wall','Wall prompt'],['b-high-escaped','Cart escaped'],['b-high-ordinaryend','Ordinary scripted run']]);
+gallery('sequence',[['cleanboss','01 · Performance Review'],['cleanchoice','02 · Pick an upgrade'],['cleanresume','03 · Back to work']]);
+gallery('matched',[['selector-before','Original selector at 960 × 640'],['selector','Desk cast and compact header'],['cart','Lab only · TJ and Derek stand-ins'],['caught','Caught · two-hit shield'],['before','Original · d69df125'],['after','Revised · 2D intro art'],['grad-before','Original grip'],['grad-after','Bottle and knuckle grip'],['text','A · Dropped call'],['lost','B · Service lost']]);
+gallery('phone',[['mobile','Compact selector'],['edge','Off-screen boss with H enabled'],['b-phone-kit','Level 60 · forced deck'],['b-phone-cards','Promotion icons'],['b-phone-boss','Boss arrival'],['b-phone-plate','Badge reader'],['b-phone-map','Map discovery'],['b-phone-outage','IT has been notified'],['b-phone-open','Badge accepted']]);
+</script></html>

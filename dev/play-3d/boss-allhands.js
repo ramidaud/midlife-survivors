@@ -172,7 +172,7 @@
     a.state='walk'; a.t=0; a.next=now+B.cooldown*(boss.phase2 ? P2.cooldownMs : A.cooldownMs)/1000;
     play(rig,'Idle',.25);
   }
-  const hit=dmg=>hurt('allHands',dmg);
+  const hit=(dmg,area)=>hurt('allHands',dmg,b0,slide,{pixels,...area});
 
   function think(dt) {
     const now=run.seconds;
@@ -198,7 +198,7 @@
         if (!live || t<i*K.staggerMs+K.liveMs) done=false;
         if (on) {
           put(barsLive,nl++,r.u,r.v,0,r.w/pixels,r.h/pixels);
-          if (!r.hit && Math.abs(p.u-r.u)<=r.w/2+hr && Math.abs(p.v-r.v)<=r.h/2+hr) {r.hit=true; hit(K.damage);}
+          if (!r.hit && Math.abs(p.u-r.u)<=r.w/2+hr && Math.abs(p.v-r.v)<=r.h/2+hr) {r.hit=true; hit(K.damage,{u:r.u,v:r.v,w:r.w,h:r.h,hr});}
         } else if (!live || t<i*K.staggerMs) put(bars,nd++,r.u,r.v,0,r.w/pixels,r.h/pixels);
       });
       bars.count=nd; barsLive.count=nl;
@@ -214,7 +214,7 @@
       pieRing.visible=true; pieRing.position.set(b0.x,.031,b0.z); pieRing.scale.setScalar(P.r/pixels); pieRing.material.opacity=.5*ta;
       if (live) {
         const pp=heroUV();
-        if (!P.hit && P.picks.includes(inSlice(P,pp.u,pp.v))) {P.hit=true; hit(K.damage);}
+        if (!P.hit && P.picks.includes(inSlice(P,pp.u,pp.v))) {P.hit=true; hit(K.damage,{r:P.r,picks:P.picks,n:P.n,a0:P.a0});}
         if (t>=K.liveMs) endSlide(now);
       }
     } else if (slide==='lineGraph') {
@@ -229,7 +229,7 @@
         lineLive.visible=L.drawn>1;
         lineLive.position.copy(lineDash.position); lineLive.position.y=.032;
         lineLive.rotation.y=lineDash.rotation.y; lineLive.scale.set(Math.max(.01,L.drawn/pixels),1,hw*2/pixels);
-        if (!L.hit && toSeg(p.u,p.v,L.u0,L.v0,eu,ev)<=hw+hr) {L.hit=true; hit(K.damage);}
+        if (!L.hit && toSeg(p.u,p.v,L.u0,L.v0,eu,ev)<=hw+hr) {L.hit=true; hit(K.damage,{u:L.u0,v:L.v0,eu,ev,hw,hr});}
         if (L.drawn>=L.len) {if (!L.doneAt) L.doneAt=now; if (now-L.doneAt>=K.liveMs/1000) endSlide(now);}
       }
     } else if (slide==='qa') {
@@ -243,7 +243,7 @@
         const f=Math.min(1,s.dwell/Q.dwellMs);
         s.fill.visible=f>0; s.fill.position.set(x,.032,z); s.fill.scale.set(size*.8*f,1,size*.8*f); s.fill.material.opacity=.55;
         if (s.dwell>=Q.dwellMs) {
-          s.dwell=0; s.dimUntil=now+Q.dimMs/1000; hit(Q.damage);
+          s.dwell=0; s.dimUntil=now+Q.dimMs/1000; hit(Q.damage,{u:s.u,v:s.v,r:Q.radius});
           router.alarm({badge:'CALLED ON',text:Q.line},now,true);
         }
       }

@@ -172,7 +172,7 @@ window.createArtie = function({scene}, game) {
     else carry.apply(current);
   }
   // pose names the clip on screen now (handy for the review page and show-offs).
-  return {play, tick, root, get duration() { return level.getClip().duration; },
+  return {actions,play, tick, root, get duration() { return level.getClip().duration; },
     get pose() {
       return current === 'Idle' ? idle : current === 'Level-up' ? lastCheer : current === 'Show' ? lastShow : current;
     }};

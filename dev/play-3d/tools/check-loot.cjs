@@ -75,3 +75,12 @@ try{
   assert.ok(!hero.remote&&!hero.dadJoke);
 }finally{Math.random=random;}
 console.log('Healing, Donut recovery, birthday sources, items, shield, caps, pause, expiry, bonus odds and owned-only choices passed.');
+// The pool recycles a boss slot, but its defeat may only pay once.
+const duplicate={isBoss:true,kind:'newBoss'};
+loot.drop(duplicate);loot.drop(duplicate);assert.equal(opened.length,1);
+const full=createDeck(hero,new URLSearchParams('give=coffee:5'));
+assert.ok(full.bonusChoices().every(c=>!c.id));
+const almost=createDeck(hero,new URLSearchParams('give=darkRoast:4,extraShot:4,longPour:2'));
+assert.equal(almost.bonusChoices().length,1);
+for(let i=0;i<5;i++)almost.redeem(almost.bonusChoices()[0]);
+assert.ok(!hero.remote&&!hero.dadJoke);

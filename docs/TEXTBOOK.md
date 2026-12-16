@@ -2715,3 +2715,12 @@ The boss gets its own model, so the crowd skips any slot marked as a boss. Reusi
 | Boss arrives | On | Boss model |
 | Bill inherits flag | On | Nothing, but contact still hurts |
 | Bill after reset | Off | Bill model |
+
+### Dec 16 · Why a pack should move the original gem
+A pickup owns its value until collection. Its flight is a visual path on that same object. A second pack can launch new gems while the first ones finish their trip.
+
+| Phase | Motion | Accounting |
+| --- | --- | --- |
+| Rise and hang | Keep floor coordinates | Leave XP on gem |
+| Return | Interpolate toward the moving hero with squared time | Bank once, then recycle |
+| Overflow | Reuse a live gem | Add the extra value |

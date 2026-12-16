@@ -43,7 +43,10 @@ for (let trial=0;trial<100;trial++) {
   while (picks<54 && d.deal(buttons)) {
     const legal=cards.filter(c=>c.when(s)&&!(unlocks.has(c.id)&&held(s)>=LOADOUT.weaponSlots));
     if(!legal.length)break;
-    const options=buttons.filter(b=>!b.disabled).map(b=>legal.find(c=>title(c)===b.firstChild.textContent));
+    const shown=buttons.filter(b=>!b.disabled);
+    assert.equal(shown.length,3);
+    for(const b of shown.slice(legal.length))assert.match(b.firstChild.textContent,/^(Desk Salad|Signing Bonus)$/);
+    const options=shown.slice(0,legal.length).map(b=>legal.find(c=>title(c)===b.firstChild.textContent));
     assert.equal(options.length,Math.min(3,legal.length));
     assert.ok(options.every(Boolean),JSON.stringify([picks,buttons.map(b=>b.firstChild.textContent),legal.map(title)]));
     assert.equal(new Set(options).size,options.length);

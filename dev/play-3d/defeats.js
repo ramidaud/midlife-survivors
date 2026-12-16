@@ -453,10 +453,13 @@ window.createDefeats = function(room) {
       tone(t+i*step,2*f,2*f,.018,.1);
     });
   }
-  function pickup(){
+  function pickup(kind){
     if(!ac)return;
     const t=onBeat('pickup',ac.currentTime);
-    if(t!=null)tone(t,540,820,.095,.07);
+    if(t==null)return;
+    if(kind==='jolt'){tone(t,260,1240,.10,.18);tone(t,520,2480,.035,.16);}
+    else if(kind==='pack'){tone(t,390,780,.085,.15);tone(t,585,1170,.055,.19);}
+    else tone(t,540,820,.095,.07);
   }
   // Dec 15: recorded voice clips (Dad Jokes). One at a time, through the same muted bus.
   // A pause or mute cancels a clip that is still loading or playing.

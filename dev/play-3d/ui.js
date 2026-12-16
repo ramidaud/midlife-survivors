@@ -66,7 +66,7 @@ function crowdOutline(root,crowd,renderer) {
 }
 
 function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
-                         keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
+                         extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),bar=$('#herohp'),age=$('#age'),clock=$('#clock'),
     score=$('#score'),xp=$('#xpfill'),hint=$('#hint'),hpText=$('#hp'),hpMax=$('#hpmax'),hpRead=$('#hpread');
@@ -90,12 +90,30 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     ['sticky','Sticky Notes','M4 4h16v11l-5 5H4z M15 20v-5h5 M8 9h8'],
     ['thermo','Thermostat Wars','M12 2v20 M3 7l18 10 M3 17l18-10 M9 4l3 3 3-3 M9 20l3-3 3 3']
   ];
+  const passiveIcons={
+    comfyShoes:'M3 6h6l1 6 10 3 1 4H3z M4 16h16',
+    goodSleep:'M16 3A9 9 0 1 0 21 16 9 9 0 0 1 16 3',
+    readingGlasses:'M2 9h8v6H2z M14 9h8v6h-8z M10 11h4 M2 9l2-4m18 4-2-4',
+    multivitamin:'M8 4h8v5h5v6h-5v5H8v-5H3V9h5z',
+    mealPrep:'M3 8h18l-2 12H5z M7 8V5h10v3 M12 9v10',
+    cardigan:'M3 6l6-3 3 6 3-6 6 3v10h-4v5H7v-5H3z M12 9v12',
+    lumbar:'M8 2l2 7-2 6 3 7 M14 3l2 6-2 6 3 6 M8 14h7 M10 9h6',
+    fitnessTracker:'M7 3h10v18H7z M2 12h6l2-4 3 8 2-4h7',
+    bifocals:'M2 8h8v9H2z M14 8h8v9h-8z M10 10h4 M2 13h8m4 0h8'
+  };
   function icon(path) {
     return '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="'+path+'"/></svg>';
   }
   function slots(){
-    $('.slots').innerHTML=weapons.filter(([k])=>k==='coffee'||hero[k]).map(([,name,path])=>
-      '<span class="slot" role="img" aria-label="'+name+'" title="'+name+'">'+icon(path)+'</span>').join('');
+    const {levels,passives}=deck?.loadout()||{levels:{coffee:1},passives:[]};
+    function slot(k,name,path){
+      const lv=levels[k]||1,label=name+' · Level '+lv;
+      return '<span class="slot" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+lv+'</small></span>';
+    }
+    const active=weapons.filter(([k])=>k==='coffee'||hero[k]).map(args=>slot(...args)).join('');
+    const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');
+    $('.slots').innerHTML=active;
+    $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'');
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
   let pull=0,old={},hintUntil=0,padHeld=false;
@@ -110,7 +128,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   const pad={x:0,y:0};
   const info={
     shift:['The Office','The 9-to-5er · Ages 40 to {age}\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
-    help:['How to play','Drag low on the screen, hold and drag the mouse, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause: Esc, P or Start. Camera: C, mouse wheel or Y. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age {age}.']
+    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age {age}.']
   };
   function shop(focus){
     const m=career.latest(),list=$('#benefits');
@@ -196,6 +214,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function pause(){
     if(state!=='run'||preview)return;
     $('#pause h2').textContent='Paused · Permanent upgrades '+(hero.benefits?'ON':'OFF');
+    $('#ranks').textContent=benefitList(career.latest());
     $('#p-age').textContent=Math.floor(run.age);
     $('#p-paid').textContent=run.paid;$('#p-level').textContent=hero.level;
     $('#save-error').hidden=!saves.enabled||saves.write();
@@ -207,7 +226,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(!test&&!diag&&!preview)window.msCount?.(saved?'3d/run-resume':'3d/run-start');
     if(!saved&&!seen&&!diag&&!test&&!preview){
       hint.textContent=document.body.classList.contains('touch')?
-        (prefs.stick==='fixed'?'Drag the ring to walk.':'Drag anywhere low to walk.'):'Move with WASD, arrows or a stick.';
+        (prefs.stick==='fixed'?'Drag the ring to walk.':'Drag anywhere low to walk.'):'Hold the mouse, use WASD or a stick.';
       hint.hidden=false;hintUntil=run.seconds+5;seen=true;
     }
     if(hero.newHire&&!saved)run.router.story('NEW HIRE ORIENTATION','+'+OFFICE.bill.newHire.bonusMaxHp+' health and softer Bills until '+OFFICE.bill.newHire.billHpUntilAge+'. HR says it gets harder.',run.seconds);
@@ -299,9 +318,9 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     reroll.setAttribute('aria-label','Reroll. Sleep on it. '+hero.rerolls+' left.');
     for(const card of cards){
       if(card.hidden)continue;
-      const title=card.firstChild.textContent;
-      const w=weapons.find(([,name])=>title.includes(name))||weapons[0];
-      card.insertAdjacentHTML('afterbegin',icon(w[2]));
+      const track=deck.iconAt(shown.indexOf(card));
+      const path=passiveIcons[track]||weapons.find(([id])=>id===track)?.[2];
+      if(path)card.insertAdjacentHTML('afterbegin',icon(path));
     }
     $('#levelup .kicker').textContent='PROMOTION · LEVEL '+hero.level;
     armedAt=performance.now()+450;
@@ -384,7 +403,15 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     const index=buttons.indexOf(document.activeElement);
     buttons[(index+dir+buttons.length)%buttons.length]?.focus();
   }
+  function map(){
+    if(state==='floorplan')return show('run');
+    if(state!=='run')return;
+    if(!extras.hasMap)return run.router.story('OFFICE MAP','Find the map by reception.',run.seconds);
+    extras.expand();show('floorplan');
+  }
+  $('#mini').onclick=$('#floorplan button').onclick=map;
   function back(){
+    if(state==='floorplan')return map();
     if(state==='run')pause();
     else if(['info','settings','pause','shop'].includes(state))navigate('back');
   }
@@ -399,9 +426,13 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       if(key){e.preventDefault();if(!e.repeat)title.menu.control(key);}
       return;
     }
+    if(k==='m'&&(state==='run'||state==='floorplan')){if(!e.repeat)map();e.preventDefault();return;}
+    if(k===' '&&(state==='run'||state==='pause')&&!e.altKey&&!e.metaKey){
+      if(!e.repeat)back();e.preventDefault();return;
+    }
     if(k==='escape'||k==='p'){if(!e.repeat)back();e.preventDefault();return;}
     if(state==='run'){
-      if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){keys.add(k);e.preventDefault();}
+      if(k.startsWith('arrow')||['w','a','s','d','i','j','k','l'].includes(k)){keys.add(k);e.preventDefault();}
       if(k==='c'&&!e.repeat)toggleCamera();
       return;
     }
@@ -414,13 +445,14 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   });
   function poll(){
     const pads=navigator.getGamepads?.();
-    pad.x=pad.y=0;
+    pad.x=pad.y=pad.rx=pad.ry=0;
     for(let i=0;pads&&i<pads.length;i++){
       const g=pads[i];if(!g)continue;
       const hit=i=>g.buttons[i]?.pressed;
       if(!controller&&(state==='run'||state==='pause'||state==='levelup')&&
         (g.buttons.some(b=>b?.pressed)||g.axes.some(a=>Math.abs(a)>.5)))controller=true;
       // Left stick or d-pad walks. Standard mapping: 0 A, 1 B, 3 Y, 9 Start.
+      pad.rx=g.axes[2]||0;pad.ry=g.axes[3]||0;
       pad.x=g.axes[0]||0;pad.y=g.axes[1]||0;
       if(state==='run'&&Math.hypot(pad.x,pad.y)<OFFICE.view.deadZone){
         pad.x=+!!hit(15)-+!!hit(14);pad.y=+!!hit(13)-+!!hit(12);
@@ -429,9 +461,10 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       const next=hit(15)||hit(13)||pad.x>.6||pad.y>.6;
       // PR 79. Include triggers, shoulders and stick buttons during the intro.
       const skipIntro=state==='title'&&title.intro&&g.buttons.some(b=>b.pressed);
-      const held=skipIntro||(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
+      const held=skipIntro||((state==='run'||state==='floorplan')&&hit(8))||(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
       if(held&&!padHeld){
         if(skipIntro)title.menu.control('back');
+        else if(hit(8)&&(state==='run'||state==='floorplan'))map();
         else if(state==='run'){
           if(hit(9))back();else if(hit(3))toggleCamera();
         } else {
@@ -500,7 +533,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       // Gemini review: a hit was easy to miss on a busy phone. A short red edge pulse (off with Reduce Motion).
       if(lost){screen.classList.remove('hit');void screen.offsetWidth;screen.classList.add('hit');}
     }
-    if(!hint.hidden&&(hero.walking||run.seconds>hintUntil))hint.hidden=true;
+    if(!hint.hidden&&(hero.walking||run.seconds>hintUntil||!$("#feature").hidden))hint.hidden=true;
     route();
     point.set(hero.x,0,hero.z).project(camera);
     const x=Math.round((point.x+1)*innerWidth/2),y=Math.round((1-point.y)*innerHeight/2);
@@ -518,6 +551,8 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       else if(title.active){title.leave();begin();}
     },quality:setQuality,
     get running(){return state==='run';},get screen(){return state;},get x(){return pad.x;},get y(){return pad.y;},
+    get panX(){return keys.has('l')-keys.has('j')||(Math.abs(pad.rx)>.2?pad.rx:0);},
+    get panY(){return keys.has('k')-keys.has('i')||(Math.abs(pad.ry)>.2?pad.ry:0);},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
     beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
     invalidate(){dirty=true;},poll,hud,animate};

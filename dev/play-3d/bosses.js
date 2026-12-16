@@ -44,7 +44,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
       p.age+=dt;p.x+=p.dx*dt;p.z+=p.dz*dt;
       const hit=p.age>.18 && Math.hypot(p.x-hero.x,p.z-hero.z)<OFFICE.body.heroRadius+.16;
       if(hit || p.age>3 || !baseFree(p.x,p.z,.06))papers.splice(i,1);
-      if(hit)hurt(boss.kind,2);
+      if(hit)hurt(boss.kind,2,p,'paperwork',{radius:.16,hero:OFFICE.body.heroRadius});
     }
   }
 
@@ -214,16 +214,21 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     return {tele:(ms,floor=B.minTelegraphMs)=>Math.max(floor,ms-years*B.telegraphAgeCutPerYear)/1000,
       speed:Math.min(B.speedMultCap,1+years*B.speedAgeAddPerYear)};
   }
+  let featured='';
+  function preview(k){
+    if(k&&featured!==k&&router.feature?.('boss',k))featured=k;
+  }
   function due() {
     if (off || boss) return null;
     if (forced) {
       const k=forced.find(k=>!beaten.includes(k));
-      if (k) load(k);
+      if (k) {load(k);preview(k);}
       return k && run.seconds>=Math.max(3,downAt+3) ? k : null;
     }
     for (const k of B.built) {
       if (beaten.includes(k)) continue;
       if (run.age>=ageOf(k)-.4) load(k); // fetch the model a few seconds early
+      if(run.age>=ageOf(k)-3/OFFICE.secondsPerYear && run.seconds-downAt>=B.breather-3)preview(k);
       if (run.age<ageOf(k) || (k!=='goldWatch' && run.seconds-downAt<B.breather)) return null;
       return k;
     }
@@ -271,7 +276,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     }
     if (!place(b)) {reserve.push(b); return;}
     const D=B[kind], years=Math.max(0,run.age-40), radius=D.radius||B.radius;
-    Object.assign(b,{kind,isBoss:true,unbeatable:false,attackDamage:undefined,guard:0,conga:false,tint:null,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
+    Object.assign(b,{kind,bonusPaid:false,isBoss:true,reboot:0,unbeatable:false,attackDamage:undefined,guard:0,conga:false,tint:null,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
       dying:false,t:0,flash:0,kx:0,kz:0,roll:0,phase:0,stagger:0,lunge:0,hold:0,slowT:0,
       born:run.seconds,radius,size:radius*2*pixels/OFFICE.bill.size,speed:D.speed*(B.pressure[kind]?.pace||1),
       popAt:B.finale});
@@ -286,7 +291,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
     rig.root.visible=true; rig.root.position.set(b.x,0,b.z); rig.root.rotation.y=b.face;
     play(rig,'Walking',0);
     run.setHold(D.swarm);
-    router.alarm({badge:D.name.toUpperCase(),text:D.intro},run.seconds,true);
+    if(featured!==kind&&!router.feature?.('boss',kind))router.alarm({badge:D.name.toUpperCase(),text:D.intro},run.seconds,true);
     effects.whoomp();
     bar.hidden=false; name.textContent=D.name.toUpperCase(); fill.style.transform='scaleX(1)';
   }
@@ -485,6 +490,7 @@ window.createBosses=function({room,loader,hero,bills,reserve,run,crowd,effects,l
   }
   // A new shift: bosses before the starting age don't come (2D beginFreshRunAtDecade).
   function begin(saved) {
+    featured="";
     if (boss) clear();
     if (!saved) beaten=Object.keys(B.ages).filter(k=>k!=='goldWatch' && B.ages[k]<run.start); // the Watch waits for your retirement
     downAt=-Infinity; slowUntil=0;

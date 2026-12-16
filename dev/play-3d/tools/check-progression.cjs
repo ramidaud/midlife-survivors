@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict');
+global.window=global;
+for(const f of ['data','cards','benefits'])require('../'+f);
+let last=[],empty=0,narrow=0;
+for(let seed=1;seed<=100;seed++){
+  let s=seed;
+  Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);
+  const hero={hp:12,maxHp:12,interval:650,speed:230,damage:1};
+  const deck=createDeck(hero,new URLSearchParams());
+  const cards=Array.from({length:3},()=>({firstChild:{},querySelector(){return {}}}));
+  let final=0;
+  for(let level=2;level<=80;level++){
+    const n=deck.deal(cards);
+    if(!n)empty++;
+    if(level<=60&&n<3)narrow++;
+    const state={};deck.save(state,true);
+    const i=Math.floor(Math.random()*n);
+    if(state.picks[i] in state.ranks)final=level;
+    deck.pick(i);deck.clearPicks();
+  }
+  last.push(final);
+}
+assert.equal(empty,0);assert.equal(narrow,0);
+let need=OFFICE.level.first,total=0;
+for(let i=1;i<60;i++){total+=need;need=Math.round(need*OFFICE.level.growth)+OFFICE.level.step}
+console.log({seeds:100,empty,narrow,lastRanked:[Math.min(...last),Math.max(...last)],xpTo60:total});

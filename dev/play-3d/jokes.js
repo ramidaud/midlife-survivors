@@ -8,6 +8,8 @@ window.createJokes=function(hero,run,effects){
   const show=(J&&J.bubbleMs||3400)/1000, every=(J&&J.bonusEveryMs||50000)/1000;
   let last=-Infinity, until=0, recent=[];
   function lines(){
+    const custom=OFFICE.heroStyles[hero.who]?.jokes;
+    if(custom?.length)return custom;
     const office=(J.linesByStage&&J.linesByStage.office)||[];
     const base=run.age>=80&&J.seniorLines ? J.seniorLines.concat(J.lines) : J.lines;
     return office.concat(base);

@@ -23,7 +23,7 @@ window.createOfficeMotion=function(room,h) {
       p.left-=dt;p.x+=p.dx*dt;p.z+=p.dz*dt;
       if (!room.free(p.x,p.z,.055)) p.left=0;
       else if ((p.x-h.x)**2+(p.z-h.z)**2<.38*.38) {
-        h.messageHit=true;p.left=0;
+        h.messageHit=true;h.messageSource=p;p.left=0;
       }
     }
   }

@@ -579,3 +579,7 @@ The game already runs in a phone browser, so this is a wrapper, not a rebuild. R
 ### Dec 16 playthrough (Codex)
 - [x] Group A draft, balance and bosses in the 3D office.
 - [ ] Rami plays the draft and weighs in on difficulty before Group B.
+
+### Dec 16 · Office review · Codex
+- [x] Local first-boss rehearsal, Office discoveries, animation viewer and pack timing comparison.
+- [ ] Repeat on iPhone, validate an upgraded profile copy, review the cart with dedicated rigs, then evaluate later combat and art passes. See [Office review](../dev/play-3d/review/office/README.md).

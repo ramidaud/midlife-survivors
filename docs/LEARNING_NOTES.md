@@ -996,3 +996,11 @@ A plain random pick gives every card the same chance, like drawing one ticket fr
 
 ### Dec 16, 2026. Reusing enemies (Codex)
 An object pool saves time by reusing an enemy's place in memory. When a boss leaves, that place can become a Bill. The game must clear the boss flag first, or the crowd skips drawing the Bill while contact can still hurt you.
+
+### Dec 16 · Count only what the experiment created
+A repeated pack test once counted 193 XP for 192 seeded gems. An active Office also produces gems through combat. Disable automatic attacks in the isolated pickup test, then play with combat enabled separately.
+
+| Setup | What it answers |
+| --- | --- |
+| Six fixed gems | Which timing reads clearly? |
+| 337 XP in 300 slots | Does the pool preserve value? |

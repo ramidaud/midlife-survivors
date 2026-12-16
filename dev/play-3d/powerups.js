@@ -2,7 +2,8 @@
 // PTO Day slows the world and clears the screen in waves. The Energy Drink makes Artie
 // glow blue, leaves a blue streak where he runs, and nothing can hurt him while it lasts.
 // Every ring and streak is one instanced draw, and only while something is showing.
-window.createPowerFX=function(room,rig){
+window.createPowerFX=function(room,rig,prefs={},params=new URLSearchParams()){
+  const pound=params.get('pto')==='pound'&&!prefs.motion;
   const T=THREE,P=room.P,F=OFFICE.loot.power,cap=64;
   const geo=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
   // aTint: linear rgb plus strength. aKind: 0 ring, 1 streak.
@@ -77,23 +78,27 @@ window.createPowerFX=function(room,rig){
       const k=Math.min(F.waves-1,Math.floor(Math.hypot(b.x-hero.x,b.z-hero.z)/far*F.waves));
       waves[k].list.push(b);
     }
+    if(pound)for(const w of waves)w.at+=F.hop-F.sweepDelay-F.sweep/F.waves;
     waves.hit=hit;waves.t=0;
     slowAt=0;hop=0;
     pulse(hero.x,hero.z,1.1,.3,'teal',.7);
-    pulse(hero.x,hero.z,far*1.04,F.sweep,'teal',.62,F.sweepDelay,true);
-    pulse(hero.x,hero.z,far*.98,F.sweep,'sage',.4,F.sweepDelay+.07,true);
+    const delay=pound?F.hop:F.sweepDelay;
+    pulse(hero.x,hero.z,far*1.04,F.sweep,'teal',.62,delay,true);
+    pulse(hero.x,hero.z,far*.98,F.sweep,'sage',.4,delay+.07,true);
   }
 
   // ------------------------------------------------------------ PTO hop
   // Real seconds, so the hop always fits the slow-mo window. heroes.js raises the right arm and lifts the root.
   let hop=Infinity;
   function celebrate(dt){
-    if(hop===Infinity){rig.fist.jump=rig.fist.pump=0;return;}
+    if(hop===Infinity||prefs.motion){rig.fist.jump=rig.fist.pump=0;return;}
     hop+=dt;
     const u=hop/F.hop;
+    if(u>=1&&pound&&auraHero)pulse(auraHero.x,auraHero.z,2,.22,'navy',.8);
     if(u>=1){hop=Infinity;rig.fist.jump=rig.fist.pump=0;return;}
     const ease=x=>x*x*(3-2*x);
-    rig.fist.jump=F.hopHeight*4*u*(1-u);
+    const phase=pound?(u<.7?.5*u/.7:.5+.5*(u-.7)/.3):u;
+    rig.fist.jump=F.hopHeight*(pound?1.55:1)*4*phase*(1-phase);
     // Up fast, two small punches at the top, down just before landing.
     rig.fist.pump=ease(Math.min(1,u/.2))*(1-ease(Math.max(0,(u-.82)/.18)))*(.92+.08*Math.sin(u*Math.PI*4));
   }

@@ -46,9 +46,11 @@ window.createWeaponFX=function(room,rig,h,effects) {
     };
   }
   const drop=model([[orange,0,0,0,.34,.25,.26,true],[cream,-.04,.058,.101,.125,.055,.04,true]],20);
-  const remote=model([[0x303750,0,0,0,.255,.55,.09],[0xc45c4b,-.055,.19,.05,.068,.066,.02],
-    [cream,0,.075,.05,.155,.064,.02], [mint,0,-.18,.05,.16,.04,.02],
-    ...Array.from({length:6},(_,i)=>[0xb8c0d4,(i%3-1)*.068,-.02-.077*Math.floor(i/3),.05,.042,.042,.02])],8);
+  const remote=model([[0x303750,0,0,0,.275,.56,.095],[0xc45c4b,-.055,.19,.05,.068,.066,.02],
+    [0x69bab3,.052,.19,.05,.068,.066,.02],
+    [cream,0,.071,.05,.17,.113,.02],[0x303750,0,.071,.065,.08,.052,.02],
+    [mint,0,-.19,.05,.16,.04,.02],
+    ...Array.from({length:6},(_,i)=>[0xb8c0d4,(i%3-1)*.068,-.04-.065*Math.floor(i/3),.05,.042,.042,.02])],8);
   const cell=model([[0x3e7775,0,0,0,.39,.32,.05],[mint,0,.105,.03,.34,.055,.02],
     ...Array.from({length:4},(_,i)=>[i===3?mint:cream,i%2?.087:-.087,i<2?.01:-.087,.03,.145,.07,.02])],6);
 
@@ -140,7 +142,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
   const big=[{t:1,id:joke},{t:1,id:no}];
   function fire(kind,radius) {
     const id=ids[kind];
-    if (grown && grown.fire(kind,radius)) return;
+    if (grown && grown.fire(kind,radius) && kind!=='no') return;
     if (!radius) return emit(id,0,0,0,.49,.13);
     const b=big[id-1];
     b.x=h.x;b.z=h.z;b.r=radius;b.t=0;
@@ -167,6 +169,10 @@ window.createWeaponFX=function(room,rig,h,effects) {
     const t=Math.min(1,b.t/.23),d=2.22*b.r*(1-(1-t)**3);
     if (t<1) {
       sprite(b.id,b.x,.12,b.z,d,0,.76*(1-t*t),true);
+      if(b.id===no&&!document.body.classList.contains('calm')){
+        // Transparent rim above the floor mark leaves attack lanes readable.
+        sprite(no,b.x,.78,b.z,d*.78,0,.42*(1-t*t));
+      }
       for (let i=0;i<5;i++) {
         const a=i*tau/5;
         sprite(star,b.x+Math.cos(a)*d*.41,.52,b.z+Math.sin(a)*d*.41,.19*(1-t),a);

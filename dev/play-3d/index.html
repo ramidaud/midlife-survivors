@@ -176,6 +176,7 @@
             <div class="slots" aria-label="Owned weapons"></div>
           </div>
           <div class="hud-right">
+            <button id="mini" aria-label="Open office map" hidden><canvas width="240" height="180"></canvas></button>
             <button class="round" data-go="pause" aria-label="Pause"><span class="ico-pause"></span></button>
           </div>
         </div>
@@ -184,11 +185,20 @@
         <aside class="ticker" id="area" role="status" hidden></aside>
         <aside class="todo" id="todo" role="status" hidden></aside>
         <div id="boss-arrow" hidden></div><div id="todo-arrow" hidden></div>
+        <div id="mouse-ring" hidden></div>
+        <div id="feature" hidden><i></i><div><small></small><b></b><span></span></div></div>
         <div id="rest" aria-hidden="true"></div>
         <div id="stick" hidden><i></i></div>
         <p id="hint" hidden></p>
       </section>
 
+      <section class="layer" id="floorplan" aria-label="Office map">
+        <div class="sheet"><h2>Office map</h2>
+          <canvas width="1120" height="756"></canvas>
+          <p>Cream is you. Sage doors are open. Red doors are locked. A diamond marks the boss and dots mark pickups.</p>
+          <button class="btn primary">Back to work</button>
+        </div>
+      </section>
       <section class="layer" id="gift" role="dialog" aria-modal="true" aria-labelledby="gift-heading">
         <div class="sheet tall">
           <p class="kicker" id="gift-heading">GIFT CARD</p>
@@ -231,7 +241,7 @@
       <section class="layer" id="pause">
         <div class="sheet tall">
           <p class="memo"><b>HR · RE:</b> Coffee break</p>
-          <h2>Paused</h2>
+          <h2>Paused</h2><small id="ranks"></small><div id="kit" aria-label="Weapons and passives"></div>
           <div class="stats"><div><b id="p-age">42</b><small>AGE</small></div><div><b id="p-paid"></b><small>BILLS PAID</small></div><div><b id="p-level"></b><small>LEVEL</small></div></div>
           <button class="row" data-go="settings"><span class="row-ico ico-gear"></span><span class="row-text"><b>Settings</b><small>Sound, haptics, stick, quality</small></span><span class="chev"></span></button>
           <button class="row" data-go="help"><span class="row-ico ico-star"></span><span class="row-text"><b>How to play</b><small>Walk. Everything else is automatic.</small></span><span class="chev"></span></button>
@@ -313,12 +323,13 @@
 <script src="GLTFLoader.js"></script>
 <script src="../../src/data/weapons.js"></script><script src="../../src/voice-lines.js"></script><script src="../../src/data/music.js"></script><script src="../../src/beat.js"></script>
 <script src="data.js"></script><script src="boss-data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js"></script><script src="saves.js"></script><script src="events.js"></script>
-<script src="office-layout.js"></script><script src="breaches.js"></script><script src="campus.js"></script>
+<script src="office-layout.js"></script><script src="breaches.js"></script><script src="../../src/data/breakables.js"></script><script src="../../src/data/spotlight.js"></script>
+<script src="extras-data.js"></script><script src="extras.js"></script><script src="campus.js"></script>
 <script src="lightkit.js"></script>
 <script src="office.js"></script>
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script><script src="heroes.js"></script><script src="hero-styles.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js"></script><script src="motion.js"></script><script src="SpamSwarmMotion.js"></script><script src="DonutSwarmMotion.js"></script><script src="react-grown.js"></script><script src="VillainMotion.js"></script><script src="villains.js"></script><script src="crowd.js"></script>
 <script src="loot.js"></script><script src="powerups.js"></script><script src="loot-art.js"></script><script src="gift.js"></script><script src="cards.js"></script><script src="fx.js"></script><script src="fx-grown.js"></script><script src="jokes.js"></script><script src="weapons-more.js"></script><script src="weapons.js"></script><script src="errands.js"></script>
 <script src="../../src/data/bosses.js"></script><script src="bosses.js"></script><script src="boss-party.js"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js"></script><script src="boss-watch.js"></script><script src="defeats.js"></script><script src="music.js"></script><script src="diag.js"></script><script src="run.js"></script><script src="look.js"></script><script src="ui.js"></script><script src="perflog.js"></script><script src="freecam.js"></script>
-<script src="../../src/data/version.js"></script><script src="title-dial.js"></script><script src="title-menu.js"></script><script src="title-set.js"></script><script src="title-scene.js"></script><script src="play.js"></script>
+<script src="../../src/data/version.js"></script><script src="title-dial.js"></script><script src="title-menu.js"></script><script src="title-set.js"></script><script src="title-scene.js"></script><script src="../../src/data/interns.js"></script><script src="chase.js"></script><script src="pack.js"></script><script src="lab.js"></script><script src="play.js"></script>
 </body></html>

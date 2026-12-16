@@ -34,7 +34,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   }
   function init(b,kind) {
     if (room.reactions) room.reactions.reset(b);
-    b.kind=kind; b.isBoss=false; b.offscreen=false;
+    b.kind=kind; b.reboot=0; b.isBoss=false; b.offscreen=false;
     const stats=OFFICE[kind], years=age-40;
     b.fee=kind==='lateFee';
     b.hp=Math.max(1,Math.round((OFFICE.balance.hp[kind]??stats.hp)*(1+years*.09)*(1+(hero.level-1)*.10)));
@@ -204,6 +204,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     Object.assign(out,{start,age,endAge,seconds,elapsed:elapsedOffset+seconds*rate,paid,
       next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent});
     ledger.save(out.ledger);doors.save(out.doors);out.swarms=swarms.save();
+    if(room.extras)out.extras=room.extras.save();
     if (bosses) out.bosses=bosses.save();
   }
   function restore(s){
@@ -211,6 +212,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     // Preserve scaled age even if the testing speed changes across a reload.
     elapsedOffset=s.elapsed-seconds*rate;
     ledger=createLedger(start,hero);ledger.restore(s.ledger);
+    room.extras?.restore(s.extras);
     doors.restore(s.doors,age);swarms.restore(s.swarms);
     if (bosses) bosses.restore(s.bosses,age);
   }
@@ -222,6 +224,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, setSides(s){sides=s;}, get sides(){return sides;}, get start(){return start;}, get endAge(){return endAge;},
    get ledger(){return ledger;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
     get seconds(){return seconds;},get paid(){return paid;},
+    scoreParts(){return {time:(age-start)*1000,defeats:points,coins:5*(ledger.total+ledger.tapered),perks:hero.score||0,retirement:age>=endAge?25000:0};},
     get score(){return Math.round((age-start)*1000+points+5*(ledger.total+ledger.tapered)+(hero.score||0)+(age>=endAge?25000:0));},
     result(killer){
       if (!killer) return 'You made it to five. Someone else can lock up.';

@@ -1115,3 +1115,6 @@ ready for Rami
 - 3D office only, plus version metadata and docs. Keep this in draft until Rami plays. No merge or Group B yet.
 - Try /dev/play-3d/?nostats=1&save=fresh&boss=all or use gift=5. The timing and odds live in the office data and boss data.
 - Score now includes 5,000 to 10,000 per ordinary boss. Check the faster openings and whether the extra passive choices make long shifts too forgiving.
+
+## 2026-12-16 · Codex · Local Office build 421
+Based on d69df125. Keep unmerged. The new brief requests local review. Start the repo server and open [the desk](http://127.0.0.1:8347/dev/play-3d/review/office/). Evidence, limitations and resume steps are in the [checklist](../../dev/play-3d/review/office/README.md). No career export was available. The sample is deliberately labeled. No 2D gameplay or service changes. The two pre-existing zoom render paths are unrelated.

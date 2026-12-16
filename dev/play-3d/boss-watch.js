@@ -112,7 +112,7 @@
     return 'minuteHand';
   }
   const heroPx=()=>({u:toU(hero.x-b.x,hero.z-b.z)*pixels,v:toV(hero.x-b.x,hero.z-b.z)*pixels});
-  const hit=dmg=>{const before=hero.mercy; hurt('goldWatch',dmg); if (before<=0 && hero.mercy>0) hits++;}; // for Keep The Receipt
+  const hit=(dmg,reason,area,src=b)=>{const before=hero.mercy; hurt('goldWatch',dmg,src,reason,area); if (before<=0 && hero.mercy>0) hits++;}; // for Keep The Receipt
   function teach(key) {
     if (taught[key]) return; taught[key]=true;
     const t=A.banners[key]; if (t) router.alarm({badge:t[0],text:t[1]},run.seconds,true);
@@ -172,7 +172,7 @@
     const p=heroPx(), r=Math.hypot(p.u,p.v);
     if (r<=H.handLength+14 && r>6) {
       const edge=(H.leadingEdgeThickness+12)/Math.max(r,24), ahead=wrap((Math.atan2(p.v,p.u)-prev)*a.dir);
-      if (ahead>=-edge*.5 && ahead<=Math.abs(step)+edge*.5) hit(H.damage);
+      if (ahead>=-edge*.5 && ahead<=Math.abs(step)+edge*.5) hit(H.damage,'hand',{angle:a.ang,length:H.handLength/pixels,edge});
     }
     return a.t*1000>=H.sweepDurationMs;
   }
@@ -191,7 +191,7 @@
       if (r>R.maxRadius) continue;
       alive++;
       setRing(rings[i],b.x,b.z,r,R.ringHalfThickness,R.gapArcDeg,.85);
-      if (!inGap && Math.abs(dist-r)<=R.ringHalfThickness+20) hit(R.damage);
+      if (!inGap && Math.abs(dist-r)<=R.ringHalfThickness+20) hit(R.damage,'alarm',{radius:r/pixels,halfWidth:(R.ringHalfThickness+20)/pixels});
     }
     return alive===0;
   }
@@ -206,7 +206,7 @@
       if (Math.abs(u)>hu) {q.vu=-Math.sign(u)*Math.abs(q.vu); const k=hu*Math.sign(u)-u; q.x+=toX(k,0); q.z+=toZ(k,0);}
       if (Math.abs(v)>hv) {q.vv=-Math.sign(v)*Math.abs(q.vv); const k=hv*Math.sign(v)-v; q.x+=toX(0,k); q.z+=toZ(0,k);}
       q.spin+=dt*6;
-      if (Math.hypot(hero.x-q.x,hero.z-q.z)*pixels<=G.gearSize/2+16) {hit(G.damage); gears.splice(i,1); continue;}
+      if (Math.hypot(hero.x-q.x,hero.z-q.z)*pixels<=G.gearSize/2+16) {hit(G.damage,'gear',{distance:(G.gearSize/2+16)/pixels},q); gears.splice(i,1); continue;}
       const fade=Math.min(1,(q.die-now)/.6), size=G.gearSize*1.4*1.6/pixels*fade;
       V.set(q.x,.12,q.z); Qt.setFromAxisAngle(YUP,q.spin); SC.set(size,1,size);
       gearMesh.setMatrixAt(n++,M4.compose(V,Qt,SC));

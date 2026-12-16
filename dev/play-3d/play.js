@@ -4,6 +4,8 @@
   const {pixels,player,coffee,gem,level,spawn,body,view,mix,timing}=OFFICE;
   const params=new URLSearchParams(location.search);
   // Step 7. URL overrides win over saved display preferences.
+  const lab=officeLab(params);
+  const timingStyle=['wave','beat','snap'].includes(params.get('pack'))?params.get('pack'):OFFICE.pack.default;
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
   const start=campusStart(params);
@@ -59,7 +61,7 @@
     if(!heroRigs.has(key))heroRigs.set(key,Promise.all([loader.loadAsync(slug?heroModel3D(slug,q,params):'models/artie-game.glb?moves=21'),
       slug?mugSource():null])
       .then(([g,mug])=>{
-        const r=slug?createMeshyHero(g,mug):createArtie(room,g);
+        const r=slug?createMeshyHero(g,mug,slug):createArtie(room,g);
         if(r.root.parent&&heroRigs.size>1)r.root.parent.remove(r.root); // only the rig in use is in the scene
         return r;
       }).catch(e=>{heroRigs.delete(key);throw e;}));
@@ -79,7 +81,7 @@
   hero.who=HEROES_3D[heroPick].id;
   const effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
-  const power=createPowerFX(room,rig); // Dec 15: PTO slow-mo waves, Energy Drink glow
+  const power=createPowerFX(room,rig,prefs,params); // Dec 15: PTO slow-mo waves, Energy Drink glow
   const fresh={...hero};
   let heroTurn=0;
   // Swap the hero model in place (title lineup, a resumed shift, a quality change).
@@ -88,7 +90,7 @@
     const next=await heroRig(slug,q);
     if(turn!==heroTurn)return false; // a newer pick won
     heroPick=i;hero.who=fresh.who=entry.id;
-    try{localStorage.setItem('ms3d-hero',entry.id);}catch{}
+    if(params.get('save')!=='fresh')try{localStorage.setItem('ms3d-hero',entry.id);}catch{}
     rig.use(next,slug);rig.tick(hero,0,false);
     return true;
   }
@@ -130,9 +132,10 @@
     const mz=Math.min(margin,(bounds.z1-bounds.z0)/2);
     const dx=clamp(hero.x,bounds.x0+mx,bounds.x1-mx)-hero.x;
     const dz=clamp(hero.z,bounds.z0+mz,bounds.z1-mz)-hero.z;
-    const side=clamp((dx+dz)*S,-camera.right*.62,camera.right*.62);
+    const pan=ui?.running?OFFICE.extras.pan:0;
+    const side=clamp((dx+dz)*S+(pan?ui.panX*camera.right*pan:0),-camera.right*.62,camera.right*.62);
     const limit=Math.max(0,camera.top*.62-body.hero*.42)/sin;
-    const depth=clamp((dz-dx)*S,-limit,limit);
+    const depth=clamp((dz-dx)*S+(pan?ui.panY*camera.top*pan/sin:0),-limit,limit);
     const k=1-Math.exp(-dt/view.follow);
     cx+=(hero.x+S*(side-depth)-cx)*k;
     cz+=(hero.z+S*(side+depth)-cz)*k;
@@ -191,9 +194,16 @@
   // trails the thumb past the rim so turning around is instant.
   const keys=new Set(), stick=$('#stick'), knob=$('#stick i'), rest=$('#rest');
   let pointer=null, ox,oy,sx=0,sy=0;
-  function release() { pointer=null; sx=sy=0; stick.hidden=true; rest.classList.remove('steering'); }
+  const ring=$('#mouse-ring'),foot=new T.Vector3();
+  let mouse=null;
+  function release() { mouse=null;ring.hidden=true;pointer=null; sx=sy=0; stick.hidden=true; rest.classList.remove('steering'); }
   stage.onpointerdown=e=>{
-    if (preview || !playing || !ui.running || celebration>0 || pointer!==null || e.clientY<innerHeight*.3) return;
+    if (preview || !playing || !ui.running || celebration>0 || pointer!==null) return;
+    if(e.pointerType==='mouse'){
+      if(e.button!==0)return;
+      pointer=e.pointerId;stage.setPointerCapture(pointer);mouse={};stage.onpointermove(e);return;
+    }
+    if(e.clientY<innerHeight*.3)return;
     // Step 7. A fixed base stays anchored when the thumb leaves the rim.
     const fixed=prefs.stick==='fixed';
     if (fixed) {
@@ -209,6 +219,10 @@
   };
   stage.onpointermove=e=>{
     if (pointer!==e.pointerId) return;
+    if(mouse){
+      mouse.x=e.clientX;mouse.y=e.clientY;ring.hidden=false;
+      ring.style.transform='translate('+mouse.x+'px,'+mouse.y+'px) translate(-50%,-50%)';return;
+    }
     let x=e.clientX-ox,y=e.clientY-oy;
     const d=Math.hypot(x,y),r=view.stick;
     if (d>r) {
@@ -238,6 +252,11 @@
     let x=+ (keys.has('d')||keys.has('arrowright')) - (keys.has('a')||keys.has('arrowleft'));
     let y=+ (keys.has('s')||keys.has('arrowdown')) - (keys.has('w')||keys.has('arrowup'));
     if (pointer!==null) {x=sx;y=sy;}
+    if(mouse){
+      foot.set(hero.x,0,hero.z).project(camera);
+      x=mouse.x-(foot.x+1)*innerWidth/2;y=(mouse.y-(1-foot.y)*innerHeight/2)/sin;
+      if(Math.hypot(x,y)<view.stick*.28)x=y=0;
+    }
     if (ui.padMoving) {x=ui.x;y=ui.y;}
     if (!ui.running || celebration>0) return;
     hero.velocity=0;
@@ -250,6 +269,7 @@
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.pushing=length>view.deadZone;
+    hero.pushX=(x-y)/wl;hero.pushZ=(x+y)/wl;
     hero.walking=hero.x!==px||hero.z!==pz;
     if (hero.walking) {
       hero.face=Math.atan2(hero.x-px,hero.z-pz);
@@ -282,7 +302,7 @@
     for(const d of c.desks)desks.push({x:d.x-.61,z:d.z+.41});
     for(const p of c.props)if(p.key==='executive_desk'||p.key==='reception_counter')desks.push(p);
   }
-  const loot=createLoot({hero,run,gems,bills,desks,achieve:career.achieve,pop:effects.pickup,
+  const loot=createLoot({trace:lab?.trace,hero,run,gems,bills,desks,achieve:career.achieve,pop:effects.pickup,
     visible(b){
       const dx=b.px-cx,dz=b.pz-cz;
       const y=(dz-dx)*S*sin+(body.hero*.44-body.bill*b.size*.5)*cos;
@@ -299,16 +319,20 @@
         b.kx=dx/d*2.4;b.kz=dz/d*2.4;
       });
     },
-    taken(kind){power.taken(kind,hero);},
+    taken(kind){
+      if(kind==='pack')liftPack(gems,hero,timingStyle);
+      lab?.trace('pickup',{kind,x:hero.x,z:hero.z});
+      power.taken(kind,hero);
+    },
     extraGem(b){drop(b,0,0,0);},
-    open(tier){ui.gift(tier,deck);}
+    open(tier){lab?.trace("bonus",{tier,score:run.score});ui.gift(tier,deck);}
   });
   run.router.birthday=loot.birthday;
   // Step 13: the office bosses (bosses.js). They borrow a Bill slot, so weapons and the gift card drop just work.
   const bosses=createBosses({room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve:career.achieve,params,test,
     getQuality:()=>quality,view:()=>({cx,cz}),
     // Stage C: a slide or a clock hand hits like a Bill would (same mercy window), with the attack's own damage.
-    hurt:(kind,damage)=>hero.mercy<=0 && ui.running && hurt({kind,attackDamage:damage}),
+    hurt:(kind,damage,source,reason='boss pattern',area)=>hero.mercy<=0 && ui.running && hurt({kind,source,reason,area,attackDamage:damage}),
     visible(b){
       const dx=b.px-cx,dz=b.pz-cz;
       const y=(dz-dx)*S*sin+(body.hero*.44-body.bill*b.size*.5)*cos;
@@ -324,7 +348,15 @@
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;
     hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
     deck=createDeck(hero,params,m);
-    if(!saved)style.fresh(deck); // the hero's body and starting weapon (a resumed shift keeps its own)
+    if(!saved)style.fresh(deck);
+    if(lab&&params.has('level')){
+      const target=Math.min(80,Number(params.get('level')));
+      const cards=Array.from({length:hero.cards||3},()=>({firstChild:{},querySelector(){return {}}}));
+      while(hero.level<target){
+        deck.deal(cards);deck.pick(0);deck.clearPicks();
+        hero.level++;hero.need=Math.round(hero.need*level.growth)+level.step;
+      }
+    } // the hero's body and starting weapon (a resumed shift keeps its own)
     // New Hire Orientation (as in 2D): a fresh save's first shifts start with +2 health. A resumed shift keeps its saved health.
     const NH=OFFICE.bill.newHire;
     hero.newHire=(m.runsPlayed||0)<NH.runs;
@@ -346,6 +378,7 @@
   // Step 4: shared combat and rendering pools.
   // Dec 15: Dad Joke bubbles with the hero's own recorded voice (jokes.js).
   const jokes=createJokes(hero,run,effects);
+  room.breakables=room.plan.solids.filter(s=>s.views);
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
   // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.
   const bits=createTaskBits(room);
@@ -357,8 +390,7 @@
       else if(e.reward==='heal')hero.hp=Math.min(hero.maxHp||player.hp,hero.hp+3);
       // Bonus XP rides in one gem: half a level, or a whole level plus half for the roadmap.
       const value=Math.ceil(hero.need*P.xpLevelFrac+(e.reward==='level'?Math.max(1,hero.need-hero.xp):0));
-      drop(spot,0,0,0);
-      const g=gems[gems.length-1];if(g&&!g.coin)g.value=value/(hero.xpMult||1);
+      drop(spot,0,0,0,value/(hero.xpMult||1));
       effects.ding();
       loot.bonus();
     },
@@ -394,7 +426,7 @@
       const g=gems[i];
       if (g.age<0 || (grown && g.coin)) continue;
       const jump=Math.sin(Math.PI*Math.min(1,g.age/mix.jump));
-      dummy.position.set(g.x,.21+.035*Math.sin(elapsed*5+i)+jump*.48,g.z);
+      dummy.position.set(g.x,(g.lift||0)+.21+.035*Math.sin(elapsed*5+i)+jump*.48,g.z);
       dummy.rotation.set(0,elapsed*2+i,0);
       if(g.coin)dummy.scale.set(1.3,1.3,.42);else dummy.scale.set(1,1.4,1);
       dummy.scale.multiplyScalar(1+.65*jump);
@@ -429,6 +461,7 @@
     for (let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
       if (!b.dying || b.t<b.popAt) continue;
+      if(b.kind==='spamCall')extras.disconnected(b);
       if (b.isBoss) bosses.finish(b); else effects.finish(b,popped);
       if(!test&&!preview)hero.kills.push(hero.clock); // show-off kill count
       drop(b,dt,0,0);
@@ -441,27 +474,27 @@
       remove(bills,i,reserve);
     }
   }
-  function drop(b,dt,coin,offset){
+  function drop(b,dt,coin,offset,value=gem.xp){
     if(!coin&&looseGems>=spawn.max){
       // At capacity keep XP on an existing gem, never on an expiring coin.
-      for(const other of gems)if(!other.coin){other.value+=gem.xp;break;}
+      for(const other of gems)if(!other.coin){other.value+=value;break;}
       return;
     }
     const g=spareGems.pop();
     if(!g)return;
     if(!coin)looseGems++;
     g.x=b.x+offset/pixels;g.z=b.z+(coin?10/pixels:0);
-    g.value=gem.xp;g.coin=coin;g.pulled=false;g.age=b.t-mix.gem-dt;
+    g.lift=0;g.flight=null;g.value=value;g.coin=coin;g.pulled=false;g.age=b.t-mix.gem-dt;
     gems.push(g);
   }
   // Step 6: pings and contact share the same mercy interval and death attribution.
-  const ping={kind:'groupChat'};
+  const ping={kind:'groupChat',reason:'chat bubble',area:{distance:.38}};
   function hurt(b) {
     if(style.bump(b))return false; // Breakaway: at full speed, small Bills bounce off the Soccer Dad
     if(loot.shield)return false;
     if(hero.bossSafe>0)return false; // step 13: an awkward mistletoe moment, nobody can hurt you
     // Noise-Cancelling Headphones (weapons-more.js): the bubble eats the hit and pops.
-    if(weapons.absorb()){hero.mercy=player.mercy/1000;return false;}
+    if(cart?.absorb()||weapons.absorb()){hero.mercy=player.mercy/1000;return false;}
     const shield=hero.cardigan && run.seconds>=hero.shieldAt;
     if(shield || (hero.dodge && Math.random()<hero.dodge)){
       if(shield)hero.shieldAt=run.seconds+hero.cardigan;
@@ -469,8 +502,11 @@
       effects.ding();
       return false;
     }
+    const before=hero.hp;
     if (!test) hero.hp=Math.max(0,hero.hp-Math.max(1,run.damage(b)-(hero.armor||0)));
     hero.mercy=player.mercy/1000;
+    lab?.damage(b,hero,bosses.boss,camera,before);
+    extras.interrupt();
     hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;style.hit();
     rig.play('Hurt');
     if(hero.hp<=0&&hero.revives>0){
@@ -487,6 +523,7 @@
       hero.hp=Math.min(hero.maxHp,hero.hp+1);
       hero.regenAt=hero.clock+hero.regen;
     }
+    ping.source=hero.messageSource;
     if (hero.messageHit && hero.mercy<=0 && hurt(ping)) return;
     let nearest=null, distance=Infinity;
     for(let i=bills.length-1;i>=0;i--) {
@@ -494,7 +531,7 @@
       if (b.dying || b.ghost || (b.isBoss && b.offscreen)) continue; // Step 6: phased Thoughts
       const d=Math.hypot(hero.x-b.x,hero.z-b.z);
       if (d<=distance) {nearest=b;distance=d;}
-      if (d<body.heroRadius+b.radius && hero.mercy<=0 && hurt(b)) return;
+      if (!(b.reboot>0) && d<body.heroRadius+b.radius && hero.mercy<=0 && hurt(b)) return;
     }
     // Step 4: all six attacks share the nearest-target scan.
     weapons.tick(dt,nearest,D.noEvents);
@@ -504,6 +541,7 @@
   }
   // Breakable walls (breaches.js): Artie can shoulder into one, and a smashed
   // wall pays out a few coins and maybe a treat.
+  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,off:test||preview||params.get('diag')==='1'});
   const walls=room.gates.filter(g=>g.breach);
   let pounding=false, poundBeat=0;
   function breaches(dt) {
@@ -515,6 +553,7 @@
           if (Math.hypot(dx,dz)<body.heroRadius+.25) { // generous: a big step at low fps can stop short of the panel
             // Artie pounds on it: face the wall, lean in on a beat, kick up drywall dust.
             const wx=clamp(hero.x,g.x-g.w/2,g.x+g.w/2), wz=clamp(hero.z,g.z-g.d/2,g.z+g.d/2);
+            if((wx-hero.x)*hero.pushX+(wz-hero.z)*hero.pushZ<=0)continue;
             hero.face=Math.atan2(wx-hero.x,wz-hero.z);
             if(hero.task!=='pound')poundBeat=.6; // Task-Pound lands its knock 40% into a 0.625 s loop
             hero.task='pound'; pounding=true; hero.poundGap=Math.hypot(dx,dz); // artie.js stands him a fist from the face
@@ -534,6 +573,7 @@
       if (!g._fresh) continue;
       g._fresh=false;
       if (test || preview) continue;
+      run.router.story('BREAKING DOWN BARRIERS','Facilities has opened a ticket.',run.seconds);
       const spot={x:g.x,z:g.z,t:mix.gem+dt};
       for (const o of [-24,-8,8,24]) drop(spot,dt,1,o);
       const kinds=['pack','jolt','pto'];
@@ -549,8 +589,12 @@
       if (g.age<mix.flash) continue;
       if (preview ? g.age>=mix.pull : d<hero.magnet/pixels) g.pulled=true;
       if (!g.pulled) continue;
+      if(g.flight){
+        if(!flyGem(g,hero,dt,prefs.motion))continue;
+        lab?.trace('bank',{xp:g.value});
+      }
       const step=dt*gem.speed/pixels;
-      if (d>Math.max(step,player.size/(2*pixels))) {g.x+=dx*step/d;g.z+=dz*step/d;continue;}
+      if (!g.flight && d>Math.max(step,player.size/(2*pixels))) {g.x+=dx*step/d;g.z+=dz*step/d;continue;}
       effects.ding();
       if(g.coin)run.ledger.collect(g.coin,run.age);
       else if (!test && !preview){
@@ -558,7 +602,13 @@
         const whole=Math.floor(hero.xpFrac);
         hero.xp+=whole;hero.xpFrac-=whole;
       }
-      if(!g.coin)looseGems--;
+      if(!g.coin){
+        looseGems--;
+        if(!prefs.motion)for(let j=0;j<OFFICE.pack.burst;j++){
+          const a=j*2*Math.PI/OFFICE.pack.burst+i;
+          bits.emit('spark',hero.x,.55,hero.z,Math.cos(a)*2,2,Math.sin(a)*2);
+        }
+      }
       remove(gems,i,spareGems);
       if (hero.xp>=hero.need) {
         hero.xp-=hero.need;hero.level++;
@@ -646,7 +696,7 @@
     if (run.tick(activeSeconds,spawnBill)) {if (!bosses.clockOut(dt)) showChoices(true); return;} // the Watch stops at 5:00 first
     loot.tick(activeSeconds);
     if(!ui.running)return;
-    crowd.chase(dt); bosses.tick(dt); combat(dt);
+    cart?.tick(dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); combat(dt);
     // In the mixed stress test replace dashes that leave the camera, so
     // offscreen phones cannot quietly thin out the benchmark.
     if (stressPhones) {
@@ -667,6 +717,7 @@
     rig.tick(hero,dt,celebration>0);
   }
   function draw() {
+    window.PLAY?.rehearsal?.frame();
     crowd.draw(D.titleCast||bills);drawLoot();bits.draw();power.setAura(ui.running&&!preview);power.draw(); // Step 8
     look.render(D.blank?empty:scene,hero,D); // Diorama
   }
@@ -679,17 +730,18 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    loot.reset();power.reset();resetGates();errands.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    extras.reset();loot.reset();power.reset();resetGates();errands.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
   const title=createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,
     heroes:{use:useHero,get pick(){return heroPick;}}});
-  await title.load(quality);
+  const cart=lab&&params.get('cart')==='1'?await createCartTest({loader,scene,hero,run,trace:lab.trace,effects}):null;
+  await Promise.all([title.load(quality),extras.warm()]);
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
-    keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
+    extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9
   const music=createMusic3D({effects,ui,run,prefs,params}); // Beat audio step 3: the 2D game's tracks, on the beat clock
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
@@ -754,6 +806,9 @@
   }
   function loop(now) {
     const ms=Math.max(0,now-last);last=now;
+    if(window.PLAY?.rehearsal?.studio){
+      window.PLAY.rehearsal.studio(Math.min(.05,ms/1000));requestAnimationFrame(loop);return;
+    }
     if (playing && !document.hidden && free?.on) {
       // Dev free camera: the shift is frozen, only the view moves.
       free.apply(); draw(); perf.pause(now); dropFrom=0;
@@ -804,7 +859,8 @@
   let contextLosses=0;
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
-  window.PLAY={rig,useHero,style,get deck(){return deck;},bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  const rehearsal=lab?.start({rig,renderer,camera,room,scene,hero,bills,gems,loot,drop,run,ui,mix});
+  window.PLAY={cart,rehearsal,extras,rig,useHero,style,get deck(){return deck;},bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

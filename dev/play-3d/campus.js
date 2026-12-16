@@ -45,7 +45,7 @@ window.planCampus = function(layout, px) {
   // 1. Real 31 floor rectangles (all walkable territory; outside is dark navy void)
   for (const f of layout.floors || []) {
     const fx0 = f.x / px, fz0 = f.y / px, fw = f.width / px, fd = f.height / px;
-    const rect = { x0: fx0, z0: fz0, x1: fx0 + fw, z1: fz0 + fd, w: fw, d: fd, cx: fx0 + fw / 2, cz: fz0 + fd / 2, material: f.material, district: f.district || 'corridors' };
+    const rect = { secret:!!f.secret, x0: fx0, z0: fz0, x1: fx0 + fw, z1: fz0 + fd, w: fw, d: fd, cx: fx0 + fw / 2, cz: fz0 + fd / 2, material: f.material, district: f.district || 'corridors' };
     floorRects.push(rect);
     (byId[rect.district] || corrChunk).floors.push(rect);
   }
@@ -143,7 +143,17 @@ window.planCampus = function(layout, px) {
     const flat = !!extra.flat;
     const tall = !!extra.tall;
     c.props.push({ key, x, z, ry, y, scale, sx: extra.sx, sy: extra.sy, sz: extra.sz, flat, tall, variant: extra.variant || 0 });
-    if (w > 0 && d > 0) box(x, z, w, d, 'prop');
+    if (w > 0 && d > 0) {
+      box(x,z,w,d,'prop');
+      const id=window.OFFICE?.extras?.aliases[key]||key;
+      // Keep the printer and cooler used by errands in service.
+      if(window.BREAKABLES?.props[id] && !(id==='printer'&&chunkId==='bullpen') &&
+          !(id==='water_cooler'&&chunkId==='lobby')){
+        const s=solids[solids.length-1];
+        s.id=id;s.views=[];s.hp=BREAKABLES.props[id].hp;
+        c.props[c.props.length-1].smash=s;
+      }
+    }
   }
 
   const TALL_KEYS = new Set([

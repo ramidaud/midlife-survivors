@@ -45,10 +45,13 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       for(const x of [-62,0,62]){g.beginPath();g.arc(x,92,14,0,tau);stroke(ink,10);fill('#222842');}
       g.beginPath();g.moveTo(-36,-82);g.lineTo(28,-82);stroke('#7d88a8',10);
     },
-    ()=>{ // MAIL: the reply-all envelope
+    ()=>{ // MAIL: a cascade of email windows
       g.lineJoin='round';
-      g.beginPath();g.rect(-92,-60,184,120);stroke(ink,20);fill(paper);
-      g.beginPath();g.moveTo(-92,-60);g.lineTo(0,14);g.lineTo(92,-60);stroke(ink,14);
+      for(let i=2;i>=0;i--){
+        g.beginPath();g.rect(-92+12*i,-60-18*i,166,131);stroke(ink,12);fill(paper);
+        g.beginPath();g.rect(-92+12*i,-60-18*i,166,21);fill(teal);
+      }
+      g.beginPath();g.moveTo(-85,-30);g.lineTo(-9,23);g.lineTo(67,-30);stroke(ink,14);
       g.beginPath();g.arc(70,-56,30,0,tau);stroke(ink,12);fill(russet);
       g.font='bold 40px Atkinson Hyperlegible, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=paper;g.fillText('!',70,-54);
     },
@@ -274,14 +277,19 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       sprite(n.armed<0?NOTE:NOTE2,n.x,.035,n.z,.42*pulse*Math.min(1,n.age*8),n.a,fade,true);
     }
     for (const c of chairs) if (c.on) sprite(CHAIR,c.x,.5,c.z,.78,Math.sin(time*18)*.25,Math.min(1,(L.chair.life/1000-c.age)*4));
-    if (h.phones && h.phonesReady) sprite(BUBBLE,h.x,.9,h.z,1.9+.04*Math.sin(time*3),0,.85);
+    const calm=document.body.classList.contains('calm');
+    if (h.phones && h.phonesReady){
+      const t=calm?.5:time%1;
+      sprite(BUBBLE,h.x,.9,h.z,1.86,0,.63);
+      if(!calm)sprite(BUBBLE,h.x,.9,h.z,2.7-.84*t,0,.4*Math.sin(t*Math.PI));
+    }
     for (const z of zaps) {
       if (z.t<0||z.t>=1) continue;
       const a=1-z.t;
       if (z.x!==z.x2||z.z!==z.z2) {
         const ang=Math.atan2(-(z.z2-z.z)*.6,(z.x2-z.x)+(z.z2-z.z)*.3);
         for (let k=1;k<=3;k++) sprite(ZAP,z.x+(z.x2-z.x)*k/4,.8,z.z+(z.z2-z.z)*k/4,.4,ang,a);
-        sprite(MAIL,z.x2,1+.3*z.t,z.z2,.46,0,a);
+        sprite(MAIL,z.x2,1.08+(calm?0:.32*z.t),z.z2,.82,0,a);
       }
     }
     for (const b of blasts) {
