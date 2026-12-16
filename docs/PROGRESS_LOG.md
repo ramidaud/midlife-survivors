@@ -3167,3 +3167,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - Added the local [playtest desk](../dev/play-3d/review/office/index.html) with first-boss, pose and effects rehearsals. Sample upgrades are synthetic.
 - Checked the pack, gift, deck and damage path. The ordinary scripted run ended at level 5. A deck simulation covers later choices.
 - Kept the cart stand-ins and five Maple Falls studies for local review. See the [checklist](../dev/play-3d/review/office/README.md) for unfinished work.
+
+## Dec 16: rigged office breakables (Claude, Rami)
+- The nine office breakables (printer, cabinet, vending machine, recycling, cooler, lost and found, coat rack, crash cart, plant) now use Codex's rigged Workshop models.
+- Each plays hit, crack at half health, break and regrow clips. hp, loot and regrow timing in breakables.js are unchanged. `?rigs=0` brings back the squash.
+- Phone +3 draw calls, High +2 near props. Russet vending machines are teal for now. Draft PR only.
