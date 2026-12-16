@@ -28,8 +28,33 @@ Answered out loud on a call Dec 16. Rough notes from speech recognition, so a fe
 8. What did the 2D version teach you that you carried into 3D?
    - **Rami (Dec 16, voice call):** "Going back and forth with the difficulty and the pacing of the game, I think was something I was able to consider a lot sooner with the 3D version, since I kind of knew what I wanted. I'm still tuning it, but it's getting better."
 9. What's the PTO jump in slow motion supposed to feel like for a player?
+   - **Rami (Dec 16, voice call):** "It should be a brief moment of joy for the player and the character that they can share."
 10. What does level two look like, and what's the mini game between levels?
+   - **Rami (Dec 16, voice call):** "Level 2 is Maple Falls, a fully realized neighborhood scene with a couple of homes you can kind of go into and explore. Hopefully it'll be run on a day to night cycle, so you get that shift in the lighting. The mini game between the two would be kind of like a driving sim meets Survivor, about the frustrations of commuting. You'd have a new set of weapons you can choose from during that mini game, and as you cycle or drive a car, I'm still not sure, on your way home, your weapon choices and passives build up a little bit faster, but in more spectacular ways. And then you end up at Maple Falls, where you get out of your car and then you are in that level."
 11. What would you tell someone who loved the 2D game and is nervous about the switch?
+   - **Rami (Dec 16, voice call):** "If you like the old version, you're going to find a lot to love about the new one."
 
 ## Ground rules (from CLAUDE.md)
 - Rami's words first; posts are openly AI-assisted; never write to evade AI detectors.
+
+## Rough draft v1 (Dec 16, built from the answers above; not published)
+
+**Going 3D**
+
+I played Deep Rock Survivor and got a little jealous. I'd always meant to make a 3D version of Midlife Survivors, but seeing a survivor game done that well in 3D gave me hope I could pull this one into that world. On December 14, I decided the whole game goes 3D.
+
+I knew it would work when I watched it run smoothly on my iPhone and in my desktop browser, with every 3D model I threw at it. It handled all of it, and I started to wonder if I was aiming too low.
+
+Letting go of the pixel art hurt a little. I think I was hanging on to making a recreation of Vampire Survivors, when I should have been making my own spin on it.
+
+It isn't quite what I pictured yet. I keep going back and forth between a few looks. I want it polished and sophisticated without tipping into cartoonish, and that's hard to fit into one useful prompt. So it's a lot of tweaking.
+
+The 2D version taught me a lot about difficulty and pacing, and this time I could think about that much earlier because I knew what I wanted. I'm still tuning it, and it's getting better.
+
+Behind the scenes, I'm the switchboard. Claude, Codex, ChatGPT and Antigravity each get the jobs they're best at, or the ones I want to test them on.
+
+My favorite new thing is the PTO power-up. Your character jumps in the air and slow motion kicks in. It's a brief moment of joy you get to share with them.
+
+Next, I want to match everything the current game does. Then comes level two, Maple Falls, a full neighborhood with a few houses you can walk into and a day-to-night cycle. To get there you'll play a commute mini game, part driving sim and part survivor run, with new weapons that build up faster and bigger on the way home. Then you park, get out of the car, and you're in Maple Falls. Once that's ready, I'll share it widely.
+
+If you liked the old version, you're going to find a lot to love about the new one.
