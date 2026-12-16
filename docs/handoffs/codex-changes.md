@@ -1099,3 +1099,14 @@ ready for Rami
 ```
 
 ready for Rami
+
+## 2026-12-15 · Gameplay Artie · Task-Pound round 2 (Codex)
+
+- On `codex/artie-tasks-2` from `0bb6c7ae`. Reworked Task-Pound on v07 in Blender. The fist rises above the hair, then drops about half a meter. Artie shifts onto his front foot, dips at the knees, rebounds and settles into a tucked guard. Both feet stay down. The guard replaces the extended Idle wrist at the seam.
+- Still 0.625 s. Impact at 0.250 s (40%). With play-3d's 1.75 m normalization and Artie facing straight ahead, the fist reaches +0.36996 m at 1.122 m high. No sampled body vertex crossed the 0.37 m face. The mug reaches at most +0.24026 m. Rim tilt below 0.001°. Keep the baked Carry entry. Claude can remove the -0.8 rad turn when copying the model. Check the incoming and outgoing fades separately since equipped Idle still extends forward. No play-3d changes.
+- At 1,024 Hz the sampled forearms and hands cleared each other, torso and head. The mug cleared the body and free hand. All 249 rigid grip vertices held relative to the mug on MugSocket. Planted ankle drift below 0.3 mm at game scale. Endpoints match exactly. All 19 other clips matched their previous samples.
+- Local review beside the repo in `gameplay-artie/knock/review.zip`. Wind-up, impact, rebound and settle at frames 8, 16, 24 and 34 of 40 intervals. Chrome renders use a test panel, 390 × 844, Close 7.2, 40° elevation, both rear diagonals and side close-ups. No dust or jolt. The fist reads best on the free-arm side. On the opposite diagonal his head partly hides contact.
+
+1,115,684 bytes, 4,999 triangles and 20 bones. SHA-256 for both stress and title copies of artie-game.glb is `bc982d0fdb8195aeb97d665f80ffc103cb90e4c2fb7fd8f6e106e98849632030`.
+
+ready for Rami
