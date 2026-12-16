@@ -12,6 +12,23 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#10142A">
 <title>Midlife Survivors 3D</title>
+<script>
+// Visit counts (Dec 16, Rami): GoatCounter, the same counter as the 2D game. No cookies, nothing personal.
+// Counts the visit, plus a few events: 3d/run-start, 3d/run-end-*, 3d/share, 3d/share-sent.
+// Sends nothing with ?nostats=1, in ?diag=1 / ?meter=1, in automated test browsers, or on Rami's devices
+// (open midlifesurvivors.com/?me=1 once in that browser).
+(function(){
+  var skip=false; try{skip=localStorage.getItem('skipgc')==='t';}catch(e){}
+  var queue=[]; window.msCount=function(){};
+  if(skip||window.TELEMETRY_OFF||navigator.webdriver||/[?&](nostats|diag|meter)=1/.test(location.search))return;
+  function send(n){try{goatcounter.count({path:n,title:n,event:true});}catch(e){}}
+  window.msCount=function(n){if(window.goatcounter&&goatcounter.count)send(n);else if(queue.length<10)queue.push(n);};
+  var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter='https://midlifesurvivors.goatcounter.com/count';
+  s.onload=function(){queue.splice(0).forEach(send);};
+  document.head.appendChild(s);
+})();
+</script>
   <!-- DEV-SHARE start (devlog/scripts/dev_share_tags.py) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Midlife Survivors">
@@ -244,7 +261,8 @@
         </div>
         <div class="actions col">
           <button class="btn primary big" id="again">RETRY</button>
-          <div class="two"><button class="btn secondary" data-go="title">CHANGE SHIFT</button></div>
+          <div class="two"><button class="btn secondary" data-go="title">CHANGE SHIFT</button><button class="btn secondary" id="share-run">SHARE</button></div>
+          <p class="share-note" id="share-note" role="status" hidden></p>
         </div>
       </section>
 

@@ -131,6 +131,7 @@ h2{margin:var(--ms-space-2) 0 var(--ms-space-3);font:var(--ms-display-s) var(--m
 .stub-row b{font-variant-numeric:tabular-nums}
 .stub-row.total{border:0;font-size:var(--ms-body-l)}
 #results .actions{margin-top:0;animation:rise var(--ms-slow) var(--ms-ease) var(--ms-fast) both}
+.share-note{margin:var(--ms-space-2) 0 0;font:var(--ms-body-s) var(--ms-font-read);color:var(--ms-text-quiet);text-align:center;overflow-wrap:anywhere}
 .switch{flex:none;width:calc(var(--ms-touch) + var(--ms-space-2));height:var(--ms-space-6);border-radius:var(--ms-space-4);background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-line);position:relative;}
 .switch::after{content:"";position:absolute;top:var(--ms-border-w-strong);left:var(--ms-border-w-strong);width:calc(var(--ms-space-5) - var(--ms-border-w));height:calc(var(--ms-space-5) - var(--ms-border-w));border-radius:50%;background:var(--ms-text-quiet);transition:transform var(--ms-base) var(--ms-ease-reward)}
 .switch.on{background:var(--ms-ok);border-color:var(--ms-ok)}.switch.on::after{transform:translateX(calc(var(--ms-space-4) + var(--ms-space-1)));background:var(--ms-text)}
