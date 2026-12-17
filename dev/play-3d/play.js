@@ -265,7 +265,7 @@
     const habit=style.move(dt,pushing?(x-y)/wl:0,pushing?(x+y)/wl:0); // Breakaway momentum, Clocked In steady hands
     if (pushing) {
       const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
-      const step=hero.speed*habit*jog*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
+      const step=hero.speed*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.pushing=length>view.deadZone;
@@ -494,7 +494,7 @@
     if(loot.shield)return false;
     if(hero.bossSafe>0)return false; // step 13: an awkward mistletoe moment, nobody can hurt you
     // Noise-Cancelling Headphones (weapons-more.js): the bubble eats the hit and pops.
-    if(cart?.absorb()||weapons.absorb()){hero.mercy=player.mercy/1000;return false;}
+    if(cart?.absorb()||interns.absorb()||weapons.absorb()){hero.mercy=player.mercy/1000;return false;}
     const shield=hero.cardigan && run.seconds>=hero.shieldAt;
     if(shield || (hero.dodge && Math.random()<hero.dodge)){
       if(shield)hero.shieldAt=run.seconds+hero.cardigan;
@@ -587,7 +587,7 @@
       g.age+=dt;
       if(g.coin&&!g.pulled&&g.age>=OFFICE.coinLife){remove(gems,i,spareGems);continue;}
       if (g.age<mix.flash) continue;
-      if (preview ? g.age>=mix.pull : d<hero.magnet/pixels) g.pulled=true;
+      if (preview ? g.age>=mix.pull : d<hero.magnet/pixels || hero.treat?.vacuum>0) g.pulled=true;
       if (!g.pulled) continue;
       if(g.flight){
         if(!flyGem(g,hero,dt,prefs.motion))continue;
@@ -598,7 +598,7 @@
       effects.ding();
       if(g.coin)run.ledger.collect(g.coin,run.age);
       else if (!test && !preview){
-        hero.xpFrac+=g.value*hero.xpMult*(hero.checkedOff>0?OFFICE_ERRANDS.payoff.xp:1); // errand CHECKED OFF
+        hero.xpFrac+=g.value*hero.xpMult*(hero.treat?.xp||1)*(hero.checkedOff>0?OFFICE_ERRANDS.payoff.xp:1); // errand CHECKED OFF
         const whole=Math.floor(hero.xpFrac);
         hero.xp+=whole;hero.xpFrac-=whole;
       }
@@ -696,7 +696,7 @@
     if (run.tick(activeSeconds,spawnBill)) {if (!bosses.clockOut(dt)) showChoices(true); return;} // the Watch stops at 5:00 first
     loot.tick(activeSeconds);
     if(!ui.running)return;
-    cart?.tick(dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); combat(dt);
+    cart?.tick(dt);interns.tick(dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); combat(dt);
     // In the mixed stress test replace dashes that leave the camera, so
     // offscreen phones cannot quietly thin out the benchmark.
     if (stressPhones) {
@@ -730,13 +730,14 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    extras.reset();loot.reset();power.reset();resetGates();errands.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
   const title=createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,
     heroes:{use:useHero,get pick(){return heroPick;}}});
   const cart=lab&&params.get('cart')==='1'?await createCartTest({loader,scene,hero,run,trace:lab.trace,effects}):null;
+  const interns=await createInternRun({loader,scene,room,hero,run,bosses,effects,achieve:career.achieve,params,off:!!test||preview||params.get('diag')==='1'||!!cart,running:()=>ui.running});
   await Promise.all([title.load(quality),extras.warm()]);
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
@@ -860,7 +861,7 @@
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
   const rehearsal=lab?.start({rig,renderer,camera,room,scene,hero,bills,gems,loot,drop,run,ui,mix});
-  window.PLAY={cart,rehearsal,extras,rig,useHero,style,get deck(){return deck;},bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={cart,interns,rehearsal,extras,rig,useHero,style,get deck(){return deck;},bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);

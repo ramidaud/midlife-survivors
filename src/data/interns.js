@@ -17,6 +17,8 @@ window.INTERNS = {
   // Chase mode (Nov 4, Rami: "can we chase them? if we catch them we get a health boost and a shield buff").
   // An intern shows up on screen with a coffee and runs. Catch them for a heal plus a shield. mode: "deliver"
   // brings back the old walk-up hand-off.
+  // 3D run (Dec 17): the cart shows up at these ages (years). ?intern=1 sends it a few seconds in, ?intern=0 turns it off.
+  live3d: { on: true, ages: [43.5, 50, 57, 62] },
   mode: "chase",
   chase: {
     spawnDist: [210, 290],      // how far from you they appear (on screen)
