@@ -1,4 +1,5 @@
-// Local-only stand-in encounter. The 2D Lounge cart and intern chase are separate.
+// Cart chase with TJ and Derek. Uses their own rigged models (models/interns/phone/<id>.glb) when present;
+// until Rami's Meshy models land it falls back to labeled Coach/Ben stand-ins. The 2D Lounge cart chase is separate.
 window.createCartTest=async function({loader,scene,hero,run,trace,effects}){
   const T=THREE,C=INTERNS.chase,root=new T.Group(),mixers=[];
   root.position.set(0,0,-1.5);
@@ -12,15 +13,18 @@ window.createCartTest=async function({loader,scene,hero,run,trace,effects}){
   }
   make(1.08,.5,.65,0,.45,0,0x467e79);make(1.17,.09,.74,0,.76,0,0xe4c999);
   for(const x of [-.34,0,.34])make(.2,.19,.19,x,.89,0,0xfff0cf);
-  const labels=['TJ','DEREK'];
-  await Promise.all(['coach','ben'].map(async(slug,i)=>{
-    const g=await loader.loadAsync('models/heroes/phone/'+slug+'.glb');
+  const labels=['TJ','DEREK'];let anyStandIn=false;
+  await Promise.all(['tj','derek'].map(async(id,i)=>{
+    let g,standIn=false;
+    try{g=await loader.loadAsync('models/interns/phone/'+id+'.glb');}
+    catch(e){standIn=anyStandIn=true;g=await loader.loadAsync('models/heroes/phone/'+(i?'ben':'coach')+'.glb');}
     const body=g.scene;applyArtieLook(body);
     const b=new T.Box3().setFromObject(body);
     body.scale.setScalar(1.48/(b.max.y-b.min.y));
     body.position.set(i?.5:-.5,-b.min.y*body.scale.x,-.63);root.add(body);
     const mixer=new T.AnimationMixer(body);
-    mixer.clipAction(T.AnimationClip.findByName(g.animations,'Running')).play();mixers.push(mixer);
+    mixer.clipAction(T.AnimationClip.findByName(g.animations,'Running')||g.animations[0]).play();mixers.push(mixer);
+    if(!standIn)return;
     const c=document.createElement('canvas');c.width=256;c.height=80;
     const ctx=c.getContext('2d');ctx.fillStyle='#171c35';ctx.fillRect(0,0,256,80);
     ctx.fillStyle='#fff0cf';ctx.font='bold 42px sans-serif';ctx.textAlign='center';ctx.fillText(labels[i],128,54);
@@ -38,7 +42,7 @@ window.createCartTest=async function({loader,scene,hero,run,trace,effects}){
   function tick(dt){
     if(!root.visible)return;
     if(state==='waiting'){
-      run.router.story('TJ + DEREK · STAND-INS','Catch the cart! Hold S + D to chase.',run.seconds);
+      run.router.story(anyStandIn?'TJ + DEREK · STAND-INS':'TJ + DEREK','Catch the cart! Hold S + D to chase.',run.seconds);
       state='running';
     }
     const p=root.position,dist=Math.hypot(hero.x-p.x,hero.z-p.z);
