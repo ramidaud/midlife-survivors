@@ -2,12 +2,22 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.11",
-  displayVersion: "V. 2.55.11",
+  version: "2.55.12",
+  displayVersion: "V. 2.55.12",
   lastUpdated: "Dec 17, 2026",
   codename: "Version Two",
-  build: 429,
+  build: 430,
   changelog: [
+    {
+      ver: "V. 2.55.12", date: "Dec 17, 2026", title: "The Lounge Cart", where: "3D office",
+      teaser: "TJ and Derek park the cart at the start and after every boss.",
+      highlights: [
+        "The cart is parked on screen for the first two minutes of every run, and wheeled back for a minute after each boss you beat.",
+        "Walk up to it to shop with your saved 401(k): pastry, cold brew, gem pull, cushion, first-aid kit, good beans and Emergency Contact.",
+        "No browsing with three Bills on you. If your 401(k) is empty, TJ tells you to come back later.",
+        "Add ?lounge=0 to turn it off."
+      ]
+    },
     {
       ver: "V. 2.55.11", date: "Dec 17, 2026", title: "Fewer Deliveries", where: "3D office",
       teaser: "The interns come by about every 2.5 minutes.",

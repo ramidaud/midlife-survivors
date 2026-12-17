@@ -222,7 +222,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   }
   return {save,restore,repopulate,router,
     attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, setSides(s){sides=s;}, get sides(){return sides;}, get start(){return start;}, get endAge(){return endAge;},
-   get ledger(){return ledger;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
+   get ledger(){return ledger;},get endAge(){return endAge;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
     get seconds(){return seconds;},get paid(){return paid;},
     scoreParts(){return {time:(age-start)*1000,defeats:points,coins:5*(ledger.total+ledger.tapered),perks:hero.score||0,retirement:age>=endAge?25000:0};},
     get score(){return Math.round((age-start)*1000+points+5*(ledger.total+ledger.tapered)+(hero.score||0)+(age>=endAge?25000:0));},

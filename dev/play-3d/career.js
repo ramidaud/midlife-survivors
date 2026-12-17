@@ -192,6 +192,12 @@ function openCareer(params) {
       persist();
       return true;
     },
+    // The Lounge cart (Dec 17): spends banked 401(k) coins during a run, same wallet as the shop.
+    spend(cost){
+      const m=latest();
+      if(!(cost>=0)||m.coins<cost)return false;
+      m.coins-=cost;persist();return true;
+    },
     finish(run,killer,controller=false){
       const m=latest();
       bankSteps(m);

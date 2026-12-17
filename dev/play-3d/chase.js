@@ -1,7 +1,7 @@
 // Cart chase with TJ and Derek. Uses their own rigged models (models/interns/phone/<id>.glb) when present;
 // until Rami's Meshy models land it falls back to labeled Coach/Ben stand-ins. The 2D Lounge cart chase is separate.
 // Builds the cart, TJ and Derek (hidden until placed). Shared by the lab test and the live run.
-async function buildInternCart(loader){
+async function buildInternCart(loader,clipName='Running'){
   const T=THREE,root=new T.Group(),mixers=[];
   const make=(w,h,d,x,y,z,c)=>{
     const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshToonMaterial({color:c}));
@@ -23,7 +23,7 @@ async function buildInternCart(loader){
     body.scale.setScalar(1.48/(b.max.y-b.min.y));
     body.position.set(i?.5:-.5,-b.min.y*body.scale.x,-.63);root.add(body);
     const mixer=new T.AnimationMixer(body);
-    mixer.clipAction(T.AnimationClip.findByName(g.animations,'Running')||g.animations[0]).play();mixers.push(mixer);
+    mixer.clipAction(T.AnimationClip.findByName(g.animations,clipName)||g.animations[0]).play();mixers.push(mixer);
     if(!standIn)return;
     const c=document.createElement('canvas');c.width=256;c.height=80;
     const ctx=c.getContext('2d');ctx.fillStyle='#171c35';ctx.fillRect(0,0,256,80);
@@ -148,10 +148,6 @@ window.createInternRun=async function({loader,scene,camera,room,hero,run,bosses,
   }
   function tick(dt){
     if(!running())return;
-    if(hero.treat){
-      hero.treat.left-=dt;if(hero.treat.vacuum>0)hero.treat.vacuum-=dt;
-      if(hero.treat.left<=0)hero.treat=null;
-    }
     if(state==='idle'){
       if(run.seconds<nextAt||bosses.active||hero.hp<=0||!place())return;
       state='running';startedAt=run.seconds;taunted=false;root.visible=true;
