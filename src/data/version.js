@@ -2,12 +2,20 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.10",
-  displayVersion: "V. 2.55.10",
+  version: "2.55.11",
+  displayVersion: "V. 2.55.11",
   lastUpdated: "Dec 17, 2026",
   codename: "Version Two",
-  build: 428,
+  build: 429,
   changelog: [
+    {
+      ver: "V. 2.55.11", date: "Dec 17, 2026", title: "Fewer Deliveries", where: "3D office",
+      teaser: "The interns come by about every 2.5 minutes.",
+      highlights: [
+        "In the 3D run, TJ and Derek's cart now shows up about every 2.5 minutes at 40, and less often as you age.",
+        "The 2D game keeps its own timing."
+      ]
+    },
     {
       ver: "V. 2.55.10", date: "Dec 17, 2026", title: "Catch Me If You Can", where: "3D office",
       teaser: "The intern chase works like the 2D game now.",
