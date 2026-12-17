@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.5",
-  displayVersion: "V. 2.55.5",
-  lastUpdated: "Dec 16, 2026",
+  version: "2.55.6",
+  displayVersion: "V. 2.55.6",
+  lastUpdated: "Dec 17, 2026",
   codename: "Version Two",
-  build: 423,
+  build: 424,
   changelog: [
+    {
+      ver: "V. 2.55.6", date: "Dec 17, 2026", title: "Space heater, now with feelings", where: "3D office",
+      teaser: "The heater glows and the server room has a CRT stack.",
+      highlights: [
+        "The space heaters in the bullpen and the executive corner pulse a warm orange.",
+        "A stack of old CRT monitors hums away in the server room with a slow green glow.",
+        "Add ?glow=0 to the address to bring back the plain heater."
+      ]
+    },
     {
       ver: "V. 2.55.5", date: "Dec 16, 2026", title: "Printer, meet fist", where: "3D office",
       teaser: "Office supplies fall apart properly now.",

@@ -56,6 +56,47 @@ window.createOffice = function(stage, quality) {
     return rig;
   }
 
+  // Glowing props (Workshop Stop 2, Dec 16): the space heater and the CRT stack carry a material
+  // named "pulse". The GLBs hold the loop as a KHR_animation_pointer track that the pinned r128 loader
+  // cannot play, so the loop is baked into models/glow/pulse.json (30 fps emissiveFactor) and sampled
+  // here. ?glow=0 keeps the old static heater and skips the CRT.
+  const useGlow = urlParams.get('glow') !== '0';
+  const glowFrames = {}, glowMats = [], glowSrc = {};
+  let pulseTime = 0;
+  const glowInk = new THREE.MeshBasicMaterial({ color: 0x171c35, side: THREE.BackSide });
+  glowInk.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * .008;');
+  };
+  glowInk.customProgramCacheKey = () => 'glow-ink';
+  // Drop the animation block from a GLB (the pointer track crashes the r128 loader), keep the geometry.
+  async function loadGlow(loader, url) {
+    const buf = await (await fetch(url)).arrayBuffer(), view = new DataView(buf);
+    const jsonLen = view.getUint32(12, true);
+    const json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jsonLen)));
+    delete json.animations;
+    json.extensionsUsed = (json.extensionsUsed || []).filter(e => e !== 'KHR_animation_pointer');
+    const text = new TextEncoder().encode(JSON.stringify(json));
+    const padded = new Uint8Array(Math.ceil(text.length / 4) * 4).fill(32);
+    padded.set(text);
+    const tail = new Uint8Array(buf, 20 + jsonLen);
+    const out = new Uint8Array(20 + padded.length + tail.length), dv = new DataView(out.buffer);
+    out.set(new Uint8Array(buf, 0, 12)); // magic, version
+    dv.setUint32(8, out.length, true);
+    dv.setUint32(12, padded.length, true);
+    out.set(new Uint8Array(buf, 16, 4), 16); // chunk type JSON
+    out.set(padded, 20);
+    out.set(tail, 20 + padded.length);
+    return new Promise((ok, no) => loader.parse(out.buffer, '', ok, no));
+  }
+  function tickGlow(dt) {
+    if (!glowMats.length) return;
+    pulseTime += dt;
+    for (const g of glowMats) {
+      const f = glowFrames[g.key], v = f[Math.floor(pulseTime * 30 + g.phase) % f.length];
+      g.mat.emissive.setRGB(v[0], v[1], v[2]);
+    }
+  }
+
   // Devlog palette (coffee orange stays with Artie's mug and weapons only)
   const P = {
     navy:       0x171c35,
@@ -198,7 +239,7 @@ window.createOffice = function(stage, quality) {
     parking: [['cones',-37.59,-22.7,-1.57], ['cones',-37.59,-12.2,-1.57], ['trash',-37.59,-10.4]],
     breakroom: [['notes',-16.35,-.295,0,.42], ['mop',-19,-1.39], ['trash',-19.55,-1.39],
       ['recycle',-32.9,-1.39], ['balloon',-28.4,20.19], ['moving',-14,20.19]],
-    server: [['fan',-1.14,-27.68,1.17], ['monitors',-4.5,-27.79], ['moving',-3.87,-27.79]],
+    server: [['crt_stack',-2.5,-27.79], ['fan',-1.14,-27.68,1.17], ['monitors',-4.5,-27.79], ['moving',-3.87,-27.79]],
     conference: [['pizza',41.8,12.01], ['pizza',42.39,12.01,.08], ['balloon',42.93,12.01],
       ['whiteboard',53.99,16.5,-1.57], ['trash',53.99,27.9,-1.57], ['recycle',31,31.39],
       ['moving',49.6,31.39], ['plant_dead',31.6,14.41]],
@@ -1456,7 +1497,7 @@ window.createOffice = function(stage, quality) {
   // Open doorways glow softly on the floor (Dec 15 wayfinding). Locked doors
   // stay dark, so a lit doorway always means "you can go this way".
   const doorGlows = [];
-  let glowClock = 0;
+  let glowTime = 0;
   function buildDoorGlows() {
     if (!tapeOn) return;
     const c = document.createElement('canvas');
@@ -1482,11 +1523,11 @@ window.createOffice = function(stage, quality) {
     }
   }
   function tickDoorGlows(dt) {
-    glowClock += dt;
+    glowTime += dt;
     for (const d of doorGlows) {
       if (!d.g.open) { d.since = -1; d.mesh.material.opacity = 0; continue; }
-      if (d.since < 0) d.since = glowClock;
-      const age = glowClock - d.since;
+      if (d.since < 0) d.since = glowTime;
+      const age = glowTime - d.since;
       // A fresh opening pulses for 8 s, then settles to a steady soft glow.
       const pulse = age < 8 ? .14 * (1 - age / 8) * (.5 + .5 * Math.sin(age * 4.2)) : 0;
       d.mesh.material.opacity = Math.min(1, age * 2) * (.34 + pulse);
@@ -2234,6 +2275,35 @@ window.createOffice = function(stage, quality) {
         } catch (_) { /* no rig for this one yet */ }
       }));
     }
+    // Glowing props. A missing file keeps the static kit heater.
+    if (useGlow) {
+      try {
+        const frames = await (await fetch('models/glow/pulse.json')).json();
+        Object.assign(glowFrames, frames);
+        await Promise.all(Object.keys(frames).map(async key => {
+          const g = await loadGlow(loader, 'models/glow/' + key + '-' + q + '.glb');
+          const swap = new Map();
+          const meshes = [];
+          g.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
+          for (const o of meshes) {
+            if (!swap.has(o.material)) {
+              const m = o.material, t = patchCleanFinish(toonOf(m), { key: 'glow-' + key });
+              if (t.map) t.map.encoding = T.sRGBEncoding;
+              if (m.name === 'pulse') {
+                t.emissive = new T.Color(0, 0, 0);
+                glowMats.push({ key, mat: t, phase: key === 'heater' ? 0 : 37 });
+              }
+              swap.set(m, t);
+            }
+            o.material = swap.get(o.material);
+            o.castShadow = o.receiveShadow = true;
+            const ink = new T.Mesh(o.geometry, glowInk);
+            o.add(ink);
+          }
+          glowSrc[key] = g.scene;
+        }));
+      } catch (_) { /* glow stays off; the static kit heater is used */ }
+    }
     if (high) desk.scene.traverse(o => {
       if (!o.isMesh) return;
       if (painted.material) alignDeskLamp(o);
@@ -2272,6 +2342,12 @@ window.createOffice = function(stage, quality) {
       // 2. Real merged walls + glass walls
       c.walls.forEach((w,i) => addWallToMerger(merge,w,tileOf(c),i));
       if (decor) for (const [key,x,z,yaw=0,y=0,scale=1] of dressing[c.id] || []) {
+        if (glowSrc[key]) {
+          const prop = glowSrc[key].clone(true);
+          prop.position.set(x,y,z);prop.rotation.y=yaw;prop.scale.setScalar(scale);
+          chunk.add(prop);
+          continue;
+        }
         const node = painted.nodes.get('decor_' + key);
         if (node?.userData.atlas === 2) {
           merge.addObject(node, transform(x,y,z,yaw,scale), {painted:true,tall:true});
@@ -2478,6 +2554,7 @@ window.createOffice = function(stage, quality) {
 
   function tick(dt) {
     uLoopTime.value += dt;
+    tickGlow(dt);
     for (const r of activeRigs) r.update(dt);
     tickDoorGlows(dt);
     if (lamps && lampsEnabled) lamps.update(dt, focusX, focusZ);
