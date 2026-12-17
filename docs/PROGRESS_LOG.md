@@ -3172,3 +3172,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The nine office breakables (printer, cabinet, vending machine, recycling, cooler, lost and found, coat rack, crash cart, plant) now use Codex's rigged Workshop models.
 - Each plays hit, crack at half health, break and regrow clips. hp, loot and regrow timing in breakables.js are unchanged. `?rigs=0` brings back the squash.
 - Phone +3 draw calls, High +2 near props. Russet vending machines are teal for now. Draft PR only.
+
+## Dec 17: Grad Student and Ben masters in the 3D game (Claude, Rami)
+- Version 2.55.6, build 424. Grad and Ben are the new one-piece masters (High: detailed master, Phone: light build), each with the 9 clips, the working face and the mug fist. Artie stays the classic rig.
+- `?grad=old` and `?ben=old` bring back the earlier models, same as `?coach=old`.
+- Models and how they were made: `studio/meshy-refs/1-heroes/{grad-student,ben}/meshy/master-dec17/NOTES.md`. Draft pull request only.

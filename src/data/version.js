@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.5",
-  displayVersion: "V. 2.55.5",
-  lastUpdated: "Dec 16, 2026",
+  version: "2.55.6",
+  displayVersion: "V. 2.55.6",
+  lastUpdated: "Dec 17, 2026",
   codename: "Version Two",
-  build: 423,
+  build: 424,
   changelog: [
+    {
+      ver: "V. 2.55.6", date: "Dec 17, 2026", title: "New Faces", where: "3D office",
+      teaser: "At 45 and Ben get the Soccer Dad treatment.",
+      highlights: [
+        "The Grad Student and Ben are new one-piece models with working faces and a fist around the coffee mug.",
+        "On desktop they are drawn in much finer detail.",
+        "Add ?grad=old or ?ben=old to the address to see the earlier models."
+      ]
+    },
     {
       ver: "V. 2.55.5", date: "Dec 16, 2026", title: "Printer, meet fist", where: "3D office",
       teaser: "Office supplies fall apart properly now.",
