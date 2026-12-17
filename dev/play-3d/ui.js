@@ -148,6 +148,25 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(focus)list.querySelector('[data-shop="'+focus+'"]').focus({preventScroll:true});
     else list.scrollTop=0;
   }
+  // The Lounge cart (lounge-cart.js): a sheet that pauses the run, like Level-up.
+  let cartCfg=null;
+  function renderCart(focus){
+    const m=career.latest();
+    $('#cartshop .balance').textContent=formatter.format(m.coins)+'k';
+    $('#cartshop-help').textContent=cartCfg.help(m.coins);
+    $('#cartitems').innerHTML=cartCfg.items().map(it=>`<button class="row" data-cart="${it.id}" aria-disabled="${!!it.reason}">
+        <span class="row-text"><b>${it.name}</b><small>${it.text}</small></span>
+        <span class="price">${it.reason||it.price+'k<br>BUY'}</span></button>`).join('');
+    const f=focus&&$('#cartitems [data-cart="'+focus+'"]');
+    (f||$('#cart-leave')).focus({preventScroll:true});
+  }
+  function openCart(cfg){
+    if(state!=='run')return false;
+    cartCfg=cfg;show('cartshop');renderCart();return true;
+  }
+  function closeCart(){
+    const c=cartCfg;cartCfg=null;show('run');c?.onClose?.();
+  }
   function settings(){
     document.body.classList.toggle('calm',prefs.motion);
     screen.classList.toggle('lefty',prefs.lefty);
@@ -349,6 +368,8 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       camera.zoom=1;look.project();aim(10);
       show('title');title.open(begin,best(),'back');return;
     }
+    if(b.id==='cart-leave')return closeCart();
+    if(b.dataset.cart){cartCfg?.buy(b.dataset.cart);return renderCart(b.dataset.cart);}
     if(b.dataset.shop){
       career.buy(META_SHOP.find(i=>i.id===b.dataset.shop),Number(b.dataset.price));
       title.menu.refresh(); // Step 9: coin chip and dot
@@ -413,6 +434,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function back(){
     if(state==='floorplan')return map();
     if(state==='run')pause();
+    else if(state==='cartshop')closeCart();
     else if(['info','settings','pause','shop'].includes(state))navigate('back');
   }
   addEventListener('keydown',e=>{
@@ -554,6 +576,6 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     get panX(){return keys.has('l')-keys.has('j')||(Math.abs(pad.rx)>.2?pad.rx:0);},
     get panY(){return keys.has('k')-keys.has('i')||(Math.abs(pad.ry)>.2?pad.ry:0);},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
-    beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
+    openCart,closeCart,beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
     invalidate(){dirty=true;},poll,hud,animate};
 }

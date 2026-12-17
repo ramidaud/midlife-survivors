@@ -696,7 +696,7 @@
     if (run.tick(activeSeconds,spawnBill)) {if (!bosses.clockOut(dt)) showChoices(true); return;} // the Watch stops at 5:00 first
     loot.tick(activeSeconds);
     if(!ui.running)return;
-    cart?.tick(dt);interns.tick(dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); combat(dt);
+    cart?.tick(dt);interns.tick(dt);lounge.tick(dt);tickTreat(hero,dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); combat(dt);
     // In the mixed stress test replace dashes that leave the camera, so
     // offscreen phones cannot quietly thin out the benchmark.
     if (stressPhones) {
@@ -730,7 +730,7 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset();lounge.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
@@ -744,6 +744,7 @@
     camera:{get:()=>zoom,set:setZoom},
     extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9
+  const lounge=await createLoungeCart({loader,scene,camera,room,hero,run,bosses,bills,effects,career,ui,params,off:!!test||preview||params.get('diag')==='1'||!!cart});
   const music=createMusic3D({effects,ui,run,prefs,params}); // Beat audio step 3: the 2D game's tracks, on the beat clock
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
@@ -861,7 +862,7 @@
   renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
   const rehearsal=lab?.start({rig,renderer,camera,room,scene,hero,bills,gems,loot,drop,run,ui,mix});
-  window.PLAY={cart,interns,rehearsal,extras,rig,useHero,style,get deck(){return deck;},bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
+  window.PLAY={cart,interns,lounge,career,rehearsal,extras,rig,useHero,style,get deck(){return deck;},bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);
