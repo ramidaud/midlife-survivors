@@ -41,10 +41,60 @@
 // Part names are best guesses from where each part sits in the house.
 const PARTS=[['Yard and ground',0],['Lower level',1],['Main floor',2],['Upstairs',3],['Main walls and roof',4],['Upstairs roof',5]];
 const T=THREE,r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+// Quality: ?q=phone (default on small screens) or ?q=high. Looks: ?look=0 shows the raw model colors.
+const qm=/[?&]q=(phone|high)/.exec(location.search);
+const QUALITY=qm?qm[1]:(innerWidth<900?'phone':'high'), LOOK=!/[?&]look=0/.test(location.search);
+r.outputEncoding=T.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
 document.body.appendChild(r.domElement);
-const scene=new T.Scene();scene.background=new T.Color(0xcfd8e0);
-scene.add(new T.HemisphereLight(0xffffff,0x887766,.95));
-const sun=new T.DirectionalLight(0xfff1dc,.8);sun.position.set(8,14,6);scene.add(sun);
+const scene=new T.Scene();scene.background=new T.Color(0x1b2a3a);
+// Clean 3D light: warm sun from above, cool bounce from the floor, one 2048 shadow map.
+scene.add(new T.AmbientLight(0xffffff,.22));
+scene.add(new T.HemisphereLight(0xf3ead8,0x4a6572,.54));
+const sun=new T.DirectionalLight(0xfff4e0,.86);sun.position.set(-14,26,-4);sun.target.position.set(-1,0,4);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
+Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:5,far:70});scene.add(sun,sun.target);
+// Three hard toon steps.
+const steps=new T.DataTexture(new Uint8Array([108,108,108,255,192,192,192,255,255,255,255,255]),3,1,T.RGBAFormat);
+steps.minFilter=steps.magFilter=T.NearestFilter;steps.generateMipmaps=false;steps.needsUpdate=true;
+const toonCache=new Map(),OUT=new T.MeshBasicMaterial({color:0x14202c,side:T.BackSide});
+OUT.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*0.018;')};
+function toon(m){
+  if(!m.isMeshStandardMaterial)return m;
+  let t=toonCache.get(m);if(t)return t;
+  t=new T.MeshToonMaterial({color:m.color,map:m.map,vertexColors:m.vertexColors,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,side:m.side,gradientMap:steps});
+  toonCache.set(m,t);return t;
+}
+function style(root,outline){
+  root.updateMatrixWorld(true);
+  const meshes=[];root.traverse(o=>{if(o.isMesh)meshes.push(o)});
+  // Same geometry and material used many times becomes one InstancedMesh (fewer draw calls).
+  const byKey=new Map();
+  meshes.forEach(o=>{const k=o.geometry.uuid+'|'+o.material.uuid;(byKey.get(k)||byKey.set(k,[]).get(k)).push(o)});
+  const done=[];
+  byKey.forEach(list=>{
+    if(list.length<4){done.push(...list);return}
+    const im=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);
+    list.forEach((o,i)=>im.setMatrixAt(i,o.matrixWorld));
+    list.forEach(o=>o.parent.remove(o));im.frustumCulled=false;root.add(im);done.push(im);
+  });
+  // One merged outline hull per part: dark back faces pushed out along the normals.
+  const pos=[],nor=[],idx=[];let base=0;
+  done.forEach(o=>{
+    o.material=toon(o.material);o.castShadow=!o.material.transparent;o.receiveShadow=true;
+    if(!outline||o.material.transparent||o.material.alphaTest>0)return;
+    const g=o.geometry,P=g.attributes.position,N=g.attributes.normal,tris=(g.index?g.index.count:P.count)/3;
+    if(tris>(QUALITY==='phone'?4000:20000))return;
+    const mats=o.isInstancedMesh?Array.from({length:o.count},(_,i)=>{const m=new T.Matrix4();o.getMatrixAt(i,m);return m}):[o.matrixWorld];
+    const v=new T.Vector3(),n=new T.Vector3(),nm=new T.Matrix3();
+    mats.forEach(m=>{
+      nm.getNormalMatrix(m);
+      for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m);pos.push(v.x,v.y,v.z);n.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor.push(n.x,n.y,n.z)}
+      const ix=g.index?g.index.array:null,c=ix?ix.length:P.count;
+      for(let i=0;i<c;i++)idx.push(base+(ix?ix[i]:i));base+=P.count;
+    });
+  });
+  if(idx.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setIndex(idx);const h=new T.Mesh(g,OUT);h.frustumCulled=false;root.add(h)}
+}
 const cam=new T.PerspectiveCamera(35,1,.1,300);
 let yaw=.6,pitch=.75,dist=innerWidth<600?62:34;const target=new T.Vector3(-1,1,4);
 function place(){cam.position.set(target.x+dist*Math.sin(yaw)*Math.cos(pitch),target.y+dist*Math.sin(pitch),target.z+dist*Math.cos(yaw)*Math.cos(pitch));cam.lookAt(target)}
@@ -59,11 +109,11 @@ const groups={};let loaded=0;
 const bar=document.getElementById('bar'),info=document.getElementById('info');
 PARTS.forEach(([name,i])=>{
   const g=new T.Group();groups[i]=g;scene.add(g);
-  new T.GLTFLoader().load(`models/house_part${i}.glb`,gl=>{g.add(gl.scene);if(++loaded===PARTS.length){info.textContent='Drag to turn, scroll or pinch to zoom. Untick a part to look inside.'}},undefined,e=>{info.textContent='Could not load part '+i});
+  new T.GLTFLoader().load(`models/${QUALITY==='phone'?'phone':'house'}_part${i}.glb`,gl=>{if(LOOK)style(gl.scene,i!==0);g.add(gl.scene);if(++loaded===PARTS.length){setTimeout(()=>{info.textContent=QUALITY.toUpperCase()+': '+r.info.render.calls+' draw calls, '+Math.round(r.info.render.triangles/1000)+'k triangles. Drag to turn, scroll or pinch to zoom, untick parts to look inside.'},600)}},undefined,e=>{info.textContent='Could not load part '+i});
   const l=document.createElement('label');l.innerHTML=`<input type="checkbox" checked> ${name}`;
   l.firstChild.onchange=e=>g.visible=e.target.checked;bar.appendChild(l);
 });
-(function loop(){place();r.render(scene,cam);requestAnimationFrame(loop)})();
+(function loop(){place();r.info.reset();r.render(scene,cam);requestAnimationFrame(loop)})();
 window.__ready=()=>loaded===PARTS.length;
 </script>
 </body>
