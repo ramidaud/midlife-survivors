@@ -3172,3 +3172,8 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The nine office breakables (printer, cabinet, vending machine, recycling, cooler, lost and found, coat rack, crash cart, plant) now use Codex's rigged Workshop models.
 - Each plays hit, crack at half health, break and regrow clips. hp, loot and regrow timing in breakables.js are unchanged. `?rigs=0` brings back the squash.
 - Phone +3 draw calls, High +2 near props. Russet vending machines are teal for now. Draft PR only.
+
+## Dec 17: heater glow and CRT stack (Claude, Rami)
+- The space heaters pulse orange and a new CRT stack glows green in the server room, using Codex's Workshop Stop 2 models. The pulse loop is sampled from `models/glow/pulse.json` because the pinned three.js can't play the GLB's own track.
+- The old static heater is replaced, not duplicated. `?glow=0` brings it back and skips the CRT.
+- Checked headless on High and Phone (no console errors, same draw calls in view). Draft PR only.
