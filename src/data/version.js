@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.8",
-  displayVersion: "V. 2.55.8",
+  version: "2.55.9",
+  displayVersion: "V. 2.55.9",
   lastUpdated: "Dec 17, 2026",
   codename: "Version Two",
-  build: 426,
+  build: 427,
   changelog: [
+    {
+      ver: "V. 2.55.9", date: "Dec 17, 2026", title: "Special Delivery", where: "3D office",
+      teaser: "TJ and Derek run off with the cart in real runs.",
+      highlights: [
+        "At ages 43, 50, 57 and 62 the interns bolt with a delivery. Catch them for a heal, a two-hit shield and a treat.",
+        "Treats: Double Shot (faster), Food Coma Power (more damage) or Office Party (gems fly to you, more XP).",
+        "Add ?intern=1 to send the first cart a few seconds in, or ?intern=0 to turn it off."
+      ]
+    },
     {
       ver: "V. 2.55.8", date: "Dec 17, 2026", title: "TJ and Derek, in person", where: "3D office",
       teaser: "The interns push the coffee cart as real 3D models.",
