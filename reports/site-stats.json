@@ -1,14 +1,14 @@
 {
- "updated": "2026-12-16T12:29:28Z",
+ "updated": "2026-12-17T12:29:55Z",
  "since": "2026-11-02",
  "note": "All-time play stats for ramidaud.com, Rami's own devices left out (docs/stats-exclude.md). Totals only, no player IDs. Rewritten each morning by the stats task.",
- "runs": 662,
+ "runs": 663,
  "players": 118,
- "retired": 47,
+ "retired": 48,
  "deaths": 440,
  "median_min": 3.5,
  "median_age": 44.8,
- "reach": {"45": 49, "50": 31, "55": 19, "60": 15, "65": 8},
+ "reach": {"45": 49, "50": 32, "55": 19, "60": 15, "65": 8},
  "killers": [
   {"name": "Bill", "n": 148, "age": 45.0},
   {"name": "Snack Attack", "n": 67, "age": 47.7},
@@ -19,7 +19,7 @@
  "lag": [
   {"dev": "macOS", "n": 199, "fps": 83, "slow": 1},
   {"dev": "iOS", "n": 166, "fps": 58, "slow": 4},
-  {"dev": "Windows", "n": 118, "fps": 68, "slow": 1},
+  {"dev": "Windows", "n": 119, "fps": 68, "slow": 1},
   {"dev": "iPadOS", "n": 83, "fps": 63, "slow": 8},
   {"dev": "Android", "n": 56, "fps": 62, "slow": 8}
  ],
