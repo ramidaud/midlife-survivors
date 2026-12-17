@@ -2,6 +2,8 @@ import gzip,struct,json,sys,io,base64,collections
 import numpy as np
 from PIL import Image
 src,out=sys.argv[1],sys.argv[2]
+PHONE=len(sys.argv)>3 and sys.argv[3]=='phone'
+RATIO=float(sys.argv[4]) if len(sys.argv)>4 else .25
 raw=gzip.decompress(open(src,'rb').read())
 n=struct.unpack('<I',raw[:4])[0]
 d=json.loads(raw[4:4+n]); base=4+n
@@ -19,10 +21,25 @@ for a in d['g']:
         if a[j]: g[key]=unpack(a[j][0],a[j][1],j)
     if 'i' not in g: g['i']=np.arange(len(g['p']),dtype=np.uint32)
     geo.append(g)
+if PHONE:
+    import meshoptimizer as mo
+    before=after=0
+    for G in geo:
+        idx=G['i']; nt=len(idx)//3; before+=nt
+        if nt<=48: after+=nt; continue
+        tgt=max(36,int(len(idx)*RATIO)//3*3)
+        dst=np.zeros(len(idx),dtype=np.uint32)
+        k=mo.simplify(dst,idx.astype(np.uint32),G['p'].astype(np.float32),target_index_count=tgt,target_error=(.2 if nt>=200 else .05))
+        idx=dst[:k]; used,inv=np.unique(idx,return_inverse=True)
+        for key in ('p','n','uv','c'):
+            if key in G: G[key]=G[key][used]
+        G['i']=inv.astype(np.uint32); after+=len(idx)//3
+    print('geometry tris before/after (unique)',before,after,file=sys.stderr)
 # textures -> png/jpg bytes
 imgs=[]
 for u in d['imgs']:
     im=Image.open(io.BytesIO(base64.b64decode(u.split(',',1)[1])))
+    if PHONE and max(im.size)>256: im.thumbnail((256,256),Image.LANCZOS)
     im=im.convert('RGBA'); mode='PNG' if im.getchannel('A').getextrema()[0]<255 else 'JPEG'
     b=io.BytesIO()
     im.convert('RGBA' if mode=='PNG' else 'RGB').save(b,mode,**({} if mode=='PNG' else {'quality':88}))
@@ -35,8 +52,13 @@ shared=collections.defaultdict(list)  # part -> [(m,prim data,[worldmats])]
 for j,g,m,mat,inst,cols in d['objects']:
     G=geo[g]; M=np.array(mat,dtype=np.float64).reshape(4,4).T
     insts=[np.eye(4)] if inst is None else [np.array(inst[k*16:k*16+16]).reshape(4,4).T for k in range(len(inst)//16)]
+    if PHONE and inst is not None and len(insts)>20:
+        tot=len(geo[g]['i'])//3*len(insts); st=3 if tot>8000 else (2 if tot>2500 else 1)
+        if st>1:
+            insts=insts[::st]
+            if cols is not None: cols=[c for k in range(0,len(cols)//3,st) for c in cols[k*3:k*3+3]]
     t=mats[m][1]; T=tex[t] if t is not None and t>=0 and t<len(tex) else None
-    if inst is not None and cols is None and len(insts)>1:
+    if (not PHONE) and inst is not None and cols is None and len(insts)>1:
         uv=G.get('uv')
         if uv is not None and T is not None: uv=uv*np.array([T[1],T[2]])+np.array([T[5],T[6]])
         if uv is not None: uv=np.c_[uv[:,0],1-uv[:,1]]
