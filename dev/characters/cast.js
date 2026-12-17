@@ -129,6 +129,32 @@ window.CAST = [
     links: [{ label: 'Play as Ben', href: '../play-3d/?title=0&hero=ben' }]
   },
   {
+    id: 'tj', name: 'TJ', short: 'TJ', role: 'The Intern (side character)', kind: 'artie', meshy: true,
+    status: 'Meshy model with a face made for him (approved Dec 17). In the cart chase with Derek. Phone file only. Blink, wink, squint, smile and jaw open work; he has no look-around.',
+    models: [
+      { label: 'Phone', url: '../play-3d/models/interns/phone/tj.glb' }
+    ],
+    motions: MESHY_MOTIONS,
+    sheet: {
+      size: [56, 60], frames: 8, ms: 100, rows: { walk: 3, idle: 4 },
+      versions: [{ label: '2D', url: '../../assets/characters/intern-tj-v2.png', note: 'Pixel sprite, drawn before the 3D model' }]
+    },
+    links: [{ label: 'See the cart chase', href: '../play-3d/?title=0&lab=1&cart=1' }]
+  },
+  {
+    id: 'derek', name: 'Derek', short: 'Derek', role: 'The Intern (side character)', kind: 'artie', meshy: true,
+    status: 'Meshy model with open eyes and a face made for his beard (approved Dec 17). In the cart chase with TJ. Phone file only. Blink, wink, squint, smile and jaw open work; he has no look-around.',
+    models: [
+      { label: 'Phone', url: '../play-3d/models/interns/phone/derek.glb' }
+    ],
+    motions: MESHY_MOTIONS,
+    sheet: {
+      size: [56, 60], frames: 8, ms: 100, rows: { walk: 3, idle: 4 },
+      versions: [{ label: '2D', url: '../../assets/characters/intern-derek-v2.png', note: 'Pixel sprite, drawn before the 3D model' }]
+    },
+    links: [{ label: 'See the cart chase', href: '../play-3d/?title=0&lab=1&cart=1' }]
+  },
+  {
     id: 'artie-meshy', name: 'Artie (Meshy)', short: 'Artie M', role: 'The 9-to-5er, Meshy version', kind: 'artie', meshy: true,
     status: 'Meshy Artie (Codex V5, approved Dec 15). Try it in the run with ?hero=artie. The classic rig stays the default until Rami picks.',
     models: [

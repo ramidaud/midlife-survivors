@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.7",
-  displayVersion: "V. 2.55.7",
+  version: "2.55.8",
+  displayVersion: "V. 2.55.8",
   lastUpdated: "Dec 17, 2026",
   codename: "Version Two",
-  build: 425,
+  build: 426,
   changelog: [
+    {
+      ver: "V. 2.55.8", date: "Dec 17, 2026", title: "TJ and Derek, in person", where: "3D office",
+      teaser: "The interns push the coffee cart as real 3D models.",
+      highlights: [
+        "TJ and Derek are new one-piece models with working faces: blinks, winks, smiles and an open mouth.",
+        "They run alongside the cart in the cart chase instead of Coach and Ben stand-ins.",
+        "Both are on the dev cast page."
+      ]
+    },
     {
       ver: "V. 2.55.7", date: "Dec 17, 2026", title: "New Faces", where: "3D office",
       teaser: "At 45 and Ben get the Soccer Dad treatment.",
