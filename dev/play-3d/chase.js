@@ -73,48 +73,78 @@ window.createCartTest=async function({loader,scene,hero,run,trace,effects}){
   }};
 };
 
-// Live intern chase (Dec 17). TJ and Derek run off with the cart during a real run. Catch it for a heal,
-// a 2-hit shield and a treat (INTERNS.chase.treats). Numbers live in src/data/interns.js.
+// Live intern chase (Dec 17, rebuilt after Rami's playthrough to match the 2D game).
+// Like 2D: after armAfterMs the cart shows up ON SCREEN, a short sprint away, and TJ and Derek RUN AWAY from you.
+// They ease off and taunt if you fall too far behind, give up after giveUpMs, and leave if a boss shows up.
+// Catch them for a heal, a 2-hit shield and a treat. How often: INTERNS.delivery.cadenceByAge. Numbers: INTERNS.chase.
 // ?intern=1 sends the first cart a few seconds in; ?intern=0 turns it off.
-window.createInternRun=async function({loader,scene,room,hero,run,bosses,effects,achieve,params,off,running}){
-  const T=THREE,C=INTERNS.chase,L=INTERNS.live3d,px=OFFICE.pixels;
+window.createInternRun=async function({loader,scene,camera,room,hero,run,bosses,effects,achieve,params,off,running}){
+  const T=THREE,C=INTERNS.chase,D=INTERNS.delivery,px=OFFICE.pixels,S2=Math.SQRT1_2;
   const none={tick(){},absorb(){return false;},reset(){}};
-  if(off||params.get('intern')==='0'||!INTERNS.enabled||!L.on)return none;
+  if(off||params.get('intern')==='0'||!INTERNS.enabled||!INTERNS.live3d?.on)return none;
   const forced=params.get('intern')==='1';
   const {root,mixers}=await buildInternCart(loader);
   root.visible=false;scene.add(root);
-  let state='idle',count=0,leg=0,route=[],hits=0,until=0,startedAt=0;
+  // "ALLY" tag and a soft green ring under the cart, so new players read friend, not enemy (2D lesson, Gemini review).
+  const tagCanvas=document.createElement('canvas');tagCanvas.width=512;tagCanvas.height=96;
+  const tg=tagCanvas.getContext('2d');
+  tg.fillStyle='#83a89a';tg.fillRect(0,0,512,96);tg.fillStyle='#171c35';tg.font='34px Silkscreen, monospace';
+  tg.textAlign='center';tg.textBaseline='middle';tg.fillText('★ ALLY · CATCH ME!',256,50);
+  const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(tagCanvas),depthTest:false}));
+  tag.scale.set(1.5,.28,1);tag.position.set(0,2.15,0);tag.renderOrder=20;root.add(tag);
+  const ring=new T.Mesh(new T.RingGeometry(.95,1.12,40).rotateX(-Math.PI/2),
+    new T.MeshBasicMaterial({color:0x83a89a,transparent:true,opacity:.95,depthWrite:false}));
+  ring.position.y=.04;ring.renderOrder=3;root.add(ring);
+  const v3=new T.Vector3();
+  const ndc=(x,z)=>{v3.set(x,1,z).project(camera);return v3;};
+  let state='idle',nextAt=0,startedAt=0,hits=0,until=0,heading=0,taunted=false,pulse=0,bubbleUntil=0;
   const pick=a=>a[Math.floor(Math.random()*a.length)];
-  const due=()=>forced&&count===0?run.seconds>=4:run.age>=(L.ages[count]??Infinity);
-  function reset(){root.visible=false;state='idle';count=0;hits=0;until=0;hero.treat=null;}
+  const cadence=age=>{const rows=D.cadenceByAge;let ms=rows[0][1];for(const [a,m] of rows)if(age>=a)ms=m;return ms/1000;};
+  function arm(){nextAt=forced&&nextAt===0?run.seconds+4:run.seconds+cadence(run.age)*(1+(Math.random()*2-1)*D.jitterFrac);}
+  function reset(){root.visible=false;state='idle';hits=0;until=0;hero.treat=null;nextAt=forced?run.seconds+4:run.seconds+D.armAfterMs/1000+Math.random()*10;}
+  nextAt=0;reset();
   function place(){
-    // A free spot about spawnDist away, then a loop of free points around it.
-    for(let n=0;n<60;n++){
-      const a=Math.random()*6.283,d=(C.spawnDist[0]+Math.random()*(C.spawnDist[1]-C.spawnDist[0]))/px*1.6;
+    // Somewhere you can SEE: inside the screen (phones are narrow), free floor, with room to run.
+    for(let n=0;n<120;n++){
+      const a=Math.random()*6.283,d=1.6+Math.random()*3.2;
       const x=hero.x+Math.cos(a)*d,z=hero.z+Math.sin(a)*d;
-      if(!room.free(x,z,.55))continue;
-      const pts=[];
-      for(let k=1;k<=8;k++){
-        const b=a+k*.9+Math.random()*.3,r=4+Math.random()*3,qx=x+Math.cos(b)*r,qz=z+Math.sin(b)*r;
-        if(room.free(qx,qz,.55))pts.push([qx,qz]);
-      }
-      if(pts.length<3)continue;
-      route=pts;leg=0;root.position.set(x,0,z);root.visible=true;return true;
+      if(!room.free(x,z,.6)||!room.free(x+Math.cos(a)*1.5,z+Math.sin(a)*1.5,.6))continue;
+      const q=ndc(x,z);if(Math.abs(q.x)>.5||Math.abs(q.y)>.55||Math.hypot(q.x,q.y)<.3)continue;
+      root.position.set(x,0,z);heading=a;return true;
     }
     return false;
   }
+  function say(text){run.router.story('TJ + DEREK',text,run.seconds);}
   function end(result){
-    state='idle';root.visible=false;count++;
+    state='idle';root.visible=false;hero.internTagOn=false;arm();
     if(result==='caught'){
       hero.hp=Math.min(hero.maxHp,hero.hp+Math.max(C.healMin,Math.floor(hero.maxHp*C.healFrac)));
       hits=C.shieldHits;until=run.seconds+C.shieldMs/1000;
-      const odds=C.treatOdds[Math.random()<.5?'tj':'derek'],bag=[];
+      const who=Math.random()<.5?'tj':'derek',odds=C.treatOdds[who],bag=[];
       for(const k in odds)for(let i=0;i<odds[k];i++)bag.push(k);
-      const kind=pick(bag),t=C.treats[kind];
+      const kind=pick(bag),t=C.treats[kind],r=INTERNS.roster.find(r=>r.id===who);
       hero.treat={kind,left:t.durMs/1000,speed:t.speedMult||1,damage:t.damageMult||1,xp:t.xpMult||1,vacuum:(t.vacuumMs||0)/1000};
       effects.ding();achieve&&achieve('internCaught',{});
-      run.router.story(t.name,'Caught them. '+t.text+', plus a 2-hit shield.',run.seconds);
+      run.router.story(t.name+' · '+r.name.toUpperCase(),'"'+pick(r.lines)+'" '+t.text+', plus a 2-hit shield.',run.seconds);
+    }else if(result==='boss'){
+      run.router.story('TJ + DEREK','Whoa, a boss. We are NOT in this job description.',run.seconds);
     }else run.router.story('MISSED DELIVERY',pick(C.escapeLines)+' That meeting could have been a sprint.',run.seconds);
+  }
+  // Run away from the hero: try 16 headings, keep the free ones, pick the one that ends farthest from the hero.
+  function flee(dt,speed){
+    const p=root.position;let best=-1e9,bh=heading;
+    for(let k=0;k<16;k++){
+      const h=k*Math.PI/8,dx=Math.cos(h),dz=Math.sin(h);
+      let ok=true,far=0;
+      for(const L of [.9,1.8,3]){const qx=p.x+dx*L,qz=p.z+dz*L;if(!room.free(qx,qz,.5)){ok=false;break;}far=Math.hypot(qx-hero.x,qz-hero.z);}
+      const turn=Math.abs(Math.atan2(Math.sin(h-heading),Math.cos(h-heading)));
+      const score=(ok?far:far-30)-turn*1.2;
+      if(score>best){best=score;bh=h;}
+    }
+    heading+=Math.atan2(Math.sin(bh-heading),Math.cos(bh-heading))*Math.min(1,dt*8);
+    const nx=p.x+Math.cos(heading)*speed*dt,nz=p.z+Math.sin(heading)*speed*dt;
+    if(room.free(nx,nz,.5)){p.x=nx;p.z=nz;}
+    root.rotation.y=Math.atan2(Math.cos(heading),Math.sin(heading));
   }
   function tick(dt){
     if(!running())return;
@@ -123,21 +153,21 @@ window.createInternRun=async function({loader,scene,room,hero,run,bosses,effects
       if(hero.treat.left<=0)hero.treat=null;
     }
     if(state==='idle'){
-      if(!due()||bosses.active||hero.hp<=0)return;
-      if(!place())return;
-      state='running';startedAt=run.seconds;
-      run.router.story('SPECIAL DELIVERY','TJ and Derek are running off with the cart. Catch them!',run.seconds);
+      if(run.seconds<nextAt||bosses.active||hero.hp<=0||!place())return;
+      state='running';startedAt=run.seconds;taunted=false;root.visible=true;
+      run.router.story('SPECIAL DELIVERY','TJ and Derek have a coffee for you and they are RUNNING. Catch them for a heal and a shield.',run.seconds);
       return;
     }
     const p=root.position,dist=Math.hypot(hero.x-p.x,hero.z-p.z);
+    if(bosses.active)return end('boss');
     if(dist<=C.catchRadius/px+.56)return end('caught');
-    if(run.seconds-startedAt>=C.giveUpMs/1000||bosses.active)return end('escaped');
-    if(run.seconds-startedAt<.7)return;
-    const [x,z]=route[leg],d=Math.hypot(x-p.x,z-p.z);
-    const speed=OFFICE.player.speed/px*(dist>C.slowAfterPx/px?C.slowMult:C.speedMult);
-    const step=Math.min(d,dt*speed),nx=p.x+(x-p.x)/(d||1)*step,nz=p.z+(z-p.z)/(d||1)*step;
-    if(d<.2||!room.free(nx,nz,.5)){leg=(leg+1)%route.length;return;}
-    root.rotation.y=Math.atan2(x-p.x,z-p.z);p.x=nx;p.z=nz;
+    if(run.seconds-startedAt>=C.giveUpMs/1000)return end('escaped');
+    let speed=OFFICE.player.speed/px*C.speedMult;
+    const q=ndc(p.x,p.z),offScreen=Math.abs(q.x)>.92||Math.abs(q.y)>.92;
+    if(dist>C.slowAfterPx/px||offScreen){speed*=C.slowMult;if(!taunted){taunted=true;say(pick(C.tauntLines));}}else taunted=false;
+    pulse+=dt;ring.scale.setScalar(1+Math.sin(pulse*7)*.12);ring.material.opacity=.7+Math.sin(pulse*7)*.25;
+    if(run.seconds-startedAt<.4)return; // a beat to see them before they bolt
+    flee(dt,speed);
     for(const m of mixers)m.update(dt*speed*.48);
   }
   return {tick,reset,root,get state(){return state;},absorb(){

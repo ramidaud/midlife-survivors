@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.9",
-  displayVersion: "V. 2.55.9",
+  version: "2.55.10",
+  displayVersion: "V. 2.55.10",
   lastUpdated: "Dec 17, 2026",
   codename: "Version Two",
-  build: 427,
+  build: 428,
   changelog: [
+    {
+      ver: "V. 2.55.10", date: "Dec 17, 2026", title: "Catch Me If You Can", where: "3D office",
+      teaser: "The intern chase works like the 2D game now.",
+      highlights: [
+        "TJ and Derek show up on screen with an ALLY tag and a green ring, then run away from you.",
+        "They ease off and taunt if you fall behind, and they come back as often as the 2D game (about every minute at 40, rarer as you age).",
+        "Fixed: on a phone the cart used to appear off the edge of the screen, so you saw it for half a second."
+      ]
+    },
     {
       ver: "V. 2.55.9", date: "Dec 17, 2026", title: "Special Delivery", where: "3D office",
       teaser: "TJ and Derek run off with the cart in real runs.",
