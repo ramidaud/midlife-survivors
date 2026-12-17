@@ -2,19 +2,28 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.6",
-  displayVersion: "V. 2.55.6",
+  version: "2.55.7",
+  displayVersion: "V. 2.55.7",
   lastUpdated: "Dec 17, 2026",
   codename: "Version Two",
-  build: 424,
+  build: 425,
   changelog: [
     {
-      ver: "V. 2.55.6", date: "Dec 17, 2026", title: "New Faces", where: "3D office",
+      ver: "V. 2.55.7", date: "Dec 17, 2026", title: "New Faces", where: "3D office",
       teaser: "At 45 and Ben get the Soccer Dad treatment.",
       highlights: [
         "The Grad Student and Ben are new one-piece models with working faces and a fist around the coffee mug.",
         "On desktop they are drawn in much finer detail.",
         "Add ?grad=old or ?ben=old to the address to see the earlier models."
+      ]
+    },
+    {
+      ver: "V. 2.55.6", date: "Dec 17, 2026", title: "Space heater, now with feelings", where: "3D office",
+      teaser: "The heater glows and the server room has a CRT stack.",
+      highlights: [
+        "The space heaters in the bullpen and the executive corner pulse a warm orange.",
+        "A stack of old CRT monitors hums away in the server room with a slow green glow.",
+        "Add ?glow=0 to the address to bring back the plain heater."
       ]
     },
     {
