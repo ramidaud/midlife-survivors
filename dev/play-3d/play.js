@@ -737,7 +737,7 @@
   const title=createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,
     heroes:{use:useHero,get pick(){return heroPick;}}});
   const cart=lab&&params.get('cart')==='1'?await createCartTest({loader,scene,hero,run,trace:lab.trace,effects}):null;
-  const interns=await createInternRun({loader,scene,room,hero,run,bosses,effects,achieve:career.achieve,params,off:!!test||preview||params.get('diag')==='1'||!!cart,running:()=>ui.running});
+  const interns=await createInternRun({loader,scene,camera,room,hero,run,bosses,effects,achieve:career.achieve,params,off:!!test||preview||params.get('diag')==='1'||!!cart,running:()=>ui.running});
   await Promise.all([title.load(quality),extras.warm()]);
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
