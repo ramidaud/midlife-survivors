@@ -18,7 +18,8 @@ window.INTERNS = {
   // An intern shows up on screen with a coffee and runs. Catch them for a heal plus a shield. mode: "deliver"
   // brings back the old walk-up hand-off.
   // 3D run (Dec 17): chase uses delivery.armAfterMs and cadenceByAge like 2D. ?intern=1 sends the first cart a few seconds in, ?intern=0 turns it off.
-  live3d: { on: true },
+  // Rami, Dec 17: once a minute was too much in 3D, so about every 2.5 minutes at 40, rarer as you age.
+  live3d: { on: true, cadenceByAge: [[40, 150000], [50, 165000], [58, 200000], [66, 240000]] },
   mode: "chase",
   chase: {
     spawnDist: [210, 290],      // how far from you they appear (on screen)

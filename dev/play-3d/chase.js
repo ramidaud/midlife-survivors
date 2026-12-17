@@ -99,7 +99,7 @@ window.createInternRun=async function({loader,scene,camera,room,hero,run,bosses,
   const ndc=(x,z)=>{v3.set(x,1,z).project(camera);return v3;};
   let state='idle',nextAt=0,startedAt=0,hits=0,until=0,heading=0,taunted=false,pulse=0,bubbleUntil=0;
   const pick=a=>a[Math.floor(Math.random()*a.length)];
-  const cadence=age=>{const rows=D.cadenceByAge;let ms=rows[0][1];for(const [a,m] of rows)if(age>=a)ms=m;return ms/1000;};
+  const cadence=age=>{const rows=INTERNS.live3d.cadenceByAge||D.cadenceByAge;let ms=rows[0][1];for(const [a,m] of rows)if(age>=a)ms=m;return ms/1000;};
   function arm(){nextAt=forced&&nextAt===0?run.seconds+4:run.seconds+cadence(run.age)*(1+(Math.random()*2-1)*D.jitterFrac);}
   function reset(){root.visible=false;state='idle';hits=0;until=0;hero.treat=null;nextAt=forced?run.seconds+4:run.seconds+D.armAfterMs/1000+Math.random()*10;}
   nextAt=0;reset();
