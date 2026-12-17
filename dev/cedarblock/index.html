@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../../favicon.png?v=clock-1" type="image/png">
+  <link rel="stylesheet" href="../../assets/ui/ms-tokens.css">
+  <title>Midlife Survivors | Cedarblock house viewer (dev)</title>
+  <!-- DEV-SHARE start (devlog/scripts/dev_share_tags.py) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Midlife Survivors">
+  <meta property="og:title" content="Midlife Survivors | Cedarblock house viewer (dev)">
+  <meta property="og:description" content="Test pages for the 3D game, rooms and cast. Unfinished on purpose.">
+  <meta property="og:url" content="https://midlifesurvivors.com/dev/cedarblock/">
+  <meta property="og:image" content="https://midlifesurvivors.com/assets/share/dev.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The 3D office bullpen mid-run: Artie in orange slacks surrounded by a swarm of Bills, spam phones and donuts between the desks.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Midlife Survivors | Cedarblock house viewer (dev)">
+  <meta name="twitter:description" content="Test pages for the 3D game, rooms and cast. Unfinished on purpose.">
+  <meta name="twitter:image" content="https://midlifesurvivors.com/assets/share/dev.jpg">
+  <meta name="twitter:image:alt" content="The 3D office bullpen mid-run: Artie in orange slacks surrounded by a swarm of Bills, spam phones and donuts between the desks.">
+  <!-- DEV-SHARE end -->
+  <style>
+    html,body{margin:0;height:100%;background:#1b2a3a;color:#f3ead8;font-family:'Atkinson Hyperlegible',system-ui,sans-serif;overflow:hidden}
+    canvas{display:block;width:100%;height:100%;touch-action:none}
+    #bar{position:fixed;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    #bar label{background:#1b2a3acc;border:1px solid #f3ead855;border-radius:8px;padding:10px 12px;min-height:24px;font-size:14px;display:flex;gap:6px;align-items:center}
+    #info{position:fixed;left:8px;bottom:8px;background:#1b2a3acc;border-radius:8px;padding:8px 12px;font-size:14px;max-width:90vw}
+  </style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="info">Loading the house...</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../play-3d/GLTFLoader.js"></script>
+<script>
+// Cedarblock, converted from Rami's own web model (tools: docs/plans/cedarblock-house.md).
+// Part names are best guesses from where each part sits in the house.
+const PARTS=[['Yard and ground',0],['Lower level',1],['Main floor',2],['Upstairs',3],['Main walls and roof',4],['Upstairs roof',5]];
+const T=THREE,r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(r.domElement);
+const scene=new T.Scene();scene.background=new T.Color(0xcfd8e0);
+scene.add(new T.HemisphereLight(0xffffff,0x887766,.95));
+const sun=new T.DirectionalLight(0xfff1dc,.8);sun.position.set(8,14,6);scene.add(sun);
+const cam=new T.PerspectiveCamera(35,1,.1,300);
+let yaw=.6,pitch=.75,dist=innerWidth<600?62:34;const target=new T.Vector3(-1,1,4);
+function place(){cam.position.set(target.x+dist*Math.sin(yaw)*Math.cos(pitch),target.y+dist*Math.sin(pitch),target.z+dist*Math.cos(yaw)*Math.cos(pitch));cam.lookAt(target)}
+function size(){r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+let drag=null;const el=r.domElement;
+el.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)});
+el.addEventListener('pointerup',()=>drag=null);
+el.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.007;pitch=Math.max(.1,Math.min(1.5,pitch+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY]});
+el.addEventListener('wheel',e=>{dist=Math.max(4,Math.min(80,dist*(1+e.deltaY*.001)));e.preventDefault()},{passive:false});
+const groups={};let loaded=0;
+const bar=document.getElementById('bar'),info=document.getElementById('info');
+PARTS.forEach(([name,i])=>{
+  const g=new T.Group();groups[i]=g;scene.add(g);
+  new T.GLTFLoader().load(`models/house_part${i}.glb`,gl=>{g.add(gl.scene);if(++loaded===PARTS.length){info.textContent='Drag to turn, scroll or pinch to zoom. Untick a part to look inside.'}},undefined,e=>{info.textContent='Could not load part '+i});
+  const l=document.createElement('label');l.innerHTML=`<input type="checkbox" checked> ${name}`;
+  l.firstChild.onchange=e=>g.visible=e.target.checked;bar.appendChild(l);
+});
+(function loop(){place();r.render(scene,cam);requestAnimationFrame(loop)})();
+window.__ready=()=>loaded===PARTS.length;
+</script>
+</body>
+</html>
