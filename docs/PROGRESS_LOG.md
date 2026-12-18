@@ -3186,3 +3186,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## Dec 18: new Artie demo in the 3D game (Claude, Rami)
 - Version 2.55.13, build 431. `?hero=artie&artie=master` loads the one-piece Artie (High: detailed master, Phone: light build). Classic Artie stays the default; `?hero=artie` alone is still the earlier Meshy Artie.
 - He lacks the classic rig's extra moves: Jog and Sprint reuse Running, the show-off is Celebrate, errands use the lean, and there is one level-up and one idle. Mitten hands, so fingers move as one.
+
+## 2026-12-18 · 3D Office cast · 2.55.14 (Codex)
+
+Integrated separate High and Phone models, facial and fabric shading, grip props and a common animation controller in the Office. Corrected reversed knee bends in Coach and Ben locomotion. All 12 existing 3D checks passed. Local Chrome loaded all four heroes on both tiers.

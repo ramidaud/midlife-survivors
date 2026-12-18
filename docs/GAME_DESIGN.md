@@ -822,3 +822,7 @@ Proposal only. Offer the existing 2D Tax Bracket scale on the title screen, defa
 
 ### Dec 16 · Exploring the Office in 3D
 Finding the reception map unlocks a rotating mini-map for the shift. M or View opens the full floor plan. IJKL and the right stick peek toward a route. Space pauses. Furniture can pay out and regrows after 90 seconds if clear. The Server Room has a five-second badge reader and a one-use power cord. The Fanny Pack holds gems for 240 ms before pulling them in. Coins move immediately. These values live in extras-data.js and pack.js in dev/play-3d.
+
+## 2026-12-18 · 3D Office cast · 2.55.14 (Codex)
+
+The 3D Office uses Artie 10, Coach 08C and Ben 08C. Their hands are empty during movement. After about five seconds at rest, the first idle break brings out an orange mug, a large thermos or a paper coffee cup respectively. The next break checks the time. Grad keeps her previous model and animations.

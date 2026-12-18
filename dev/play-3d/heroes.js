@@ -1,29 +1,26 @@
-// Dec 16: the four approved Meshy heroes (Codex V5, Rami's OK Dec 15) join the 3D game.
-// The title lineup swaps the run's rig in place, so weapons, saves and the HUD stay as they are.
-// Models: models/heroes/<phone|high>/<slug>.glb. Clips: Idle, Walking, Running, Hurt,
-// Celebrate / Level-up (same clip, with face tracks), Expressions and Gaze (face demos).
+// The Office keeps save IDs independent of the selected model and detail level.
 window.HEROES_3D = [
-  // id matches the 2D CHARACTERS list (src/data/meta.js). slug null = the classic gameplay Artie rig.
+  // id matches the 2D CHARACTERS list (src/data/meta.js). Artie can also use his classic rig.
   {id:'officeWorker', slug:null, label:''},
   {id:'photographer', slug:'coach', label:'COACH'},
   {id:'gradStudent', slug:'grad-student', label:'AT 45'},
   {id:'coldWarCowboy', slug:'ben', label:'BEN'}
 ];
-// ?hero=artie tries the Meshy Artie as The 9-to-5er (Rami picks which Artie stays).
-// ?hero=artie&artie=master is the Dec 18 demo of the new one-piece Artie; drop artie=master for the older one.
+// Retain all earlier models for comparison and rollback.
 window.heroSlug3D = function(entry, params) {
-  const meshy = params.get('hero') === 'artie' || params.get('artie') === 'master';
-  return entry.id === 'officeWorker' && meshy ? 'artie' : entry.slug;
+  if (entry.id !== 'officeWorker') return entry.slug;
+  return params.get('hero') === 'classic' || params.get('artie') === 'classic' ? null : 'artie';
 };
 
-// Dec 16-17: Coach, Grad Student and Ben are one-piece masters built from a high-detail model (Rami). High (desktop)
-// loads the detailed master, Phone the light build made from it. ?coach=old, ?grad=old or ?ben=old bring back the
-// first approved model, to compare. Artie is the other way round: the classic rig stays the default and his
-// master only loads with ?artie=master.
+const studioModels = {artie:'artie10', coach:'coach-08c', ben:'ben-08c'};
+window.studioHero3D = function(slug, params) {
+  return !!studioModels[slug] && !['old','master'].includes(params.get(slug));
+};
 window.heroModel3D = function(slug, quality, params) {
-  const flag = {coach: 'coach', 'grad-student': 'grad', ben: 'ben'}[slug];
-  const master = slug === 'artie' ? params.get('artie') === 'master' : flag && params.get(flag) !== 'old';
-  return 'models/heroes/' + quality + '/' + (master ? (slug === 'coach' ? 'coach-master' : slug + '-master') : slug) + '.glb';
+  const flag = slug === 'grad-student' ? 'grad' : slug;
+  const file = studioHero3D(slug,params) ? studioModels[slug] :
+    params.get(flag) === 'old' ? slug : slug + '-master';
+  return 'models/heroes/' + quality + '/' + file + '.glb';
 };
 
 // Raises the right arm (upper arm, then forearm) straight up, whatever pose the clip left it in.

@@ -57,11 +57,12 @@
   let mugFile=null;
   const mugSource=()=>mugFile||(mugFile=loader.loadAsync('models/artie-game.glb?moves=21').catch(()=>null));
   function heroRig(slug,q){
+    const studio=studioHero3D(slug,params);
     const key=slug?slug+'|'+q:'classic';
     if(!heroRigs.has(key))heroRigs.set(key,Promise.all([loader.loadAsync(slug?heroModel3D(slug,q,params):'models/artie-game.glb?moves=21'),
-      slug?mugSource():null])
+      studio?loader.loadAsync('models/'+slug+'-drink.glb').catch(()=>null):slug?mugSource():null])
       .then(([g,mug])=>{
-        const r=slug?createMeshyHero(g,mug,slug):createArtie(room,g);
+        const r=studio?createStudioHero(g,mug,slug):slug?createMeshyHero(g,mug,slug):createArtie(room,g);
         if(r.root.parent&&heroRigs.size>1)r.root.parent.remove(r.root); // only the rig in use is in the scene
         return r;
       }).catch(e=>{heroRigs.delete(key);throw e;}));

@@ -2,12 +2,20 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.13",
-  displayVersion: "V. 2.55.13",
+  version: "2.55.14",
+  displayVersion: "V. 2.55.14",
   lastUpdated: "Dec 18, 2026",
   codename: "Version Two",
-  build: 431,
+  build: 432,
   changelog: [
+    {
+      ver: "V. 2.55.14", date: "Dec 18, 2026", title: "Coffee Break", where: "3D office",
+      teaser: "Three new faces on the same old shift.",
+      highlights: [
+        "Artie, Coach and Ben now have new expressions and a different stride in the 3D office.",
+        "Stand still for a few seconds to see Artie's orange mug, Coach's giant thermos or Ben's gas station coffee."
+      ]
+    },
     {
       ver: "V. 2.55.13", date: "Dec 18, 2026", title: "Artie, Take Two", where: "3D office",
       teaser: "A new Artie is waiting behind a secret address.",
