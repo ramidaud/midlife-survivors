@@ -2736,3 +2736,7 @@ A pickup owns its value until collection. Its flight is a visual path on that sa
 | derek | 6 | derek15 | Clocked In |
 
 The file path changes when the player switches graphics settings. The saved ID stays the same, so Continue can put the right employee back on the floor.
+
+## 2026-12-18 · Four heroes and two interns · 2.55.16 (Codex)
+
+The 3D camera controls the neck adjustment. The picker uses the character’s authored idle and a small head adjustment. As the camera moves overhead, the game gradually raises the chin to keep the eyes visible.

@@ -24,7 +24,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   const mix=T.MathUtils.lerp,smooth=T.MathUtils.smoothstep;
   const close=new T.Color(0xffe4bd),rim=new T.Color(0xa0dfff),green=new T.Color(0x82ffdf);
   const cast=[
-    [-1.04,-.45,'bill'],[1.08,-.68,'bill'],[.58,-1.65,'spamCall'],[-.55,-1.11,'snackAttack'],
+    [-1.04,-.45,'bill'],[1.35,-.68,'bill'],[.94,-1.65,'spamCall'],[-.55,-1.11,'snackAttack'],
     [1.86,.41,'snackAttack'],[-2.07,.33,'spamCall'],[-2.6,-.64,'bill'],[2.58,-.49,'bill'],
     [1.72,-1.34,'spamCall'],[-3.46,.1,'snackAttack'],[3.5,.38,'bill']
   ].map(([x,z,kind])=>{
@@ -217,7 +217,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   // Each LightKit update restores the actual lamp anchors before this blend.
   function light(dt,k){
     room.tick(dt);
-    sun.intensity=daylight*mix(titleSunScale,1,k);hemi.intensity=bounce*mix(titleHemiScale,1,k);
+    sun.intensity=daylight*mix(titleSunScale,1,k);hemi.intensity=bounce*mix(titleHemiScale*1.48,1,k);
     if(lights.length!==room.lamps.size||(lights.length&&lights[0].parent!==scene))
       lights=scene.children.filter(o=>o.isPointLight);
     function slot(i,color,x,y,z,power,range){
@@ -227,13 +227,13 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       l.position.lerp(v.set(start.x+x,y,start.z+z),1-k);
     }
     const blink=!prefs.motion&&t%7.2<.17 ? .82+.16*Math.sin(t*92):1;
-    slot(0,close,-.56,2.55,1.1,3.8,4.1);
-    slot(1,rim,1.3,1.85,-1.5,3.15,3.8);
+    slot(0,close,-.8,2.22,1.55,4.35,5.1);
+    slot(1,rim,1.15,2.05,-1.25,4.05,4.25);
     slot(2,green,-1.03,1.15,-1.78,2.1*blink,1.8);
   }
   function shot(k){
     const aspect=innerWidth/innerHeight,wide=innerWidth>=1024&&innerHeight>=600;
-    const span=Math.max(wide?4.75:5.25,2.65/aspect,1.75/space)*(1+.5*pull);
+    const span=Math.max(wide?4.2:4.8,2.25/aspect,1.73/space)*(1+.5*pull);
     const a=film||mode!=='intro'?6:!prefs.motion?time:time<2?0:time<4?3.2:6;
     const u=smooth(a,1,3.42),w=smooth(a,2.64,5.54);
     const drift=prefs.motion?0:w*(1-k)*(handoff&&handoff.t0?1:smooth(settle,0,1));
@@ -316,7 +316,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     set.reveal(1-smooth(k,.25,.58));
     light(dt,smooth(k,.18,.96));
     restore();
-    rig.tick(hero,dt,cheer>0);cheer=Math.max(0,cheer-dt);
+    rig.tick(hero,dt,cheer>0,smooth(k,.18,.95));cheer=Math.max(0,cheer-dt);
     if(continuing){
       rig.root.position.x=mix(start.x,continuing.hero.x,smooth(k,.48,1)*k);
       rig.root.position.z=mix(start.z,continuing.hero.z,smooth(k,.48,1)*k);
@@ -327,7 +327,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     const lift=(intro? smooth(time,3.5,4.64):1)*(1-smooth(k,0,.4));
     if(head){
       baseHead.copy(head.quaternion);posed=true;
-      head.rotateX(.16*(1-lift)*(1-k)-.058*lift);
+      head.rotateX(.16*(1-lift)*(1-k)-.095*lift);
     }
     // Large monitors can keep even the gameplay hero above 200 CSS px.
     // In that case finish the pose-matched swap near the end of the crane.
@@ -364,8 +364,8 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       b.stageTint=mix(i<4 ? .49 : .32,1,smooth(k,.05,.6));
       if(onDesk&&(i===0||i===3)){
         const donut=i===3;
-        const x=donut ? .2 : -.69,z=.35;
-        const pose={...b,id:donut?2:0,table:.96,roll:0,stageTint:.91,
+        const x=donut ? -.34 : -1.16,z=.35;
+        const pose={...b,id:donut?2:0,table:.96,roll:0,stageTint:.62,
           px:start.x-.91+x*Math.cos(.27)+z*Math.sin(.27),
           pz:start.z-2.32-x*Math.sin(.27)+z*Math.cos(.27)};
         deskCast.pose(pose,donut?1:0,prefs.motion?0:Math.sin(t*(donut?3.7:2.3)+i));

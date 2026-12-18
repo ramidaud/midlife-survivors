@@ -1,12 +1,10 @@
 // The Office keeps save IDs independent of the selected model and detail level.
 window.HEROES_3D = [
-  // Preserve existing save IDs. TJ and Derek have their own 3D slots.
+  // Only playable employees have save slots.
   {id:'officeWorker', slug:null, label:''},
   {id:'photographer', slug:'coach', label:'COACH'},
   {id:'gradStudent', slug:'grad-student', label:'AT 45'},
-  {id:'coldWarCowboy', slug:'ben', label:'BEN'},
-  {id:'tj', slug:'tj', label:'TJ'},
-  {id:'derek', slug:'derek', label:'DEREK'}
+  {id:'coldWarCowboy', slug:'ben', label:'BEN'}
 ];
 // Retain all earlier models for comparison and rollback.
 window.heroSlug3D = function(entry, params) {
@@ -15,10 +13,8 @@ window.heroSlug3D = function(entry, params) {
 };
 
 const studioModels = {artie:'artie10', coach:'coach-08c', ben:'ben-08c',
-  'grad-student':'grad15', tj:'tj15', derek:'derek15'};
+  'grad-student':'grad15'};
 window.studioHero3D = function(slug, params) {
-  // The interns have no older playable files.
-  if (slug === 'tj' || slug === 'derek') return true;
   const flag = slug === 'grad-student' ? 'grad' : slug;
   return !!studioModels[slug] && !['old','master'].includes(params.get(flag));
 };
@@ -77,8 +73,8 @@ window.createHeroRig = function(scene) {
     get fullClock() { return !!inner.fullClock; },
     get slug() { return slug; },
     play(name) { return inner.play(name); },
-    tick(hero, dt, celebrating) {
-      const out = inner.tick(hero, dt, celebrating);
+    tick(hero, dt, celebrating, cameraLift=1) {
+      const out = inner.tick(hero, dt, celebrating, cameraLift);
       if(!celebrating&&!hero.showOff&&!/^Show|Level/.test(inner.pose))this.plant();
       if (fist.jump > 0 || fist.pump > 0) {
         if (!fits.has(inner.root)) fits.set(inner.root, fistPump(inner.root));

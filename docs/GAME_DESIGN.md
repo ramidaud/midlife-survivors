@@ -830,3 +830,7 @@ The 3D Office uses Artie 10, Coach 08C and Ben 08C. Their hands are empty during
 ## 2026-12-18 · Six playable employees · 2.55.15 (Codex)
 
 The 3D Office keeps the first four employees in their original order. The Grad Student keeps Office Hours, her four promotion cards and her save ID. TJ and Derek are playable as employees five and six. They use the existing Clocked In habit and Coffee with separate 3D save IDs. The Lounge cart keeps its separate NPC models.
+
+## 2026-12-18 · Four heroes and two interns · 2.55.16 (Codex)
+
+This supersedes the six-player setup in 2.55.15. Artie, Coach, Grad and Ben are playable. TJ and Derek are nonplayable interns. They alternate deliveries and one staffs the Lounge. Catch a runner to heal and block two hits. Collect the tossed treat for its temporary boost. The Office uses the 2D timing and per-intern odds. The 3D shop offers supported goods only.

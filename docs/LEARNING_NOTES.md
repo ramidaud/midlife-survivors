@@ -1012,3 +1012,7 @@ A straight leg and a backward bend can look similar from the front. To check the
 ## 2026-12-18 · Six playable employees · 2.55.15 (Codex)
 
 A save remembers a character by a short, permanent ID. The menu uses that ID to pick the model for the current graphics setting. That lets Grad keep an existing shift after a model change, and lets TJ and Derek share a habit while still resuming as themselves.
+
+## 2026-12-18 · Four heroes and two interns · 2.55.16 (Codex)
+
+An overhead camera benefits from a raised chin. The same correction on a front-facing selection screen makes a character look over the player. Blend that correction in as the camera rises.

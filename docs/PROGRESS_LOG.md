@@ -3197,3 +3197,9 @@ Integrated separate High and Phone models, facial and fabric shading, grip props
 - The title counter and selection dots follow the roster. Older Grad models remain available for comparison.
 - All 12 Office checks passed. Local Chrome selected all six employees and started a shift with Derek on High and simulated Phone.
 - Continue restored each new character, health and promotion choices from isolated Phone saves on High.
+
+## 2026-12-18 · Four heroes and two interns · 2.55.16 (Codex)
+
+- Build 434 restores four playable slots. Shifts saved under either temporary intern ID resume with the 9-to-5er.
+- Adjusted selection lighting, camera lift, background placement and sampling. The run keeps its own camera and render resolution.
+- Studio 15 interns alternate solo chases and staff the Lounge. Tested the picker, both catches, shields, pickup delay and counter opening.
