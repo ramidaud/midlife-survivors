@@ -2,12 +2,19 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.16",
-  displayVersion: "V. 2.55.16",
+  version: "2.55.17",
+  displayVersion: "V. 2.55.17",
   lastUpdated: "Dec 18, 2026",
   codename: "Version Two",
-  build: 434,
+  build: 435,
   changelog: [
+    {
+      ver: "V. 2.55.17", date: "Dec 18, 2026", title: "Picture Day", where: "3D office",
+      teaser: "Ready for your ID photo?",
+      highlights: [
+        "Meet the four heroes up close. Slide the age dial to see the crowd waiting for you."
+      ]
+    },
     {
       ver: "V. 2.55.16", date: "Dec 18, 2026", title: "Coffee Run", where: "3D office",
       teaser: "Catch TJ or Derek for a boost.",

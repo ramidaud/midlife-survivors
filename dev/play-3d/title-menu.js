@@ -101,6 +101,7 @@ function titleMenu(app, stage, prefs) {
   const dots=HEROES_3D.map(()=>document.createElement('i'));
   $('#picker .dots').replaceChildren(...dots);
   function pick(dir){
+    if(dir)dial?.reset(); // Return from the age preview to the selected employee.
     const count=HEROES_3D.length;
     employee=(employee+dir+count)%count;
     const [name,line,brief]=crew[HEROES_3D[employee].id];

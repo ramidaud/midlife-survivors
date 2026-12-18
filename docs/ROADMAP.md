@@ -597,3 +597,7 @@ Artie 10, Coach 08C and Ben 08C are the default 3D lineup alongside the existing
 
 - [x] Restore the four playable employees and give TJ and Derek their 2D support roles in the 3D Office.
 - [ ] Check the selection screen and delivery chases on a physical iPhone.
+
+## 2026-12-18 · Picture Day · 2.55.17 (Codex)
+
+Local review of Picture Day is ready on codex/cinematic-picker. Check the four portraits on physical phones before release.

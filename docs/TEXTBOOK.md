@@ -2740,3 +2740,7 @@ The file path changes when the player switches graphics settings. The saved ID s
 ## 2026-12-18 · Four heroes and two interns · 2.55.16 (Codex)
 
 The 3D camera controls the neck adjustment. The picker uses the character’s authored idle and a small head adjustment. As the camera moves overhead, the game gradually raises the chin to keep the eyes visible.
+
+## 2026-12-18 · Picture Day · 2.55.17 (Codex)
+
+The portrait pass draws the office without the actor, softens that plate, then draws the same animated rig at full picker resolution with three directional lights. A lower fade keeps the card legible. The gameplay renderer resumes with its original clear state.
