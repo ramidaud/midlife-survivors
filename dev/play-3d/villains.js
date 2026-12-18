@@ -1,10 +1,10 @@
 // Dec 16: the seven office villains as real 3D models (Meshy V2 by Codex, approved by Rami).
 // One textured mesh and one draw per villain type, toon-shaded like the rest of the crowd.
 // Their wobble lives in VillainMotion.js (Codex): each villain picks its own move per frame.
-// Rollout is one villain at a time. Kinds not listed still draw as tinted Bills.
+// Default to the approved roster. Keep an independent list for comparisons.
 // ?villains=all previews all seven, ?villains=old turns them all off.
 window.VILLAINS_3D = {
-  on: ['lateFee'],
+  on: ['lateFee','calendarInvite','backTwinge','officeGossip','threeAmThought','groupChat','mathWorksheet'],
   all: ['lateFee','calendarInvite','backTwinge','officeGossip','threeAmThought','groupChat','mathWorksheet']
 };
 window.villainKinds3D = function(params) {
