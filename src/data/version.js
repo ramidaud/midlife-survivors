@@ -2,12 +2,20 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.12",
-  displayVersion: "V. 2.55.12",
-  lastUpdated: "Dec 17, 2026",
+  version: "2.55.13",
+  displayVersion: "V. 2.55.13",
+  lastUpdated: "Dec 18, 2026",
   codename: "Version Two",
-  build: 430,
+  build: 431,
   changelog: [
+    {
+      ver: "V. 2.55.13", date: "Dec 18, 2026", title: "Artie, Take Two", where: "3D office",
+      teaser: "A new Artie is waiting behind a secret address.",
+      highlights: [
+        "Add ?hero=artie&artie=master to the 3D address to try the new one-piece Artie.",
+        "The classic Artie is still the 9-to-5er for everyone else."
+      ]
+    },
     {
       ver: "V. 2.55.12", date: "Dec 17, 2026", title: "The Lounge Cart", where: "3D office",
       teaser: "TJ and Derek park the cart at the start and after every boss.",

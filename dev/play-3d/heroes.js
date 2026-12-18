@@ -10,16 +10,19 @@ window.HEROES_3D = [
   {id:'coldWarCowboy', slug:'ben', label:'BEN'}
 ];
 // ?hero=artie tries the Meshy Artie as The 9-to-5er (Rami picks which Artie stays).
+// ?hero=artie&artie=master is the Dec 18 demo of the new one-piece Artie; drop artie=master for the older one.
 window.heroSlug3D = function(entry, params) {
-  return entry.id === 'officeWorker' && params.get('hero') === 'artie' ? 'artie' : entry.slug;
+  const meshy = params.get('hero') === 'artie' || params.get('artie') === 'master';
+  return entry.id === 'officeWorker' && meshy ? 'artie' : entry.slug;
 };
 
 // Dec 16-17: Coach, Grad Student and Ben are one-piece masters built from a high-detail model (Rami). High (desktop)
 // loads the detailed master, Phone the light build made from it. ?coach=old, ?grad=old or ?ben=old bring back the
-// first approved model, to compare. (Artie stays the classic rig.)
+// first approved model, to compare. Artie is the other way round: the classic rig stays the default and his
+// master only loads with ?artie=master.
 window.heroModel3D = function(slug, quality, params) {
   const flag = {coach: 'coach', 'grad-student': 'grad', ben: 'ben'}[slug];
-  const master = flag && params.get(flag) !== 'old';
+  const master = slug === 'artie' ? params.get('artie') === 'master' : flag && params.get(flag) !== 'old';
   return 'models/heroes/' + quality + '/' + (master ? (slug === 'coach' ? 'coach-master' : slug + '-master') : slug) + '.glb';
 };
 

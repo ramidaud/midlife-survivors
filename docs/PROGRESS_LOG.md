@@ -3182,3 +3182,7 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 - The space heaters pulse orange and a new CRT stack glows green in the server room, using Codex's Workshop Stop 2 models. The pulse loop is sampled from `models/glow/pulse.json` because the pinned three.js can't play the GLB's own track.
 - The old static heater is replaced, not duplicated. `?glow=0` brings it back and skips the CRT.
 - Checked headless on High and Phone (no console errors, same draw calls in view). Draft PR only.
+
+## Dec 18: new Artie demo in the 3D game (Claude, Rami)
+- Version 2.55.13, build 431. `?hero=artie&artie=master` loads the one-piece Artie (High: detailed master, Phone: light build). Classic Artie stays the default; `?hero=artie` alone is still the earlier Meshy Artie.
+- He lacks the classic rig's extra moves: Jog and Sprint reuse Running, the show-off is Celebrate, errands use the lean, and there is one level-up and one idle. Mitten hands, so fingers move as one.
