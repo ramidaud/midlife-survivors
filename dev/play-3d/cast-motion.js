@@ -25,6 +25,7 @@ function createStudioHero(game,prop,slug){
  let current,rest=0,alternate=0;
  function play(n){
   if(n==='Hurt'){hit.reset().play();return}
+  if(!mug && n==='Idle-Sip')n='Idle-Watch';
   if(n==='Show')n='Show-Aim';
   if(n===current||!actions[n])return;
   const prev=actions[current],next=actions[n],match=stride(n)&&stride(current);
@@ -57,7 +58,7 @@ function createStudioHero(game,prop,slug){
  let gazeClock=0,blinkAt=2.32,blinkIndex=0;
  function expression(dt){
   // Coach and Ben have their own authored moving blinks.
-  if(slug!=='artie'||!stride(current))return;
+  if(!stride(current) || !face || slug==='coach' || slug==='ben')return;
   gazeClock+=dt;
   const t=gazeClock-blinkAt;
   if(t>.19){blinkAt+=[4.16,2.85,5.08,3.44][blinkIndex++%4];return}

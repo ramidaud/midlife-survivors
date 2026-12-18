@@ -2,12 +2,20 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.14",
-  displayVersion: "V. 2.55.14",
+  version: "2.55.15",
+  displayVersion: "V. 2.55.15",
   lastUpdated: "Dec 18, 2026",
   codename: "Version Two",
-  build: 432,
+  build: 433,
   changelog: [
+    {
+      ver: "V. 2.55.15", date: "Dec 18, 2026", title: "The Interns Clock In", where: "3D office",
+      teaser: "TJ and Derek join the lineup.",
+      highlights: [
+        "Pick TJ or Derek on the title screen. Both start with Coffee and the 9-to-5er’s Clocked In habit.",
+        "The Grad Student has a new look and her mint water bottle. Stand still for a few seconds to see her take a sip."
+      ]
+    },
     {
       ver: "V. 2.55.14", date: "Dec 18, 2026", title: "Coffee Break", where: "3D office",
       teaser: "Three new faces on the same old shift.",

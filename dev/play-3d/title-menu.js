@@ -91,20 +91,25 @@ function titleMenu(app, stage, prefs) {
     if(sheet.hidden)return;
     sheet.hidden=scrim.hidden=true;source?.focus({preventScroll:true});
   }
-  const crew=[
-    // Dec 16: each hero's habit (hero-styles.js). Plain line first, the joke is in the habit's name.
-    ['THE 9-TO-5ER','Clocked In · Coffee. 14 health. Errands go faster, and standing still steadies his aim.',''],
-    ['THE SOCCER DAD','Breakaway · Dad Joke. 10 health. Run straight to speed up and bump small Bills aside.','COACH'],
-    ['THE GRAD STUDENT','Office Hours · The Word “No.” 9 health. Four cards at every promotion.','AT 45'],
-    ['THE COLDWAR COWBOY','Reboot · TV Remote. 16 health, slower. Comes back once, and gadgets last longer.','BEN']
-  ];
+  const clockedIn='Clocked In · Coffee. 14 health. Faster errands and steadier aim while standing still.';
+  const crew={
+    officeWorker:['THE 9-TO-5ER',clockedIn,'Coffee · Faster errands'],
+    photographer:['THE SOCCER DAD','Breakaway · Dad Joke. 10 health. Run straight to speed up and bump small Bills aside.','Dad Joke · Charge'],
+    gradStudent:['THE GRAD STUDENT','Office Hours · The Word “No.” 9 health. Four cards at every promotion.','No · Four choices'],
+    coldWarCowboy:['THE COLDWAR COWBOY','Reboot · TV Remote. 16 health, slower. Comes back once, and gadgets last longer.','Remote · One revive'],
+    tj:['TJ',clockedIn,'Coffee · Faster errands'],
+    derek:['DEREK',clockedIn,'Coffee · Faster errands']
+  };
+  const dots=HEROES_3D.map(()=>document.createElement('i'));
+  $('#picker .dots').replaceChildren(...dots);
   function pick(dir){
-    employee=(employee+dir+crew.length)%crew.length;
-    const [name,line]=crew[employee];
-    $('#h-code').textContent='EMPLOYEE '+(employee+1)+' OF 4';
+    const count=HEROES_3D.length;
+    employee=(employee+dir+count)%count;
+    const [name,line,brief]=crew[HEROES_3D[employee].id];
+    $('#h-code').textContent='EMPLOYEE '+(employee+1)+' OF '+count;
     $('#h-name').textContent=name;$('#h-line').textContent=line;
-    $('#h-line').dataset.brief=['Coffee · Faster errands','Dad Joke · Charge','No · Four choices','Remote · One revive'][employee];
-    all('.dots i').forEach((dot,i)=>dot.classList.toggle('on',employee===i));
+    $('#h-line').dataset.brief=brief;
+    dots.forEach((dot,i)=>dot.classList.toggle('on',employee===i));
     return stage.pick(employee); // Dec 16: every employee can work a shift now
   }
   let start;

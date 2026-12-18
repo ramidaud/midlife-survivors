@@ -1,3 +1,9 @@
+## 2026-12-18 · Six playable employees · 2.55.15 (Codex)
+
+The 3D Office loads the Studio 15 Grad Student by default. TJ and Derek join the title picker as playable employees with the Office Worker habit. Their cart chase rigs stay separate. Original Artie, Coach, Grad and Ben save IDs still work. For the previous Grad use `?hero=grad-student&grad=master`. The first Grad is available with `&grad=old`.
+
+Test with `?hero=tj&nostats=1&save=fresh&title=0`, or substitute `derek` or `grad-student`. Move and then stop for a little over five seconds. The drink should appear during the sip and disappear when walking. The High and Phone game files match the local Studio 15 exports. Source files and QA stay under studio/cast15 and studio/office15 on the Mac.
+
 ## 2026-12-18 · Codex · 3D Office cast defaults · 2.55.14
 
 Rami approved a one-time release via a tested PR from `codex/cast-defaults`. Artie 10, Coach 08C and Ben 08C use 30 clips each on both detail levels. Grad Student keeps her existing master. Save IDs and character abilities stay the same. The working Blender files live locally under studio/artie-play10 and studio/cast-live11.

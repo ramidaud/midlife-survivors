@@ -1,10 +1,12 @@
 // The Office keeps save IDs independent of the selected model and detail level.
 window.HEROES_3D = [
-  // id matches the 2D CHARACTERS list (src/data/meta.js). Artie can also use his classic rig.
+  // Preserve existing save IDs. TJ and Derek have their own 3D slots.
   {id:'officeWorker', slug:null, label:''},
   {id:'photographer', slug:'coach', label:'COACH'},
   {id:'gradStudent', slug:'grad-student', label:'AT 45'},
-  {id:'coldWarCowboy', slug:'ben', label:'BEN'}
+  {id:'coldWarCowboy', slug:'ben', label:'BEN'},
+  {id:'tj', slug:'tj', label:'TJ'},
+  {id:'derek', slug:'derek', label:'DEREK'}
 ];
 // Retain all earlier models for comparison and rollback.
 window.heroSlug3D = function(entry, params) {
@@ -12,9 +14,13 @@ window.heroSlug3D = function(entry, params) {
   return params.get('hero') === 'classic' || params.get('artie') === 'classic' ? null : 'artie';
 };
 
-const studioModels = {artie:'artie10', coach:'coach-08c', ben:'ben-08c'};
+const studioModels = {artie:'artie10', coach:'coach-08c', ben:'ben-08c',
+  'grad-student':'grad15', tj:'tj15', derek:'derek15'};
 window.studioHero3D = function(slug, params) {
-  return !!studioModels[slug] && !['old','master'].includes(params.get(slug));
+  // The interns have no older playable files.
+  if (slug === 'tj' || slug === 'derek') return true;
+  const flag = slug === 'grad-student' ? 'grad' : slug;
+  return !!studioModels[slug] && !['old','master'].includes(params.get(flag));
 };
 window.heroModel3D = function(slug, quality, params) {
   const flag = slug === 'grad-student' ? 'grad' : slug;

@@ -2724,3 +2724,15 @@ A pickup owns its value until collection. Its flight is a visual path on that sa
 | Rise and hang | Keep floor coordinates | Leave XP on gem |
 | Return | Interpolate toward the moving hero with squared time | Bank once, then recycle |
 | Overflow | Reuse a live gem | Add the extra value |
+
+## 2026-12-18 · Six playable employees · 2.55.15 (Codex)
+
+### How the Office remembers an employee
+
+| Saved ID | Menu position | High and Phone model | Habit |
+| --- | --- | --- | --- |
+| gradStudent | 3 | grad15 | Office Hours |
+| tj | 5 | tj15 | Clocked In |
+| derek | 6 | derek15 | Clocked In |
+
+The file path changes when the player switches graphics settings. The saved ID stays the same, so Continue can put the right employee back on the floor.
