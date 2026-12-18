@@ -1,3 +1,7 @@
+## 2026-12-18 · Local Office cast cleanup · 2.55.21 (Codex)
+
+Local follow-up to the five review commits. Promotion now shows the Studio drink after Level-up selects the pose. The three old hero stand-ins are retired from the extras list. Keep TJ and Derek on their separate intern paths. See studio/office20 for comparisons and the proposed cast, boss entrances and opening. No new animation or model changes.
+
 ## 2026-12-18 · Office review · 2.55.20 (Codex)
 
 Review the five commits independently. Phone and High comparisons are under dev/play-3d/qa-review-quick-wins. The pay stub item adds regression checks only. Keep the Late Fee exclusion. No rig, art or animation edits. Physical Phone sign-off remains open.

@@ -636,7 +636,13 @@
         hero.xp-=hero.need;hero.level++;
         hero.need=Math.round(hero.need*level.growth)+level.step;
         hero.walking=false;hero.face=-Math.PI/4;
-        rig.play('Level-up');celebration=rig.duration; ui.beginPromotion();
+        rig.play('Level-up');
+        // The generic promotion uses the same detachable drink as the toast.
+        if(studioHero3D(rig.slug,params)){
+          const drink=rig.root.getObjectByName('Mug');
+          if(drink)drink.visible=true;
+        }
+        celebration=rig.duration; ui.beginPromotion();
         break;
       }
     }
