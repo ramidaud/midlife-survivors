@@ -159,6 +159,7 @@ assert.equal(nodes['#alarm'].hidden,true);
 run.pay({fee:true});
 assert.equal(run.paid,0);
 for(let i=0;i<404;i++)run.pay({fee:false});
+assert.equal(run.paid,404); // The yearly score taper never discounts the pay stub.
 assert.equal(run.score,801);
 run.reset();
 assert.equal(run.paid,0);

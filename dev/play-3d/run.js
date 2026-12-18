@@ -246,7 +246,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     },
     pay(b){
       achieve('kill',{kind:b.kind});
-      if (b.fee) return;
+      if (b.fee) return; // Late Fees count for achievements only, never as paid Bills.
       if(b.isBoss){
         const {base,fast,full,expiry}=OFFICE.balance.bossScore;
         points+=base+Math.round(fast*Math.min(1,Math.max(0,(expiry-seconds+b.born)/(expiry-full))));
