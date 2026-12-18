@@ -838,3 +838,7 @@ This supersedes the six-player setup in 2.55.15. Artie, Coach, Grad and Ben are 
 ## 2026-12-18 · Picture Day · 2.55.17 (Codex)
 
 The Office selector frames the chosen hero like an employee photo. Moving the age dial pulls back to show the growing crowd. Changing heroes returns the preview to 40. Short screens keep the wide composition. TJ and Derek remain interns.
+
+## 2026-12-18 · Second Take · 2.55.18 (Codex)
+
+Coach wears a ribbed undershirt beneath the teal polo. Ben looks toward his next idle head turn, keeping his tired expression. Task animation timing is unchanged.

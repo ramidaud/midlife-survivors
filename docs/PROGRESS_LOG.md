@@ -3207,3 +3207,7 @@ Integrated separate High and Phone models, facial and fabric shading, grip props
 ## 2026-12-18 · Picture Day · 2.55.17 (Codex)
 
 Build 435 adds title-only portrait lighting and framing. All 12 Office check scripts passed. Desktop and phone Chrome sessions cycled four heroes, previewed the crowd and started a Ben shift. A short landscape viewport kept the wide shot.
+
+## 2026-12-18 · Second Take · 2.55.18 (Codex)
+
+Adjusted Coach’s head seam and neck shading, Ben’s eye shading, idle glances and blink closure. The original Studio 08C models stay intact.

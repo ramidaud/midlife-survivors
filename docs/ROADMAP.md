@@ -601,3 +601,7 @@ Artie 10, Coach 08C and Ben 08C are the default 3D lineup alongside the existing
 ## 2026-12-18 · Picture Day · 2.55.17 (Codex)
 
 Local review of Picture Day is ready on codex/cinematic-picker. Check the four portraits on physical phones before release.
+
+## 2026-12-18 · Second Take · 2.55.18 (Codex)
+
+Review the Coach and Ben close-ups alongside Picture Day. Physical phone review remains open.

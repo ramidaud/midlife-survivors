@@ -1020,3 +1020,7 @@ An overhead camera benefits from a raised chin. The same correction on a front-f
 ## 2026-12-18 · Picture Day · 2.55.17 (Codex)
 
 A 175 px full figure leaves very few pixels for eyes. Measure the gap above the employee card, project a point at upper chest height and scale the lens around that point. Keep the busy office on a smaller render target.
+
+## 2026-12-18 · Second Take · 2.55.18 (Codex)
+
+Coach’s Neckline mesh carries a fabric tint even though its region marks skin. Shade the neck separately in rest coordinates. Ben’s short blink could fall between frame samples, leaving a line of white visible under the lid.

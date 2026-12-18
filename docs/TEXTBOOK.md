@@ -2744,3 +2744,7 @@ The 3D camera controls the neck adjustment. The picker uses the character’s au
 ## 2026-12-18 · Picture Day · 2.55.17 (Codex)
 
 The portrait pass draws the office without the actor, softens that plate, then draws the same animated rig at full picker resolution with three directional lights. A lower fade keeps the card legible. The gameplay renderer resumes with its original clear state.
+
+## 2026-12-18 · Second Take · 2.55.18 (Codex)
+
+Save Ben’s sampled eye rotations and blink before applying the idle adjustments. Restore them before the next mixer update so a repeated frame cannot accumulate rotation.

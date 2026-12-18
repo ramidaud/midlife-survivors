@@ -1140,3 +1140,7 @@ Based on d69df125. Keep unmerged. The new brief requests local review. Start the
 ## 2026-12-18 · Picture Day · 2.55.17 (Codex)
 
 Local branch codex/cinematic-picker. Compare dev/play-3d/?nostats=1&save=fresh&intro=0 with &portrait=0. The selection camera, lighting and dial reset are isolated to the title. No model edits. Local captures and QA scripts are in studio/office17. Checked all four slots and Punch In on both quality tiers, plus all 12 Office check scripts. Pending visual review and physical device performance testing.
+
+## 2026-12-18 · Second Take · 2.55.18 (Codex)
+
+Build 436 on codex/cinematic-picker. Runtime adjustments in cast-motion.js and cast-surface.js only. The side-by-side movie in studio/office18/proof uses the same idle times at 24 fps with a closer inspection lens. Previous scripts are archived under studio/office18/before. No source GLB or Blender edits.
