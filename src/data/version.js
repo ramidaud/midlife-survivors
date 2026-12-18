@@ -2,12 +2,19 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.18",
-  displayVersion: "V. 2.55.18",
+  version: "2.55.19",
+  displayVersion: "V. 2.55.19",
   lastUpdated: "Dec 18, 2026",
   codename: "Version Two",
-  build: 436,
+  build: 437,
   changelog: [
+    {
+      ver: "V. 2.55.19", date: "Dec 18, 2026", title: "To Go", where: "3D office",
+      teaser: "Take your coffee to work.",
+      highlights: [
+        "Swipe through the spotlight to choose your hero. The office opens faster and everyone brings their own drink on the run."
+      ]
+    },
     {
       ver: "V. 2.55.18", date: "Dec 18, 2026", title: "Second Take", where: "3D office",
       teaser: "Coach and Ben get a touch-up.",

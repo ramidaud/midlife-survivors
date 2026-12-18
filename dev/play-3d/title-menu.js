@@ -100,26 +100,45 @@ function titleMenu(app, stage, prefs) {
   };
   const dots=HEROES_3D.map(()=>document.createElement('i'));
   $('#picker .dots').replaceChildren(...dots);
+  let request=0;
   function pick(dir){
     if(dir)dial?.reset(); // Return from the age preview to the selected employee.
     const count=HEROES_3D.length;
     employee=(employee+dir+count)%count;
     const [name,line,brief]=crew[HEROES_3D[employee].id];
-    $('#h-code').textContent='EMPLOYEE '+(employee+1)+' OF '+count;
+    $('#h-code').textContent=(employee+1)+' OF '+count;
     $('#h-name').textContent=name;$('#h-line').textContent=line;
     $('#h-line').dataset.brief=brief;
     dots.forEach((dot,i)=>dot.classList.toggle('on',employee===i));
-    return stage.pick(employee); // Dec 16: every employee can work a shift now
+    const id=++request;
+    const picker=$('#picker');
+    if(dir)picker.setAttribute('aria-busy','true');
+    return stage.pick(employee,dir).then(ok=>{
+      if(id===request){
+        picker.removeAttribute('aria-busy');
+        if(!ok)$('#h-code').textContent='UNAVAILABLE';
+      }
+      return ok;
+    });
   }
   let start;
   app.addEventListener('pointerdown',e=>{
     start=sheet.hidden&&!e.target.closest('button,a,#file-panel,#dial')?e:null;
   });
+  app.addEventListener('pointermove',e=>{
+    if(!start||start.pointerId!==e.pointerId||stage.busy)return;
+    const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY;
+    if(Math.abs(dx)>Math.max(6,Math.abs(dy)))stage.drag(dx);
+  });
+  function cancelSwipe(){if(start){start=null;stage.drag(0);}}
+  app.addEventListener('pointercancel',cancelSwipe);
+  app.addEventListener('pointerleave',cancelSwipe);
   app.addEventListener('pointerup',e=>{
-    if(!start||stage.busy)return;
+    if(!start||start.pointerId!==e.pointerId||stage.busy)return cancelSwipe();
     const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY;start=null;
     if(Math.abs(dx)>Math.max(40,Math.abs(dy)))pick(dx<0?1:-1);
-    else if(Math.hypot(dx,dy)<9&&stage.hit(e.clientX,e.clientY)){
+    else stage.drag(0);
+    if(Math.hypot(dx,dy)<9&&stage.hit(e.clientX,e.clientY)){
       stage.cheer();if(prefs.haptics)document.querySelector('#hapt').click();
     }
   });

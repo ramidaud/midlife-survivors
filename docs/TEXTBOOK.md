@@ -2748,3 +2748,7 @@ The portrait pass draws the office without the actor, softens that plate, then d
 ## 2026-12-18 · Second Take · 2.55.18 (Codex)
 
 Save Ben’s sampled eye rotations and blink before applying the idle adjustments. Restore them before the next mixer update so a repeated frame cannot accumulate rotation.
+
+## 2026-12-18 · To Go · 2.55.19 (Codex)
+
+The shared animation mixer blends carry tracks into authored actions. The selector overlaps two rigs for the slide and keeps the spotlight fixed. Normal launches compile the shared shaders once. The full practice chase remains in benchmark modes. The crew downloads behind the menu and must be ready before a shift starts.

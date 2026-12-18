@@ -3211,3 +3211,7 @@ Build 435 adds title-only portrait lighting and framing. All 12 Office check scr
 ## 2026-12-18 · Second Take · 2.55.18 (Codex)
 
 Adjusted Coach’s head seam and neck shading, Ben’s eye shading, idle glances and blink closure. The original Studio 08C models stay intact.
+
+## 2026-12-18 · To Go · 2.55.19 (Codex)
+
+Build 437 removes the fixed practice delay from normal startup. In local Chrome with a 390 × 844 phone viewport, fresh save and intro disabled, the ready signal moved from 3.93 s to 1.34 s. The opening film is separate. All 12 Office scripts passed.
