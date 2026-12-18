@@ -583,3 +583,7 @@ The game already runs in a phone browser, so this is a wrapper, not a rebuild. R
 ### Dec 16 · Office review · Codex
 - [x] Local first-boss rehearsal, Office discoveries, animation viewer and pack timing comparison.
 - [ ] Repeat on iPhone, validate an upgraded profile copy, review the cart with dedicated rigs, then evaluate later combat and art passes. See [Office review](../dev/play-3d/review/office/README.md).
+
+## 2026-12-18 · 3D Office cast · 2.55.14 (Codex)
+
+Artie 10, Coach 08C and Ben 08C are the default 3D lineup alongside the existing Grad Student. Next, review close-ups and movement on a physical phone.

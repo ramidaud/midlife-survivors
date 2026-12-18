@@ -1,3 +1,11 @@
+## 2026-12-18 · Codex · 3D Office cast defaults · 2.55.14
+
+Rami approved a one-time release via a tested PR from `codex/cast-defaults`. Artie 10, Coach 08C and Ben 08C use 30 clips each on both detail levels. Grad Student keeps her existing master. Save IDs and character abilities stay the same. The working Blender files live locally under studio/artie-play10 and studio/cast-live11.
+
+In /dev/play-3d/ use `?artie=classic&coach=master&ben=master` to compare with the previous defaults. `?artie=master` still selects the December 18 demo. Append `&nostats=1&save=fresh` for isolated play. Test walking away from the camera, changing speeds, stopping for a sip, taking a hit and switching heroes.
+
+Local Chrome checks covered both graphics tiers, character swaps including Grad and back, moving knees, and drinks. The phone check uses a touch viewport. All 12 existing 3D checks passed, including saves.
+
 ## 2026-12-15 · Codex · Step 11 · Save and continue a 3D shift
 
 `codex/play-3d-run-saves` starts from `b0e2785f` and includes the boss-only correction `c15f14cd` from `codex/play-3d-loot`. Claude handles merge. The new work stays in play-3d and this log.

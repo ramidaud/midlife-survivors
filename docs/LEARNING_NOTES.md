@@ -1004,3 +1004,7 @@ A repeated pack test once counted 193 XP for 192 seeded gems. An active Office a
 | --- | --- |
 | Six fixed gems | Which timing reads clearly? |
 | 337 XP in 300 slots | Does the pool preserve value? |
+
+## 2026-12-18 · 3D Office cast · 2.55.14 (Codex)
+
+A straight leg and a backward bend can look similar from the front. To check the rig, sample the signed bend through the hip, knee and ankle across changes in speed, then watch a rear view. Match stride phase when fading from walking to jogging.
