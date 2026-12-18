@@ -8,7 +8,6 @@ html,body{margin:0;height:100%;background:var(--ms-bg);color:var(--ms-text);font
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-user-select:none;user-select:none}
 #hapt{position:fixed;left:calc(-1 * var(--ms-touch));top:0;width:calc(var(--ms-border-w) / 2);height:calc(var(--ms-border-w) / 2);overflow:hidden;opacity:0}
 
-#herohp.low i{background:var(--ms-danger);animation:beat var(--ms-moment) ease-in-out infinite}
 #screen.hit #lowhp{animation:hit calc(2 * var(--ms-moment)) var(--ms-ease)}
 @keyframes hit{from{opacity:.5}}
 #lowhp{position:absolute;inset:0;z-index:var(--ms-z-hud);pointer-events:none;opacity:0;box-shadow:inset 0 0 calc(var(--ms-space-7) + var(--ms-space-5)) calc(var(--ms-border-w) * 5.0) var(--ms-danger);transition:opacity var(--ms-slow)}
@@ -172,12 +171,6 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 
 #hint{position:absolute;bottom:calc(var(--sb) + var(--ms-space-5));align-self:center;max-width:90%;padding:var(--ms-space-2);background:var(--ms-plate);font-size:var(--ms-body-s);border-radius:var(--ms-radius-m);text-align:center}
 #marker{position:absolute;top:0;left:0;pointer-events:none;z-index:var(--ms-z-status)}
-#beacon,#herohp{position:absolute;transform:translate(-50%,-50%)}
-#beacon{width:var(--diameter);height:calc(var(--diameter) * .64);border-radius:50%;border:var(--ms-border-w-strong) solid var(--ms-accent);box-shadow:0 0 0 var(--ms-border-w) var(--ms-scrim);clip-path:polygon(0 0,25% 0,25% 50%,75% 50%,75% 0,100% 0,100% 100%,0 100%)}
-#herohp{top:calc(var(--diameter) * .32 + var(--ms-space-2));height:var(--ms-space-2);width:calc(var(--ms-touch) + var(--ms-space-3));background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-bg);border-radius:var(--ms-radius-s)}
-#herohp i{display:block;height:100%;transform-origin:left;background:var(--ms-text);transition:transform var(--ms-base)}
-/* Cream fill with navy notches: reads by brightness and count, not hue (colorblind-safe). */
-#herohp::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--notch,100%) - var(--ms-border-w) / 2),var(--ms-bg) calc(var(--notch,100%) - var(--ms-border-w) / 2) var(--notch,100%))}
 #stick{left:0;top:0}#stick i{left:50%;top:50%}
 #stick,#stick i{position:absolute;pointer-events:none;border-radius:50%;width:calc(2 * var(--ms-touch));height:calc(2 * var(--ms-touch));transform:translate(-50%,-50%);background:var(--ms-scrim)}
 #stick i{width:var(--ms-touch);height:var(--ms-touch);background:var(--ms-paper)}
@@ -237,7 +230,7 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 }
 @keyframes fade{from{opacity:0}}
 .calm .layer.on{animation:fade var(--ms-fast)}
-.calm .layer *,.calm #screen #lowhp,.calm #herohp i{animation:none!important;transition:none!important}
+.calm .layer *,.calm #screen #lowhp{animation:none!important;transition:none!important}
 /* Keep the floating stick clear of the lifted ticker. */
 .touch #area{margin-bottom:calc(3 * var(--ms-touch))}
 #hint{bottom:calc(var(--sb) + var(--ms-space-2));margin:0}
@@ -391,8 +384,6 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
 @media (prefers-reduced-motion:no-preference){.orgchart-chip i{animation:orgchart-blink var(--ms-moment) steps(2) infinite}}
 @keyframes orgchart-blink{50%{opacity:.35}}
 
-/* Dec 16: the soft energy aura (powerups.js) replaces the ring, unless ?aura=old. */
-body:not(.aura-old) #beacon{display:none}
 #payout:has(button){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ms-space-2);max-height:34vh;overflow:auto}
 #payout button{width:100%;min-height:var(--ms-touch);font:700 var(--ms-body-s) var(--ms-font-read)}
 #foil[hidden]{display:none}

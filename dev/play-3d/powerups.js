@@ -4,23 +4,40 @@
 // Every ring and streak is one instanced draw, and only while something is showing.
 window.createPowerFX=function(room,rig,prefs={},params=new URLSearchParams()){
   const pound=params.get('pto')==='pound'&&!prefs.motion;
-  const T=THREE,P=room.P,F=OFFICE.loot.power,cap=64;
+  const T=THREE,P=room.P,F=OFFICE.loot.power,cap=66;
+  const FULL_HP_SECONDS=2; // Infinity keeps the bar visible at full health.
+  const marker=params.get('ring')!=='0';
+  const tokens=getComputedStyle(document.documentElement);
+  const color=name=>room.col(tokens.getPropertyValue('--ms-'+name).trim());
+  const paper=color('paper'),healthy=color('ok'),danger=color('danger');
+  const health={value:1};
   const geo=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-  // aTint: linear rgb plus strength. aKind: 0 ring, 1 streak.
+  // aTint: linear rgb plus strength. aKind: 0 pulse, 1 streak, 2 ground ring, 3 health.
   const tintA=new T.InstancedBufferAttribute(new Float32Array(cap*4),4),kindA=new T.InstancedBufferAttribute(new Float32Array(cap),1);
   for(const a of [tintA,kindA])a.setUsage(T.DynamicDrawUsage);
   geo.setAttribute('aTint',tintA);geo.setAttribute('aKind',kindA);
   const mesh=new T.InstancedMesh(geo,new T.ShaderMaterial({
-    transparent:true,depthWrite:false,
-    uniforms:{uTime:{value:0}},
+    transparent:true,depthWrite:false,extensions:{derivatives:true},
+    uniforms:{uTime:{value:0},uHealth:health,uInk:{value:color('bg')}},
     vertexShader:`attribute vec4 aTint; attribute float aKind; varying vec2 vUv; varying vec4 vTint; varying float vKind; varying float vSeed;
       void main(){vUv=uv;vTint=aTint;vKind=aKind;
         vSeed=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453)*6.2832; // each wave has its own phase
         gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}`,
-    fragmentShader:`uniform float uTime; varying vec2 vUv; varying vec4 vTint; varying float vKind; varying float vSeed;
+    fragmentShader:`uniform float uTime,uHealth; uniform vec3 uInk; varying vec2 vUv; varying vec4 vTint; varying float vKind; varying float vSeed;
       void main(){
         float a;
-        if(vKind<.5){
+        vec3 ink=vTint.rgb;
+        if(vKind>2.5){
+          vec2 p=abs(vUv-.5);
+          float fill=1.-step(uHealth,clamp((vUv.x-.03)/.94,0.,1.));
+          ink=mix(uInk,ink,fill*step(p.x,.47)*step(p.y,.31));
+          a=1.;
+        }else if(vKind>1.5){
+          float d=abs(length(vUv-.5)-.44);
+          float aa=max(fwidth(d),.001);
+          ink=mix(ink,uInk,smoothstep(.012,.012+aa,d));
+          a=1.-smoothstep(.026,.026+aa,d);
+        }else if(vKind<.5){
           // Dec 16 (Rami): not a hard circle but energy: a soft band whose edge undulates, with a
           // second thinner wave behind it and a few motes drifting along the crest.
           vec2 p=(vUv-.5)*2.;
@@ -35,7 +52,7 @@ window.createPowerFX=function(room,rig,prefs={},params=new URLSearchParams()){
           float u=abs(vUv.x*2.-1.);
           a=(1.-u*u)*(.55+.45*step(u,.35));
         }
-        gl_FragColor=vec4(LinearTosRGB(vec4(vTint.rgb,1.)).rgb,a*vTint.a);
+        gl_FragColor=vec4(LinearTosRGB(vec4(ink,1.)).rgb,a*vTint.a);
       }`}),cap);
   const timeU=mesh.material.uniforms.uTime;
   mesh.frustumCulled=false;mesh.renderOrder=3;mesh.count=0;mesh.visible=false;
@@ -142,10 +159,24 @@ window.createPowerFX=function(room,rig,prefs={},params=new URLSearchParams()){
   }
 
   // ------------------------------------------------------------ per frame
-  // Dec 16 (Rami): the circle around the hero is now a soft wave of energy on the floor (?aura=old keeps the hard ring).
-  let auraOn=false,auraHero=null;
-  const classic=new URLSearchParams(location.search).get('aura')==='old';
-  function setAura(on){auraOn=on&&!classic;}
+  // Reuse the floor batch. Depth testing keeps actors and loot in front.
+  let auraOn=false,auraHero=null,lastHP,fullSince=0,hitUntil=0;
+  function setAura(on){
+    if(on&&!auraOn){lastHP=undefined;fullSince=clock;hitUntil=0;}
+    auraOn=on&&marker;
+  }
+  function drawMarker(h){
+    const f=health.value=T.MathUtils.clamp(h.hp/(h.maxHp||OFFICE.player.hp),0,1);
+    if(h.hp<lastHP&&!prefs.motion)hitUntil=clock+.14;
+    lastHP=h.hp;
+    if(f<1)fullSince=clock;
+    add(h.x,h.z,0,1.30,1.30,2,paper,.94);
+    if(f<1||clock-fullSince<FULL_HP_SECONDS){
+      // Camera-right is (+x,+z). Move the bar toward the camera on the floor.
+      const offset=.77*Math.SQRT1_2;
+      add(h.x-offset,h.z+offset,-Math.PI/4,.86,.17,3,clock<hitUntil?paper:f<.35?danger:healthy,1);
+    }
+  }
   function tick(dt,hero){
     auraHero=hero;
     clock+=dt;timeU.value=clock;
@@ -175,15 +206,11 @@ window.createPowerFX=function(room,rig,prefs={},params=new URLSearchParams()){
   }
   function draw(){
     mesh.count=0;
+    if(auraOn&&auraHero)drawMarker(auraHero);
     for(const p of pulses){
       if(p.t<0)continue;
       const u=p.t/p.seconds,r=p.radius*(p.linear?u:1-(1-u)**3);
       add(p.x,p.z,0,r*2,r*2,0,p.color,p.strength*(p.linear?1-u*u:(1-u)**1.5));
-    }
-    if(auraOn&&auraHero){
-      const r=F.auraRadius*(1+.03*Math.sin(clock*2.2));
-      add(auraHero.x,auraHero.z,0,r*2,r*2,0,colors.orange,F.aura);
-      add(auraHero.x,auraHero.z,0,r*2.5,r*2.5,0,colors.orange,F.aura*.4);
     }
     for(let i=1;i<trail.length;i++){
       const a=trail[i-1],b=trail[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
