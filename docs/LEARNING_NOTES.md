@@ -1008,3 +1008,7 @@ A repeated pack test once counted 193 XP for 192 seeded gems. An active Office a
 ## 2026-12-18 · 3D Office cast · 2.55.14 (Codex)
 
 A straight leg and a backward bend can look similar from the front. To check the rig, sample the signed bend through the hip, knee and ankle across changes in speed, then watch a rear view. Match stride phase when fading from walking to jogging.
+
+## 2026-12-18 · Six playable employees · 2.55.15 (Codex)
+
+A save remembers a character by a short, permanent ID. The menu uses that ID to pick the model for the current graphics setting. That lets Grad keep an existing shift after a model change, and lets TJ and Derek share a habit while still resuming as themselves.

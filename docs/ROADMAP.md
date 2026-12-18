@@ -587,3 +587,8 @@ The game already runs in a phone browser, so this is a wrapper, not a rebuild. R
 ## 2026-12-18 · 3D Office cast · 2.55.14 (Codex)
 
 Artie 10, Coach 08C and Ben 08C are the default 3D lineup alongside the existing Grad Student. Next, review close-ups and movement on a physical phone.
+
+## 2026-12-18 · Six playable employees · 2.55.15 (Codex)
+
+- [x] Add the new Grad Student, TJ and Derek to the playable 3D Office lineup on both graphics settings.
+- [ ] Check the six-employee lineup and movement on a physical iPhone at the next milestone.

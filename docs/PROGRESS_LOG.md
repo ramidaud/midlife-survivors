@@ -3190,3 +3190,10 @@ Saved the registered 11:58 PM title plate, eighteen animation frames and contact
 ## 2026-12-18 · 3D Office cast · 2.55.14 (Codex)
 
 Integrated separate High and Phone models, facial and fabric shading, grip props and a common animation controller in the Office. Corrected reversed knee bends in Coach and Ben locomotion. All 12 existing 3D checks passed. Local Chrome loaded all four heroes on both tiers.
+
+## 2026-12-18 · Six playable employees · 2.55.15 (Codex)
+
+- Build 433 adds Grad, TJ and Derek from Studio 15 to the 3D Office. Each has 30 actions and a separate drink.
+- The title counter and selection dots follow the roster. Older Grad models remain available for comparison.
+- All 12 Office checks passed. Local Chrome selected all six employees and started a shift with Derek on High and simulated Phone.
+- Continue restored each new character, health and promotion choices from isolated Phone saves on High.

@@ -7,7 +7,33 @@ function applyCastSurface(mesh,slug){
  mat.customProgramCacheKey=()=> 'studio-'+slug+'-'+mesh.name;
  mat.onBeforeCompile=shader=>{
   let vary='',attrs='',send='',pigment='';
-  if(eye){
+  if(['grad-student','tj','derek'].includes(slug)&&!mug){
+   vary='varying vec3 gradRest;';send='gradRest=position*1.82;';
+   pigment=`
+    vec3 p=gradRest;
+    vec3 base=diffuseColor.rgb;
+    float knit=${mesh.name==='Suit'?'smoothstep(.014,.085,base.b-base.r*.8)':'0.'};
+    float vis=1.-smoothstep(.002,.009,length(fwidth(p)));
+    float grain=sin(dot(p,vec3(911.,576.,428.))+sin(dot(p,vec3(419.,716.,-119.)))*2.);
+    float rib=sin(p.x*836.+1.5*sin(p.y*493.)+p.z*455.);
+    float loop=sin(940.*p.y+1.5*rib+sin(p.z*104.));
+    float textile=(rib*.043+loop*.057+rib*loop*.035)*knit;
+    base=mix(base,base*vec3(.91,1.03,1.09),knit);
+    diffuseColor.rgb=base*(1.+vis*(textile+.018*grain));
+   `;
+   if(head && mesh.geometry.attributes._lid){
+    attrs='attribute vec3 _lid; uniform float closed;'
+    vary+='varying vec4 lid;'
+    send+='lid=vec4(_lid,closed);'
+    shader.uniforms.closed={get value(){return mesh.morphTargetInfluences[0]||0}}
+    pigment+=`
+     float lidMask=smoothstep(.04,.5,lid.x)*smoothstep(.35,.80,lid.w);
+     vec3 lidTone=${slug==='grad-student'?'vec3(.49,.192,.091)':slug==='tj'?'vec3(.174,.067,.045)':'vec3(.75,.35,.225)'};
+     float lash=1.-smoothstep(.14,.38,abs(lid.y+.2-.16*lid.z*lid.z));
+     diffuseColor.rgb=mix(diffuseColor.rgb,lidTone*(1.-.83*lash),lidMask);
+    `
+   }
+  } else if(eye){
    attrs='attribute vec3 _iris;';vary='varying vec3 irisCoord;';send='irisCoord=_iris;';
    pigment=`
     vec3 d=normalize(irisCoord);

@@ -826,3 +826,7 @@ Finding the reception map unlocks a rotating mini-map for the shift. M or View o
 ## 2026-12-18 · 3D Office cast · 2.55.14 (Codex)
 
 The 3D Office uses Artie 10, Coach 08C and Ben 08C. Their hands are empty during movement. After about five seconds at rest, the first idle break brings out an orange mug, a large thermos or a paper coffee cup respectively. The next break checks the time. Grad keeps her previous model and animations.
+
+## 2026-12-18 · Six playable employees · 2.55.15 (Codex)
+
+The 3D Office keeps the first four employees in their original order. The Grad Student keeps Office Hours, her four promotion cards and her save ID. TJ and Derek are playable as employees five and six. They use the existing Clocked In habit and Coffee with separate 3D save IDs. The Lounge cart keeps its separate NPC models.
