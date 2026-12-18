@@ -7,7 +7,6 @@ function titleDial(app, stage, prefs, idle){
   if(!root)return null;
   const B=OFFICE.bosses||{ages:{},built:[]};
   // Bosses come from boss-data.js, so a new arrival age shows up here by itself.
-  const bosses=B.built.filter(id=>B.ages[id]&&B[id]).map(id=>[B.ages[id],'BOSS: '+B[id].name+'.',B[id].intro,'boss',B[id].label]);
   const story=[
     [40,'The grind begins.','A few emails. Manageable.'],
     [42,'Bills arrive in pairs.','They always did. You just noticed.'],
@@ -16,6 +15,13 @@ function titleDial(app, stage, prefs, idle){
   ];
   let max=65,beats=[],age=MIN,lastBeat=-1,lastWhole=MIN;
   function build(){
+    // Follow the same retirement-dependent arrival as bosses.ageOf.
+    const bosses=B.built.filter(id=>B.ages[id]&&B[id]).map(id=>{
+      const boss=B[id],attack=boss.attack;
+      const arrival=id==='goldWatch' ? max-(max>OFFICE.endAge+.01 ?
+        attack.lateArrivesYearsBeforeEnd : attack.arrivesYearsBeforeEnd) : B.ages[id];
+      return [arrival,'BOSS: '+boss.name+'.',boss.intro,'boss',boss.label];
+    });
     beats=[...story,...bosses].filter(b=>b[0]<max).sort((a,b)=>a[0]-b[0]);
     beats.push([max,'RETIRE.','Clock out for good. If you can get there.','end']);
     const x=a=>(a-MIN)/(max-MIN)*100+'%';
@@ -24,11 +30,27 @@ function titleDial(app, stage, prefs, idle){
       html+=`<i class="tk${a%5?'':' five'}" style="left:${x(a)}"></i>`;
       if(a%5===0&&max-a>2||a===max)html+=`<span class="yr${a%10&&a!==max?'':' big'}" style="left:${x(a)}">${a}</span>`;
     }
-    beats.filter(b=>b[3]).forEach(([a,,,kind,label],i)=>{
+    beats.filter(b=>b[3]).forEach(([a,,,kind,label])=>{
       html+=`<span class="pin-age ${kind}" data-age="${a}" style="left:${x(a)}"><span>${kind==='end'?'RETIRE':label}</span></span>`;
     });
-    track.innerHTML=html;lastBeat=-1;set(age,true);
+    track.innerHTML=html;fitLabels();lastBeat=-1;set(age,true);
   }
+  // A short shift can squeeze a third pin into the final few years.
+  // Keep diamonds at the exact ages and slide only the text in its own row.
+  function fitLabels(){
+    const labels=all('.pin-age span').reverse();
+    for(const label of labels)label.style.transform='';
+    const boxes=labels.map(label=>label.getBoundingClientRect());
+    const gap=parseFloat(getComputedStyle(root).getPropertyValue('--ms-space-1'));
+    const edge=[Infinity,Infinity];
+    boxes.forEach(({left,right},i)=>{
+      const shift=Math.min(0,edge[i%2]-right);
+      if(shift)labels[i].style.transform='translateX('+shift+'px)';
+      edge[i%2]=left+shift-gap;
+    });
+  }
+  new ResizeObserver(fitLabels).observe(track);
+  document.fonts.ready.then(fitLabels);
   function set(a,quiet){
     age=Math.max(MIN,Math.min(max,a));
     const f=(age-MIN)/(max-MIN),whole=Math.floor(age);
@@ -38,11 +60,11 @@ function titleDial(app, stage, prefs, idle){
     // The swarm builds slowly, then becomes absurd.
     const n=stage.age(f);
     $('#dial-count').textContent=n+' after you';
-    let bi=0;beats.forEach((b,i)=>{if(whole>=b[0])bi=i;});
+    let bi=0;beats.forEach((b,i)=>{if(age>=b[0])bi=i;});
     if(bi!==lastBeat){
       lastBeat=bi;const b=beats[bi];
       $('#dial-what').innerHTML=`<b>${b[1]}</b> ${b[2]}`;
-      root.classList.toggle('boss',b[3]==='boss'&&whole===b[0]);
+      root.classList.toggle('boss',b[3]==='boss'&&whole===Math.floor(b[0]));
       if(!quiet&&b[3]==='end'&&!auto)stage.cheer();
     }
     if(whole!==lastWhole){
