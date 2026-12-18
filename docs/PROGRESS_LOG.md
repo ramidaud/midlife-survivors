@@ -3215,3 +3215,7 @@ Adjusted Coach’s head seam and neck shading, Ben’s eye shading, idle glances
 ## 2026-12-18 · To Go · 2.55.19 (Codex)
 
 Build 437 removes the fixed practice delay from normal startup. In local Chrome with a 390 × 844 phone viewport, fresh save and intro disabled, the ready signal moved from 3.93 s to 1.34 s. The opening film is separate. All 12 Office scripts passed.
+
+## 2026-12-18 · Office review · 2.55.20 (Codex)
+
+The review branch enables seven villain models, batches the health strip and ring with floor effects, checks paid totals, separates dial labels and enlarges XP. Compare screenshots under dev/play-3d/qa-review-quick-wins.

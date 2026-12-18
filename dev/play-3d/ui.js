@@ -69,7 +69,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
                          extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),age=$('#age'),clock=$('#clock'),
-    score=$('#score'),xp=$('#xpfill'),hint=$('#hint'),hpText=$('#hp'),hpMax=$('#hpmax'),hpRead=$('#hpread');
+    score=$('#score'),xp=$('#xpfill'),xpLevel=$('#xp-level'),hint=$('#hint'),hpText=$('#hp'),hpMax=$('#hpmax'),hpRead=$('#hpread');
   const {camera}=room,point=new THREE.Vector3(),diag=params.get('diag')==='1';
   const outline=crowdOutline(rig.root,crowd,room.renderer);
   const cards=all('#cards button'),pick=$('#pick'),skip=$('#skip'),end=$('#endshift');
@@ -538,8 +538,12 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(year!==old.age)age.textContent=old.age=year;
     if(second!==old.second){clock.textContent=time(second);old.second=second;}
     if(points!==old.score)score.textContent=formatter.format(old.score=points);
+    if(hero.level!==old.level){xpLevel.textContent='LV '+hero.level;old.level=hero.level;}
     if(hero.xp!==old.xp||hero.need!==old.need){
-      xp.style.transform='scaleX('+Math.min(1,hero.xp/hero.need)+')';old.xp=hero.xp;old.need=hero.need;
+      const fraction=Math.min(1,hero.xp/hero.need);
+      xp.style.transform='scaleX('+fraction+')';
+      xp.parentElement.classList.toggle('near',fraction>=.85&&fraction<1);
+      old.xp=hero.xp;old.need=hero.need;
     }
     if(hero.hp!==old.hp||hero.maxHp!==old.maxHp){
       const max=hero.maxHp||OFFICE.player.hp,f=hero.hp/max,lost=old.hp!==undefined&&hero.hp<old.hp;

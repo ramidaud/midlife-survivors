@@ -77,11 +77,15 @@ h2{margin:var(--ms-space-2) 0 var(--ms-space-3);font:var(--ms-display-s) var(--m
 #title .title-bottom{animation:rise var(--ms-moment) var(--ms-ease) var(--ms-fast) both}
 
 /* ---------- HUD ---------- */
-#hud{pointer-events:none;padding-top:calc(var(--st) + var(--ms-space-1))}
+#hud{pointer-events:none;padding-top:var(--st)}
 #hud button,#hud .ticker{pointer-events:auto}
-.xp{position:absolute;left:calc(var(--sl) + var(--ms-space-4));right:calc(var(--sr) + var(--ms-space-4));top:calc(var(--st) - var(--ms-border-w));height:calc(var(--ms-border-w) * 3.0);background:var(--ms-plate);border-radius:var(--ms-border-w-strong);overflow:hidden}
-.xp i{display:block;height:100%;width:100%;transform-origin:left;background:var(--ms-accent);transition:transform var(--ms-base) linear}
-.hud-row{display:flex;justify-content:space-between;align-items:flex-start;margin-top:var(--ms-space-3)}
+.xp{pointer-events:none;display:flex;align-items:center;gap:var(--ms-space-2);padding:var(--ms-border-w) var(--ms-space-1) var(--ms-border-w) var(--ms-space-2);
+  height:var(--ms-space-5);background:var(--ms-bg);border-radius:var(--ms-radius-s);color:var(--ms-text);font:var(--ms-body-s)/1 var(--ms-font-label)}
+.xp-track{flex:1;height:100%;overflow:hidden;border-radius:var(--ms-border-w);background:var(--ms-raised)}
+.xp i{display:block;height:100%;width:100%;transform-origin:left;background:var(--ms-ok);transition:transform var(--ms-base) linear}
+@keyframes xpReady{50%{background:var(--ms-paper)}}
+@media (prefers-reduced-motion:no-preference){.xp-track.near i{animation:xpReady var(--ms-moment) var(--ms-ease) 2}}
+.hud-row{display:flex;justify-content:space-between;align-items:flex-start;margin-top:var(--ms-space-2)}
 .age-block{padding:var(--ms-space-2) var(--ms-space-3);background:var(--ms-plate);border-radius:var(--ms-radius-l)}
 .age{font:var(--ms-display-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-accent);font-variant-numeric:tabular-nums}
 .age .k{font-size:var(--ms-body-s);color:var(--ms-text)}

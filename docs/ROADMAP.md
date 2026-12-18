@@ -609,3 +609,7 @@ Review the Coach and Ben close-ups alongside Picture Day. Physical phone review 
 ## 2026-12-18 · To Go · 2.55.19 (Codex)
 
 Review the drink carries, swipe cue and spotlight handoff on a physical phone. Check first-load time on cellular before publishing.
+
+## 2026-12-18 · Office review · 2.55.20 (Codex)
+
+The Office review is ready for Phone testing. Check the seven villain silhouettes, floor marker, Life Dial and XP strip on hardware before release.

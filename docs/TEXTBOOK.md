@@ -2752,3 +2752,7 @@ Save Ben’s sampled eye rotations and blink before applying the idle adjustment
 ## 2026-12-18 · To Go · 2.55.19 (Codex)
 
 The shared animation mixer blends carry tracks into authored actions. The selector overlaps two rigs for the slide and keeps the spotlight fixed. Normal launches compile the shared shaders once. The full practice chase remains in benchmark modes. The crew downloads behind the menu and must be ready before a shift starts.
+
+## 2026-12-18 · Office review · 2.55.20 (Codex)
+
+Use ?villains=old for the tinted fallback and ?ring=0 to isolate the marker. For a mixed late swarm, use ?diag=1&spot=busy and sample age 62. The opening swarm alone cannot expose all seven draws.
