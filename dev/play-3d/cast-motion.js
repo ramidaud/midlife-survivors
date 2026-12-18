@@ -7,6 +7,10 @@ function createStudioHero(game,prop,slug){
  root.scale.setScalar(OFFICE.body.hero/(box.max.y-box.min.y));
  const mug=prop?.scene.getObjectByName("Mug");
  if(mug){root.getObjectByName('MugSocket').add(mug);mug.visible=false;}
+ const face=root.getObjectByName('Face');
+ const eyes=slug==='ben'?['EyeL','EyeR'].map(n=>root.getObjectByName(n)).filter(Boolean)
+  .map(eye=>({eye,rotation:new T.Quaternion()})):[];
+ let idleBlink=null;
  root.traverse(o=>{
   if(!o.isMesh)return;
   o.frustumCulled=false;
@@ -14,7 +18,7 @@ function createStudioHero(game,prop,slug){
   const m=o.material;
   m.skinning=!!o.isSkinnedMesh;
   m.morphTargets=!!o.morphTargetInfluences;
-  applyCastSurface(o,slug);
+  applyCastSurface(o,slug,face);
  });
  const actions=Object.fromEntries(game.animations.map(c=>[c.name,mixer.clipAction(c)]));
  const flinch=actions.Hurt.getClip().clone();
@@ -54,9 +58,24 @@ function createStudioHero(game,prop,slug){
   tilt.setFromAxisAngle(axis,-pitch);
   neck.quaternion.premultiply(tilt);applied=true;
  }
- const face=root.getObjectByName('Face');
+
  let gazeClock=0,blinkAt=2.32,blinkIndex=0;
  function expression(dt){
+  // The short idle blink peaks below full closure between clip samples.
+  if(eyes.length&&face?.morphTargetInfluences&&current==='Idle'){
+   const blink=face.morphTargetInfluences;
+   idleBlink=blink[0];
+   blink[0]=T.MathUtils.smoothstep(idleBlink,0,.74);
+   // Ben glances ahead of each idle head turn.
+   const t=actions.Idle.time,step=T.MathUtils.smoothstep;
+   const right=step(t,.76,.88)-step(t,1.54,1.73);
+   const left=step(t,2.49,2.61)-step(t,3.65,3.84);
+   for(const {eye,rotation} of eyes){
+    rotation.copy(eye.quaternion);
+    eye.rotateZ(.147*right-.13*left);
+    eye.rotateX(.035+.048*left);
+   }
+  }
   // Coach and Ben have their own authored moving blinks.
   if(!stride(current) || !face || slug==='coach' || slug==='ben')return;
   gazeClock+=dt;
@@ -68,6 +87,11 @@ function createStudioHero(game,prop,slug){
   }
  }
  function tick(hero,dt,celebrating,cameraLift=1){
+  // Restore the sampled pose even on repeated or zero-duration frames.
+  if(idleBlink!==null){
+   face.morphTargetInfluences[0]=idleBlink;idleBlink=null;
+   for(const {eye,rotation} of eyes)eye.quaternion.copy(rotation);
+  }
   if(applied){neck.quaternion.copy(base);applied=false}
   const active=actions[current];
   const finishing=active&&active.time<active.getClip().duration-.14;

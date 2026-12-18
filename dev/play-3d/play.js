@@ -725,7 +725,7 @@
     crowd.draw(D.titleCast||bills);drawLoot();bits.draw();power.setAura(ui.running&&!preview);power.draw(); // Step 8
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}
-    look.render(D.blank?empty:scene,hero,D); // Diorama
+    if(!title.drawPortrait())look.render(D.blank?empty:scene,hero,D); // Diorama
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
   function retry() {

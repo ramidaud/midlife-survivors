@@ -1,6 +1,6 @@
 // Realtime approximation of the shared 08 cast clay and knit. Coordinates
 // stay in rest space even while skinning, blinking and playing facial tracks.
-function applyCastSurface(mesh,slug){
+function applyCastSurface(mesh,slug,face){
  const coach=slug==='coach', ben=slug==='ben';
  const mat=mesh.material, eye=!!mesh.geometry.attributes._iris, body=!!mesh.geometry.attributes._region && mesh.name!=='Neckline';
  const head=mesh.name==='Face',hand=mesh.name==='Hands',suit=mesh.name==='Suit',mug=mesh.name==='Mug';
@@ -33,29 +33,67 @@ function applyCastSurface(mesh,slug){
      diffuseColor.rgb=mix(diffuseColor.rgb,lidTone*(1.-.83*lash),lidMask);
     `
    }
+  } else if(coach&&mesh.name==='Neckline'){
+   // The neck has a dark fabric vertex tint. Shade in bind space so the
+   // undershirt seam follows the skinned opening through head turns.
+   vary='varying vec3 neckRest;';send='neckRest=position;';
+   pigment=`
+    vec3 p=neckRest;
+    float h=p.y-1.258-6.4*p.x*p.x;
+    float edge=max(.001,fwidth(h));
+    float jaw=smoothstep(1.278,1.357,p.y);
+    float side=smoothstep(.028,.075,abs(p.x));
+    vec3 neck=vec3(.56,.273,.18)*(1.-.61*jaw)*(1.-.29*side);
+    neck*=1.+.018*sin(dot(p,vec3(911.,576.,428.)));
+    neck*=1.-.28*exp(-abs(h)*185.);
+    float rib=cos(1030.*p.x)*(1.-smoothstep(.002,.006,fwidth(p.x)));
+    vec3 jersey=vec3(.32,.35,.29)*(.79+.055*rib);
+    jersey*=1.-.38*smoothstep(.002,.006,h+.015)*(1.-smoothstep(.006,.009,h+.015));
+    diffuseColor.rgb=mix(jersey,neck,smoothstep(-edge,edge,h));
+   `;
   } else if(eye){
    attrs='attribute vec3 _iris;';vary='varying vec3 irisCoord;';send='irisCoord=_iris;';
+   if(ben){
+    send='irisCoord=vec3(position.x,position.z,-position.y);';
+    attrs='';vary+='uniform float blinkWeight;';
+    shader.uniforms.blinkWeight={get value(){return face?.morphTargetInfluences?.[0]||0;}};
+   }
    pigment=`
     vec3 d=normalize(irisCoord);
     float r=length(d.xy),a=atan(d.y,d.x);
     float blur=clamp(.54*fwidth(r),.008,.115);
     vec3 white=vec3(.56,.495,.42);
-    float pupil=${coach?'.115':ben?'.126':'.156'};
-    float outerRadius=${coach?'.249':ben?'.267':'.312'};
-    vec3 pigmentIn=${coach?'vec3(.155,.13,.085)':ben?'vec3(.33,.15,.032)':'vec3(.26,.109,.036)'};
-    vec3 pigmentOut=${coach?'vec3(.115,.173,.199)':ben?'vec3(.148,.165,.054)':'vec3(.143,.048,.016)'};
+    float pupil=${coach?'.115':ben?'.166':'.156'};
+    float outerRadius=${coach?'.249':ben?'.314':'.312'};
+    vec3 pigmentIn=${coach?'vec3(.155,.13,.085)':ben?'vec3(.225,.089,.029)':'vec3(.26,.109,.036)'};
+    vec3 pigmentOut=${coach?'vec3(.115,.173,.199)':ben?'vec3(.085,.102,.046)':'vec3(.143,.048,.016)'};
     vec3 chestnut=mix(pigmentIn,pigmentOut,smoothstep(pupil,outerRadius,r));
     chestnut*=1.+.14*sin(a*39.)+.11*sin(a*27.+r*34.);
     chestnut*=1.-.78*smoothstep(outerRadius*.91-blur,outerRadius*.91+blur,r);
     chestnut=mix(vec3(.004,.002,.002),chestnut,smoothstep(pupil-blur,pupil+blur,r));
     diffuseColor.rgb=d.z>0.?mix(chestnut,white,smoothstep(outerRadius-blur,outerRadius+blur,r)):white;
     float glint=1.-smoothstep(.036,.071,length(d.xy-vec2(-.119,.139)));
-    totalEmissiveRadiance+=.17*diffuseColor.rgb+vec3(glint*.9);
+    ${ben?`
+    // Soft socket shadow, warm sclera and a catchlight below the upper lid.
+    float shade=1.-.42*smoothstep(-.02,.28,d.y)-.25*smoothstep(.28,.64,abs(d.x));
+    diffuseColor.rgb*=shade*vec3(.92,.85,.81);
+    float spot=length(d.xy-vec2(-.103,.051));
+    glint=1.-smoothstep(.023,.067+blur*.32,spot);
+    float shut=smoothstep(.58,.89,blinkWeight);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.095,.032,.02),shut);
+    totalEmissiveRadiance+=(.07*diffuseColor.rgb+vec3(glint*.72))*(1.-shut);
+    `:'totalEmissiveRadiance+=.17*diffuseColor.rgb+vec3(glint*.9);'}
    `;
   } else if(body||head){
    attrs=body?'attribute vec2 _region;':'';
    vary='varying float vCastZoom; varying vec3 rest09;varying vec2 region09;';
    send='vCastZoom=projectionMatrix[1][1];rest09=position*'+(head&&!coach?(ben?'0.483':'0.53133'):'1.')+';region09='+(body?'_region':'vec2(1.,0.)')+';';
+   if(coach&&head)send+=`
+    // The imported head includes a flat teal stump behind the beard.
+    // Tuck its base inside the skinned neck, leaving the front jaw alone.
+    float stump=(1.-smoothstep(1.345,1.386,position.z))*smoothstep(-.025,.025,position.y);
+    transformed.xy=mix(transformed.xy,vec2(0.,.034),.82*stump);
+   `;
    pigment=`
     vec3 p=rest09;
     float skin=smoothstep(.18,.88,region09.x);
