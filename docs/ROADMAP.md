@@ -605,3 +605,7 @@ Local review of Picture Day is ready on codex/cinematic-picker. Check the four p
 ## 2026-12-18 · Second Take · 2.55.18 (Codex)
 
 Review the Coach and Ben close-ups alongside Picture Day. Physical phone review remains open.
+
+## 2026-12-18 · To Go · 2.55.19 (Codex)
+
+Review the drink carries, swipe cue and spotlight handoff on a physical phone. Check first-load time on cellular before publishing.

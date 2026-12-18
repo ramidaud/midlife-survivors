@@ -1,6 +1,6 @@
 // Step 8. One RAF, room and renderer. The run camera remains the authoritative
 // endpoint, including wall clamping, zoom, alternate lenses and live resizes.
-function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,heroes}){
+function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,heroes}){
   const T=THREE,{scene,camera:game}=room;
   const app=document.querySelector('#title'),hud=document.querySelector('#hud');
   const shutter=document.querySelector('#shutter');
@@ -156,17 +156,54 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
       opening[0]=first;
     }
   }
+  // Move only the actor. Keep the desk, camera sway and light pool fixed.
+  let slide=0,transition=0,outgoing=null,direction=0;
+  function glide(to,ms,token){
+    const from=slide;let startTime;
+    return new Promise(resolve=>{
+      function step(now){
+        if(token!==transition)return resolve();
+        if(mode!=='loop'||prefs.motion){slide=0;return resolve();}
+        startTime??=now;
+        const u=Math.min(1,Math.max(0,(now-startTime)/ms));
+        slide=mix(from,to,smooth(u,0,1));
+        if(u<1)requestAnimationFrame(step);else resolve();
+      }
+      requestAnimationFrame(step);
+    });
+  }
   const api={
     get busy(){return mode!=='loop';},
     punch,replay,skip(){if(mode==='intro')phase('loop');},
-    // Dec 16: keep the previous rig in place while the next model loads.
-    pick(i){
+    drag(dx){
+      if(!ready||prefs.motion||mode!=='loop')return;
+      transition++;outgoing=null;
+      if(dx)slide=T.MathUtils.clamp(dx/Math.min(innerWidth,480),-.33,.33);
+      else if(slide)glide(0,170,transition);
+    },
+    pick(i,dir){
       if(heroes.pick===i&&ready){set.pick(null);return picking;}
+      const previous=rig.root;
+      const token=++transition;
+      if(outgoing){outgoing=null;slide=0;}
+      const sign=mode==='loop'&&!prefs.motion?Math.sign(dir):0;
       ready=false;set.pick(null);
-      return picking=heroes.use(i).then(ok=>{
-        if(ok){ready=true;set.pick(null);}
+      const overlap=sign&&focus>.9&&!rig.classic;
+      const exit=sign&&!overlap?()=>glide(-sign,190,token):null;
+      return picking=heroes.use(i,undefined,exit).then(ok=>{
+        if(token!==transition)return false;
+        ready=ok;
+        if(ok&&sign&&mode==='loop'){
+          direction=sign;
+          if(overlap&&previous!==rig.root&&!rig.classic)outgoing=previous;
+          slide=sign+(outgoing?T.MathUtils.clamp(slide,-.33,.33):0);
+          glide(0,outgoing?460:320,token);
+        }else slide=0;
         return ok;
-      },e=>{console.warn('Hero model unavailable',e);return false;});
+      },e=>{
+        if(token===transition)slide=0;
+        console.warn('Hero model unavailable',e);return false;
+      });
     },
     ready(i){return ready&&heroes.pick===i;},
     // Life Dial: 0 at 40, 1 at retirement. Returns how many are after you.
@@ -297,6 +334,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     const k=prefs.motion?+(progress>.5):smooth(progress,0,1);
     if(out&&time>=2){
       if(diag){phase('loop');punch();return animate(0);}
+      if(!shiftReady())return false;
       leave();land(continuing);continuing=null;return true;
     }
     app.classList.toggle('reveal',intro&&time>5.04);
@@ -335,6 +373,19 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
     }
     rig.root.visible=!set.stand.visible;
     rig.root.rotation.y=mix(.035*Math.sin(t*.49),hero.face,k);
+    if(mode!=='loop')slide=0;
+    if(!slide||focus<.5||outgoing===rig.root)outgoing=null;
+    if(slide){
+      const span=2*camera.position.distanceTo(rig.root.position)*Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+      const portraitSpan=gap>0?.78*innerWidth/(gap*innerHeight):span;
+      const travel=mix(span*.78,portraitSpan*.78,focus);
+      if(outgoing){
+        outgoing.position.x=rig.root.position.x+(slide-direction)*travel;
+        outgoing.rotation.y=-.13-.35*(slide-direction);
+      }
+      rig.root.position.x+=slide*travel;
+      rig.root.rotation.y-=.35*slide;
+    }
     if(!prefs.motion)rig.root.rotation.y+=focus*(-.13+mouseX*.22+.055*Math.sin(t*.61));
     const lift=(intro? smooth(time,3.5,4.64):1)*(1-smooth(k,0,.4));
     if(head){
@@ -389,7 +440,7 @@ function createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loa
   function drawPortrait(){
     if(!focus||!rig.root.visible||!mode||D.blank)return false;
     if(!portrait)portrait=titlePortrait(room,start);
-    portrait(camera,rig.root,focus,center,gap);
+    portrait(camera,rig.root,focus,center,gap,outgoing);
     return true;
   }
   return {open,load,animate,leave,menu,drawPortrait,get intro(){return mode==='intro';},get active(){return !!mode;}};
@@ -438,10 +489,11 @@ function titlePortrait(room,start){
   const fade=layer(`
     void main(){
       float y=(frame.x-v.y)/frame.z;
-      gl_FragColor=vec4(.054,.069,.146,focus*smoothstep(.28,.96,y));
+      float wing=smoothstep(.23,.51,abs(v.x-.5));
+      gl_FragColor=vec4(.054,.069,.146,focus*max(wing*.85,smoothstep(.28,.96,y)));
     }`,true);
   const point=new T.Vector3();
-  return function draw(camera,root,focus,center,gap){
+  return function draw(camera,root,focus,center,gap,outgoing){
     const {width,height}=r.domElement;
     plate.setSize(Math.ceil(width/3),Math.ceil(height/3));
     uniforms.focus.value=focus;
@@ -466,8 +518,12 @@ function titlePortrait(room,start){
       root.visible=true;
       // Both scenes have identity transforms. Borrow the scene child for
       // this pass only so equipment and animation bindings stay attached.
+      // Both actors share depth and the fixed key light during the handoff.
+      // The departing rig is already detached by the equipment swap.
+      const count=stage.children.length;
       stage.children.push(root);
-      try{r.render(stage,lens);}finally{stage.children.pop();}
+      if(outgoing)stage.children.push(outgoing);
+      try{r.render(stage,lens);}finally{stage.children.length=count;}
       r.render(fade,screen);
     }finally{
       root.visible=true;r.autoClear=clear;r.setRenderTarget(null);

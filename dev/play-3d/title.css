@@ -305,3 +305,21 @@
   #title #picker .line{font-size:0}
   #title #picker .line::after{content:attr(data-brief);font-size:var(--ms-body-s);white-space:normal}
 }
+
+/* The hint shares the existing employee line, including on narrow phones. */
+#title #h-code::before{content:"‹ SWIPE ›  ";color:var(--ms-paper)}
+#title #picker[aria-busy] #h-code::before{content:"LOADING  ";color:var(--ms-accent)}
+#title #picker[aria-busy] .dots i.on{background:var(--ms-accent)}
+#title #picker .dots i{transition:width .22s ease,background .22s ease}
+#title #picker .dots i.on{width:20px;border-radius:6px}
+@keyframes inviteSwipe{0%,65%,100%{translate:0}80%{translate:var(--nudge)}}
+#title .arrow.prev{--nudge:-5px}
+#title .arrow.next{--nudge:5px}
+body:not(.calm) #title:not(.loading,.punching) .arrow{animation:inviteSwipe 1.9s ease-in-out 3}
+#curtain{justify-items:center;gap:16px;color:var(--ms-paper)}
+#curtain::before{content:"";width:42px;height:30px;border:3px solid var(--ms-paper);border-radius:3px 3px 12px 12px;background:linear-gradient(to top,var(--ms-accent) 50%,transparent 50%);background-size:100% 200%;animation:brew 1.7s ease-in-out infinite alternate}
+@keyframes brew{from{background-position:0 25%}to{background-position:0 86%}}
+@media(prefers-reduced-motion:reduce){
+  body:not(.calm) #title:not(.loading,.punching) .arrow,#curtain::before{animation:none}
+  #title #picker .dots i{transition:none}
+}

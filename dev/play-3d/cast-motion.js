@@ -20,7 +20,33 @@ function createStudioHero(game,prop,slug){
   m.morphTargets=!!o.morphTargetInfluences;
   applyCastSurface(o,slug,face);
  });
- const actions=Object.fromEntries(game.animations.map(c=>[c.name,mixer.clipAction(c)]));
+ // Sample this character's own grip, including all finger joints. Build
+ // local carry tracks so sip, task and locomotion transitions crossfade
+ // through the same mixer. Source GLBs and their animations stay intact.
+ const sip=game.animations.find(c=>c.name==='Idle-Sip');
+ const grip=mug&&sip?sip.tracks.filter(t=>/^Right(Shoulder|Arm|ForeArm|Hand[^.]*)\.quaternion$/.test(t.name)):[];
+ const carries=n=>grip.length&&['Idle','Walking','Jog','Sprint'].includes(n);
+ function withDrink(clip){
+  if(!carries(clip.name))return clip;
+  const tracks=clip.tracks.filter(t=>!grip.some(g=>g.name===t.name));
+  const x=new T.Vector3(1,0,0),z=new T.Vector3(0,0,1),offset=new T.Quaternion();
+  for(const g of grip){
+   const arm=g.name==='RightArm.quaternion',fore=g.name==='RightForeArm.quaternion';
+   const steps=(arm||fore)&&clip.name!=='Idle'?16:1;
+   const times=[],values=[],q=new T.Quaternion();
+   for(let i=0;i<=steps;i++){
+    const phase=2*Math.PI*i/steps;
+    q.fromArray(g.values);
+    if(arm)q.multiply(offset.setFromAxisAngle(z,(slug==='grad-student'?.04:.13)+.045*Math.sin(phase)));
+    if(fore&&steps>1)q.multiply(offset.setFromAxisAngle(x,.055*Math.cos(phase)));
+    times.push(clip.duration*i/steps);
+    q.toArray(values,values.length);
+   }
+   tracks.push(new T.QuaternionKeyframeTrack(g.name,times,values));
+  }
+  return new T.AnimationClip(clip.name,clip.duration,tracks);
+ }
+ const actions=Object.fromEntries(game.animations.map(c=>[c.name,mixer.clipAction(withDrink(c))]));
  const flinch=actions.Hurt.getClip().clone();
  flinch.tracks=flinch.tracks.filter(t=>!/Hips|Leg|Foot|Toe/.test(t.name));
  const hit=mixer.clipAction(T.AnimationUtils.makeClipAdditive(flinch,0)).setLoop(T.LoopOnce,1);
@@ -40,7 +66,7 @@ function createStudioHero(game,prop,slug){
   if(prev)next.fadeIn(fade);
   next.time=phase*next.getClip().duration;
   current=n;
-  if(mug)mug.visible=usesStudioDrink(n);
+  if(mug)mug.visible=usesStudioDrink(n)||!!carries(n);
  }
  // The office looks down 40 degrees. Tilt about character-local X only on
  // locomotion and neutral idle. Clear before the mixer samples another pose.

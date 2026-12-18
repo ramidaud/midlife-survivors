@@ -1144,3 +1144,7 @@ Local branch codex/cinematic-picker. Compare dev/play-3d/?nostats=1&save=fresh&i
 ## 2026-12-18 · Second Take · 2.55.18 (Codex)
 
 Build 436 on codex/cinematic-picker. Runtime adjustments in cast-motion.js and cast-surface.js only. The side-by-side movie in studio/office18/proof uses the same idle times at 24 fps with a closer inspection lens. Previous scripts are archived under studio/office18/before. No source GLB or Blender edits.
+
+## 2026-12-18 · To Go · 2.55.19 (Codex)
+
+Local codex/spotlight-carry branch from #192. Test dev/play-3d/?nostats=1&save=fresh&intro=0&v=437. Studio/office19 holds the prior files, captures, timing logs and browser tests. Checked phone and high selection, rapid picks, reversed swipe, reduced motion, delayed staff, Punch In and the solo intern roles. The carry reel uses a close test camera. The Coach clip uses the gameplay camera. No model edits or uploads.

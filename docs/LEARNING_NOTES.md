@@ -1024,3 +1024,7 @@ A 175 px full figure leaves very few pixels for eyes. Measure the gap above the 
 ## 2026-12-18 · Second Take · 2.55.18 (Codex)
 
 Coach’s Neckline mesh carries a fabric tint even though its region marks skin. Shade the neck separately in rest coordinates. Ben’s short blink could fall between frame samples, leaving a line of white visible under the lid.
+
+## 2026-12-18 · To Go · 2.55.19 (Codex)
+
+The old drink visibility list covered sips, toasts and two tasks. Reuse each sip’s starting grip in the movement clips so fingers, thumb and vessel travel together. A single outgoing portrait left the stage briefly empty during shader setup. Keep the previous actor for the handoff.

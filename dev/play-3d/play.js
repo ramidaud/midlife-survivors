@@ -39,11 +39,11 @@
   async function loadCrowd(q) {
     if (!crowdModels.has(q)) {
       const suffix=q==='high'?'-high':'';
-      const models=await Promise.all(['bill-swarm','spam-likely','late-night-donut'].map(async name=>{
+      const [villains,models]=await Promise.all([loadVillains3D(loader,villainKinds,q),Promise.all(['bill-swarm','spam-likely','late-night-donut'].map(async name=>{
         const glb=await loader.loadAsync('models/'+name+suffix+'.glb');
         return glb.scene.getObjectByProperty('isMesh',true).geometry;
-      }));
-      models.villains=await loadVillains3D(loader,villainKinds,q); // Dec 16: Meshy office villains
+      }))]);
+      models.villains=villains; // Dec 16: Meshy office villains
       crowdModels.set(q,models);
     }
     return crowdModels.get(q);
@@ -71,9 +71,27 @@
   const heroParam=params.has('hero')?HEROES_3D.findIndex(h=>h.slug&&h.slug===params.get('hero')):-1;
   let heroPick=params.get('hero')==='artie'||params.get('hero')==='classic'?0:heroParam>=0?heroParam:
     Math.max(0,HEROES_3D.findIndex(h=>{try{return h.id===localStorage.getItem('ms3d-hero');}catch{return false;}}));
-  const [game,models]=await Promise.all([heroRig(heroSlug3D(HEROES_3D[heroPick],params),quality),
-    loadCrowd(quality),room.load(),document.fonts.load('16px Silkscreen')]);
-  const lootArt=await createLootArt(room,loader,quality);
+  const skipStaff=!!test||preview||params.get('diag')==='1'||(lab&&params.get('cart')==='1')||!INTERNS.enabled;
+  // The Lounge and chase share this object. Populate it behind the
+  // selector, without replacing the counter and cover callback they install.
+  const staff=skipStaff||(params.get('intern')==='0'&&params.get('lounge')==='0')?null:{};
+  const curtain=$('#curtain');
+  let waitingForStaff=false;
+  function shiftReady(){
+    if(!staff||staff.people){
+      if(waitingForStaff)curtain.hidden=true;
+      waitingForStaff=false;
+      return true;
+    }
+    if(!waitingForStaff){
+      curtain.textContent='Clocking in the crew…';
+      curtain.hidden=false;waitingForStaff=true;
+    }
+    return false;
+  }
+  const [game,models,lootArt]=await Promise.all([heroRig(heroSlug3D(HEROES_3D[heroPick],params),quality),
+    loadCrowd(quality),createLootArt(room,loader,quality),room.load(),document.fonts.load('16px Silkscreen')]);
+  $('#curtain').textContent='Setting the stage…';
   const resetGates=captureDoors(room);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
     who:'officeWorker',walking:false,clean:0,still:0,jogging:false,unhit:0,showGap:0,showOff:false,kills:[],clock:0,xp:0,level:1,need:level.first,mercy:0};
@@ -86,9 +104,10 @@
   const fresh={...hero};
   let heroTurn=0;
   // Swap the hero model in place (title lineup, a resumed shift, a quality change).
-  async function useHero(i,q=quality){
+  async function useHero(i,q=quality,beforeSwap){
     const turn=++heroTurn,entry=HEROES_3D[i],slug=heroSlug3D(entry,params);
     const next=await heroRig(slug,q);
+    if(beforeSwap&&turn===heroTurn)await beforeSwap();
     if(turn!==heroTurn)return false; // a newer pick won
     heroPick=i;hero.who=fresh.who=entry.id;
     if(params.get('save')!=='fresh')try{localStorage.setItem('ms3d-hero',entry.id);}catch{}
@@ -740,13 +759,11 @@
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
-  const title=createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,
+  const title=createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,
     heroes:{use:useHero,get pick(){return heroPick;}}});
   const cart=lab&&params.get('cart')==='1'?await createCartTest({loader,scene,hero,run,trace:lab.trace,effects}):null;
-  const skipStaff=!!test||preview||params.get('diag')==='1'||!!cart||!INTERNS.enabled;
-  const staff=skipStaff||(params.get('intern')==='0'&&params.get('lounge')==='0')?null:await loadOfficeInterns(loader,quality);
   const interns=await createInternRun({staff,scene,camera,room,hero,run,bosses,effects,achieve:career.achieve,params,off:skipStaff,running:()=>ui.running});
-  await Promise.all([title.load(quality),extras.warm()]);
+  await title.load(quality); // Nearby coworkers stream on approach in extras.tick.
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
@@ -764,39 +781,58 @@
     }}) : null;
   if (free) $('#freecam').onclick=()=>{ if (ui.running) free.toggle(); };
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
-  // Upload every render path and sample every clip behind the curtain.
-  for (let i=0;i<spawn.max;i++) spawnBill(true);
-  if (bills.length) run.init(bills[0],'spamCall');
-  if (bills.length>1) run.init(bills[1],'snackAttack');
-  gems.push({x:0,z:0,age:0});
-  loot.spawn('salad',hero.x,hero.z);
-  power.pulse(hero.x,hero.z,1,1,'teal',.1);power.draw(); // compile the ring shader behind the curtain
-  renderer.compile(scene,camera);
-  for (const name of ['Idle','Walking','Jog','Sprint','Hurt','Level-up','Show','Idle']) {
-    hero.drink=name==='Sprint'?OFFICE.loot.drink.seconds:0;
-    hero.walking=name==='Sprint'||name==='Walking'||name==='Jog'||name==='Hurt';hero.jogging=name==='Jog';
-    rig.play(name);
-    rig.tick(hero,1/60,name==='Level-up');
-    draw(); await frame();
+  // Keep the stress-test rehearsal for benchmarks only. Regular launches
+  // warm the shared shaders once without simulating a full practice run.
+  const rehearse=test||params.get('diag')==='1'||params.get('meter')==='1';
+  if(rehearse){
+    for (let i=0;i<spawn.max;i++) spawnBill(true);
+    if (bills.length) run.init(bills[0],'spamCall');
+    if (bills.length>1) run.init(bills[1],'snackAttack');
+    gems.push({x:0,z:0,age:0});
+    loot.spawn('salad',hero.x,hero.z);
+    power.pulse(hero.x,hero.z,1,1,'teal',.1);power.draw(); // compile the ring shader behind the curtain
+    renderer.compile(scene,camera);
+    for (const name of ['Idle','Walking','Jog','Sprint','Hurt','Level-up','Show','Idle']) {
+      hero.drink=name==='Sprint'?OFFICE.loot.drink.seconds:0;
+      hero.walking=name==='Sprint'||name==='Walking'||name==='Jog'||name==='Hurt';hero.jogging=name==='Jog';
+      rig.play(name);
+      rig.tick(hero,1/60,name==='Level-up');
+      draw(); await frame();
+    }
+    gems.pop();loot.reset();power.reset();power.draw();
+    // Exercise the real chase and collision loop during the existing settle period.
+    // Discard practice positions so a new run starts with fresh, undamaged Bills.
+    const settle=performance.now();
+    while (performance.now()-settle<timing.settle) {
+      crowd.chase(1/60);
+      rig.tick(hero,1/60,false); room.tick(1/60);
+      draw(); await frame();
+    }
+    while (bills.length) reserve.push(bills.pop());
+    for (const p of hero.pings) p.left=0; // Step 6: discard practice messages as well.
+    if (!preview) for (let i=0;i<test;i++) spawnBill(true);
+  }else{
+    rig.tick(hero,0,false);
+    room.tick(0);
+    renderer.compile(scene,camera);
   }
-  gems.pop();loot.reset();power.reset();power.draw();
-  // Exercise the real chase and collision loop during the existing settle period.
-  // Discard practice positions so a new run starts with fresh, undamaged Bills.
-  const settle=performance.now();
-  while (performance.now()-settle<timing.settle) {
-    crowd.chase(1/60);
-    rig.tick(hero,1/60,false); room.tick(1/60);
-    draw(); await frame();
-  }
-  while (bills.length) reserve.push(bills.pop());
-  for (const p of hero.pings) p.left=0; // Step 6: discard practice messages as well.
-  if (!preview) for (let i=0;i<test;i++) spawnBill(true);
   draw();
   await frame();
   let work=0; // Step 4: same simulation + render interval as diag.js.
   let last=await frame(), since=last,frames=0,hitches=0,worst=0;
   if (preview) {hint.hidden=true;arrange(1);}
-  playing=true; ui.start(); $('#curtain').hidden=true;
+  ui.start();
+  if(staff){
+    const hire=()=>loadOfficeInterns(loader,quality).then(({people})=>{staff.people=people;});
+    if(title.active){
+      requestAnimationFrame(()=>hire().catch(error=>{
+        console.error(error);
+        waitingForStaff=true;curtain.hidden=false;
+        curtain.textContent='Could not load the crew. Reload to retry.';
+      }));
+    }else await hire();
+  }
+  playing=true;curtain.hidden=true;last=since=performance.now();
   document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=work=0;});
   // Auto drop (Dec 15, Rami's OK): if High stays under 45 fps for 10 s of play, switch to Phone once.
   // Older iPhones can't draw High Bills past ~30 on screen. A forced ?q= or a test run keeps its quality.

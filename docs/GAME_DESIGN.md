@@ -842,3 +842,7 @@ The Office selector frames the chosen hero like an employee photo. Moving the ag
 ## 2026-12-18 · Second Take · 2.55.18 (Codex)
 
 Coach wears a ribbed undershirt beneath the teal polo. Ben looks toward his next idle head turn, keeping his tired expression. Task animation timing is unchanged.
+
+## 2026-12-18 · To Go · 2.55.19 (Codex)
+
+Each playable hero carries their own drink while standing, walking, jogging or sprinting. Special actions can put it away. Drag horizontally to choose a hero, or use arrows. The previous actor exits as the next arrives. Reduced motion switches immediately once the model loads.
