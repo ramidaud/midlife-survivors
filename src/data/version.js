@@ -2,12 +2,24 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.19",
-  displayVersion: "V. 2.55.19",
+  version: "2.55.21",
+  displayVersion: "V. 2.55.21",
   lastUpdated: "Dec 18, 2026",
   codename: "Version Two",
-  build: 437,
+  build: 439,
   changelog: [
+    {
+      ver: "V. 2.55.21", date: "Dec 18, 2026", title: "Raise a Mug", where: "3D office",
+      teaser: "A toast to your promotion.",
+      highlights: ["Your drink stays in hand when you level up. Three old background stand-ins have clocked out."]
+    },
+    {
+      ver: "V. 2.55.20", date: "Dec 18, 2026", title: "On the Floor", where: "3D office",
+      teaser: "Find your feet in a crowd.",
+      highlights: [
+        "Six more office villains have their own look. A ring and health strip mark your feet, the level bar is easier to read, and the Life Dial gives retirement its own space."
+      ]
+    },
     {
       ver: "V. 2.55.19", date: "Dec 18, 2026", title: "To Go", where: "3D office",
       teaser: "Take your coffee to work.",

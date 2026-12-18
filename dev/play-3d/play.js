@@ -21,7 +21,6 @@
   const mode=$('#mode'), pay=$('#pay');
   document.body.classList.toggle('touch',touch);
   document.body.classList.toggle('preview',preview);
-  document.body.classList.toggle('aura-old',params.get('aura')==='old');
   $('#trial').hidden=!preview;
   mode.textContent=preview?'Back to office':'Try payoffs';
   mode.onclick=()=>{
@@ -637,7 +636,13 @@
         hero.xp-=hero.need;hero.level++;
         hero.need=Math.round(hero.need*level.growth)+level.step;
         hero.walking=false;hero.face=-Math.PI/4;
-        rig.play('Level-up');celebration=rig.duration; ui.beginPromotion();
+        rig.play('Level-up');
+        // The generic promotion uses the same detachable drink as the toast.
+        if(studioHero3D(rig.slug,params)){
+          const drink=rig.root.getObjectByName('Mug');
+          if(drink)drink.visible=true;
+        }
+        celebration=rig.duration; ui.beginPromotion();
         break;
       }
     }
@@ -741,7 +746,7 @@
   }
   function draw() {
     window.PLAY?.rehearsal?.frame();
-    crowd.draw(D.titleCast||bills);drawLoot();bits.draw();power.setAura(ui.running&&!preview);power.draw(); // Step 8
+    crowd.draw(D.titleCast||bills);drawLoot();bits.draw();power.setAura(ui.running&&!preview&&!D.titleCamera&&celebration<=0);power.draw(); // Step 8
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}
     if(!title.drawPortrait())look.render(D.blank?empty:scene,hero,D); // Diorama

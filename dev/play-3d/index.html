@@ -47,14 +47,14 @@
   <!-- DEV-SHARE end -->
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ms-tokens.css">
-<link rel="stylesheet" href="ui.css">
-<link rel="stylesheet" href="title.css?v=437">
+<link rel="stylesheet" href="ui.css?v=438">
+<link rel="stylesheet" href="title.css?v=438">
 </head>
 <body>
 <div id="screen">
   <aside class="ticker" id="reward" role="status" hidden></aside>
   <main id="stage" tabindex="-1" aria-label="Office"></main>
-  <div id="marker" hidden aria-hidden="true"><div id="beacon"></div><div id="herohp"><i></i></div><p id="joke" role="status" hidden></p><div id="taskbar" hidden><i></i></div></div>
+  <div id="marker" hidden aria-hidden="true"><p id="joke" role="status" hidden></p><div id="taskbar" hidden><i></i></div></div>
   <div id="lowhp" aria-hidden="true"></div>
       <!-- TITLE -->
       <section class="layer" id="title">
@@ -109,11 +109,11 @@
   <footer id="bottom">
     <!-- LIFE DIAL (Dec 16): drag the years. A preview; every shift starts at 40. -->
     <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Preview your life by age" aria-valuemin="40" aria-valuemax="65" aria-valuenow="40">
-      <p class="dial-read"><span id="dial-what"><b>The grind begins.</b> A few emails. Manageable.</span><span class="dial-count" id="dial-count">11 after you</span></p>
+      <p class="dial-read"><span class="needle-tag" id="needle-tag">40</span><span id="dial-what"><b>The grind begins.</b> A few emails. Manageable.</span><span class="dial-count" id="dial-count">11 after you</span></p>
       <div class="dial-rail">
         <div class="dial-track" id="dial-track"></div>
         <div class="dial-fill" id="dial-fill"></div>
-        <div class="needle" id="needle"><span class="needle-tag" id="needle-tag">40</span></div>
+        <div class="needle" id="needle"></div>
       </div>
     </div>
     <button class="timecard" data-sheet="shift" aria-label="Change today's shift">
@@ -183,7 +183,7 @@
 
       <!-- HUD -->
       <section class="layer" id="hud">
-        <div class="xp"><i id="xpfill"></i></div>
+        <div class="xp"><span id="xp-level">LV 1</span><div class="xp-track"><i id="xpfill"></i></div></div>
         <div class="hud-row">
           <div class="age-block">
             <div class="age"><span class="k">AGE</span> <span id="age">40</span></div>
@@ -341,12 +341,12 @@
 <script src="../../src/data/weapons.js"></script><script src="../../src/voice-lines.js"></script><script src="../../src/data/music.js"></script><script src="../../src/beat.js"></script>
 <script src="data.js"></script><script src="boss-data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js"></script><script src="saves.js"></script><script src="events.js"></script>
 <script src="office-layout.js"></script><script src="breaches.js"></script><script src="../../src/data/breakables.js"></script><script src="../../src/data/spotlight.js"></script>
-<script src="extras-data.js"></script><script src="extras.js"></script><script src="campus.js"></script>
+<script src="extras-data.js?v=439"></script><script src="extras.js"></script><script src="campus.js"></script>
 <script src="lightkit.js"></script>
 <script src="office.js"></script>
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script><script src="heroes.js?v=437"></script><script src="cast-surface.js?v=437"></script><script src="cast-motion.js?v=437"></script><script src="hero-styles.js"></script>
-<script src="BillSwarmMotion.js"></script><script src="walk.js"></script><script src="motion.js"></script><script src="SpamSwarmMotion.js"></script><script src="DonutSwarmMotion.js"></script><script src="react-grown.js"></script><script src="VillainMotion.js"></script><script src="villains.js"></script><script src="crowd.js"></script>
-<script src="loot.js"></script><script src="powerups.js"></script><script src="loot-art.js"></script><script src="gift.js"></script><script src="cards.js"></script><script src="fx.js"></script><script src="fx-grown.js"></script><script src="jokes.js"></script><script src="weapons-more.js"></script><script src="weapons.js"></script><script src="errands.js"></script>
-<script src="../../src/data/bosses.js"></script><script src="bosses.js"></script><script src="boss-party.js"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js"></script><script src="boss-watch.js"></script><script src="defeats.js"></script><script src="music.js"></script><script src="diag.js"></script><script src="run.js"></script><script src="look.js"></script><script src="ui.js"></script><script src="perflog.js"></script><script src="freecam.js"></script>
-<script src="../../src/data/version.js?v=437"></script><script src="title-dial.js"></script><script src="title-menu.js?v=437"></script><script src="title-set.js"></script><script src="title-scene.js?v=437"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=437"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="play.js?v=437"></script>
+<script src="BillSwarmMotion.js"></script><script src="walk.js"></script><script src="motion.js"></script><script src="SpamSwarmMotion.js"></script><script src="DonutSwarmMotion.js"></script><script src="react-grown.js"></script><script src="VillainMotion.js"></script><script src="villains.js?v=438"></script><script src="crowd.js"></script>
+<script src="loot.js"></script><script src="powerups.js?v=438"></script><script src="loot-art.js"></script><script src="gift.js"></script><script src="cards.js"></script><script src="fx.js"></script><script src="fx-grown.js"></script><script src="jokes.js"></script><script src="weapons-more.js"></script><script src="weapons.js"></script><script src="errands.js"></script>
+<script src="../../src/data/bosses.js"></script><script src="bosses.js"></script><script src="boss-party.js"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js"></script><script src="boss-watch.js"></script><script src="defeats.js"></script><script src="music.js"></script><script src="diag.js"></script><script src="run.js"></script><script src="look.js"></script><script src="ui.js?v=438"></script><script src="perflog.js"></script><script src="freecam.js"></script>
+<script src="../../src/data/version.js?v=439"></script><script src="title-dial.js?v=438"></script><script src="title-menu.js?v=437"></script><script src="title-set.js"></script><script src="title-scene.js?v=437"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=437"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="play.js?v=439"></script>
 </body></html>

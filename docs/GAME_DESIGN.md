@@ -846,3 +846,7 @@ Coach wears a ribbed undershirt beneath the teal polo. Ben looks toward his next
 ## 2026-12-18 · To Go · 2.55.19 (Codex)
 
 Each playable hero carries their own drink while standing, walking, jogging or sprinting. Special actions can put it away. Drag horizontally to choose a hero, or use arrows. The previous actor exits as the next arrives. Reduced motion switches immediately once the model loads.
+
+## 2026-12-18 · Office review · 2.55.20 (Codex)
+
+All seven modeled villains use their own appearances by default. The paper ring marks the hero. Health turns red below 35% and hides two seconds after recovery. The sage level bar pulses at 85% XP. Late Fees still do not count as Bills paid.

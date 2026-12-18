@@ -51,6 +51,7 @@ for(const id of ['remote','spreadsheet','cardigan','multivitamin','bifocals','me
 Object.assign(a.hero,{hp:7,level:18,need:315,xp:13,xpFrac:.5,rerolls:2,revives:1,score:500,kills:[1,2]});
 a.saves.choice(false,4,true);
 const snapshot=read();
+assert.equal(snapshot.run.paid,51); // Includes Office Gossip as well as the 50 ordinary Bills.
 assert.equal(snapshot.gift,4);assert.equal(snapshot.revealed,true);assert.equal(snapshot.run.endAge,75);assert.equal(snapshot.loot.count,2);
 assert.deepEqual(snapshot.loot.eaten,[45]);assert.equal(snapshot.hero.drink,11.7);
 assert.equal(snapshot.run.ledger.fraction,.5);assert(snapshot.run.ledger.tapered>0);
@@ -59,6 +60,7 @@ assert(snapshot.run.swarms.length);assert.equal(snapshot.run.doors.open.length,2
 assert(a.saves.quit());assert.equal(a.saves.write(),false);
 const b=create();
 const saved=b.saves.read();assert(saved);b.saves.start(saved);
+assert.equal(b.run.paid,51);
 assert.equal(b.hero.mercy,2);assert.equal(b.loot.floor.length,0);
 assert.equal(b.gates.filter(g=>g.open).length,2);
 assert.equal(b.run.score,a.run.score);assert.equal(b.run.slow,a.run.slow);

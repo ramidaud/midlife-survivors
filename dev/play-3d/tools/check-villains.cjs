@@ -6,7 +6,7 @@ require('../data');
 require('../midlife');
 require('../villains');
 const params=s=>new URLSearchParams(s);
-assert.deepEqual(villainKinds3D(params('')),VILLAINS_3D.on);
+assert.deepEqual(villainKinds3D(params('')),VILLAINS_3D.all);
 assert.deepEqual(villainKinds3D(params('villains=old')),[]);
 assert.equal(villainKinds3D(params('villains=all')).length,7);
 assert.deepEqual(villainKinds3D(params('villains=lateFee,nope,groupChat')),['lateFee','groupChat']);

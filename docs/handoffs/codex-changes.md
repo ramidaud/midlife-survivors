@@ -1,3 +1,11 @@
+## 2026-12-18 · Local Office cast cleanup · 2.55.21 (Codex)
+
+Local follow-up to the five review commits. Promotion now shows the Studio drink after Level-up selects the pose. The three old hero stand-ins are retired from the extras list. Keep TJ and Derek on their separate intern paths. See studio/office20 for comparisons and the proposed cast, boss entrances and opening. No new animation or model changes.
+
+## 2026-12-18 · Office review · 2.55.20 (Codex)
+
+Review the five commits independently. Phone and High comparisons are under dev/play-3d/qa-review-quick-wins. The pay stub item adds regression checks only. Keep the Late Fee exclusion. No rig, art or animation edits. Physical Phone sign-off remains open.
+
 ## 2026-12-18 · Four heroes and two interns · 2.55.16 (Codex)
 
 This replaces the #190 roster. TJ and Derek are NPCs. The four playable slots retain their previous order. The main Office uses the Studio 15 models for a solo runner and a single cashier. The separate cart lab keeps its original exercise. Try `?title=0&intern=1&lounge=1&nostats=1&save=fresh` to bring both roles into a test run quickly. The 3D shop omits Mic Drop, Say Cheese, Quiet Hour and Polygon Upgrade. Compare the title screenshots and QA logs locally under studio/office16.
