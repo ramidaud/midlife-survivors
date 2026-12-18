@@ -1,3 +1,7 @@
+## 2026-12-18 · Four heroes and two interns · 2.55.16 (Codex)
+
+This replaces the #190 roster. TJ and Derek are NPCs. The four playable slots retain their previous order. The main Office uses the Studio 15 models for a solo runner and a single cashier. The separate cart lab keeps its original exercise. Try `?title=0&intern=1&lounge=1&nostats=1&save=fresh` to bring both roles into a test run quickly. The 3D shop omits Mic Drop, Say Cheese, Quiet Hour and Polygon Upgrade. Compare the title screenshots and QA logs locally under studio/office16.
+
 ## 2026-12-18 · Six playable employees · 2.55.15 (Codex)
 
 The 3D Office loads the Studio 15 Grad Student by default. TJ and Derek join the title picker as playable employees with the Office Worker habit. Their cart chase rigs stay separate. Original Artie, Coach, Grad and Ben save IDs still work. For the previous Grad use `?hero=grad-student&grad=master`. The first Grad is available with `&grad=old`.

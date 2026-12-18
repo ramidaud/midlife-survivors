@@ -1,27 +1,14 @@
-// The Lounge cart in 3D (Dec 17, Rami). TJ and Derek park the cart on screen for the first two minutes of every
-// run, and wheel it back after each boss you beat. Walk up to it and a sheet opens (the run pauses). It sells
-// run perks for 401(k) coins from your saved wallet, same as the 2D Day One cart. Not yet in 3D: the Lounge-only
-// weapons (Mic Drop, Say Cheese) and Polygon Upgrade. ?lounge=0 turns it off, ?lounge=1 opens it a few seconds in.
+// One clerk runs the opening Lobby cart and the later Break Room counter.
+// 3D supports the ordinary goods, without the 2D skin and exclusive weapons.
 window.LOUNGE_3D={
-  startMs: 120000,       // open for the first two minutes (2D: cart.openMs)
-  bossMs: 60000,         // after each boss, about a minute (2D promotion window: 50 s)
+  startMs: INTERNS.lounge.cart.openMs,       // open for the first two minutes (2D: cart.openMs)
+  bossMs: INTERNS.lounge.openMsPromotion,
   openRadius: 1.9,       // walk this close to browse
   leaveRadius: 3.4,      // walk this far away before it opens again
   threatRadius: 2.25, threatCount: 3, // 2D rule: no browsing with 3 Bills within 180 px
-  catalog: [
-    {id:'stalePastry', name:'Stale Pastry',    price:6,  stock:2, healFlat:3,   text:'Heals 3. Still mostly pastry.'},
-    {id:'coldBrew',    name:'Cold Brew Cup',   price:10, stock:1, speedMult:1.2, durMs:12000, text:'20% faster for 12 seconds.'},
-    {id:'loanerBadge', name:'Loaner Badge',    price:14, stock:1, vacuumMs:4000, text:'Pulls in every gem nearby.'},
-    {id:'cushion',     name:'Ergonomic Cushion', price:25, stock:1, runMaxHp:2, text:'+2 max health for this whole run. Lumbar approved.'},
-    {id:'firstAid',    name:'First-Aid Kit',   price:28, stock:1, healFrac:.28, healMin:4, text:'Big heal. Once per run.'},
-    {id:'beans',       name:'Good Beans',      price:30, stock:1, runSpeedMult:1.08, text:'8% faster for this whole run. Single origin, obviously.'},
-    {id:'emergency',   name:'Emergency Contact', price:100, stock:1, runRevive:1, text:'If a hit would end your run, get back up with half health. Once, this run.'}
-  ],
   lines: {
-    startOpen:'TJ and Derek parked the Lounge cart nearby. Walk up to it in the first 2 minutes.',
-    bossOpen:'TJ and Derek wheeled the cart back. Nice work on the boss. Walk up to shop.',
     shutter:'The cart rolled back to the Break Room. See you after the next boss.',
-    broke:'Cart: come back when you have {n}k in your 401(k). TJ is not running a charity.',
+    broke:'Cart: come back when you have {n}k in your 401(k). The interns are not running a charity.',
     buy:'Receipt is a vibe.'
   }
 };
@@ -41,11 +28,37 @@ window.giveTreat=function(hero,p){
   t.left=Math.max(t.left,p.left);hero.treat=t;
 };
 
-window.createLoungeCart=async function({loader,scene,camera,room,hero,run,bosses,bills,effects,career,ui,params,off}){
+window.createLoungeCart=async function({staff,scene,camera,room,hero,run,bosses,bills,effects,career,ui,params,off}){
   const T=THREE,L=LOUNGE_3D,none={tick(){},reset(){},get open(){return false;}};
   if(off||params.get('lounge')==='0'||!INTERNS.enabled)return none;
   const forced=params.get('lounge')==='1';
-  const {root,mixers}=await buildInternCart(loader,'Idle');
+  const root=new T.Group();staff.counter=root;
+  let cashier;
+  // The cart is stationary. Its cashier and the solo runner use separate poses.
+  const box=(w,h,d,x,y,z,color)=>{
+    const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshToonMaterial({color}));
+    mesh.position.set(x,y,z);root.add(mesh);
+  };
+  for(const x of [-.45,.45])for(const z of [-.25,.25]){
+    box(.055,.78,.055,x,.51,z,0x293150);
+    box(.1,.15,.15,x,.1,z,0x19233b);
+  }
+  box(1.08,.5,.65,0,.45,0,0x467e79);box(1.17,.09,.74,0,.76,0,0xe4c999);
+  for(const x of [-.34,0,.34])box(.2,.19,.19,x,.89,0,0xfff0cf);
+  function assign(person){
+    if(cashier)root.remove(cashier.body);
+    cashier=person;
+    root.add(person.body);
+    person.body.position.set(.48,person.ground,-.62);
+    person.pose('Idle');
+    const g=sign.material.map.image.getContext('2d');
+    g.fillStyle='#171c35';g.fillRect(0,0,512,96);g.fillStyle='#f2d7a1';
+    g.fillText('LOUNGE · '+person.person.name.toUpperCase(),256,50);
+    sign.material.map.needsUpdate=true;
+  }
+  staff.cover=()=>{
+    if(cashier===staff.runner)assign(staff.people.find(p=>p!==staff.runner));
+  };
   root.visible=false;scene.add(root);
   const sign=(()=>{
     const c=document.createElement('canvas');c.width=512;c.height=96;
@@ -60,41 +73,58 @@ window.createLoungeCart=async function({loader,scene,camera,room,hero,run,bosses
     new T.MeshBasicMaterial({color:0xf2d7a1,transparent:true,opacity:.8,depthWrite:false}));
   ring.position.y=.04;ring.renderOrder=3;root.add(ring);
   const v3=new T.Vector3(),ndc=(x,z)=>{v3.set(x,1,z).project(camera);return v3;};
-  let want='start',shown=false,until=0,armed=true,told=false,pulse=0,prevBoss=null,bossAt=0;
-  const bought={};
-  const cheapest=Math.min(...L.catalog.map(i=>i.price));
+  let want='start',shown=false,until=0,armed=true,told=false,pulse=0;
+  const shop=INTERNS.lounge;
+  const lobby=shop.cart.catalog.filter(it=>!it.skin&&!it.weapon);
+  const counter=shop.catalog.filter(it=>!it.skin&&!it.clearRadius);
+  let catalog=lobby,cheapest=0;
+  const bought={},sold={},opened=new Set();
+  const cost=it=>it.price+(bought[it.id]||0)*shop.priceRampAdd;
   const say=(title,text)=>run.router.story(title,text,run.seconds);
-  function reset(){root.visible=false;shown=false;want='start';armed=true;told=false;prevBoss=null;bossAt=0;for(const k in bought)delete bought[k];}
-  function place(){
-    // On screen (phones are narrow), free floor, not on top of the hero.
-    for(let n=0;n<120;n++){
-      const a=Math.random()*6.283,d=2.6+Math.random()*2.4;
-      const x=hero.x+Math.cos(a)*d,z=hero.z+Math.sin(a)*d;
-      if(!room.free(x,z,.7))continue;
-      const q=ndc(x,z);if(Math.abs(q.x)>.5||Math.abs(q.y)>.55||Math.hypot(q.x,q.y)<.3)continue;
+  function reset(){
+    root.visible=false;shown=false;want='start';armed=true;told=false;opened.clear();
+    for(const k in bought)delete bought[k];
+  }
+  function place(dayOne){
+    const px=OFFICE.pixels;
+    const cart=OFFICE_LAYOUT.placements.find(p=>p.prop==='coffee_cart'&&p.district===shop.districtId);
+    const spots=dayOne?shop.cart.spots.filter(([x,z])=>Math.hypot(x-hero.x*px,z-hero.z*px)>=shop.cart.minDistance):
+      [[cart.x,cart.y+140],[cart.x-150,cart.y],[cart.x,cart.y-140],[cart.x+150,cart.y]];
+    const start=Math.floor(Math.random()*spots.length);
+    for(let j=0;j<spots.length;j++){
+      const [x,z]=spots[(start+j)%spots.length].map(v=>v/px);
+      if(!room.free(x,z,.75))continue;
       root.position.set(x,0,z);root.rotation.y=Math.atan2(hero.x-x,hero.z-z);return true;
     }
     return false;
   }
   function openWindow(kind){
-    if(!place())return false;
-    shown=true;root.visible=true;armed=false;told=false;
-    until=run.seconds+(kind==='boss'?L.bossMs:L.startMs)/1000;
-    say('LOUNGE CART',kind==='boss'?L.lines.bossOpen:L.lines.startOpen);
+    const dayOne=kind==='start';
+    if(!place(dayOne))return false;
+    const available=staff.people.filter(p=>p!==staff.runner);
+    assign(available[Math.floor(Math.random()*available.length)]);
+    catalog=dayOne?lobby:counter;
+    cheapest=Math.min(...catalog.map(cost));
+    for(const k in sold)delete sold[k];
+    shown=true;root.visible=true;armed=true;told=false;
+    until=run.seconds+(dayOne?L.startMs:L.bossMs)/1000;
+    say(dayOne?'LOUNGE CART':'BREAK ROOM',(dayOne?shop.cart.lines.open:shop.lines.open).replace('{name}',cashier.person.name));
     return true;
   }
   function items(){
     const coins=career.latest().coins;
-    return L.catalog.map(it=>{
-      const left=it.stock-(bought[it.id]||0);
-      return {id:it.id,name:it.name,text:it.text,price:it.price,
-        reason:left<=0?'SOLD<br>OUT':coins<it.price?'TOO<br>PRICEY':''};
+    return catalog.map(it=>{
+      const left=it.stock-(sold[it.id]||0);
+      return {id:it.id,name:it.name,text:it.text,price:cost(it),
+        reason:left<=0||bought[it.id]>=it.perRun?'SOLD<br>OUT':coins<cost(it)?'TOO<br>PRICEY':''};
     });
   }
   function buy(id){
-    const it=L.catalog.find(i=>i.id===id);
-    if(!it||(bought[id]||0)>=it.stock||!career.spend(it.price))return false;
+    const it=catalog.find(i=>i.id===id);
+    if(!it||(sold[id]||0)>=it.stock||bought[id]>=it.perRun||!career.spend(cost(it)))return false;
+    sold[id]=(sold[id]||0)+1;
     bought[id]=(bought[id]||0)+1;
+    if(it.useSaladFrac)hero.hp=Math.min(hero.maxHp,hero.hp+Math.max(OFFICE.loot.salad.min,Math.floor(hero.maxHp*OFFICE.loot.salad.fraction)));
     if(it.healFlat)hero.hp=Math.min(hero.maxHp,hero.hp+it.healFlat);
     if(it.healFrac)hero.hp=Math.min(hero.maxHp,hero.hp+Math.max(it.healMin||1,Math.floor(hero.maxHp*it.healFrac)));
     if(it.speedMult)giveTreat(hero,{speed:it.speedMult,left:it.durMs/1000});
@@ -106,7 +136,7 @@ window.createLoungeCart=async function({loader,scene,camera,room,hero,run,bosses
     return true;
   }
   const sheet={
-    title:'LOUNGE CART',
+    get title(){return 'LOUNGE · '+cashier.person.name.toUpperCase();},
     help:coins=>coins>=cheapest?'Prices are in your saved 401(k). '+L.lines.buy:'Nothing in your 401(k) yet. '+L.lines.broke.replace('{n}',cheapest),
     items,buy,
     onClose(){armed=false;}
@@ -122,18 +152,20 @@ window.createLoungeCart=async function({loader,scene,camera,room,hero,run,bosses
   }
   function tick(dt){
     if(!ui.running)return;
-    // A boss just went down: the cart comes back (not at retirement, and only if you are still standing).
     const bk=bosses.active;
-    if(prevBoss&&!bk&&hero.hp>0&&run.age<run.endAge-1.5){want='boss';bossAt=run.seconds+2.5;}
-    prevBoss=bk;
-    if(want&&!bk&&run.seconds>=(want==='boss'?bossAt:forced?3:.8)){
-      const kind=want;if(openWindow(kind))want=null;else if(want==='start')want=null;
-      if(kind==='boss'&&shown)for(const k in bought)if(L.catalog.find(i=>i.id===k)?.stock>1)bought[k]=0;
+    if(shown&&bk){root.visible=false;shown=false;}
+    if(want==='start'&&run.seconds>=(forced?3:.3)){
+      want=null;
+      if(!bk&&(forced||(run.seconds<3&&career.latest().coins>=Math.min(...lobby.map(i=>i.price)))))openWindow('start');
     }
+    for(const age of shop.promotionAges)if(run.age>=age&&!opened.has(age)){
+      opened.add(age);want='counter';
+    }
+    if(want==='counter'&&!shown&&!bk&&room.gates.some(g=>g.id==='break-access'&&g.open)&&openWindow('counter'))want=null;
     if(!shown)return;
     pulse+=dt;ring.material.opacity=.6+Math.sin(pulse*4)*.2;
-    for(const m of mixers)m.update(dt);
-    if(run.seconds>until){shown=false;root.visible=false;say('LOUNGE CART',L.lines.shutter);return;}
+    cashier.mixer.update(dt);
+    if(run.seconds>until){shown=false;root.visible=false;say('LOUNGE',catalog===lobby?shop.cart.lines.shutter:shop.lines.shutter);return;}
     const d=near();
     if(d>L.leaveRadius){armed=true;told=false;}
     if(!armed||d>L.openRadius||bk||hero.hp<=0||threatened())return;

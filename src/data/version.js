@@ -2,12 +2,20 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.15",
-  displayVersion: "V. 2.55.15",
+  version: "2.55.16",
+  displayVersion: "V. 2.55.16",
   lastUpdated: "Dec 18, 2026",
   codename: "Version Two",
-  build: 433,
+  build: 434,
   changelog: [
+    {
+      ver: "V. 2.55.16", date: "Dec 18, 2026", title: "Coffee Run", where: "3D office",
+      teaser: "Catch TJ or Derek for a boost.",
+      highlights: [
+        "Pick Artie, Coach, the Grad Student or Ben. The title screen has brighter faces and a clearer view.",
+        "TJ and Derek work the Lounge and take turns running deliveries. Catch the runner for health, a shield and a treat."
+      ]
+    },
     {
       ver: "V. 2.55.15", date: "Dec 18, 2026", title: "The Interns Clock In", where: "3D office",
       teaser: "TJ and Derek join the lineup.",

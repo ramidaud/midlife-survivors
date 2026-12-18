@@ -44,8 +44,8 @@ function createStudioHero(game,prop,slug){
  const space=new T.Quaternion(),tilt=new T.Quaternion();
  let applied=false,pitch=0;
  const lift=new URLSearchParams(location.search).get('lift')!=='0';
- function frameHead(dt){
-  const target=lift&&(stride(current)||current==='Idle')?(current==='Idle' ? .245 : .17):0;
+ function frameHead(dt,cameraLift){
+  const target=lift&&(stride(current)||current==='Idle')?(current==='Idle' ? .245 : .17)*cameraLift:0;
   pitch+=THREE.MathUtils.clamp(target-pitch,-dt*1.95,dt*.95);
   if(pitch<.00001)return;
   base.copy(neck.quaternion);space.identity();
@@ -67,7 +67,7 @@ function createStudioHero(game,prop,slug){
    face.morphTargetInfluences[0]=Math.max(face.morphTargetInfluences[0],shut*shut*(3-2*shut))
   }
  }
- function tick(hero,dt,celebrating){
+ function tick(hero,dt,celebrating,cameraLift=1){
   if(applied){neck.quaternion.copy(base);applied=false}
   const active=actions[current];
   const finishing=active&&active.time<active.getClip().duration-.14;
@@ -79,7 +79,7 @@ function createStudioHero(game,prop,slug){
    (/^(Show-|Idle-)/.test(current)&&finishing?current:hero.showOff?'Show-Aim':rest>5.2?(!mug||alternate++%2?'Idle-Watch':'Idle-Sip'):'Idle');
   hero.showOff=false;
   play(n);
-  mixer.update(dt);frameHead(dt);expression(dt);
+  mixer.update(dt);frameHead(dt,cameraLift);expression(dt);
   root.position.set(hero.x,0,hero.z);
   root.rotation.y=hero.face;
  }

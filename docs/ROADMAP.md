@@ -592,3 +592,8 @@ Artie 10, Coach 08C and Ben 08C are the default 3D lineup alongside the existing
 
 - [x] Add the new Grad Student, TJ and Derek to the playable 3D Office lineup on both graphics settings.
 - [ ] Check the six-employee lineup and movement on a physical iPhone at the next milestone.
+
+## 2026-12-18 · Four heroes and two interns · 2.55.16 (Codex)
+
+- [x] Restore the four playable employees and give TJ and Derek their 2D support roles in the 3D Office.
+- [ ] Check the selection screen and delivery chases on a physical iPhone.

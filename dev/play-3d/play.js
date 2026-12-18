@@ -106,12 +106,15 @@
   // Diagnostic switches (diag.js, ?diag=1). All off in normal play.
   const D={ratio:0, noEvents:false, blank:false}, empty=new T.Scene();
   let ui;
+  let pickerDetail=false;
   function resize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if (!w || !h) return;
     // Match office-sample on Phone. Keep projection and HUD in CSS pixels.
     const native=devicePixelRatio || 1;
-    const ratio=D.ratio || (quality==='phone' ? Math.min(native,OFFICE.phonePixelRatio) : native);
+    const normal=quality==='phone' ? Math.min(native,OFFICE.phonePixelRatio) : native;
+    // Smooth fine hair and glasses in the picker, without increasing the in-run render cost.
+    const ratio=D.ratio || (pickerDetail?Math.max(normal,Math.min(2,Math.sqrt(3000000/(w*h)))):normal);
     const canvas=renderer.domElement;
     if (canvas.width!==Math.floor(w*ratio) || canvas.height!==Math.floor(h*ratio) ||
         renderer.getPixelRatio()!==ratio) {
@@ -720,6 +723,8 @@
   function draw() {
     window.PLAY?.rehearsal?.frame();
     crowd.draw(D.titleCast||bills);drawLoot();bits.draw();power.setAura(ui.running&&!preview);power.draw(); // Step 8
+    const picker=!!D.titleCamera&&D.titleTilt===0;
+    if(picker!==pickerDetail){pickerDetail=picker;resize();}
     look.render(D.blank?empty:scene,hero,D); // Diorama
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
@@ -738,14 +743,16 @@
   const title=createTitle({saves,room,rig,crowd,hero,start,run,prefs,params,D,aim,loader,spawnBill,
     heroes:{use:useHero,get pick(){return heroPick;}}});
   const cart=lab&&params.get('cart')==='1'?await createCartTest({loader,scene,hero,run,trace:lab.trace,effects}):null;
-  const interns=await createInternRun({loader,scene,camera,room,hero,run,bosses,effects,achieve:career.achieve,params,off:!!test||preview||params.get('diag')==='1'||!!cart,running:()=>ui.running});
+  const skipStaff=!!test||preview||params.get('diag')==='1'||!!cart||!INTERNS.enabled;
+  const staff=skipStaff||(params.get('intern')==='0'&&params.get('lounge')==='0')?null:await loadOfficeInterns(loader,quality);
+  const interns=await createInternRun({staff,scene,camera,room,hero,run,bosses,effects,achieve:career.achieve,params,off:skipStaff,running:()=>ui.running});
   await Promise.all([title.load(quality),extras.warm()]);
   T.Cache.clear();T.Cache.enabled=false;
   ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
     extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9
-  const lounge=await createLoungeCart({loader,scene,camera,room,hero,run,bosses,bills,effects,career,ui,params,off:!!test||preview||params.get('diag')==='1'||!!cart});
+  const lounge=await createLoungeCart({staff,scene,camera,room,hero,run,bosses,bills,effects,career,ui,params,off:skipStaff});
   const music=createMusic3D({effects,ui,run,prefs,params}); // Beat audio step 3: the 2D game's tracks, on the beat clock
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});

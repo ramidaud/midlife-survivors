@@ -96,9 +96,7 @@ function titleMenu(app, stage, prefs) {
     officeWorker:['THE 9-TO-5ER',clockedIn,'Coffee · Faster errands'],
     photographer:['THE SOCCER DAD','Breakaway · Dad Joke. 10 health. Run straight to speed up and bump small Bills aside.','Dad Joke · Charge'],
     gradStudent:['THE GRAD STUDENT','Office Hours · The Word “No.” 9 health. Four cards at every promotion.','No · Four choices'],
-    coldWarCowboy:['THE COLDWAR COWBOY','Reboot · TV Remote. 16 health, slower. Comes back once, and gadgets last longer.','Remote · One revive'],
-    tj:['TJ',clockedIn,'Coffee · Faster errands'],
-    derek:['DEREK',clockedIn,'Coffee · Faster errands']
+    coldWarCowboy:['THE COLDWAR COWBOY','Reboot · TV Remote. 16 health, slower. Comes back once, and gadgets last longer.','Remote · One revive']
   };
   const dots=HEROES_3D.map(()=>document.createElement('i'));
   $('#picker .dots').replaceChildren(...dots);
