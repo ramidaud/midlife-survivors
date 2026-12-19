@@ -1156,3 +1156,7 @@ Build 436 on codex/cinematic-picker. Runtime adjustments in cast-motion.js and c
 ## 2026-12-18 · To Go · 2.55.19 (Codex)
 
 Local codex/spotlight-carry branch from #192. Test dev/play-3d/?nostats=1&save=fresh&intro=0&v=437. Studio/office19 holds the prior files, captures, timing logs and browser tests. Checked phone and high selection, rapid picks, reversed swipe, reduced motion, delayed staff, Punch In and the solo intern roles. The carry reel uses a close test camera. The Coach clip uses the gameplay camera. No model edits or uploads.
+
+## 2026-12-19 · Swarm character studies 01 (Codex)
+
+Local art review in studio/3d/Workshop/swarm-01. Sixteen editable Blender characters cover the ten Office swarm types, four Maple Hollow enemies, Bargain Hunter and a separate Conga Coworker proposal. Compare The swarm.jpg, Office comparison.jpg and company.png. The Blender scene and 32 single-mesh GLBs passed reimport checks. Motion, crowded gameplay and device performance are untested. Pending Rami’s art direction. No game assets or build changes.
