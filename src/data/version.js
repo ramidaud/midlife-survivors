@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.22",
-  displayVersion: "V. 2.55.22",
+  version: "2.55.23",
+  displayVersion: "V. 2.55.23",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 440,
+  build: 441,
   changelog: [
+    {
+      ver: "V. 2.55.23", date: "Dec 19, 2026", title: "Collection Day", where: "3D office",
+      teaser: "Your medical bill has learned to walk.",
+      highlights: ["Look for a crooked grin, a stitched envelope and a receipt clipped to his back. His shoes are faster than the mail."]
+    },
     {
       ver: "V. 2.55.22", date: "Dec 19, 2026", title: "Office Hours", where: "3D office",
       teaser: "Three coworkers. One of them is awake on purpose.",

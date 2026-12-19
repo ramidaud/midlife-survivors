@@ -38,12 +38,17 @@
   const tickCoworkers=window.officeCast?.install(scene);
   const loader=new T.GLTFLoader();
   const crowdModels=new Map(), villainKinds=villainKinds3D(params);
+  // Keep the original paper cast available for comparisons and the old villain palette.
+  const billModel=params.get('bill')==='classic'||params.has('villains')&&params.get('villains')!=='all'
+    ? 'bill-swarm' : 'medical-bill';
   async function loadCrowd(q) {
     if (!crowdModels.has(q)) {
       const suffix=q==='high'?'-high':'';
-      const [villains,models]=await Promise.all([loadVillains3D(loader,villainKinds,q),Promise.all(['bill-swarm','spam-likely','late-night-donut'].map(async name=>{
+      const [villains,models]=await Promise.all([loadVillains3D(loader,villainKinds,q),Promise.all([billModel,'spam-likely','late-night-donut'].map(async name=>{
         const glb=await loader.loadAsync('models/'+name+suffix+'.glb');
-        return glb.scene.getObjectByProperty('isMesh',true).geometry;
+        const mesh=glb.scene.getObjectByProperty('isMesh',true);
+        if (name==='medical-bill') mesh.geometry.userData.billMap=mesh.material.map;
+        return mesh.geometry;
       }))]);
       models.villains=villains; // Dec 16: Meshy office villains
       crowdModels.set(q,models);

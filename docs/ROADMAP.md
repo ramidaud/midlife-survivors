@@ -617,3 +617,7 @@ The Office review is ready for Phone testing. Check the seven villain silhouette
 ## Dec 19 · Office cast (Codex)
 
 Build 440 brings three coworkers to the 3D office. Include a walk between their rooms in the next iPhone pass to check streaming and memory.
+
+## Dec 19 · Collection Day (Codex)
+
+Build 441 brings Medical Bill into the local Office. Check the eyes and paper silhouette at normal zoom and profile a packed wave on a physical phone before extending this treatment to the other enemies.

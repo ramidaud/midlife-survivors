@@ -3223,3 +3223,7 @@ The review branch enables seven villain models, batches the health strip and rin
 ## 2026-12-19 · Office Hours · 2.55.22 (Codex)
 
 Inez, Walt and Dee now play their Blender performances near their own workstations. Build 440 streams nearby scenes during gameplay. Chrome at 390×844 showed 44/35/47 draws for Inez/Walt/Dee and 0.4 ms median simulation time. High at 1100×760 showed 53/51/54 and 0.4/0.4/0.5 ms. The busy Phone sample with 150 Bills showed 48 draws and 0.5 ms median simulation over 60 frames. No console errors or title-time cast requests. Physical phone performance remains unmeasured.
+
+## 2026-12-19 · Collection Day · 2.55.23 (Codex)
+
+Local build 441 on codex/swarm-redesign. Medical Bill uses a baked texture, a distance-driven walk and the existing hit and fold reactions. Tested gameplay, the title cast, classic fallback and a 300-Bill stress run on each quality setting in desktop Chrome. Phone refers to the mobile viewport and model tier. Physical phone performance is unverified. The local review server adds three nearby Bills and a close camera only when billReview=1.

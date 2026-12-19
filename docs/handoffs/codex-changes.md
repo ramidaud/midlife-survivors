@@ -1168,3 +1168,9 @@ Rami wants the visual designs settled before more modeling. The new 2D direction
 ## 2026-12-19 · Medical Bill Tripo study 01 (Codex)
 
 Rami selected Medical Bill for the first 3D test from the new turnarounds. One private Tripo generation used the front, left and back views. Review studio/medical-bill-tripo-01/Medical Bill.html and the full-resolution comparisons and turntable under review. The original GLB and packed Blender scene have 4,915,490 triangles. The viewer uses a separate 119,998 triangle mesh with the same textures. Both are unrigged. The eyes and leather gloss merit a second look before optimization. No game assets or build changes.
+
+## 2026-12-19 · Collection Day · 2.55.23 (Codex)
+
+Rami requested the three finish changes, rig, optimization and gameplay review for Medical Bill. Local branch codex/swarm-redesign. Test dev/play-3d/?title=0&intro=0&zoom=close&nostats=1&save=fresh with q=phone or q=high. Add bill=classic for the old version. Partial villain lists also keep classic Bill because they use his palette for missing villains. Both new tiers draw as one instanced batch with a shared walk table and the existing hit, fold and shadow passes. The opening uses the limb weights on a skinned copy. Check tools/check-medical-bill.cjs from dev/play-3d.
+
+Source, skinned exports, captures and a local launcher live under studio/3d/Workshop/medical-bill-02. The launcher uses port 4876 and an isolated closer camera with three nearby chasers. No balance edits or public release. Desktop Chrome passed both 300-Bill settings. Physical device testing remains open.

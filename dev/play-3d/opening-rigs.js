@@ -119,6 +119,22 @@ export function closeRig(model){
 // Classify entire connected islands so a pupil, brow or shoe moves as one.
 function puppetGeometry(original,id){
   const geo=new T.BufferGeometry();
+  // The textured invoice is a single continuous surface. Preserve its limb
+  // weights across every UV seam instead of classifying disconnected pieces.
+  if (original.attributes._walk) {
+    for (const k of ['position','normal','uv']) geo.setAttribute(k,original.attributes[k].clone());
+    geo.setIndex(original.index.clone());
+    const mask=original.attributes._walk;
+    const skin=new T.Uint16BufferAttribute(new Uint16Array(mask.count*4),4);
+    const weights=new T.Float32BufferAttribute(new Float32Array(mask.count*4),4);
+    for(let i=0;i<mask.count;i++){
+      skin.setXY(i,0,mask.getX(i));
+      weights.setXY(i,1-mask.getY(i),mask.getY(i));
+    }
+    geo.setAttribute('skinIndex',skin);geo.setAttribute('skinWeight',weights);
+    return {geo,joints:[['Squash',0,0,0],['Leg',.059,.109,-.016],['Leg',-.059,.109,-.016],
+      ['Arm',.13,.244,-.024],['Arm',-.13,.244,-.024]]};
+  }
   for(const k of ['position','normal','color'])geo.setAttribute(k,original.attributes[k].clone());
   geo.setIndex(original.index.clone());
   const p=geo.attributes.position,idx=geo.index.array;
@@ -158,7 +174,8 @@ export function villains(room,crowd,cast){
   const templates=crowd.mesh.children.map((m,id)=>puppetGeometry(m.geometry,id));
   const actors=cast.map(({id,size})=>{
     const {geo,joints}=templates[id];
-    const mat=new T.MeshToonMaterial({skinning:true,vertexColors:true,gradientMap:room.toonSteps,side:T.DoubleSide});
+    const map=crowd.mesh.children[id].material.map||null;
+    const mat=new T.MeshToonMaterial({skinning:true,map,vertexColors:!map,gradientMap:room.toonSteps,side:T.DoubleSide});
     room.patchCleanFinish(mat,{rim:true,key:'opening-cast'});
     const mesh=new T.SkinnedMesh(geo,mat);
     const bones=joints.map(([name,x,y,z])=>{

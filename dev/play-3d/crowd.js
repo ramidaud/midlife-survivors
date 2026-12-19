@@ -43,13 +43,13 @@ window.createCrowd = function(room, models, hero, bills, effects) {
   const capacity=MAX_BILLS+(reactions ? reactions.tails.length : 0);
   const gait=createWalk(T,geo,capacity);
   const mat = patchCleanFinish(gait.material(new T.MeshToonMaterial({
-    vertexColors:true, side:T.DoubleSide, gradientMap:toonSteps
-  })), {rim:true,key:'bill-table-walk'});
+    map:geo.userData.billMap||null, vertexColors:!geo.userData.billMap, side:T.DoubleSide, gradientMap:toonSteps
+  })), {rim:true,key:geo.userData.billMap?'medical-bill':'bill-table-walk'});
   const billMesh = new T.InstancedMesh(geo,mat,capacity);
   billMesh.customDepthMaterial = gait.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
   const box = new T.Box3().setFromBufferAttribute(geo.attributes.position);
   const swarmScale = BILL_H/(box.max.y-box.min.y);
-  const walk = BillSwarmMotion.settings.walk, cycle = swarmScale*walk.stride/walk.duty;
+  const cycle = swarmScale*gait.cycle;
   billMesh.castShadow = true;
   billMesh.frustumCulled = false;
   const spam=createSpamMotion(T,phones,capacity,!!reactions);
@@ -242,6 +242,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
         if (attr.isInstancedBufferAttribute) next.setAttribute(name,attr);
       }
       batch.geometry=next;
+      if (i===0 && next.userData.billMap) batch.material.map=next.userData.billMap;
     });
     if (villains && models.villains) villains.setModels(models.villains);
   }

@@ -1036,3 +1036,7 @@ A zero pay stub did not reproduce. Pause and results agreed at 11 on Phone and 1
 ## Dec 19 · Office cast (Codex)
 
 The three cast/*.bin files contain gzip-compressed Blender buffers. JSON offsets refer to the decompressed bytes. Each body frame stores signed 16-bit component changes from its predecessor after the first absolute pose. The decoder reverses this in place. This keeps the original quantized poses and trims the full cast to about 11 MiB including textures. The source and encoder live locally in studio/office21/play22 and studio/office21/release22.nosync. Use ?coworkers=0 for the original furniture or ?visit=Inez, ?visit=Walt or ?visit=Dee with title=0, save=fresh, gates=open and nostats=1 for a nearby start.
+
+## Dec 19 · Medical Bill (Codex)
+
+Keep the atlas UVs separate from the limb mask. The glTF _WALK attribute arrives as _walk in Three r128. Its two floats select the limb and blend it with the body. Both depth and color read the same table. The clip advances by forward displacement divided by the scaled distance of a full cycle. Boot weights cover the entire toe and sole, including the outer edges beyond the pant cuffs. Assigning those edges to the body stretched the toes on long steps.

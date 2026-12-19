@@ -854,3 +854,7 @@ All seven modeled villains use their own appearances by default. The paper ring 
 ## Office Hours · Dec 19 (Codex)
 
 Inez types in the bullpen. Walt snores at a conference room side table. Dee checks the guest list and splits a plate in the break room. They are background coworkers with furniture collision and no combat role. The four heroes and the two interns keep their roles.
+
+## Dec 19 · Medical Bill (Codex)
+
+The ordinary Bill is a dog-eared stack of invoices wearing a stitched envelope. His eyes glance sideways, his arms counter-swing and the loose receipt rides on his back. Bills keep the same health, damage, collision and chase speed. An overdue Bill still splits into distinct Late Fees.
