@@ -446,3 +446,13 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
  max-width:min(90%,32rem);pointer-events:none
 }
 .conference-fight #hud:has(#bossbar:not([hidden])):has(#alarm:not([hidden])) :is(#area,#feature){display:none}
+/* Clear the slide, face and floor warning during the watch fight. */
+.watch-fight #hud:has(#bossbar:not([hidden])) #alarm{
+ position:absolute;bottom:calc(var(--sb) + var(--ms-space-4));
+ left:var(--ms-space-4);right:var(--ms-space-4);margin:auto;
+ max-width:min(90%,32rem);pointer-events:none
+}
+.watch-fight #hud:has(#bossbar:not([hidden])):has(#alarm:not([hidden])) :is(#area,#feature){display:none}
+
+.watch-visit #hud:not(:has(#bossbar:not([hidden]))) :is(#area,#feature){display:none}
+.watch-fight #hud:has(#bossbar:not([hidden])) #feature{display:none}
