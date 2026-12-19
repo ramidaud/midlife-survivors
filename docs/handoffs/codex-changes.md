@@ -1164,3 +1164,7 @@ Local art review in studio/3d/Workshop/swarm-01. Sixteen editable Blender charac
 ## 2026-12-19 · Swarm turnarounds 02 (Codex)
 
 Rami wants the visual designs settled before more modeling. The new 2D direction uses worn miniature materials, mischievous expressions and small jokes on the backs. Review studio/swarm-02-lookdev/output/pdf/Swarm Turnarounds.pdf or the sixteen PNGs in sheets. Eight profile revisions are included, with previous drawings kept in earlier. The game and Blender files are unchanged.
+
+## 2026-12-19 · Medical Bill Tripo study 01 (Codex)
+
+Rami selected Medical Bill for the first 3D test from the new turnarounds. One private Tripo generation used the front, left and back views. Review studio/medical-bill-tripo-01/Medical Bill.html and the full-resolution comparisons and turntable under review. The original GLB and packed Blender scene have 4,915,490 triangles. The viewer uses a separate 119,998 triangle mesh with the same textures. Both are unrigged. The eyes and leather gloss merit a second look before optimization. No game assets or build changes.
