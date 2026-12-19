@@ -3227,3 +3227,7 @@ Inez, Walt and Dee now play their Blender performances near their own workstatio
 ## 2026-12-19 · Moving Day · 2.55.23 (Codex)
 
 Build 441 adds The Reorg, his miniature office and the transition to the existing desk fight. The close lens is limited to fresh, no-stats studio visits.
+
+## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
+
+Build 442 adds the conference rehearsal, lectern and screen, updated Phone and High models and Q&A cues. The regular queue and damage are unchanged.

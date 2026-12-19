@@ -1040,3 +1040,7 @@ The three cast/*.bin files contain gzip-compressed Blender buffers. JSON offsets
 ## 2026-12-19 · Moving Day · 2.55.23 (Codex)
 
 A shared 65-bone rig carries the planning performance into combat. The miniature desk follows keyed hand poses. Load the cart and actor near the server room.
+
+## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
+
+Separate the floor wash from the timer rim to keep warnings readable through furniture. Reuse the 65-bone speaker and his presentation poses during Q&A.
