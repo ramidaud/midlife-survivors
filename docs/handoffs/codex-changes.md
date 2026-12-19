@@ -1168,3 +1168,7 @@ Studio 25 and 26 sources in studio/office21. Review dev/play-3d/?studio=hands&bo
 ## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
 
 Studio 28. Sources under studio/office21/release28.nosync and watch27.nosync. Test dev/play-3d/?studio=watch&age=63.38&title=0&gates=open&save=fresh&nostats=1&tilt=0.
+
+## 2026-12-19 · Under Review · 2.55.26 (Codex)
+
+Studio 29. Sources under studio/office21/release29.nosync. Test dev/play-3d/?studio=review&age=44.86&title=0&gates=open&save=fresh&nostats=1&tilt=0.

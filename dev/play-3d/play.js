@@ -9,7 +9,8 @@
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
   const start=campusStart(params);
-  const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch'].includes(params.get('studio')) ? params.get('studio') : null;
+  const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review'].includes(params.get('studio')) ? params.get('studio') : null;
+  if(studio==='review')Object.assign(start,{x:3.65,z:-4.45});
   if(studio==='watch')Object.assign(start,{x:48.64,z:-23.35});
   if(studio==='reorg')Object.assign(start,{x:6.22,z:-23.55});
   if(studio==='hands')Object.assign(start,{x:49.05,z:25.94});
@@ -134,13 +135,13 @@
   let pickerDetail=false;
   // Studio visit only. Ease back to the selected gameplay lens as soon as the
   // player walks away or the director steps out from behind the cart.
-  const reorgVisit=['hands','reorg','watch'].includes(studio) && !params.has('zoom');
+  const reorgVisit=['hands','reorg','watch','review'].includes(studio) && !params.has('zoom');
   if(studio==='hands')document.body.classList.add('conference-visit');
-  if(studio==='watch')document.body.classList.add('watch-visit');
+  if(studio==='watch'||studio==='review')document.body.classList.add('watch-visit');
   if(reorgVisit)document.body.classList.add('cart-visit');
   let focus=reorgVisit?1:0, releasing=false;
   function frameVisit(w,h){
-    const span=studio==='watch'?Math.max(3.2,2.73*Math.sqrt(w/h),2.6*Math.sqrt(h/w)):studio==='hands'?Math.max(4.6,3.7*Math.sqrt(w/h),3.58*Math.sqrt(h/w)):Math.max(3.95,3.48*Math.sqrt(w/h),3.02*Math.sqrt(h/w));
+    const span=studio==='review'?Math.max(4.3,3.44*Math.sqrt(w/h),3.38*Math.sqrt(h/w)):studio==='watch'?Math.max(3.2,2.73*Math.sqrt(w/h),2.6*Math.sqrt(h/w)):studio==='hands'?Math.max(4.6,3.7*Math.sqrt(w/h),3.58*Math.sqrt(h/w)):Math.max(3.95,3.48*Math.sqrt(w/h),3.02*Math.sqrt(h/w));
     const fightSpan=Math.max(8.65,view[zoom]);
     const unit=(fightSpan+(span-fightSpan)*focus)/Math.sqrt(w*h);
     camera.right=w*unit/2;camera.left=-camera.right;
@@ -193,7 +194,8 @@
         frameVisit(stage.clientWidth,stage.clientHeight);
       }
       const angle=elevation-focus*.24;
-      if(studio==='watch')look.follow(cx+.88*focus,y+.46*focus,cz-1.46*focus,Math.sin(angle),Math.cos(angle));
+      if(studio==='review')look.follow(cx+1.25*focus,y+.43*focus+(window.PLAY?.bosses.review?.lift||0)*.76,cz-2.09*focus,Math.sin(angle),Math.cos(angle));
+      else if(studio==='watch')look.follow(cx+.88*focus,y+.46*focus,cz-1.46*focus,Math.sin(angle),Math.cos(angle));
       else look.follow(cx+(studio==='hands' ? .99 : .32)*focus,y+.21*focus,cz-(studio==='hands'?1.13:.74)*focus,Math.sin(angle),Math.cos(angle));
     }else look.follow(cx,y,cz,sin,cos);
     room.updateSkyParallax(cx);
@@ -355,7 +357,10 @@
   const desks=[];
   for(const c of room.plan.chunks){
     for(const d of c.desks)desks.push({x:d.x-.61,z:d.z+.41});
-    for(const p of c.props)if(p.key==='executive_desk'||p.key==='reception_counter')desks.push(p);
+    for(const p of c.props)if(p.key==='executive_desk'||p.key==='reception_counter'){
+      // Leave room for the final stamp and service bell on the lobby counter.
+      desks.push(p.key==='reception_counter'&&p.x===4.9&&p.z===-6.22 ? {x:p.x+.32,z:p.z+.22} : p);
+    }
   }
   const loot=createLoot({trace:lab?.trace,hero,run,gems,bills,desks,achieve:career.achieve,pop:effects.pickup,
     visible(b){
@@ -437,7 +442,7 @@
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
   // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.
   const bits=createTaskBits(room);
-  const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:!!test||preview||params.get('diag')==='1',
+  const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:studio==='review'||!!test||preview||params.get('diag')==='1',
     reward(e,prop,P){
       const spot={x:hero.x,z:hero.z,t:mix.gem};
       if(e.reward==='coins')for(const o of [-30,-15,0,15,30])drop(spot,0,1,o);
@@ -493,6 +498,7 @@
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
+    if(studio==='review'&&!bosses.active&&!bosses.beaten.includes('performanceReview'))return null;
     if(studio==='watch'&&!bosses.active)return null;
     if((studio==='hands'&&!bosses.active&&!bosses.beaten.includes('allHands'))||(studio==='reorg'&& !bosses.active&&!bosses.beaten.includes('theReorg')))return null;
     return run.spawnBill(cx,cz,visible,kind,x,z,spread);
@@ -754,7 +760,8 @@
       return;
     }
     elapsed+=dt;
-    if(studio==='watch')releasing=['flying','battle'].includes(bosses.timepiece?.state);
+    if(studio==='review')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.review?.state);
+    else if(studio==='watch')releasing=['flying','battle'].includes(bosses.timepiece?.state);
     else if(reorgVisit)releasing=['leaving','battle'].includes((studio==='hands'?bosses.conference:bosses.planning)?.state);
     aim(dt);
     // Step 6: run.tick opens doors and refreshes routes before retirement.

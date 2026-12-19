@@ -629,3 +629,7 @@ All Hands joins The Reorg as a staged boss. Gold Watch is next.
 ## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
 
 The Gold Watch joins the staged bosses. Performance Review is next.
+
+## 2026-12-19 · Under Review · 2.55.26 (Codex)
+
+Performance Review joins reception. New Boss and Holiday Party still need staging.

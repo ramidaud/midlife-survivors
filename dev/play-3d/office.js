@@ -2377,7 +2377,8 @@ window.createOffice = function(stage, quality) {
           chunk.add(wrap);p.smash.views.push(wrap);(p.smash.rigs ||= []).push(rig);
           continue;
         }
-        const batch=p.smash?makeMerger(painted.material):merge;
+        const reception=p.key==='reception_counter'&&p.x===4.9&&p.z===-6.22;
+        const batch=p.smash||reception?makeMerger(painted.material):merge;
         let tile = painted.nodes.get(paintedKey(p));
         // Clear the telephone, pens, writing mat and loose accessories under the presentation case.
         if(tile && p.key==='executive_desk' && urlParams.get('bosses')!=='0'){
@@ -2412,7 +2413,11 @@ window.createOffice = function(stage, quality) {
           addProceduralProp(batch, p, m);
         }
         }
-        if(p.smash){
+        if(reception){
+          const old=batch.finalize().group;
+          (scene.userData.reception ||= []).push(old);
+          chunk.add(old);
+        }else if(p.smash){
           const part=batch.finalize().group;
           part.scale.y=p.smash.open?.08:p.smash.hp<=BREAKABLES.props[p.smash.id].hp/2?.72:1;
           part.userData.bounds=new T.Box3().setFromObject(part);

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.25",
-  displayVersion: "V. 2.55.25",
+  version: "2.55.26",
+  displayVersion: "V. 2.55.26",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 443,
+  build: 444,
   changelog: [
+    {
+      ver: "V. 2.55.26", date: "Dec 19, 2026", title: "Under Review", where: "3D office",
+      teaser: "Your review is in.",
+      highlights: ["Watch the Performance Review stamp paperwork at reception. At age 45, he rings the bell and comes over the counter."]
+    },
     {
       ver: "V. 2.55.25", date: "Dec 19, 2026", title: "Four Ticks", where: "3D office",
       teaser: "The retirement gift is awake.",
