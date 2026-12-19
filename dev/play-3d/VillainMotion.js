@@ -1,8 +1,10 @@
 // Three.js r128. Call once per shared material, then set(mode, seconds).
 // Model space is one unit high, Y up. Mode 0 rests, 1 travels, 2 performs the signature move.
 (function(root){
-const ids=['','lateFee','calendarInvite','backTwinge','officeGossip','threeAmThought','groupChat','mathWorksheet']
-const labels=[null,['Scurry','Stamp'],['Flutter','Charge'],['Hover','Lunge'],['Waddle','Chain'],['Drift','Ghost'],['Waddle','Typing'],['Stomp','Spiral']]
+const ids=['','lateFee','calendarInvite','backTwinge','officeGossip','threeAmThought','groupChat','mathWorksheet',
+ 'partyGuest','leafPile','gutterClog','lawnMower','taxNotice','haggler']
+const labels=[null,['Scurry','Stamp'],['Flutter','Charge'],['Hover','Lunge'],['Waddle','Chain'],['Drift','Ghost'],['Waddle','Typing'],['Stomp','Spiral'],
+ ['Conga','Kick'],['Rustle','Shake'],['Trudge','Drip'],['Rev','Rattle'],['March','Collect'],['Hustle','Bid']]
 const motions=[
 '',
 `float a=t*15.708;float s=sin(a);float j=sin(t*5.236);
@@ -31,7 +33,33 @@ const motions=[
  }else{stepFeet(p,t*9.5,.055,.044);tilt=.072*sin(t*9.5);}`,
 `float a=t*(special?13.:7.85);stepFeet(p,a,.095,.103);tilt=.105*sin(a);
  if(special){p.x+=.115*sin(1.6*t);turn=.14+.048*cos(a);tilt+=.15*cos(1.6*t);}
- else{p.y+=.014*(1.-cos(2.*a));turn=.056*sin(a*2.);}`]
+ else{p.y+=.014*(1.-cos(2.*a));turn=.056*sin(a*2.);}`,
+// The hat follows the hip sway a beat late. The fists pump above the sweater.
+`float a=t*8.25,s=sin(a);
+ float side=(_walk.x==1.||_walk.x==3.)?1.:-1.;
+ p.x+=.038*s;tilt=.11*s;
+ if(_walk.x==1.||_walk.x==2.){
+   p.z+=.078*s*side*_walk.y;
+   p.y+=.056*max(0.,s*side)*_walk.y;
+ }else if(_walk.x==3.||_walk.x==4.)p.y+=.055*side*s*_walk.y;
+ else if(_walk.x==5.)p.x+=.043*cos(a+.5)*_walk.y;`,
+// Maple Hollow and Clean Out Your Desk are available in the local art review.
+`float a=t*6.2831853;stepFeet(p,a,.09,.052);tilt=.083*sin(a);
+ if(_walk.x>=5.)p.xy+=(_walk.x==5.?1.:-1.)*_walk.y*vec2(.021*sin(a*2.),.025*cos(a*2.));`,
+`float a=t*6.2831853;stepFeet(p,a,.067,.038);tilt=.046*sin(a);
+ if(_walk.x==5.)p.y-=.027*_walk.y*(1.-cos(2.*a));`,
+`float a=t*6.2831853;
+ if(_walk.x==1.||_walk.x==2.){
+   vec2 axle=vec2(.137,_walk.x==1.?.293:-.208);
+   p.yz=axle+rot(p.yz-axle,a);
+ }else{
+   tilt=.014*sin(a);p.y+=.005*sin(4.*a);
+   if(_walk.x==5.)p.z+=.023*_walk.y*sin(a*3.);
+ }`,
+`float a=t*6.2831853;stepFeet(p,a,.092,.048);tilt=.05*sin(a);turn=.03*cos(2.*a);`,
+`float a=t*6.2831853;stepFeet(p,a,.112,.067);tilt=.086*sin(a);
+ if(_walk.x==3.)p.y+=.045*_walk.y*abs(sin(a));
+ if(_walk.x==5.)p.x+=.047*_walk.y*cos(a+.5);`]
 function install(mesh,id){
  const k=ids.indexOf(id);if(k<1||!mesh)return
  const mat=mesh.material,prior=mat.onBeforeCompile,clock={value:0},mode={value:0}
@@ -43,7 +71,7 @@ function install(mesh,id){
  ${timed?'attribute float aVillainStart;':''}
  #endif
  ${k===5?'varying float vCoverage;':''}
- // _walk.x selects a sewn part. _walk.y blends it into the body at the seam.
+ // _walk.x selects a moving part. _walk.y blends it into the body at the seam.
  attribute vec2 _walk;
  uniform float uVillainTime;
  uniform float uVillainMode;
@@ -70,7 +98,7 @@ function install(mesh,id){
  float anchor=smoothstep(.04,.32,p.y);p.y-=.5;
  p.xy=rot(p.xy,tilt*anchor);p.yz=rot(p.yz,turn*anchor);p.y+=.5;return p;
  }`
- mat.customProgramCacheKey=()=> 'officeVillainV3-'+id+per+timed
+ mat.customProgramCacheKey=()=> 'officeVillainV4-'+id+per+timed
  mat.onBeforeCompile=function(shader,renderer){
   if(prior)prior.call(this,shader,renderer)
   Object.assign(shader.uniforms,{uVillainTime:clock,uVillainMode:mode})

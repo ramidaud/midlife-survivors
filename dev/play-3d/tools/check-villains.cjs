@@ -1,17 +1,22 @@
 // Run with node tools/check-villains.cjs from dev/play-3d.
-// The seven textured office villains stay crowd-cheap (one mesh, one material, one texture).
+// The textured crowd models stay crowd-cheap (one mesh, one material, one texture).
 const assert=require('node:assert/strict'), fs=require('node:fs');
 global.window=global;
 require('../data');
 require('../midlife');
+require('../boss-data');
+require('../../../src/data/enemies');
 require('../villains');
 const params=s=>new URLSearchParams(s);
 assert.deepEqual(villainKinds3D(params('')),VILLAINS_3D.all);
 assert.deepEqual(villainKinds3D(params('villains=old')),[]);
-assert.equal(villainKinds3D(params('villains=all')).length,7);
+assert.equal(villainKinds3D(params('villains=all')).length,8);
 assert.deepEqual(villainKinds3D(params('villains=lateFee,nope,groupChat')),['lateFee','groupChat']);
-for (const kind of VILLAINS_3D.all) {
-  assert.ok(OFFICE[kind],'no gameplay data for '+kind);
+const visitors=['leafPile','gutterClog','lawnMower','taxNotice','haggler'];
+for (const kind of visitors) assert(!VILLAINS_3D.on.includes(kind));
+assert(VILLAINS_3D.on.includes('partyGuest'));
+for (const kind of [...VILLAINS_3D.all,...visitors]) {
+  assert.ok((visitors.includes(kind)?ENEMIES:OFFICE)[kind],'no gameplay data for '+kind);
   for (const [tier,tris,tex,bytes] of [['phone',1000,512,150000],['high',4000,1024,400000]]) {
     const glb=fs.readFileSync(__dirname+'/../models/villains/'+tier+'/'+kind+'.glb');
     const json=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)));
@@ -37,7 +42,19 @@ for (const kind of VILLAINS_3D.all) {
       assert.ok(w>=0 && w<=1);
       parts.add(glb.readFloatLE(offset+i*8));
     }
-    const groups={calendarInvite:[0,1,2,3,4,5,6],backTwinge:[0,3,4],officeGossip:[0,1,2,3,4,5],
+    if(kind==='lawnMower'){
+      // Rotating tire faces must never share vertices with a fixed fender.
+      const index=json.accessors[p.indices];
+      assert.equal(index.componentType,5123);
+      const start=28+glb.readUInt32LE(12)+json.bufferViews[index.bufferView].byteOffset;
+      const axle=i=>glb.readFloatLE(offset+8*glb.readUInt16LE(start+2*i));
+      for(let i=0;i<index.count;i+=3){
+        const face=[axle(i),axle(i+1),axle(i+2)];
+        if(face.includes(1)||face.includes(2))assert.equal(new Set(face).size,1);
+      }
+    }
+    const groups={leafPile:[0,1,2,5,6],gutterClog:[0,1,2,5],lawnMower:[0,1,2,5],
+      haggler:[0,1,2,3,4,5],partyGuest:[0,1,2,3,4,5],calendarInvite:[0,1,2,3,4,5,6],backTwinge:[0,3,4],officeGossip:[0,1,2,3,4,5],
       threeAmThought:[0,5,6],groupChat:[0,1,2,5,6]};
     assert.deepEqual(parts,new Set(groups[kind]||[0,1,2,3,4]),kind+' '+tier);
     // A JPEG's size sits in its SOF marker.

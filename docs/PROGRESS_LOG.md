@@ -3233,3 +3233,9 @@ Local build 441 on codex/swarm-redesign. Medical Bill uses a baked texture, a di
 - Added the other nine textured Office regulars in both quality tiers to the local swarm review branch. Each uses one instanced mesh with matching shadow motion.
 - Kept Blender rigs, private masters, the offline 3D viewer and the staged review wave in studio/3d/Workshop/swarm-03.
 - Ran the 13 Office checks and exercised the title, live quality switching and 300 mixed enemies per tier in desktop Chrome. Physical phone testing remains open. No publish.
+
+## 2026-12-19 · Party Line · 2.55.25 build 443 (Codex)
+
+- Completed the remaining six textured miniatures in both quality tiers. Blender sources, skinned clips and the viewer live under studio/3d/Workshop/swarm-04.
+- Installed the party guest in the Holiday Party encounter. Kept the other five in a separate local 3D preview using their source stats. No regular wave or 2D changes.
+- Checked the 13 Office test scripts, Blender files, skinned animation loops, quality swap, Holiday Party and 300 mixed enemies in desktop Chrome. Physical device performance still needs review.

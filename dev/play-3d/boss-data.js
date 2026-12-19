@@ -130,7 +130,7 @@ OFFICE.bosses={ // Rami: tweak boss numbers here
 };
 // Read by run.js (damage, names, death lines) like any office enemy.
 for (const k of OFFICE.bosses.built) OFFICE[k]={...OFFICE.bosses[k],tint:0xffffff,size:52};
-// The Holiday Party's dancers: ordinary Bills in party colours (2D partyGuest also borrows the Bill art).
+// The Holiday Party's dancers: stitched sweater puppets (2D partyGuest still borrows the Bill art).
 OFFICE.partyGuest={name:'Conga Coworker',label:'',speed:62,hp:8,damage:1,size:34,tint:0x83a89a};
 OFFICE.deaths.performanceReview=["Did not meet expectations in Q3.","Placed on a Performance Improvement Plan.",
   "Asked 'Where do you see yourself in 5 years?' and blanked.","Scheduled for a 'quick sync' with HR and never returned.",

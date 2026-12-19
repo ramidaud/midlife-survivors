@@ -862,3 +862,7 @@ The ordinary Bill is a dog-eared stack of invoices wearing a stitched envelope. 
 ## Dec 19 · The Office regulars (Codex)
 
 All ten regular enemies now use the miniature look in the local 3D Office. Calendar Invite flutters paper wings, Back Twinge leads with a boxing glove and 3 AM Thought drifts under a knitted nightcap. Group Chat's buttons bob as it types. The design sheet names Reply-All Chain and Math Homework map to the existing officeGossip and mathWorksheet slots. Wave timing, hitboxes, combat and event names stay intact.
+
+## Dec 19 · Party Line (Codex)
+
+Conga Coworker wears a red diamond-pattern sweater and a striped party hat. The dancers kick in sequence while the Holiday Party leads them around the room. Formation, shielding and damage are unchanged. The 3D workshop preview also includes four Maple Hollow characters and the Bargain Hunter from Clean Out Your Desk. The ordinary Office waves stay the same.

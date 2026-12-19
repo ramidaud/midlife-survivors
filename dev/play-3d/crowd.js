@@ -70,7 +70,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
   group.add(billMesh,phoneMesh,donutMesh);
   if (reactions) reactions.bind(group.children);
   scene.add(group);
-  // The other seven office villains, one textured draw per type (villains.js). Kept outside group,
+  // The other office villains and party guests, one textured draw per type (villains.js). Kept outside group,
   // whose children the title, opening and reactions code index as Bill, phone and donut.
   const villains=models.villains ? createVillainCrowd(room,models.villains,capacity) : null;
   const M=OFFICE.phoneMotion;
@@ -158,7 +158,8 @@ window.createCrowd = function(room, models, hero, bills, effects) {
         b.face+=T.MathUtils.clamp(turn*blend,-limit,limit);
       }
       const travel=mx*Math.sin(b.face)+mz*Math.cos(b.face);
-      const period=phone ? phoneScale*(b.charge?M.dashCycle:M.creepCycle) : cycle;
+      const period=b.kind==='lawnMower' ? 2*Math.PI*.137*BILL_H :
+        phone ? phoneScale*(b.charge?M.dashCycle:M.creepCycle) : cycle;
       if (!b.ringing) b.phase=(b.phase+(phone?Math.max(0,travel):travel)/(period*b.size))%1;
       if (b.kind==='snackAttack') {
         const d2=hx*hx+hz*hz;

@@ -626,3 +626,8 @@ Build 441 brings Medical Bill into the local Office. Check the eyes and paper si
 
 - [x] Extend Medical Bill’s stitched miniature treatment to the other nine regular Office enemies on the local review branch.
 - [ ] Check crowded waves, memory and the readability of Late Fee and Back Twinge in profile on a physical phone.
+
+## Dec 19 · Party Line (Codex)
+
+- [x] Finish the six remaining character models, test them together in a staged Office wave and use Conga Coworker in the 3D Holiday Party.
+- [ ] Check the party line on a physical phone. Keep the Maple Hollow and Clean Out Your Desk models available for those modes' future 3D work.

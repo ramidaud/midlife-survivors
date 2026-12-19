@@ -1180,3 +1180,11 @@ Source, skinned exports, captures and a local launcher live under studio/3d/Work
 Local review on codex/swarm-redesign. Nine regular Office types join Medical Bill. The seven villain batches use character-specific weights. Phone and donut now use textured materials, with UVs separate from their limb data. Their opening puppets, reaction shader and quality switch follow that change. The game files total 1.30 MB for the nine on Phone and 3.52 MB on High. No gameplay data changed.
 
 Open studio/3d/Workshop/swarm-03/Office Swarm.html for the animated viewer or use Play Office Swarm.command on port 4877 for a local staged start. To check the normal game, use dev/play-3d/?nostats=1&save=fresh&title=0&intro=0&q=phone or q=high. Add meter=1&bills=300&age=60 for a crowded wave. Desktop Chrome passed both settings. Check silhouettes and performance on a real phone before release. The other six designs remain at the concept stage.
+
+## 2026-12-19 · Party Line · 2.55.25 (Codex)
+
+Local branch codex/swarm-redesign. All sixteen concepts now have Phone and High versions. The 3D Office loads partyGuest by default. The local preview adds leafPile, gutterClog, lawnMower, taxNotice and haggler through studio/3d/Workshop/swarm-04/build/review.js. This keeps the five models out of normal Office downloads. The Maple Hollow and Clean Out Your Desk modes themselves remain 2D.
+
+Open The Last Six.html in that workshop folder for the offline viewer. Play The Last Six.command starts the staged wave on port 4878. Test the normal boss via dev/play-3d/?boss=holidayParty&save=fresh&nostats=1&title=0&intro=0 and check the line with q=phone and q=high. For the preview stress test add extraReview=1&meter=1&bills=300 on port 4878 without the boss parameter. The GLBs total 0.87 MB on Phone and 2.34 MB on High across the six. All twelve are single-mesh game assets. Editable Blender files, private source files and skinned exports stay outside Git.
+
+The local art branch and origin/main have separate build 442 entries. Reconcile the changelog and build numbers when integrating. No merge or public release.

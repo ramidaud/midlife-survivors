@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.24",
-  displayVersion: "V. 2.55.24",
+  version: "2.55.25",
+  displayVersion: "V. 2.55.25",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 442,
+  build: 443,
   changelog: [
+    {
+      ver: "V. 2.55.25", date: "Dec 19, 2026", title: "Party Line", where: "3D office",
+      teaser: "The Holiday Party has a new dress code.",
+      highlights: ["Conga Coworkers wear knitted sweaters and striped hats. Watch the kicks travel down the line."]
+    },
     {
       ver: "V. 2.55.24", date: "Dec 19, 2026", title: "Reply All", where: "3D office",
       teaser: "Nine more little troublemakers have clocked in.",
