@@ -618,16 +618,24 @@ The Office review is ready for Phone testing. Check the seven villain silhouette
 
 Build 440 brings three coworkers to the 3D office. Include a walk between their rooms in the next iPhone pass to check streaming and memory.
 
-## Dec 19 · Collection Day (Codex)
+## 2026-12-19 · Moving Day · 2.55.23 (Codex)
 
-Build 441 brings Medical Bill into the local Office. Check the eyes and paper silhouette at normal zoom and profile a packed wave on a physical phone before extending this treatment to the other enemies.
+The Reorg is the first staged boss. All Hands is next in encounter order.
 
-## Dec 19 · Reply All (Codex)
+## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
 
-- [x] Extend Medical Bill’s stitched miniature treatment to the other nine regular Office enemies on the local review branch.
-- [ ] Check crowded waves, memory and the readability of Late Fee and Back Twinge in profile on a physical phone.
+All Hands joins The Reorg as a staged boss. Gold Watch is next.
 
-## Dec 19 · Party Line (Codex)
+## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
 
-- [x] Finish the six remaining character models, test them together in a staged Office wave and use Conga Coworker in the 3D Holiday Party.
-- [ ] Check the party line on a physical phone. Keep the Maple Hollow and Clean Out Your Desk models available for those modes' future 3D work.
+The Gold Watch joins the staged bosses. Performance Review is next.
+
+## 2026-12-19 · Under Review · 2.55.26 (Codex)
+
+Performance Review joins reception. New Boss and Holiday Party still need staging.
+
+## Dec 19 · Small Trouble (Codex)
+
+- [x] Give the ten regular Office enemies and the Holiday Party conga line their new miniature look in both quality tiers.
+- [x] Stage all sixteen characters across two optional opening waves. Keep four Maple Hollow characters and Bargain Hunter available for their future 3D modes.
+- [ ] Check crowded waves, memory, the party line and the silhouettes of Late Fee and Back Twinge on a physical phone.

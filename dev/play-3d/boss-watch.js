@@ -283,16 +283,19 @@
       window.goldWatchBeat=true;
     }
     clock.t+=dt;
+    if(rig.mechanical)ctx.timepiece.battle(dt,a,clock.t);
     rig.mixer.update(dt);
     rig.root.position.set(b.x,0,b.z);
     return clock.t<clock.len;
   }
   function end() {
+    document.body.classList.remove('watch-fight');
     ended=true; hide(); gears.length=0;
     b.unbeatable=false; b.wind=null;
     for (const m of all) {room.scene.remove(m); m.geometry.dispose(); m.material.dispose();}
     for (const t of [handTex,dialTex,dotTex,gearTex]) t.dispose();
   }
+  document.body.classList.add('watch-fight');
   a.state='float';
   return {think,tick,end,clockOut,get phase(){return phase;},get hits(){return hits;},get gears(){return gears.length;},
     get attack(){return a.state==='float' ? null : a.kind;},

@@ -18,7 +18,7 @@ window.villainKinds3D = function(params) {
 window.loadVillains3D = async function(loader, kinds, q) {
   const tier = q === 'high' ? 'high' : 'phone', out = {};
   await Promise.all(kinds.map(async kind => {
-    const glb = await loader.loadAsync('models/villains/' + tier + '/' + kind + '.glb?v=443');
+    const glb = await loader.loadAsync('models/villains/' + tier + '/' + kind + '.glb?v=445');
     const mesh = glb.scene.getObjectByProperty('isMesh', true);
     mesh.geometry.userData.kind = kind;
     const box = new THREE.Box3().setFromBufferAttribute(mesh.geometry.attributes.position);

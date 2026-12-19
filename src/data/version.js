@@ -2,26 +2,37 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.25",
-  displayVersion: "V. 2.55.25",
+  version: "2.55.27",
+  displayVersion: "V. 2.55.27",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 443,
+  build: 445,
   changelog: [
     {
-      ver: "V. 2.55.25", date: "Dec 19, 2026", title: "Party Line", where: "3D office",
-      teaser: "The Holiday Party has a new dress code.",
-      highlights: ["Conga Coworkers wear knitted sweaters and striped hats. Watch the kicks travel down the line."]
+      ver: "V. 2.55.27", date: "Dec 19, 2026", title: "Small Trouble", where: "3D office",
+      teaser: "Medical Bill brought nine friends. They all want a word.",
+      highlights: ["Look for stitched seams, paper wings and a boxing glove on the ten little troublemakers chasing you through the Office.",
+        "The Holiday Party conga line has new dancers in red sweaters and striped hats."]
     },
     {
-      ver: "V. 2.55.24", date: "Dec 19, 2026", title: "Reply All", where: "3D office",
-      teaser: "Nine more little troublemakers have clocked in.",
-      highlights: ["Calendar Invite flaps its paper wings. Group Chat has 99 unread messages. The donut is still hungry."]
+      ver: "V. 2.55.26", date: "Dec 19, 2026", title: "Under Review", where: "3D office",
+      teaser: "Your review is in.",
+      highlights: ["Watch the Performance Review stamp paperwork at reception. At age 45, he rings the bell and comes over the counter."]
     },
     {
-      ver: "V. 2.55.23", date: "Dec 19, 2026", title: "Collection Day", where: "3D office",
-      teaser: "Your medical bill has learned to walk.",
-      highlights: ["Look for a crooked grin, a stitched envelope and a receipt clipped to his back. His shoes are faster than the mail."]
+      ver: "V. 2.55.25", date: "Dec 19, 2026", title: "Four Ticks", where: "3D office",
+      teaser: "The retirement gift is awake.",
+      highlights: ["Visit the executive desk before retirement. The Gold Watch reels in a brass key, opens its eyes and comes after you."]
+    },
+    {
+      ver: "V. 2.55.24", date: "Dec 19, 2026", title: "Any Questions?", where: "3D office",
+      teaser: "He pauses for applause. The chairs remain silent.",
+      highlights: ["Catch All Hands rehearsing in the conference room. When the Q&A starts, step out of the spotlight before the red ring fills."]
+    },
+    {
+      ver: "V. 2.55.23", date: "Dec 19, 2026", title: "Moving Day", where: "3D office",
+      teaser: "He moved your desk. Then he moved it back.",
+      highlights: ["Catch The Reorg rearranging a miniature office in the server room before he comes for the full-size desks."]
     },
     {
       ver: "V. 2.55.22", date: "Dec 19, 2026", title: "Office Hours", where: "3D office",

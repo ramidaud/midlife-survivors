@@ -2377,8 +2377,21 @@ window.createOffice = function(stage, quality) {
           chunk.add(wrap);p.smash.views.push(wrap);(p.smash.rigs ||= []).push(rig);
           continue;
         }
-        const batch=p.smash?makeMerger(painted.material):merge;
-        const tile = painted.nodes.get(paintedKey(p));
+        const reception=p.key==='reception_counter'&&p.x===4.9&&p.z===-6.22;
+        const batch=p.smash||reception?makeMerger(painted.material):merge;
+        let tile = painted.nodes.get(paintedKey(p));
+        // Clear the telephone, pens, writing mat and loose accessories under the presentation case.
+        if(tile && p.key==='executive_desk' && urlParams.get('bosses')!=='0'){
+          // Generated from connected components of these two kit meshes by trim.py.
+          const cuts={
+            1584:[[168,432],[540,576],[684,720],[864,900],[1368,1440],[1548,1584]],
+            15504:[[0,36],[492,756],[2700,3804],[3912,4236],[4512,4788],[10896,11496],[13956,14280],[14556,15192],[15468,15504]]
+          }[tile.geometry.index.count];
+          if(cuts){
+            tile=tile.clone();const g=tile.geometry=tile.geometry.clone();
+            g.setIndex(Array.from(g.index.array).filter((_,i)=>!cuts.some(([a,b])=>i>=a&&i<b)));
+          }
+        }
         if (tile) {
           if (p.key === 'visitor_chair') {
             // Fit the kit 1 swivel chair into the original 0.58 x 0.88 x 0.54 visitor seat.
@@ -2400,7 +2413,11 @@ window.createOffice = function(stage, quality) {
           addProceduralProp(batch, p, m);
         }
         }
-        if(p.smash){
+        if(reception){
+          const old=batch.finalize().group;
+          (scene.userData.reception ||= []).push(old);
+          chunk.add(old);
+        }else if(p.smash){
           const part=batch.finalize().group;
           part.scale.y=p.smash.open?.08:p.smash.hp<=BREAKABLES.props[p.smash.id].hp/2?.72:1;
           part.userData.bounds=new T.Box3().setFromObject(part);

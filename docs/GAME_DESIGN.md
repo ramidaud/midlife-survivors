@@ -855,14 +855,30 @@ All seven modeled villains use their own appearances by default. The paper ring 
 
 Inez types in the bullpen. Walt snores at a conference room side table. Dee checks the guest list and splits a plate in the break room. They are background coworkers with furniture collision and no combat role. The four heroes and the two interns keep their roles.
 
+## 2026-12-19 · Moving Day · 2.55.23 (Codex)
+
+The Reorg plans at his server room cart until the age 56 encounter reaches the front of the queue. He is harmless before activation. Distant fights use the usual entry.
+
+## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
+
+All Hands rehearses beside the conference table until his age 60 turn in the boss queue. At half health, every third slide calls for questions. Step out before the ring fills.
+
+## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
+
+The Gold Watch reels a key toward the presentation box on the executive desk. The retirement queue triggers the lift and the existing survival fight. The hands settle at five.
+
+## 2026-12-19 · Under Review · 2.55.26 (Codex)
+
+At 45 Performance Review leaves the stamp at reception, vaults the desk and starts his charge and paperwork pattern. Distant encounters use normal placement.
+
 ## Dec 19 · Medical Bill (Codex)
 
 The ordinary Bill is a dog-eared stack of invoices wearing a stitched envelope. His eyes glance sideways, his arms counter-swing and the loose receipt rides on his back. Bills keep the same health, damage, collision and chase speed. An overdue Bill still splits into distinct Late Fees.
 
 ## Dec 19 · The Office regulars (Codex)
 
-All ten regular enemies now use the miniature look in the local 3D Office. Calendar Invite flutters paper wings, Back Twinge leads with a boxing glove and 3 AM Thought drifts under a knitted nightcap. Group Chat's buttons bob as it types. The design sheet names Reply-All Chain and Math Homework map to the existing officeGossip and mathWorksheet slots. Wave timing, hitboxes, combat and event names stay intact.
+All ten regular enemies now use the miniature look in the 3D Office. Calendar Invite flutters paper wings, Back Twinge leads with a boxing glove and 3 AM Thought drifts under a knitted nightcap. Group Chat's buttons bob as it types. The design sheet names Reply-All Chain and Math Homework map to the existing officeGossip and mathWorksheet slots. Wave timing, hitboxes, combat and event names stay intact.
 
 ## Dec 19 · Party Line (Codex)
 
-Conga Coworker wears a red diamond-pattern sweater and a striped party hat. The dancers kick in sequence while the Holiday Party leads them around the room. Formation, shielding and damage are unchanged. The 3D workshop preview also includes four Maple Hollow characters and the Bargain Hunter from Clean Out Your Desk. The ordinary Office waves stay the same.
+Conga Coworker wears a red diamond-pattern sweater and a striped party hat. The dancers kick in sequence while the Holiday Party leads them around the room. Formation, shielding and damage are unchanged. The 3D guests preview also includes four Maple Hollow characters and the Bargain Hunter from Clean Out Your Desk. The ordinary Office waves stay the same.

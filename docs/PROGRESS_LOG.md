@@ -3224,18 +3224,24 @@ The review branch enables seven villain models, batches the health strip and rin
 
 Inez, Walt and Dee now play their Blender performances near their own workstations. Build 440 streams nearby scenes during gameplay. Chrome at 390×844 showed 44/35/47 draws for Inez/Walt/Dee and 0.4 ms median simulation time. High at 1100×760 showed 53/51/54 and 0.4/0.4/0.5 ms. The busy Phone sample with 150 Bills showed 48 draws and 0.5 ms median simulation over 60 frames. No console errors or title-time cast requests. Physical phone performance remains unmeasured.
 
-## 2026-12-19 · Collection Day · 2.55.23 (Codex)
+## 2026-12-19 · Moving Day · 2.55.23 (Codex)
 
-Local build 441 on codex/swarm-redesign. Medical Bill uses a baked texture, a distance-driven walk and the existing hit and fold reactions. Tested gameplay, the title cast, classic fallback and a 300-Bill stress run on each quality setting in desktop Chrome. Phone refers to the mobile viewport and model tier. Physical phone performance is unverified. The local review server adds three nearby Bills and a close camera only when billReview=1.
+Build 441 adds The Reorg, his miniature office and the transition to the existing desk fight. The close lens is limited to fresh, no-stats studio visits.
 
-## 2026-12-19 · Reply All · 2.55.24 build 442 (Codex)
+## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
 
-- Added the other nine textured Office regulars in both quality tiers to the local swarm review branch. Each uses one instanced mesh with matching shadow motion.
-- Kept Blender rigs, private masters, the offline 3D viewer and the staged review wave in studio/3d/Workshop/swarm-03.
-- Ran the 13 Office checks and exercised the title, live quality switching and 300 mixed enemies per tier in desktop Chrome. Physical phone testing remains open. No publish.
+Build 442 adds the conference rehearsal, lectern and screen, updated Phone and High models and Q&A cues. The regular queue and damage are unchanged.
 
-## 2026-12-19 · Party Line · 2.55.25 build 443 (Codex)
+## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
 
-- Completed the remaining six textured miniatures in both quality tiers. Blender sources, skinned clips and the viewer live under studio/3d/Workshop/swarm-04.
-- Installed the party guest in the Holiday Party encounter. Kept the other five in a separate local 3D preview using their source stats. No regular wave or 2D changes.
-- Checked the 13 Office test scripts, Blender files, skinned animation loops, quality swap, Holiday Party and 300 mixed enemies in desktop Chrome. Physical device performance still needs review.
+Build 443 adds the Gold Watch, the desk presentation and the flight into combat. Away from the executive floor the encounter uses normal placement.
+
+## 2026-12-19 · Under Review · 2.55.26 (Codex)
+
+Build 444 adds the lobby staging, Phone and High models and combat poses for Performance Review.
+
+## 2026-12-19 · Small Trouble · 2.55.27 build 445 (Codex)
+
+- Combined the three local art previews with the four latest boss updates. Medical Bill, nine fellow regulars and the Holiday Party dancers now use textured, animated miniatures in the 3D Office.
+- Added two optional studio starts for all sixteen designs. Five visitors load only for the guests preview. The normal waves, combat rules and 2D modes are unchanged.
+- All 13 Office checks passed. Headless Chrome covered both lineups, the title, Holiday Party, quality switching and 300 enemies. Across 60 sampled stress frames the phone viewport had median 46 draw calls and 1.6 ms JS, desktop 35 calls and 1.9 ms JS. Physical phone testing remains open.
