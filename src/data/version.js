@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.21",
-  displayVersion: "V. 2.55.21",
-  lastUpdated: "Dec 18, 2026",
+  version: "2.55.22",
+  displayVersion: "V. 2.55.22",
+  lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 439,
+  build: 440,
   changelog: [
+    {
+      ver: "V. 2.55.22", date: "Dec 19, 2026", title: "Office Hours", where: "3D office",
+      teaser: "Three coworkers. One of them is awake on purpose.",
+      highlights: ["Inez types in the bullpen, Walt sleeps through a meeting, and Dee is one paper plate short in the break room."]
+    },
     {
       ver: "V. 2.55.21", date: "Dec 18, 2026", title: "Raise a Mug", where: "3D office",
       teaser: "A toast to your promotion.",

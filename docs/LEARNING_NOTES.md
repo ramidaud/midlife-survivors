@@ -1032,3 +1032,7 @@ The old drink visibility list covered sips, toasts and two tasks. Reuse each sip
 ## 2026-12-18 · Office review · 2.55.20 (Codex)
 
 A zero pay stub did not reproduce. Pause and results agreed at 11 on Phone and 10 on High when no further kills occurred between them. The count survives a checkpoint and the yearly points taper.
+
+## Dec 19 · Office cast (Codex)
+
+The three cast/*.bin files contain gzip-compressed Blender buffers. JSON offsets refer to the decompressed bytes. Each body frame stores signed 16-bit component changes from its predecessor after the first absolute pose. The decoder reverses this in place. This keeps the original quantized poses and trims the full cast to about 11 MiB including textures. The source and encoder live locally in studio/office21/play22 and studio/office21/release22.nosync. Use ?coworkers=0 for the original furniture or ?visit=Inez, ?visit=Walt or ?visit=Dee with title=0, save=fresh, gates=open and nostats=1 for a nearby start.
