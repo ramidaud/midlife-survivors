@@ -850,3 +850,7 @@ Each playable hero carries their own drink while standing, walking, jogging or s
 ## 2026-12-18 · Office review · 2.55.20 (Codex)
 
 All seven modeled villains use their own appearances by default. The paper ring marks the hero. Health turns red below 35% and hides two seconds after recovery. The sage level bar pulses at 85% XP. Late Fees still do not count as Bills paid.
+
+## Office Hours · Dec 19 (Codex)
+
+Inez types in the bullpen. Walt snores at a conference room side table. Dee checks the guest list and splits a plate in the break room. They are background coworkers with furniture collision and no combat role. The four heroes and the two interns keep their roles.

@@ -1,0 +1,110 @@
+// Office cast. Each scene uses its own Blender timeline at twelve poses per second.
+(()=>{
+'use strict';
+if(!window.DecompressionStream || new URLSearchParams(location.search).get('coworkers')==='0')return;
+const stations=[
+ {name:'Inez',x:20.4,z:-5.68,size:2.02,spawn:[20.21,-3.9]},
+ {name:'Walt',x:40.30,z:27.04,size:1.92,spawn:[40.45,28.49]},
+ {name:'Dee',x:-28.4,z:2.85,size:1.91,spawn:[-28.32,4.52]}
+];
+function installCast(scene){
+ const T=THREE, loader=new T.TextureLoader(), clock={time:0};
+ async function load(station){
+  const url='cast/'+station.name;
+  async function fetchOK(path){const r=await fetch(path);if(!r.ok)throw Error(path);return r}
+  const [{frames,parts},buffer]=await Promise.all([
+   fetchOK(url+'.json').then(r=>r.json()),
+   fetchOK(url+'.bin').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+  ]);
+  const maps=new Map();
+  await Promise.all([...new Set(parts.map(p=>p.tex).filter(Boolean))].map(async tex=>{
+   maps.set(tex,await loader.loadAsync(url+tex+'.jpg'));
+  }));
+  const root=new T.Group();root.visible=false;root.name=station.name;root.rotation.x=-Math.PI/2;
+  root.position.set(station.x,0,station.z);root.scale.setScalar(station.size);
+  const jobs=[],batches=new Map();
+  for(const p of parts){
+   for(const k of ['v','n','uv','idx','tr','weights','cache','morph'])if(p[k]){
+    const A=k==='idx'?Uint32Array:k==='cache'?Int16Array:Float32Array;
+    p[k]=new A(buffer,...p[k]);
+   }
+   // Each signed 16-bit body pose after the first stores the change from the preceding pose.
+   if(p.cache){
+    const stride=p.cache.length/frames;
+    for(let i=stride;i<p.cache.length;i++)p.cache[i]+=p.cache[i-stride];
+   }
+   const key=p.kind+p.tex+(p.tr.length>16?'moving':'fixed');
+   if(!batches.has(key))batches.set(key,[]);
+   batches.get(key).push(p);
+  }
+  for(const [key,list] of batches){
+   const count=list.reduce((s,p)=>s+p.v.length,0),g=new T.BufferGeometry();
+   const pos=new Float32Array(count),normal=new Float32Array(count),rgb=new Float32Array(count),uv=new Float32Array(count/3*2);
+   const indices=[],updates=[];
+   let off=0;
+   for(const p of list){
+    const base=off,m=new T.Matrix4(),nm=new T.Matrix3();
+    const src=p.v.slice(),v=new T.BufferAttribute(pos.subarray(base,base+src.length),3);
+    const n=new T.BufferAttribute(normal.subarray(base,base+src.length),3);
+    for(const i of p.idx)indices.push(i+off/3);
+    for(let i=0;i<src.length;i+=3)rgb.set(p.rgb,base+i);
+    uv.set(p.uv,base/3*2);
+    function write(f){
+     m.fromArray(p.tr,p.tr.length>16?16*f:0);nm.getNormalMatrix(m);
+     if(p.cache){
+      for(let i=0,j=f*src.length;i<src.length;i++)src[i]=p.cache[j+i]/16384;
+     }else if(p.morph){
+      src.set(p.v);
+      for(let j=0;j<p.weights.length/frames;j++){
+       const w=p.weights[f*p.weights.length/frames+j];if(!w)continue;
+       for(let i=0,k=j*src.length;i<src.length;i++)src[i]+=w*p.morph[k+i];
+      }
+     }
+     v.array.set(src);v.applyMatrix4(m);n.array.set(p.n);n.applyNormalMatrix(nm);
+    }
+    write(0);if(p.cache||p.morph||p.tr.length>16)updates.push(write);
+    off+=src.length;
+   }
+   g.setIndex(indices);
+   for(const [k,a] of Object.entries({position:pos,normal,color:rgb,uv}))g.setAttribute(k,new T.BufferAttribute(a,k==='uv'?2:3));
+   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide});
+   if(station.name==='Dee'&&key==='propmoving')mat.emissive.setScalar(.16);
+   if(list[0].tex){
+    mat.map=maps.get(list[0].tex);
+    mat.emissiveMap=mat.map;mat.emissive.setScalar(list[0].tex==="desk" ? .58 : .23);mat.map.encoding=T.sRGBEncoding;mat.map.wrapS=mat.map.wrapT=T.RepeatWrapping;
+   }
+   const mesh=new T.Mesh(g,mat);mesh.name=key;mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
+   root.add(mesh);
+   if(updates.length)jobs.push(f=>{
+    for(const update of updates)update(f);
+    if(list[0].cache)g.computeVertexNormals();
+    g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;
+   });
+  }
+  scene.add(root);let last=-1;
+  return function(frame,hero){
+   root.visible=Math.hypot(hero.x-station.x,hero.z-station.z)<16;
+   if(!root.visible||last===frame%frames)return;
+   last=frame%frames;root.userData.pose=last+1;
+   for(const fn of jobs)fn(last);
+  }
+ }
+ // Never block the title or simulation on a background asset. Retry transient failures.
+ const actors=stations.map(station=>({station,next:0}));
+ return (dt,hero)=>{
+  clock.time+=dt;
+  for(const actor of actors){
+   const s=actor.station;
+   if(actor.tick)actor.tick(Math.floor(clock.time*12),hero);
+   else if(clock.time>=actor.next && Math.hypot(hero.x-s.x,hero.z-s.z)<16){
+    actor.next=Infinity;
+    load(s).then(tick=>{actor.tick=tick;}).catch(error=>{
+     console.warn('Coworker unavailable',s.name,error);
+     actor.next=clock.time+30;
+    });
+   }
+  }
+ };
+}
+window.officeCast={install:installCast,find:name=>stations.find(s=>s.name===name)};
+})();

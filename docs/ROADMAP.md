@@ -613,3 +613,7 @@ Review the drink carries, swipe cue and spotlight handoff on a physical phone. C
 ## 2026-12-18 · Office review · 2.55.20 (Codex)
 
 The Office review is ready for Phone testing. Check the seven villain silhouettes, floor marker, Life Dial and XP strip on hardware before release.
+
+## Dec 19 · Office cast (Codex)
+
+Build 440 brings three coworkers to the 3D office. Include a walk between their rooms in the next iPhone pass to check streaming and memory.

@@ -86,6 +86,7 @@ window.planCampus = function(layout, px) {
 
   // 4. Six age-gated doors (real closed blocking doors with overhead signs; ?gates=open unlocks all)
   const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+  const cast = !!window.officeCast;
   const forceOpen = params.get('gates') === 'open';
   for (const g of layout.gates || []) {
     const gx = (g.x + g.width / 2) / px;
@@ -175,6 +176,10 @@ window.planCampus = function(layout, px) {
   const specs = layout.assetSpecs || {};
   for (const p of layout.placements || []) {
     const mx = p.x / px, mz = p.y / px;
+    // The authored scenes include their own tables. Keep their collision footprints
+    // separate from breakable office furniture.
+    if(cast && p.id==='conference_table-162'){box(41.07,27.42,.76,.76,'prop');continue;}
+    if(cast && p.id==='table_round-104'){box(-28.4,3.595,1.14,1.14,'prop');continue;}
     const spec = specs[p.prop] || { solid: false, mount: 'floor', fp: [0, 0, 0] };
     const chunkId = ownerOf(mx, mz, p.district);
     const mount = p.mount || spec.mount || 'floor';
@@ -233,6 +238,13 @@ window.planCampus = function(layout, px) {
     });
   }
 
+  if(cast){
+    // Keep the row collision calculated above, replace only the rendered desk.
+    const bullpen=byId.bullpen;
+    if(bullpen)bullpen.desks=bullpen.desks.filter(d=>!(eq(d.x,20.4)&&eq(d.z,-5.2)));
+    box(-28.4,2.97,.82,.84,'coworker');
+    box(40.30,27.02,.88,.87,'coworker');
+  }
   // 7. Signature architectural additions requested for each district:
   // Lobby Reception Desk (from officeLoop.workstations 'reception' at x=392, y=-498)
   addProp('lobby', 'reception_counter', 4.90, -6.22, 3.60, 0.90, 0, 0, 1.12, { tall: false });

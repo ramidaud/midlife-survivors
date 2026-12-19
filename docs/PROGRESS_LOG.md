@@ -3219,3 +3219,7 @@ Build 437 removes the fixed practice delay from normal startup. In local Chrome 
 ## 2026-12-18 · Office review · 2.55.20 (Codex)
 
 The review branch enables seven villain models, batches the health strip and ring with floor effects, checks paid totals, separates dial labels and enlarges XP. Compare screenshots under dev/play-3d/qa-review-quick-wins.
+
+## 2026-12-19 · Office Hours · 2.55.22 (Codex)
+
+Inez, Walt and Dee now play their Blender performances near their own workstations. Build 440 streams nearby scenes during gameplay. Chrome at 390×844 showed 44/35/47 draws for Inez/Walt/Dee and 0.4 ms median simulation time. High at 1100×760 showed 53/51/54 and 0.4/0.4/0.5 ms. The busy Phone sample with 150 Bills showed 48 draws and 0.5 ms median simulation over 60 frames. No console errors or title-time cast requests. Physical phone performance remains unmeasured.

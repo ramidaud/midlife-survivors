@@ -9,6 +9,8 @@
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
   const start=campusStart(params);
+  const visit=window.officeCast?.find(params.get('visit'));
+  if(visit)[start.x,start.z]=visit.spawn;
   const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches;
   let quality=['phone','high'].includes(params.get('q')) ? params.get('q') :
     prefs.quality || (touch || innerWidth<1024 ? 'phone' : 'high');
@@ -33,6 +35,7 @@
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   look.setTilt(prefs.tilt);
   const {scene,camera,renderer,bounds}=room;
+  const tickCoworkers=window.officeCast?.install(scene);
   const loader=new T.GLTFLoader();
   const crowdModels=new Map(), villainKinds=villainKinds3D(params);
   async function loadCrowd(q) {
@@ -870,6 +873,7 @@
       const dt=Math.min(timing.maxStep,ms/1000);
       ui.poll();
       const active=ui.running;
+      if(active)tickCoworkers?.(dt,hero);
       // Power-up slow motion runs the whole world's clock slower for a moment.
       if (active) {const k=power.scale()*bosses.scale();power.tick(dt,hero);simulate(dt*k,ms/1000*k);}
       else if (!ui.animate(dt)) {
