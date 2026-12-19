@@ -1160,3 +1160,7 @@ Local codex/spotlight-carry branch from #192. Test dev/play-3d/?nostats=1&save=f
 ## 2026-12-19 · Moving Day · 2.55.23 (Codex)
 
 Studio 24. Sources in studio/office21/reorg24.nosync. Test dev/play-3d/?studio=reorg&boss=theReorg&title=0&gates=open&save=fresh&nostats=1&tilt=0. The executive window experiment stays local.
+
+## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
+
+Studio 25 and 26 sources in studio/office21. Review dev/play-3d/?studio=hands&boss=allHands&title=0&gates=open&save=fresh&nostats=1&tilt=0. The half-health drill stays local.

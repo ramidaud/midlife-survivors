@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.23",
-  displayVersion: "V. 2.55.23",
+  version: "2.55.24",
+  displayVersion: "V. 2.55.24",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 441,
+  build: 442,
   changelog: [
+    {
+      ver: "V. 2.55.24", date: "Dec 19, 2026", title: "Any Questions?", where: "3D office",
+      teaser: "He pauses for applause. The chairs remain silent.",
+      highlights: ["Catch All Hands rehearsing in the conference room. When the Q&A starts, step out of the spotlight before the red ring fills."]
+    },
     {
       ver: "V. 2.55.23", date: "Dec 19, 2026", title: "Moving Day", where: "3D office",
       teaser: "He moved your desk. Then he moved it back.",

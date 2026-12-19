@@ -858,3 +858,7 @@ Inez types in the bullpen. Walt snores at a conference room side table. Dee chec
 ## 2026-12-19 · Moving Day · 2.55.23 (Codex)
 
 The Reorg plans at his server room cart until the age 56 encounter reaches the front of the queue. He is harmless before activation. Distant fights use the usual entry.
+
+## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
+
+All Hands rehearses beside the conference table until his age 60 turn in the boss queue. At half health, every third slide calls for questions. Step out before the ring fills.

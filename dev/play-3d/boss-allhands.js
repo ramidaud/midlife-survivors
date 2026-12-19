@@ -57,9 +57,18 @@
     g.lineWidth=w*.06; g.strokeStyle=C.ink; g.stroke();
     g.lineWidth=w*.035; g.strokeStyle=C.orange; g.beginPath(); g.arc(w/2,w/2,w*.4,0,Math.PI*2); g.stroke();
   });
-  const discTex=canvas(64,64,(g,w)=>{g.fillStyle=C.live; g.beginPath(); g.arc(w/2,w/2,w*.46,0,Math.PI*2); g.fill();});
-  const spots=[0,1].map(()=>({mesh:decal(plane(),spotTex),fill:decal(plane(),discTex),u:0,v:0,dwell:0,dimUntil:0}));
-  const all=[bars,barsLive,lineDash,lineLive,wedges,pieRing,...spots.flatMap(s=>[s.mesh,s.fill])];
+  // Keep the soft pool on the floor. Only the rim and time remaining cross furniture.
+  const rim=canvas(128,128,(g,w)=>{
+    g.beginPath();g.arc(w/2,w/2,w*.46,0,Math.PI*2);
+    g.strokeStyle=C.ink;g.lineWidth=w*.08;g.stroke();
+    g.strokeStyle=C.paper;g.lineWidth=w*.044;g.stroke();
+  });
+  const spots=[0,1].map(()=>({mesh:decal(plane(),spotTex),edge:decal(plane(),rim),fill:decal(new T.RingGeometry(.38,.48,64,1,Math.PI/2,Math.PI*2).rotateX(-Math.PI/2),null,0,C.live),u:0,v:0,dwell:0,dimUntil:0}));
+  for(const {edge,fill} of spots){
+    edge.material.depthTest=fill.material.depthTest=false;
+    edge.renderOrder=5;fill.renderOrder=6;
+  }
+  const all=[bars,barsLive,lineDash,lineLive,wedges,pieRing,...spots.flatMap(s=>[s.mesh,s.edge,s.fill])];
   const M=new T.Matrix4(), Qt=new T.Quaternion(), V=new T.Vector3(), SC=new T.Vector3(), UP=new T.Vector3(0,1,0);
   function put(im,i,u,v,ang,sx,sz) { // one instance on the floor at (u,v), turned ang (2D radians, u toward v)
     V.set(b0.x+toX(u,v)/pixels,.03,b0.z+toZ(u,v)/pixels); Qt.setFromAxisAngle(UP,ROT-ang); SC.set(sx,1,sz);
@@ -79,17 +88,19 @@
       g.fillStyle=C.teal; g.beginPath(); g.moveTo(w/2,h/2); g.arc(w/2,h/2,52,Math.PI*1.3,Math.PI*2); g.fill();}
     else if (k==='lineGraph') {g.strokeStyle=C.live; g.lineWidth=12; g.beginPath(); g.moveTo(34,h-30); g.lineTo(150,h-70); g.lineTo(206,36); g.stroke();
       g.fillStyle=C.live; g.beginPath(); g.moveTo(226,22); g.lineTo(190,30); g.lineTo(216,56); g.fill();}
-    else if (k==='qa') {g.fillStyle=C.orange; g.font='bold 96px Atkinson Hyperlegible, sans-serif'; g.textAlign='center'; g.fillText('?',w/2,h/2+34);}
+    else if (k==='qa') {g.fillStyle=C.ink; g.font='bold 116px Atkinson Hyperlegible, sans-serif'; g.textAlign='center'; g.fillText('?',w*.73,h/2+40);}
   });
   const scale=rig.root.scale.x;
-  Promise.all([prop('allHands-screen',scale),prop('allHands-lectern',scale)]).then(([screen,lectern])=>{
+  const furniture=ctx.conference?.combat(scale);
+  const props=furniture?Promise.resolve(furniture):Promise.all([prop('allHands-screen',scale),prop('allHands-lectern',scale)]);
+  props.then(([screen,lectern])=>{
     if (ended) return;
     stage.screen=screen; stage.lectern=lectern;
     if (screen && !screen.userData.icon) {
-      const g=new T.PlaneGeometry(1.9,1.12), m=new T.Mesh(g,new T.MeshBasicMaterial({map:icons.blank}));
-      m.position.set(0,1.62,.075); screen.add(m); screen.userData.icon=m;
+      const g=new T.PlaneGeometry(furniture?1.48:1.9,furniture ? .98 : 1.12), m=new T.Mesh(g,new T.MeshBasicMaterial({map:icons.blank}));
+      m.position.set(0,furniture?1.47:1.62,.075); screen.add(m); screen.userData.icon=m;
     }
-    if (screen) {stage.icon=screen.userData.icon; stage.icon.material.map=icons.blank; screen.visible=true;}
+    if (screen) {stage.icon=screen.userData.icon; stage.icon.material.map=icons[slide]||icons.blank; screen.visible=true;}
   });
   const look=new T.Vector3();
   function placeStage(planted) {
@@ -104,7 +115,8 @@
     if (lectern) {
       lectern.visible=planted && !b.dying;
       lectern.position.set(b.x+Math.sin(b.face)*A.props.lecternM,0,b.z+Math.cos(b.face)*A.props.lecternM);
-      lectern.rotation.y=b.face+Math.PI;
+      if(furniture)lectern.position.set(b.x,0,b.z);
+      lectern.rotation.y=b.face+(furniture?0:Math.PI);
     }
   }
   function showIcon(k) {if (stage.icon) stage.icon.material.map=icons[k];}
@@ -152,7 +164,8 @@
   function next(now) {
     const p2=boss.phase2;
     n++;
-    slide=n===1 ? 'barChart' : p2 && n%P2.qaEvery===0 ? 'qa' : SLIDES.filter(s=>s!==last)[Math.floor(Math.random()*2)];
+    const choices=SLIDES.filter(s=>s!==last);
+    slide=n===1 ? 'barChart' : p2 && n%P2.qaEvery===0 ? 'qa' : choices[Math.floor(Math.random()*choices.length)];
     last=slide;
     const K=A[slide]||{}, Sc=scaling();
     if (slide==='barChart') plan=planBars(K);
@@ -241,7 +254,10 @@
         const x=b0.x+toX(s.u,s.v)/pixels, z=b0.z+toZ(s.u,s.v)/pixels, size=Q.radius*2/pixels;
         s.mesh.visible=true; s.mesh.position.set(x,.03,z); s.mesh.scale.set(size,1,size); s.mesh.material.opacity=dim ? .25 : 1;
         const f=Math.min(1,s.dwell/Q.dwellMs);
-        s.fill.visible=f>0; s.fill.position.set(x,.032,z); s.fill.scale.set(size*.8*f,1,size*.8*f); s.fill.material.opacity=.55;
+        s.edge.visible=true;s.edge.position.copy(s.mesh.position);s.edge.scale.copy(s.mesh.scale);
+        s.edge.material.opacity=dim ? .24 : .94;
+        s.fill.visible=f>0;s.fill.position.copy(s.mesh.position);s.fill.scale.copy(s.mesh.scale);
+        s.fill.geometry.setDrawRange(0,6*Math.ceil(64*f));
         if (s.dwell>=Q.dwellMs) {
           s.dwell=0; s.dimUntil=now+Q.dimMs/1000; hit(Q.damage,{u:s.u,v:s.v,r:Q.radius});
           router.alarm({badge:'CALLED ON',text:Q.line},now,true);
@@ -254,15 +270,17 @@
   function tick() {placeStage(a.state!=='walk' && !!slide || (a.state==='walk' && Math.hypot(hero.x-b.x,hero.z-b.z)*pixels<=A.standPx*.8));}
   function down() {hide(); showIcon('blank'); downT=run.seconds;}
   function end() {
-    ended=true; hide();
+    document.body.classList.remove('conference-fight');
+    ctx.conference?.release();ended=true; hide();
     for (const m of [stage.screen,stage.lectern]) if (m) m.visible=false;
     for (const m of all) {room.scene.remove(m); m.material.dispose();}
     for (const g of [startGeo,midGeo,wedgeGeo,ringGeo]) g.dispose();
-    for (const s of spots) {s.mesh.geometry.dispose(); s.fill.geometry.dispose();}
-    for (const t of [dashTex,liveTex,dotTex,strokeTex,spotTex,discTex,wedges.material.map]) t.dispose();
+    for (const s of spots) {s.mesh.geometry.dispose();s.edge.geometry.dispose(); s.fill.geometry.dispose();}
+    for (const t of [dashTex,liveTex,dotTex,strokeTex,spotTex,rim,wedges.material.map]) t.dispose();
     if (stage.icon) stage.icon.material.map=icons.blank;
     for (const k of Object.keys(icons)) if (k!=='blank') icons[k].dispose();
   }
+  document.body.classList.add('conference-fight');
   a.state='walk';
   return {think,tick,down,end,get slide(){return slide;},get plan(){return plan;}};
 };
