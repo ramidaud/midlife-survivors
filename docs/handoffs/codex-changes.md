@@ -1160,3 +1160,7 @@ Local codex/spotlight-carry branch from #192. Test dev/play-3d/?nostats=1&save=f
 ## 2026-12-19 · Swarm character studies 01 (Codex)
 
 Local art review in studio/3d/Workshop/swarm-01. Sixteen editable Blender characters cover the ten Office swarm types, four Maple Hollow enemies, Bargain Hunter and a separate Conga Coworker proposal. Compare The swarm.jpg, Office comparison.jpg and company.png. The Blender scene and 32 single-mesh GLBs passed reimport checks. Motion, crowded gameplay and device performance are untested. Pending Rami’s art direction. No game assets or build changes.
+
+## 2026-12-19 · Swarm turnarounds 02 (Codex)
+
+Rami wants the visual designs settled before more modeling. The new 2D direction uses worn miniature materials, mischievous expressions and small jokes on the backs. Review studio/swarm-02-lookdev/output/pdf/Swarm Turnarounds.pdf or the sixteen PNGs in sheets. Eight profile revisions are included, with previous drawings kept in earlier. The game and Blender files are unchanged.
