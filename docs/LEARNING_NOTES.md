@@ -1048,3 +1048,7 @@ Separate the floor wash from the timer rim to keep warnings readable through fur
 ## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
 
 The mechanical actor shares its 84 poses between quality tiers. Phone uses normalized byte colors and normals, short indices and a lower segment count for the instanced chain.
+
+## 2026-12-19 · Under Review · 2.55.26 (Codex)
+
+Keep reception collision fixed. Swap the visible desk once the packed model is ready. Use separate pivots for forms, stamp, bell and clip.

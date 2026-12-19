@@ -3235,3 +3235,7 @@ Build 442 adds the conference rehearsal, lectern and screen, updated Phone and H
 ## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
 
 Build 443 adds the Gold Watch, the desk presentation and the flight into combat. Away from the executive floor the encounter uses normal placement.
+
+## 2026-12-19 · Under Review · 2.55.26 (Codex)
+
+Build 444 adds the lobby staging, Phone and High models and combat poses for Performance Review.
