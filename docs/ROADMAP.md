@@ -617,3 +617,7 @@ The Office review is ready for Phone testing. Check the seven villain silhouette
 ## Dec 19 · Office cast (Codex)
 
 Build 440 brings three coworkers to the 3D office. Include a walk between their rooms in the next iPhone pass to check streaming and memory.
+
+## 2026-12-19 · Moving Day · 2.55.23 (Codex)
+
+The Reorg is the first staged boss. All Hands is next in encounter order.

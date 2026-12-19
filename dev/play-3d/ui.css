@@ -433,3 +433,9 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 #kit .slot svg{width:21px;height:21px}
 #kit .passives .slot{color:var(--ms-ok)}
 @media(max-width:599px){.slots .slot{width:20px;height:20px}.slots{gap:3px}}
+
+/* Keep the director's face clear during the Studio 24 battle cue. */
+@media(min-width:55rem){
+  .cart-visit #hud:has(#bossbar:not([hidden])) .hud-row{height:0}
+  .cart-visit #bossbar,.cart-visit #alarm{max-width:46%}
+}

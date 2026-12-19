@@ -9,6 +9,8 @@
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
   const start=campusStart(params);
+  const studio=params.get('studio')==='reorg' && params.get('nostats')==='1' && params.get('save')==='fresh';
+  if(studio)Object.assign(start,{x:6.22,z:-23.55});
   const visit=window.officeCast?.find(params.get('visit'));
   if(visit)[start.x,start.z]=visit.spawn;
   const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches;
@@ -128,6 +130,19 @@
   const D={ratio:0, noEvents:false, blank:false}, empty=new T.Scene();
   let ui;
   let pickerDetail=false;
+  // Studio visit only. Ease back to the selected gameplay lens as soon as the
+  // player walks away or the director steps out from behind the cart.
+  const reorgVisit=studio && !params.has('zoom');
+  if(reorgVisit)document.body.classList.add('cart-visit');
+  let focus=reorgVisit?1:0, releasing=false;
+  function frameVisit(w,h){
+    const span=Math.max(3.95,3.48*Math.sqrt(w/h),3.02*Math.sqrt(h/w));
+    const fightSpan=Math.max(8.65,view[zoom]);
+    const unit=(fightSpan+(span-fightSpan)*focus)/Math.sqrt(w*h);
+    camera.right=w*unit/2;camera.left=-camera.right;
+    camera.top=h*unit/2;camera.bottom=-camera.top;
+    look.project();
+  }
   function resize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if (!w || !h) return;
@@ -148,11 +163,12 @@
     camera.top=h*unit/2; camera.bottom=-camera.top;
     ui?.invalidate();
     look.project(); // Diorama
+    if(reorgVisit)frameVisit(w,h);
   }
   function aim(dt) {
     // Project the four viewport corners onto the floor. Stop tracking at the walls,
     // yielding just enough at cutaway corners to keep Artie clear of the HUD.
-    const margin=S*(camera.right+camera.top/sin);
+    const margin=studio?0:S*(camera.right+camera.top/sin);
     const mx=Math.min(margin,(bounds.x1-bounds.x0)/2);
     const mz=Math.min(margin,(bounds.z1-bounds.z0)/2);
     const dx=clamp(hero.x,bounds.x0+mx,bounds.x1-mx)-hero.x;
@@ -165,7 +181,16 @@
     cx+=(hero.x+S*(side-depth)-cx)*k;
     cz+=(hero.z+S*(side+depth)-cz)*k;
     const y=body.hero*.44;
-    look.follow(cx,y,cz,sin,cos); // Diorama
+    if(reorgVisit){
+      const target=releasing?0:clamp(1-Math.hypot(hero.x-start.x,hero.z-start.z)/1.55,0,1);
+      if(focus!==target){
+        focus+=(target-focus)*(1-Math.exp(-dt/.31));
+        if(Math.abs(target-focus)<.0008)focus=target;
+        frameVisit(stage.clientWidth,stage.clientHeight);
+      }
+      const angle=elevation-focus*.24;
+      look.follow(cx+.32*focus,y+.21*focus,cz-.74*focus,Math.sin(angle),Math.cos(angle));
+    }else look.follow(cx,y,cz,sin,cos);
     room.updateSkyParallax(cx);
     room.follow(hero.x,hero.z);
   }
@@ -354,7 +379,7 @@
   });
   run.router.birthday=loot.birthday;
   // Step 13: the office bosses (bosses.js). They borrow a Bill slot, so weapons and the gift card drop just work.
-  const bosses=createBosses({room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve:career.achieve,params,test,
+  const bosses=createBosses({studio,room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve:career.achieve,params,test,
     getQuality:()=>quality,view:()=>({cx,cz}),
     // Stage C: a slide or a clock hand hits like a Bill would (same mercy window), with the attack's own damage.
     hurt:(kind,damage,source,reason='boss pattern',area)=>hero.mercy<=0 && ui.running && hurt({kind,source,reason,area,attackDamage:damage}),
@@ -463,6 +488,7 @@
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
+    if(studio && !bosses.active && !bosses.beaten.includes('theReorg'))return null;
     return run.spawnBill(cx,cz,visible,kind,x,z,spread);
   }
   function remove(list,i,pool) {
@@ -722,6 +748,7 @@
       return;
     }
     elapsed+=dt;
+    if(reorgVisit)releasing=['leaving','battle'].includes(bosses.planning?.state);
     aim(dt);
     // Step 6: run.tick opens doors and refreshes routes before retirement.
     if (run.tick(activeSeconds,spawnBill)) {if (!bosses.clockOut(dt)) showChoices(true); return;} // the Watch stops at 5:00 first
