@@ -1,11 +1,11 @@
-// Dec 16: the seven office villains as real 3D models (Meshy V2 by Codex, approved by Rami).
+// The Office regulars and the Holiday Party guests share an instanced pose system.
 // One textured mesh and one draw per villain type, toon-shaded like the rest of the crowd.
 // Their wobble lives in VillainMotion.js (Codex): each villain picks its own move per frame.
 // Default to the approved roster. Keep an independent list for comparisons.
-// ?villains=all previews all seven, ?villains=old turns them all off.
+// ?villains=all includes the event cast, ?villains=old turns them all off.
 window.VILLAINS_3D = {
-  on: ['lateFee','calendarInvite','backTwinge','officeGossip','threeAmThought','groupChat','mathWorksheet'],
-  all: ['lateFee','calendarInvite','backTwinge','officeGossip','threeAmThought','groupChat','mathWorksheet']
+  on: ['lateFee','calendarInvite','backTwinge','officeGossip','threeAmThought','groupChat','mathWorksheet','partyGuest'],
+  all: ['lateFee','calendarInvite','backTwinge','officeGossip','threeAmThought','groupChat','mathWorksheet','partyGuest']
 };
 window.villainKinds3D = function(params) {
   const pick = params.get('villains');
@@ -18,8 +18,9 @@ window.villainKinds3D = function(params) {
 window.loadVillains3D = async function(loader, kinds, q) {
   const tier = q === 'high' ? 'high' : 'phone', out = {};
   await Promise.all(kinds.map(async kind => {
-    const glb = await loader.loadAsync('models/villains/' + tier + '/' + kind + '.glb');
+    const glb = await loader.loadAsync('models/villains/' + tier + '/' + kind + '.glb?v=445');
     const mesh = glb.scene.getObjectByProperty('isMesh', true);
+    mesh.geometry.userData.kind = kind;
     const box = new THREE.Box3().setFromBufferAttribute(mesh.geometry.attributes.position);
     // Fit the bigger of width and height to the Bill-sized box, so a wide envelope isn't twice a Bill's size.
     const fit = Math.max(box.max.x - box.min.x, box.max.y - box.min.y);
@@ -60,6 +61,16 @@ window.createVillainCrowd = function(room, models, capacity) {
     const life = (b.life || 0) / 1000;
     if (b.hold > 0 && b.holdBorn === b.born) return [0, 0];
     switch (b.kind) {
+      case 'partyGuest':
+        // Keep the line dancing even when the boss stops. Stagger the kicks.
+        return [1, b.born + (b.conga ? (b.danceDelay || 0) : 0)];
+      case 'leafPile':
+      case 'gutterClog':
+      case 'taxNotice':
+      case 'haggler':
+      case 'lawnMower':
+        // Travel already advances phase. Sample one complete cycle per wrap.
+        return [1, clock - (b.phase + 1) % 1];
       case 'lateFee': {
         const close = (hero.x-b.px)**2 + (hero.z-b.pz)**2 < 1.6;
         if (close && !b.stampAt) b.stampAt = clock;

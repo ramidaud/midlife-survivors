@@ -23,6 +23,12 @@
   // Dev console (Dec 14): ?fps=1 or ?dev=1 shows the live line without test mode.
   meter.hidden=!['meter','fps','dev'].some(k=>params.get(k)==='1');
   const test=params.get('meter')!=='1' ? 0 : T.MathUtils.clamp(parseInt(params.get('bills'),10)||0,0,spawn.max);
+  // Opt-in opening lineups only run in isolated, stats-free visits.
+  const cast=params.get('studio');
+  const swarmVisit=params.get('nostats')==='1' && params.get('save')==='fresh' &&
+    !params.has('villains') && ['regulars','guests'].includes(cast)
+      ? await (await import('./swarm-visit.js?v=445')).prepareSwarmVisit(cast) : null;
+  let openingWave=swarmVisit;
   const stressPhones=test && params.get('spam')==='1';
   const preview=params.get('dev')==='1' && params.get('payoff')==='1';
   const mode=$('#mode'), pay=$('#pay');
@@ -43,14 +49,19 @@
   const tickCoworkers=window.officeCast?.install(scene);
   const loader=new T.GLTFLoader();
   const crowdModels=new Map(), villainKinds=villainKinds3D(params);
+  // Keep the original paper cast available for comparisons and the old villain palette.
+  const billModel=params.get('bill')==='classic'||params.has('villains')&&params.get('villains')!=='all'
+    ? 'bill-swarm' : 'medical-bill';
   async function loadCrowd(q) {
     if (!crowdModels.has(q)) {
       const suffix=q==='high'?'-high':'';
-      const [villains,models]=await Promise.all([loadVillains3D(loader,villainKinds,q),Promise.all(['bill-swarm','spam-likely','late-night-donut'].map(async name=>{
-        const glb=await loader.loadAsync('models/'+name+suffix+'.glb');
-        return glb.scene.getObjectByProperty('isMesh',true).geometry;
+      const [villains,models]=await Promise.all([loadVillains3D(loader,villainKinds,q),Promise.all([billModel,'spam-likely','late-night-donut'].map(async name=>{
+        const glb=await loader.loadAsync('models/'+name+suffix+'.glb?v=445');
+        const mesh=glb.scene.getObjectByProperty('isMesh',true);
+        if (mesh.material.map) mesh.geometry.userData.crowdMap=mesh.material.map;
+        return mesh.geometry;
       }))]);
-      models.villains=villains; // Dec 16: Meshy office villains
+      models.villains=villains; // textured office villains
       crowdModels.set(q,models);
     }
     return crowdModels.get(q);
@@ -764,6 +775,7 @@
     else if(studio==='watch')releasing=['flying','battle'].includes(bosses.timepiece?.state);
     else if(reorgVisit)releasing=['leaving','battle'].includes((studio==='hands'?bosses.conference:bosses.planning)?.state);
     aim(dt);
+    if (openingWave) {openingWave(run,hero,bills,test);openingWave=null;}
     // Step 6: run.tick opens doors and refreshes routes before retirement.
     if (run.tick(activeSeconds,spawnBill)) {if (!bosses.clockOut(dt)) showChoices(true); return;} // the Watch stops at 5:00 first
     loot.tick(activeSeconds);
@@ -797,6 +809,7 @@
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
   function retry() {
+    openingWave=swarmVisit;
     while (bills.length) {const b=bills.pop();effects.ring(b,false);reserve.push(b);}
     while (gems.length) spareGems.push(gems.pop());
     looseGems=0;

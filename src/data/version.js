@@ -2,12 +2,18 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.26",
-  displayVersion: "V. 2.55.26",
+  version: "2.55.27",
+  displayVersion: "V. 2.55.27",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 444,
+  build: 445,
   changelog: [
+    {
+      ver: "V. 2.55.27", date: "Dec 19, 2026", title: "Small Trouble", where: "3D office",
+      teaser: "Medical Bill brought nine friends. They all want a word.",
+      highlights: ["Look for stitched seams, paper wings and a boxing glove on the ten little troublemakers chasing you through the Office.",
+        "The Holiday Party conga line has new dancers in red sweaters and striped hats."]
+    },
     {
       ver: "V. 2.55.26", date: "Dec 19, 2026", title: "Under Review", where: "3D office",
       teaser: "Your review is in.",

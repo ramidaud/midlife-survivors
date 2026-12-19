@@ -870,3 +870,15 @@ The Gold Watch reels a key toward the presentation box on the executive desk. Th
 ## 2026-12-19 · Under Review · 2.55.26 (Codex)
 
 At 45 Performance Review leaves the stamp at reception, vaults the desk and starts his charge and paperwork pattern. Distant encounters use normal placement.
+
+## Dec 19 · Medical Bill (Codex)
+
+The ordinary Bill is a dog-eared stack of invoices wearing a stitched envelope. His eyes glance sideways, his arms counter-swing and the loose receipt rides on his back. Bills keep the same health, damage, collision and chase speed. An overdue Bill still splits into distinct Late Fees.
+
+## Dec 19 · The Office regulars (Codex)
+
+All ten regular enemies now use the miniature look in the 3D Office. Calendar Invite flutters paper wings, Back Twinge leads with a boxing glove and 3 AM Thought drifts under a knitted nightcap. Group Chat's buttons bob as it types. The design sheet names Reply-All Chain and Math Homework map to the existing officeGossip and mathWorksheet slots. Wave timing, hitboxes, combat and event names stay intact.
+
+## Dec 19 · Party Line (Codex)
+
+Conga Coworker wears a red diamond-pattern sweater and a striped party hat. The dancers kick in sequence while the Holiday Party leads them around the room. Formation, shielding and damage are unchanged. The 3D guests preview also includes four Maple Hollow characters and the Bargain Hunter from Clean Out Your Desk. The ordinary Office waves stay the same.

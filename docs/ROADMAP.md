@@ -633,3 +633,9 @@ The Gold Watch joins the staged bosses. Performance Review is next.
 ## 2026-12-19 · Under Review · 2.55.26 (Codex)
 
 Performance Review joins reception. New Boss and Holiday Party still need staging.
+
+## Dec 19 · Small Trouble (Codex)
+
+- [x] Give the ten regular Office enemies and the Holiday Party conga line their new miniature look in both quality tiers.
+- [x] Stage all sixteen characters across two optional opening waves. Keep four Maple Hollow characters and Bargain Hunter available for their future 3D modes.
+- [ ] Check crowded waves, memory, the party line and the silhouettes of Late Fee and Back Twinge on a physical phone.

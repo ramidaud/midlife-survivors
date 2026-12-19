@@ -3239,3 +3239,9 @@ Build 443 adds the Gold Watch, the desk presentation and the flight into combat.
 ## 2026-12-19 · Under Review · 2.55.26 (Codex)
 
 Build 444 adds the lobby staging, Phone and High models and combat poses for Performance Review.
+
+## 2026-12-19 · Small Trouble · 2.55.27 build 445 (Codex)
+
+- Combined the three local art previews with the four latest boss updates. Medical Bill, nine fellow regulars and the Holiday Party dancers now use textured, animated miniatures in the 3D Office.
+- Added two optional studio starts for all sixteen designs. Five visitors load only for the guests preview. The normal waves, combat rules and 2D modes are unchanged.
+- All 13 Office checks passed. Headless Chrome covered both lineups, the title, Holiday Party, quality switching and 300 enemies. Across 60 sampled stress frames the phone viewport had median 46 draw calls and 1.6 ms JS, desktop 35 calls and 1.9 ms JS. Physical phone testing remains open.

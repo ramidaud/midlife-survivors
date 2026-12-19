@@ -119,6 +119,24 @@ export function closeRig(model){
 // Classify entire connected islands so a pupil, brow or shoe moves as one.
 function puppetGeometry(original,id){
   const geo=new T.BufferGeometry();
+  // The stitched minis each have a continuous surface. Preserve their limb
+  // weights across every UV seam instead of classifying disconnected pieces.
+  if (original.attributes._walk) {
+    for (const k of ['position','normal','uv']) geo.setAttribute(k,original.attributes[k].clone());
+    geo.setIndex(original.index.clone());
+    const mask=original.attributes._walk;
+    const skin=new T.Uint16BufferAttribute(new Uint16Array(mask.count*4),4);
+    const weights=new T.Float32BufferAttribute(new Float32Array(mask.count*4),4);
+    for(let i=0;i<mask.count;i++){
+      // Screen paint moves with the case.
+      skin.setXY(i,0,mask.getX(i)>4?0:mask.getX(i));
+      weights.setXY(i,1-mask.getY(i),mask.getY(i));
+    }
+    geo.setAttribute('skinIndex',skin);geo.setAttribute('skinWeight',weights);
+    const [hip,y,arm,h]=[[.059,.109,.13,.244],[.05,.082,.106,.217],[.067,.09,.15,.237]][id];
+    return {geo,joints:[['Squash',0,0,0],['Leg',hip,y,-.016],['Leg',-hip,y,-.016],
+      ['Arm',arm,h,-.024],['Arm',-arm,h,-.024]]};
+  }
   for(const k of ['position','normal','color'])geo.setAttribute(k,original.attributes[k].clone());
   geo.setIndex(original.index.clone());
   const p=geo.attributes.position,idx=geo.index.array;
@@ -158,7 +176,8 @@ export function villains(room,crowd,cast){
   const templates=crowd.mesh.children.map((m,id)=>puppetGeometry(m.geometry,id));
   const actors=cast.map(({id,size})=>{
     const {geo,joints}=templates[id];
-    const mat=new T.MeshToonMaterial({skinning:true,vertexColors:true,gradientMap:room.toonSteps,side:T.DoubleSide});
+    const map=crowd.mesh.children[id].material.map||null;
+    const mat=new T.MeshToonMaterial({skinning:true,map,vertexColors:!map,gradientMap:room.toonSteps,side:T.DoubleSide});
     room.patchCleanFinish(mat,{rim:true,key:'opening-cast'});
     const mesh=new T.SkinnedMesh(geo,mat);
     const bones=joints.map(([name,x,y,z])=>{
