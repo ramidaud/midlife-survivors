@@ -1044,3 +1044,7 @@ A shared 65-bone rig carries the planning performance into combat. The miniature
 ## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
 
 Separate the floor wash from the timer rim to keep warnings readable through furniture. Reuse the 65-bone speaker and his presentation poses during Q&A.
+
+## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
+
+The mechanical actor shares its 84 poses between quality tiers. Phone uses normalized byte colors and normals, short indices and a lower segment count for the instanced chain.

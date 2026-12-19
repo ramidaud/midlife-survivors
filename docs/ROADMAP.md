@@ -625,3 +625,7 @@ The Reorg is the first staged boss. All Hands is next in encounter order.
 ## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
 
 All Hands joins The Reorg as a staged boss. Gold Watch is next.
+
+## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
+
+The Gold Watch joins the staged bosses. Performance Review is next.

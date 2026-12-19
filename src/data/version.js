@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.24",
-  displayVersion: "V. 2.55.24",
+  version: "2.55.25",
+  displayVersion: "V. 2.55.25",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 442,
+  build: 443,
   changelog: [
+    {
+      ver: "V. 2.55.25", date: "Dec 19, 2026", title: "Four Ticks", where: "3D office",
+      teaser: "The retirement gift is awake.",
+      highlights: ["Visit the executive desk before retirement. The Gold Watch reels in a brass key, opens its eyes and comes after you."]
+    },
     {
       ver: "V. 2.55.24", date: "Dec 19, 2026", title: "Any Questions?", where: "3D office",
       teaser: "He pauses for applause. The chairs remain silent.",

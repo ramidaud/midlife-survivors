@@ -3231,3 +3231,7 @@ Build 441 adds The Reorg, his miniature office and the transition to the existin
 ## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
 
 Build 442 adds the conference rehearsal, lectern and screen, updated Phone and High models and Q&A cues. The regular queue and damage are unchanged.
+
+## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
+
+Build 443 adds the Gold Watch, the desk presentation and the flight into combat. Away from the executive floor the encounter uses normal placement.
