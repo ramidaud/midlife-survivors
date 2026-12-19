@@ -119,7 +119,7 @@ export function closeRig(model){
 // Classify entire connected islands so a pupil, brow or shoe moves as one.
 function puppetGeometry(original,id){
   const geo=new T.BufferGeometry();
-  // The textured invoice is a single continuous surface. Preserve its limb
+  // The stitched minis each have a continuous surface. Preserve their limb
   // weights across every UV seam instead of classifying disconnected pieces.
   if (original.attributes._walk) {
     for (const k of ['position','normal','uv']) geo.setAttribute(k,original.attributes[k].clone());
@@ -128,12 +128,14 @@ function puppetGeometry(original,id){
     const skin=new T.Uint16BufferAttribute(new Uint16Array(mask.count*4),4);
     const weights=new T.Float32BufferAttribute(new Float32Array(mask.count*4),4);
     for(let i=0;i<mask.count;i++){
-      skin.setXY(i,0,mask.getX(i));
+      // Screen paint moves with the case.
+      skin.setXY(i,0,mask.getX(i)>4?0:mask.getX(i));
       weights.setXY(i,1-mask.getY(i),mask.getY(i));
     }
     geo.setAttribute('skinIndex',skin);geo.setAttribute('skinWeight',weights);
-    return {geo,joints:[['Squash',0,0,0],['Leg',.059,.109,-.016],['Leg',-.059,.109,-.016],
-      ['Arm',.13,.244,-.024],['Arm',-.13,.244,-.024]]};
+    const [hip,y,arm,h]=[[.059,.109,.13,.244],[.05,.082,.106,.217],[.067,.09,.15,.237]][id];
+    return {geo,joints:[['Squash',0,0,0],['Leg',hip,y,-.016],['Leg',-hip,y,-.016],
+      ['Arm',arm,h,-.024],['Arm',-arm,h,-.024]]};
   }
   for(const k of ['position','normal','color'])geo.setAttribute(k,original.attributes[k].clone());
   geo.setIndex(original.index.clone());

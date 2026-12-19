@@ -858,3 +858,7 @@ Inez types in the bullpen. Walt snores at a conference room side table. Dee chec
 ## Dec 19 · Medical Bill (Codex)
 
 The ordinary Bill is a dog-eared stack of invoices wearing a stitched envelope. His eyes glance sideways, his arms counter-swing and the loose receipt rides on his back. Bills keep the same health, damage, collision and chase speed. An overdue Bill still splits into distinct Late Fees.
+
+## Dec 19 · The Office regulars (Codex)
+
+All ten regular enemies now use the miniature look in the local 3D Office. Calendar Invite flutters paper wings, Back Twinge leads with a boxing glove and 3 AM Thought drifts under a knitted nightcap. Group Chat's buttons bob as it types. The design sheet names Reply-All Chain and Math Homework map to the existing officeGossip and mathWorksheet slots. Wave timing, hitboxes, combat and event names stay intact.

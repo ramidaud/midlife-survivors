@@ -3227,3 +3227,9 @@ Inez, Walt and Dee now play their Blender performances near their own workstatio
 ## 2026-12-19 · Collection Day · 2.55.23 (Codex)
 
 Local build 441 on codex/swarm-redesign. Medical Bill uses a baked texture, a distance-driven walk and the existing hit and fold reactions. Tested gameplay, the title cast, classic fallback and a 300-Bill stress run on each quality setting in desktop Chrome. Phone refers to the mobile viewport and model tier. Physical phone performance is unverified. The local review server adds three nearby Bills and a close camera only when billReview=1.
+
+## 2026-12-19 · Reply All · 2.55.24 build 442 (Codex)
+
+- Added the other nine textured Office regulars in both quality tiers to the local swarm review branch. Each uses one instanced mesh with matching shadow motion.
+- Kept Blender rigs, private masters, the offline 3D viewer and the staged review wave in studio/3d/Workshop/swarm-03.
+- Ran the 13 Office checks and exercised the title, live quality switching and 300 mixed enemies per tier in desktop Chrome. Physical phone testing remains open. No publish.

@@ -1,5 +1,5 @@
 // Run with node tools/check-villains.cjs from dev/play-3d.
-// Dec 16: the seven Meshy office villains stay crowd-cheap (one mesh, one material, one texture).
+// The seven textured office villains stay crowd-cheap (one mesh, one material, one texture).
 const assert=require('node:assert/strict'), fs=require('node:fs');
 global.window=global;
 require('../data');
@@ -24,6 +24,22 @@ for (const kind of VILLAINS_3D.all) {
     assert.ok(json.accessors[p.indices].count/3<=tris,kind+' '+tier+' triangles');
     assert.ok(!json.skins && !json.animations && !p.targets);
     assert.ok('TEXCOORD_0' in p.attributes);
+    const mask=json.accessors[p.attributes._WALK],pos=json.accessors[p.attributes.POSITION];
+    assert.equal(mask.count,pos.count);
+    assert.equal(mask.type,'VEC2');
+    assert.equal(mask.componentType,5126);
+    assert.equal(pos.min[1],0);
+    assert.equal(pos.max[1],1);
+    const offset=28+glb.readUInt32LE(12)+json.bufferViews[mask.bufferView].byteOffset;
+    const parts=new Set();
+    for(let i=0;i<mask.count;i++){
+      const w=glb.readFloatLE(offset+i*8+4);
+      assert.ok(w>=0 && w<=1);
+      parts.add(glb.readFloatLE(offset+i*8));
+    }
+    const groups={calendarInvite:[0,1,2,3,4,5,6],backTwinge:[0,3,4],officeGossip:[0,1,2,3,4,5],
+      threeAmThought:[0,5,6],groupChat:[0,1,2,5,6]};
+    assert.deepEqual(parts,new Set(groups[kind]||[0,1,2,3,4]),kind+' '+tier);
     // A JPEG's size sits in its SOF marker.
     const view=json.bufferViews[json.images[0].bufferView], img=glb.subarray(28+glb.readUInt32LE(12)+view.byteOffset);
     let at=2,w=0;

@@ -89,7 +89,7 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
     if(!mode&&params.get('title')==='0'&&params.get('diag')!=='1'&&!saves.read())return;
     await set.load(q);
     if(!test&&!deskCast&&params.get('diag')!=='1'&&params.get('cast')!=='old'){
-      const {villains}=await import('./opening-rigs.js?v=441');
+      const {villains}=await import('./opening-rigs.js?v=442');
       deskCast=villains(room,crowd,[{id:0,size:.68},{id:2,size:.72}]);
       deskCast.show(false);
     }
@@ -104,7 +104,7 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
       }
     }
     if(test&&!mode&&!params.has('bills')&&params.get('payoff')!=='1'){
-      const [{zoomTest},g]=await Promise.all([import('./opening-zoom-out.js?v=441'),
+      const [{zoomTest},g]=await Promise.all([import('./opening-zoom-out.js?v=442'),
         q==='high'?loader.loadAsync('models/artie-closeup.glb'):null]);
       if(g)double=titleDouble(rig,g.scene);
       proof=zoomTest({room,rig,crowd,start,run,prefs,D,camera,set,shutter,model:g?.scene,double});

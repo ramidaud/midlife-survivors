@@ -1,4 +1,4 @@
-import {closeRig,villains} from './opening-rigs.js?v=441';
+import {closeRig,villains} from './opening-rigs.js?v=442';
 // Five-second camera proof. Coordinates are metres relative to the title rug.
 const T=THREE, {smoothstep:S,lerp:mix}=T.MathUtils;
 

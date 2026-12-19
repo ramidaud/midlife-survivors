@@ -141,15 +141,7 @@ window.createGrownReactions=function(room) {
       float facet=abs(fract((p.y-.08)*5.+p.x*.58)-.5);
       paint=mix(paint,vec3(1.,.87,.62)*(.36+facet*1.32),vReaction.w);
     }`;
-  const phonePrint=`
-    if(luma<.1)paint=mix(ink,vStock.rgb,smoothstep(.008,.042,luma));
-    else if(luma>.44)paint=vec3(.89,.68,.36);
-    else paint=vAccent;
-    if(signal==3. && p.y>.35 && abs(p.x)<.074)paint=vec3(1.,.87,.62);`;
-  // The donut keeps the model's own paint: pink icing, sprinkles, golden dough
-  // (Dec 15, Rami: "why is the donut no longer pink?"). Wear smudges still apply.
-  const donutPrint=`
-    paint=vColor.rgb;`;
+  // Phone and donut already carry the final paint in their texture.
   const smudges=`
     if(wear>0. && vReaction.w<1.){
       vec2 a=p-vec2(-.076,.178), b=p-vec2(.073,.307), c=p-vec2(.019,.131);
@@ -181,13 +173,9 @@ window.createGrownReactions=function(room) {
               vStock=vec4(uStock[int(aReaction.y)],instanceColor.r);
               vAccent=uAccent[int(aReaction.y)];
               vPrint=vec3(position.xy,uv.x);
-              #ifdef MEDICAL_BILL
-              vColor.rgb=vec3(1.);
-              #else
-              vColor.rgb=color.rgb;
-              #endif`);
+              ${mat.map?'vColor.rgb=vec3(1.);':'vColor.rgb=color.rgb;'}`);
           shader.fragmentShader=varyings+shader.fragmentShader.replace('#include <color_fragment>',
-            '#include <color_fragment>\n'+print+[paperPrint,phonePrint,donutPrint][index]+smudges);
+            '#include <color_fragment>\n'+print+(index===0?paperPrint:'')+smudges);
         };
       }
     });

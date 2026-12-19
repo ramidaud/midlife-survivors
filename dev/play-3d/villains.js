@@ -1,4 +1,4 @@
-// Dec 16: the seven office villains as real 3D models (Meshy V2 by Codex, approved by Rami).
+// Seven textured Office minis share the same instanced pose system.
 // One textured mesh and one draw per villain type, toon-shaded like the rest of the crowd.
 // Their wobble lives in VillainMotion.js (Codex): each villain picks its own move per frame.
 // Default to the approved roster. Keep an independent list for comparisons.
@@ -18,7 +18,7 @@ window.villainKinds3D = function(params) {
 window.loadVillains3D = async function(loader, kinds, q) {
   const tier = q === 'high' ? 'high' : 'phone', out = {};
   await Promise.all(kinds.map(async kind => {
-    const glb = await loader.loadAsync('models/villains/' + tier + '/' + kind + '.glb');
+    const glb = await loader.loadAsync('models/villains/' + tier + '/' + kind + '.glb?v=442');
     const mesh = glb.scene.getObjectByProperty('isMesh', true);
     const box = new THREE.Box3().setFromBufferAttribute(mesh.geometry.attributes.position);
     // Fit the bigger of width and height to the Bill-sized box, so a wide envelope isn't twice a Bill's size.

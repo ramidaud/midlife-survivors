@@ -1174,3 +1174,9 @@ Rami selected Medical Bill for the first 3D test from the new turnarounds. One p
 Rami requested the three finish changes, rig, optimization and gameplay review for Medical Bill. Local branch codex/swarm-redesign. Test dev/play-3d/?title=0&intro=0&zoom=close&nostats=1&save=fresh with q=phone or q=high. Add bill=classic for the old version. Partial villain lists also keep classic Bill because they use his palette for missing villains. Both new tiers draw as one instanced batch with a shared walk table and the existing hit, fold and shadow passes. The opening uses the limb weights on a skinned copy. Check tools/check-medical-bill.cjs from dev/play-3d.
 
 Source, skinned exports, captures and a local launcher live under studio/3d/Workshop/medical-bill-02. The launcher uses port 4876 and an isolated closer camera with three nearby chasers. No balance edits or public release. Desktop Chrome passed both 300-Bill settings. Physical device testing remains open.
+
+## 2026-12-19 · Reply All · 2.55.24 (Codex)
+
+Local review on codex/swarm-redesign. Nine regular Office types join Medical Bill. The seven villain batches use character-specific weights. Phone and donut now use textured materials, with UVs separate from their limb data. Their opening puppets, reaction shader and quality switch follow that change. The game files total 1.30 MB for the nine on Phone and 3.52 MB on High. No gameplay data changed.
+
+Open studio/3d/Workshop/swarm-03/Office Swarm.html for the animated viewer or use Play Office Swarm.command on port 4877 for a local staged start. To check the normal game, use dev/play-3d/?nostats=1&save=fresh&title=0&intro=0&q=phone or q=high. Add meter=1&bills=300&age=60 for a crowded wave. Desktop Chrome passed both settings. Check silhouettes and performance on a real phone before release. The other six designs remain at the concept stage.

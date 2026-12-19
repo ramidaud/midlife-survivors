@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.23",
-  displayVersion: "V. 2.55.23",
+  version: "2.55.24",
+  displayVersion: "V. 2.55.24",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 441,
+  build: 442,
   changelog: [
+    {
+      ver: "V. 2.55.24", date: "Dec 19, 2026", title: "Reply All", where: "3D office",
+      teaser: "Nine more little troublemakers have clocked in.",
+      highlights: ["Calendar Invite flaps its paper wings. Group Chat has 99 unread messages. The donut is still hungry."]
+    },
     {
       ver: "V. 2.55.23", date: "Dec 19, 2026", title: "Collection Day", where: "3D office",
       teaser: "Your medical bill has learned to walk.",

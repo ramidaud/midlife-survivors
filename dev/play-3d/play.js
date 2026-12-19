@@ -45,12 +45,12 @@
     if (!crowdModels.has(q)) {
       const suffix=q==='high'?'-high':'';
       const [villains,models]=await Promise.all([loadVillains3D(loader,villainKinds,q),Promise.all([billModel,'spam-likely','late-night-donut'].map(async name=>{
-        const glb=await loader.loadAsync('models/'+name+suffix+'.glb');
+        const glb=await loader.loadAsync('models/'+name+suffix+'.glb?v=442');
         const mesh=glb.scene.getObjectByProperty('isMesh',true);
-        if (name==='medical-bill') mesh.geometry.userData.billMap=mesh.material.map;
+        if (mesh.material.map) mesh.geometry.userData.crowdMap=mesh.material.map;
         return mesh.geometry;
       }))]);
-      models.villains=villains; // Dec 16: Meshy office villains
+      models.villains=villains; // textured office villains
       crowdModels.set(q,models);
     }
     return crowdModels.get(q);

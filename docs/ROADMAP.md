@@ -621,3 +621,8 @@ Build 440 brings three coworkers to the 3D office. Include a walk between their 
 ## Dec 19 · Collection Day (Codex)
 
 Build 441 brings Medical Bill into the local Office. Check the eyes and paper silhouette at normal zoom and profile a packed wave on a physical phone before extending this treatment to the other enemies.
+
+## Dec 19 · Reply All (Codex)
+
+- [x] Extend Medical Bill’s stitched miniature treatment to the other nine regular Office enemies on the local review branch.
+- [ ] Check crowded waves, memory and the readability of Late Fee and Back Twinge in profile on a physical phone.
