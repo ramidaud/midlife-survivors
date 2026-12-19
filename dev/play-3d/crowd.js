@@ -43,25 +43,25 @@ window.createCrowd = function(room, models, hero, bills, effects) {
   const capacity=MAX_BILLS+(reactions ? reactions.tails.length : 0);
   const gait=createWalk(T,geo,capacity);
   const mat = patchCleanFinish(gait.material(new T.MeshToonMaterial({
-    vertexColors:true, side:T.DoubleSide, gradientMap:toonSteps
-  })), {rim:true,key:'bill-table-walk'});
+    map:geo.userData.crowdMap||null, vertexColors:!geo.userData.crowdMap, side:T.DoubleSide, gradientMap:toonSteps
+  })), {rim:true,key:geo.userData.crowdMap?'medical-bill':'bill-table-walk'});
   const billMesh = new T.InstancedMesh(geo,mat,capacity);
   billMesh.customDepthMaterial = gait.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
   const box = new T.Box3().setFromBufferAttribute(geo.attributes.position);
   const swarmScale = BILL_H/(box.max.y-box.min.y);
-  const walk = BillSwarmMotion.settings.walk, cycle = swarmScale*walk.stride/walk.duty;
+  const cycle = swarmScale*gait.cycle;
   billMesh.castShadow = true;
   billMesh.frustumCulled = false;
   const spam=createSpamMotion(T,phones,capacity,!!reactions);
   const phoneMesh=new T.InstancedMesh(phones,patchCleanFinish(spam.material(new T.MeshToonMaterial({
-    vertexColors:true,side:T.DoubleSide,gradientMap:toonSteps
+    map:phones.userData.crowdMap,side:T.DoubleSide,gradientMap:toonSteps
   })),{rim:true,key:'spam-motion'}),capacity);
   phoneMesh.customDepthMaterial=spam.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
   phoneMesh.castShadow=true;
   phoneMesh.frustumCulled=false;
   const donut=createDonutMotion(T,donuts,capacity,!!reactions);
   const donutMesh=new T.InstancedMesh(donuts,patchCleanFinish(donut.material(new T.MeshToonMaterial({
-    vertexColors:true,side:T.DoubleSide,gradientMap:toonSteps
+    map:donuts.userData.crowdMap,side:T.DoubleSide,gradientMap:toonSteps
   })),{key:'donut-motion'}),capacity);
   donutMesh.customDepthMaterial=donut.material(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));
   donutMesh.castShadow=true;
@@ -70,7 +70,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
   group.add(billMesh,phoneMesh,donutMesh);
   if (reactions) reactions.bind(group.children);
   scene.add(group);
-  // Dec 16: Meshy office villains, one textured draw per type (villains.js). Kept outside group,
+  // The other office villains and party guests, one textured draw per type (villains.js). Kept outside group,
   // whose children the title, opening and reactions code index as Bill, phone and donut.
   const villains=models.villains ? createVillainCrowd(room,models.villains,capacity) : null;
   const M=OFFICE.phoneMotion;
@@ -158,7 +158,8 @@ window.createCrowd = function(room, models, hero, bills, effects) {
         b.face+=T.MathUtils.clamp(turn*blend,-limit,limit);
       }
       const travel=mx*Math.sin(b.face)+mz*Math.cos(b.face);
-      const period=phone ? phoneScale*(b.charge?M.dashCycle:M.creepCycle) : cycle;
+      const period=b.kind==='lawnMower' ? 2*Math.PI*.137*BILL_H :
+        phone ? phoneScale*(b.charge?M.dashCycle:M.creepCycle) : cycle;
       if (!b.ringing) b.phase=(b.phase+(phone?Math.max(0,travel):travel)/(period*b.size))%1;
       if (b.kind==='snackAttack') {
         const d2=hx*hx+hz*hz;
@@ -242,6 +243,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
         if (attr.isInstancedBufferAttribute) next.setAttribute(name,attr);
       }
       batch.geometry=next;
+      if (next.userData.crowdMap) batch.material.map=next.userData.crowdMap;
     });
     if (villains && models.villains) villains.setModels(models.villains);
   }

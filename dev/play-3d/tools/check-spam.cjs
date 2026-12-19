@@ -18,12 +18,18 @@ function checkModel(name,high) {
   const limits={'bill-swarm':1500,'spam-likely':999,'late-night-donut':1000};
   assert.ok(triangles <= (high ? 4000 : limits[name]));
   if (donut && !high) assert.ok(triangles>=800);
-  assert.ok(!p.targets && !json.skins && !json.animations && !json.textures);
+  assert.ok(!p.targets && !json.skins && !json.animations);
   const pos=json.accessors[p.attributes.POSITION];
   assert.equal(pos.min[1],0);
   assert.ok(Math.abs(pos.max[1]-(spam ? .45*OFFICE.spamCall.size/OFFICE.bill.size : .45))<1e-6);
-  assert.ok('COLOR_0' in p.attributes);
-  const uv=json.accessors[p.attributes.TEXCOORD_0], view=json.bufferViews[uv.bufferView];
+  const sewn=spam||donut;
+  if(sewn){
+    assert.equal(json.textures.length,1);
+    assert.equal(json.images.length,1);
+    assert.ok(glb.length<(high?400000:150000));
+    assert.equal(json.accessors[p.attributes.TEXCOORD_0].count,pos.count);
+  }else assert.ok('COLOR_0' in p.attributes && !json.textures);
+  const uv=json.accessors[sewn?p.attributes._WALK:p.attributes.TEXCOORD_0], view=json.bufferViews[uv.bufferView];
   const offset=28+glb.readUInt32LE(12)+view.byteOffset+(uv.byteOffset||0);
   const parts=new Set();
   for(let i=0;i<uv.count;i++){
@@ -32,7 +38,7 @@ function checkModel(name,high) {
     const weight=glb.readFloatLE(start+4);
     assert.ok(weight>=0 && weight<=1);
   }
-  assert.deepEqual(parts,new Set(donut ? [0,1,2,3,4,5,6] : spam ? [0,1,2,3,4,5] : [0,1,2,3,4]));
+  assert.deepEqual(parts,new Set(spam ? [0,1,2,3,4,5] : [0,1,2,3,4]));
   return [...pos.min,...pos.max];
 }
 for (const name of ['bill-swarm','spam-likely','late-night-donut']) {

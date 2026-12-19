@@ -1040,3 +1040,27 @@ The three cast/*.bin files contain gzip-compressed Blender buffers. JSON offsets
 ## 2026-12-19 · Moving Day · 2.55.23 (Codex)
 
 A shared 65-bone rig carries the planning performance into combat. The miniature desk follows keyed hand poses. Load the cart and actor near the server room.
+
+## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
+
+Separate the floor wash from the timer rim to keep warnings readable through furniture. Reuse the 65-bone speaker and his presentation poses during Q&A.
+
+## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
+
+The mechanical actor shares its 84 poses between quality tiers. Phone uses normalized byte colors and normals, short indices and a lower segment count for the instanced chain.
+
+## 2026-12-19 · Under Review · 2.55.26 (Codex)
+
+Keep reception collision fixed. Swap the visible desk once the packed model is ready. Use separate pivots for forms, stamp, bell and clip.
+
+## Dec 19 · Medical Bill (Codex)
+
+Keep the atlas UVs separate from the limb mask. The glTF _WALK attribute arrives as _walk in Three r128. Its two floats select the limb and blend it with the body. Both depth and color read the same table. The clip advances by forward displacement divided by the scaled distance of a full cycle. Boot weights cover the entire toe and sole, including the outer edges beyond the pant cuffs. Assigning those edges to the body stretched the toes on long steps.
+
+## Dec 19 · Small moving details (Codex)
+
+A single pair of floats per vertex can carry both a part ID and its influence. Copy the pair across texture seams. Reserve 1 and 2 for shoes, 3 and 4 for arms, then assign 5 and 6 per character for wings, a cap, a badge or the glowing phone screen. The opening puppet has only the four limb joints plus its body, so attach the screen to the body there. Check a turning pose as well as a straight view to catch a toe left behind by a narrow leg mask.
+
+## Dec 19 · Miniature movement (Codex)
+
+A wheel fused to its fender will pull the body apart when it turns. On the mower, retract the fixed tire into the axle, build separate round treads and project the original paint back onto them. Advance rotation by forward travel divided by the scaled circumference. Check every triangle for a single rigid axle ID. A rotation loop may end with the opposite quaternion sign and still close in the same pose.

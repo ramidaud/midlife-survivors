@@ -1,5 +1,5 @@
 // Step 13 Stage B (Dec 16). The Holiday Party (52), from src/holiday-party.js. Numbers: OFFICE.bosses.holidayParty.
-// She chases you slowly while a conga line of coworkers (ordinary Bills in party colours) follows her
+// She chases you slowly while a conga line of coworkers (stitched party guests) follows her
 // exact path. While 3 or more dance behind her she takes a quarter of your damage: knock dancers out of
 // line (or pay them off), then punish. Mistletoe circles land near you: step in one and you slow down for
 // an awkward moment, but nothing can hurt you during it. Below half health: more dancers, three circles,
@@ -91,6 +91,7 @@
     if(at){g.x=at.x;g.z=at.z;}
     if (!room.free(g.x,g.z,.2)) {g.x=tail.x; g.z=tail.z;}
     run.init(g,'partyGuest');
+    g.danceDelay=(joined%6)*.075;
     g.conga=true; g.tint=tints[joined%tints.length]; g.face=b.face; g.waitUntil=run.seconds+.3;
     bills.push(g); line.push({g,born:g.born}); joined++;
     for (let i=0;i<3;i++) effects.fragment('paper',g.x,g.z,Math.random()-.5,Math.random()-.5,Math.random());

@@ -1160,3 +1160,51 @@ Local codex/spotlight-carry branch from #192. Test dev/play-3d/?nostats=1&save=f
 ## 2026-12-19 · Moving Day · 2.55.23 (Codex)
 
 Studio 24. Sources in studio/office21/reorg24.nosync. Test dev/play-3d/?studio=reorg&boss=theReorg&title=0&gates=open&save=fresh&nostats=1&tilt=0. The executive window experiment stays local.
+
+## 2026-12-19 · Any Questions? · 2.55.24 (Codex)
+
+Studio 25 and 26 sources in studio/office21. Review dev/play-3d/?studio=hands&boss=allHands&title=0&gates=open&save=fresh&nostats=1&tilt=0. The half-health drill stays local.
+
+## 2026-12-19 · Four Ticks · 2.55.25 (Codex)
+
+Studio 28. Sources under studio/office21/release28.nosync and watch27.nosync. Test dev/play-3d/?studio=watch&age=63.38&title=0&gates=open&save=fresh&nostats=1&tilt=0.
+
+## 2026-12-19 · Under Review · 2.55.26 (Codex)
+
+Studio 29. Sources under studio/office21/release29.nosync. Test dev/play-3d/?studio=review&age=44.86&title=0&gates=open&save=fresh&nostats=1&tilt=0.
+
+## 2026-12-19 · Swarm character studies 01 (Codex)
+
+Local art review in studio/3d/Workshop/swarm-01. Sixteen editable Blender characters cover the ten Office swarm types, four Maple Hollow enemies, Bargain Hunter and a separate Conga Coworker proposal. Compare The swarm.jpg, Office comparison.jpg and company.png. The Blender scene and 32 single-mesh GLBs passed reimport checks. Motion, crowded gameplay and device performance are untested. Pending Rami’s art direction. No game assets or build changes.
+
+## 2026-12-19 · Swarm turnarounds 02 (Codex)
+
+Rami wants the visual designs settled before more modeling. The new 2D direction uses worn miniature materials, mischievous expressions and small jokes on the backs. Review studio/swarm-02-lookdev/output/pdf/Swarm Turnarounds.pdf or the sixteen PNGs in sheets. Eight profile revisions are included, with previous drawings kept in earlier. The game and Blender files are unchanged.
+
+## 2026-12-19 · Medical Bill Tripo study 01 (Codex)
+
+Rami selected Medical Bill for the first 3D test from the new turnarounds. One private Tripo generation used the front, left and back views. Review studio/medical-bill-tripo-01/Medical Bill.html and the full-resolution comparisons and turntable under review. The original GLB and packed Blender scene have 4,915,490 triangles. The viewer uses a separate 119,998 triangle mesh with the same textures. Both are unrigged. The eyes and leather gloss merit a second look before optimization. No game assets or build changes.
+
+## 2026-12-19 · Collection Day · local preview (Codex)
+
+Rami requested the three finish changes, rig, optimization and gameplay review for Medical Bill. Local branch codex/swarm-redesign. Test dev/play-3d/?title=0&intro=0&zoom=close&nostats=1&save=fresh with q=phone or q=high. Add bill=classic for the old version. Partial villain lists also keep classic Bill because they use his palette for missing villains. Both new tiers draw as one instanced batch with a shared walk table and the existing hit, fold and shadow passes. The opening uses the limb weights on a skinned copy. Check tools/check-medical-bill.cjs from dev/play-3d.
+
+Source, skinned exports, captures and a local launcher live under studio/3d/Workshop/medical-bill-02. The launcher uses port 4876 and an isolated closer camera with three nearby chasers. No balance edits or public release. Desktop Chrome passed both 300-Bill settings. Physical device testing remains open.
+
+## 2026-12-19 · Reply All · local preview (Codex)
+
+Local review on codex/swarm-redesign. Nine regular Office types join Medical Bill. The seven villain batches use character-specific weights. Phone and donut now use textured materials, with UVs separate from their limb data. Their opening puppets, reaction shader and quality switch follow that change. The game files total 1.30 MB for the nine on Phone and 3.52 MB on High. No gameplay data changed.
+
+Open studio/3d/Workshop/swarm-03/Office Swarm.html for the animated viewer or use Play Office Swarm.command on port 4877 for a local staged start. To check the normal game, use dev/play-3d/?nostats=1&save=fresh&title=0&intro=0&q=phone or q=high. Add meter=1&bills=300&age=60 for a crowded wave. Desktop Chrome passed both settings. Check silhouettes and performance on a real phone before release. The other six designs remain at the concept stage.
+
+## 2026-12-19 · Party Line · local preview (Codex)
+
+Local branch codex/swarm-redesign. All sixteen concepts now have Phone and High versions. The 3D Office loads partyGuest by default. The local preview adds leafPile, gutterClog, lawnMower, taxNotice and haggler through studio/3d/Workshop/swarm-04/build/review.js. This keeps the five models out of normal Office downloads. The Maple Hollow and Clean Out Your Desk modes themselves remain 2D.
+
+Open The Last Six.html in that workshop folder for the offline viewer. Play The Last Six.command starts the staged wave on port 4878. Test the normal boss via dev/play-3d/?boss=holidayParty&save=fresh&nostats=1&title=0&intro=0 and check the line with q=phone and q=high. For the preview stress test add extraReview=1&meter=1&bills=300 on port 4878 without the boss parameter. The GLBs total 0.87 MB on Phone and 2.34 MB on High across the six. All twelve are single-mesh game assets. Editable Blender files, private source files and skinned exports stay outside Git.
+
+## 2026-12-19 · Small Trouble · 2.55.27 build 445 (Codex)
+
+Rami approved a one-time Codex merge and publication for this enemy release. The three art previews share one release entry after Under Review. Keep the production homepage on the 2D game.
+
+Open dev/play-3d/?nostats=1&save=fresh&title=0&intro=0&zoom=close&tilt=0&studio=regulars for the ten Office enemies. Use studio=guests for the other six. Both starts are isolated from saves and stats. The five visiting characters load only in the latter. Follow up on physical phone performance.

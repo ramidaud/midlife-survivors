@@ -1,5 +1,5 @@
 // CPU packs four vectors per phone. Both shadow and color vertices use the
-// same pose. Only the flat screen has UV part 5, so the icons stay legible.
+// same pose. Only the screen has weight group 5, so the icons stay legible.
 window.createSpamMotion=function(T,geometry,capacity,quiet=false) {
   const M=OFFICE.phoneMotion, S=OFFICE.spamCall;
   const [poseData,lean,feet,arms]=['aPhone','aLean','aSteps','aFists'].map(name=>{
@@ -30,14 +30,15 @@ window.createSpamMotion=function(T,geometry,capacity,quiet=false) {
       feet.array[4*i+2*j+1]=ring ? 0 : y;
     }
     const pump=-Math.cos(b.phase*2*Math.PI);
-    arms.setXYZW(i,ring ? .155 : .012,ring ? 0 : pump*(dash ? .086 : .042),
-      ring ? .026 : dash ? pump*.045 : 0,ring ? .016 : 0);
+    arms.setXYZW(i,ring ? .046 : .003,ring ? 0 : pump*(dash ? .045 : .023),
+      ring ? .013 : dash ? pump*.021 : 0,ring ? .016 : 0);
   }
   function upload(count) {
     if (!count) return;
     for(const attr of attrs) {attr.updateRange.count=count*4;attr.needsUpdate=true;}
   }
   const glsl=`
+    attribute vec2 _walk;
     attribute vec4 aPhone,aLean,aSteps,aFists;
     varying vec4 vCase;
     varying float vScreen;
@@ -64,15 +65,15 @@ window.createSpamMotion=function(T,geometry,capacity,quiet=false) {
   function material(mat) {
     mat.onBeforeCompile=sh=>{
       sh.vertexShader=glsl+'\n'+sh.vertexShader
-        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(phonePose(objectNormal,uv,0.));')
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(phonePose(objectNormal,_walk,0.));')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          transformed=phonePose(transformed,uv,1.);
-          vCase=vec4(position.xy,uv.x,aLean.w);
-          vScreen=uv.x==5.0?aLean.z:0.0;`);
-      if(!quiet && !mat.isMeshDepthMaterial) sh.fragmentShader='varying vec4 vCase; varying float vScreen;\n'+sh.fragmentShader
+          transformed=phonePose(transformed,_walk,1.);
+          vCase=vec4(position.xy,_walk.x,aLean.w);
+          vScreen=_walk.x==5.0?_walk.y*aLean.z:0.0;`);
+      if(!mat.isMeshDepthMaterial) sh.fragmentShader='varying vec4 vCase; varying float vScreen;\n'+sh.fragmentShader
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           totalEmissiveRadiance+=vScreen*vec3(.012,.36,.34);
-          if(vCase.w>0.0 && (vCase.z==0.0||vCase.z==5.0)){
+          if(${quiet?'false':'true'} && vCase.w>0.0 && (vCase.z==0.0||vCase.z==5.0)){
             if(vCase.z==5.0)totalEmissiveRadiance+=vec3(1.,.96,.8)*(1.-smoothstep(.25,.85,vCase.w));
             float y=vCase.y;
             float seam=vCase.x-.34*(y-.23)-.036*abs(fract(y*11.)-.5)*2.;
@@ -82,7 +83,7 @@ window.createSpamMotion=function(T,geometry,capacity,quiet=false) {
             }
           }`);
     };
-    mat.customProgramCacheKey=()=> 'spam-motion-v1';
+    mat.customProgramCacheKey=()=> 'spam-motion-v2';
     return mat;
   }
   return {pose,upload,material};

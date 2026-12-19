@@ -2,16 +2,37 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.24",
-  displayVersion: "V. 2.55.24",
+  version: "2.55.28",
+  displayVersion: "V. 2.55.28",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 442,
+  build: 446,
   changelog: [
     {
-      ver: "V. 2.55.24", date: "Dec 19, 2026", title: "Read the Fine Print", where: "3D title",
+      ver: "V. 2.55.28", date: "Dec 19, 2026", title: "Read the Fine Print", where: "3D title",
       teaser: "The jokes on the Life Dial finish their sentences now.",
       highlights: ["Dial captions wrap instead of trailing off, the old hero steps aside while the next one loads, and a stuck first load now tells you so."]
+    },
+    {
+      ver: "V. 2.55.27", date: "Dec 19, 2026", title: "Small Trouble", where: "3D office",
+      teaser: "Medical Bill brought nine friends. They all want a word.",
+      highlights: ["Look for stitched seams, paper wings and a boxing glove on the ten little troublemakers chasing you through the Office.",
+        "The Holiday Party conga line has new dancers in red sweaters and striped hats."]
+    },
+    {
+      ver: "V. 2.55.26", date: "Dec 19, 2026", title: "Under Review", where: "3D office",
+      teaser: "Your review is in.",
+      highlights: ["Watch the Performance Review stamp paperwork at reception. At age 45, he rings the bell and comes over the counter."]
+    },
+    {
+      ver: "V. 2.55.25", date: "Dec 19, 2026", title: "Four Ticks", where: "3D office",
+      teaser: "The retirement gift is awake.",
+      highlights: ["Visit the executive desk before retirement. The Gold Watch reels in a brass key, opens its eyes and comes after you."]
+    },
+    {
+      ver: "V. 2.55.24", date: "Dec 19, 2026", title: "Any Questions?", where: "3D office",
+      teaser: "He pauses for applause. The chairs remain silent.",
+      highlights: ["Catch All Hands rehearsing in the conference room. When the Q&A starts, step out of the spotlight before the red ring fills."]
     },
     {
       ver: "V. 2.55.23", date: "Dec 19, 2026", title: "Moving Day", where: "3D office",

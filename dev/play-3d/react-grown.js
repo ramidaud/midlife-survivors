@@ -96,7 +96,12 @@ window.createGrownReactions=function(room) {
       float tuck=min(1.,f*1.5);
       vec3 folded=vec3(p.x*(1.-.6*tuck),.064+p.y*.18,
         p.z+.113*(ridge-.5));
-      if(uv.x>.5)folded*=vec3(.54,.85,.56);
+      #ifdef MEDICAL_BILL
+      if(_walk.x>.5)
+      #else
+      if(uv.x>.5)
+      #endif
+      folded*=vec3(.54,.85,.56);
       transformed=mix(transformed,folded,tuck);
       transformed.y+=.02*tuck*abs(p.x)*5.;
     }`;
@@ -112,6 +117,7 @@ window.createGrownReactions=function(room) {
     }
   `;
   const paperPrint=`
+    #ifndef MEDICAL_BILL
     if(luma>.45) paint=vStock.rgb*(.90+.10*luma);
     else if(luma>.12) paint=vAccent;
     // Printed header or index tab. The same ink is visible on the back.
@@ -130,19 +136,12 @@ window.createGrownReactions=function(room) {
       }
       if(signal==1. && p.y>.397)paint=ink;
     }
+    #endif
     if(vReaction.w>0.){
       float facet=abs(fract((p.y-.08)*5.+p.x*.58)-.5);
       paint=mix(paint,vec3(1.,.87,.62)*(.36+facet*1.32),vReaction.w);
     }`;
-  const phonePrint=`
-    if(luma<.1)paint=mix(ink,vStock.rgb,smoothstep(.008,.042,luma));
-    else if(luma>.44)paint=vec3(.89,.68,.36);
-    else paint=vAccent;
-    if(signal==3. && p.y>.35 && abs(p.x)<.074)paint=vec3(1.,.87,.62);`;
-  // The donut keeps the model's own paint: pink icing, sprinkles, golden dough
-  // (Dec 15, Rami: "why is the donut no longer pink?"). Wear smudges still apply.
-  const donutPrint=`
-    paint=vColor.rgb;`;
+  // Phone and donut already carry the final paint in their texture.
   const smudges=`
     if(wear>0. && vReaction.w<1.){
       vec2 a=p-vec2(-.076,.178), b=p-vec2(.073,.307), c=p-vec2(.019,.131);
@@ -174,9 +173,9 @@ window.createGrownReactions=function(room) {
               vStock=vec4(uStock[int(aReaction.y)],instanceColor.r);
               vAccent=uAccent[int(aReaction.y)];
               vPrint=vec3(position.xy,uv.x);
-              vColor.rgb=color.rgb;`);
+              ${mat.map?'vColor.rgb=vec3(1.);':'vColor.rgb=color.rgb;'}`);
           shader.fragmentShader=varyings+shader.fragmentShader.replace('#include <color_fragment>',
-            '#include <color_fragment>\n'+print+[paperPrint,phonePrint,donutPrint][index]+smudges);
+            '#include <color_fragment>\n'+print+(index===0?paperPrint:'')+smudges);
         };
       }
     });

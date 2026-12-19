@@ -439,3 +439,20 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
   .cart-visit #hud:has(#bossbar:not([hidden])) .hud-row{height:0}
   .cart-visit #bossbar,.cart-visit #alarm{max-width:46%}
 }
+/* Clear the slide, face and floor warning during the conference fight. */
+.conference-fight #hud:has(#bossbar:not([hidden])) #alarm{
+ position:absolute;bottom:calc(var(--sb) + var(--ms-space-4));
+ left:var(--ms-space-4);right:var(--ms-space-4);margin:auto;
+ max-width:min(90%,32rem);pointer-events:none
+}
+.conference-fight #hud:has(#bossbar:not([hidden])):has(#alarm:not([hidden])) :is(#area,#feature){display:none}
+/* Clear the slide, face and floor warning during the watch fight. */
+.watch-fight #hud:has(#bossbar:not([hidden])) #alarm{
+ position:absolute;bottom:calc(var(--sb) + var(--ms-space-4));
+ left:var(--ms-space-4);right:var(--ms-space-4);margin:auto;
+ max-width:min(90%,32rem);pointer-events:none
+}
+.watch-fight #hud:has(#bossbar:not([hidden])):has(#alarm:not([hidden])) :is(#area,#feature){display:none}
+
+.watch-visit #hud:not(:has(#bossbar:not([hidden]))) :is(#area,#feature){display:none}
+.watch-fight #hud:has(#bossbar:not([hidden])) #feature{display:none}
