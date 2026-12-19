@@ -80,6 +80,12 @@
   // selector, without replacing the counter and cover callback they install.
   const staff=skipStaff||(params.get('intern')==='0'&&params.get('lounge')==='0')?null:{};
   const curtain=$('#curtain');
+  // A request that never answers used to leave "Opening the office…" up forever. Say so, and offer the fix.
+  const slowLoad=setTimeout(()=>{
+    if(curtain.hidden)return;
+    curtain.textContent='Still opening the office. Slow connection? Tap to reload.';
+    curtain.style.cursor='pointer';curtain.style.pointerEvents='auto';curtain.onclick=()=>location.reload();
+  },15000);
   let waitingForStaff=false;
   function shiftReady(){
     if(!staff||staff.people){
@@ -95,6 +101,7 @@
   }
   const [game,models,lootArt]=await Promise.all([heroRig(heroSlug3D(HEROES_3D[heroPick],params),quality),
     loadCrowd(quality),createLootArt(room,loader,quality),room.load(),document.fonts.load('16px Silkscreen')]);
+  clearTimeout(slowLoad);curtain.style.cursor='';curtain.onclick=null;
   $('#curtain').textContent='Setting the stage…';
   const resetGates=captureDoors(room);
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,

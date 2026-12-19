@@ -32,7 +32,7 @@
 #brand button{pointer-events:auto}
 .logo{margin:0;font:var(--ms-display-l)/1 var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-paper);
   text-shadow:var(--ms-border-w-strong) var(--ms-border-w-strong) 0 var(--ms-bg)}
-.sub{margin:var(--ms-space-2) 0 var(--ms-space-2);font-size:var(--ms-body-s);color:var(--ms-text-quiet)}
+.sub{margin:var(--ms-space-2) 0 var(--ms-space-2);font-size:var(--ms-body-s);color:var(--ms-text-quiet);text-shadow:0 1px 2px var(--ms-bg),0 0 8px var(--ms-bg)}
 .ver{display:inline-flex;align-items:center;gap:var(--ms-space-2);min-height:var(--ms-touch);padding:0 var(--ms-space-3);font-size:var(--ms-body-s);color:var(--ms-text);
   background:var(--ms-plate);border-radius:var(--ms-touch)}
 .new{padding:var(--ms-border-w) var(--ms-space-1);border-radius:var(--ms-radius-s);background:var(--ms-ok);color:var(--ms-bg);font:var(--ms-label-s) var(--ms-font-label)}
@@ -250,11 +250,11 @@
 #sheet .note li{margin:0 0 var(--ms-space-1)}
 
 /* ---------- Life Dial (Dec 16, from dev/start-options option A) ---------- */
-#title{--dial-h:calc(var(--ms-touch) * 3)}
+#title{--dial-h:calc(var(--ms-touch) * 4)}
 #title .dial{position:relative;height:var(--dial-h);margin-bottom:var(--ms-space-1);padding:var(--ms-space-1) var(--ms-space-3);cursor:grab;touch-action:none;outline-offset:var(--ms-space-1);border-radius:var(--ms-radius-m);background:var(--ms-plate)}
 #title .dial:active{cursor:grabbing}
-#title .dial-read{display:flex;gap:var(--ms-space-2);align-items:baseline;margin:0;font-size:var(--ms-body-s);color:var(--ms-text-quiet);white-space:nowrap}
-#title .dial-read #dial-what{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#title .dial-read{display:flex;gap:var(--ms-space-2);align-items:flex-start;margin:0;font-size:var(--ms-body-s);line-height:1.25;color:var(--ms-text-quiet)}
+#title .dial-read #dial-what{flex:1;min-width:0;overflow-wrap:anywhere}
 #title .dial-read b{color:var(--ms-paper)}
 #title .dial.boss .dial-read b{color:var(--ms-danger)}
 #title .dial-count{flex:none;font:var(--ms-label-s) var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-ok)}
@@ -284,7 +284,7 @@
 @keyframes dialBump{50%{transform:scale(1.15)}}
 /* the picker moves up by the dial's height */
 #title #picker{bottom:calc(var(--sb) + var(--ms-touch-primary) + var(--ms-touch) + var(--ms-touch) + var(--ms-space-4) + var(--ms-space-5) + var(--ms-space-5) + var(--dial-h))}
-@media (max-width:599px){#title{--dial-h:calc(var(--ms-touch) * 2.6)}#title .dial-track .pin-age span{display:none}#title .dial-track .yr:not(.big){display:none}}
+@media (max-width:599px){#title{--dial-h:calc(var(--ms-touch) * 2.9)}#title .dial-track .pin-age span{display:none}#title .dial-track .yr:not(.big){display:none}}
 @media (min-width:1024px) and (min-height:600px){
   #title #picker{bottom:calc(var(--ms-touch-primary) + 2 * var(--ms-touch) + var(--ms-space-7) + var(--ms-space-6) + var(--dial-h))}
 }

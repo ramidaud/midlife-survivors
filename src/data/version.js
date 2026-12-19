@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.23",
-  displayVersion: "V. 2.55.23",
+  version: "2.55.24",
+  displayVersion: "V. 2.55.24",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 441,
+  build: 442,
   changelog: [
+    {
+      ver: "V. 2.55.24", date: "Dec 19, 2026", title: "Read the Fine Print", where: "3D title",
+      teaser: "The jokes on the Life Dial finish their sentences now.",
+      highlights: ["Dial captions wrap instead of trailing off, the old hero steps aside while the next one loads, and a stuck first load now tells you so."]
+    },
     {
       ver: "V. 2.55.23", date: "Dec 19, 2026", title: "Moving Day", where: "3D office",
       teaser: "He moved your desk. Then he moved it back.",
