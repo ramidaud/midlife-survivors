@@ -854,3 +854,7 @@ All seven modeled villains use their own appearances by default. The paper ring 
 ## Office Hours · Dec 19 (Codex)
 
 Inez types in the bullpen. Walt snores at a conference room side table. Dee checks the guest list and splits a plate in the break room. They are background coworkers with furniture collision and no combat role. The four heroes and the two interns keep their roles.
+
+## 2026-12-19 · Moving Day · 2.55.23 (Codex)
+
+The Reorg plans at his server room cart until the age 56 encounter reaches the front of the queue. He is harmless before activation. Distant fights use the usual entry.

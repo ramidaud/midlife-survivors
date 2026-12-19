@@ -1156,3 +1156,7 @@ Build 436 on codex/cinematic-picker. Runtime adjustments in cast-motion.js and c
 ## 2026-12-18 · To Go · 2.55.19 (Codex)
 
 Local codex/spotlight-carry branch from #192. Test dev/play-3d/?nostats=1&save=fresh&intro=0&v=437. Studio/office19 holds the prior files, captures, timing logs and browser tests. Checked phone and high selection, rapid picks, reversed swipe, reduced motion, delayed staff, Punch In and the solo intern roles. The carry reel uses a close test camera. The Coach clip uses the gameplay camera. No model edits or uploads.
+
+## 2026-12-19 · Moving Day · 2.55.23 (Codex)
+
+Studio 24. Sources in studio/office21/reorg24.nosync. Test dev/play-3d/?studio=reorg&boss=theReorg&title=0&gates=open&save=fresh&nostats=1&tilt=0. The executive window experiment stays local.

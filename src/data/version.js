@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.22",
-  displayVersion: "V. 2.55.22",
+  version: "2.55.23",
+  displayVersion: "V. 2.55.23",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 440,
+  build: 441,
   changelog: [
+    {
+      ver: "V. 2.55.23", date: "Dec 19, 2026", title: "Moving Day", where: "3D office",
+      teaser: "He moved your desk. Then he moved it back.",
+      highlights: ["Catch The Reorg rearranging a miniature office in the server room before he comes for the full-size desks."]
+    },
     {
       ver: "V. 2.55.22", date: "Dec 19, 2026", title: "Office Hours", where: "3D office",
       teaser: "Three coworkers. One of them is awake on purpose.",
