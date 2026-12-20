@@ -890,3 +890,7 @@ At reception the evaluator stamps two forms, checks the player and re-inks the s
 ## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
 
 The new 3D mix gives Coffee a splash, impacts a tap and groups of defeated enemies a paper tear. Gems climb the current scale. Coins have a separate chime. Losing health briefly quiets the room and triggers an immediate thud. The vocal reaction rests for 2.6 seconds between takes. Sound controls everything. Combat audio selects the new or classic mix.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+Each live enemy type adds a short rhythm to the 120 BPM Office Band. The last of its kind plays a sign-off. Only one arrival or exit accent plays per sixteenth and a mass clear has a quarter of a second to finish its accents. A boss softens the backing groove and takes over the melody for a two-bar loop. Defeat gets a short ending. At retirement the rhythm section fades and the Gold Watch rings alone. The title keeps its song. Settings still offers Songs, and saved music choices win.

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.30",
-  displayVersion: "V. 2.55.30",
+  version: "2.55.31",
+  displayVersion: "V. 2.55.31",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 448,
+  build: 449,
   changelog: [
+    {
+      ver: "V. 2.55.31", date: "Dec 19, 2026", title: "Battle of the Office Bands", where: "3D office",
+      teaser: "The Bills brought instruments.",
+      highlights: ["Office Band now starts your shift unless you picked Songs. Each kind of enemy joins the groove. Each boss takes a solo and plays a different ending."]
+    },
     {
       ver: "V. 2.55.30", date: "Dec 19, 2026", title: "Paper Cuts", where: "3D office",
       teaser: "You can hear the Bills getting paid.",

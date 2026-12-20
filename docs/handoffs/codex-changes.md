@@ -1218,3 +1218,9 @@ Studio 32 sources in studio/office21/release32.nosync. Test dev/play-3d/?studio=
 Play dev/play-3d/?nostats=1&save=fresh&compare=1 and punch in. F or the button beside Pause changes mixes. The button names the active mix. Settings has the same switch on all visits. Local launcher in studio/office-play-review/Play Combat Audio.command. The Mac preview uses the pinned Three r128 locally.
 
 Branch codex/office-combat-audio. No changes to combat balance. Use node dev/play-3d/tools/check-combat-audio.cjs for the clock, mute, fallback and crowd checks. Physical phone listening remains open.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+Local branch codex/office-enemy-band builds on the combat mix in 006a2f24. Try dev/play-3d/?nostats=1&save=fresh&title=0&age=51.98 and move to unlock audio. Use Settings to change music. F in the comparison build still affects combat only. The title song stays in place.
+
+Run node dev/play-3d/tools/check-enemy-band.cjs for the roster, timing, exits and 300 Bills. Listen to studio/office-play-review/Office Band - Meet the Cast.wav for 12 seconds of minor enemies and six seconds per boss in arrival order. This is a local render of the live score. No new sound files to ship.

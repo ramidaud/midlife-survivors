@@ -1072,3 +1072,7 @@ Remove detached geometry over the knuckles before fitting the grip. Check the th
 ## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
 
 Ducking means lowering background audio for a moment to make an important sound easier to hear. A hit lowers the room to 48% gain in 12 milliseconds. It recovers by 290 milliseconds. The thud plays immediately, even between beats.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+Adaptive music responds to what happens in play. All the parts share a beat and a scale, so a new enemy can join mid-song. Ten Bills share one part. When the last Bill disappears, its last note tells you the room has changed.

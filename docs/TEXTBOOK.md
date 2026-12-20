@@ -2768,3 +2768,15 @@ Use ?villains=old for the tinted fallback and ?ring=0 to isolate the marker. For
 | After 290 ms | The original mix is back |
 
 This brief dip is called ducking. Test it by listening for a second hit with your eyes closed. A shield or a dodge should never sound like lost health.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+### Hear who is in the room
+
+| On screen | What joins the band |
+| --- | --- |
+| Medical Bill | A wooden tap and a paper shuffle |
+| Holiday Party | Bells answered by conga dancers |
+| Gold Watch | Ticking that gives way to a final chime |
+
+The groove and enemy parts follow the same clock. Each type shares a musical line, so a busy room changes the tune without multiplying the volume.

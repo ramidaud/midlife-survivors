@@ -3263,3 +3263,9 @@ The Tripo actor replaces the lobby stand-in. Phone and High share the grip, faci
 - Added a combat switch to Settings and an optional live comparison button. The local playtest uses fresh data and skips stats.
 - All 14 Office checks passed. Recorded and listened to Chrome output from a staged encounter. Tested keyboard, emulated touch, a simulated gamepad, phone and tablet in both orientations and desktop.
 - With Office Band and 300 enemies, 45 sampled frames had median 40 calls and 1.4 ms JS at 390 × 844, 45 calls and 1.5 ms JS at 1280 × 800. A real phone still needs a listening pass.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+- Made Office Band the default for 3D shifts. Added 11 regular and party parts, five studio guest parts and six boss themes with endings. No changes to enemy behavior.
+- All 15 Office checks passed. Tested mute, the Songs switch and the separate combat mix in Chrome at five sizes. Listened to the band render and live Performance Review, Holiday Party and Gold Watch captures. Used extra health and shortened retirement in a temporary test to catch clock-out.
+- With 300 enemies over 45 frames, median draw calls and JS time were 39 and 1.7 ms at 390 × 844, 43 and 1.6 ms at 1280 × 800. Headless Chrome with a simulated controller. Physical phone listening remains open.

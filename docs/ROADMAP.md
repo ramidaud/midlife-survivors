@@ -648,3 +648,8 @@ Performance Review has his new model. Your New Boss is next in the bullpen.
 
 - [x] Add a new combat mix to the 3D Office, with a classic switch for comparison.
 - [ ] Listen on a physical phone and check that the damage cue is clear during crowded waves.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+- [x] Start new 3D shifts with Office Band, honor saved music choices and give each Office enemy and boss a part.
+- [ ] Check the band and combat balance on a real phone at the next audio milestone.
