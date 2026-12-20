@@ -1304,3 +1304,7 @@ Local branch codex/office-weapon-damage follows 81ba9218. Open dev/play-3d/?nost
 The new 3D-only furniture.js shares the approved Workshop fragments, atlas, particles and point light with boss wreckage. campus.js splits each row at the existing seams. office.js hides and restores the right merged triangles, bridges, decals and High clones. extras.js persists damage by workstation location. The collider and crowd map change together. Existing errand protections, ordinary weapon hits and the 2D game stay intact.
 
 20 offline checks passed, including check-furniture.cjs. Local Chrome played all six solo breaks with sound. The recorded 18.5-second stereo clip is in studio/office-play-review/Bullpen - Six Weapons.mp4. Verified collision, reset and restore in regular play. Checked Phone rendering, touch controls, field and support loadouts, reduced motion and a boss desk break at phone size. Physical phone timing still needs a device. Nothing published.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+Local follow-up to 07e76585 on codex/office-weapon-damage. Run dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&floor=1&v=461. Desk health is 16 in both modes. Furniture saves now include maximum health so partially damaged desks retain their fraction on resume. The old format uses the original three-point regular desk maximum. The 20 checks passed, including all 13 evolution hit counts. First desk broke on hit 11 after roughly seven seconds in desktop and phone-size Chrome. No physical phone test or public release.

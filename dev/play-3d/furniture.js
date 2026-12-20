@@ -85,7 +85,21 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   const barriers=room.plan.solids.filter(p=>p.tag==='wall').concat(room.gates);
   const screen=new T.Vector3(),slots=[],recent=new Map();
   let clock=0,sequence=0,solo='',lastBreak=-1,pulse=0;
+  // A single workstation absorbs a whole volley together. The six-weapon
+  // comparison uses the same durability and contact window as a real shift.
+  const deskHp=16,deskHitGap=.4;
   const lab=floorTest?document.querySelector('#floor-mix'):null;
+  // In the comparison, follow the weakest desk under fire so simultaneous
+  // hits on different desks don't make one health readout jump back and forth.
+  function showWear(){
+    if(!lab)return;
+    let hp=deskHp;
+    for(const p of fixtures){
+      const f=p.fixture;
+      if(f.kind==='desk'&&!p.open&&clock-f.hitUntil<1.6)hp=Math.min(hp,f.hp);
+    }
+    lab.querySelector('output').textContent='Weakest desk · '+hp+'/'+deskHp+' HP';
+  }
   // Scatter the same printed forms as the boss aftermath. Each kind of
   // desk has a different stack. Paper flutters after the heavy parts land.
   const paperPivot=new T.Object3D();
@@ -160,7 +174,8 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     if(prefs.motion||!room.looseKit)return;
     prepare();
     const limit=getQuality()==='high'?3:2;
-    const s=slots.find(s=>!s.group.visible)||(slots.length<limit?newSlot():slots.reduce((a,b)=>a.start<b.start?a:b));
+    const s=slots.find(s=>!s.group.visible)||slots.find(s=>!s.kind)||
+      (slots.length<limit?newSlot():slots.reduce((a,b)=>a.start<b.start?a:b));
     clear(s);s.parts.warm();s.start=clock;s.group.visible=true;
     s.kind=kind;s.x=f.x;s.z=f.z;s.dx=dx;s.dz=dz;s.echo=false;
     s.seed=seed;
@@ -215,24 +230,34 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     }
     const f=p.fixture;
     if(f.hitUntil>clock)return;
-    f.hitUntil=clock+.16;
+    f.hitUntil=clock+deskHitGap;
+    const before=f.hp;
     f.hp-=kind==='chair'||kind==='thermo'||kind==='phones'||kind==='joke'?2:1;
     if(f.hp>0){
-      const peak=effects.encore?.impact(kind,p.x,p.z);
-      if(peak!=='evolved')effects.combat?.impact(kind,peak);
-      if(!prefs.motion){
-        const s=slots.find(s=>!s.group.visible);
-        if(s){
-          clear(s);s.start=clock;s.group.visible=true;s.kind=null;
-          s.trace.tint.setHex(floorStyles[kind][1]);s.trace.burst(f.x,1,f.z,0,0,0,6);
-        }
+      if(lab&&clock-lastBreak>=1)showWear();
+      // A double hit can skip over an exact threshold. Sound each only once.
+      const loose=before>deskHp/2&&f.hp<=deskHp/2;
+      const split=before>deskHp/4&&f.hp<=deskHp/4;
+      if(loose||split){
+        const pan=Math.max(-.85,Math.min(.85,screen.set(f.x,.8,f.z).project(room.camera).x));
+        effects.combat?.wreck(loose?'drawer':'snap',loose?.28:.72,pan,loose?.62:.9);
+      }else if(before===deskHp){
+        const peak=effects.encore?.impact(kind,p.x,p.z);
+        if(peak!=='evolved')effects.combat?.impact(kind,peak);
+      }
+      if(prefs.motion)return;
+      const s=slots.find(s=>!s.group.visible)||slots.find(s=>!s.kind);
+      if(s){
+        clear(s);s.start=clock;s.group.visible=true;s.kind=null;
+        s.trace.tint.setHex(floorStyles[kind][1]);
+        s.trace.burst(f.x,1,f.z,0,0,0,split?3:loose?1:6);
       }
       return;
     }
     f.back=run.seconds+(floorTest?9:BREAKABLES.regrowMs/1000);
     sync(p,true);burst(p,kind);
   }
-  function maxHp(f){return f.kind==='chair'?1:floorTest?2:3;}
+  function maxHp(f){return f.kind==='chair'?1:deskHp;}
   function rebuild(){
     recent.clear();
     for(const s of slots)clear(s);
@@ -241,7 +266,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       f.hitUntil=0;f.back=0;
       if(!p.open||repair(p))f.hp=maxHp(f);
     }
-    if(lab)lab.querySelector('output').textContent='Waiting for impact';
+    showWear();
   }
   function labels(){
     if(!lab)return;
@@ -261,7 +286,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   function save(){
     const data={};
     for(const {fixture:f} of fixtures)
-      if(f.hp!==maxHp(f))data[f.x+'/'+f.z]=[f.hp,f.back];
+      if(f.hp!==maxHp(f))data[f.x+'/'+f.z]=[f.hp,f.back,maxHp(f)];
     return data;
   }
   let prepared='',aftermath=null;
@@ -283,11 +308,14 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     clock=sequence=pulse=0;lastBreak=-1;recent.clear();solo='';
     for(const p of fixtures){
       const f=p.fixture,old=data?.[f.x+'/'+f.z];
-      f.hp=Number.isFinite(old?.[0])?old[0]:maxHp(f);
+      // Build 460 stored absolute HP without the maximum. Preserve the
+      // remaining fraction of damaged desks and keep broken ones open.
+      const max=maxHp(f),oldMax=old?.[2]??(f.kind==='chair'?1:3);
+      f.hp=Number.isFinite(old?.[0])&&oldMax>0?Math.min(max,Math.ceil(old[0]*max/oldMax)):max;
       f.hitUntil=0;f.back=old?.[1]||0;
       if(!!p.open!==(f.hp<=0))sync(p,f.hp<=0);
     }
-    if(lab){prepare();labels();lab.querySelector('output').textContent='Waiting for impact';}
+    if(lab){prepare();labels();showWear();}
   }
   function tick(dt){
     if(off)return;

@@ -715,3 +715,7 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Open paths through individual desks and visitor chairs during regular combat. Resume damage and wait for a clear footprint before repair.
 - [x] Distinguish how 13 evolutions break furniture. Compare six at once or isolate desk effects during the same fight.
 - [ ] Check sustained performance on a physical phone when a desk breaks during a swarm.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+- [x] Give desks the same sustained damage requirement in regular play and the six-weapon test. Keep the quick chair break.

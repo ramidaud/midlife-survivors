@@ -962,3 +962,7 @@ All 13 evolved weapons can hit 19 ordinary desks and four visitor chairs. A desk
 The shortcut works in both directions. Debris is cosmetic. Keep the story workstations and errand props in service. New furniture gives no loot and repairs after 90 seconds, once the player and enemies clear its footprint. Save damaged and missing furniture with the rest of the shift. Existing smashable props retain their own rewards and clips.
 
 In the local floor comparison, desks take two points, have a nine-second repair timer and can be restored on demand. Choosing a starred weapon isolates its furniture hits and resets vacant desks. Other weapons still hit enemies. Choose it again to mix them all.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+This supersedes build 460's desk durability. Both regular shifts and the floor comparison use 16 HP and a 0.4-second hit window per desk. Heavy hits still do two damage. The drawer rattles at eight HP and wood snaps at four. Only the floor test shows remaining HP, keeps the nine-second repair and offers Restore desks. Regular shifts keep the 90-second repair. Visitor chairs still take one hit.

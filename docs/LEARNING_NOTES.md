@@ -1124,3 +1124,7 @@ A rigid piece can use one bone as its pivot. We assign every vertex in that piec
 ## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
 
 A collision footprint is the patch of floor a desk blocks. When a desk breaks, the game hides its model and tells the swarm which patch of floor just opened. The pieces can keep tumbling while you run through the gap. Before the desk comes back, the game checks that nobody is standing there.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+A desk's durability depends on the damage it can take and how often it can take it. Several weapons can land together, so each desk gets 0.4 seconds to settle between hits. A different desk can still take damage during that time. We measured the first break with six weapons running to see how the timing feels in a crowd.

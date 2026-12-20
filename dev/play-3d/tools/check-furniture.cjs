@@ -16,7 +16,8 @@ let draws=0,refresh=0,evolved=false;
 f.draw.push(()=>draws++);
 const hero={x:42.15,z:-6.6},bills=[],run={seconds:0},audio=[],gate={x:42.25,z:-7.1,w:2,d:.1,open:false};
 const room={plan,breakables:[],gates:[gate]};
-const combat={furniture(key){audio.push(key);},impact(){}};
+const warnings=[];
+const combat={wreck(cue){warnings.push(cue);},furniture(key){audio.push(key);},impact(){}};
 const damage=api.createFloorDamage({room,hero,bills,run,effects:{combat},prefs:{motion:true},
   getDeck:()=>({evolved:key=>key===evolved}),crowd:{refreshArea(){refresh++;}}});
 function hit(k){
@@ -26,19 +27,37 @@ function hit(k){
 }
 damage.restore();
 hit('coffee');
-assert.equal(f.hp,3);
+assert.equal(f.hp,16);
 evolved='coffee';
 hit('coffee');
-assert.equal(f.hp,3,'a closed door shields the desk');
+assert.equal(f.hp,16,'a closed door shields the desk');
 gate.open=true;
 evolved=false;
 hit('coffee');
-assert.equal(f.hp,3,'a base weapon cannot demolish a workstation');
+assert.equal(f.hp,16,'a base weapon cannot demolish a workstation');
+evolved='coffee';
+hit('coffee');
+for(let i=0;i<50;i++)damage.contact('coffee',p.x,p.z,.08);
+damage.tick(.3);run.seconds+=.3;
+evolved='dadJoke';damage.contact('joke',p.x,p.z,.08);
+assert.equal(f.hp,15,'one volley cannot stack damage from multiple weapons');
+const partial=damage.save();
+damage.restore({[f.x+'/'+f.z]:[2,0]});
+assert.equal(f.hp,11,'preserve two thirds of a build 460 desk');
+damage.restore(partial);
+assert.equal(f.hp,15);
 const signatures=new Set();
 for(const [kind,[key]] of Object.entries(api.floorStyles)){
   damage.restore();evolved=key;
   const before=audio.length;
-  for(let i=0;i<3&&!p.open;i++)hit(kind);
+  warnings.length=0;
+  const count=['chair','thermo','phones','joke'].includes(kind)?8:16;
+  for(let i=1;i<count;i++){
+    hit(kind);assert.ok(!p.open,key+' broke too early');
+  }
+  assert.equal(audio.length,before);
+  assert.deepEqual(warnings,['drawer','snap']);
+  hit(kind);
   assert.ok(p.open,key);
   assert.equal(audio.length,before+1);
   assert.equal(audio.at(-1),key);
@@ -65,7 +84,7 @@ assert.ok(p.open,'manual restore waits for enemies too');
 bills.pop();damage.tick(.02);
 assert.ok(!p.open);
 assert.equal(draws,refresh);
-assert.equal(f.hp,3);
+assert.equal(f.hp,16);
 assert.equal(Object.keys(damage.save()).length,0);
 const chair=fixtures.find(s=>s.fixture.kind==='chair');
 hero.x=chair.x;hero.z=chair.z+1;

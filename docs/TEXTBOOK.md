@@ -2873,3 +2873,13 @@ Compare the Performance Review in the local Last Meeting video. The first shot i
 | Company-Wide Memo | Monitor first, desk follows | Stuttering zap |
 
 The weapon gives each piece its starting speed, spin and delay. Gravity, drag and nearby obstacles take over from there. A floor impact triggers the landing sound at the piece’s screen position. Try Pivot Table and Unhinged Pun Storm at the same desk to compare the low sideways split with the high rebound.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+### Reading a desk under fire
+
+| Desk health | 16 HP | 8 HP | 4 HP | 0 HP |
+| --- | --- | --- | --- | --- |
+| Cue | Intact | Drawer rattles | Wood snaps | Desk breaks |
+
+Each desk counts one damaging contact every 0.4 seconds at most. The heaviest attacks can still deal two points at once. In the six-weapon comparison, the first desk lasted about seven seconds.

@@ -3339,3 +3339,9 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Gave all 13 evolutions their own motion, lighting, debris and sound combinations. Reused the approved Last Meeting models and printed forms.
 - Added a six-weapon comparison in the Bullpen. Select a weapon to isolate its furniture hits or bring the desks back without restarting.
 - Ran 20 offline checks, desktop and touch viewport runs, a reduced-motion pass and a boss finale. Recorded the live mix in studio/office-play-review/Bullpen - Six Weapons.mp4. Local only.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+- Set desk health to 16 in both modes and space damaging contacts on the same desk at least 0.4 seconds apart. Kept visitor chairs at one.
+- Added a drawer rattle at half strength, a snap at one quarter and a playtest readout for the weakest desk under fire.
+- Timed the first break at 6.94 seconds on desktop and 6.89 seconds in a phone viewport. All 20 offline checks passed.
