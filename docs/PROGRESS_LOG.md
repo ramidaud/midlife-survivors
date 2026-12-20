@@ -3245,3 +3245,10 @@ Build 444 adds the lobby staging, Phone and High models and combat poses for Per
 - Combined the three local art previews with the four latest boss updates. Medical Bill, nine fellow regulars and the Holiday Party dancers now use textured, animated miniatures in the 3D Office.
 - Added two optional studio starts for all sixteen designs. Five visitors load only for the guests preview. The normal waves, combat rules and 2D modes are unchanged.
 - All 13 Office checks passed. Headless Chrome covered both lineups, the title, Holiday Party, quality switching and 300 enemies. Across 60 sampled stress frames the phone viewport had median 46 draw calls and 1.6 ms JS, desktop 35 calls and 1.9 ms JS. Physical phone testing remains open.
+
+## 2026-12-20 · Read the Fine Print · 2.55.28 build 446 (Claude)
+
+- Life Dial captions wrap instead of ending in "...", and the dial is taller to fit them. Checked headless at 1280x800 and 390x844.
+- The old hero's body hides during a hero switch, so the nameplate and model agree while the next one loads.
+- A first load stuck on "Opening the office..." now says so after 15 seconds and a tap reloads. The cause of the stall is still unknown.
+- Still open: a real hero swap was not timed, and the Holiday Party wind-up cues are a separate pass.

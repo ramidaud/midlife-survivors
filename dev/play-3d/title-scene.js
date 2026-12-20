@@ -66,7 +66,7 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
   });
   const portraits=params.get('portrait')!=='0';
   let portrait,focus=0,entry=0,gap=0;
-  let posed=false,space=.33,center=.5,ready=true,picking=Promise.resolve(true);
+  let switching=0,posed=false,space=.33,center=.5,ready=true,picking=Promise.resolve(true);
   function measure(){
     if(!app.classList.contains('on'))return;
     const top=app.querySelector('#brand'),picker=app.querySelector('#picker');
@@ -187,12 +187,12 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
       const token=++transition;
       if(outgoing){outgoing=null;slide=0;}
       const sign=mode==='loop'&&!prefs.motion?Math.sign(dir):0;
-      ready=false;set.pick(null);
+      ready=false;set.pick(null);switching=performance.now();
       const overlap=sign&&focus>.9&&!rig.classic;
       const exit=sign&&!overlap?()=>glide(-sign,190,token):null;
       return picking=heroes.use(i,undefined,exit).then(ok=>{
         if(token!==transition)return false;
-        ready=ok;
+        ready=ok;switching=0;
         if(ok&&sign&&mode==='loop'){
           direction=sign;
           if(overlap&&previous!==rig.root&&!rig.classic)outgoing=previous;
@@ -201,7 +201,7 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
         }else slide=0;
         return ok;
       },e=>{
-        if(token===transition)slide=0;
+        if(token===transition){slide=0;switching=0;}
         console.warn('Hero model unavailable',e);return false;
       });
     },
@@ -371,7 +371,8 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
       rig.root.position.z=mix(start.z,continuing.hero.z,smooth(k,.48,1)*k);
       room.follow(rig.root.position.x,rig.root.position.z);
     }
-    rig.root.visible=!set.stand.visible;
+    // The old body would sit under the new nameplate for the whole load, so it steps out after a beat.
+    rig.root.visible=!set.stand.visible&&!(switching&&performance.now()-switching>350);
     rig.root.rotation.y=mix(.035*Math.sin(t*.49),hero.face,k);
     if(mode!=='loop')slide=0;
     if(!slide||focus<.5||outgoing===rig.root)outgoing=null;
