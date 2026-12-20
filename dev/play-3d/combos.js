@@ -172,6 +172,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     return ice?7:0;
   }
   function conduct(x,z,tx,tz){
+    room.chaos?.conduct(x,z,tx,tz);
     if(!active())return;
     const dx=tx-x,dz=tz-z;
     for(const h of world.hazards){

@@ -372,6 +372,7 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
   border:var(--ms-border-w-strong) solid var(--ms-bg);border-radius:var(--ms-radius-m);box-shadow:var(--ms-shadow-card)}
 #joke::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);
   border:var(--ms-space-2) solid transparent;border-top-color:var(--ms-bg)}
+body.incoming #joke{visibility:hidden}
 #joke.pop{animation:joke-in var(--ms-base) var(--ms-ease-reward)}
 @keyframes joke-in{from{transform:translateX(-50%) scale(.6);opacity:0}}
 /* Step 13: the boss health bar under the HUD (a Chip: plate, paper edge, name in Silkscreen). */
@@ -589,4 +590,116 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 @media(max-height:499px){
  .age-block:has(#floor-mix:not([hidden])){display:grid}
  #floor-mix output{display:none}
+}
+
+/* Optional floor work stays clear of the movement stick. */
+#hud :is(#operate,#assignment,#fusion){
+  position:absolute;background:var(--ms-plate);color:var(--ms-paper);
+  border-radius:var(--ms-radius-m);box-shadow:var(--ms-shadow-button);
+  font:700 var(--ms-body-s)/1.25 var(--ms-font-read);padding:var(--ms-space-2) var(--ms-space-3)}
+#hud #operate{right:calc(var(--sr) + 4%);bottom:calc(var(--sb) + 14%);min-height:var(--ms-touch);
+  color:var(--ms-bg);background:var(--ms-accent);touch-action:manipulation}
+#screen.lefty #operate{right:auto;left:calc(var(--sl) + 4%)}
+#hud #assignment{right:calc(var(--sr) + var(--ms-space-3));top:calc(var(--st) + 8.75rem);
+  border-left:3px solid var(--ms-ok);overflow:hidden;font-variant-numeric:tabular-nums}
+#assignment b{color:var(--ms-ok);display:block}
+#assignment i{position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--ms-ok);transform-origin:left}
+#hud #fusion{left:50%;transform:translateX(-50%);top:24%;color:var(--ms-accent);white-space:nowrap}
+@media(max-width:700px){
+  #hud #assignment{font-size:12px;top:calc(var(--st) + 10rem);right:var(--ms-space-2)}
+  #hud #fusion{top:31%;font-size:12px}
+  #hud:has(#todo:not([hidden])) #assignment{top:calc(var(--st) + 14rem)}
+}
+@media(max-height:500px){
+  #hud #assignment{font-size:12px;top:calc(var(--st) + 7rem)}
+  #hud #fusion{top:auto;bottom:18%}
+  #hud #operate{bottom:calc(var(--sb) + 7%)}
+}
+
+@media(min-height:501px){
+ .touch #hud #operate{bottom:calc(var(--sb) + var(--ms-touch) + var(--ms-space-3))}
+}
+@media(max-height:500px){
+ .touch #hud:has(#operate:not([hidden])) #area{max-width:48%}
+}
+
+/* The mutation sheet pauses the same shift as a promotion. */
+#mutations{z-index:var(--ms-z-sheet);justify-content:center;background:var(--ms-scrim)}
+#mutations .sheet{width:min(100%,47rem);max-height:100%;margin-block:0;display:flex;flex-direction:column;
+  gap:var(--ms-space-2);padding:clamp(10px,2vh,22px)}
+#mutations h2,#mutations p{margin:0;text-align:center}
+#mutations h2{font:var(--ms-label-l) var(--ms-font-label);color:var(--ms-paper)}
+#mutations .kicker{color:var(--ms-accent)}
+#fork-hint{font:var(--ms-body-s)/1.25 var(--ms-font-read)}
+#fork-list{display:grid;gap:8px;overflow:auto;padding:4px;overscroll-behavior:contain;scroll-padding:5px}
+.fork-row{display:grid;grid-template-columns:minmax(118px,.72fr) repeat(2,1fr);gap:6px;align-items:stretch}
+.fork-row strong{display:flex;gap:10px;align-items:center;color:var(--ms-paper);font:700 14px/1.15 var(--ms-font-read)}
+.fork-row svg{flex:none;width:22px;height:22px;color:var(--ms-accent)}
+.fork-row button{display:grid;align-content:center;gap:3px;min-height:var(--ms-touch);
+ padding:7px 9px;border:2px solid var(--ms-border);border-radius:var(--ms-radius-m);
+ background:var(--ms-raised);text-align:left;color:var(--ms-text);font:400 13px/1.21 var(--ms-font-read)}
+.fork-row button b{font-size:15px;color:var(--ms-paper)}
+.fork-row button[aria-pressed=true]{border-color:var(--ms-accent);background:#39334a}
+.fork-row button[aria-pressed=true] b{color:var(--ms-accent)}
+.fork-row button[aria-pressed=true] b:before{content:"✓ ";}
+#apply-forks{flex-shrink:0}
+@media(max-width:570px){
+ #mutations{padding-inline:var(--ms-space-2)}
+ #mutations .sheet{padding:9px;gap:5px}
+ .fork-row{grid-template-columns:1fr 1fr;gap:4px}
+ .fork-row strong{grid-column:1/-1;gap:6px;font-size:13px}
+ .fork-row svg{width:17px;height:17px}
+ .fork-row button{padding:5px 6px;font-size:12px}
+ .fork-row button b{font-size:14px}
+}
+@media(max-height:500px){
+ #mutations :is(.kicker,#fork-hint){display:none}
+ #mutations .sheet{padding:7px;gap:4px}
+}
+
+/* Hold the centre clear for the boss's charge and the player's feet. */
+@media(min-width:940px) and (min-height:550px){
+ #hud:has(#bossbar:not([hidden]):not(.finishing)) #bossbar{
+   position:absolute;top:calc(var(--st) + 5.3rem);left:50%;transform:translateX(-50%);width:min(36%,26rem)}
+ #hud:has(#bossbar:not([hidden]):not(.finishing)) #alarm{
+   position:absolute;top:calc(var(--st) + 8.4rem);left:50%;transform:translateX(-50%);max-width:36%;font-size:var(--ms-body-s)}
+}
+
+/* HR department cards share the office ink, paper and display type. */
+#pathpick{justify-content:center;z-index:var(--ms-z-sheet);background:var(--ms-scrim)}
+#pathpick .sheet{width:min(100%,49rem);margin-block:0;max-height:100%;overflow:auto;text-align:center}
+#pathpick .kicker,#path-meter strong{color:var(--ms-accent)}
+#path-heading{color:var(--ms-paper);margin-bottom:1.2rem}
+#departments{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;padding:4px}
+#departments button{display:grid;grid-template-rows:54px auto auto 1fr;gap:6px;justify-items:start;
+ background:var(--ms-bg);border:2px solid var(--ms-border);border-top:5px solid var(--ink);
+ text-align:left;border-radius:12px;padding:18px 16px 20px;box-shadow:0 4px #161425}
+#departments button:is(:focus-visible,:hover){border-color:var(--ink);background:var(--ms-raised)}
+#departments svg{width:43px;height:43px;color:var(--ms-bg);background:var(--ink);padding:7px;border-radius:9px;
+ fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#departments small{color:var(--ink);font:13px var(--ms-font-label)}
+#departments b{color:var(--ms-paper);font-size:21px}
+#departments span{font-size:16px}
+#path-hint{margin:20px 0 0;font-size:15px;color:var(--ms-text-quiet)}
+#path-meter{margin-top:6px;font:700 13px/1.25 var(--ms-font-read)}
+#path-meter span,#path-meter strong{display:block}
+#path-meter span{color:var(--ms-paper);font-weight:400}
+#path-detail{color:var(--ms-ok)}
+@media(max-width:660px){
+ #pathpick .sheet{padding:14px}
+ #path-heading{font-size:21px}
+ #departments{grid-auto-flow:row;gap:10px}
+ #departments button{grid-template-columns:42px 1fr;grid-template-rows:auto auto auto;gap:2px 12px;padding:12px;border-top-width:2px;border-left:5px solid var(--ink)}
+ #departments svg{grid-row:1/4;align-self:center;width:40px;height:40px}
+ #departments b{font-size:18px}
+ #departments span{font-size:15px}
+ #path-meter{font-size:12px}
+}
+@media(max-height:499px){
+ #pathpick .sheet{padding:9px}
+ #pathpick .kicker,#departments svg{display:none}
+ #departments button{grid-template-rows:auto auto 1fr;grid-template-columns:1fr;padding:10px;gap:3px}
+ #path-heading{margin:0 0 6px;font-size:20px}
+ #path-hint{margin-top:10px;font-size:14px}
+ #path-meter{font-size:11px;margin:0}
 }

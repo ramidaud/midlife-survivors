@@ -2,12 +2,32 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.46",
-  displayVersion: "V. 2.55.46",
+  version: "2.55.50",
+  displayVersion: "V. 2.55.50",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 464,
+  build: 468,
   changelog: [
+    {
+      ver: "V. 2.55.50", date: "Dec 20, 2026", title: "Career Paths", where: "3D office",
+      teaser: "Pick a department. Earn a promotion. Watch for gold envelopes.",
+      highlights: ["Walk to chain lightning, pay Bills to freeze the crowd or scoop up gems to pull in loot.", "Pick one of two promotions and earn up to three ranks per department.", "Chase timed deliveries through a shuffled roster of jobs, elites and emergencies."]
+    },
+    {
+      ver: "V. 2.55.49", date: "Dec 20, 2026", title: "Final Notice", where: "3D office",
+      teaser: "The screens turn red. The band drops to bass. HR is here.",
+      highlights: ["Pick one of two legendary mutations for each of 13 evolved weapons.", "Dodge attacks from opposite sides, then use the break to pick up gems.", "Charge a burst pipe, outrun a blackout or lead Bills into a spreading paper fire.", "Fight through a glass partition and watch for five memos in the second half of the Performance Review."]
+    },
+    {
+      ver: "V. 2.55.48", date: "Dec 20, 2026", title: "Office Chaos", where: "3D office",
+      teaser: "Start the sprinklers. Send a Reply-All. Watch the sparks fly.",
+      highlights: ["Flank shielded Bills, break armor, dodge blasts and stop contagious Bills.", "Use E, gamepad A or the action button to run fans, sprinklers and copiers.", "Pair evolved weapons for Thunderbrew, Black Ice and Roast Battle.", "Chase supply drops, crack vaults, evacuate and hold your ground for bonus coins."]
+    },
+    {
+      ver: "V. 2.55.47", date: "Dec 20, 2026", title: "Office Drill", where: "3D office",
+      teaser: "Collections is coming. Step out of the red lane.",
+      highlights: ["Watch for flankers, locked charges and the Auditor’s three-way shot.", "Smash the manager’s glass, topple archive shelves and burst water coolers to slow a crowd.", "Room events bring power cuts, dueling inboxes and surprise donut deliveries."]
+    },
     {
       ver: "V. 2.55.46", date: "Dec 20, 2026", title: "Office Combos", where: "3D office",
       teaser: "A rolling chair, a frozen bill and a very expensive cup of coffee.",

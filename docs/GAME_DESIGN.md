@@ -990,3 +990,39 @@ Golden Coffee first drops on a random desk among the first six distinct desks br
 ## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
 
 The regular Office shift keeps the staged boss introductions. The optional six-weapon finale test brings the bosses to the player. The combo comparison requires fresh data and disabled stats. The homepage still launches the 2D game.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+Small groups of Bills can peel off to either side of an attacker. A red lane locks before the charge. A missed charge leaves the attacker stationary for 0.62 seconds. Gold warnings mark Spam Likely and Group Chat. Jokes and phone stamps yield to danger cues. A chair, frost or shove can interrupt attacks.
+
+The manager's glass takes five hits, archive shelves take seven and a shoulder push deals two. A broken pane opens the floor to both sides. Repairs wait for empty space. Water slows nearby ordinary enemies to 42% speed for 4.4 seconds. The lobby errand cooler is protected.
+
+Regular shifts can get their first incident at 32 seconds. The next waits 38 to 57 seconds, with room-specific odds and breaks during bosses, door announcements and swarms. Collections charges and drops a Fanny Pack. The Auditor fans three shots and drops PTO. These pickups use the existing floor limit. Both mini-bosses can fall back into the crowd after 17 seconds. The local drill starts with six weapons after the bonus and stages Collections, a power cut and the Auditor in order.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+Use E, gamepad A or the nearby button. Floor fans repel ordinary enemies for 3.6 seconds. Sprinklers slow Bills for seven seconds. Send a Reply-All through a flood or activate the water to electrify it. A copier has a 0.55 second fuse and uses the same repair timer as a desk overload.
+
+A chair breaks armor. A shield faces the player and lets electricity through. An explosive Bill leaves a red warning for 1.18 seconds before hitting both sides. Contagion gives two nearby Bills 50% more speed for four seconds. Those two cannot pass it on.
+
+Cold Brew and Company-Wide Memo chain lightning to six targets. Executive Swivel and Polar Vortex freeze the crowd for 1.45 seconds. Pun Storm and Potluck leave a burning patch that can ignite paperwork. Unlocked pairs take turns every 7.5 seconds when ordinary targets are available. Both original attacks keep firing. See Weapon fusions on pause.
+
+The first job can appear at 29 seconds. Grab a crate, stand still for two seconds in a vault, reach two exits in sequence or survive eight seconds inside a marked zone. Only the last stand sends reinforcements, starting when the player enters. Each pays 4, 9, 7 or 12 times a normal coin drop through the current bank rules and tries to spawn a pickup within its usual cap. Letting the timer expire costs nothing. Boss fights and door announcements suspend the job. The next job waits 47 seconds after the last one ends.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+Regular packs build on one front, alternate between opposite edges, surge from three sides and thin out. Each cycle rotates the gap. Counts, delays and caps scale around the existing age and level curves. Crowding, damage and low health can bring a break forward. Named swarms and boss patterns keep their original rules.
+
+Every evolution adds a choice of two legendary mutations. The chosen effect is active for the shift, alongside the base attack and any available fusion. The loadout holds the decision separately from numeric stats. Pause lists the picks. The isolated six-weapon rehearsal also allows changes from Pause.
+
+Outages reboot phone enemies. A pipe floods an aisle for nine seconds. Fire spreads to a visible desk or an adjacent patch of floor. Each ignition can reach three more patches. A fire damages Bills and wears down furnishings, leaves a scorch mark, and goes out when water reaches it. Ordinary desk hit windows and durability still apply.
+
+In automatic Office Band mode the score drops to bass and kick for a boss warning. Incoming packs wait. The Performance Review can crash through the manager's glass if the player stays close. Only a clear panel can reseal during the warning. Other rooms keep their own entrances. The Review walks faster, recovers its next charge sooner and throws five memos at half health. The other bosses retain their own patterns and finales. Each fight gains entrance and phase accents, fire or water and impact damage to nearby fixtures. The Watch uses remaining time. There is no permanent lock on public exits.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+At the start of an ordinary 3D shift, choose a department. At rank zero, Field Sales chains lightning through up to three Bills every 18 metres, Collections freezes Bills within three metres for two seconds every ten Bills paid, and Payroll draws in gems and coins and pushes back Bills every nine XP gems. Each ability has a four-second cooldown and stores up to two charges. Floor obstacles block the effect.
+
+After five activations, choose one perk for the rest of the shift. Sales can hit six Bills or walk 20% faster. Collections can double its radius or deal five extra damage. Payroll can double its pull radius or heal one HP per pulse. A promoted shift earns one rank at settlement. Each rank lowers that department’s threshold by one metre, Bill or gem for subsequent shifts, up to three ranks.
+
+Jobs, elites, emergencies and envelope rewards each use a shuffled list saved for the shift. A gold envelope gives 12 seconds to collect coins, up to three HP or eight seconds of double speed. Full health converts sick leave into coins. Boss sequences suspend the countdown. The six-weapon rehearsal uses its own thresholds, a five-second cooldown and two activations for promotion.

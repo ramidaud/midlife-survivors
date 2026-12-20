@@ -1144,3 +1144,19 @@ Timing can make a reward easier to spot. The first gold mug bounced behind a fal
 ## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
 
 A release can combine several rounds of testing. The two boss updates already had public version numbers that overlapped with local builds. One new release entry keeps the public history clear and leaves the individual experiments in the progress log.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+A telegraph is a warning that shows what an enemy is about to do. It gives the player a chance to act. A charge feels fair when the enemy locks its aim before you dodge and needs a moment to recover if it misses.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+Weapon fusion is a bonus attack for owning a specific pair of evolved weapons. Each pair keeps firing its normal attacks. All unlocked fusions share a cooldown and take turns, giving each sound and animation room to stand out.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+A swarm director controls when and where the next enemies arrive. It watches crowd size, recent hits and health, so a rough fight can bring the next break forward. Enemies already in the room keep their speed and health. That lets the player learn how to dodge them even as the tempo changes.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+A gameplay loop pairs a repeated action with a reward that changes the next decision. Field Sales rewards walking, so a detour to an envelope can charge the next lightning strike. Payroll rewards collecting gems, so the same player might double back through a crowd instead. The promotion lets the player lean into that habit or cover a weakness.

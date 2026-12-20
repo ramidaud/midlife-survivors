@@ -230,6 +230,18 @@ window.createErrands = function({room, crowd, hero, run, bits, camera, params, o
     if (hero.checkedOff > 0) hero.checkedOff = Math.max(0, hero.checkedOff - dt);
     if (doneUntil && run.seconds >= doneUntil) { doneUntil = 0; if (chip.classList.contains('done')) chip.hidden = true; }
     if (disabled) return;
+    if(room.director&&(room.director.warning||run.hold)){
+      if(active){
+        active.suspendedAt??=run.seconds;
+        marker.visible=false;chip.hidden=true;hide();
+        if(hero.task&&hero.task!=='pound')hero.task=null;
+      }
+      return;
+    }
+    if(active?.suspendedAt!=null){
+      active.until+=run.seconds-active.suspendedAt;
+      active.suspendedAt=null;marker.visible=true;chip.hidden=false;
+    }
     if (!active) {
       if (forced && !used.length && run.seconds >= 3) { const at = standSpot(spots.get(forced.id)); if (at) start({e: forced, at}); given++; return; }
       if (forced || given >= E.perRun || run.age < E.startAge || run.seconds < nextAt) return;

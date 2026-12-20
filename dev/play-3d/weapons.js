@@ -2,7 +2,8 @@
 // src/weapons_extra.js. The simulation uses metres and seconds.
 window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   const {pixels,coffee,mix}=OFFICE, h=hero, fx=createWeaponFX(room,rig,hero,effects);
-  const tau=2*Math.PI;
+  const tau=2*Math.PI,mods=room.legendary?.mods||{};
+  let echo=0;
   let now=0, angle=0, heading=Math.PI/2, cells=0;
   // Stagger pre-equipped opening cues. New cards still fire on pickup.
   let brew=0, joke=h.dadJoke ? .8 : 0, no=h.wordNo?1.22:0;
@@ -50,10 +51,11 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if (b.guard) damage=Math.max(1,Math.round(damage*b.guard)); // step 13: the Holiday Party's conga line soaks 3/4
     if (b.unbeatable) {if (b.wind) b.wind(damage,dx,dz); return;} // step 13: the Gold Watch can't be beaten; hits wind it back
     damage+=room.combos?.hit(b,kind,dx,dz)||0;
+    if(b.elite)damage=room.chaos.mitigate(b,damage,kind);
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
     if (kind==='no' && b.hp>0 && !b.isBoss) {
       // Step along the collision map so even a capped shove respects walls.
-      for (let left=Math.min(520,h.noPush)/pixels;left>0;left-=.1) {
+      for (let left=Math.min(520,h.noPush)*(mods.wordNo===1?2:1)/pixels;left>0;left-=.1) {
         const step=Math.min(.1,left);
         room.move(b,b.radius,dx*step,dz*step);
       }
@@ -101,35 +103,44 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     brew-=dt;
     if (brew<=0 && target) {
       launch('coffee',aim);
-      if(h.coldBrew){launch('coffee',aim-.22);launch('coffee',aim+.22);}
+      if(h.coldBrew){
+        const spread=mods.coffee===2?.09:.22;
+        launch('coffee',aim-spread);launch('coffee',aim+spread);
+        if(mods.coffee===1){launch('coffee',aim-.44);launch('coffee',aim+.44);}
+      }
       fx.fire('coffee',0,aim); effects.combat?.shot();
       brew=Math.max(-dt,brew)+Math.round(h.interval*h.cd)/1000;
     }
     if (h.remote && (remote-=dt)<=0) {
-      for (let i=0;i<h.remoteCount;i++) launch('remote',aim+(i-(h.remoteCount-1)/2)*.35);
+      const count=h.remoteCount+(mods.remote===1?2:0);
+      for (let i=0;i<count;i++) launch('remote',aim+(i-(count-1)/2)*.35);
       fx.fire('remote'); remote+=h.remoteMs*h.cd/1000;
     }
     if (h.podcast && (podcast-=dt)<=0) {
       launch('pod',heading);
       if(h.bingeMode){launch('pod',heading-.3);launch('pod',heading+.3);}
+      if(mods.podcast===1)launch('pod',heading+Math.PI);
       fx.fire('pod'); podcast+=h.podMs*h.cd/1000;
     }
-    if (h.spreadsheet && cells<h.sheetCount) {
+    const total=h.sheetCount*(mods.spreadsheet===1?2:1);
+    if (h.spreadsheet && cells<total) {
       fx.fire('cell');
-      while(cells<h.sheetCount){
+      while(cells<total){
         const cell=launch('cell',0);
         if(!cell)break;
         cell.dist=cells++;
       }
     }
+    if(echo>0&&(echo-=dt)<=0)pulse('joke',h.jokeRadius/pixels,h.jokeDamage);
     if (h.dadJoke && (joke-=dt)<=0) {
-      pulse('joke',h.jokeRadius/pixels,h.jokeDamage); joke+=Math.round(h.jokeMs*h.cd)/1000;
+      if(mods.dadJoke===2)echo=.45;
+      pulse('joke',h.jokeRadius*(mods.dadJoke===1?1.42:1)/pixels,h.jokeDamage); joke+=Math.round(h.jokeMs*h.cd)/1000;
       if (jokes) jokes.pulse();
     }
     if (h.wordNo && (no-=dt)<=0) {
       if(h.healthyBoundaries){
         h.boundariesPulse=(h.boundariesPulse||0)+1;
-        if(h.boundariesPulse%2===0&&h.hp<h.maxHp){h.hp++;effects.ding?.();}
+        if((mods.wordNo===2||h.boundariesPulse%2===0)&&h.hp<h.maxHp){h.hp++;effects.ding?.();}
       }
       pulse('no',h.noRadius/pixels,h.noDamage); no+=Math.round(3200*h.cd)/1000;
     }
@@ -139,16 +150,18 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     let radius,damage,delay;
     p.age+=dt;
     if (k==='cell') {
-      const a=angle+tau*p.dist/cells;
+      const outer=mods.spreadsheet===1&&p.dist>=h.sheetCount;
+      const a=(outer?-angle:angle)+tau*p.dist/(mods.spreadsheet===1?h.sheetCount:cells);
+      const radiusOfOrbit=h.sheetRadius*(outer?1.65:1)/pixels;
       p.dx=Math.sin(a); p.dz=Math.cos(a);
-      p.x=h.x+p.dx*h.sheetRadius/pixels; p.z=h.z+p.dz*h.sheetRadius/pixels;
-      radius=h.pivotTable?16:11; damage=h.sheetDamage; delay=.45;
+      p.x=h.x+p.dx*radiusOfOrbit; p.z=h.z+p.dz*radiusOfOrbit;
+      radius=h.pivotTable?16:11; damage=h.sheetDamage; delay=mods.spreadsheet===2?.24:.45;
     } else if (k==='remote') {
       p.dist+=520/pixels*dt*(p.back?-1.15:1);
       if (p.dist<=0 && p.back) {p.kind='';return;}
       if (p.dist>=h.remoteRange/pixels) p.back=true;
       p.x=h.x+p.dx*p.dist; p.z=h.z+p.dz*p.dist;
-      radius=h.smartTv?18:12; damage=h.remoteDamage; delay=.35;
+      radius=h.smartTv?18:12; damage=h.remoteDamage*(p.back&&mods.remote===2?2:1); delay=.35;
     } else {
       const pod=k==='pod', speed=pod?480:coffee.speed;
       const travel=Math.min(speed*dt,(pod?480*1.3:h.range)-p.dist)/pixels;
@@ -163,7 +176,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       if (p.until[id]>now && p.born[id]===b.born) continue;
       p.born[id]=b.born; p.until[id]=now+delay;
       hit(b,k,damage,p.back?-p.dx:p.dx,p.back?-p.dz:p.dz);
-      if ((k==='coffee' && ++p.hits>=(h.coldBrew?3:1))||(k==='pod' && ++p.hits>=h.pierce)) {p.kind='';return;}
+      if ((k==='coffee' && ++p.hits>=(mods.coffee===2?6:h.coldBrew?3:1))||(k==='pod' && ++p.hits>=h.pierce*(mods.podcast===2?2:1))) {p.kind='';return;}
     }
     room.furniture?.contact(k,p.x,p.z,radius/pixels);
     const wall=walls.length && wallAt(p.x,p.z,radius/pixels);
@@ -189,7 +202,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       return;
     }
     more.tick(dt,target);
-    now+=dt; angle+=3.4*dt;
+    now+=dt; angle+=(mods.spreadsheet===2?5.8:3.4)*dt;
     if (angle>=tau) {
       angle-=tau;
       if (cells) fx.fire('cell');
@@ -200,7 +213,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   // Step 7. Retry reuses the projectile and rendering pools.
   function reset() {
     tick(10,null,true);
-    now=angle=brew=0; heading=Math.PI/2;
+    echo=now=angle=brew=0; heading=Math.PI/2;
     joke=h.dadJoke ? .8 : 0; no=h.wordNo ? 1.22 : 0;
     remote=h.remote ? .22 : 0; podcast=h.podcast ? .48 : 0;
     more.reset(); if (jokes) jokes.reset();

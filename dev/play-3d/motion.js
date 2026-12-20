@@ -10,7 +10,7 @@ window.createOfficeMotion=function(room,h) {
     if (Math.abs(projected.x)>.93 || Math.abs(projected.y)>.85) return false;
     const p=pings[cursor];
     cursor=(cursor+1)%pings.length;
-    const a=Math.atan2(h.z-b.z,h.x-b.x);
+    const a=b.aimPing??Math.atan2(h.z-b.z,h.x-b.x);
     p.x=b.x;p.z=b.z;p.left=G.pingLifeMs/1000;
     p.dx=Math.cos(a)*G.pingSpeed/pixels;p.dz=Math.sin(a)*G.pingSpeed/pixels;
     return true;
@@ -56,7 +56,11 @@ window.createOfficeMotion=function(room,h) {
       if (dist<keep-40) {dx=-dx;dz=-dz;}
       else if (dist<=keep+40) {const x=dx;dx=dz;dz=-x;speed*=.8;}
       b.typing=ms>=b.nextPing-G.typingMs;
-      if (ms>=b.nextPing) b.nextPing=ms+(ping(b)?G.fireEveryMs:300);
+      if(room.incidents&&b.typing&&b.aimPing==null)b.aimPing=Math.atan2(h.z-b.z,h.x-b.x);
+      if(ms>=b.nextPing){
+        b.nextPing=ms+(ping(b)?G.fireEveryMs:300);
+        b.aimPing=null;b.typing=false;
+      }
     } else if (kind==='mathWorksheet' && b.orbit>0) {
       b.orbit=Math.max(0,b.orbit-M.closeInPerSec*dt/pixels);
       b.angle+=M.spinPerSec*dt*(b.offset<Math.PI?-1:1);

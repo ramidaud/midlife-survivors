@@ -113,11 +113,14 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     m.rotation.order='YXZ';m.rotation.x=-Math.PI/2;m.rotation.y=-Math.PI/4;m.position.set(x,.045,z);scene.add(m);return m;
   }
   const lost=label(params.get('phoneCue')==='text'?'CAN YOU HEAR ME NOW?':'CELLULAR SERVICE LOST',ink.surface,ink.text);
-  const stamps=Array.from({length:4},()=>{const m=floorTag(lost,0,0,3.8);m.visible=false;return m;});
+  const stamps=Array.from({length:room.incidents?1:4},()=>{const m=floorTag(lost,0,0,room.incidents?2.6:3.8);m.visible=false;return m;});
   let cursor=0;
   function disconnected(b){
     if(off)return;
-    const m=stamps[cursor++%stamps.length];m.position.set(b.x,.06,b.z);m.end=run.seconds+1.5;
+    // One stamp per group. Keep the player's feet and danger lanes clear.
+    if(room.incidents&&(stamps[0].end>run.seconds-.6||Math.hypot(b.x-hero.x,b.z-hero.z)<1.45))return;
+    const m=stamps[cursor++%stamps.length];
+    m.position.set(b.x,.06,b.z);m.end=run.seconds+(room.incidents?1:1.5);
   }
   const reader=floorTag(label('HOLD '+E.hold+'s',ink.surface,ink.paper),...E.plate,1.65);
   const progress=new T.Mesh(new T.RingGeometry(.67,.76,48),new T.MeshBasicMaterial({color:P.sage}));
@@ -162,7 +165,10 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
         if(Math.abs(point.x)<1&&Math.abs(point.y)<1)b.reboot=E.reboot;
       }
     }
-    if(outage>0){outage=Math.max(0,outage-dt);power(Math.min(1,outage));}
+    if(outage>0||room.director){
+      outage=Math.max(0,outage-dt);
+      power(Math.max(Math.min(1,outage),room.director?.dim||0));
+    }
   }
 
   // Collision and the enemy route grid change together. Never rebuild on top of someone.
@@ -192,6 +198,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
     p.open=true;p.back=run.seconds+BREAKABLES.regrowMs/1000;sync(p,true);
     if(shock)return;
+    if(p.id==='water_cooler')room.incidents?.cooler(p);
     if(p.id==='printer')room.furniture?.printer(p);
     effects.pop(2);
     const s={x:p.x,z:p.z,t:OFFICE.mix.gem},L=def.loot;
@@ -251,10 +258,15 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
   }
   function save(){
-    return {found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
+    return {paths:room.paths?.save(),director:room.director?.save(),mutations:room.legendary?.save(),chaos:room.chaos?.save(),incidents:room.incidents?.save(),found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
   }
   function restore(s){
     room.furniture?.restore(s?.furniture);
+    room.incidents?.reset(s?.incidents);
+    room.chaos?.reset(s?.chaos);
+    room.legendary?.reset(s?.mutations);
+    room.director?.reset(s?.director);
+    room.paths?.reset(s?.paths);
     found=!!s?.found;mini.hidden=!found;poster.visible=!found&&!off;
     seen.clear();for(const id of s?.seen||[])seen.add(id);
     tripped=!!s?.tripped;note.visible=!tripped&&!off;
@@ -272,15 +284,18 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     if(off)return;
     if(run.seconds>=until)feature.hidden=true;
     for(const m of stamps){
-      m.visible=m.end>run.seconds;
+      m.visible=m.end>run.seconds&&!document.body.classList.contains('incoming');
       if(m.visible)m.material.opacity=Math.min(1,(m.end-run.seconds)*2);
     }
     room.furniture?.tick(dt);
     discover();server(dt);breakables();coworkers(dt);
+    room.chaos?.tick(dt);
+    room.incidents?.tick(dt);
+    room.paths?.tick(dt);
   }
   reader.visible=progress.visible=cord.visible=!off;
   restore(null);
-  room.extras={save,restore};
+  room.extras={save,restore,trip(seconds){outage=Math.max(outage,seconds);}};
   return {tick,warm,reset:()=>restore(null),disconnected,interrupt(){held=0;},
     expand:()=>paint($('#floorplan canvas'),true),get hasMap(){return found;}};
 };

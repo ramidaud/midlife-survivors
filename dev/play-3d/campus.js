@@ -73,6 +73,11 @@ window.planCampus = function(layout, px) {
     const chunkId = p.lift ? 'lobby' : 'bullpen';
     byId[chunkId].walls.push({ x: wx, z: wz, w: ww, d: wd, axis: ww >= wd ? 'x' : 'y', side: 'interior', style: p.lift ? 'lift' : 'glass' });
     box(wx, wz, ww, wd, 'wall');
+    if(!p.lift){
+      const pane=solids.at(-1);
+      pane.fragile='glass';pane.parts=[];
+      byId[chunkId].walls.at(-1).pane=pane;
+    }
   }
 
   // 3. Structures (Parking Lot landscaped curb islands)
@@ -298,6 +303,15 @@ window.planCampus = function(layout, px) {
     const s=solids[solids.length-1];
     s.id='printer';s.podCopier=true;s.views=[];
     byId.bullpen.props.at(-1).smash=s;
+  }
+
+  // Append after the saved prop list, so older shifts keep their indices.
+  addProp('bullpen','water_cooler',29.25,6.30,.68,.68,Math.PI,0,1,{tall:true});
+  for(const [x,z] of [[25.75,6.37],[37.65,-9.98]]){
+    box(x,z,1.56,.53,'archive');
+    const unit=solids.at(-1);
+    unit.fragile='shelf';unit.parts=[];
+    (byId.bullpen.archives??=[]).push(unit);
   }
 
   // Break Room clutter: extra archive box & paper drift near kitchenette

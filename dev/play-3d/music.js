@@ -26,8 +26,8 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   const automatic=()=>prefs.arrangement==='auto';
   function choice(){
     if(!automatic())return Object.hasOwn(songs,prefs.arrangement)?prefs.arrangement:'original';
-    if(bosses?.active||run.swarmActive)return 'rock';
-    if(run.seconds-bosses?.lastDefeat<M.band.auto.breakSeconds)return 'coffee';
+    if(bosses?.active||run.swarmActive||effects.chaos?.intense||effects.director?.surge)return 'rock';
+    if(effects.director?.calm||effects.director?.warning||run.seconds-bosses?.lastDefeat<M.band.auto.breakSeconds)return 'coffee';
     if(run.seconds<M.band.auto.openingSeconds||run.age<M.office.busyAt)return 'fun';
     return 'afterHours';
   }
@@ -213,6 +213,14 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       const n=cur.liveStep++,when=cur.t0+n*st,retired=run.age>=run.endAge;
       const live=ui.screen==='run'&&!document.hidden;
       cur.mix.warning=live&&effects.encore?.warning;
+      const warning=live&&automatic()&&effects.director?.warning;
+      if(warning){
+        // Leave the bass exposed for the entrance without restarting the score.
+        if(n%4===0)bass(c,master,B.bass[n%16]/2,when,st*2.6);
+        if(n%8===6)hit(c,master,buf.band.kick,when,.92,.32,.26);
+      }else if(live&&effects.director?.second&&n%8===6){
+        hit(c,cur.groove,buf.band.snare,when,1.21,.24,.13);
+      }
       const solo=live&&cur.enemies(n,when,bills,retired,cur.mix);
       const quiet=live&&cur.mix.quiet;
       // Answer one big chain with a single beat of live drums. Never move
@@ -226,7 +234,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         hit(c,cur.groove,kit.hats,when,1.7,.21,.07);
       }
       const backing=cur.active!=='original';
-      const level=retired ? 0 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
+      const level=retired ? 0 : warning ? .055 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
       if(level!==cur.level){
         cur.groove.gain.setTargetAtTime(level,when,.06);
         cur.level=level;

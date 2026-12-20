@@ -67,14 +67,14 @@ for (let trial=0;trial<100;trial++) {
   }
 }
 
-function simulate(give,targets,frames,walking=false,hidden=false) {
+function simulate(give,targets,frames,walking=false,hidden=false,mods={}) {
   const h=newHero(),hits=[];
   createDeck(h,new URLSearchParams({give}));
   h.hp=8;h.maxHp=12;h.walking=walking; h.face=0;
   const bills=targets.map(([x,z])=>({x,z,isBoss:hidden,offscreen:hidden,born:0,radius:.22,size:1,hp:100}));
   env.createWeaponFX=()=>({fire(){},tick(){},hit(k){hits.push(k);}});
   env.createMoreWeapons=()=>({tick(){},draw(){},reset(){},absorb:()=>false});
-  const sim=createWeapons({move(){},gates:[]},null,h,bills,bills.slice(),{},{});
+  const sim=createWeapons({move(){},gates:[],legendary:{mods}},null,h,bills,bills.slice(),{},{});
   for (let i=0;i<frames;i++) sim.tick(1/60,bills[0],false);
   return {h,hits,bills};
 }
@@ -92,7 +92,7 @@ const joke=simulate('dadJoke:1',[[1,0],[2,0]],55);
 assert.equal(joke.bills[0].stagger,.24);
 assert.equal(joke.bills[0].sx,70/80);
 assert.equal(joke.bills[1].stagger,0);
-const brew=simulate('darkRoast:2,goodSleep,evoColdBrew',[[2,0],[3,0],[4,0],[5,0]],43);
+const brew=simulate('darkRoast:2,goodSleep,evoColdBrew',[[2,0],[2.7,0],[3.4,0],[4.1,0]],43);
 assert.deepEqual(brew.bills.map(b=>b.hp),[96,96,96,100],'a single center shot pierces three targets');
 const boundary=simulate('wordNo:3,comfyShoes,evoBoundaries',[],280);
 assert.equal(boundary.h.hp,9,'second pulse heals');
@@ -100,4 +100,12 @@ const storm=simulate('dadJoke:3,readingGlasses,evoPunStorm',[[1,0]],55);
 assert.equal(storm.bills[0].stagger,.32);
 const binge=simulate('podcast:3,goodSleep,evoBingeMode',[[0,2],[.62,2],[-.62,2]],60,true);
 assert.equal(binge.hits.filter(k=>k==='pod').length,3,'three lanes');
+const espresso=simulate('darkRoast:2,goodSleep,evoColdBrew',[[2,0],[2.7,0],[3.4,0],[4.1,0]],43,false,false,{coffee:2});
+assert.ok(espresso.bills.at(-1).hp<100,'Espresso pierces the fourth Bill');
+const encore=simulate('dadJoke:3,readingGlasses,evoPunStorm',[[1,0]],91,false,false,{dadJoke:2});
+assert.equal(encore.hits.filter(k=>k==='joke').length,2);
+const sick=simulate('wordNo:3,comfyShoes,evoBoundaries',[],280,false,false,{wordNo:2});
+assert.equal(sick.h.hp,10);
+const surround=simulate('podcast:3,goodSleep,evoBingeMode',[[0,2],[0,-2]],60,true,false,{podcast:1});
+assert.ok(surround.bills[1].hp<100);
 console.log('100 full decks (with the loadout weapons and six-slot hands) match the 2D pool. Remote return, directed pierce and stagger passed.');

@@ -67,6 +67,8 @@ window.createGrownReactions=function(room,prefs){
     if(b.roll&&!b.dying)mat.multiply(turn.makeRotationZ(b.roll));
     mat.scale(axis.setScalar(scale));mat.setPosition(b.px,0,b.pz);
     tint.setScalar(b.stageTint??1);
+    if(b.elite)tint.setHex(b.elite.ink);
+    if(b.lead)tint.setHex(b.lead==='audit'?0xc9a3ff:0xff926e);
     pose(b,mat,tint);
     mesh.setMatrixAt(i,mat);mesh.setColorAt(i,tint);
     const signal=b.dying?0:b.ghost?1:b.typing?2:b.ringing?3:0;

@@ -7,14 +7,22 @@
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
-    ['office','field','support','combos'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+    ['office','field','support','combos','drill','chaos','overtime','paths'].includes(params.get('soundcheck'))&&params.get('soundcheck');
   const showcase=soundcheck&&params.get('finales')==='1';
   const comboTest=soundcheck==='combos'&&!showcase;
+  const drill=soundcheck==='drill'&&!showcase;
+  const overtimeTest=soundcheck==='overtime'&&!showcase;
+  const pathsTest=soundcheck==='paths'&&!showcase;
+  const chaosTest=soundcheck==='chaos'&&!showcase;
   const floorTest=comboTest||soundcheck&&!showcase&&params.get('floor')==='1';
-  if(floorTest){
+  if(floorTest||drill||chaosTest||pathsTest){
     if(!params.has('errands'))params.set('errands','0');
     params.set('bosses','0');
-    if(!params.has('age'))params.set('age','53');
+    if(!params.has('age'))params.set('age',pathsTest?'44':chaosTest?'49.4':drill?'50.5':'53');
+  }
+  if(overtimeTest){
+    params.set('age','44');params.set('errands','0');params.set('bosses','1');
+    params.set('boss','performanceReview');
   }
   if(showcase){
     params.set('age','40');params.set('zoom','close');
@@ -22,13 +30,17 @@
   }
   if(soundcheck){
     const office=soundcheck==='office';
-    params.set('give',comboTest?
+    params.set('give',comboTest||drill||chaosTest||overtimeTest||pathsTest?
       'darkRoast:2,extraShot:2,chair:3,thermo:3,casserole:3,replyAll:3,dadJoke:3,comfyShoes,multivitamin,mealPrep,bifocals,readingGlasses,goodSleep,evoSwivel,evoPolarVortex,evoPotluck,evoMemo,evoPunStorm':
       soundcheck==='support'?
       'darkRoast:2,extraShot:2,wordNo:3,ooo:3,remote:3,replyAll:3,sticky:3,lumbar,comfyShoes,bifocals,fitnessTracker,goodSleep,readingGlasses,evoColdBrew,evoBoundaries,evoSmartTv,evoMemo,evoPostItWall':
       office?
       'darkRoast:2,extraShot:2,remote:3,spreadsheet:3,podcast:3,dadJoke:3,replyAll:3,goodSleep,readingGlasses,comfyShoes,bifocals,lumbar:2,evoSmartTv,evoPivotTable,evoBingeMode,evoMemo,evoPunStorm':
       'darkRoast:2,extraShot:2,casserole:3,phones:3,chair:3,sticky:3,thermo:3,mealPrep,cardigan,comfyShoes,fitnessTracker,multivitamin,goodSleep,evoDnd,evoSwivel,evoPotluck,evoPostItWall,evoColdBrew');
+    if(pathsTest){
+      params.set('give',params.get('give')+',evoColdBrew');
+      params.set('gift','0');
+    }
     $('#hpread span').textContent='HP ↻';
     $('#hpread').title='Soundcheck · Health refills at zero';
     if(!params.has('age'))params.set('age',params.get('set')==='auto'?'59.4':'59.86');
@@ -51,6 +63,9 @@
     }
   }
   const start=campusStart(params);
+  if(overtimeTest&&!params.has('spot'))Object.assign(start,{x:27.5,z:3.62,face:0});
+  if((chaosTest||pathsTest)&&!params.has('spot'))Object.assign(start,{x:36.35,z:-6.5,face:0});
+  if(drill&&!params.has('spot'))Object.assign(start,{x:27.48,z:4.97,face:0});
   if(floorTest&&!params.has('spot'))Object.assign(start,{x:42.15,z:-6.6,face:0});
   const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review','bullpen','party'].includes(params.get('studio')) ? params.get('studio') : null;
   if(studio==='party')Object.assign(start,{x:-21.32,z:7.17});
@@ -256,6 +271,16 @@
     if(targetBoss){
       cx+=(targetBoss.x-cx)*.29;cz+=(targetBoss.z-cz)*.29;
     }
+    const entrance=room.director?.entry;
+    if(entrance&&!prefs.motion){
+      const t=room.director.time-entrance.at;
+      if(t<1.6){
+        const blend=.39*Math.sin(t*Math.PI/1.6);
+        const ox=entrance.x-hero.x,oz=entrance.z-hero.z;
+        const amount=blend*Math.min(1,Math.min(camera.right,camera.top)/Math.max(.1,Math.hypot(ox,oz)));
+        cx+=k*ox*amount;cz+=k*oz*amount;
+      }
+    }
     const y=targetBoss?1.36:body.hero*.44;
     if(reorgVisit){
       const target=releasing?0:clamp(1-Math.hypot(hero.x-start.x,hero.z-start.z)/1.55,0,1);
@@ -398,7 +423,7 @@
     const habit=style.move(dt,pushing?(x-y)/wl:0,pushing?(x+y)/wl:0); // Breakaway momentum, Clocked In steady hands
     if (pushing) {
       const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
-      const step=hero.speed*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
+      const step=hero.speed*(room.paths?.speed||1)*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.pushing=length>view.deadZone;
@@ -409,7 +434,7 @@
       const moved=Math.hypot(hero.x-px,hero.z-pz);
       hero.velocity=moved*pixels/dt;
       if(run.age<OFFICE.hustle.bonusUntilAge)run.ledger.walk(moved*pixels); // Step 9
-      career.walk(moved); // Getting Your Steps In (meters)
+      room.paths?.walk(moved);career.walk(moved); // Getting Your Steps In (meters)
     }
     // Walk clean for a while and Artie breaks into a jog. A short pause
     // (bumping a desk, a thumb slip) doesn't count as stopping.
@@ -507,6 +532,8 @@
     hero.newHire=(m.runsPlayed||0)<NH.runs;
     if(hero.newHire)hero.hp=hero.maxHp+=NH.bonusMaxHp;
     saves.start(saved);
+    room.paths?.begin(m,!!saved);
+    if(pathsTest&&room.legendary)room.legendary.apply(Object.fromEntries(room.legendary.owned().map(k=>[k,1])));
     style.begin();
     bosses.begin(!!saved);
     deck.listen((key,final,evolution)=>{
@@ -531,6 +558,22 @@
   if(!showcase&&!test&&!preview&&params.get('diag')!=='1'){
     room.combos=effects.combos=createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,
       comboTest,getQuality:()=>quality,bossFight:()=>!!bosses.active});
+  }
+  if(room.combos&&!studio&&(!soundcheck||drill||chaosTest||overtimeTest||pathsTest)){
+    room.incidents=createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,drill,
+      spawnBill,loot,bossFight:()=>!!bosses.active});
+  }
+  if(room.incidents&&!drill){
+    room.chaos=effects.chaos=createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo:chaosTest,
+      spawnBill,loot,bossFight:()=>!!bosses.active});
+  }
+  if(room.chaos&&(!soundcheck||overtimeTest||pathsTest)){
+    room.legendary=createLegendaryMutations({getDeck:()=>deck,demo:overtimeTest||pathsTest});
+    room.director=effects.director=createShiftDirector({room,hero,bills,run,power,prefs,bosses,effects,demo:overtimeTest,getQuality:()=>quality});
+  }
+  const scriptedStart=['give','gift','loot','power','drink','boss'].some(key=>params.has(key));
+  if(room.director&&(pathsTest||(!soundcheck&&!scriptedStart))){
+    room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
     off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
@@ -590,7 +633,7 @@
       dummy.updateMatrix();stones.setMatrixAt(visible++,dummy.matrix);
     }
     stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
-    weapons.draw();room.combos?.draw();
+    weapons.draw();room.combos?.draw();room.chaos?.draw(ui.running&&!D.titleCamera&&!D.blank,ui.gamepad);
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
@@ -690,6 +733,8 @@
       hero.hp=Math.min(hero.maxHp,hero.hp+1);
       hero.regenAt=hero.clock+hero.regen;
     }
+    const blast=room.chaos?.damage;
+    if(blast&&hero.mercy<=0&&hurt(blast))return;
     ping.source=hero.messageSource;
     if (hero.messageHit && hero.mercy<=0 && hurt(ping)) return;
     let nearest=null, distance=Infinity;
@@ -768,6 +813,7 @@
       if (!effects.combat?.collect(!!g.coin)) effects.ding();
       if(g.coin)run.ledger.collect(g.coin,run.age);
       else if (!test && !preview){
+        room.paths?.gem();
         hero.xpFrac+=g.value*hero.xpMult*(hero.treat?.xp||1)*(hero.checkedOff>0?OFFICE_ERRANDS.payoff.xp:1); // errand CHECKED OFF
         const whole=Math.floor(hero.xpFrac);
         hero.xp+=whole;hero.xpFrac-=whole;
@@ -913,6 +959,7 @@
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}
     if(!title.drawPortrait())look.render(D.blank?empty:scene,hero,D); // Diorama
+    room.incidents?.overlay(ui.running&&!D.titleCamera&&!D.blank);
     if(soundcheck)room.reactions?.drawPreview();
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.

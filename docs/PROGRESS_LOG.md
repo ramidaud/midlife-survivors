@@ -3369,3 +3369,33 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Integrated the combat, music, evolution, boss and furniture work with the live bullpen and Holiday Party staging from main.
 - Preserved the public patch history and grouped the local builds into one release entry. Matched the homepage, loader and version at 464.
 - All 22 Node checks passed. Chrome played both staged entrances, all 18 finale cues, and the six-weapon comparison at 1280 × 800 and 390 × 844 with stats off.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+- Added short coordinated charges and flanks with committed aim, high contrast warnings, a player marker and six stereo cues.
+- Gave the manager's glass and two archive shelves independent damage, collision, repair and saves. Broken coolers spray water and slow enemies. The lobby errand cooler stays intact.
+- Added Collections, the Auditor and rotating incidents including power cuts, a mail rush, donuts and crossfire. A six-weapon drill stages both mini-bosses in the Bullpen.
+- All 23 script checks passed. Verified movement, pause, a scheduled incident, reduced motion, restored glass collision and both mini-bosses in Chrome. Recorded a 31-second stereo preview. Phone size used emulation.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+- Added four elite variants with defenses, warnings and distinct ways to respond. A contagious Bill can speed up at most two other Bills for four seconds.
+- Added office machine controls for keyboard, touch and gamepad. Floods from sprinklers and damaged water coolers conduct electricity.
+- Added three fusion attacks with different sounds and shapes. A shared cooldown and bounded effects keep all six weapons in the mix.
+- Added supply drops, executive vaults, evacuation and last stand. Each job shows the current coin reward. Automatic Office Band cues Quarterly Apocalypse.
+- All 24 Node checks passed. Ran the six-weapon mix on desktop and phone-size Chrome, checked pause and restored a regular shift objective. Recorded and listened to the local stereo preview.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+- Added build, crossfire, surge and breather phases. Ordinary shifts react to nearby crowds, recent hits and remaining HP. Existing boss holds and story waves take priority.
+- Added 26 legendary mutations across 13 evolved weapons, with a comparison sheet, pause summary and saved picks. Re-picking is exclusive to the new rehearsal.
+- Connected emergency lighting, desktop warnings, water, spreading paper fires, scorch marks, destructible glass and workstation damage to combat.
+- Added bass and kick before the entrance, a second-phase drum accent and four stereo cues. The Performance Review throws five papers at half health. Active errands suspend for the fight.
+- Passed 25 Node checks. Tested the six-weapon encounter, alternate normal-shift loadouts, pause, switching and restore in desktop and phone-size Chrome. A normal errand resumed with 41.63 of 41.69 seconds left. Recorded a 39-second stereo preview.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+- Added Field Sales, Collections and Payroll with six possible promotion perks. Normal shifts earn a promotion after five activations. The six-weapon rehearsal needs two.
+- Saved the chosen path, charge, cooldown, shuffled event lists and outstanding delivery with each shift. Clock-out credits one rank for a promoted shift, up to three per department.
+- Added an envelope with a countdown ring and directional marker, ability effects and six stereo cues. Rotated the envelope after spotting the thin edge on a phone-sized screen.
+- All 26 Node checks passed. Verified all three paths across desktop and phone-sized local Chrome sessions, checked save and resume in a disposable profile, and reviewed the stereo gameplay capture.

@@ -739,3 +739,31 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 ## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
 
 - [x] Integrate the Office combat release with the new boss staging and verify both entrances, the six-weapon comparison and the Pages file list.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+- [x] Give small groups flanking routes and a charge with a fixed aim.
+- [x] Break glass, topple shelves, burst water coolers and trip the lights.
+- [x] Highlight readable attack paths, incoming shots and player position in crowds.
+- [x] Mix room-specific surprises and two mini-bosses into ordinary shifts. Add a repeatable six-weapon drill.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+- [x] Introduce armored, explosive, shielded and contagious Bills.
+- [x] Let the player fire the copier, fan and sprinklers and electrify water.
+- [x] Combine six evolved weapons into three extra attacks. Show the recipes on pause.
+- [x] Offer four optional timed jobs with visible payouts and an automatic Office Band change.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+- [x] Direct incoming packs from different sides, with room to recover after heavy damage.
+- [x] Give every evolved weapon two legendary mutations. Save the player's choice for that shift.
+- [x] Let outages, flooding and spreading fires reshape an occupied office.
+- [x] Stage a boss warning, a glass entrance and a second attack phase for the Performance Review. Include all four systems in the six-weapon playtest.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+- [x] Pick one of three departments with a different way to charge each ability.
+- [x] Earn one of two promotion perks in each department and bank up to three ranks.
+- [x] Shuffle jobs, elite Bills and emergencies each shift. Deliver gold envelopes for a short detour.
+- [x] Add a six-weapon rehearsal with faster promotion and no career writes.

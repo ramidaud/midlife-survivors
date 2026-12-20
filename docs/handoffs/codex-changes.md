@@ -1336,3 +1336,33 @@ combos.js shares the floor events clock, damage path and barrier checks. combo-a
 Release branch codex/office-combos-release incorporates origin/main at 7761ec2b and the complete Office Combos work through a4167d54. Use /dev/play-3d/?v=464 for the ordinary game. For the six-weapon comparison use /dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=combos&set=auto&floor=1&v=464. Keep the regular 2D homepage.
 
 Verified the Pages include list for all 93 local script references and all changed runtime files. All 22 Node checks passed. Both boss entrances and six finales ran in Chrome, with 18 cues triggered. Six-weapon samples measured median JS time of 2.3 ms with 100 desktop and 76 phone-size median draw calls. Phone checks were emulated. Check the Deploy site workflow and live version after merging.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+Local branch codex/office-incidents based on live a8657469. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=drill&set=auto&v=465. Scratch the bonus, evolve Cold Brew and cash in. Recorded clip in studio/office-play-review/Office Drill - Six Weapons.mp4. Existing soundchecks keep their comparison controls. The ordinary office runs a slower randomized schedule.
+
+incidents.js handles the crew, fragile props, water, the two leads and room schedule. incident-art.js uses four bounded instance batches and a projected warning canvas. The new shelf uses the office material palette. The additional cooler comes after previous saved prop indices. Glass and shelf health save separately by position. The regular run resumed after pause and triggered an event at 32 seconds. Both desktop and phone-size Chrome played both encounters. A phone-size sample measured 2.6 ms median JS and 90 median draw calls. All 23 Node checks passed. Physical phone performance and long-run balance remain unverified. No merge or publication.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+Local branch codex/office-chaos on top of Office Drill 605408bb. No release or merge. The 2D homepage remains in place. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=chaos&set=auto&v=466. Scratch, choose Cold Brew and cash in. Use E for the fan, sprinkler and copier. Walk down to the first supply drop. See studio/office-play-review/Office Chaos - Six Weapons.mp4 for the 27-second stereo preview.
+
+chaos.js runs elite behavior, machine interactions, fusion and the four optional jobs. chaos-art.js uses four bounded instance batches and the incident warning canvas. The switches, crate, vault and effects use runtime geometry. No new external models. The normal shift uses longer cooldowns, keeps bosses and incidents and restores the job countdown, progress and machine cooldowns. Transient hazards and enemies clear on load. Existing listening modes are separate.
+
+All 24 script checks passed. Verified a fresh six-weapon run in Chrome at 1280 × 800 and 390 × 844, the automatic song change, all three fusion cues, touch, simulated gamepad A, keyboard, pause, a supply payout and a regular shift objective round trip. Physical phone, physical controller and full-career balance remain unverified.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+Local branch codex/office-overtime follows Office Chaos 69151894. No publication or merge. The 2D game stays on the homepage. Use dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=overtime&set=auto&v=467. Scratch the bonus, evolve Cold Brew, cash in, pick mutations and equip them. Pause to change the loadout. Stay near the glass for the entrance at 25 seconds. The demo uses a fixed opening cadence, health refills and a 25% boss health increase. The first boss still requires a real defeat. The stereo preview is studio/office-play-review/Final Notice - Six Weapons.mp4.
+
+director.js controls pacing, environmental changes and boss accents. mutations.js owns the 13 branches and save choices. weapons.js and weapons-more.js read them when firing. chaos-art.js adds instanced flames, monitor warnings, scorch marks and falling fragments. No new GLBs. The 3D page loads both new scripts directly with build 467 cache tags, separate from the 2D loader.
+
+Verified 25 Node checks, mutation switching, selection restore, a scheduled Performance Review in two other six-weapon builds and the entire demo fight. The phone-size runs used Chrome emulation, including reduced motion. Hardware performance, full-length pacing and the other five bosses with the new accents still need playtesting. The recording predates the last errand and spawn-edge refinements.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+Local branch codex/shift-stories follows Final Notice 602be2a0. The 2D homepage keeps its game. No merge or publication. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=paths&set=auto&v=468 for six pre-equipped evolved weapons and two pulses to promote. The normal local path is dev/play-3d/?nostats=1&v=468.
+
+paths.js owns department effects, earned promotions, deliveries and roster order. extras.js checkpoints them. career.js banks ranks in the 3D file at settlement. A rehearsal skips banking. The original targeted soundchecks retain their existing entry points.
+
+26 Node suites passed. Exercised all three choices in headless Chrome, including phone layouts and reduced motion. Used simulated distance in an isolated normal shift to verify checkpoint restore, settlement and the 17 m threshold on retry. The stereo preview lives outside git in studio/office-play-review/Career Paths - Collections.mp4. Physical iOS testing and full-shift balance remain open.

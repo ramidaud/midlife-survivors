@@ -44,7 +44,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     b.size=stats.size/OFFICE.bill.size;
     b.radius=body.billRadius*b.size;
     b.px=b.x; b.pz=b.z; b.phase=Math.random();
-    b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;b.burnUntil=0;
+    b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;b.burnUntil=0;b.lead=null;b.elite=null;b.aimPing=null;
     b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop;
     b.stagger=0; b.lunge=0;
     b.ghost=b.typing=b.ringing=false;
@@ -83,6 +83,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     const radius=body.billRadius*OFFICE[kind].size/OFFICE.bill.size;
     // Pick a point just outside one screen edge, then invert the iso projection.
     const pad=visible ? -body.bill/2 : body.bill;
+    const edge=!visible&&!sides&&x===undefined&&room.director?.side();
     for (let n=0;n<100;n++) {
       if (x!==undefined && n<40) {
         const jitter=spread+n*.06;
@@ -94,7 +95,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
           // Keep each wave on one front. If blocked, try adjacent edges in order.
           const {fronts,frontSeconds}=OFFICE.balance;
           const s=sides ? sides[Math.floor(Math.random()*sides.length)] :
-            fronts[(Math.floor(seconds/frontSeconds)+Math.floor(n/25))%fronts.length];
+            n<25&&edge||fronts[(Math.floor(seconds/frontSeconds)+Math.floor(n/25))%fronts.length];
           if (s==='L'||s==='R') u=s==='L'?-1:1;
           else v=s==='T'?-1:1;
         }
@@ -168,7 +169,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
         if (room.free(b.x,b.z,body.billRadius*OFFICE[kind].size/OFFICE.bill.size)) init(b,kind);
         continue;
       }
-      if (b.kind!=='bill') continue;
+      if (b.kind!=='bill'||b.lead||b.elite) continue;
       const left=Math.min(overdue.overdueEarlyMs/1000-life,
         Math.max(birthday,overdue.overdueAfterMs/1000-life));
       if (left<=0) split(b);
@@ -176,21 +177,24 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     }
     if (test) return false;
     swarms.tick(seconds);
+    const director=room.director;
+    director?.tick(dt);
     if (elapsedOffset+seconds*rate>=nextEvent) {
       // A held swarm checks again every 5 s (MSG_PACING.swarmRetryMs).
-      if (hold && hold.pauseEvents) nextEvent=elapsedOffset+seconds*rate+5;
+      if ((hold && hold.pauseEvents)||director?.warning||director?.calm||director?.busy) nextEvent=elapsedOffset+seconds*rate+5;
       else {
         nextEvent=elapsedOffset+seconds*rate+curve(I.eventEveryMsByAge)/1000;
         swarms.fire(age,seconds,spawnBill,reserve.length);
       }
     }
-    if (seconds<next) return false;
+    if (director?.warning||seconds<next) return false;
+    const pace=director?.profile;
     const cur=waves[wave], after=waves[wave+1], levels=hero.level-1;
     const blend=(age-cur.minAge)/(after.minAge-cur.minAge);
-    const delay=(cur.everyMs+(after.everyMs-cur.everyMs)*blend)*(hold ? hold.spawnDelayMult : 1);
+    const delay=(cur.everyMs+(after.everyMs-cur.everyMs)*blend)*(hold ? hold.spawnDelayMult : pace?.delay??1);
     next=Math.max(next,seconds-dt)+Math.round(delay*Math.max(.45,1-levels*I.spawnFasterPerLevel))/1000;
-    const cap=Math.round(curve(I.maxOnScreenByAge)*(hold ? hold.maxOnScreenMult : 1));
-    const pack=Math.max(1,Math.round((Math.round(curve(I.packSizeByAge))+Math.floor(levels*I.packPerLevel))*(hold ? hold.packSizeMult : 1)));
+    const cap=Math.round(curve(I.maxOnScreenByAge)*(hold ? hold.maxOnScreenMult : pace?.cap??1));
+    const pack=Math.max(1,Math.round((Math.round(curve(I.packSizeByAge))+Math.floor(levels*I.packPerLevel))*(hold ? hold.packSizeMult : pace?.pack??1)));
     let anchor;
     for (let i=0;i<pack && bills.length<cap;i++) {
       if (!anchor) anchor=spawnBill(false);
@@ -246,13 +250,15 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       return (b.attackDamage??OFFICE[b.kind].damage)+Math.round(curve(I.hitDamageByAge)); // step 13: a boss attack names its own damage
     },
     pay(b){
+      if(b.elite)room.chaos?.paid(b);
+      if(b.lead)room.incidents?.reward(b);
       achieve('kill',{kind:b.kind});
       if (b.fee) return; // Late Fees count for achievements only, never as paid Bills.
       if(b.isBoss){
         const {base,fast,full,expiry}=OFFICE.balance.bossScore;
         points+=base+Math.round(fast*Math.min(1,Math.max(0,(expiry-seconds+b.born)/(expiry-full))));
       }
-      paid++;
+      paid++;room.paths?.paid();
       if (year!==Math.floor(age)) {year=Math.floor(age);yearPaid=0;}
       points+=++yearPaid<=400 ? 2 : .25;
     }};

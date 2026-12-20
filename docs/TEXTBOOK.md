@@ -2909,3 +2909,52 @@ A reward needs a moment of its own. Compare the order of the sights and sounds.
 | You collect it | Gems and coins fly in | Rising notes |
 
 The short gap makes the reward easier to spot even when six weapons are firing.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+A telegraph gives you a decision before an attack lands. The line shows the intended path and stops at solid cover.
+
+| Warning | Your move |
+| --- | --- |
+| One red lane | Step sideways, then attack during recovery |
+| Three red lanes | Slip between the shots |
+| Power cut | Move past rebooting phones |
+
+The warning and the charge share a direction. Moving after the warning appears takes you off the attacker's line.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+### How weapon fusion works
+
+| Evolved pair | Bonus attack | What to look for |
+| --- | --- | --- |
+| Cold Brew + Company-Wide Memo | Thunderbrew | Lightning jumps between Bills and charges water |
+| Executive Swivel + Polar Vortex | Black Ice | Ice freezes Bills for a chair strike |
+| Pun Storm + Potluck | Roast Battle | Fire keeps burning and ignites paperwork |
+
+Both weapons keep firing. The unlocked pairs take turns on a shared timer. The pause menu marks ready pairs with a star.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+### How the swarm director sets the pace
+
+| Phase | What changes |
+| --- | --- |
+| Build | Pressure builds from one side |
+| Crossfire | Packs alternate between opposite sides |
+| Surge | Three sides send reinforcements |
+| Breather | Fewer arrivals leave time to collect gems |
+
+The director adjusts future packs. Bills already in the room keep their speed and health. In an ordinary shift, a crowded floor or a sudden loss of health can bring the break forward.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+One office can support different routes when the player chooses what charges their ability.
+
+| Department | Charge it by | Choose at promotion |
+| --- | --- | --- |
+| Field Sales | Walking | More lightning targets or faster movement |
+| Collections | Paying Bills | Wider freeze or extra damage |
+| Payroll | Collecting XP gems | Longer loot pull or healing |
+
+This is a gameplay loop. Each reward changes what you want to do next. Try taking the same detour to a gold envelope with two departments and notice where you turn back.
