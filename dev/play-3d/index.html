@@ -47,7 +47,7 @@
   <!-- DEV-SHARE end -->
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ms-tokens.css">
-<link rel="stylesheet" href="ui.css?v=467">
+<link rel="stylesheet" href="ui.css?v=468">
 <link rel="stylesheet" href="title.css?v=446">
 </head>
 <body>
@@ -191,6 +191,7 @@
             <div class="hp" id="hpread"><span>HP</span> <b id="hp">12</b><small id="hpmax">/12</small></div>
             <div class="score"><span>SCORE</span> <b id="score">0</b></div>
             <div class="slots" aria-label="Owned weapons"></div><output id="audition" hidden aria-live="polite"><span></span><i id="impact-view" aria-hidden="true"></i></output>
+            <div id="path-meter" hidden><b></b><span></span><strong></strong></div>
             <div id="floor-mix" hidden><b></b><output></output><button type="button" id="restore-desks">Restore desks</button><button type="button" id="floor-effects" aria-pressed="true">Chain reactions on</button></div>
           </div>
           <div class="hud-controls">
@@ -264,6 +265,14 @@
         </div>
       </section>
 
+      <section class="layer" id="pathpick" role="dialog" aria-modal="true" aria-labelledby="path-heading">
+        <div class="sheet">
+          <p class="kicker"></p>
+          <h2 id="path-heading"></h2>
+          <div id="departments"></div>
+          <p id="path-hint"></p>
+        </div>
+      </section>
       <!-- PAUSE -->
       <section class="layer" id="mutations" role="dialog" aria-modal="true" aria-labelledby="fork-heading">
         <div class="sheet">
@@ -278,7 +287,7 @@
         <div class="sheet tall">
           <p class="memo"><b>HR · RE:</b> Coffee break</p>
           <button type="button" class="btn secondary" id="remix" hidden>Change mutations</button>
-          <h2>Paused</h2><small id="ranks"></small><div id="kit" aria-label="Weapons and passives"></div>
+          <h2>Paused</h2><small id="ranks"></small><small id="path-detail" hidden></small><div id="kit" aria-label="Weapons and passives"></div>
           <div class="stats"><div><b id="p-age">42</b><small>AGE</small></div><div><b id="p-paid"></b><small>BILLS PAID</small></div><div><b id="p-level"></b><small>LEVEL</small></div></div>
           <button class="row" data-go="settings"><span class="row-ico ico-gear"></span><span class="row-text"><b>Settings</b><small>Sound, haptics, stick, quality</small></span><span class="chev"></span></button>
           <button class="row" data-go="help"><span class="row-ico ico-star"></span><span class="row-text"><b>How to play</b><small>Move, use machines and combine weapons.</small></span><span class="chev"></span></button>
@@ -361,21 +370,21 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="../../src/data/weapons.js"></script><script src="../../src/data/upgrades.js?v=451"></script><script src="../../src/data/loadout.js?v=451"></script><script src="../../src/voice-lines.js"></script><script src="../../src/data/music.js?v=464"></script><script src="../../src/beat.js"></script>
-<script src="data.js?v=451"></script><script src="boss-data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js?v=466"></script><script src="saves.js?v=451"></script><script src="events.js?v=454"></script>
+<script src="data.js?v=451"></script><script src="boss-data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js?v=468"></script><script src="saves.js?v=451"></script><script src="events.js?v=454"></script>
 <script src="office-layout.js"></script><script src="breaches.js"></script><script src="../../src/data/breakables.js"></script><script src="../../src/data/spotlight.js"></script>
-<script src="extras-data.js?v=439"></script><script src="extras.js?v=467"></script><script src="coworkers.js?v=464"></script><script src="campus.js?v=465"></script>
+<script src="extras-data.js?v=439"></script><script src="extras.js?v=468"></script><script src="coworkers.js?v=464"></script><script src="campus.js?v=465"></script>
 <script src="lightkit.js"></script>
 <script src="wreckage.js?v=462"></script>
 <script src="combos.js?v=466"></script><script src="combo-art.js?v=463"></script>
-<script src="mutations.js?v=467"></script><script src="director.js?v=467"></script>
-<script src="chaos.js?v=467"></script><script src="chaos-art.js?v=467"></script>
+<script src="paths.js?v=468"></script><script src="mutations.js?v=467"></script><script src="director.js?v=468"></script>
+<script src="chaos.js?v=468"></script><script src="chaos-art.js?v=468"></script>
 <script src="incidents.js?v=467"></script><script src="incident-art.js?v=466"></script>
-<script src="floor-events.js?v=467"></script>
+<script src="floor-events.js?v=468"></script>
 <script src="furniture.js?v=465"></script>
 <script src="office.js?v=465"></script>
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script><script src="heroes.js?v=437"></script><script src="cast-surface.js?v=437"></script><script src="cast-motion.js?v=437"></script><script src="hero-styles.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js?v=445"></script><script src="motion.js?v=465"></script><script src="SpamSwarmMotion.js?v=445"></script><script src="DonutSwarmMotion.js?v=445"></script><script src="react-grown.js?v=466"></script><script src="VillainMotion.js?v=445"></script><script src="villains.js?v=456"></script><script src="crowd.js?v=465"></script>
 <script src="loot.js"></script><script src="powerups.js?v=438"></script><script src="loot-art.js"></script><script src="gift.js?v=451"></script><script src="cards.js?v=451"></script><script src="fx.js?v=456"></script><script src="fx-grown.js?v=463"></script><script src="jokes.js"></script><script src="weapons-more.js?v=467"></script><script src="weapons.js?v=467"></script><script src="errands.js?v=467"></script>
-<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=449"></script><script src="bosses.js?v=467"></script><script src="boss-party.js?v=445"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=467"></script><script src="defeats.js?v=456"></script><script src="encore.js?v=455"></script><script src="enemy-band.js?v=450"></script><script src="music.js?v=467"></script><script src="diag.js"></script><script src="run.js?v=467"></script><script src="look.js"></script><script src="ui.js?v=467"></script><script src="perflog.js"></script><script src="freecam.js"></script>
-<script src="../../src/data/version.js?v=467"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=437"></script><script src="title-set.js"></script><script src="title-scene.js?v=446"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=437"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="play.js?v=467"></script>
+<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=449"></script><script src="bosses.js?v=467"></script><script src="boss-party.js?v=445"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=468"></script><script src="defeats.js?v=456"></script><script src="encore.js?v=455"></script><script src="enemy-band.js?v=450"></script><script src="music.js?v=467"></script><script src="diag.js"></script><script src="run.js?v=468"></script><script src="look.js"></script><script src="ui.js?v=468"></script><script src="perflog.js"></script><script src="freecam.js"></script>
+<script src="../../src/data/version.js?v=468"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=437"></script><script src="title-set.js"></script><script src="title-scene.js?v=446"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=437"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="play.js?v=468"></script>
 </body></html>

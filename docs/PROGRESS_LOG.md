@@ -3392,3 +3392,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Connected emergency lighting, desktop warnings, water, spreading paper fires, scorch marks, destructible glass and workstation damage to combat.
 - Added bass and kick before the entrance, a second-phase drum accent and four stereo cues. The Performance Review throws five papers at half health. Active errands suspend for the fight.
 - Passed 25 Node checks. Tested the six-weapon encounter, alternate normal-shift loadouts, pause, switching and restore in desktop and phone-size Chrome. A normal errand resumed with 41.63 of 41.69 seconds left. Recorded a 39-second stereo preview.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+- Added Field Sales, Collections and Payroll with six possible promotion perks. Normal shifts earn a promotion after five activations. The six-weapon rehearsal needs two.
+- Saved the chosen path, charge, cooldown, shuffled event lists and outstanding delivery with each shift. Clock-out credits one rank for a promoted shift, up to three per department.
+- Added an envelope with a countdown ring and directional marker, ability effects and six stereo cues. Rotated the envelope after spotting the thin edge on a phone-sized screen.
+- All 26 Node checks passed. Verified all three paths across desktop and phone-sized local Chrome sessions, checked save and resume in a disposable profile, and reviewed the stereo gameplay capture.

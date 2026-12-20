@@ -2946,3 +2946,15 @@ Both weapons keep firing. The unlocked pairs take turns on a shared timer. The p
 | Breather | Fewer arrivals leave time to collect gems |
 
 The director adjusts future packs. Bills already in the room keep their speed and health. In an ordinary shift, a crowded floor or a sudden loss of health can bring the break forward.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+One office can support different routes when the player chooses what charges their ability.
+
+| Department | Charge it by | Choose at promotion |
+| --- | --- | --- |
+| Field Sales | Walking | More lightning targets or faster movement |
+| Collections | Paying Bills | Wider freeze or extra damage |
+| Payroll | Collecting XP gems | Longer loot pull or healing |
+
+This is a gameplay loop. Each reward changes what you want to do next. Try taking the same detour to a gold envelope with two departments and notice where you turn back.

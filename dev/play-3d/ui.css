@@ -664,3 +664,42 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
  #hud:has(#bossbar:not([hidden]):not(.finishing)) #alarm{
    position:absolute;top:calc(var(--st) + 8.4rem);left:50%;transform:translateX(-50%);max-width:36%;font-size:var(--ms-body-s)}
 }
+
+/* HR department cards share the office ink, paper and display type. */
+#pathpick{justify-content:center;z-index:var(--ms-z-sheet);background:var(--ms-scrim)}
+#pathpick .sheet{width:min(100%,49rem);margin-block:0;max-height:100%;overflow:auto;text-align:center}
+#pathpick .kicker,#path-meter strong{color:var(--ms-accent)}
+#path-heading{color:var(--ms-paper);margin-bottom:1.2rem}
+#departments{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;padding:4px}
+#departments button{display:grid;grid-template-rows:54px auto auto 1fr;gap:6px;justify-items:start;
+ background:var(--ms-bg);border:2px solid var(--ms-border);border-top:5px solid var(--ink);
+ text-align:left;border-radius:12px;padding:18px 16px 20px;box-shadow:0 4px #161425}
+#departments button:is(:focus-visible,:hover){border-color:var(--ink);background:var(--ms-raised)}
+#departments svg{width:43px;height:43px;color:var(--ms-bg);background:var(--ink);padding:7px;border-radius:9px;
+ fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#departments small{color:var(--ink);font:13px var(--ms-font-label)}
+#departments b{color:var(--ms-paper);font-size:21px}
+#departments span{font-size:16px}
+#path-hint{margin:20px 0 0;font-size:15px;color:var(--ms-text-quiet)}
+#path-meter{margin-top:6px;font:700 13px/1.25 var(--ms-font-read)}
+#path-meter span,#path-meter strong{display:block}
+#path-meter span{color:var(--ms-paper);font-weight:400}
+#path-detail{color:var(--ms-ok)}
+@media(max-width:660px){
+ #pathpick .sheet{padding:14px}
+ #path-heading{font-size:21px}
+ #departments{grid-auto-flow:row;gap:10px}
+ #departments button{grid-template-columns:42px 1fr;grid-template-rows:auto auto auto;gap:2px 12px;padding:12px;border-top-width:2px;border-left:5px solid var(--ink)}
+ #departments svg{grid-row:1/4;align-self:center;width:40px;height:40px}
+ #departments b{font-size:18px}
+ #departments span{font-size:15px}
+ #path-meter{font-size:12px}
+}
+@media(max-height:499px){
+ #pathpick .sheet{padding:9px}
+ #pathpick .kicker,#departments svg{display:none}
+ #departments button{grid-template-rows:auto auto 1fr;grid-template-columns:1fr;padding:10px;gap:3px}
+ #path-heading{margin:0 0 6px;font-size:20px}
+ #path-hint{margin-top:10px;font-size:14px}
+ #path-meter{font-size:11px;margin:0}
+}

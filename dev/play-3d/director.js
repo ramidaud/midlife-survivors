@@ -218,7 +218,8 @@ function createShiftDirector({room,hero,bills,run,power,prefs,bosses,effects,dem
     if(prelude)target=.69;
     dim+=(target-dim)*(1-Math.exp(-dt*5));
     if(clock>=nextScene&&!prelude&&!bosses.active&&!run.hold&&!run.doors.speaking&&!room.incidents.leader&&!room.incidents.event&&!room.chaos.mission){
-      transform(scene++%3);
+      const slot=scene++%3;
+      transform(room.paths?.order('scenes',slot)??slot);
       nextScene=clock+(demo?5.7:36+Math.random()*14);
     }
   }

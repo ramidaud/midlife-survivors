@@ -43,7 +43,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     }
   }
   function promote(){
-    const index=elite%4,id=types[index],b=arrive(2.48+elite*1.6,3.65);
+    const index=room.paths?.order('elites',elite%4)??elite%4,id=types[index],b=arrive(2.48+elite*1.6,3.65);
     if(!b)return false;
     b.elite={id,ink:colors[id],plates:id==='armor'?3:id==='shield'?2:0,at:time+.96};
     b.hp=demo?46:b.hp+Math.min(18,2+hero.level);
@@ -245,10 +245,10 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   function jobsTick(dt){
     if(blocked())return;
     if(!mission){
-      if(time<nextJob||room.director?.calm||run.swarmActive||room.incidents.event||room.incidents.leader)return;
+      if(room.paths?.delivery||time<nextJob||room.director?.calm||run.swarmActive||room.incidents.event||room.incidents.leader)return;
       const p=destination(job);
       if(!p){nextJob=time+2;return;}
-      const id=job++%4;
+      const slot=job++%4,id=room.paths?.order('jobs',slot)??slot;
       mission={...p,id,stage:0,left:(demo?10:21)+(id===3?6:0),progress:0,adds:0,r:id===3?2.14:.98};
       ping('signal',hero);
     }

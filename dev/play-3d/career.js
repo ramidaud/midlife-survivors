@@ -202,10 +202,14 @@ function openCareer(params) {
       if(!(cost>=0)||m.coins<cost)return false;
       m.coins-=cost;persist();return true;
     },
-    finish(run,killer,controller=false){
+    finish(run,killer,controller=false,department=null){
       const m=latest();
       bankSteps(m);
       if(enabled){
+        if(department){
+          m.departments={...m.departments};
+          m.departments[department]=Math.min(3,Math.max(0,m.departments[department]|0)+1);
+        }
         if(killer)achieve('death',{killer},true);
         else achieve('clear',{mode:'midlife',age:run.age,taxBracket:0},true);
         const form=navigator.maxTouchPoints>1?(Math.min(screen.width,screen.height)>=700?'tablet':'phone'):'desktop';

@@ -1018,3 +1018,11 @@ Every evolution adds a choice of two legendary mutations. The chosen effect is a
 Outages reboot phone enemies. A pipe floods an aisle for nine seconds. Fire spreads to a visible desk or an adjacent patch of floor. Each ignition can reach three more patches. A fire damages Bills and wears down furnishings, leaves a scorch mark, and goes out when water reaches it. Ordinary desk hit windows and durability still apply.
 
 In automatic Office Band mode the score drops to bass and kick for a boss warning. Incoming packs wait. The Performance Review can crash through the manager's glass if the player stays close. Only a clear panel can reseal during the warning. Other rooms keep their own entrances. The Review walks faster, recovers its next charge sooner and throws five memos at half health. The other bosses retain their own patterns and finales. Each fight gains entrance and phase accents, fire or water and impact damage to nearby fixtures. The Watch uses remaining time. There is no permanent lock on public exits.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+At the start of an ordinary 3D shift, choose a department. At rank zero, Field Sales chains lightning through up to three Bills every 18 metres, Collections freezes Bills within three metres for two seconds every ten Bills paid, and Payroll draws in gems and coins and pushes back Bills every nine XP gems. Each ability has a four-second cooldown and stores up to two charges. Floor obstacles block the effect.
+
+After five activations, choose one perk for the rest of the shift. Sales can hit six Bills or walk 20% faster. Collections can double its radius or deal five extra damage. Payroll can double its pull radius or heal one HP per pulse. A promoted shift earns one rank at settlement. Each rank lowers that department’s threshold by one metre, Bill or gem for subsequent shifts, up to three ranks.
+
+Jobs, elites, emergencies and envelope rewards each use a shuffled list saved for the shift. A gold envelope gives 12 seconds to collect coins, up to three HP or eight seconds of double speed. Full health converts sick leave into coins. Boss sequences suspend the countdown. The six-weapon rehearsal uses its own thresholds, a five-second cooldown and two activations for promotion.

@@ -760,3 +760,10 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Give every evolved weapon two legendary mutations. Save the player's choice for that shift.
 - [x] Let outages, flooding and spreading fires reshape an occupied office.
 - [x] Stage a boss warning, a glass entrance and a second attack phase for the Performance Review. Include all four systems in the six-weapon playtest.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+- [x] Pick one of three departments with a different way to charge each ability.
+- [x] Earn one of two promotion perks in each department and bank up to three ranks.
+- [x] Shuffle jobs, elite Bills and emergencies each shift. Deliver gold envelopes for a short detour.
+- [x] Add a six-weapon rehearsal with faster promotion and no career writes.

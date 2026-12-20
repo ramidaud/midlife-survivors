@@ -178,13 +178,20 @@ equal(Object.keys(office.meta.achievements.unlocked).sort(),vm.runInContext('[..
   assert.equal(openCareer(params).meta.achievements.life.steps,11000);
 }
 assert.equal(store[original],prior);
+for(let n=1;n<=4;n++){
+  const c=openCareer(params);
+  c.begin();c.finish(stub(),'bill',false,'sales');
+  assert.equal(openCareer(params).meta.departments.sales,Math.min(n,3));
+}
+assert.equal(store[original],prior);
 for(const query of ['diag=1','meter=1','dev=1','dev=1&payoff=1','save=fresh&speed=10','give=coffee:5','weapons=all']){
   store[key]='{}';
   const blocked=openCareer(new URLSearchParams(query));
   blocked.listen(()=>assert.fail(query));
   blocked.begin();
   blocked.achieve('age',{age:80});
-  blocked.finish(stub(),'backTwinge',true);
+  blocked.finish(stub(),'backTwinge',true,'sales');
+  assert.equal(blocked.meta.departments,undefined);
   equal(blocked.meta.achievements.unlocked,{});
   equal(blocked.meta.played,{});
 }

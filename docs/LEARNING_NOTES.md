@@ -1156,3 +1156,7 @@ Weapon fusion is a bonus attack for owning a specific pair of evolved weapons. E
 ## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
 
 A swarm director controls when and where the next enemies arrive. It watches crowd size, recent hits and health, so a rough fight can bring the next break forward. Enemies already in the room keep their speed and health. That lets the player learn how to dodge them even as the tempo changes.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+A gameplay loop pairs a repeated action with a reward that changes the next decision. Field Sales rewards walking, so a detour to an envelope can charge the next lightning strike. Payroll rewards collecting gems, so the same player might double back through a crowd instead. The promotion lets the player lean into that habit or cover a weakness.

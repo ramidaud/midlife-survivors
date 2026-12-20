@@ -178,6 +178,34 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       }
     }
   }
+  function departmentArt(paths,t){
+    const mail=paths.delivery,b=paths.burst;
+    if(mail&&near(mail)){
+      const {x,z}=mail,y=1.1+.085*sin(t*4);
+      ring(mail,1,gold);ring(mail,mail.left/12,cream,.085);
+      put(pool,x,.06,z,1,1,1,gold);
+      // Envelope, folded flap and red wax seal, facing the gameplay camera.
+      const a=-pi/4;
+      put(book,x,y,z,.93,.59,.14,navy,0,a);
+      put(bright,x-.05,y,z+.05,.84,.50,.04,gold,0,a);
+      for(const side of [-1,1]){
+        put(bright,x-.082+side*.135,y+.09,z+.082+side*.135,.485,.042,.047,cream,0,a,side*.55);
+      }
+      put(bright,x-.105,y-.022,z+.105,.134,.134,.06,red,0,a,pi/4);
+      if(!prefs.motion)for(let j=0;j<5;j++){
+        const u=(t*.67+j*.2)%1,v=j*2.4+t;
+        put(chip,x+cos(v)*.65,.18+u*1.43,z+sin(v)*.65,.048,.092,.048,cream,0,t);
+      }
+    }
+    if(!b||prefs.motion)return;
+    const u=1-b.life/.55,ink=[gold,blue,mint][b.i],r=b.i===2?b.r*(1-u):b.r*u;
+    ring(b,r,ink,.105);
+    for(let i=0;i<12;i++){
+      const a=i*tau/12,x=b.x+r*cos(a),z=b.z+r*sin(a),h=Math.sin(u*pi);
+      if(b.i===1)put(chip,x,.1+.28*h,z,.085,.41*h,.085,blue,.3,-a);
+      else put(bright,x,.16+h*.6,z,.072*h,.034*h,b.i?.18:.45,ink,u*4,pi/2-a);
+    }
+  }
   function draw(now,m,p,label,message,gamepad){
     clock=now;job=m;chosen=p;
     const t=prefs.motion?0:now;
@@ -204,6 +232,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     for(const q of stations)if(near(q))machine(q,t);
     for(const q of pools)if(near(q))water(q,t);
     for(const q of waves)if(near(q))surge(q,t);
+    if(room.paths)departmentArt(room.paths,t);
     if(room.director)emergency(room.director,t);
     for(const mesh of batches){
       mesh.visible=mesh.count>0;
@@ -246,18 +275,20 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       c.fillStyle=dark;c.beginPath();c.arc(x,y,12,0,tau);c.fill();
       c.fillStyle='#ff8979';c.fillText('!',x,y);
     }
-    if(job){
-      const [x,y]=project(job.x,job.z,1.4);
+    const mail=room.paths?.delivery,goal=job||mail;
+    if(goal){
+      const ink=job?'#69ffce':'#ffbc4a';
+      const [x,y]=project(goal.x,goal.z,job?1.4:1.78);
       const dx=x-w/2,dy=y-h/2;
       const f=Math.min(1,(w*.5-23)/Math.abs(dx),(h*.5-62)/Math.abs(dy));
       if(f>=1){
         c.beginPath();c.moveTo(x-8,y-11);c.lineTo(x,y-3);c.lineTo(x+8,y-11);
         c.lineWidth=7;c.strokeStyle=dark;c.stroke();
-        c.lineWidth=3.5;c.strokeStyle='#69ffce';c.stroke();
+        c.lineWidth=3.5;c.strokeStyle=ink;c.stroke();
       }else{
         c.translate(w/2+dx*f,h/2+dy*f);c.rotate(Math.atan2(dy,dx));
         c.beginPath();c.moveTo(13,0);c.lineTo(-9,-10);c.lineTo(-5,0);c.lineTo(-9,10);c.closePath();
-        c.fillStyle='#69ffce';c.fill();c.lineWidth=3;c.strokeStyle=dark;c.stroke();
+        c.fillStyle=ink;c.fill();c.lineWidth=3;c.strokeStyle=dark;c.stroke();
       }
     }
     c.restore();

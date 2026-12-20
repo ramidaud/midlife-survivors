@@ -258,7 +258,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
         const {base,fast,full,expiry}=OFFICE.balance.bossScore;
         points+=base+Math.round(fast*Math.min(1,Math.max(0,(expiry-seconds+b.born)/(expiry-full))));
       }
-      paid++;
+      paid++;room.paths?.paid();
       if (year!==Math.floor(age)) {year=Math.floor(age);yearPaid=0;}
       points+=++yearPaid<=400 ? 2 : .25;
     }};

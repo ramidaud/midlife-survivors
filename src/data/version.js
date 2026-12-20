@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.49",
-  displayVersion: "V. 2.55.49",
+  version: "2.55.50",
+  displayVersion: "V. 2.55.50",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 467,
+  build: 468,
   changelog: [
+    {
+      ver: "V. 2.55.50", date: "Dec 20, 2026", title: "Career Paths", where: "3D office",
+      teaser: "Pick a department. Earn a promotion. Watch for gold envelopes.",
+      highlights: ["Walk to chain lightning, pay Bills to freeze the crowd or scoop up gems to pull in loot.", "Pick one of two promotions and earn up to three ranks per department.", "Chase timed deliveries through a shuffled roster of jobs, elites and emergencies."]
+    },
     {
       ver: "V. 2.55.49", date: "Dec 20, 2026", title: "Final Notice", where: "3D office",
       teaser: "The screens turn red. The band drops to bass. HR is here.",

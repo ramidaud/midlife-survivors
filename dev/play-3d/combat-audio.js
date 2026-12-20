@@ -254,7 +254,7 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   // The quick charge leads the copier's radial hit by half a second.
   // Cache one short mono source per incident, then place it in the stereo field.
-  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26};
+  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
   function incident(kind,seed=.5,pan=0,scale=1){
     if(!enabled()||!incidentLevels[kind])return false;
     const t=ac.currentTime,key='incident-'+kind;
@@ -267,6 +267,18 @@ window.createCombatAudio = function(ac, output, prefs) {
         const noise=state/2147483648-1,p=2*PI*s;
         lo+=.29*(noise-lo);
         let v=0;
+        if(kind==='stamp'){
+          for(const a of [s,s-.075])if(a>=0)v=(lo*1.7+sin(a*2*PI*(174-380*a)))*exp(-29*a);
+        }
+        if(kind==='mail'||kind==='promotion'||kind==='cash'){
+          const notes=kind==='mail'?[880,659]:kind==='cash'?[1175,1568]:[392,494,587,784];
+          for(let i=0;i<notes.length;i++){
+            const a=s-i*(kind==='mail'?.145:.079),f=notes[i]*2*PI;
+            if(a>=0)v+=(sin(a*f)+.34*sin(a*f*2.01)+.16*noise)*exp(-12*a);
+          }
+        }
+        if(kind==='voltage')v=(noise+.78*sin(p*(723-1310*s)+4*sin(69*p)))*exp(-14*s);
+        if(kind==='chill')v=(lo*2.3+sin(p*1397)*.53+sin(p*1760)*.35)*exp(-8*s);
         if(kind==='lockdown'){
           const a=s%.27;
           v=(sin(p*196+1.7*sin(p*4))+.42*sin(p*293.66)+lo*.47)*exp(-8*a);

@@ -258,7 +258,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
   }
   function save(){
-    return {director:room.director?.save(),mutations:room.legendary?.save(),chaos:room.chaos?.save(),incidents:room.incidents?.save(),found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
+    return {paths:room.paths?.save(),director:room.director?.save(),mutations:room.legendary?.save(),chaos:room.chaos?.save(),incidents:room.incidents?.save(),found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
   }
   function restore(s){
     room.furniture?.restore(s?.furniture);
@@ -266,6 +266,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     room.chaos?.reset(s?.chaos);
     room.legendary?.reset(s?.mutations);
     room.director?.reset(s?.director);
+    room.paths?.reset(s?.paths);
     found=!!s?.found;mini.hidden=!found;poster.visible=!found&&!off;
     seen.clear();for(const id of s?.seen||[])seen.add(id);
     tripped=!!s?.tripped;note.visible=!tripped&&!off;
@@ -290,6 +291,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     discover();server(dt);breakables();coworkers(dt);
     room.chaos?.tick(dt);
     room.incidents?.tick(dt);
+    room.paths?.tick(dt);
   }
   reader.visible=progress.visible=cord.visible=!off;
   restore(null);

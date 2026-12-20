@@ -1358,3 +1358,11 @@ Local branch codex/office-overtime follows Office Chaos 69151894. No publication
 director.js controls pacing, environmental changes and boss accents. mutations.js owns the 13 branches and save choices. weapons.js and weapons-more.js read them when firing. chaos-art.js adds instanced flames, monitor warnings, scorch marks and falling fragments. No new GLBs. The 3D page loads both new scripts directly with build 467 cache tags, separate from the 2D loader.
 
 Verified 25 Node checks, mutation switching, selection restore, a scheduled Performance Review in two other six-weapon builds and the entire demo fight. The phone-size runs used Chrome emulation, including reduced motion. Hardware performance, full-length pacing and the other five bosses with the new accents still need playtesting. The recording predates the last errand and spawn-edge refinements.
+
+## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
+
+Local branch codex/shift-stories follows Final Notice 602be2a0. The 2D homepage keeps its game. No merge or publication. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=paths&set=auto&v=468 for six pre-equipped evolved weapons and two pulses to promote. The normal local path is dev/play-3d/?nostats=1&v=468.
+
+paths.js owns department effects, earned promotions, deliveries and roster order. extras.js checkpoints them. career.js banks ranks in the 3D file at settlement. A rehearsal skips banking. The original targeted soundchecks retain their existing entry points.
+
+26 Node suites passed. Exercised all three choices in headless Chrome, including phone layouts and reduced motion. Used simulated distance in an isolated normal shift to verify checkpoint restore, settlement and the 17 m threshold on retry. The stereo preview lives outside git in studio/office-play-review/Career Paths - Collections.mp4. Physical iOS testing and full-shift balance remain open.

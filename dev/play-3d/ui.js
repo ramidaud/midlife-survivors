@@ -306,6 +306,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(state!=='run'||preview)return;
     $('#pause h2').textContent='Paused · Permanent upgrades '+(hero.benefits?'ON':'OFF');
     $('#ranks').textContent=benefitList(career.latest());
+    const detail=$('#path-detail'),path=room.paths;
+    detail.hidden=!path?.current;
+    if(!detail.hidden)detail.textContent=path.current.name+' · '+path.line()+' · '+path.current.effect;
     $('#p-age').textContent=Math.floor(run.age);
     $('#p-paid').textContent=run.paid;$('#p-level').textContent=hero.level;
     $('#save-error').hidden=!saves.enabled||saves.write();
@@ -362,7 +365,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     $('#r-score').textContent=points;$('#r-age').textContent=run.age.toFixed(1);
     $('#r-paid').textContent=run.paid;$('#r-level').textContent=hero.level;
     $('#r-time').textContent=time(Math.floor(run.seconds));
-    const m=!test&&!diag&&!preview?career.finish(run,killer,controller):career.meta;
+    const m=!test&&!diag&&!preview?career.finish(run,killer,controller,room.paths?.promotion):career.meta;
     const rows=[['Paycheck',L.paycheck],['Coins (enemy drops)',L.drops],
       ['Coins (elite/bonus)',L.bonus],['Birthday dividends',L.dividends],['Hustle Bonus',L.hustle],
       ['Achievements',L.newly?.reduce((sum,a)=>sum+a.reward,0)]];
@@ -371,6 +374,12 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
         ACH_END_LINES[a.id]||a.endLine||a.desc;
       return `<p tabindex="0"><b>${a.name}</b> ${line}</p>`;
     }).join('');
+    if(room.paths?.current){
+      const line=document.createElement('p'),id=room.paths.promotion;
+      line.tabIndex=0;
+      line.textContent=room.paths.report()+(id&&m.departments?.[id]?' · Rank '+m.departments[id]+'/3':'');
+      $('#earned-lines').prepend(line);
+    }
     $('#earnings').innerHTML=rows.filter(([,n],i)=>i<2||n).map(([label,n])=>
       `<div class="stub-row"><span>${label}</span><b>+${n}k</b></div>`).join('');
     $('#balance').textContent=formatter.format(m.coins)+'k';
@@ -424,6 +433,19 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     promoting=false;camera.zoom=1;look.project();aim(10);slots();show('run');saves.choice();
   }
   let selections;
+  function department(){
+    const path=room.paths,promoted=path.current;
+    $('#pathpick .kicker').textContent=promoted?promoted.name+' · Promotion':soundcheck?'Six weapons · Rehearsal':'Human resources · Shift assignment';
+    $('#path-heading').textContent=promoted?'Pick your perk':'Choose a department';
+    $('#path-hint').textContent=promoted?
+      (saves.enabled?'Choose one for this shift. Bank a rank at clock-out to charge faster next time.':'Choose one for this shift. Practice leaves your career untouched.'):
+      'Trigger your ability '+path.target+' times to earn a promotion.';
+    $('#departments').innerHTML=path.offers().map((o,i)=>
+      '<button type="button" class="'+(i?'':'primary')+'" style="--ink:'+o.ink+'" data-path="'+i+'">'+
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+o.icon+'"/></svg>'+
+      '<small>'+o.tag+'</small><b>'+o.name+'</b><span>'+o.desc+'</span></button>').join('');
+    show('pathpick');
+  }
   function mutations(){
     const f=room.legendary;
     selections={};
@@ -443,6 +465,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     const b=e.target.closest('button');
     if(!b||b.disabled||!$('#curtain').hidden)return;
     if(state==='gift')return;
+    if(state==='pathpick'){
+      if(room.paths.pick(Number(b.dataset.path))){show('run');saves.write();}
+      return;
+    }
     if(state==='levelup'&&performance.now()<armedAt)return;
     if(b.getAttribute('aria-disabled')==='true')return;
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
@@ -590,11 +616,13 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(e.repeat){e.preventDefault();return;}
     if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){move(['arrowleft','arrowup','a','w'].includes(k)?-1:1);e.preventDefault();}
     if(k==='enter'||k===' '){activate();e.preventDefault();}
+    if(state==='pathpick'&&/^[123]$/.test(k))$('#departments').children[+k-1]?.click();
     if(state==='levelup'&&k==='r')reroll.click();
     if(state==='levelup'&&/^[1234]$/.test(k)&&!cards[+k-1].hidden)cards[+k-1].click();
   });
   function poll(){
-    if(state==='run'&&!promoting&&room.legendary?.pending())mutations();
+    if(state==='run'&&!promoting&&room.paths?.pending)department();
+    else if(state==='run'&&!promoting&&room.legendary?.pending())mutations();
     const pads=navigator.getGamepads?.();
     pad.x=pad.y=pad.rx=pad.ry=0;
     for(let i=0;pads&&i<pads.length;i++){
@@ -663,8 +691,21 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     }
     run.router.location(here,run.seconds);
   }
+  const meter=$('#path-meter');
+  function pathHud(){
+    const path=room.paths,p=path.current;
+    if(!p){meter.hidden=true;return;}
+    if(meter.hidden||old.department!==p){
+      meter.hidden=false;meter.style.color=p.ink;
+      meter.children[0].textContent=p.name;old.department=p;
+    }
+    const line=path.line(),message=path.message;
+    if(line!==old.pathLine)meter.children[1].textContent=old.pathLine=line;
+    if(message!==old.pathMessage)meter.children[2].textContent=old.pathMessage=message;
+  }
   function hud(){
     if(preview||(state!=='run'&&!$('#hud').classList.contains('landing'))){dirty=false;return;}
+    if(room.paths)pathHud();
     const year=Math.floor(run.age),second=Math.floor(run.seconds),points=run.score;
     if(year!==old.age)age.textContent=old.age=year;
     if(second!==old.second){clock.textContent=time(second);old.second=second;}
