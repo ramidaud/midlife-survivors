@@ -1236,3 +1236,9 @@ Local listening reel in studio/office-play-review/Office Band - Combat Encore.wa
 Branch codex/office-evolutions follows 884f00a4. 3D loads the two existing 2D card data scripts and uses their evolution rules. No new assets. Run the checks in dev/play-3d/tools, especially check-weapons.cjs, check-encore.cjs, check-saves.cjs and check-career.cjs.
 
 Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&v=451 or swap office for field. Scratch the bonus, take the highlighted evolution and cash in. Both start at level 26 just before the Quarterly All-Hands. Health refills at zero for listening. Both presets require nostats=1 and save=fresh. The 30-second Chrome capture in studio/office-play-review/Office Band - Six Weapons.wav switches to field at 15 seconds. Physical phone and controller checks remain open.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+Branch codex/office-setlist follows 6b0a5f76. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&v=452 and the field variant. Scratch, take the evolution and cash in. Use keys 1 through 3, buttons or controller shoulders. Both tests begin with Mandatory Fun. Outside the tests, switch in Settings under Office Band. The original backing stays the default.
+
+The three stereo files in assets/audio/music are original synthesized arrangements. Rebuild with dev/play-3d/tools/render-setlist.py using NumPy and ffmpeg. No runtime dependencies added. Run node dev/play-3d/tools/check-setlist.cjs to test the clock and fallback. Local comparisons in studio/office-play-review/Office Band - Setlist.wav and Office Band - Setlist Combat.wav. The latter is one field run in Chrome. Physical phone and controller checks remain open.

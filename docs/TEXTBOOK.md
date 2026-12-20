@@ -2798,3 +2798,15 @@ A musical warning shares the attack’s own progress. A pause stops the warning 
 Try Extra Shot and Dark Roast with Good Night’s Sleep. At a promotion or bonus, take Cold Brew Concentrate. Coffee now fires three shots in a spread. Each shot can pass through three Bills. The star on the cup tells you the evolution is active.
 
 Pause and open Weapon evolutions to plan the rest of your hand. Good Night’s Sleep also pairs with Podcast, so a single passive can help two weapons evolve.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+Scratch the bonus, choose the evolution, then cash in. Tap a number or press a number key. Orange shows the active song. A light border shows the queued song until the next bar.
+
+| Key | Backing | Listen for |
+| --- | --- | --- |
+| 1 | Mandatory Fun | Bass and guitar answering each other |
+| 2 | Quarterly Apocalypse | Wide guitar chords and organ |
+| 3 | Existential Coffee Break | Electric piano and a half-time beat |
+
+The shoulder buttons cycle between songs. The fight keeps running through each switch.

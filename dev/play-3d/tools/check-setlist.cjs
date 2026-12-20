@@ -1,0 +1,80 @@
+// Drive the game's own audio scheduler. No speakers, browser or wall-clock waits.
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+global.window=global;
+global.document={hidden:false,getElementById:()=>null};
+for(const file of ['../../../src/data/music','../../../src/beat','../enemy-band','../music'])require(file);
+
+const timers=new Map(),requested=[],started=[];
+global.setInterval=(fn,ms)=>timers.set(ms,fn);
+global.fetch=async url=>{
+  const file=url.split('?')[0].slice(6);
+  requested.push(file);
+  assert.ok(fs.existsSync(path.join(__dirname,'../../..',file)),file);
+  return {ok:!file.includes('quarterly-apocalypse')||!offline,arrayBuffer:async()=>file};
+};
+const param=()=>({value:1,setValueAtTime(x){this.value=x;},exponentialRampToValueAtTime(){},
+  linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}});
+const node=()=>({connect(n){return n;},gain:param(),frequency:param(),playbackRate:param(),
+  start(t){if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
+const ac={currentTime:0,state:'running',createGain:node,createOscillator:node,
+  createBufferSource:node,decodeAudioData:(file,done)=>done({file,duration:32})};
+const prefs={music:'band',arrangement:'original'};
+let offline=false,status;
+const ui={screen:'run',setlistStatus(...args){status=args;}};
+const run={age:59.86};
+const start=soundcheck=>createMusic3D({effects:{ac,bus:node()},params:new URLSearchParams(),run,prefs,ui,soundcheck});
+async function advance(seconds){
+  const end=ac.currentTime+seconds;
+  for(;ac.currentTime<end;ac.currentTime+=.025){
+    timers.get(250)();
+    await new Promise(setImmediate);
+    timers.get(25)();
+  }
+}
+(async()=>{
+  const music=start(false);
+  await advance(.5);
+  assert.equal(music.arrangement,'original');
+  const songs=MUSIC.band.setlist;
+  assert.ok(!requested.some(f=>Object.values(songs).some(s=>s.file===f)));
+  const clock=Beat.info();
+  prefs.arrangement='fun';
+  await advance(.5);
+  assert.equal(started.length,0);
+  prefs.arrangement='coffee';
+  await advance(1.3);
+  assert.equal(music.arrangement,'coffee');
+  assert.equal(started.length,1,'a change of mind cancels the pending song');
+  assert.equal(started[0].buffer.file,songs.coffee.file);
+  prefs.arrangement='rock';
+  await advance(2);
+  assert.equal(music.arrangement,'rock');
+  assert.equal(started[0].stopped,started[1].began+.1);
+  prefs.arrangement='fun';
+  await advance(2);
+  assert.equal(music.arrangement,'fun');
+  assert.deepEqual(Beat.info(),clock);
+  for(const s of started){
+    assert.equal(s.loopEnd,32);
+    assert.ok(Math.abs(Beat.next(s.began,1)-s.began)<.0001,'bar-aligned start');
+  }
+  prefs.arrangement='original';
+  await advance(2);
+  assert.ok(started.every(s=>s.stopped));
+  assert.equal(music.arrangement,'original');
+  offline=true;
+  prefs.arrangement='rock';
+  const check=start(true);
+  await advance(2.5);
+  assert.equal(check.arrangement,'original','a missing audio file keeps the original backing');
+  assert.deepEqual(status,['original','rock',true]);
+  prefs.arrangement='coffee';
+  await advance(2);
+  assert.equal(check.arrangement,'coffee');
+  prefs.music='songs';
+  await advance(.5);
+  assert.equal(check.now,'chaos');
+  assert.ok(started.at(-1).stopped,'no looping source left playing after leaving Band');
+  console.log('Three tracks, bar changes, queue replacement, original, fallback and Songs passed.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

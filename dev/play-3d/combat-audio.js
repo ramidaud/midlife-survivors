@@ -123,7 +123,10 @@ window.createCombatAudio = function(ac, output, prefs) {
     if (!enabled()) return false;
     const name=coin?'coin':'gem', i=coin?0:1, clip=samples[name]?.[i];
     if (!clip) return false;
-    const t=book(name,coin ? .16 : .125);
+    // Dense runs can have a continuous stream of XP. Give the setlist melody
+    // some space while keeping the first gem and every coin distinct.
+    const melody=prefs.music==='band'&&!!MUSIC.band.setlist[prefs.arrangement];
+    const t=book(name,coin ? .16 : melody ? .19 : .125);
     if (t!=null) {
       if (!coin) {
         chain=t-previousGem<OFFICE.mix.streak?Math.min(5,chain+1):0;
@@ -133,7 +136,7 @@ window.createCombatAudio = function(ac, output, prefs) {
       let note=Beat.note(0);
       while (note<root-9) note+=12;
       note+=Beat.note(coin?0:chain)-Beat.note(0);
-      play(clip,room,t,files[name].vol*(!coin&&chain ? .65 : 1),2**((note-root)/12));
+      play(clip,room,t,files[name].vol*(!coin&&chain ? (melody ? .38 : .65) : 1),2**((note-root)/12));
     }
     return true;
   }

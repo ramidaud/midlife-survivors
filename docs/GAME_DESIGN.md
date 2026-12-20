@@ -908,3 +908,9 @@ Office Band adds offbeat percussion at eight enemies, then kick and paper accent
 Each weapon takes two upgrades after unlock and one rank of its partner passive. Any two Coffee upgrades count. A ready evolution gets priority on the next promotion or bonus. Players can still pick something else. The evolution occupies the same slot, and remaining regular upgrades stay available. Pause and open Weapon evolutions to see what's missing.
 
 Office Band plays a seven-note solo for an evolution. Evolved hits share a short cooldown so one volley leaves room for a warning or a joke. Lifetime progress across shifts counts toward Fully Evolved Adult. The listening presets alone refill health at zero.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+Office Band has a choice of four rhythm sections. Original builds from office sounds as the player ages. Mandatory Fun pairs a syncopated bassline with clipped chords. Quarterly Apocalypse adds distorted power chords and organ. Existential Coffee Break has a half-time opening, electric piano and stereo synths.
+
+The three new choices share 120 BPM and A minor. Only the backing changes, with a brief fade at the next bar. The player's choices, live enemy cues, retirement ending, warnings and weapon solos carry on. The soundchecks preload all three. A regular shift loads an arrangement only when selected.

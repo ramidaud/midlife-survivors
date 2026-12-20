@@ -21,6 +21,7 @@
   const timingStyle=['wave','beat','snap'].includes(params.get('pack'))?params.get('pack'):OFFICE.pack.default;
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
+  if(soundcheck)prefs.arrangement='fun';
   const start=campusStart(params);
   const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review'].includes(params.get('studio')) ? params.get('studio') : null;
   if(studio==='review')Object.assign(start,{x:3.65,z:-4.45});
@@ -866,12 +867,12 @@
   const interns=await createInternRun({staff,scene,camera,room,hero,run,bosses,effects,achieve:career.achieve,params,off:skipStaff,running:()=>ui.running});
   await title.load(quality); // Nearby coworkers stream on approach in extras.tick.
   T.Cache.clear();T.Cache.enabled=false;
-  ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
+  ui=createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
     extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9
   const lounge=await createLoungeCart({staff,scene,camera,room,hero,run,bosses,bills,effects,career,ui,params,off:skipStaff});
-  const music=createMusic3D({effects,ui,run,prefs,params,bills});
+  const music=createMusic3D({effects,ui,run,prefs,params,bills,soundcheck});
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
   window.PLAY_PERF_END=perf.end;

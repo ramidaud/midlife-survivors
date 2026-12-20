@@ -1,7 +1,7 @@
 // Step 7. The office owns simulation. This layer owns navigation and presentation.
 function shiftPreferences(params,meta) {
   const prefs={sound:true,combat:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
-    lefty:false,stick:'zone',tilt:true,music:'band'};
+    lefty:false,stick:'zone',tilt:true,music:'band',arrangement:'original'};
   Object.assign(prefs,meta.settings3d);
   if (params.has('tilt')) prefs.tilt=params.get('tilt')!=='0';
   if (params.get('diag')==='1' && !params.has('tilt')) prefs.tilt=true;
@@ -65,7 +65,7 @@ function crowdOutline(root,crowd,renderer) {
   return outline;
 }
 
-function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
+function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
                          extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),age=$('#age'),clock=$('#clock'),
@@ -182,7 +182,43 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     save('combat');
     if(state==='run')stage.focus({preventScroll:true});
   }
+  const setlist=$('#setlist'),songButton=$('#band-song'),songs=window.MUSIC.band.setlist;
+  const ids=Object.keys(songs),buttons=[];
+  const name=id=>songs[id]?.name||'Original';
+  let lastStatus='';
+  if(soundcheck)ids.forEach((id,i)=>{
+    const b=document.createElement('button');
+    b.dataset.song=id;
+    b.title=name(id)+' ('+(i+1)+')';
+    b.setAttribute('aria-label',name(id));
+    b.setAttribute('aria-keyshortcuts',String(i+1));
+    b.innerHTML='<b>'+(i+1)+'</b><span>'+name(id)+'</span>';
+    setlist.firstElementChild.append(b);buttons.push(b);
+  });
+  function setlistStatus(active,id,failed){
+    const status=failed?'Unavailable':active!==id?'Next bar':'Playing';
+    const label=status+' · '+name(id);
+    if(lastStatus===label&&setlist.dataset.active===active)return;
+    lastStatus=label;
+    setlist.dataset.active=active;
+    setlist.querySelector('output').textContent=status==='Playing'?name(id):label;
+    songButton.querySelector('.row-text span').textContent=label;
+    buttons.forEach(b=>{
+      b.setAttribute('aria-pressed',String(b.dataset.song===active));
+      b.classList.toggle('queued',status==='Next bar'&&b.dataset.song===id);
+      b.classList.toggle('unavailable',failed&&b.dataset.song===id);
+    });
+  }
+  function selectSong(id){
+    prefs.arrangement=id;
+    if(!soundcheck)career.settings({arrangement:id});
+    setlistStatus(setlist.dataset.active||'original',id,false);
+    if(state==='run')stage.focus({preventScroll:true});
+  }
   function settings(){
+    setlist.hidden=!soundcheck||prefs.music!=='band';
+    songButton.hidden=prefs.music!=='band';
+    if(!lastStatus)songButton.querySelector('.row-text span').textContent=name(prefs.arrangement);
     compare.textContent=prefs.combat?'NEW MIX':'CLASSIC';
     compare.setAttribute('aria-pressed',String(prefs.combat));
     document.body.classList.toggle('calm',prefs.motion);
@@ -394,6 +430,11 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     }
     if(b===reroll&&hero.rerolls>0){hero.rerolls--;return promote(deck,true);}
     if(b.dataset.go)return navigate(b.dataset.go);
+    if(b.dataset.song)return selectSong(b.dataset.song);
+    if(b===songButton){
+      const list=['original',...ids];
+      return selectSong(list[(list.indexOf(prefs.arrangement)+1)%list.length]);
+    }
     if(b===compare||b.dataset.toggle==='combat')return flipMix();
     if(b.dataset.toggle){
       const k=b.dataset.toggle;prefs[k]=!prefs[k];
@@ -475,6 +516,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d','i','j','k','l'].includes(k)){keys.add(k);e.preventDefault();}
       if(k==='c'&&!e.repeat)toggleCamera();
+      if(!setlist.hidden&&/^[123]$/.test(k)&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)selectSong(ids[Number(k)-1]);
       if(k==='f'&&!compare.hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)flipMix();
       return;
     }
@@ -503,12 +545,14 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       const next=hit(15)||hit(13)||pad.x>.6||pad.y>.6;
       // PR 79. Include triggers, shoulders and stick buttons during the intro.
       const skipIntro=state==='title'&&title.intro&&g.buttons.some(b=>b.pressed);
-      const held=skipIntro||((state==='run'||state==='floorplan')&&hit(8))||(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
+      const bandStep=state==='run'&&!setlist.hidden&&(hit(4)||hit(5));
+      const held=bandStep||skipIntro||((state==='run'||state==='floorplan')&&hit(8))||(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
       if(held&&!padHeld){
         if(skipIntro)title.menu.control('back');
         else if(hit(8)&&(state==='run'||state==='floorplan'))map();
         else if(state==='run'){
           if(hit(9))back();else if(hit(3))toggleCamera();
+          else if(bandStep)selectSong(ids[(ids.indexOf(prefs.arrangement)+(hit(4)?-1:1)+ids.length)%ids.length]);
         } else {
           screen.classList.add('nav');
           if(state==='title'&&!hit(3))title.menu.control(hit(1)?'back':hit(9)||hit(0)?'accept':
@@ -597,6 +641,6 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     get panX(){return keys.has('l')-keys.has('j')||(Math.abs(pad.rx)>.2?pad.rx:0);},
     get panY(){return keys.has('k')-keys.has('i')||(Math.abs(pad.ry)>.2?pad.ry:0);},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
-    openCart,closeCart,beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
+    setlistStatus,openCart,closeCart,beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
     invalidate(){dirty=true;},poll,hud,animate};
 }

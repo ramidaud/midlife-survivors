@@ -481,3 +481,51 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 #kit ul{list-style:none;margin:0;padding:0;font-size:var(--ms-body-s)}
 #kit li{display:flex;align-items:center;gap:var(--ms-space-2);margin-bottom:var(--ms-space-2)}
 #kit li svg{flex:none;width:20px;height:20px;color:var(--ms-accent)}
+
+.hud-controls{display:contents}
+/* Live listening controls. On phones the three keys tuck under the map. */
+#band-song .row-text span{font-size:var(--ms-body-s);color:var(--ms-paper)}
+#band-song>b{color:var(--ms-ok)}
+#setlist{position:absolute;
+  padding:var(--ms-space-1);background:var(--ms-plate);border-radius:var(--ms-radius-l);box-shadow:var(--ms-shadow-button)}
+#setlist div{display:flex;gap:var(--ms-space-1)}
+#setlist button{background:var(--ms-raised);border:var(--ms-border-w) solid transparent;border-radius:var(--ms-radius-m);display:flex;
+  align-items:center;justify-content:center;gap:var(--ms-space-2);font:bold var(--ms-body-s)/1 var(--ms-font-read)}
+#setlist button b{font:var(--ms-label-l) var(--ms-font-label);color:var(--ms-paper)}
+#setlist button span{display:none}
+#setlist button[aria-pressed=true]{background:var(--ms-accent);color:var(--ms-bg)}
+#setlist button[aria-pressed=true] b{color:inherit}
+#setlist button.queued{border-color:var(--ms-paper);color:var(--ms-paper)}
+#setlist button.unavailable{border-color:var(--ms-danger)}
+#setlist output{display:block;max-width:calc(3 * var(--ms-touch) + var(--ms-space-2));text-align:center;padding-top:var(--ms-space-1);
+  color:var(--ms-paper);font:700 var(--ms-body-s)/1.1 var(--ms-font-read)}
+#screen.lefty #setlist{right:auto;left:calc(var(--sl) + var(--ms-space-4))}
+@media(max-width:1023px) and (min-height:500px){
+  .hud-controls:has(#setlist:not([hidden])){display:flex;flex-direction:column;align-items:flex-end;gap:var(--ms-space-1)}
+  #screen.lefty .hud-controls{align-items:flex-start}
+  #setlist{position:static}
+  #setlist output{min-height:2.5em;display:grid;align-items:center;padding-top:0}
+  #hud:has(#setlist:not([hidden])) #todo{position:static;align-self:center;transform:none;margin-top:var(--ms-space-1)}
+}
+@media(max-width:359px){
+  #hud:has(#setlist:not([hidden])){padding-inline:var(--ms-space-1)}
+  #hud:has(#setlist:not([hidden])) .age-block{padding-inline:var(--ms-space-1)}
+}
+@media(max-height:499px){
+  .hud-controls:has(#setlist:not([hidden])){display:block;position:relative}
+  #screen #setlist{top:calc(100% + var(--ms-space-1));right:0;left:auto}
+  #screen.lefty #setlist{right:auto;left:0}
+  #hud:has(#setlist:not([hidden])) #mini{width:5rem}
+  #hud:has(#setlist:not([hidden])) :is(#todo,#bossbar){max-width:calc(100% - 8 * var(--ms-touch))}
+  #hud:has(#setlist:not([hidden])) #todo{position:static;align-self:center;transform:none;margin-top:var(--ms-space-1)}
+  #hud:has(#setlist:not([hidden])) #bossbar:not([hidden]) ~ #todo{display:none}
+}
+@media(max-height:499px) and (max-width:729px){
+  #hud:has(#setlist:not([hidden])) .score{display:none}
+}
+@media(min-width:64rem) and (min-height:500px){
+  #screen #hud #setlist{top:calc(var(--st) + var(--ms-space-5));left:50%;right:auto;transform:translateX(-50%)}
+  #setlist button{padding-inline:var(--ms-space-3)}
+  #setlist button span{display:block;max-width:8em;text-align:left}
+  #setlist output{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

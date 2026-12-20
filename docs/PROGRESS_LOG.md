@@ -3281,3 +3281,9 @@ The Tripo actor replaces the lobby stand-in. Phone and High share the grip, faci
 Ported all 13 weapon evolutions to the office. Promotions and bonus cards offer ready evolutions. The pause menu lists outstanding upgrades and passives, and stars identify evolved weapons. Restored shifts retain their evolved stats and the career remembers all 13 discoveries. Gave each evolution a longer solo with brief musical replies on hits. Reduced the volume and frequency of overlapping paper, impact and gem sounds. Added two six-slot listening presets for Rami.
 
 Compared 100 full hands against the 2D cards and checked trophies, saves, rerolls, volleys, healing and musical priority. Tested regular promotion selection with accelerated XP plus both full loadouts against the Quarterly All-Hands in Chrome.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+- Wrote and rendered Mandatory Fun, Quarterly Apocalypse and Existential Coffee Break. Each loops over 16 bars. Kept the live enemy parts, weapon responses and warnings on the same clock.
+- Added live controls for both six-weapon tests and an Office Band selector in regular Settings. The listening links keep their preferences in memory.
+- Recorded both level 26 runs, tested keyboard, touch and simulated shoulders, and checked seven viewport sizes in local Chrome. With a simulated controller the phone layout had a median of 52 draws and 2.2 ms JS. Desktop had 56 draws and 2.2 ms JS.

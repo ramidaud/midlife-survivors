@@ -1086,3 +1086,7 @@ A telegraph is an advance warning of an attack. Four stamp sounds tell you that 
 A quiet single hit can become the loudest instrument in a packed room. Keep the first impact full, then leave gaps and lower repeated hits and tears. Listen to the same boss with two complete hands. A defensive hand can sound busier because its pickups and shields arrive at different times.
 
 An unlock fills a slot but does not count toward the two upgrades. A resumed shift already includes stat changes. Restore the evolution flag from its rank and leave the saved damage and cooldowns alone.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+A bar is a group of beats. At 120 beats per minute a four-beat bar takes two seconds. The live switch waits for that boundary so the next drum pattern starts on beat one. Keeping one clock means the boss can finish a phrase even when the backing changes.

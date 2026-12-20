@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.33",
-  displayVersion: "V. 2.55.33",
+  version: "2.55.34",
+  displayVersion: "V. 2.55.34",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 451,
+  build: 452,
   changelog: [
+    {
+      ver: "V. 2.55.34", date: "Dec 19, 2026", title: "Office Band Takes Requests", where: "3D office",
+      teaser: "The band booked three gigs in the same conference room.",
+      highlights: ["Try Mandatory Fun, Quarterly Apocalypse and Existential Coffee Break. Choose a tune in Settings. The band switches on the next bar while the boss and your weapons keep playing."]
+    },
     {
       ver: "V. 2.55.33", date: "Dec 19, 2026", title: "The Six-Piece Band", where: "3D office",
       teaser: "Even your coffee gets a solo.",
