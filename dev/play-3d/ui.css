@@ -529,5 +529,6 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
   #screen #hud #setlist{top:calc(var(--st) + var(--ms-space-5));left:50%;right:auto;transform:translateX(-50%)}
   #setlist button{padding-inline:var(--ms-space-3)}
   #setlist button span{display:block;max-width:8em;text-align:left}
-  #setlist output{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #setlist.live-set output{max-width:none;padding:var(--ms-space-2) var(--ms-space-3);color:var(--ms-accent)}
+  #setlist:not(.live-set) output{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }

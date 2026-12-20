@@ -15,19 +15,23 @@
       'darkRoast:2,extraShot:2,casserole:3,phones:3,chair:3,sticky:3,thermo:3,mealPrep,cardigan,comfyShoes,fitnessTracker,multivitamin,goodSleep,evoDnd,evoSwivel,evoPotluck,evoPostItWall,evoColdBrew');
     $('#hpread span').textContent='HP ↻';
     $('#hpread').title='Soundcheck · Health refills at zero';
-    if(!params.has('age'))params.set('age','59.86');
+    if(!params.has('age'))params.set('age',params.get('set')==='auto'?'59.4':'59.86');
     if(!params.has('gift'))params.set('gift','1');
   }
   const timingStyle=['wave','beat','snap'].includes(params.get('pack'))?params.get('pack'):OFFICE.pack.default;
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
   if(soundcheck){
-    prefs.arrangement='fun';
-    // This fresh page shares one setlist across the HUD, music player and combat mix.
-    if(params.get('set')==='afterhours'){
-      const band=window.MUSIC.band;
-      band.setlist={rock:band.setlist.rock,afterHours:band.afterHours};
+    // The two manual rehearsal links keep their original numbering.
+    const mode=params.get('set'),band=window.MUSIC.band;
+    const {fun,rock,coffee,afterHours}=band.setlist;
+    if(mode==='auto')prefs.arrangement='auto';
+    else if(mode==='afterhours'){
+      band.setlist={rock,afterHours};
       prefs.arrangement='afterHours';
+    }else{
+      band.setlist={fun,rock,coffee};
+      prefs.arrangement='fun';
     }
   }
   const start=campusStart(params);
@@ -880,7 +884,7 @@
     extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9
   const lounge=await createLoungeCart({staff,scene,camera,room,hero,run,bosses,bills,effects,career,ui,params,off:skipStaff});
-  const music=createMusic3D({effects,ui,run,prefs,params,bills,soundcheck});
+  const music=createMusic3D({effects,ui,run,prefs,params,bills,bosses,soundcheck});
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
   window.PLAY_PERF_END=perf.end;

@@ -1,7 +1,7 @@
 // Step 7. The office owns simulation. This layer owns navigation and presentation.
 function shiftPreferences(params,meta) {
   const prefs={sound:true,combat:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
-    lefty:false,stick:'zone',tilt:true,music:'band',arrangement:'original'};
+    lefty:false,stick:'zone',tilt:true,music:'band',arrangement:'auto'};
   Object.assign(prefs,meta.settings3d);
   if (params.has('tilt')) prefs.tilt=params.get('tilt')!=='0';
   if (params.get('diag')==='1' && !params.has('tilt')) prefs.tilt=true;
@@ -183,10 +183,12 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(state==='run')stage.focus({preventScroll:true});
   }
   const setlist=$('#setlist'),songButton=$('#band-song'),songs=window.MUSIC.band.setlist;
+  const autoTest=soundcheck&&params.get('set')==='auto';
   const ids=Object.keys(songs),buttons=[];
-  const name=id=>songs[id]?.name||'Original';
+  const name=id=>id==='auto'?'Auto':songs[id]?.name||'Original';
+  setlist.classList.toggle('live-set',!!autoTest);
   let lastStatus='';
-  if(soundcheck)ids.forEach((id,i)=>{
+  if(soundcheck&&!autoTest)ids.forEach((id,i)=>{
     const b=document.createElement('button');
     b.dataset.song=id;
     b.title=name(id)+' ('+(i+1)+')';
@@ -197,11 +199,12 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
   });
   function setlistStatus(active,id,failed){
     const status=failed?'Unavailable':active!==id?'Next bar':'Playing';
-    const label=status+' · '+name(id);
+    const auto=prefs.arrangement==='auto';
+    const label=(auto?'Auto · ':'')+status+' · '+name(id);
     if(lastStatus===label&&setlist.dataset.active===active)return;
     lastStatus=label;
     setlist.dataset.active=active;
-    setlist.querySelector('output').textContent=status==='Playing'?name(id):label;
+    setlist.querySelector('output').textContent=status==='Playing'?(auto?'Auto · ':'')+name(id):label;
     songButton.querySelector('.row-text span').textContent=label;
     buttons.forEach(b=>{
       b.setAttribute('aria-pressed',String(b.dataset.song===active));
@@ -212,7 +215,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
   function selectSong(id){
     prefs.arrangement=id;
     if(!soundcheck)career.settings({arrangement:id});
-    setlistStatus(setlist.dataset.active||'original',id,false);
+    if(id==='auto'){
+      lastStatus='';
+      songButton.querySelector('.row-text span').textContent='Auto';
+    }else setlistStatus(setlist.dataset.active||'original',id,false);
     if(state==='run')stage.focus({preventScroll:true});
   }
   function settings(){
@@ -432,7 +438,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(b.dataset.go)return navigate(b.dataset.go);
     if(b.dataset.song)return selectSong(b.dataset.song);
     if(b===songButton){
-      const list=['original',...ids];
+      const list=soundcheck&&!autoTest?['original',...ids]:['auto','original',...ids];
       return selectSong(list[(list.indexOf(prefs.arrangement)+1)%list.length]);
     }
     if(b===compare||b.dataset.toggle==='combat')return flipMix();
@@ -516,7 +522,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d','i','j','k','l'].includes(k)){keys.add(k);e.preventDefault();}
       if(k==='c'&&!e.repeat)toggleCamera();
-      if(!setlist.hidden&&/^[1-9]$/.test(k)&&ids[Number(k)-1]&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)selectSong(ids[Number(k)-1]);
+      if(!autoTest&&!setlist.hidden&&/^[1-9]$/.test(k)&&ids[Number(k)-1]&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)selectSong(ids[Number(k)-1]);
       if(k==='f'&&!compare.hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)flipMix();
       return;
     }
@@ -545,7 +551,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
       const next=hit(15)||hit(13)||pad.x>.6||pad.y>.6;
       // PR 79. Include triggers, shoulders and stick buttons during the intro.
       const skipIntro=state==='title'&&title.intro&&g.buttons.some(b=>b.pressed);
-      const bandStep=state==='run'&&!setlist.hidden&&(hit(4)||hit(5));
+      const bandStep=state==='run'&&!autoTest&&!setlist.hidden&&(hit(4)||hit(5));
       const held=bandStep||skipIntro||((state==='run'||state==='floorplan')&&hit(8))||(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
       if(held&&!padHeld){
         if(skipIntro)title.menu.control('back');

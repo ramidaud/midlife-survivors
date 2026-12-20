@@ -537,6 +537,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   return {tick,finish,begin,reset,clockOut,ageOf,review,planning,conference,timepiece,
     scale:()=>performance.now()<slowUntil ? B.slowMo.scale : 1,
     get active(){return boss ? boss.kind : null;},
+    get lastDefeat(){return downAt;},
     get beaten(){return beaten.slice();},
     get boss(){return boss ? boss.b : null;},
     get state(){return boss ? boss.a.state : null;},

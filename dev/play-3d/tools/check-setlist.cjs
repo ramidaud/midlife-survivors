@@ -22,8 +22,8 @@ const ac={currentTime:0,state:'running',createGain:node,createOscillator:node,
 const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
 const ui={screen:'run',setlistStatus(...args){status=args;}};
-const run={age:59.86};
-const start=soundcheck=>createMusic3D({effects:{ac,bus:node()},params:new URLSearchParams(),run,prefs,ui,soundcheck});
+const run={age:59.86,seconds:0},bosses={active:null,lastDefeat:-Infinity};
+const start=soundcheck=>createMusic3D({effects:{ac,bus:node()},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
 async function advance(seconds){
   const end=ac.currentTime+seconds;
   for(;ac.currentTime<end;ac.currentTime+=.025){
@@ -38,7 +38,6 @@ async function advance(seconds){
   assert.equal(music.arrangement,'original');
   const songs=MUSIC.band.setlist;
   assert.ok(!requested.some(f=>Object.values(songs).some(s=>s.file===f)));
-  assert.ok(!requested.includes(MUSIC.band.afterHours.file));
   const clock=Beat.info();
   prefs.arrangement='fun';
   await advance(.5);
@@ -78,14 +77,51 @@ async function advance(seconds){
   assert.equal(check.now,'chaos');
   assert.ok(started.at(-1).stopped,'no looping source left playing after leaving Band');
   offline=false;
-  MUSIC.band.setlist={rock:songs.rock,afterHours:MUSIC.band.afterHours};
+  prefs.music='band';
+  prefs.arrangement='auto';
+  const auto=start(false);
+  await advance(2.5);
+  const origin=Beat.info();
+  assert.equal(auto.arrangement,'fun');
+  async function expect(id){
+    await advance(2.1);
+    assert.equal(auto.arrangement,id);
+    assert.deepEqual(Beat.info(),origin);
+    assert.equal(started.at(-1).buffer.file,songs[id].file);
+  }
+  run.seconds=11;
+  run.age=42;
+  await expect('fun');
+  run.swarmActive=true;
+  await expect('rock');
+  run.swarmActive=false;
+  run.age=59;
+  await expect('afterHours');
+  bosses.active='allHands';
+  await expect('rock');
+  bosses.active=null;
+  bosses.lastDefeat=run.seconds;
+  await expect('coffee');
+  ui.screen='pause';
+  await advance(18);
+  assert.equal(auto.arrangement,'coffee');
+  ui.screen='run';
+  run.seconds+=16;
+  await expect('afterHours');
+  prefs.arrangement='fun';
+  bosses.active='goldWatch';
+  await expect('fun');
+  prefs.arrangement='auto';
+  await expect('rock');
+  bosses.active=null;
+  MUSIC.band.setlist={rock:songs.rock,afterHours:songs.afterHours};
   prefs.music='band';
   prefs.arrangement='afterHours';
   requested.length=0;
   const demo=start(true);
   await advance(2.5);
   assert.equal(demo.arrangement,'afterHours');
-  assert.equal(started.at(-1).buffer.file,MUSIC.band.afterHours.file);
+  assert.equal(started.at(-1).buffer.file,songs.afterHours.file);
   assert.ok(!requested.includes(songs.fun.file)&&!requested.includes(songs.coffee.file));
   const groove=Beat.info();
   for(const id of ['rock','afterHours']){

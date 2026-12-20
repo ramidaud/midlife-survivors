@@ -2814,3 +2814,7 @@ The shoulder buttons cycle between songs. The fight keeps running through each s
 ## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
 
 Add `&set=afterhours` to either six-weapon soundcheck. In this comparison only, 1 plays Quarterly Apocalypse and 2 plays After Hours. Give the new tune eight bars to hear the gap before the guitar comes back. Listen for which combat sounds get through that gap.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+Choose Auto in Settings under Office Band. Use `&set=auto` with either no-save six-weapon soundcheck to start at age 59.4. The first change happens roughly ten seconds into play. All-Hands arrives around 27 seconds. Finish the fight to hear the post-boss break.

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.35",
-  displayVersion: "V. 2.55.35",
+  version: "2.55.36",
+  displayVersion: "V. 2.55.36",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 453,
+  build: 454,
   changelog: [
+    {
+      ver: "V. 2.55.36", date: "Dec 19, 2026", title: "The Band Follows the Fight", where: "3D office",
+      teaser: "The band knows when the boss walks in.",
+      highlights: ["Office Band Auto brings in Quarterly Apocalypse for bosses and swarms. After a boss win, take a short Existential Coffee Break. Damage gets a desk knock and XP plays softer piano notes. Spam Likely rings in two short notes."]
+    },
     {
       ver: "V. 2.55.35", date: "Dec 19, 2026", title: "After Hours", where: "3D soundcheck",
       teaser: "The office band missed the last train.",

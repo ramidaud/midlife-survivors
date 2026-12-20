@@ -672,3 +672,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 
 - [x] Compare the heavier Quarterly Apocalypse with a city-pop arrangement in a live six-weapon run.
 - [ ] Decide whether After Hours belongs in regular Office Band settings after listening in combat.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+- [x] Use Quarterly Apocalypse at the peak of combat. Give each of the other three tracks a place in a regular shift.
+- [x] Replace the repeated grunt and reduce ringing over the music.
+- [ ] Listen for the first Spam Likely warning when several phones rush at once.

@@ -182,7 +182,7 @@ window.createSwarms=function({camera},hero,router=createMessageRouter(),achieve)
     if(achieve)active.push({id:ev.id,end:now+20});
     router.alarm(ev,now);
   }
-  return {fire,save:()=>active,restore(saved){
+  return {fire,get active(){return active.length>0;},save:()=>active,restore(saved){
     active.length=0;
     for(const entry of saved)active.push(entry);
   },tick(now){

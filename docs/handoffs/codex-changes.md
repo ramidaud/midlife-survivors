@@ -1248,3 +1248,9 @@ The three stereo files in assets/audio/music are original synthesized arrangemen
 Branch codex/office-after-hours follows ec15e1a1. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=afterhours&v=453. Scratch, evolve and cash in. Press 1 for Quarterly Apocalypse and 2 for After Hours. Remove set=afterhours for the usual three-song rehearsal.
 
 The reference was harachan's Paradise. All sounds in after-hours.mp3 are original synthesis. Rebuild with dev/play-3d/tools/render-setlist.py. The desktop Chrome capture is in studio/office-play-review/Office Band - After Hours Combat.wav. The pickup run can briefly cover the piano. Kept identical combat levels for comparison.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+Branch codex/office-adaptive-band follows 5c60cf74. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&v=454. Scratch, evolve and cash in. The display names the automatic selection. The earlier manual links still work. The regular Settings row cycles Auto, Original and four fixed songs. A saved manual choice wins.
+
+Changes stay in 3D except shared music data and version. No new files to fetch. All 17 Node checks passed. Desktop Chrome played the six-weapon opening through All-Hands, and a separate no-save run with a weakened Performance Review reached Coffee Break. Checked the complete Settings cycle. Review the new damage knock, XP and Spam Likely cue in a crowded room before publishing.

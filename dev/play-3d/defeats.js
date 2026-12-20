@@ -264,7 +264,9 @@ window.createDefeats = function(room,prefs) {
     osc.frequency.exponentialRampToValueAtTime(to,t+duration*.65);
     voice(osc,t,volume,duration);
   }
-  // A short, interruptible double trill. Bound simultaneous calls even in a wall event.
+  // Spam Likely warns immediately. One clear double ring per group, with
+  // quieter taps for the other phones so a wall never becomes a steady trill.
+  let lastRing=-Infinity;
   const calls=new Map();
   function ring(b,on) {
     if (!ac) return;
@@ -276,12 +278,18 @@ window.createDefeats = function(room,prefs) {
     if (!on || calls.size>=OFFICE.phoneMotion.ringVoices) return;
     const osc=ac.createOscillator(), gain=ac.createGain();
     osc.type='triangle';
-    const duration=OFFICE.spamCall.ringPauseMs/1000;
-    for (let i=0;i<12;i++) {
-      const start=t+duration*i/12;
-      osc.frequency.setValueAtTime(i%2?1046:784,start);
-      gain.gain.setValueAtTime(i===5?0:.045,start);
+    const lead=t-lastRing>=.82;
+    if(lead)lastRing=t;
+    const duration=lead?.24:.09;
+    for(let i=0;i<(lead?2:1);i++){
+      const at=t+i*.125;
+      const midi=Beat.note(i?0:3)+12;
+      osc.frequency.setValueAtTime(440*2**((midi-69)/12),at);
+      gain.gain.setValueAtTime(0,at);
+      gain.gain.linearRampToValueAtTime(lead?(i?.032:.047):.011,at+.005);
+      gain.gain.exponentialRampToValueAtTime(.0001,at+.089);
     }
+    gain.gain.setValueAtTime(0,t+duration);
     osc.connect(gain).connect(bus);
     calls.set(b,osc);
     osc.onended=()=>{if(calls.get(b)===osc) calls.delete(b);gain.disconnect();};

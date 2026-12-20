@@ -3,7 +3,7 @@
 // Title music on the title screen, Office Band or age-based songs during a shift,
 // quieter while a sheet is open, silent on the results screen. Songs loop on whole bars and change on a bar line.
 // It plays through the effects' own audio context, so the sound toggle mutes it with everything else.
-window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],soundcheck}){
+window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,soundcheck}){
   const M=window.MUSIC, root='../../';
   if(!M||!window.Beat)return {tick(){}};
   const buf={},loading={},failed={},bytes={};
@@ -21,11 +21,18 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],soundcheck})
       .then(a=>new Promise((res,rej)=>c.decodeAudioData(a,res,rej))).then(b=>[k,b])))
       .then(list=>{buf.band=Object.fromEntries(list);}).catch(()=>{failed.band=true;}).finally(()=>{delete loading.band;});
   }
-  // Only the soundchecks preload the whole set. Normal shifts fetch a single selection.
+  // Follow simulation time so a pause or a choice card cannot use up a break.
   const songs=M.band.setlist;
-  const choice=()=>Object.hasOwn(songs,prefs.arrangement)?prefs.arrangement:'original';
+  const automatic=()=>prefs.arrangement==='auto';
+  function choice(){
+    if(!automatic())return Object.hasOwn(songs,prefs.arrangement)?prefs.arrangement:'original';
+    if(bosses?.active||run.swarmActive)return 'rock';
+    if(run.seconds-bosses?.lastDefeat<M.band.auto.breakSeconds)return 'coffee';
+    if(run.seconds<M.band.auto.openingSeconds||run.age<M.office.busyAt)return 'fun';
+    return 'afterHours';
+  }
   if(soundcheck)for(const [id,song] of Object.entries(songs)){
-    bytes[id]=fetch(root+song.file+'?v=452').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+    bytes[id]=fetch(root+song.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   }
   function load(name){
     if(name==='band')return loadBand();
@@ -83,8 +90,8 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],soundcheck})
     load('s_levelUp');
     if(want)load(want);
     if(useBand()){
-      if(soundcheck)Object.keys(songs).forEach(load);
-      else if(choice()!=='original')load(choice());
+      if(choice()!=='original')load(choice());
+      if(soundcheck||(automatic()&&want==='band'))Object.keys(songs).forEach(load);
     }
     if(want==='title'&&useBand())loadBand();
     if(want==='calm')load('busy');
@@ -161,11 +168,13 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],soundcheck})
     }
     const id=choice(),at=Beat.next(now+.005,1);
     if(!band.change&&id!==band.active&&at<=now+.125&&(id==='original'||buf[id])){
+      // Blend over one beat, with a quicker attack for a boss or swarm.
+      const fade=automatic()&&band.player ? (id==='rock'?.125:60/M.band.bpm) : .09;
       if(band.player){
         const gain=band.volume.gain;
         gain.setValueAtTime(gain.value,at);
-        gain.linearRampToValueAtTime(0,at+.09);
-        band.player.stop(at+.1);
+        gain.linearRampToValueAtTime(0,at+fade);
+        band.player.stop(at+(fade+.01));
         band.player=null;
       }
       band.desk.gain.setTargetAtTime(id==='original'?1:0,at,.013);
@@ -175,7 +184,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],soundcheck})
         source.loop=true;
         source.loopEnd=M.band.setBars*240/M.band.bpm;
         volume.gain.setValueAtTime(0,at);
-        volume.gain.linearRampToValueAtTime(songs[id].vol,at+.012);
+        volume.gain.linearRampToValueAtTime(songs[id].vol,at+(automatic()&&band.active!=='original'?fade:.012));
         source.connect(volume).connect(band.groove);
         source.start(at);
         band.player=source;

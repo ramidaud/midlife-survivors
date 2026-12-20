@@ -3292,3 +3292,9 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 
 - Added a two-song rehearsal gated by the existing fresh, no-stats soundcheck. Regular music preferences and the three-song test stay the same.
 - All 17 Node checks passed. Desktop Chrome keys and emulated touch toggled both ways with six evolutions. Both runs kept their beat origin. Recorded and listened to the All-Hands mix.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+- Made Auto the default 3D Office Band arrangement for players without a saved selection. Uses live swarm and boss state plus active run time. Crossfades on a shared bar line without resetting the clock.
+- Replaced the repeated damage voice with three short synthesized knocks, softened pickup chains and shortened overlapping phone warnings. The 2D recordings are intact.
+- Tested play, manual selection, return to Auto, boss removal, mute, pause, swarm duration and timing. Recorded the local desktop mix.

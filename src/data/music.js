@@ -28,10 +28,10 @@ window.MUSIC = {
     setlist: {
       fun:    {name:'Mandatory Fun', file:'assets/audio/music/mandatory-fun.mp3', vol:1.3},
       rock:   {name:'Quarterly Apocalypse', file:'assets/audio/music/quarterly-apocalypse.mp3', vol:1.29},
-      coffee: {name:'Existential Coffee Break', file:'assets/audio/music/existential-coffee-break.mp3', vol:1.3}
+      coffee: {name:'Existential Coffee Break', file:'assets/audio/music/existential-coffee-break.mp3', vol:1.3},
+      afterHours: {name:'After Hours', file:'assets/audio/music/after-hours.mp3', vol:1.3}
     },
-    // Optional six-weapon rehearsal only. Keep it out of the saved song choices.
-    afterHours: {name:'After Hours', file:'assets/audio/music/after-hours.mp3', vol:1.3},
+    auto: {openingSeconds:8, breakSeconds:16},
     setBars: 16,
     files: { kick: "assets/audio/sfx/sfx-wall-bonk-3.mp3", snare: "assets/audio/sfx/sfx-paper-rip.mp3",
              hats: "assets/audio/sfx/sfx-xp-gem-2.mp3", buzz: "assets/audio/sfx/sfx-phone-buzz.mp3", chime: "assets/audio/sfx/sfx-phone-chime.mp3" },

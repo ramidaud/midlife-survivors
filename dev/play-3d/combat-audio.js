@@ -4,17 +4,44 @@ window.createCombatAudio = function(ac, output, prefs) {
   const room = ac.createGain();
   room.connect(output);
   const files = SFX_FILES.files, samples = {}, next = {}, last = {}, playing = new Set();
-  let lastVoice = -Infinity, take = 0, chain = 0, previousGem = -Infinity;
+  let lastHurt = -Infinity, take = 0, chain = 0, previousGem = -Infinity;
+
+  // Make three short desk knocks and one soft electric-piano pickup once per
+  // context. No network delay on the first hit, and no game RNG consumed.
+  function toneBuffer(duration,sample){
+    const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*duration),ac.sampleRate);
+    const data=b.getChannelData(0);
+    for(let i=0;i<data.length;i++){
+      const t=i/ac.sampleRate;
+      data[i]=sample(t)*Math.min(1,t/.001,(duration-t)/.01);
+    }
+    return b;
+  }
+  const {sin,exp,PI}=Math;
+  const knocks=[1,.91,1.07].map((pitch,k)=>{
+    let seed=23+k,low=0;
+    return toneBuffer(.19,t=>{
+      seed=(1664525*seed+1013904223)>>>0;
+      const noise=seed/2147483648-1;
+      low+=.33*(noise-low);
+      const p=2*PI*t*pitch;
+      const wood=(sin(217*p)+.54*sin(364*p)+.29*sin(733*p))*exp(-42*t);
+      const scuff=low*(1.6*exp(-80*t)+.53*exp(-65*Math.abs(t-.036)));
+      return .63*Math.tanh(wood+scuff);
+    });
+  });
+  const tine=toneBuffer(.22,t=>{
+    const p=2*PI*440*t;
+    return .72*sin(p+.62*sin(2*p)*exp(-40*t))*exp(-21*t)+.2*sin(4.02*p)*exp(-50*t);
+  });
 
   // Decode once per audio context. Never replay a late hit when a file arrives.
-  for (const name of ['hurt','hit','billPaid','gem','coin']) {
+  for (const name of ['hit','billPaid','coin']) {
     const spec = files[name];
     if (!spec.on) continue;
     const paths = [spec.file].flat();
-    // Only load the lower gem take, leaving room for the ascending chain.
     samples[name] = [];
     paths.forEach(async (path,i) => {
-      if (name==='gem' && i!==1) return;
       try {
         const response = await fetch('../../'+path+'?v='+SFX_FILES.ver);
         if (!response.ok) return;
@@ -71,16 +98,13 @@ window.createCombatAudio = function(ac, output, prefs) {
     const g=room.gain;
     g.cancelScheduledValues(t);
     g.setValueAtTime(1,t);
-    g.linearRampToValueAtTime(.48,t+.012);
-    g.setValueAtTime(.48,t+.105);
-    g.linearRampToValueAtTime(1,t+.29);
-    // Keep sustained contact readable without repeating the grunt every half second.
-    bend(output,t,195,54,.17,.15);
-    const clip=samples.hurt?.[0];
-    if (clip && t-lastVoice>2.6) {
-      play(clip,output,t,files.hurt.vol*.9,[1,.94,1.045][take++%3]);
-      lastVoice=t;
-    }
+    const repeat=t-lastHurt<1.1, dip=repeat?.79:.61;
+    g.linearRampToValueAtTime(dip,t+.009);
+    g.setValueAtTime(dip,t+.068);
+    g.linearRampToValueAtTime(1,t+.21);
+    bend(output,t,175,56,repeat?.14:.19,.16);
+    play(knocks[take++%knocks.length],output,t,repeat?.18:.32,1);
+    lastHurt=t;
   }
 
   function shot() {
@@ -121,22 +145,23 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   function collect(coin) {
     if (!enabled()) return false;
-    const name=coin?'coin':'gem', i=coin?0:1, clip=samples[name]?.[i];
+    const name=coin?'coin':'gem', clip=coin?samples.coin?.[0]:tine;
     if (!clip) return false;
     // Dense runs can have a continuous stream of XP. Give the setlist melody
     // some space while keeping the first gem and every coin distinct.
-    const melody=prefs.music==='band'&&!!MUSIC.band.setlist[prefs.arrangement];
+    const melody=prefs.music==='band'&&(prefs.arrangement==='auto'||!!MUSIC.band.setlist[prefs.arrangement]);
     const t=book(name,coin ? .16 : melody ? .19 : .125);
     if (t!=null) {
       if (!coin) {
         chain=t-previousGem<OFFICE.mix.streak?Math.min(5,chain+1):0;
         previousGem=t;
       }
-      const root=MUSIC.roots[name][i];
+      const root=coin?MUSIC.roots.coin[0]:69;
       let note=Beat.note(0);
-      while (note<root-9) note+=12;
+      while (note<(coin?root-9:root)) note+=12;
       note+=Beat.note(coin?0:chain)-Beat.note(0);
-      play(clip,room,t,files[name].vol*(!coin&&chain ? (melody ? .38 : .65) : 1),2**((note-root)/12));
+      const volume=coin?files.coin.vol:chain?(melody?.048:.065):.095;
+      play(clip,room,t,volume,2**((note-root)/12));
     }
     return true;
   }
@@ -146,7 +171,7 @@ window.createCombatAudio = function(ac, output, prefs) {
     room.gain.cancelScheduledValues(t);
     room.gain.setValueAtTime(1,t);
     for (const key in next) {delete next[key];delete last[key];}
-    lastVoice=previousGem=-Infinity;
+    lastHurt=previousGem=-Infinity;
   }
   return {room,hurt,shot,impact,stamp,tear,collect,reset};
 };

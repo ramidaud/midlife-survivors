@@ -1094,3 +1094,7 @@ A bar is a group of beats. At 120 beats per minute a four-beat bar takes two sec
 ## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
 
 A pickup leads into a beat. Here the bass plays a note just below the next chord's root, then reaches the root a sixteenth early. The kick lands on beat one, so the bass feels eager while the tempo stays steady.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+Two clocks serve different purposes. Run seconds decide how much of the post-boss break is left. The audio clock decides when the next bar starts. Opening a card stops the countdown while the band keeps playing quietly.

@@ -918,3 +918,9 @@ The three new choices share 120 BPM and A minor. Only the backing changes, with 
 ## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
 
 After Hours starts the optional two-song rehearsal. Bass pickups, short electric piano chords and a horn melody carry the verse. The band rests on the last beat of bar eight, then guitar and organ enter together. The combat sounds can fill that gap. The usual three-song test keeps its numbering.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+Auto starts with Mandatory Fun. After eight active seconds, shifts at age 50 or above use After Hours. A boss or a tracked swarm takes priority with Quarterly Apocalypse. When clear, the first 16 active seconds after a boss win belong to Existential Coffee Break. Song changes start on the next bar with a one-beat blend, shortened to a sixteenth for danger. Enemy leads and weapon music stay live.
+
+HP loss plays an immediate knock with low end. Consecutive impacts use less volume and dip the room less. XP plays short in-key piano notes, coins keep their recorded sound and grouped calls lead with one double ring.

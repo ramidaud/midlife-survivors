@@ -194,8 +194,10 @@ const log=[],record=(on,data)=>log.push([on,data]),worker={x:0,z:0,level:1,hp:1}
 const wave=createSwarms(room,worker,{alarm:noop,tick:noop},record);
 wave.fire(43,1,()=>({}),100);
 wave.tick(20.99);
+assert.equal(wave.active,true);
 assert.equal(log.length,0);
 wave.tick(21);
+assert.equal(wave.active,false);
 assert.deepEqual(log,[['swarmSurvived',{id:'taxSeason'}]]);
 wave.fire(43,22,()=>({}),100);
 worker.hp=0;
