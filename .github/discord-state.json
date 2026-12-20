@@ -16,7 +16,7 @@
     "13-side-characters",
     "14-achievement-unlocked-gaussian-splatting"
   ],
-  "statsHash": "b96d6ae92395b8e50bc39a916a28ad7d1903a426e4056f68758966e1222688b9",
+  "statsHash": "eecc12a36e47e5f1bd74332635d0ef49ca4be75e37879f2ce1b672c41ee54b93",
   "backfill": {
     "changelogDone": [
       "Oct 30, 2026#1",
@@ -37,6 +37,6 @@
     "bosses-v1",
     "props-v1"
   ],
-  "statsTitle": "Play stats: Dec 19 morning (last 24 hours)",
-  "statsMessageId": "1583823805598400684"
+  "statsTitle": "Play stats: Dec 20 morning (last 24 hours)",
+  "statsMessageId": "1584186182559076353"
 }
