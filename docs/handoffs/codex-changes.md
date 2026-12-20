@@ -1216,3 +1216,9 @@ Studio 32 sources in studio/office21/release32.nosync. Test dev/play-3d/?studio=
 ## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
 
 Integrated the bullpen portion of f156de73, the off-camera safeguard and Studio 36 grip. Chair and can sources live in studio/office21/bullpen33.nosync. The fitted Blender master is in boss35.nosync. See release36.nosync for the grip probe and motion comparison. No changes to combat balance or the 2D roster.
+
+## 2026-12-19 · Attendance Encouraged · 2.55.31 build 449 (Codex)
+
+Studio 40 Holiday Party rehearses in the break room. Set the visit to dev/play-3d/?studio=party&age=51.82&intro=0&title=0&gates=open&save=fresh&nostats=1&tilt=0 to see both cycles and the age 52 entrance. Off-camera fights retain the normal spawn. Inez, Walt and Dee share folded invitations, proximity timing and existing light slots. All Hands can flinch while walking without interrupting a chart. The Watch remains invulnerable.
+
+Local sources and capture scripts are in studio/office21/release40.nosync. Both quality tiers, a mid-rehearsal quality switch, the distant fallback, six encounters and 13 Node checks were exercised in Chrome or Node. Phone testing used emulation. The opening film is unchanged.

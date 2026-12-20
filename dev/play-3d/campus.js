@@ -250,6 +250,7 @@ window.planCampus = function(layout, px) {
   {
     box(6.8,-24.51,1.56,.68,'planningCart');
     box(25.38,-5.38,1.84,1.57,'bullpenSeat');
+    for(let j=0;j<3;j++)box(-21.32+.64*j,2.95+.354*j,.68,.65,'partySeat');
   }
   // 7. Signature architectural additions requested for each district:
   // Lobby Reception Desk (from officeLoop.workstations 'reception' at x=392, y=-498)

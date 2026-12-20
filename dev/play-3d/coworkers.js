@@ -3,10 +3,31 @@
 'use strict';
 if(!window.DecompressionStream || new URLSearchParams(location.search).get('coworkers')==='0')return;
 const stations=[
- {name:'Inez',x:20.4,z:-5.68,size:2.02,spawn:[20.21,-3.9]},
- {name:'Walt',x:40.30,z:27.04,size:1.92,spawn:[40.45,28.49]},
- {name:'Dee',x:-28.4,z:2.85,size:1.91,spawn:[-28.32,4.52]}
+ {name:'Inez',invite:[.72,-.63,.719,-.14],tempo:1.15,x:20.4,z:-5.68,size:2.02,spawn:[20.21,-3.9]},
+ {name:'Walt',invite:[.95,-.49,.76,.24],tempo:.94,x:40.30,z:27.04,size:1.92,spawn:[40.45,28.49]},
+ {name:'Dee',invite:[.03,-1.08,.781,-.22],tempo:1.12,x:-28.4,z:2.85,size:1.91,spawn:[-28.32,4.52]}
 ];
+// Dee has sent the same striped invitation to payroll and the conference room.
+// Folded paper and a little gold seal, batched with each station's fixed props.
+function invitations(T,station,list){
+ const [x,y,z,angle]=station.invite;
+ for(let i=station.name==='Dee'?2:0;i>=0;i--){
+  const tr=new T.Matrix4().makeRotationZ(angle+i*.19).setPosition(x-i*.038,y+i*.014,z+i*.004);
+  tr.premultiply(new T.Matrix4().makeScale(1/station.size,1/station.size,1/station.size));
+  function paper(rgb,h,points){
+   const v=[],n=[],idx=[],uv=[];
+   for(let k=0;k<points.length;k+=2){
+    v.push(points[k],points[k+1],h);n.push(0,0,1);uv.push(0,0);
+    if(k>=4)idx.push(0,k/2-1,k/2);
+   }
+   list.push({v:new Float32Array(v),n,idx,uv,rgb,tr:tr.elements});
+  }
+  paper([.14,.32,.24],0,[-.126,-.081,.126,-.081,.126,.081,-.126,.081]);
+  paper([.96,.76,.48],.001,[-.117,-.073,.117,-.073,.117,.073,-.117,.073]);
+  paper([.65,.10,.05],.002,[-.124,.08,.124,.08,0,-.028]);
+  paper([.98,.53,.09],.003,[-.028,-.016,0,-.045,.028,-.016,0,.013]);
+ }
+}
 function installCast(scene){
  const T=THREE, loader=new T.TextureLoader(), clock={time:0};
  async function load(station){
@@ -37,6 +58,7 @@ function installCast(scene){
    if(!batches.has(key))batches.set(key,[]);
    batches.get(key).push(p);
   }
+  invitations(T,station,batches.get('propfixed'));
   for(const [key,list] of batches){
    const count=list.reduce((s,p)=>s+p.v.length,0),g=new T.BufferGeometry();
    const pos=new Float32Array(count),normal=new Float32Array(count),rgb=new Float32Array(count),uv=new Float32Array(count/3*2);
@@ -90,12 +112,19 @@ function installCast(scene){
   }
  }
  // Never block the title or simulation on a background asset. Retry transient failures.
- const actors=stations.map(station=>({station,next:0}));
+ const actors=stations.map(station=>({station,next:0,pose:0,pace:1}));
  return (dt,hero)=>{
   clock.time+=dt;
   for(const actor of actors){
    const s=actor.station;
-   if(actor.tick)actor.tick(Math.floor(clock.time*12),hero);
+   if(actor.tick){
+    // Keep each baked pose intact. Typing and wrapping speed up as you pass.
+    // Walt sleeps through it, at a slightly slower pace.
+    const near=Math.max(0,1-Math.hypot(hero.x-s.x,hero.z-s.z)/4);
+    actor.pace+=(1+(s.tempo-1)*near-actor.pace)*Math.min(1,dt*3);
+    actor.pose+=dt*12*actor.pace;
+    actor.tick(Math.floor(actor.pose),hero);
+   }
    else if(clock.time>=actor.next && Math.hypot(hero.x-s.x,hero.z-s.z)<16){
     actor.next=Infinity;
     load(s).then(tick=>{actor.tick=tick;}).catch(error=>{
