@@ -47,6 +47,7 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
     prefs[disabled]=false;
     mix.hurt();mix.impact('remote');mix.shot();
     assert.equal(mix.furniture('coffee','ceramic',.5,0),false);
+    assert.equal(mix.incident('copier'),false);
     assert.equal(mix.tear(1),false);assert.equal(mix.collect(true),false);
     assert.equal(started.length,n+2);
     prefs[disabled]=true;
@@ -77,6 +78,17 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
   }
   mix.reset();
   assert.ok(mix.furniture('coffee','ceramic',.8,.5));
+  const sounds=new Set();
+  for(const event of ['static','creak','spill','roll','clack','charge','copier','zap']){
+    ctx.currentTime+=.7;
+    assert.ok(mix.incident(event,.7,-.3));
+    assert.equal(mix.incident(event),false);
+    const wave=started.at(-1).file.getChannelData(0);
+    assert.ok(wave.every(v=>Number.isFinite(v)&&Math.abs(v)<=1));
+    assert.ok(wave.some(v=>Math.abs(v)>.2));
+    sounds.add(Buffer.from(wave.buffer).toString('base64'));
+  }
+  assert.equal(sounds.size,8);
   const cues=new Set();
   for(const kind of ['performanceReview','newBoss','holidayParty','theReorg','allHands','goldWatch']){
     for(let beat=0;beat<3;beat++){

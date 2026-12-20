@@ -192,6 +192,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
     p.open=true;p.back=run.seconds+BREAKABLES.regrowMs/1000;sync(p,true);
     if(shock)return;
+    if(p.id==='printer')room.furniture?.printer(p);
     effects.pop(2);
     const s={x:p.x,z:p.z,t:OFFICE.mix.gem},L=def.loot;
     for(let i=0;i<(L.coins||0);i++)drop(s,0,1,24*i-10);

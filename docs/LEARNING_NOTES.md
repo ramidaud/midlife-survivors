@@ -1128,3 +1128,7 @@ A collision footprint is the patch of floor a desk blocks. When a desk breaks, t
 ## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
 
 A desk's durability depends on the damage it can take and how often it can take it. Several weapons can land together, so each desk gets 0.4 seconds to settle between hits. A different desk can still take damage during that time. We measured the first break with six weapons running to see how the timing feels in a crowd.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+An event can have several different lifetimes. A desk short gives the copier half a second to warn you, then the blast hits once. A nearby puddle can keep slowing enemies for several seconds, while the broken desk stays visible much longer. Saving the empty space lets us rebuild the rubble on resume without paying for the same enemy twice.

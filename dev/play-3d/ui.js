@@ -422,6 +422,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
     }
+    if(state==='run'&&b.id==='floor-effects')return room.furniture.toggle();
     if(state==='run'&&b.id==='restore-desks')return room.furniture.rebuild();
     if(soundcheck&&state==='run'&&b.dataset.weapon){
       const key=b.dataset.weapon;

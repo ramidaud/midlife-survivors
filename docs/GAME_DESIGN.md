@@ -966,3 +966,11 @@ In the local floor comparison, desks take two points, have a nine-second repair 
 ## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
 
 This supersedes build 460's desk durability. Both regular shifts and the floor comparison use 16 HP and a 0.4-second hit window per desk. Heavy hits still do two damage. The drawer rattles at eight HP and wood snaps at four. Only the floor test shows remaining HP, keeps the nine-second repair and offers Restore desks. Regular shifts keep the 90-second repair. Visitor chairs still take one hit.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+Desks keep 16 HP and the 0.4-second damage window. At 12 HP the screen faults, at eight a drawer drops, and at four the frame buckles. Damage is visible again after resuming. The falling desk trips an intact copier within 4.35 metres on its row. After 0.55 seconds the copier throws paper and hits up to 24 ordinary enemies within 3.75 metres for five damage. The four row-end copiers never roll loot. Existing breakable printers also trigger a blast when smashed during combat.
+
+Coffee slows regular enemies to 47% speed in the spill. A rolling chair can hit up to four targets once each for three damage and knockback. Shorted electronics zap a nearby target for two damage. Walls and closed gates block the chain. These effects spare the player and bosses. Active hazards expire on reload. Saved openings and spent copiers keep their repair clocks. Walkable rubble lasts until repair.
+
+In the local floor test, Chain reactions switches all four features together and restores free desks without resetting combat. Repairs take 24 seconds with effects on, nine with them off. Regular shifts keep 90 seconds. Errands are hidden by default only for the floor comparison.

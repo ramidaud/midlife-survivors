@@ -1308,3 +1308,9 @@ The new 3D-only furniture.js shares the approved Workshop fragments, atlas, part
 ## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
 
 Local follow-up to 07e76585 on codex/office-weapon-damage. Run dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&floor=1&v=461. Desk health is 16 in both modes. Furniture saves now include maximum health so partially damaged desks retain their fraction on resume. The old format uses the original three-point regular desk maximum. The 20 checks passed, including all 13 evolution hit counts. First desk broke on hit 11 after roughly seven seconds in desktop and phone-size Chrome. No physical phone test or public release.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+Local follow-up to 9891a98e on codex/office-weapon-damage. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&floor=1&v=462, scratch the bonus, select EVOLVE and cash in. Chain reactions starts on. Switching it restores unoccupied desks and keeps combat running. The stereo comparison is in studio/office-play-review/Chain Reactions - Six Weapons.mp4.
+
+floor-events.js owns the bounded hazard groups, damaged desk variant, reusable debris and separate copier repair clocks. campus.js appends the four row-end machines after the task printer. Keep the machines out of the standard smashable save array. No new model files or 2D gameplay changes. All 21 script checks passed, including check-floor-events.cjs. Tested in Chrome with desktop and phone-size viewports. No physical device test, merge or publication.

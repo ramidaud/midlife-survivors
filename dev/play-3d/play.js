@@ -11,6 +11,7 @@
   const showcase=soundcheck&&params.get('finales')==='1';
   const floorTest=soundcheck&&!showcase&&params.get('floor')==='1';
   if(floorTest){
+    if(!params.has('errands'))params.set('errands','0');
     params.set('bosses','0');
     if(!params.has('age'))params.set('age','53');
   }
@@ -512,8 +513,8 @@
   // Step 4: shared combat and rendering pools.
   // Dec 15: Dad Joke bubbles with the hero's own recorded voice (jokes.js).
   const jokes=createJokes(hero,run,effects);
-  room.breakables=room.plan.solids.filter(s=>s.views);
-  room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,
+  room.breakables=room.plan.solids.filter(s=>s.views&&!s.podCopier);
+  room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
     off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
   // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.

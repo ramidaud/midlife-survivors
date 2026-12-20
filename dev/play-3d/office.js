@@ -960,7 +960,7 @@ window.createOffice = function(stage, quality) {
         const {owners,start,end}=span;
         let saved;
         function update(){
-          if(owners.some(p=>p.open)){
+          if(owners.some(p=>p.open||p.fixture.buckled)){
             if(saved)return;
             saved=attr.array.slice(start,end);
             attr.array.fill(0,start,end);
@@ -2426,6 +2426,10 @@ window.createOffice = function(stage, quality) {
           wrap.add(rig.root);
           wrap.userData.bounds=new T.Box3().setFromCenterAndSize(new T.Vector3(p.x,p.y+1,p.z),new T.Vector3(3,4,3));
           (chunk.userData.props ||= []).push(wrap);
+          if(p.smash.podCopier){
+            wrap.userData.copierOff=()=>p.smash.disabled;
+            if(p.smash.open)rig.hold('broken');
+          }
           chunk.add(wrap);p.smash.views.push(wrap);(p.smash.rigs ||= []).push(rig);
           continue;
         }
@@ -2476,6 +2480,7 @@ window.createOffice = function(stage, quality) {
           part.scale.y=p.smash.open?.08:p.smash.hp<=BREAKABLES.props[p.smash.id].hp/2?.72:1;
           part.userData.bounds=new T.Box3().setFromObject(part);
           (chunk.userData.props ||= []).push(part);
+          if(p.smash.podCopier)part.userData.copierOff=()=>p.smash.disabled;
           chunk.add(part);p.smash.views.push(part);
         }
       }
@@ -2495,7 +2500,7 @@ window.createOffice = function(stage, quality) {
           copy.scale.set(1.2, 1.488, 1.06);
           copy.position.set(d.x, 0, d.z + 0.016);
           if(d.obstacle){
-            const show=()=>{copy.visible=!d.obstacle.open;};
+            const show=()=>{copy.visible=!d.obstacle.open&&!d.obstacle.fixture.buckled;};
             d.obstacle.fixture.draw.push(show);show();
           }
           chunk.add(copy);
@@ -2575,7 +2580,7 @@ window.createOffice = function(stage, quality) {
       for (const chunk of qg.children) {
         chunk.visible = frustum.intersectsBox(padded.copy(chunk.userData.box).expandByScalar(1.1));
         if(chunk.visible && chunk.userData.props){
-          for(const part of chunk.userData.props)part.visible=inView(part.userData.bounds);
+          for(const part of chunk.userData.props)part.visible=!part.userData.copierOff?.()&&inView(part.userData.bounds);
         }
         const batch = chunk.userData.paintBatch;
         if (chunk.visible && batch) batch.visible = batch.userData.bounds.some(inView);

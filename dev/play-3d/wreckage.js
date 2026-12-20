@@ -288,7 +288,7 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
       scatter(mug,x+.65,.97,z+.05,.31,1.64,0,0,0);
       room.reactions?.spill(x+.65,.97,z+.05,move.dx,move.dz,false);
     }
-    if(kind==='desk'||kind==='chair'){
+    if((kind==='desk'&&!move.rolling)||kind==='chair'){
       scatter('chair',x,.48,z+(kind==='desk'?.54:0),kind==='desk'?Math.PI:ry,1.08,0,0,0);
     }
   }

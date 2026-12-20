@@ -719,3 +719,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 ## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
 
 - [x] Give desks the same sustained damage requirement in regular play and the six-weapon test. Keep the quick chair break.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+- [x] Show progressive damage and trigger nearby copiers from a desk short.
+- [x] Let spilled coffee, sparking sockets and rolling chairs affect regular enemies. Keep debris visible until the repair.
+- [x] Compare all four effects with the same six weapons, desk strength and Office Band mix in one local run.

@@ -47,7 +47,7 @@
   <!-- DEV-SHARE end -->
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ms-tokens.css">
-<link rel="stylesheet" href="ui.css?v=460">
+<link rel="stylesheet" href="ui.css?v=462">
 <link rel="stylesheet" href="title.css?v=446">
 </head>
 <body>
@@ -191,7 +191,7 @@
             <div class="hp" id="hpread"><span>HP</span> <b id="hp">12</b><small id="hpmax">/12</small></div>
             <div class="score"><span>SCORE</span> <b id="score">0</b></div>
             <div class="slots" aria-label="Owned weapons"></div><output id="audition" hidden aria-live="polite"><span></span><i id="impact-view" aria-hidden="true"></i></output>
-            <div id="floor-mix" hidden><b></b><output></output><button type="button" id="restore-desks">Restore desks</button></div>
+            <div id="floor-mix" hidden><b></b><output></output><button type="button" id="restore-desks">Restore desks</button><button type="button" id="floor-effects" aria-pressed="true">Chain reactions on</button></div>
           </div>
           <div class="hud-controls">
             <div class="hud-right">
@@ -350,14 +350,15 @@
 <script src="../../src/data/weapons.js"></script><script src="../../src/data/upgrades.js?v=451"></script><script src="../../src/data/loadout.js?v=451"></script><script src="../../src/voice-lines.js"></script><script src="../../src/data/music.js?v=454"></script><script src="../../src/beat.js"></script>
 <script src="data.js?v=451"></script><script src="boss-data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js?v=451"></script><script src="saves.js?v=451"></script><script src="events.js?v=454"></script>
 <script src="office-layout.js"></script><script src="breaches.js"></script><script src="../../src/data/breakables.js"></script><script src="../../src/data/spotlight.js"></script>
-<script src="extras-data.js?v=439"></script><script src="extras.js?v=460"></script><script src="coworkers.js?v=440"></script><script src="campus.js?v=460"></script>
+<script src="extras-data.js?v=439"></script><script src="extras.js?v=462"></script><script src="coworkers.js?v=440"></script><script src="campus.js?v=462"></script>
 <script src="lightkit.js"></script>
-<script src="wreckage.js?v=460"></script>
-<script src="furniture.js?v=461"></script>
-<script src="office.js?v=460"></script>
+<script src="wreckage.js?v=462"></script>
+<script src="floor-events.js?v=462"></script>
+<script src="furniture.js?v=462"></script>
+<script src="office.js?v=462"></script>
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script><script src="heroes.js?v=437"></script><script src="cast-surface.js?v=437"></script><script src="cast-motion.js?v=437"></script><script src="hero-styles.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js?v=445"></script><script src="motion.js"></script><script src="SpamSwarmMotion.js?v=445"></script><script src="DonutSwarmMotion.js?v=445"></script><script src="react-grown.js?v=459"></script><script src="VillainMotion.js?v=445"></script><script src="villains.js?v=456"></script><script src="crowd.js?v=456"></script>
 <script src="loot.js"></script><script src="powerups.js?v=438"></script><script src="loot-art.js"></script><script src="gift.js?v=451"></script><script src="cards.js?v=451"></script><script src="fx.js?v=456"></script><script src="fx-grown.js?v=456"></script><script src="jokes.js"></script><script src="weapons-more.js?v=460"></script><script src="weapons.js?v=460"></script><script src="errands.js?v=450"></script>
-<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="bosses.js?v=459"></script><script src="boss-party.js?v=445"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=460"></script><script src="defeats.js?v=456"></script><script src="encore.js?v=455"></script><script src="enemy-band.js?v=450"></script><script src="music.js?v=457"></script><script src="diag.js"></script><script src="run.js?v=454"></script><script src="look.js"></script><script src="ui.js?v=460"></script><script src="perflog.js"></script><script src="freecam.js"></script>
-<script src="../../src/data/version.js?v=461"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=437"></script><script src="title-set.js"></script><script src="title-scene.js?v=446"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=437"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="play.js?v=460"></script>
+<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="bosses.js?v=459"></script><script src="boss-party.js?v=445"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=462"></script><script src="defeats.js?v=456"></script><script src="encore.js?v=455"></script><script src="enemy-band.js?v=450"></script><script src="music.js?v=457"></script><script src="diag.js"></script><script src="run.js?v=454"></script><script src="look.js"></script><script src="ui.js?v=462"></script><script src="perflog.js"></script><script src="freecam.js"></script>
+<script src="../../src/data/version.js?v=462"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=437"></script><script src="title-set.js"></script><script src="title-scene.js?v=446"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=437"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="play.js?v=462"></script>
 </body></html>

@@ -252,6 +252,53 @@ window.createCombatAudio = function(ac, output, prefs) {
     play(debris[kind],output,now,levels[kind]*scale,.91+.18*seed,pan);
     return true;
   }
+  // The quick charge leads the copier's radial hit by half a second.
+  // Cache one short mono source per incident, then place it in the stereo field.
+  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205};
+  function incident(kind,seed=.5,pan=0,scale=1){
+    if(!enabled()||!incidentLevels[kind])return false;
+    const t=ac.currentTime,key='incident-'+kind;
+    if(t<(next[key]??0))return false;
+    next[key]=t+(kind==='roll'?.32:kind==='copier'?.24:.15);
+    if(!incidents[kind]){
+      let state=925,lo=0;
+      incidents[kind]=toneBuffer(kind==='copier'?.76:.54,s=>{
+        state=(state*1664525+1013904223)>>>0;
+        const noise=state/2147483648-1,p=2*PI*s;
+        lo+=.29*(noise-lo);
+        let v=0;
+        if(kind==='static')v=(noise-lo+.42*sin(p*1812))*exp(-14*s)*(.6+.4*sin(p*62));
+        if(kind==='creak')v=(sin(222*p+3*sin(p*13))+.34*sin(p*691)+lo)*exp(-6*s)*(.65+.35*sin(p*34));
+        if(kind==='spill'){
+          v=lo*1.6*exp(-6*s);
+          for(let j=0;j<5;j++){
+            const a=s-.017*j*(j+1);
+            if(a>0)v+=.52*sin(a*2*PI*(421+92*j+991*a))*exp(-26*a);
+          }
+        }
+        if(kind==='roll'||kind==='clack'){
+          const chatter=exp(-4*s)*(1+sin(p*(19-10*s)));
+          v=kind==='roll'?chatter*(lo+.38*sin(115*p)+.21*sin(571*p)):
+            (sin(127*p)+.46*sin(749*p)+lo)*exp(-26*s);
+        }
+        if(kind==='charge')v=(sin(p*(170+552*s)+1.3*sin(52*p))+.38*lo)*sin(PI*s/.54);
+        if(kind==='copier'){
+          const tear=(noise-lo)*(.44+.36*sin(25*p))*exp(-4*s);
+          const thud=sin(61*p+6*(1-exp(-48*s)))*exp(-8*s);
+          v=thud+tear+lo*exp(-7*s)*2.3;
+          for(let j=0;j<4;j++){
+            const a=s-.068*j;
+            if(a>0)v+=(.38*sin((274-33*j)*p)+lo)*exp(-36*a);
+          }
+        }
+        if(kind==='zap')v=(sin(p*(1660-4010*s)+2.7*sin(119*p))+.85*noise)*exp(-17*s);
+        return Math.tanh(v);
+      });
+    }
+    play(incidents[kind],output,t,incidentLevels[kind]*scale,.92+seed*.16,pan);
+    if(kind==='copier')highlightUntil=Math.max(highlightUntil,t+.28);
+    return true;
+  }
   // Flavour the actual material break with its evolved weapon. Hold this
   // transient on the collision frame even if another beat is already booked.
   function furniture(key,material,seed,pan){
@@ -291,7 +338,7 @@ window.createCombatAudio = function(ac, output, prefs) {
     for (const key in next) {delete next[key];delete last[key];}
     lastHurt=previousGem=-Infinity;previewUntil=highlightUntil=0;
   }
-  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,wreck,furniture,
+  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,wreck,furniture,incident,
     get highlighting(){return enabled()&&ac.currentTime<highlightUntil;}};
 };
 

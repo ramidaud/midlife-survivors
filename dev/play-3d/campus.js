@@ -287,6 +287,15 @@ window.planCampus = function(layout, px) {
   addProp('bullpen', 'prop_boxes', 23.6, -12.55, 0.48, 0.48, -0.08, 0, 1.0);
   addProp('bullpen', 'prop_coat_rack', 17.0, -12.50, 0.52, 0.52, 0.3, 0, 1.0, { tall: true });
 
+  // Local copiers share power with the desk islands. The original printer
+  // stays first in the Bullpen for its errand. These never roll prop loot.
+  for(const [x,z] of [[24.74,-5.2],[38.22,-8],[44.18,-5.2],[43,3.2]]){
+    addProp('bullpen','printer',x,z,.86,.82,0,0,.88);
+    const s=solids[solids.length-1];
+    s.id='printer';s.podCopier=true;s.views=[];
+    byId.bullpen.props.at(-1).smash=s;
+  }
+
   // Break Room clutter: extra archive box & paper drift near kitchenette
   addProp('breakroom', 'prop_boxes', -26.0, -0.60, 0.50, 0.50, 0.1, 0, 1.0);
 

@@ -579,7 +579,8 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 #hud .slots:has([aria-pressed=true]) [aria-pressed=false]{opacity:.62}
 #hud .slots button.slot[aria-pressed=true],#hud .slots button.slot[aria-pressed=true] small{background:var(--ms-ok)}
 #hud .slots button.slot[aria-pressed=true]{border-color:var(--ms-ok);box-shadow:0 0 0 var(--ms-border-w) var(--ms-ok)}
-#hud #restore-desks{background:var(--ms-raised);border:var(--ms-border-w) solid var(--ms-border);border-radius:var(--ms-radius-s);min-height:var(--ms-touch);padding:var(--ms-space-1);font-size:var(--ms-body-s)}
+#hud #floor-effects[aria-pressed=true]{color:var(--ms-ok);border-color:var(--ms-ok)}
+#hud :is(#restore-desks,#floor-effects){background:var(--ms-raised);border:var(--ms-border-w) solid var(--ms-border);border-radius:var(--ms-radius-s);min-height:var(--ms-touch);padding:var(--ms-space-1);font-size:var(--ms-body-s)}
 @media(max-height:499px){
  .age-block:has(#floor-mix:not([hidden])){display:grid}
  #floor-mix output{display:none}

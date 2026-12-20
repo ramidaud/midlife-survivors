@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.43",
-  displayVersion: "V. 2.55.43",
+  version: "2.55.44",
+  displayVersion: "V. 2.55.44",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 461,
+  build: 462,
   changelog: [
+    {
+      ver: "V. 2.55.44", date: "Dec 20, 2026", title: "Chain Reactions", where: "3D office",
+      teaser: "Four desks on one power strip. What could go wrong?",
+      highlights: ["Look for flickering screens, falling drawers and buckling desks. A short can set off the copier at the end of a row. Spilled coffee slows the swarm, sockets spark and runaway chairs knock enemies back. You can still walk through the wreckage."]
+    },
     {
       ver: "V. 2.55.43", date: "Dec 20, 2026", title: "Built to Last", where: "3D office",
       teaser: "Turns out the desks are solid oak.",

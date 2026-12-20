@@ -80,7 +80,7 @@ function floorIntersection(p,x,z,ex,ez,r){
   return true;
 }
 
-function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,off,getQuality,getDeck}){
+function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,off,getQuality,getDeck}){
   const T=THREE,fixtures=room.plan.solids.filter(p=>p.fixture);
   const barriers=room.plan.solids.filter(p=>p.tag==='wall').concat(room.gates);
   const screen=new T.Vector3(),slots=[],recent=new Map();
@@ -89,6 +89,8 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   // comparison uses the same durability and contact window as a real shift.
   const deskHp=16,deskHitGap=.4;
   const lab=floorTest?document.querySelector('#floor-mix'):null;
+  const events=power&&createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQuality,
+    floorTest,off,fixtures,barriers,occupied,loader});
   // In the comparison, follow the weakest desk under fire so simultaneous
   // hits on different desks don't make one health readout jump back and forth.
   function showWear(){
@@ -161,6 +163,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   function burst(p,kind){
     const [key,color,mode,sound]=floorStyles[kind],f=p.fixture||p;
     const [dx,dz]=direction(f.x,f.z);
+    const rolling=p.fixture&&events?.desk(f,dx,dz);
     const n=++sequence,seed=(n*.618)%1;
     const pan=Math.max(-.85,Math.min(.85,screen.set(f.x,.55,f.z).project(room.camera).x));
     effects.combat?.furniture(key,f.kind==='chair'?'wheel':sound,seed,pan);
@@ -184,6 +187,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       s.sheets=Math.ceil(stack*(getQuality()==='high'?1:.55));
     }
     const motion=floorMotion(kind,dx,dz,n);
+    motion.rolling=rolling;
     s.trace.tint.setHex(color);
     s.trace.burst(f.x,.78,f.z,dx,dz,0,mode);
     if(p.fixture)s.parts.fracture(f,motion,n);
@@ -234,6 +238,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     const before=f.hp;
     f.hp-=kind==='chair'||kind==='thermo'||kind==='phones'||kind==='joke'?2:1;
     if(f.hp>0){
+      events?.damage(f,before);
       if(lab&&clock-lastBreak>=1)showWear();
       // A double hit can skip over an exact threshold. Sound each only once.
       const loose=before>deskHp/2&&f.hp<=deskHp/2;
@@ -254,11 +259,12 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       }
       return;
     }
-    f.back=run.seconds+(floorTest?9:BREAKABLES.regrowMs/1000);
+    f.back=run.seconds+(floorTest?(events?.enabled?24:9):BREAKABLES.regrowMs/1000);
     sync(p,true);burst(p,kind);
   }
   function maxHp(f){return f.kind==='chair'?1:deskHp;}
   function rebuild(){
+    events?.reset();
     recent.clear();
     for(const s of slots)clear(s);
     for(const p of fixtures){
@@ -287,6 +293,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     const data={};
     for(const {fixture:f} of fixtures)
       if(f.hp!==maxHp(f))data[f.x+'/'+f.z]=[f.hp,f.back,maxHp(f)];
+    if(events)data.copiers=events.save();
     return data;
   }
   let prepared='',aftermath=null;
@@ -303,6 +310,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     aftermath=room.scene.getObjectByName('Office aftermath');
   }
   function restore(data){
+    events?.reset(data?.copiers);
     for(const s of slots)clear(s);
     if(pulse&&room.impactLight&&!aftermath?.visible)room.impactLight.intensity=0;
     clock=sequence=pulse=0;lastBreak=-1;recent.clear();solo='';
@@ -323,6 +331,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     for(const p of fixtures){
       if(p.open&&run.seconds>=p.fixture.back&&repair(p))p.fixture.hp=maxHp(p.fixture);
     }
+    events?.tick(dt);
     if(pulse){
       if(aftermath?.visible)pulse=0;
       else{
@@ -346,5 +355,12 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       if(s.shade.visible)s.shade.instanceMatrix.needsUpdate=true;
     }
   }
-  return {contact,secondary,tick,save,restore,rebuild,focus,labels};
+  function toggle(){
+    if(!lab||!events)return;
+    events.toggle();rebuild();
+    const btn=lab.querySelector('#floor-effects');
+    btn.setAttribute('aria-pressed',String(events.enabled));
+    btn.textContent=events.enabled?'Chain reactions on':'Chain reactions off';
+  }
+  return {contact,secondary,tick,save,restore,rebuild,focus,labels,toggle,printer:events?.printer};
 }

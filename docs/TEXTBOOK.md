@@ -2883,3 +2883,17 @@ The weapon gives each piece its starting speed, spin and delay. Gravity, drag an
 | Cue | Intact | Drawer rattles | Wood snaps | Desk breaks |
 
 Each desk counts one damaging contact every 0.4 seconds at most. The heaviest attacks can still deal two points at once. In the six-weapon comparison, the first desk lasted about seven seconds.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+### One desk, several clocks
+
+| When | What happens |
+| --- | --- |
+| 12 / 8 / 4 HP | Monitor flickers, drawer drops, frame buckles |
+| Desk breaks | The shortcut opens and the copier charges |
+| 0.55 seconds later | Paper flies and the copier blast hits nearby enemies |
+| Next few seconds | Coffee slows enemies, sockets zap and chairs roll |
+| Until repair | Walkable wreckage marks the shortcut |
+
+A blast applies damage once. A puddle checks who is standing in it as the fight moves. The debris is visual and never blocks the route.

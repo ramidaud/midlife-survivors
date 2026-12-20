@@ -3345,3 +3345,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Set desk health to 16 in both modes and space damaging contacts on the same desk at least 0.4 seconds apart. Kept visitor chairs at one.
 - Added a drawer rattle at half strength, a snap at one quarter and a playtest readout for the weakest desk under fire.
 - Timed the first break at 6.94 seconds on desktop and 6.89 seconds in a phone viewport. All 20 offline checks passed.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+- Reused the Workshop models on both graphics tiers for flickering screens, loose drawers, buckled desks, four row-end copiers and lasting debris.
+- Added a 0.55-second copier warning and eight positional cues. Blasts, live sockets, runaway chairs and coffee affect ordinary enemies. The original printer errand remains usable.
+- Added a live comparison switch to the six-weapon Bullpen test. Recorded the actual stereo mix with the switch off and on. Desks still took about seven seconds to break in those runs.
+- All 21 offline checks passed. Compared High and Phone in desktop Chrome. Physical phone frame timing is still open.
