@@ -3256,3 +3256,7 @@ Build 444 adds the lobby staging, Phone and High models and combat poses for Per
 ## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
 
 The Tripo actor replaces the lobby stand-in. Phone and High share the grip, facial controls and 12 fps desk loop. Existing boss schedule and office waves are unchanged.
+
+## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
+
+Staged Your New Boss with the fitted portrait, 65-bone rig and separate deforming can in both 3D Office quality tiers. All 13 Office checks passed. Test with studio=bullpen, age=47.82, title=0, intro=0, gates=open, save=fresh, nostats=1 and tilt=0. Holiday Party remains separate.

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.29",
-  displayVersion: "V. 2.55.29",
+  version: "2.55.30",
+  displayVersion: "V. 2.55.30",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 447,
+  build: 448,
   changelog: [
+    {
+      ver: "V. 2.55.30", date: "Dec 19, 2026", title: "Quick Sync", where: "3D office",
+      teaser: "He said it would only take a minute.",
+      highlights: ["Find Your New Boss in the bullpen. When he crushes the can at 48, get out of his way."]
+    },
     {
       ver: "V. 2.55.29", date: "Dec 19, 2026", title: "One Last Stamp", where: "3D office",
       teaser: "He looked up from your paperwork.",

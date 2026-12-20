@@ -886,3 +886,7 @@ Conga Coworker wears a red diamond-pattern sweater and a striped party hat. The 
 ## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
 
 At reception the evaluator stamps two forms, checks the player and re-inks the stamp. At 45 he leaves it behind and vaults into the existing charge attack.
+
+## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
+
+Your New Boss waits in the bullpen on a swivel chair, squeezing an energy drink. At the age 48 encounter he crushes the can, lets go and kicks the chair back before the dash. The staged actor takes no combat slot. Away from the chair the usual encounter takes over.

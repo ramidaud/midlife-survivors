@@ -76,7 +76,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     if(kind==='goldWatch'&&timepiece&&!timepiece.failed)return timepiece.load();
     if(kind==='allHands')conference?.preload();
     const q=getQuality(), key=kind+'|'+q;
-    if (!loads.has(key)) loads.set(key,loader.loadAsync('models/boss-'+kind+(q==='high'?'-high':'')+'.glb'+(kind==='theReorg'?'?v=441':kind==='allHands'?'?v=442':''))
+    if (!loads.has(key)) loads.set(key,loader.loadAsync('models/boss-'+kind+(q==='high'?'-high':'')+'.glb'+(kind==='theReorg'?'?v=441':kind==='allHands'?'?v=442':kind==='newBoss'?'?v=448':''))
       .then(g=>{rigs.set(key,dress(g,kind));return true;})
       .catch(e=>{console.error(e);loads.delete(key);return false;}));
     return rigs.get(key)||null;
@@ -95,7 +95,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
       mesh.material.onBeforeCompile=sh=>{
         sh.fragmentShader=sh.fragmentShader.replace('#include <encodings_fragment>',(gold ? GLINT : '')+'gl_FragColor = LinearTosRGB(gl_FragColor);');
       };
-      if(kind==='theReorg'||kind==='allHands'){
+      if(kind==='theReorg'||kind==='allHands'||kind==='newBoss'){
         mesh.material=new T.MeshStandardMaterial({color,map,vertexColors,skinning,morphTargets,roughness:.82,side:T.DoubleSide});
         continue;
       }
@@ -125,6 +125,10 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     root.traverse(o=>{
       if(/(LeftArm|RightArm|^Arm-?1)$/.test(o.name))arms.push({bone:o,rest:o.quaternion.clone()});
     });
+    if(kind==='newBoss'){
+      actions.Dash=actions.Running;
+      for(const m of meshes)m.material.emissiveMap=m.material.map;
+    }
     return {root,mixer,actions,meshes,arms,current:null};
   }
   // The gold: Clean 3D toon steps plus a cream rim glint, so the case reads as polished metal without an
@@ -277,6 +281,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   const review=off?null:reviewStage({room,hero,getQuality,effects,crowd});
   const timepiece=off?null:watchStage({room,hero,getQuality,effects});
   const conference=off?null:conferenceStage({room,hero,load,params});
+  const bullpen=off?null:bullpenStage({room,hero,loader,getQuality,load,crowd,effects});
   const planning=off?null:planningRoom({room,hero,load,params});
   function spawn(kind) {
     const rig=kind==='performanceReview'?load(kind):kind==='goldWatch'&&timepiece&&!timepiece.failed?timepiece.load():rigs.get(kind+'|'+getQuality()) || [...rigs.entries()].find(([k])=>k.startsWith(kind+'|'))?.[1];
@@ -291,7 +296,8 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
       if (far<0) return;
       b=bills[far]; bills[far]=bills[bills.length-1]; bills.pop();
     }
-    if (!(rig.review&&review.depart(b)) && !(kind==="theReorg"&&planning?.depart(b)) && !(kind==='allHands'&&conference?.depart(b)) && !(kind==='goldWatch'&&timepiece?.depart(b)) && !place(b)) {reserve.push(b); return;}
+    if (!(kind==='newBoss'&&bullpen?.depart(b)) && !(rig.review&&review.depart(b)) && !(kind==="theReorg"&&planning?.depart(b)) && !(kind==='allHands'&&conference?.depart(b)) && !(kind==='goldWatch'&&timepiece?.depart(b)) && !place(b)) {reserve.push(b); return;}
+    if(kind==='newBoss')bullpen?.commit();
     if(rig.review)review.commit();
     if(rig.mechanical)timepiece.commit();
     if(kind==='allHands')conference?.commit(rig);
@@ -420,11 +426,12 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   }
   function tick(dt) {
     const k=due();
+    const sync=bullpen?.tick(dt,k==='newBoss',beaten.includes('newBoss')||boss?.kind==='newBoss');
     const ready=planning?.tick(dt,k==='theReorg',beaten.includes('theReorg')||boss?.kind==='theReorg');
     const speech=conference?.tick(dt,k==='allHands',beaten.includes('allHands')||boss?.kind==='allHands');
     const signed=review?.tick(dt,k==='performanceReview',beaten.includes('performanceReview')||boss?.kind==='performanceReview');
     const wake=timepiece?.tick(dt,k==='goldWatch',beaten.includes('goldWatch')||boss?.kind==='goldWatch');
-    if(k && (k!=='performanceReview'||signed!==false) && (k!=='goldWatch'||wake!==false) && (k!=='theReorg'||ready!==false) && (k!=='allHands'||speech!==false))spawn(k);
+    if(k && (k!=='newBoss'||sync!==false) && (k!=='performanceReview'||signed!==false) && (k!=='goldWatch'||wake!==false) && (k!=='theReorg'||ready!==false) && (k!=='allHands'||speech!==false))spawn(k);
     if (!boss) return;
     const {b,rig}=boss;
     if (b.dying) {
@@ -459,7 +466,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     rig.root.position.set(b.x,0,b.z);
     rig.root.rotation.y=b.face;
     const glow=b.flash>0 ? .45 : 0;
-    for (const m of rig.meshes) m.material.emissive.setScalar(glow);
+    for (const m of rig.meshes) m.material.emissive.setScalar(glow+(boss.kind==='newBoss' ? .1 : 0));
     locate(b);
     rig.mixer.update(dt);
     if(rig.review)review.battle(dt,boss.a,b);
@@ -519,13 +526,13 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   }
   // A new shift: bosses before the starting age don't come (2D beginFreshRunAtDecade).
   function begin(saved) {
-    review?.reset();planning?.reset();conference?.reset();timepiece?.reset();featured="";
+    bullpen?.reset();review?.reset();planning?.reset();conference?.reset();timepiece?.reset();featured="";
     if (boss) clear();
     if (!saved) beaten=Object.keys(B.ages).filter(k=>k!=='goldWatch' && B.ages[k]<run.start); // the Watch waits for your retirement
     downAt=-Infinity; slowUntil=0;
   }
   function reset() {
-    review?.reset();planning?.reset();conference?.reset();timepiece?.reset();
+    bullpen?.reset();review?.reset();planning?.reset();conference?.reset();timepiece?.reset();
     if (boss) clear(); else b_reset();
     beaten=[]; downAt=-Infinity; slowUntil=0;
   }
@@ -534,7 +541,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     blockers,blocked,baseFree,view,visible,scaling,play,walk,turn,showLane,hideLane,hurt,prop,conference,timepiece,ageOf,late,
     get boss(){return boss;}};
   run.attachBosses({save,restore,reset});
-  return {tick,finish,begin,reset,clockOut,ageOf,review,planning,conference,timepiece,
+  return {tick,finish,begin,reset,clockOut,ageOf,bullpen,review,planning,conference,timepiece,
     scale:()=>performance.now()<slowUntil ? B.slowMo.scale : 1,
     get active(){return boss ? boss.kind : null;},
     get beaten(){return beaten.slice();},

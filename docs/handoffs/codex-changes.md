@@ -1212,3 +1212,7 @@ Open dev/play-3d/?nostats=1&save=fresh&title=0&intro=0&zoom=close&tilt=0&studio=
 ## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
 
 Studio 32 sources in studio/office21/release32.nosync. Test dev/play-3d/?studio=review&age=44.82&title=0&gates=open&save=fresh&nostats=1&tilt=0. Add &cast=29 for the old version. Model quality follows the tier when first loaded.
+
+## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
+
+Integrated the bullpen portion of f156de73, the off-camera safeguard and Studio 36 grip. Chair and can sources live in studio/office21/bullpen33.nosync. The fitted Blender master is in boss35.nosync. See release36.nosync for the grip probe and motion comparison. No changes to combat balance or the 2D roster.
