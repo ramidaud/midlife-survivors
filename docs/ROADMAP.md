@@ -787,3 +787,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Chain three pairs into Hostile Takeover with an evolving Office Band mix.
 - [x] Ease crowded camera framing, retry interrupted loads and lower GPU demand during sustained slow frames.
 - [ ] Check a long shift and repeated boss fights on a physical iPhone.
+
+## 2026-12-20 · Hostile Workplace · 2.55.54 build 472 (Codex)
+
+- [x] Shield formations and staggered clerk charges with visible attack lanes.
+- [x] Give four departments interactive machines, motion and sound.
+- [x] Give each legendary weapon a signature move and light up the firing slot.
+- [x] Smooth touch input, budget phone debris and exercise repeated retries.
+- [ ] Verify long shifts, interruptions and repeated boss fights in Safari on a physical iPhone.

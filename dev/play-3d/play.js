@@ -391,10 +391,10 @@ function officeLoadError(what){
   // the lower 70%. Direction is thumb vs. the stick's own base, and the base
   // trails the thumb past the rim so turning around is instant.
   const keys=new Set(), stick=$('#stick'), knob=$('#stick i'), rest=$('#rest');
-  let pointer=null, ox,oy,sx=0,sy=0;
+  let pointer=null, ox,oy,sx=0,sy=0,stickX=0,stickY=0;
   const ring=$('#mouse-ring'),foot=new T.Vector3();
   let mouse=null;
-  function release() { mouse=null;ring.hidden=true;pointer=null; sx=sy=0; stick.hidden=true; rest.classList.remove('steering'); }
+  function release() { mouse=null;ring.hidden=true;pointer=null; sx=sy=stickX=stickY=0; stick.hidden=true; rest.classList.remove('steering'); }
   stage.onpointerdown=e=>{
     if (preview || !playing || !ui.running || celebration>0 || pointer!==null) return;
     if(e.pointerType==='mouse'){
@@ -432,6 +432,8 @@ function officeLoadError(what){
   };
   stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>{if(pointer===e.pointerId) release();};
   addEventListener('blur',()=>{keys.clear();release();});
+  addEventListener('orientationchange',release);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();release();}});
   addEventListener('pointerdown',effects.audioInit,{once:true});
   addEventListener('keydown',effects.audioInit,{once:true});
   // Step 7. The UI owns menu navigation, the guard and the shift lifecycle.
@@ -449,7 +451,15 @@ function officeLoadError(what){
   function input(dt) {
     let x=+ (keys.has('d')||keys.has('arrowright')) - (keys.has('a')||keys.has('arrowleft'));
     let y=+ (keys.has('s')||keys.has('arrowdown')) - (keys.has('w')||keys.has('arrowup'));
-    if (pointer!==null) {x=sx;y=sy;}
+    if(pointer!==null&&!mouse){
+      // Remap the active throw so the first movement is a small step.
+      // Release and direction reversals are immediate, even on slow frames.
+      const len=Math.hypot(sx,sy),amount=Math.min(1,Math.max(0,(len-.16)/.84));
+      const blend=!amount||sx*stickX+sy*stickY<=0?1:1-Math.exp(-dt/.033);
+      stickX+=(sx*amount/(len||1)-stickX)*blend;
+      stickY+=(sy*amount/(len||1)-stickY)*blend;
+      x=stickX;y=stickY;
+    }
     if(mouse){
       foot.set(hero.x,0,hero.z).project(camera);
       x=mouse.x-(foot.x+1)*innerWidth/2;y=(mouse.y-(1-foot.y)*innerHeight/2)/sin;
@@ -459,14 +469,15 @@ function officeLoadError(what){
     if (!ui.running || celebration>0) return;
     hero.velocity=0;
     const length=Math.hypot(x,y), px=hero.x,pz=hero.z;
-    const pushing=length>view.deadZone, wl=Math.hypot(x-y,x+y)||1;
+    const threshold=(pointer!==null&&!mouse&&!ui.padMoving) ? .025 : view.deadZone;
+    const pushing=length>threshold, wl=Math.hypot(x-y,x+y)||1;
     const habit=style.move(dt,pushing?(x-y)/wl:0,pushing?(x+y)/wl:0); // Breakaway momentum, Clocked In steady hands
     if (pushing) {
       const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
       const step=hero.speed*(room.living?.speed||1)*(room.paths?.speed||1)*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
-    hero.pushing=length>view.deadZone;
+    hero.pushing=pushing;
     hero.pushX=(x-y)/wl;hero.pushZ=(x+y)/wl;
     hero.walking=hero.x!==px||hero.z!==pz;
     if (hero.walking) {
@@ -617,6 +628,7 @@ function officeLoadError(what){
     if(!soundcheck||personalityTest)room.personality=effects.personality=createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo:personalityTest});
     if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
+  if(room.legendary)room.specials=createOfficeSpecials({room,hero,bills,run,demo:personalityTest});
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
     off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
@@ -1125,7 +1137,7 @@ function officeLoadError(what){
     dropFrom=now; dropFrames=0;
     if(phone){
       if(slowSeconds<4)return;
-      lightPhone=D.lightPhone=true;
+      lightPhone=D.lightPhone=room.lightPhone=true;
       resize();return;
     }
     if (slowSeconds<10) return;

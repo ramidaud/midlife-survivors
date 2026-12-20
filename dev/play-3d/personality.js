@@ -65,12 +65,17 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     }
   }
   function muster(b){
-    let count=0;
+    let count=0,left,right;
     for(const other of bills){
       if(other.role!=='clerk'||other.dying||other.lead||other.elite||other.isBoss||
          other.order>clock||other.flee>clock||Math.hypot(other.x-b.x,other.z-b.z)>3.6)continue;
+      if(count)right=other;else left=other;
       other.flank=count?1:-1;other.order=clock+1.35;
       if(++count===2)break;
+    }
+    if((demo||run.age>=44)&&room.incidents?.form?.(b,left,right)){
+      b.flag=clock+1.1;
+      left.order=right.order=0;
     }
     b.call=clock+3.8;
     if(count){b.flag=clock+.56;if(clock-quiet>3){tone('order');quiet=clock;}}
@@ -86,7 +91,7 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
   function paid(b,kind){
     const k=toolKey(kind);
     if(k&&SHIFT_TOOLS[k])stats.hits[k]=(stats.hits[k]||0)+1;
-    if(b.role==='chief'&&!b.lead&&!b.isBoss){stats.heavy++;scare(b,3.7);}
+    if(b.role==='chief'&&!b.lead&&!b.isBoss){room.incidents?.disband(b);stats.heavy++;scare(b,3.7);}
     if(b.isBoss||b.lead==='department'){
       const name=b.isBoss?OFFICE.bosses[b.kind]?.name:room.living.fight?.def.name;
       stats.boss++;stats.lastBoss=name||'Management';
@@ -135,8 +140,9 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
       notice('PA  /  '+f.def.dept,lines[f.index],'pa',2);
       if(demo){
         for(let i=0;i<6;i++){
-          const a=i*.58+1.6,b=spawnBill(true,'bill',hero.x+Math.cos(a)*3.34,hero.z+Math.sin(a)*3.34,.16);
-          if(b){hire(b,i%3?'clerk':'chief');b.hp+=i%3?7:20;}
+          const a=(i<3?1.69:3.34)+[0,-.21,.21][i%3],d=i%3?2.88:3.54;
+          const b=spawnBill(true,'bill',hero.x+Math.cos(a)*d,hero.z+Math.sin(a)*d,.08);
+          if(b){hire(b,i%3?'clerk':'chief');b.hp+=i%3?18:26;}
         }
       }
     }

@@ -1172,3 +1172,7 @@ Instancing lets the renderer draw several copies of one 3D model in a single bat
 ## 2026-12-20 · Executive Makeover · 2.55.53 build 471 (Codex)
 
 The band uses vertical layering. Each weapon pair adds an instrument on the next beat subdivision while the backing track keeps playing. You can hear how close you are to the payoff without looking away from the Chair.
+
+## 2026-12-20 · Hostile Workplace · 2.55.54 build 472 (Codex)
+
+An attack telegraph shows where a hit will land before it happens. The clerks drop their shields and mark their lanes in sequence, giving you time to step aside. Triggering the blinds during the formation breaks it up before the charge.

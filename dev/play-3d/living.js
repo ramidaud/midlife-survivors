@@ -118,7 +118,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       const b=spawnBill(true,'bill',p.x,p.z,0);
       if(!b)return;
       const evolved=room.legendary?.owned().length||0;
-      const health=max??Math.round((room.executiveTest?506:demo?365:12+hero.level*3+b.hp*2+evolved*35)*(risk?1.35:1));
+      const health=max??Math.round((room.executiveTest?548:room.specials&&demo?492:demo?365:12+hero.level*3+b.hp*2+evolved*35)*(risk?1.35:1));
       Object.assign(b,{lead:'department',size:1.85,radius:.36,guard:.72,hp:hp??health,attackDamage:1});
       fight={index,def:OFFICE_HEADS[index],b,max:health,risk,left:left??(risk?30:55),next:clock+.65,round:0,at:clock};
       pending=null;

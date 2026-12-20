@@ -3422,3 +3422,11 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Added clerk flanking arcs, distinct projectile art, a two-phase visor and a burst of pay slips for the Chair.
 - Connected three successive pairs to a furniture hit, area damage and live musical layers. Retained normal desk durability.
 - Verified 29 Node suites, a desktop capture, the portrait run, a model retry, the slow-frame fallback, graphics restoration and continuing after a simulated tab crash. Local only.
+
+## 2026-12-20 · Hostile Workplace · 2.55.54 build 472 (Codex)
+
+- Paired a chief with two clerks who provide temporary cover, then charge one after another.
+- Added four interactive department effects and an extra vault control in the outer Executive office.
+- Added 13 distinct automatic specials. Six cycle quickly in the Executive rehearsal.
+- Reduced touch jitter and burst debris. Fixed a phone overlap between announcements and the action button.
+- Passed 30 Node suites and tested regular retirement, four departments, a moving stereo recording and five consecutive portrait Chrome fights. Build 472 is local.

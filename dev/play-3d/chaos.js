@@ -34,6 +34,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     time=s?.time??0;job=s?.job??0;elite=s?.elite??0;pair=s?.pair??0;
     nextJob=s?.nextJob??(demo?4:29);nextElite=s?.nextElite??(demo?.65:18);
     nextFusion=s?.nextFusion??(room.executiveTest?1.95:demo?3.36:6);
+    room.specials?.reset(s?.specials);
     chain=s?.chain??0;untilPair=s?.untilPair??0;encore=0;
     mission=s?.mission?{...s.mission}:null;
     pending=null;toast='';until=0;
@@ -42,7 +43,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     art?.hide();
   }
   function save(){
-    return {time,job,elite,pair,chain,untilPair,nextJob,nextElite,nextFusion,mission:mission?{...mission}:null,ready:stations.map(p=>p.ready)};
+    return {specials:room.specials?.save(),time,job,elite,pair,chain,untilPair,nextJob,nextElite,nextFusion,mission:mission?{...mission}:null,ready:stations.map(p=>p.ready)};
   }
   function arrive(angle,r){
     for(let i=0;i<12;i++){
@@ -146,6 +147,8 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   }
   function nearby(){
     if(!world?.active())return;
+    const trap=room.specials?.nearby();
+    if(trap)return trap;
     let best,d=2.65;
     for(const p of stations){
       const r=distance(p);
@@ -158,6 +161,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   function use(){
     const p=nearby();
     if(!p)return;
+    if(p.label)return room.specials.use(p);
     if(p.id==='copier'){
       if(!world.overload(p.p))return;
       world.arc(hero.x,1,hero.z,p.x,1,p.z,.48);
@@ -304,15 +308,15 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   }
   function tick(dt){
     time+=dt;pending=null;
-    machines(dt);enemies();fusion();jobsTick(dt);
+    machines(dt);enemies();fusion();room.specials?.tick(dt);jobsTick(dt);
   }
   function draw(visible,gamepad){
     if(!visible||!time){art?.hide();return;}
     art??=officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,quote:id=>run.ledger.quote(prizes[id],run.age)});
     const p=nearby();
-    art.draw(time,blocked()?null:mission,p,p&&(actions[p.id]||'Electrify water'),room.living?.message||(time<until?toast:''),gamepad);
+    art.draw(time,blocked()?null:mission,p,p&&(p.label||actions[p.id]||'Electrify water'),room.living?.message||(time<until?toast:''),gamepad);
   }
-  return {connect(w){world=w;},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,
+  return {connect(w){world=w;room.specials?.connect(w);},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,
     overlay(...args){art?.overlay(...args);},get damage(){return pending;},
     wet(p){return pools.some(q=>time<q.end&&distance(p,q)<q.r&&clear(p,q));},
     get mission(){return mission;},get momentum(){return momentum();},get intense(){return momentum()>=2||!!mission&&!blocked();},

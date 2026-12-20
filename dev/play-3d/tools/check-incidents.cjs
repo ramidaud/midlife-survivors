@@ -68,3 +68,15 @@ room.incidents=game;chat.life=0;chat.nextPing=900;room.camera={right:6,top:4};
 motion.steer(chat,.1,1,0);hero.z=1.2;motion.steer(chat,.81,1,0);
 assert.equal(hero.pings[0].dz,0,'chat commits to the signalled angle');
 console.log('Passed flanks, locked aim, wall, protected actors, both leads, cooldowns, spills, power and saved glass.');
+
+// Two guards protect the chief, then charge the committed lanes in sequence.
+blocked=false;boss=false;reset();room.personality={clock:0};
+const chief=spawnBill(true,'bill',3,0),left=spawnBill(true,'bill',2.5,-.5),right=spawnBill(true,'bill',2.5,.5);
+assert.ok(game.form(chief,left,right));assert.ok(game.covered(chief));
+assert.equal(game.steer(chief,.02).speed,0);
+step(1.1);assert.equal(game.steer(left,.02).role,'wind');assert.ok(game.covered(chief));
+step(.32);assert.equal(game.steer(right,.02).role,'wind');assert.ok(!game.covered(chief));
+step(.6);assert.equal(game.steer(left,.02).dash,true);assert.equal(game.steer(right,.02).dash,false);
+game.disband(chief);assert.ok(!game.steer(left,.02));assert.ok(!game.formation);
+assert.ok(game.form(chief,left,right));chief.born++;step(.01);assert.ok(!game.formation);
+console.log('Shield coverage, staggered charge timing and pooled slot cleanup passed.');

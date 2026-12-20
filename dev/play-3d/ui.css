@@ -754,3 +754,18 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 #hud:has(#dispatch[data-type=boss]:not([hidden])) #alarm{display:none}
 #sheet:has(#keep-shift) .actions{flex-wrap:wrap}
 #earned-lines .shift-report b{display:block}
+
+/* Name the weapon above the thumb zone, opposite the contract. */
+#hud #ultimate{position:absolute;left:calc(var(--sl) + var(--ms-space-4));top:calc(var(--st) + 14rem);
+  background:#131932ef;border-left:3px solid currentColor;border-radius:4px;
+  padding:5px 9px;font:800 14px/1.25 var(--ms-font-read);pointer-events:none}
+#hud .slots .charged{box-shadow:0 0 0 2px var(--ms-paper),0 0 12px var(--ms-accent);transform:translateY(-3px)}
+@media(max-width:700px){#hud #ultimate{top:calc(var(--st) + 11.5rem);font-size:12px}}
+@media(max-height:500px){#hud #ultimate{top:auto;bottom:calc(var(--sb) + 10px)}}
+
+@media(max-width:700px) and (min-height:491px){
+  .touch #hud:has(#operate:not([hidden])) #dispatch{bottom:calc(var(--sb) + 2 * var(--ms-touch) + 26px)}
+}
+@media(max-height:490px){
+  .touch #hud:has(#operate:not([hidden])) #dispatch{max-width:44%}
+}

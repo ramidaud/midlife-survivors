@@ -220,6 +220,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     }
   }
   const living=room.living&&livingOfficeArt({room,hero,prefs,book,chip,bright,pool,put,ring,near});
+  const specials=room.specials&&createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs});
   const staff=room.personality&&createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put,ring});
   function draw(now,m,p,label,message,gamepad){
     clock=now;job=m;chosen=p;
@@ -254,7 +255,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     for(const q of stations)if(near(q))machine(q,t);
     for(const q of pools)if(near(q))water(q,t);
     for(const q of waves)if(near(q))surge(q,t);
-    living?.draw(room.living,t);staff?.draw();
+    specials?.draw(chosen);living?.draw(room.living,t);staff?.draw();
     if(room.paths)departmentArt(room.paths,t);
     if(room.director)emergency(room.director,t);
     for(const mesh of batches){
@@ -317,6 +318,6 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     }
     c.restore();
   }
-  function hide(){document.body.classList.remove('department-fight');group.visible=false;button.hidden=card.hidden=toast.hidden=true;}
+  function hide(){specials?.hide();document.body.classList.remove('department-fight');group.visible=false;button.hidden=card.hidden=toast.hidden=true;}
   return {draw,overlay,hide};
 }

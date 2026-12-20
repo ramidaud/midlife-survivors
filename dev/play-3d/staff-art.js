@@ -3,17 +3,22 @@
 function createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put}){
   const p=room.personality,S=Math.SQRT1_2,navy=0x232641,cream=0xffedc7,gold=0xffb64e,red=0xff6647;
   const {cos,sin,PI}=Math;
-  function mount(q){
-    const a=(p.clock-q.at)/.62;
+  function mount(q,ultimate=false){
+    const a=ultimate?(room.specials.time-q.at)/1.03:(p.clock-q.at)/.62;
     const swing=prefs.motion?1:Math.min(1,a*4,(1-a)*5),open=Math.sin(swing*1.57);
-    const u=q.slot*(.62+.36*open),v=q.slot?.18:1.04;
-    const x=hero.x+(u-v)*S,z=hero.z+(u+v)*S,y=q.slot?1.35+.13*open:.81;
-    const k=(room.phone?.81:1)*(.26+.74*open),ink=q.ink,rim=q.mode===2?gold:cream;
+    const u=ultimate?-.96:q.slot*(.62+.36*open),v=ultimate?-.18:q.slot?.18:1.04;
+    const x=hero.x+(u-v)*S,z=hero.z+(u+v)*S,y=ultimate?1.68:q.slot?1.35+.13*open:.81;
+    const k=(ultimate?1.44:1)*(room.phone?.81:1)*(.26+.74*open),ink=q.ink,rim=q.mode===2?gold:cream;
     function part(u,h,v,w,d,l,c,roll=0,lit=false){
       put(lit?bright:book,x+(u-v)*S*k,y+h*k,z+(u+v)*S*k,w*k,d*k,l*k,c,0,-PI/4,roll);
     }
     const glow=(u,h,v,w,d,l,color=ink,r=0)=>part(u,h,v,w,d,l,color,r,true);
     const tilt=(1-open)*1.35;
+    if(ultimate)for(const j of [-1,1]){
+      const r=j*(.1+.56*open);
+      part(.49*j*open,.02,-.25,.22,.73,.15,navy,r);
+      for(let i=0;i<3;i++)glow(j*(.45+.085*i)*open,.1+.11*i,-.14,.32,.064,.15,i===2?gold:ink,r);
+    }
     switch(q.key){
       case 'chair':
         part(0,.07,-.19,.53,.58,.15,navy);
@@ -108,7 +113,9 @@ function createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put}){
         put(chip,x,h-.17,z,.055,.055,.055,ink);
       }
     }
-    for(const q of p.bits)mount(q);
+    const special=room.specials?.current;
+    if(special)mount(special,true);
+    for(const q of p.bits)if(!special||q.slot===1&&q.key!==special.key)mount(q);
   }
   return {draw};
 }
