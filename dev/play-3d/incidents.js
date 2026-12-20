@@ -86,6 +86,14 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
       damage(p,1);break;
     }
   }
+  function rupture(x,z,r){
+    for(const p of props){
+      if(p.open||p.fragile!=='glass')continue;
+      const a=Math.max(p.x-p.w/2,Math.min(p.x+p.w/2,x));
+      const b=Math.max(p.z-p.d/2,Math.min(p.z+p.d/2,z));
+      if(Math.hypot(a-x,b-z)<=r&&world.visible(x,z,a+.03*(x-a),b+.03*(z-b)))damage(p,3);
+    }
+  }
   function scenery(){
     for(const p of props){
       if(p.falling!=null){
@@ -366,7 +374,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     art??=officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray});
     art.draw(time,blackout,leader);
   }
-  return {connect(w){world=w;},tick,steer,stop,form,covered,disband,guarding:b=>crew.get(b)?.role==='guard',get formation(){return formation;},reward,reset,save,contact,cooler,overlay,
+  return {connect(w){world=w;},tick,steer,stop,form,covered,disband,guarding:b=>crew.get(b)?.role==='guard',get formation(){return formation;},reward,reset,save,contact,rupture,cooler,overlay,
     seal(p){
       const inside=a=>Math.abs(a.x-p.x)<p.w/2+.65&&Math.abs(a.z-p.z)<p.d/2+.65;
       if(!props.includes(p)||inside(hero)||bills.some(inside))return;

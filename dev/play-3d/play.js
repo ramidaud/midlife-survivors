@@ -119,12 +119,12 @@ function officeLoadError(what){
     else url.searchParams.set('payoff','1');
     location.href=url;
   };
-  const room=createOffice(stage,quality);
+  const room=createOffice(stage,quality,rush);
   room.executiveTest=execTest;room.rush=rush;
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   look.setTilt(prefs.tilt);
   const {scene,camera,renderer,bounds}=room;
-  const tickCoworkers=window.officeCast?.install(scene);
+  const tickCoworkers=window.officeCast?.install(scene,room);
   const loader=officeLoader(new T.GLTFLoader());
   const crowdModels=new Map(), villainKinds=villainKinds3D(params);
   // Keep the original paper cast available for comparisons and the old villain palette.
@@ -249,6 +249,7 @@ function officeLoadError(what){
     look.project();
   }
   let lightPhone=false;
+  room.particleTier=0;
   function resize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if (!w || !h) return;
@@ -436,8 +437,14 @@ function officeLoadError(what){
   addEventListener('blur',()=>{keys.clear();release();});
   addEventListener('orientationchange',release);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();release();}});
-  addEventListener('pointerdown',effects.audioInit,{once:true});
-  addEventListener('keydown',effects.audioInit,{once:true});
+  // Safari can interrupt an existing context while the app is in the background.
+  // Resume from a trusted gesture, without changing the player's sound setting.
+  function wakeAudio(){
+    if(!document.hidden&&effects.ac?.state!=='running')effects.audioInit();
+  }
+  addEventListener('pointerdown',wakeAudio);
+  addEventListener('pointerup',wakeAudio);
+  addEventListener('keydown',wakeAudio);
   // Step 7. The UI owns menu navigation, the guard and the shift lifecycle.
   let deck=createDeck(hero,params);
   function showChoices(ended,killer) {
@@ -1140,14 +1147,21 @@ function officeLoadError(what){
     }else await hire();
   }
   playing=true;curtain.hidden=true;last=since=performance.now();
-  document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=work=dropFrom=0;});
+  function refocus(){
+    last=since=performance.now();frames=work=dropFrom=dropFrames=slowSeconds=stable=0;
+    keys.clear();release();
+    if(!document.hidden&&!lost){resize();ui.invalidate();}
+  }
+  document.addEventListener('visibilitychange',refocus);
+  addEventListener('pageshow',e=>{if(e.persisted)refocus();});
   // Auto drop (Dec 15, Rami's OK): if High stays under 45 fps for 10 s of play, switch to Phone once.
   // Older iPhones can't draw High Bills past ~30 on screen. A forced ?q= or a test run keeps its quality.
   const canDrop=!params.has('q') && !test && !preview && params.get('diag')!=='1';
-  let dropFrom=0, dropFrames=0, slowSeconds=0, dropped=false;
+  let dropFrom=0, dropFrames=0, slowSeconds=0, stable=0, dropped=false;
   function autoDrop(now) {
     const phone=quality==='phone';
-    if(!canDrop||(phone?lightPhone:dropped))return;
+    if(!phone)room.particleTier=0;
+    if(!canDrop||(!phone&&dropped))return;
     // Pauses reset the sampling window. Long frames during a live fight
     // count toward the fallback, including severe stalls on slow devices.
     if(!dropFrom){dropFrom=now;dropFrames=slowSeconds=0;return;}
@@ -1157,7 +1171,16 @@ function officeLoadError(what){
     slowSeconds=fps<(phone?28:45) ? slowSeconds+1 : 0;
     dropFrom=now; dropFrames=0;
     if(phone){
-      if(slowSeconds<4)return;
+      // Step down immediately under heavy load. Recover one tier at a time
+      // after sustained headroom. Never change hit tests or hazard timings.
+      stable=fps>=43?stable+1:0;
+      if(fps<24||slowSeconds>=3)room.particleTier=2;
+      else if(fps<35)room.particleTier=Math.max(1,room.particleTier);
+      else if(stable>=5){
+        room.particleTier=Math.max(contextLosses?1:0,room.particleTier-1);
+        stable=0;
+      }
+      if(slowSeconds<4||lightPhone)return;
       lightPhone=D.lightPhone=room.lightPhone=true;
       resize();return;
     }
@@ -1202,7 +1225,7 @@ function officeLoadError(what){
       ui.hud();
       if(active)saves.frame(ms,t2-t0);
       if (active) {perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level,pickups:loot.count});autoDrop(now);}
-      else {perf.pause(now);dropFrom=0;}
+      else {perf.pause(now);dropFrom=dropFrames=slowSeconds=stable=0;}
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;
@@ -1228,6 +1251,8 @@ function officeLoadError(what){
   const recovery=$('#recovery');
   renderer.domElement.addEventListener('webglcontextlost',event=>{
     event.preventDefault();contextLosses++;lost=true;
+    if(room.phone){room.particleTier=2;lightPhone=D.lightPhone=room.lightPhone=true;}
+    keys.clear();release();
     ui.suspend();
     recovery.hidden=false;
     recovery.querySelector('p').textContent=saves.enabled&&saves.write()?
@@ -1237,8 +1262,7 @@ function officeLoadError(what){
   recovery.querySelector('button').onclick=()=>location.reload();
   renderer.domElement.addEventListener('webglcontextrestored',()=>{
     resize();look.setTilt(false);
-    last=since=performance.now();frames=work=0;
-    lost=false;recovery.hidden=true;
+    lost=false;refocus();recovery.hidden=true;
     draw();
   });
   const rehearsal=lab?.start({rig,renderer,camera,room,scene,hero,bills,gems,loot,drop,run,ui,mix});

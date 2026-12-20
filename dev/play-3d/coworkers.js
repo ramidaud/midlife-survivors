@@ -28,7 +28,7 @@ function invitations(T,station,list){
   paper([.98,.53,.09],.003,[-.028,-.016,0,-.045,.028,-.016,0,.013]);
  }
 }
-function installCast(scene){
+function installCast(scene,room){
  const T=THREE, loader=new T.TextureLoader(), clock={time:0};
  async function load(station){
   const url='cast/'+station.name;
@@ -38,9 +38,15 @@ function installCast(scene){
    fetchOK(url+'.bin').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
   ]);
   const maps=new Map();
-  await Promise.all([...new Set(parts.map(p=>p.tex).filter(Boolean))].map(async tex=>{
+  // Wait for all textures before cleaning up a partial network failure.
+  const results=await Promise.allSettled([...new Set(parts.map(p=>p.tex).filter(Boolean))].map(async tex=>{
    maps.set(tex,await loader.loadAsync(url+tex+'.jpg'));
   }));
+  const failure=results.find(r=>r.status==='rejected');
+  if(failure){
+    for(const map of maps.values())map.dispose();
+    throw failure.reason;
+  }
   const root=new T.Group();root.visible=false;root.name=station.name;root.rotation.x=-Math.PI/2;
   root.position.set(station.x,0,station.z);root.scale.setScalar(station.size);
   const jobs=[],batches=new Map();
@@ -104,32 +110,58 @@ function installCast(scene){
    });
   }
   scene.add(root);let last=-1;
-  return function(frame,hero){
+  function tick(frame,hero){
    root.visible=Math.hypot(hero.x-station.x,hero.z-station.z)<16;
    if(!root.visible||last===frame%frames)return;
    last=frame%frames;root.userData.pose=last+1;
    for(const fn of jobs)fn(last);
   }
+  tick.dispose=()=>{
+   scene.remove(root);
+   for(const part of root.children){part.geometry.dispose();part.material.dispose();}
+   for(const map of maps.values())map.dispose();
+   jobs.length=0;
+  };
+  return tick;
  }
  // Never block the title or simulation on a background asset. Retry transient failures.
  const actors=stations.map(station=>({station,next:0,pose:0,pace:1}));
+ function releaseActor(actor){
+  actor.tick.dispose();
+  actor.tick=null;actor.away=0;actor.next=clock.time;
+ }
+ // Dispose the old renderer's handles while that context is lost.
+ // A restored renderer must never be asked to delete the old buffers.
+ room?.renderer?.domElement.addEventListener('webglcontextlost',()=>{
+  for(const actor of actors)if(actor.tick)releaseActor(actor);
+ });
  return (dt,hero)=>{
   clock.time+=dt;
   for(const actor of actors){
-   const s=actor.station;
+   const s=actor.station,distance=Math.hypot(hero.x-s.x,hero.z-s.z);
+   // A distant actor retains its full pose cache. Release that cache and
+   // its private meshes on phones, with a grace period for backtracking.
+   if(actor.tick&&room?.phone&&distance>19){
+    actor.tick(Math.floor(actor.pose),hero);
+    actor.away=(actor.away||0)+dt;
+    if(actor.away>6)releaseActor(actor);
+    continue;
+   }
+   actor.away=0;
    if(actor.tick){
     // Keep each baked pose intact. Typing and wrapping speed up as you pass.
     // Walt sleeps through it, at a slightly slower pace.
-    const near=Math.max(0,1-Math.hypot(hero.x-s.x,hero.z-s.z)/4);
+    const near=Math.max(0,1-distance/4);
     actor.pace+=(1+(s.tempo-1)*near-actor.pace)*Math.min(1,dt*3);
     actor.pose+=dt*12*actor.pace;
     actor.tick(Math.floor(actor.pose),hero);
    }
-   else if(clock.time>=actor.next && Math.hypot(hero.x-s.x,hero.z-s.z)<16){
+   else if(clock.time>=actor.next && distance<(room?.phone?10:16)){
     actor.next=Infinity;
-    load(s).then(tick=>{actor.tick=tick;}).catch(error=>{
+    load(s).then(tick=>{actor.tick=tick;actor.retries=0;}).catch(error=>{
      console.warn('Coworker unavailable',s.name,error);
-     actor.next=clock.time+30;
+     actor.retries=(actor.retries||0)+1;
+     actor.next=clock.time+Math.min(30,2**actor.retries);
     });
    }
   }

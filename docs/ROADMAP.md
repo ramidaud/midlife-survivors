@@ -803,3 +803,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Add emergency lights, sprinklers and a spreading electrical charge to department fights.
 - [x] Tie directional impact, slow motion and a musical finish to big takedowns.
 - [ ] Repeat consecutive full rushes in Safari on a physical iPhone.
+
+## 2026-12-20 · Aftershock · 2.55.56 build 474 (Codex)
+
+- [x] Give each department a second silhouette, attack pattern and Office Band response.
+- [x] Extend three physical weapon combinations into short chains with a tally.
+- [x] Add breakaway glass and cubicles to all four rush arenas. Let chains damage existing partitions.
+- [x] Adapt phone debris, release distant coworkers and recover after an interrupted graphics or audio session.
+- [ ] Verify heat, long shifts and repeated backgrounding in Safari on a physical iPhone.

@@ -3021,3 +3021,15 @@ Adaptive music changes with the action. The drummer plays more often as a depart
 | Below 28% | Two hits per beat |
 | Below 12% | Four hits per beat |
 | Knockout | Kick drum and a rising six-note chime |
+
+## 2026-12-20 · Aftershock · 2.55.56 build 474 (Codex)
+
+### How one hit sets up another
+
+A chain reaction lets one hit set up the next. Shattering one frozen enemy can freeze another in the path of your next chair. Each reaction reaches up to three distinct targets, so the same two enemies cannot keep the chain going forever.
+
+| Weapon pair | Chain reaction |
+| --- | --- |
+| Polar Vortex + Executive Swivel | Shatter a frozen enemy and send ice splinters into the crowd |
+| Cold Brew + Company-Wide Memo | Send electricity through spilled coffee and into sprinkler water |
+| Potluck + Pun Storm | Blast enemies back and ignite loose paperwork |

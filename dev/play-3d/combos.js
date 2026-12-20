@@ -26,6 +26,8 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     summary.textContent=text;summaryUntil=time+seconds;
   }
   function reset(data){
+    travel();ready.fill(0);
+    for(let i=0;i<3;i++)counts[i]=data?.links?.[i]||0;
     flash.strength=0;
     time=sequence=nextBump=nextSplash=nextHeavy=summaryUntil=0;
     last=lastNote=-10;chain=peak=recover=fill=vx=vz=kick.x=kick.z=notes=0;
@@ -37,7 +39,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     labels();
   }
   function save(){
-    return {paid:[...paid],prize,mugs:mugs.map(m=>({...m}))};
+    return {links:counts.slice(),paid:[...paid],prize,mugs:mugs.map(m=>({...m}))};
   }
   function burst(kind,x,z,dx=0,dz=0){
     if(prefs.motion||!close(x,z,8))return;
@@ -145,8 +147,73 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
       return;
     }
   }
+  // These are physical contacts, separate from the automatic fusion rotation.
+  // A front visits at most three enemies. Recycled crowd slots are checked
+  // by birth time, and no damage is applied until the next simulation tick.
+  const chains=[],counts=[0,0,0],ready=[0,0,0];
+  let lastLink=-10,label='',hotspot=null;
+  function link(id,p){
+    if(!room.personality||time<ready[id]||chains.length>=3)return;
+    ready[id]=time+1.26;
+    const seen=new Map();
+    if(p.born!=null)seen.set(p,p.born);
+    chains.push({id,x:p.x,z:p.z,at:time+.09,hops:0,seen});
+    counts[id]++;
+    if(time-lastLink>=2.1){
+      label=['Ice splinters','Wired espresso','Pressure cooker'][id];
+      lastLink=time;
+    }
+    if(id===1)room.chaos?.conduct(p.x,p.z,p.x,p.z);
+    if(id===2){burst('impact',p.x,p.z);world.sound('fire',p.x,p.z,.74);}
+  }
+  function links(){
+    for(let i=chains.length-1;i>=0;i--){
+      const q=chains[i];
+      if(q.at>time)continue;
+      // Glass inflicts splash damage. Resolve it after the initiating hit
+      // so a fragile enemy cannot be paid twice by the same strike.
+      if(q.hops===0){
+        room.living?.rupture?.(q.x,q.z,2.35);
+        room.incidents?.rupture?.(q.x,q.z,2.35);
+      }
+      let target,r=q.id===2?3.35:2.85;
+      for(const b of bills){
+        if(!world.usable(b)||q.seen.has(b)&&q.seen.get(b)===b.born)continue;
+        const d=Math.hypot(q.x-b.x,q.z-b.z);
+        if(d<r&&world.visible(q.x,q.z,b.x,b.z)){r=d;target=b;}
+      }
+      if(!target){chains.splice(i,1);continue;}
+      const b=target;
+      q.seen.set(b,b.born);q.hops++;q.at=time+.16;
+      if(q.id===0){
+        if(!b.lead&&!(b.hold>0&&b.holdBorn===b.born)){
+          b.holdBorn=b.born;b.holdKind='frost';b.hold=.72;
+        }
+        burst('ice',b.x,b.z);
+      }else if(q.id===1){
+        world.arc(q.x,.28,q.z,b.x,.65,b.z,.2);
+        room.chaos?.conduct(q.x,q.z,b.x,b.z);
+      }else{
+        heat(b.x,b.z,1.16);burst('impact',b.x,b.z);
+        if(!prefs.motion)power.pulse(b.x,b.z,.98,.29,'orange',.61);
+      }
+      world.sound(['chill','zap','topple'][q.id],b.x,b.z,.34+q.hops*.09);
+      world.strike(b,2+q.hops,q.x,q.z,q.id===2?3.3:.6);
+      q.x=b.x;q.z=b.z;
+      if(q.hops===3){score('Chain reaction',q.x,q.z,2);chains.splice(i,1);}
+    }
+  }
+  function travel(){
+    chains.length=sheets.length=bursts.length=0;hotspot=null;lastLink=-10;
+    shove.clear();rest.clear();
+  }
   function hit(b,kind,dx,dz){
     if(!active()||!world.usable(b)||!close(b.x,b.z,7))return 0;
+    if(kind==='casserole'&&hero.potluck)hotspot={x:b.x,z:b.z,until:time+2.2};
+    if(kind==='joke'&&hero.punStorm&&hotspot?.until>time&&
+      Math.hypot(b.x-hotspot.x,b.z-hotspot.z)<2.55&&world.visible(b.x,b.z,hotspot.x,hotspot.z)){
+      link(2,hotspot);hotspot=null;
+    }
     if(kind==='coffee'&&hero.coldBrew&&time>=nextSplash){
       nextSplash=time+1.65;
       if(!world.hazards.some(h=>h.kind==='coffee'&&(b.x-h.x)**2+(b.z-h.z)**2<1)){
@@ -161,6 +228,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
       burst('ice',b.x,b.z,dx,dz);
       world.sound('ice',b.x,b.z);
       score('Shatter',b.x,b.z,3);
+      link(0,b);
       for(const other of bills){
         if(other===b||!world.usable(other)||(other.x-b.x)**2+(other.z-b.z)**2>1.12**2)continue;
         if(world.visible(b.x,b.z,other.x,other.z))world.strike(other,2,b.x,b.z,1.75);
@@ -182,6 +250,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
       h.charged=true;h.next=0;h.pulses=3;
       world.sound('current',h.x,h.z);
       score('Live wire',h.x,h.z,2);
+      link(1,h);
     }
   }
   function paper(x,z,copier=false){
@@ -332,7 +401,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     for(const [b,s] of shove)if(s.end<time||s.born!==b.born||!world.usable(b))shove.delete(b);
     for(const [b,r] of rest)if(r.until<time||r.born!==b.born)rest.delete(b);
     for(let i=bursts.length-1;i>=0;i--)if(time-bursts[i].start>.58)bursts.splice(i,1);
-    elemental(dt);rewards(dt);
+    elemental(dt);links();rewards(dt);
   }
   function draw(){
     if(!active()||!room.looseKit){art?.hide();return;}
@@ -345,6 +414,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     art.draw(time,bursts,sheets,mugs,world.hazards,gems);
   }
   return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,bulldoze,hit,conduct,heat,desk,paper,
+    travel,get links(){return counts;},get chainName(){return time-lastLink<1.17?label:'';},
     trail,collect,tick,draw,reset,save,toggle(){on=!on;},
     takeFill(){const play=fill;fill=0;return play&&active();}};
 }

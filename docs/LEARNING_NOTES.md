@@ -1180,3 +1180,7 @@ An attack telegraph shows where a hit will land before it happens. The clerks dr
 ## 2026-12-20 · Department Rush · 2.55.55 build 473 (Codex)
 
 Adaptive music changes with the action. The drummer plays more often as a department boss loses health, while the band keeps the same tempo. You can hear the finish coming even when six weapons are covering the health bar.
+
+## 2026-12-20 · Aftershock · 2.55.56 build 474 (Codex)
+
+A chain reaction lets one hit set up the next. Shattering one frozen enemy can freeze another in the path of your next chair. Each reaction reaches up to three distinct targets, so the same two enemies cannot keep the chain going forever.

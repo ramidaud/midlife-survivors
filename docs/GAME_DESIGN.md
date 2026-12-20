@@ -1069,3 +1069,19 @@ Department Rush is an isolated rehearsal. Standard gives 55 seconds per fight. D
 Each desk that breaks rolls a reward. Other furniture and regular breakables roll on the first break in the shift and at 32% thereafter, once per location. Among successful rolls, 8% are gold files, 40% espresso and 52% petty cash. A file gives eight percentage points of weapon damage up to 24%, then converts to coins. Espresso heals up to two points and grants two seconds of protection. Uncollected drops expire after 16 seconds. The rush sweeps remaining rewards into the next fight. Rehearsal cabinets appear near the player, take three evolved hits or open when the power trips, and demonstrate the loot in a predictable order.
 
 After 3.15 seconds or at 58% health, whichever comes first, emergency lights dim the scene and a line of sprinklers opens. The first pool sparks after one second. Electricity jumps every 0.38 seconds across touching pools with a clear line of sight. It damages enemies, leaving the player free to lure a crowd through. Reduced motion disables the directional kick, falling spray and flying fragments. The band leaves room for warnings and solo cues.
+
+## 2026-12-20 · Aftershock · 2.55.56 build 474 (Codex)
+
+At half health, the Firewall extends heat sinks and splits its beam. HR fans out paper wings and marks a dangerous ring with a safe eye. Accounting opens twin coin drums and stamps a line in four steps. The Chair deploys gilded arms, then rotates the second cross by 45 degrees. The boss gives a fresh warning at the change. Each form adds its own short phrase to the band, leaving space for solos and warnings. Rush-only base health is 325, 420, 540 and 675. Retry preserves the starting age.
+
+| Weapon pair | Chain reaction |
+| --- | --- |
+| Polar Vortex + Executive Swivel | Shatter a frozen enemy and send ice splinters into the crowd |
+| Cold Brew + Company-Wide Memo | Send electricity through spilled coffee and into sprinkler water |
+| Potluck + Pun Storm | Blast enemies back and ignite loose paperwork |
+
+These extra hits follow actual weapon contacts, independent of the automatic fusion rotation. Each pair recharges for 1.26 seconds. A chain can jump three times with a sight check at each step, dealing 3, 4 and 5 damage. The results count activations. Glass damage resolves after the initial weapon hit to prevent a duplicate payout.
+
+The rush adds two adjoining dividers per department. Glass takes seven points and each cubicle takes nine. Either can bring down its partner after 0.38 seconds. The half-health transformation starts a collapse if the route is still closed. Normal shifts keep the prior floor layout and support weapon chains breaking existing panels and glass.
+
+Phone effects step down as frame rates fall and recover in stages. Attack patterns, collisions and damage are unchanged. Mobile character loading begins within ten metres, with a six-second grace period beyond nineteen metres before disposal. Partial texture failures release their allocations and retry. Context loss pauses the shift and clears old character resources. A gesture can resume interrupted audio while respecting mute.

@@ -3438,3 +3438,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Linked the emergency lights to sprinkler lines. Overlapping water conducts in steps within line of sight.
 - Added directional recoil, a low-health drum build and a six-note finish to Office Band.
 - Passed 31 Node suites. Cleared all four bosses in standard desktop and higher difficulty portrait Chrome runs. Recorded game audio in stereo. Local build 473.
+
+## 2026-12-20 · Aftershock · 2.55.56 build 474 (Codex)
+
+- Added four animated transformations and four timed musical phrases. Each boss cancels the old attack when the new one starts.
+- Linked three weapon pairs to delayed hits. Added destructible corners in the rush and counted opened routes at clock-out.
+- Tuned phone effects and character memory. A forced graphics interruption exposed stale buffers. Released them during context loss and retested two complete runs. Fixed the rush retry age.
+- Passed 31 Node suites and checked ordinary retirement, saved contract recovery, touch input and a stereo capture. Local build 474.
