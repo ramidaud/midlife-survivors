@@ -38,6 +38,7 @@ async function advance(seconds){
   assert.equal(music.arrangement,'original');
   const songs=MUSIC.band.setlist;
   assert.ok(!requested.some(f=>Object.values(songs).some(s=>s.file===f)));
+  assert.ok(!requested.includes(MUSIC.band.afterHours.file));
   const clock=Beat.info();
   prefs.arrangement='fun';
   await advance(.5);
@@ -76,5 +77,23 @@ async function advance(seconds){
   await advance(.5);
   assert.equal(check.now,'chaos');
   assert.ok(started.at(-1).stopped,'no looping source left playing after leaving Band');
-  console.log('Three tracks, bar changes, queue replacement, original, fallback and Songs passed.');
+  offline=false;
+  MUSIC.band.setlist={rock:songs.rock,afterHours:MUSIC.band.afterHours};
+  prefs.music='band';
+  prefs.arrangement='afterHours';
+  requested.length=0;
+  const demo=start(true);
+  await advance(2.5);
+  assert.equal(demo.arrangement,'afterHours');
+  assert.equal(started.at(-1).buffer.file,MUSIC.band.afterHours.file);
+  assert.ok(!requested.includes(songs.fun.file)&&!requested.includes(songs.coffee.file));
+  const groove=Beat.info();
+  for(const id of ['rock','afterHours']){
+    prefs.arrangement=id;
+    await advance(2);
+    assert.equal(demo.arrangement,id);
+    assert.equal(started.at(-1).loopEnd,32);
+    assert.deepEqual(Beat.info(),groove);
+  }
+  console.log('Three tracks, After Hours comparison, bar changes, queue replacement, original, fallback and Songs passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

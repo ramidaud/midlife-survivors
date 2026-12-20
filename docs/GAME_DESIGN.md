@@ -914,3 +914,7 @@ Office Band plays a seven-note solo for an evolution. Evolved hits share a short
 Office Band has a choice of four rhythm sections. Original builds from office sounds as the player ages. Mandatory Fun pairs a syncopated bassline with clipped chords. Quarterly Apocalypse adds distorted power chords and organ. Existential Coffee Break has a half-time opening, electric piano and stereo synths.
 
 The three new choices share 120 BPM and A minor. Only the backing changes, with a brief fade at the next bar. The player's choices, live enemy cues, retirement ending, warnings and weapon solos carry on. The soundchecks preload all three. A regular shift loads an arrangement only when selected.
+
+## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
+
+After Hours starts the optional two-song rehearsal. Bass pickups, short electric piano chords and a horn melody carry the verse. The band rests on the last beat of bar eight, then guitar and organ enter together. The combat sounds can fill that gap. The usual three-song test keeps its numbering.

@@ -21,7 +21,15 @@
   const timingStyle=['wave','beat','snap'].includes(params.get('pack'))?params.get('pack'):OFFICE.pack.default;
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
-  if(soundcheck)prefs.arrangement='fun';
+  if(soundcheck){
+    prefs.arrangement='fun';
+    // This fresh page shares one setlist across the HUD, music player and combat mix.
+    if(params.get('set')==='afterhours'){
+      const band=window.MUSIC.band;
+      band.setlist={rock:band.setlist.rock,afterHours:band.afterHours};
+      prefs.arrangement='afterHours';
+    }
+  }
   const start=campusStart(params);
   const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review'].includes(params.get('studio')) ? params.get('studio') : null;
   if(studio==='review')Object.assign(start,{x:3.65,z:-4.45});

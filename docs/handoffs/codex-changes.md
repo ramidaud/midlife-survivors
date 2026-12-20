@@ -1242,3 +1242,9 @@ Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&v=451 or swap of
 Branch codex/office-setlist follows 6b0a5f76. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&v=452 and the field variant. Scratch, take the evolution and cash in. Use keys 1 through 3, buttons or controller shoulders. Both tests begin with Mandatory Fun. Outside the tests, switch in Settings under Office Band. The original backing stays the default.
 
 The three stereo files in assets/audio/music are original synthesized arrangements. Rebuild with dev/play-3d/tools/render-setlist.py using NumPy and ffmpeg. No runtime dependencies added. Run node dev/play-3d/tools/check-setlist.cjs to test the clock and fallback. Local comparisons in studio/office-play-review/Office Band - Setlist.wav and Office Band - Setlist Combat.wav. The latter is one field run in Chrome. Physical phone and controller checks remain open.
+
+## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
+
+Branch codex/office-after-hours follows ec15e1a1. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=afterhours&v=453. Scratch, evolve and cash in. Press 1 for Quarterly Apocalypse and 2 for After Hours. Remove set=afterhours for the usual three-song rehearsal.
+
+The reference was harachan's Paradise. All sounds in after-hours.mp3 are original synthesis. Rebuild with dev/play-3d/tools/render-setlist.py. The desktop Chrome capture is in studio/office-play-review/Office Band - After Hours Combat.wav. The pickup run can briefly cover the piano. Kept identical combat levels for comparison.

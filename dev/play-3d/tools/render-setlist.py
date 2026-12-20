@@ -1,5 +1,5 @@
-"""Three original 16-bar Office Band arrangements. Offline only: NumPy + ffmpeg.
-Time in sixteenths, pitch in MIDI. All three share the live 120 bpm A minor clock.
+"""Original 16-bar Office Band arrangements. Offline only: NumPy + ffmpeg.
+Time in sixteenths, pitch in MIDI. All arrangements share the live 120 bpm A minor clock.
 Wrap notes and room reflections around the loop so the downbeat has a natural tail.
 """
 from pathlib import Path
@@ -208,10 +208,100 @@ def coffee(b):
         play(at+i+3,n,d,.057,'lead',.62,.07)
         if 8<=b<15:play(at+i,n-12,d,.154,'lead',-.41,-.09)
 
+def after_hours(b):
+    # A short piano answer to the distorted octave riff. The rhythm section
+    # anticipates each chord change. Beat four of the eighth bar is silent.
+    at = b*16
+    chorus = 8 <= b < 14
+    turn = b in (7,15)
+    stop = 12 if b==7 else 16
+    changes = [
+        (33,[55,59,60,64]), (38,[60,64,65,69]), (31,[59,62,64,69]), (36,[55,59,62,64]),
+        (29,[57,60,64,67]), (40,[55,59,62,67]), (38,[53,57,60,64]), (40,[56,59,62,65]),
+        (29,[57,60,64,67]), (31,[55,59,62,64]), (40,[55,59,62,67]), (33,[55,59,60,64]),
+        (38,[53,57,60,64]), (31,[55,59,64,69]), (36,[55,59,62,64]), (40,[56,59,62,65])
+    ]
+    bass, chord = changes[b]
+    next_bass = changes[(b+1)%16][0]
+    # Behind-the-beat snare, short ghost notes, shaker and an open hat on the pickup.
+    for i in ([0,3,6,10,14] if chorus else [0,6,9,14] if b%2 else [0,3,7,10]):
+        if i < stop: drum(at+i,'k',.94 if not i%4 else .71)
+    for i in (4,12):
+        if i < stop: drum(at+i+.07,'s',.66)
+    for i in (3,7,11):
+        drum(at+i+.08,'s',.12)
+    for i in range(stop):
+        off = (i%2)*.06
+        drum(at+i+off,'o' if i==14 and b%2 else 'h',[.33,.13,.45,.19][i%4],-.32)
+        if i%2:
+            t=time(.077)
+            put(at+i+.08,noise(t,6200,12800)*sin(pi*t/.077)**3,.061,.55)
+    if b in (0,8,12): drum(at,'c',.31,.5)
+    if b in (3,7,11,15):
+        for j in range(3):
+            drum(at+stop-3+j,'t',.32+.135*j,.4*j-.4)
+
+    # Fingerstyle bass with octave jumps and a chromatic pickup into the next root.
+    pattern = [(0,0,2.6),(3,7,.75),(5,12,.9),(6,12,1.6),(9,7,.8),(10,0,2.8)]
+    if b%2: pattern = [(0,0,3.4),(4,7,.65),(6,12,2.5),(9,10,.8),(11,7,1.8)]
+    for i,n,d in pattern:
+        if n==10 and bass==36: n=11
+        pitch=bass+n
+        if pitch>51: pitch-=12
+        play(at+i,pitch,min(d,stop-i-.2),.57 if not n else .43,'bass')
+    if not turn:
+        play(at+14,next_bass-1,.75,.33,'bass')
+        play(at+15,next_bass,.87,.44,'bass')
+
+    # Hammer and tine, with the guitar on the other side of the stereo image.
+    for i,d in ([(0,2.4),(5,.82),(7,1.38),(12,1.6)] if b%2 else [(0,1.4),(3,.98),(6,2.6),(11,.93),(14,1.1)]):
+        if i>=stop: continue
+        for j,n in enumerate(chord):
+            play(at+i,n,d,.134,'tine',-.24,lag=.004*j)
+            play(at+i,n,d,.074,'chop',-.28,.035,.004*j)
+    for i in ([2,6,10,13] if b%2 else [2,5,9,13,15]):
+        if i>=stop: continue
+        for j,n in enumerate(chord[1:]):
+            play(at+i+.05,n+12,.75,.132,'chop',.55,lag=.006*j)
+    if chorus or b in (2,3):
+        for j,n in enumerate(chord):
+            play(at,n,12,.083,'pad',.52*(-1)**j)
+
+    # The heavy guitar answers the piano, then takes the downbeat in the second half.
+    root=bass+12 if bass<38 else bass
+    if chorus:
+        guitar(at,root,2.8,.197)
+        guitar(at+6,root,1.67,.16)
+        guitar(at+10,root+7,1.25,.115,True)
+    elif b not in (4,5,6,7):
+        guitar(at+6,root,1.4,.138)
+        guitar(at+10,root,1.3,.122,True)
+    if turn:
+        guitar(at+8,root,2.6,.22)
+        if b==15: guitar(at+13,root+7,1.4,.184)
+    phrases = [
+        [(1,76,2),(4,72,1.4),(6,71,2.7),(10,69,2.7)],
+        [(0,65,1.7),(3,69,1.5),(6,72,4.2),(13,69,1.8)],
+        [(0,67,2.3),(4,64,1.6),(7,62,2.1),(10,64,3.9)],
+        [(2,67,1.6),(5,71,2.6),(9,72,4.8)],
+        [(1,69,2),(4,72,1.3),(6,76,4.1),(12,74,2)],
+        [(0,71,3.6),(5,67,1.8),(9,64,3.2)],
+        [(2,65,1.45),(5,69,2.7),(9,72,1.65),(12,74,2.7)],
+        [(0,71,3),(4,68,1.35),(6,65,1.5),(8,64,2.25)]
+    ]
+    for i,n,d in phrases[b%8]:
+        if b in (4,5,14): continue
+        play(at+i,n,d,.187,'horn',.1,.015)
+        play(at+i,n+12,d,.067,'tine',.36)
+        if chorus: play(at+i,n-12,d,.137,'organ',-.34,-.035)
+        if i+d+3<stop:
+            play(at+i+3,n,d,.041,'horn',-.55)
+
+
 def render(name, feel, arrange):
     mix.fill(0)
     for b in range(16):
-        kit(b,feel)
+        if feel: kit(b,feel)
         arrange(b)
     # Short stereo room. Circular convolution preserves the downbeat at the seam.
     dry=mix.copy()
@@ -233,3 +323,5 @@ if __name__=='__main__':
     render('mandatory-fun','funk',fun)
     render('quarterly-apocalypse','rock',apocalypse)
     render('existential-coffee-break','dream',coffee)
+    rng = np.random.default_rng(453)
+    render("after-hours",None,after_hours)

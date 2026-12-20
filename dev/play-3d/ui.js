@@ -516,7 +516,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d','i','j','k','l'].includes(k)){keys.add(k);e.preventDefault();}
       if(k==='c'&&!e.repeat)toggleCamera();
-      if(!setlist.hidden&&/^[123]$/.test(k)&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)selectSong(ids[Number(k)-1]);
+      if(!setlist.hidden&&/^[1-9]$/.test(k)&&ids[Number(k)-1]&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)selectSong(ids[Number(k)-1]);
       if(k==='f'&&!compare.hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)flipMix();
       return;
     }

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.34",
-  displayVersion: "V. 2.55.34",
+  version: "2.55.35",
+  displayVersion: "V. 2.55.35",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 452,
+  build: 453,
   changelog: [
+    {
+      ver: "V. 2.55.35", date: "Dec 19, 2026", title: "After Hours", where: "3D soundcheck",
+      teaser: "The office band missed the last train.",
+      highlights: ["In the After Hours rehearsal, switch between Quarterly Apocalypse and a new city-pop take while all six weapons keep firing."]
+    },
     {
       ver: "V. 2.55.34", date: "Dec 19, 2026", title: "Office Band Takes Requests", where: "3D office",
       teaser: "The band booked three gigs in the same conference room.",

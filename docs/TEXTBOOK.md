@@ -2810,3 +2810,7 @@ Scratch the bonus, choose the evolution, then cash in. Tap a number or press a n
 | 3 | Existential Coffee Break | Electric piano and a half-time beat |
 
 The shoulder buttons cycle between songs. The fight keeps running through each switch.
+
+## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
+
+Add `&set=afterhours` to either six-weapon soundcheck. In this comparison only, 1 plays Quarterly Apocalypse and 2 plays After Hours. Give the new tune eight bars to hear the gap before the guitar comes back. Listen for which combat sounds get through that gap.
