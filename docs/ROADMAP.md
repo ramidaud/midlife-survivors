@@ -653,3 +653,8 @@ Performance Review has his new model. Your New Boss is next in the bullpen.
 
 - [x] Start new 3D shifts with Office Band, honor saved music choices and give each Office enemy and boss a part.
 - [ ] Check the band and combat balance on a real phone at the next audio milestone.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+- [x] Add musical attack warnings for the six 3D bosses, a shield break response, weapon rank feedback and a crowd arrangement for Office Band.
+- [ ] Listen through a physical phone speaker at the next milestone. Check that the warning, shield break and HP loss are distinguishable.

@@ -191,6 +191,7 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 .slots:empty{display:none}
 .slot{display:grid;place-items:center;color:var(--ms-paper)}
 .slot svg{width:100%;height:100%}
+.slot.peak,.slot.peak small{color:var(--ms-accent);border-color:var(--ms-accent)}
 #levelup{background:linear-gradient(transparent,var(--ms-scrim) 55%)}
 .lv-head{margin-bottom:var(--ms-space-2);padding:var(--ms-space-2)}
 .lv-head h2{margin:0}

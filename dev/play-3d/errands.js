@@ -46,6 +46,7 @@ window.createTaskBits = function(room) {
   room.scene.add(mesh);
   const bits = [], spare = Array.from({length: cap}, () => ({})), dummy = new T.Object3D(), tint = new T.Color();
   const looks = {
+    ribbon: {color: 0xffbd63, size:[.16,.05,.075], gravity:12, drag:1.5, life:.42},
     spark:  {color: OFFICE.pack?.spark??P.water, size: [.085,.085,.085], gravity: 10, drag: 3, life: .24},
     paper:  {color: P.paper, size: [.22, .012, .3], gravity: 2.2, drag: 2.4, life: 1.6},
     drop:   {color: P.water, size: [.05, .07, .05], gravity: 9, drag: 0, life: .9},
@@ -62,7 +63,10 @@ window.createTaskBits = function(room) {
     if (!b) return;
     const L = looks[kind];
     b.kind = kind; b.x = x; b.y = y; b.z = z; b.vx = vx; b.vy = vy; b.vz = vz;
-    b.age = 0; b.life = L.life; b.spin = (Math.random() - .5) * 6; b.yaw = yaw || Math.random() * 6.3;
+    b.age = 0; b.life = L.life;
+    // Cosmetic bursts must not change the next card deal.
+    if(kind==='ribbon'){b.spin=8;b.yaw=yaw;}
+    else {b.spin=(Math.random()-.5)*6;b.yaw=yaw||Math.random()*6.3;}
     bits.push(b);
   }
   function tick(dt) {
@@ -81,7 +85,7 @@ window.createTaskBits = function(room) {
     for (const b of bits) {
       const L = looks[b.kind], fade = Math.min(1, (b.life - b.age) / .25, b.age / .06 + .3);
       dummy.position.set(b.x, b.y, b.z);
-      dummy.rotation.set(b.kind === 'paper' || b.kind === 'leaf' ? b.age * b.spin * .3 : 0, b.yaw + b.age * b.spin, 0);
+      dummy.rotation.set(b.kind === 'paper' || b.kind === 'leaf' || b.kind === 'ribbon' ? b.age * b.spin * .3 : 0, b.yaw + b.age * b.spin, 0);
       dummy.scale.set(L.size[0] * fade, L.size[1] * fade, L.size[2] * fade);
       dummy.updateMatrix(); mesh.setMatrixAt(n, dummy.matrix);
       mesh.setColorAt(n++, tint.setHex(L.color));

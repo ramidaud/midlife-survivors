@@ -1076,3 +1076,7 @@ Ducking means lowering background audio for a moment to make an important sound 
 ## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
 
 Adaptive music responds to what happens in play. All the parts share a beat and a scale, so a new enemy can join mid-song. Ten Bills share one part. When the last Bill disappears, its last note tells you the room has changed.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+A telegraph is an advance warning of an attack. Four stamp sounds tell you that the Performance Review has locked in his charge. The stamps follow the animation, so they slow down when PTO Day slows the room. That keeps what you see and hear in agreement.

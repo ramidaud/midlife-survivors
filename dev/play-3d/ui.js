@@ -107,8 +107,8 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function slots(){
     const {levels,passives}=deck?.loadout()||{levels:{coffee:1},passives:[]};
     function slot(k,name,path){
-      const lv=levels[k]||1,label=name+' · Level '+lv;
-      return '<span class="slot" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+lv+'</small></span>';
+      const peak=deck?.maxed(k),lv=levels[k]||1,label=name+' · Level '+lv+(peak?' · Max rank reached':'');
+      return '<span class="slot'+(peak?' peak':'')+'" data-weapon="'+k+'" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+lv+'</small></span>';
     }
     const active=weapons.filter(([k])=>k==='coffee'||hero[k]).map(args=>slot(...args)).join('');
     const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');

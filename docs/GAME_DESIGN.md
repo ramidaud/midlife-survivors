@@ -894,3 +894,11 @@ The new 3D mix gives Coffee a splash, impacts a tap and groups of defeated enemi
 ## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
 
 Each live enemy type adds a short rhythm to the 120 BPM Office Band. The last of its kind plays a sign-off. Only one arrival or exit accent plays per sixteenth and a mass clear has a quarter of a second to finish its accents. A boss softens the backing groove and takes over the melody for a two-bar loop. Defeat gets a short ending. At retirement the rhythm section fades and the Gold Watch rings alone. The title keeps its song. Settings still offers Songs, and saved music choices win.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+Attack warnings follow the same windups as the floor marks. The conga rhythm follows the Holiday Party shield. When it breaks, a rising phrase signals the opening. Boss warnings and weapon phrases work with Songs too.
+
+Each of the 13 weapons plays two notes on unlock or rank-up. The last rank of an upgrade track plays five notes with harmony, marks the HUD icon and adds weight to subsequent contacts. Coffee has three separate tracks. This is audiovisual feedback on existing 3D ranks. Separate 2D evolution cards and their stat changes are still outside the 3D deck.
+
+Office Band adds offbeat percussion at eight enemies, then kick and paper accents at 20. After a drop of at least eight and 45% of the crowd, or any drop of 20, within one second, the backing falls to 24% for three beats. Boss cues keep priority.

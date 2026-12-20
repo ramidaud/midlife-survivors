@@ -1224,3 +1224,9 @@ Branch codex/office-combat-audio. No changes to combat balance. Use node dev/pla
 Local branch codex/office-enemy-band builds on the combat mix in 006a2f24. Try dev/play-3d/?nostats=1&save=fresh&title=0&age=51.98 and move to unlock audio. Use Settings to change music. F in the comparison build still affects combat only. The title song stays in place.
 
 Run node dev/play-3d/tools/check-enemy-band.cjs for the roster, timing, exits and 300 Bills. Listen to studio/office-play-review/Office Band - Meet the Cast.wav for 12 seconds of minor enemies and six seconds per boss in arrival order. This is a local render of the live score. No new sound files to ship.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+Local branch codex/office-encore follows cfef397a. Try dev/play-3d/?nostats=1&save=fresh&title=0&give=darkRoast:3&gift=1&boss=holidayParty&v=450. Scratch, pick Dark Roast, then cash in. Use node dev/play-3d/tools/check-encore.cjs and check-enemy-band.cjs for the cues. No save format or combat balance changes. This uses final ranks for audiovisual milestones. It does not port the separate 2D evolution system.
+
+Local listening reel in studio/office-play-review/Office Band - Combat Encore.wav. At 0 seconds, Dark Roast and the Holiday Party. At 8 seconds, the Review. At 13 seconds, the Watch. At 18 seconds, the crowd and PTO exit. Captured in Chrome with staged waves, extra test health and a shortened retirement for the Watch. Fresh saves and stats off.

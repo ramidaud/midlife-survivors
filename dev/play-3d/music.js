@@ -52,7 +52,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[]}){
       g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(M.band.vol??.5,at+Math.max(.02,fade));
       Beat.set(at,M.band.bpm,M.band.key);
       return {name,segs:[{s:{stop(){}},g}],nextAt:Infinity,began:at,step:0,liveStep:0,t0:at,groove,
-        enemies:createEnemyBand(c,g,M.band,buf.band,hit)};
+        mix:{},enemies:createEnemyBand(c,g,M.band,buf.band,hit)};
     }
     const t=M.tracks[name],sg=seg(c,name,at,fade,offset);
     if(t.bpm)Beat.set(at-offset+t.beat0,t.bpm,t.key);
@@ -77,6 +77,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[]}){
     const s=ui.screen,v=effects.voice;
     let level=document.hidden?0:(s==='run'||s==='title')?1:M.pauseLevel;
     if(c.currentTime<duckUntil)level=Math.min(level,M.stingDuck);
+    if(effects.encore?.ducking)level=Math.min(level,.55);
     const vd=Math.min(level,M.voiceDuck??.4);
     if(v&&c.currentTime>=v.from&&c.currentTime<v.until)level=vd;   // a Dad Joke is being told: dip under it
     master.gain.setTargetAtTime(level,c.currentTime,.15);
@@ -151,15 +152,18 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[]}){
     }
     while(cur.t0+cur.liveStep*st<now+.095){
       const n=cur.liveStep++,when=cur.t0+n*st,retired=run.age>=run.endAge;
-      const solo=ui.screen==='run'&&!document.hidden&&cur.enemies(n,when,bills,retired);
-      const level=retired ? 0 : solo ? .76 : 1;
+      const live=ui.screen==='run'&&!document.hidden;
+      cur.mix.warning=live&&effects.encore?.warning;
+      const solo=live&&cur.enemies(n,when,bills,retired,cur.mix);
+      const quiet=live&&cur.mix.quiet;
+      const level=retired ? 0 : quiet ? .24 : solo ? .76 : 1;
       if(level!==cur.level){
         cur.groove.gain.setTargetAtTime(level,when,.06);
         cur.level=level;
       }
       // At 60, the house melody hands its spot to the boss. At five the clock rings alone.
       const d=B.melody[n%16];
-      if(!solo&&run.age>=B.ages.melody&&d>=0)hit(c,cur.groove,buf.band.chime,when,rate(B.roots.chime,B.key[d]+12),.22,.3);
+      if(!solo&&!quiet&&run.age>=B.ages.melody&&d>=0)hit(c,cur.groove,buf.band.chime,when,rate(B.roots.chime,B.key[d]+12),.22,.3);
     }
   },25);
   effects.onVoice=tick;   // a Dad Joke was just booked: dip the music in time for it

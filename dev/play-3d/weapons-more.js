@@ -170,7 +170,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       o.age+=dt; if (o.age>=h.casLife) {o.on=false;continue;}
       const r=h.casRadius/px;
       if ((h.x-o.x)**2+(h.z-o.z)**2<=r*r) inBowl=true;
-      if ((o.tick-=dt)<=0) {o.tick+=L.casserole.tick/1000; near(o.x,o.z,r,(b,dx,dz)=>hit(b,'more',h.casDamage,dx*.2,dz*.2,'no'));}
+      if ((o.tick-=dt)<=0) {o.tick+=L.casserole.tick/1000; near(o.x,o.z,r,(b,dx,dz)=>hit(b,'casserole',h.casDamage,dx*.2,dz*.2,'no'));}
     }
     if (inBowl && h.hp<(h.maxHp||OFFICE.player.hp)) {
       if ((heal+=dt)>=L.casserole.healEvery/1000) {heal=0;h.hp=Math.min(h.maxHp||OFFICE.player.hp,h.hp+Math.round(L.casserole.heal*(h.foodMult||1)));effects.ding();}
@@ -196,7 +196,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       c.x+=c.dx*step;c.z+=c.dz*step;
       near(c.x,c.z,L.chair.radius/px,b=>{
         const id=b.weaponSlot; if (c.hit[id]===b.born) return;
-        c.hit[id]=b.born; hit(b,'more',h.chairDamage,c.dx,c.dz,'remote');
+        c.hit[id]=b.born; hit(b,'chair',h.chairDamage,c.dx,c.dz,'remote');
       });
     }
 
@@ -207,7 +207,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       for (let k=0;k<h.replyChains&&cur;k++) {
         seen.add(cur); zap(fx,fz,cur.x,cur.z,k*.06);
         const dx=cur.x-fx,dz=cur.z-fz,d=Math.hypot(dx,dz)||1;
-        hit(cur,'more',h.replyDamage,dx/d,dz/d,'cell');
+        hit(cur,'replyAll',h.replyDamage,dx/d,dz/d,'cell');
         fx=cur.x;fz=cur.z;
         let next=null,best=jump*jump;
         for (const b of bills) {
@@ -220,7 +220,12 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     }
 
     // Out-of-Office: the slow field follows Artie
-    if (h.ooo) near(h.x,h.z,h.oooRadius/px,b=>{b.slow=boss(b)?Math.max(h.oooSlow,.8):h.oooSlow;b.slowBorn=b.born;b.slowT=.12;});
+    if (h.ooo) near(h.x,h.z,h.oooRadius/px,b=>{
+      // A slow field makes contact only on entry, never once per frame.
+      if(!(b.slowT>0&&b.slowBorn===b.born)&&effects.encore?.impact('ooo',b.x,b.z))
+        effects.combat?.impact('ooo',true);
+      b.slow=boss(b)?Math.max(h.oooSlow,.8):h.oooSlow;b.slowBorn=b.born;b.slowT=.12;
+    });
 
     // Sticky Notes
     if (h.sticky && (sticky-=dt)<=0) {
@@ -240,7 +245,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
         near(n.x,n.z,22/px,b=>{if(n.armed<0){n.armed=h.stickyMs/1000;hold(b,h.stickyMs/1000,'note');}});
       } else if ((n.armed-=dt)<=0) {
         n.on=false; blast(POP,popR,n.x,n.z);
-        near(n.x,n.z,popR,(b,dx,dz)=>hit(b,'more',h.stickyDamage,dx,dz,'no'));
+        near(n.x,n.z,popR,(b,dx,dz)=>hit(b,'sticky',h.stickyDamage,dx,dz,'no'));
       }
     }
 
@@ -248,7 +253,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     if (h.thermo && (thermo-=dt)<=0) {
       thermo+=h.thermoMs*h.cd/1000;
       const r=h.thermoRadius/px; blast(FROST,r);
-      near(h.x,h.z,r,(b,dx,dz)=>{hold(b,h.thermoFreezeMs/1000,'frost');hit(b,'more',h.thermoDamage,dx*.1,dz*.1,'no');});
+      near(h.x,h.z,r,(b,dx,dz)=>{hold(b,h.thermoFreezeMs/1000,'frost');hit(b,'thermo',h.thermoDamage,dx*.1,dz*.1,'no');});
     }
   }
   // Headphones: called by play.js before a hit lands. True means the bubble ate it.
@@ -256,7 +261,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     if (!h.phones || !h.phonesReady) return false;
     h.phonesReady=false; phonesWait=h.phonesMs*h.cd/1000;
     const r=h.phonesPopRadius/px; blast(BUBBLE,r);
-    near(h.x,h.z,r,(b,dx,dz)=>hit(b,'more',h.phonesPopDamage,dx,dz,'no'));
+    near(h.x,h.z,r,(b,dx,dz)=>hit(b,'phones',h.phonesPopDamage,dx,dz,'no'));
     return true;
   }
   function draw(){

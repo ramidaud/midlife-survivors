@@ -211,6 +211,22 @@ window.createDeck=function(hero,params,meta) {
   }
   const track=c=>c.needs||Object.keys(weapons).find(k=>weapons[k]===c)||
     (passives.includes(c)?c.id:'coffee');
+  // Only a player choice makes music. Rebuilding a save or equipping a
+  // starting loadout silently restores the same final-rank impact effects.
+  const tracks=new Map();
+  for(const c of pool)if(c.max>1&&!passives.includes(c)){
+    const k=track(c);
+    if(!tracks.has(k))tracks.set(k,[]);
+    tracks.get(k).push(c);
+  }
+  const maxed=k=>tracks.get(k)?.some(c=>ranks[c.id]===c.max)||false;
+  let onUpgrade;
+  function choose(c){
+    if(!c.id)return c.apply();
+    if(!eligible(c))return;
+    take(c);
+    if(!passives.includes(c))onUpgrade?.(track(c),c.max>1&&ranks[c.id]===c.max);
+  }
   function loadout(){
     const levels={coffee:1};
     for(const c of pool)if(ranks[c.id]){
@@ -219,5 +235,5 @@ window.createDeck=function(hero,params,meta) {
     }
     return {levels,passives:passives.filter(c=>ranks[c.id])};
   }
-  return {loadout,iconAt:i=>track(picks[i]),bonusChoices,redeem:c=>c.id?take(c):c.apply(),save,restore,validRanks,clearPicks(){picks.length=0;},deal,give,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
+  return {loadout,maxed,listen(fn){onUpgrade=fn;},iconAt:i=>track(picks[i]),bonusChoices,redeem:choose,save,restore,validRanks,clearPicks(){picks.length=0;},deal,give,pick:i=>choose(picks[i])};
 };

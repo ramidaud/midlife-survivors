@@ -442,6 +442,7 @@
     saves.start(saved);
     style.begin();
     bosses.begin(!!saved);
+    deck.listen(effects.encore.upgrade);
     if(saved){
       elapsed=run.seconds;
       weapons.reset();rig.tick(hero,0,false);aim(10);
@@ -460,6 +461,7 @@
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
   // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.
   const bits=createTaskBits(room);
+  effects.encore=createOfficeEncore({hero,bosses,power,bits,effects,prefs,getDeck:()=>deck});
   const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:studio==='review'||!!test||preview||params.get('diag')==='1',
     reward(e,prop,P){
       const spot={x:hero.x,z:hero.z,t:mix.gem};
@@ -788,7 +790,7 @@
     if (run.tick(activeSeconds,spawnBill)) {if (!bosses.clockOut(dt)) showChoices(true); return;} // the Watch stops at 5:00 first
     loot.tick(activeSeconds);
     if(!ui.running)return;
-    cart?.tick(dt);interns.tick(dt);lounge.tick(dt);tickTreat(hero,dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); combat(dt);
+    cart?.tick(dt);interns.tick(dt);lounge.tick(dt);tickTreat(hero,dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); effects.encore.tick(); combat(dt);
     // In the mixed stress test replace dashes that leave the camera, so
     // offscreen phones cannot quietly thin out the benchmark.
     if (stressPhones) {
@@ -825,7 +827,7 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset();lounge.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.combat?.reset(); effects.tick(10);
+    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset();lounge.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.combat?.reset(); effects.encore.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.

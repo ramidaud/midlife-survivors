@@ -90,14 +90,21 @@ window.createCombatAudio = function(ac, output, prefs) {
     bend(room,t,270,735,.055,.067);
     bend(room,t+.022,460,190,.032,.065);
   }
-  function impact(kind) {
+  function impact(kind,peak=false) {
     if (!enabled()) return;
     const t=book('hit',.095);
     if (t==null) return;
+    if(peak)bend(room,t,185,68,.105,.13);
     const clip=samples.hit?.[0];
     const rate=kind==='cell'?1.24:kind==='remote' ? .82 : kind==='coffee' ? 1.04 : .94;
     if (clip) play(clip,room,t,files.hit.vol,rate);
     else bend(room,t,360,90,.09,.07);
+  }
+  // The Review's double clack is a gameplay warning, in either combat mix.
+  function stamp(t){
+    const tap=samples.hit?.[0],paper=samples.billPaid?.[0];
+    if(tap)play(tap,room,t,.24,.76);
+    if(paper)play(paper,room,t+.018,.13,2.15);
   }
   function tear(count) {
     const clip=samples.billPaid?.[0];
@@ -135,5 +142,5 @@ window.createCombatAudio = function(ac, output, prefs) {
     for (const key in next) {delete next[key];delete last[key];}
     lastVoice=previousGem=-Infinity;
   }
-  return {room,hurt,shot,impact,tear,collect,reset};
+  return {room,hurt,shot,impact,stamp,tear,collect,reset};
 };

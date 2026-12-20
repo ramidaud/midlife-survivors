@@ -3269,3 +3269,9 @@ The Tripo actor replaces the lobby stand-in. Phone and High share the grip, faci
 - Made Office Band the default for 3D shifts. Added 11 regular and party parts, five studio guest parts and six boss themes with endings. No changes to enemy behavior.
 - All 15 Office checks passed. Tested mute, the Songs switch and the separate combat mix in Chrome at five sizes. Listened to the band render and live Performance Review, Holiday Party and Gold Watch captures. Used extra health and shortened retirement in a temporary test to catch clock-out.
 - With 300 enemies over 45 frames, median draw calls and JS time were 39 and 1.7 ms at 390 × 844, 43 and 1.6 ms at 1280 × 800. Headless Chrome with a simulated controller. Physical phone listening remains open.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+- Added warnings for all six bosses and a four-note shield break. Recorded live windups and listened to the mix. A staged PTO clear took 31 enemies to six and gave exactly 12 quiet sixteenths.
+- Added musical and visual responses to weapon picks from promotions and gifts. The highest rank uses the existing ring and particle pools. The strength of a hit in the simulation is unchanged.
+- Tested default music, Songs, mute, combat mix, simulated touch and controller in local Chrome. With 300 enemies, 45 frames at 390 × 844 had median 39 draws and 1.5 ms JS. At 1280 × 800, 43 draws and 1.6 ms. Physical testing is pending.

@@ -80,22 +80,53 @@ window.createEnemyBand=function(c,out,B,samples,hit){
   let lead=null,start=0,ending=false;
   let active=new Set(),live=new Set();
   const cues=new Map();
+  // One second of live headcounts. A fast clear leaves three beats of space,
+  // then the office picks up again. A steady crowd can never stack more drums.
+  const counts=new Uint16Array(8);
+  let last=-1,quietUntil=-1,energy=0;
+  function rhythm(n,count){
+    if(n!==last+1){counts.fill(0);quietUntil=-1;energy=0;}
+    last=n;
+    const high=Math.max(...counts);
+    counts[n%8]=count;
+    if(high-count>=8 && (count<=high*.55||high-count>=20)){
+      quietUntil=n+12;counts.fill(0);
+    }
+    // Different entry and exit counts avoid chatter near a threshold.
+    if(count>=20)energy=2;
+    else if(count<6)energy=0;
+    else if((count>=8&&energy===0)||(count<16&&energy===2))energy=1;
+  }
   // Return true while the lead needs space in the house arrangement.
-  return function step(n,t,bills,retired){
+  return function step(n,t,bills,retired,mix={}){
     live.clear();
-    let boss=null;
+    let boss=null,count=0,shield=false;
     for(const b of bills){
       if(b.dying||retired)continue;
-      if(b.isBoss){if(leads[b.kind])boss=b.kind;}
-      else if(parts[b.kind])live.add(b.kind);
+      if(b.isBoss){
+        if(leads[b.kind])boss=b.kind;
+        if(b.kind==='holidayParty')shield=!!b.guard;
+      }else if(parts[b.kind]){live.add(b.kind);count++;}
     }
+    rhythm(n,count);
+    mix.quiet=n<quietUntil&&!retired;
+    if(boss==='holidayParty'&&!shield)live.delete('partyGuest');
     if(boss && (boss!==lead||ending)){
       lead=boss;ending=false;start=n;
     }else if(!boss && lead && !ending){
       ending=true;start=n;
     }
     if(ending && n-start>8){lead=null;ending=false;}
-    if(lead){
+    const s=n%16;
+    if(!mix.warning&&!mix.quiet&&!retired){
+      // Offbeat shaker, then a syncopated desk kick. Leave the lead room.
+      const v=lead ? .55 : 1;
+      if(energy>=1&&s%4===2)accent('hats',s===6?9:7,t,.21*v);
+      if(energy===2&&(s===3||s===11||s===14))accent('kick',0,t,.38*v);
+      if(energy===2&&(s===5||s===13))accent('snare',0,t,.19*v);
+      if(shield&&(s===0||s===3||s===10||s===12))play('drop',s===3||s===12?2:-2,t,.14);
+    }
+    if(lead&&(!mix.warning||ending)){
       const [voice,sample,riff,finish]=leads[lead],s=(n-start)%32;
       const note=(ending?finish:riff)[s];
       if(note!=null){
@@ -110,8 +141,8 @@ window.createEnemyBand=function(c,out,B,samples,hit){
     for(const k of active)if(!live.has(k))cues.set(k,n);
     [active,live]=[live,active];
     if(retired){cues.clear();return true;}
+    if(mix.quiet||mix.warning){cues.clear();return !!lead;}
     const level=.16*(lead ? .52 : 1)/Math.sqrt(Math.max(1,active.size/2));
-    const s=n%16;
     for(const k of active){
       const [voice,a,p,b,q]=parts[k];
       if(s!==a&&s!==b)continue;

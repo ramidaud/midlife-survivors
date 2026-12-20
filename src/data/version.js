@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.31",
-  displayVersion: "V. 2.55.31",
+  version: "2.55.32",
+  displayVersion: "V. 2.55.32",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 449,
+  build: 450,
   changelog: [
+    {
+      ver: "V. 2.55.32", date: "Dec 19, 2026", title: "Listen for the Stamp", where: "3D office",
+      teaser: "Four stamps. One angry evaluator. Sidestep.",
+      highlights: ["Hear the bosses wind up, break the Holiday Party’s rhythm and earn a solo when a weapon reaches its last rank. Office Band picks up in a crowd and takes a breath after a big clear."]
+    },
     {
       ver: "V. 2.55.31", date: "Dec 19, 2026", title: "Battle of the Office Bands", where: "3D office",
       teaser: "The Bills brought instruments.",

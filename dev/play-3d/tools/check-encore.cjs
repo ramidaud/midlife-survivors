@@ -1,0 +1,74 @@
+// Exercise the real 3D deck, upgrade cues, boss warnings and motion/mute settings.
+const assert=require('node:assert/strict');
+global.window=global;
+global.document={hidden:false,querySelector:()=>null};
+for(const file of ['../../../src/data/music','../../../src/beat','../data','../cards','../encore'])require(file);
+const B=MUSIC.band;
+Beat.set(0,B.bpm,B.key);
+const notes=[],rings=[],bits=[],stamps=[];
+const param=()=>({setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(v){this.v=v;}});
+const ac={state:'running',currentTime:0,createGain:()=>({gain:param(),connect(){}}),
+  createOscillator:()=>({frequency:param(),connect(g){return g;},stop(){},start(t){notes.push([t,this.frequency.v]);}})};
+const effects={ac,combat:{room:{},stamp(t){stamps.push(t);}},fragment(){}};
+const prefs={sound:true,motion:false},hero={clock:1,interval:650,damage:1},bosses={};
+let deck;
+const encore=createOfficeEncore({hero,bosses,prefs,effects,getDeck:()=>deck,
+  power:{pulse(...p){rings.push(p);}},bits:{emit(...p){bits.push(p);}}});
+function play(){
+  for(let i=0;i<60;i++){encore.tick();ac.currentTime+=1/60;}
+}
+const weapons=['coffee','dadJoke','wordNo','remote','spreadsheet','podcast','casserole','phones','chair','replyAll','ooo','sticky','thermo'];
+const riffs=new Set();
+for(const key of weapons){
+  notes.length=rings.length=bits.length=0;
+  encore.reset();
+  // A real gift card takes the last rank of this weapon.
+  const give=key==='coffee'?'darkRoast:3':key+':4';
+  deck=createDeck({interval:650,damage:1},new URLSearchParams({give}));
+  const card=deck.bonusChoices().find(c=>key==='coffee'?c.id==='darkRoast':c.needs===key);
+  assert.ok(card,key);
+  deck.listen(encore.upgrade);
+  assert.equal(deck.maxed(key),false);
+  deck.redeem(card);play();
+  assert.equal(deck.maxed(key),true);
+  assert.equal(notes.length,10,key);
+  assert.equal(rings.length,2);
+  assert.equal(bits.length,12);
+  riffs.add(notes.map(n=>n[1]).join(','));
+  const save={};deck.save(save,false);
+  deck=createDeck({},new URLSearchParams());
+  deck.restore(save);
+  assert.equal(deck.maxed(key),true);
+  for(let i=0;i<300;i++)assert.ok(encore.impact(key,1,2));
+  assert.equal(rings.length,3,'one contact pulse for an entire volley');
+}
+assert.equal(riffs.size,weapons.length);
+notes.length=0;
+bosses.active='performanceReview';
+bosses.telegraph={state:'telegraph',t:0,dur:.65};
+for(let i=0;i<40;i++){
+  bosses.telegraph.t=i/60;encore.tick();ac.currentTime+=1/60;
+}
+assert.equal(stamps.length,4);
+assert.equal(notes.length,8);
+notes.length=0;
+bosses.active='goldWatch';
+bosses.telegraph={state:'telegraph',kind:'minuteHand',t:0,dur:.8};
+for(let i=0;i<48;i++){
+  bosses.telegraph.t=i/60;encore.tick();ac.currentTime+=1/60;
+}
+assert.equal(notes.length,10);
+assert.ok(notes[8][0]-notes[6][0]<notes[2][0]-notes[0][0]);
+notes.length=0;
+Object.assign(bosses,{active:'holidayParty',boss:{},style:{shielded:true},telegraph:null});
+play();bosses.style.shielded=false;play();play();
+assert.equal(notes.length,8,'one four-note response when the shield breaks');
+notes.length=rings.length=bits.length=0;
+prefs.motion=true;prefs.sound=false;
+encore.upgrade('coffee',true);play();
+prefs.sound=true;play();
+assert.equal(notes.length+rings.length+bits.length,0);
+encore.upgrade('coffee',false);play();
+assert.equal(notes.length,2);
+assert.equal(rings.length,0);
+console.log('13 distinct final ranks, saved ranks, crowd impact limit, stamps, watch, shield, mute and reduced motion passed.');

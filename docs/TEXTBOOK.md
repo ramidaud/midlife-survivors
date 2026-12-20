@@ -2780,3 +2780,15 @@ This brief dip is called ducking. Test it by listening for a second hit with you
 | Gold Watch | Ticking that gives way to a final chime |
 
 The groove and enemy parts follow the same clock. Each type shares a musical line, so a busy room changes the tune without multiplying the volume.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+### Learning a fight by ear
+
+| What you hear | What to do |
+| --- | --- |
+| Four rapid stamps | Sidestep the Performance Review’s charge |
+| Conga stops and four notes climb | Hit the Holiday Party while her shield is down |
+| Clock ticks speed up | Watch the hand and move away from its leading edge |
+
+A musical warning shares the attack’s own progress. A pause stops the warning sequence and the attack together.

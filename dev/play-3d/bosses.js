@@ -540,5 +540,10 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     get beaten(){return beaten.slice();},
     get boss(){return boss ? boss.b : null;},
     get state(){return boss ? boss.a.state : null;},
+    get telegraph(){
+      if(!boss||boss.b.dying)return null;
+      const a=boss.a;
+      return a.state==='telegraph'||(a.state==='qa'&&a.t<.5) ? a : null;
+    },
     get style(){return boss ? boss.style : null;}, get blockers(){return blockers.length;}};
 };

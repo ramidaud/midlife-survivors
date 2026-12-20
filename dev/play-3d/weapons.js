@@ -41,7 +41,8 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if (h.crit && Math.random()<h.crit) damage*=2;
     if (room.reactions) room.reactions.hit(b,dx,dz);
     fx.hit(look,b.x,b.z,dx,dz);
-    effects.combat?.impact(look);
+    const peak=effects.encore?.impact(kind,b.x,b.z);
+    effects.combat?.impact(look,peak);
     b.flash=mix.flash;
     if (h.checkedOff>0) damage*=OFFICE_ERRANDS.payoff.damage; // errand CHECKED OFF
     if (h.treat?.damage) damage*=h.treat.damage; // intern treat (FOOD COMA POWER)
