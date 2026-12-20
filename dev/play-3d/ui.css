@@ -473,7 +473,13 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 /* Evolution cards keep the original weapon icon. A star replaces the rank. */
 #hud .slots button.slot{min-width:0;min-height:0;touch-action:manipulation}
 #hud .slots button.slot:is(:hover,:focus-visible){background:var(--ms-accent)}
-#audition{position:absolute;top:calc(100% + var(--ms-space-1));left:0;background:var(--ms-plate);border-radius:var(--ms-radius-s);padding:var(--ms-space-2);color:var(--ms-paper);font:700 var(--ms-body-s) var(--ms-font-read);white-space:nowrap}
+#audition{position:absolute;top:calc(100% + var(--ms-space-1));left:0;width:100%;pointer-events:none}
+#audition span{display:block;background:var(--ms-plate);border-radius:var(--ms-radius-s);padding:var(--ms-space-2);color:var(--ms-paper);font:700 var(--ms-body-s) var(--ms-font-read)}
+#impact-view{display:none}
+@media(min-width:900px) and (min-height:560px){
+  #audition:has(i.active) span{border-radius:var(--ms-radius-s) var(--ms-radius-s) 0 0}
+  #impact-view.active{display:block;aspect-ratio:1.65;outline:2px solid var(--ms-plate);outline-offset:-1px}
+}
 .age-block:has(#audition:not([hidden])){position:relative}
 @media(min-width:1024px) and (min-height:500px){
   #hud .slots button.slot{width:clamp(28px,calc(8vw - 55px),var(--ms-touch));height:auto;aspect-ratio:1;padding:var(--ms-space-1)}

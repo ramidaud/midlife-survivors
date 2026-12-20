@@ -930,3 +930,9 @@ HP loss plays an immediate knock with low end. Consecutive impacts use less volu
 Each evolved weapon has its own short impact. Boss warnings, voices and upgrade phrases have priority. The same weapon rests at least 640 ms between accents. A second slot lets an infrequent contact get through during heavy fire. Clicks on evolved weapon icons in a soundcheck briefly dip the room and play the same sound without causing damage.
 
 The cup flashes at launch. Coffee drops track the simulation every frame. Directional splashes and short stains mark contact. Chained emails travel along a visible link between the targets. Pulse attacks use thin area boundaries. Healthy Boundaries keeps red ink on the stamp with teal on the friendly perimeter.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+A hit briefly changes the enemy's posture. The last weapon to deal damage determines its finish. Coffee flattens a target into a splash, Pivot Table pulls it apart in rows, Executive Swivel throws pieces in the direction of the hit and Polar Vortex scatters ice. Ground marks clear quickly so later attacks and loot stay legible. Bosses keep their own finale and add a weapon burst at its end.
+
+The first seven ordinary defeats per effects update can release full textured panels. Extra defeats use a smaller spray. Reduced motion keeps a slight lean, a brief mark and three small fragments. Gameplay still releases enemies and drops loot on the original clock.

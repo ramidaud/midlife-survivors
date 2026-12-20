@@ -3304,3 +3304,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Replaced the shared evolved hit chord with 13 distinct sounds and tested both individual preview buttons and live contacts in the office, field and support loadouts. Added a reserved second sound for infrequent hits.
 - Drew the coffee trail at the simulation position. Added cup flashes, directional splashes, connected mail links, area perimeters and material-specific contact shapes. Kept the existing instanced drawing batches.
 - Ran all 17 Node checks and recorded desktop runs with movement through the crowd.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+- Replaced the shrinking enemy tail with a posed hit and a breakup of the actual textured enemy. The killing weapon sets the motion, material and ground mark.
+- Added lit coffee drops, a sharper area edge and electrical arcs between real hits. Kept the original damage, collision and payout rules.
+- Added a slow-motion close-up to the existing sound preview. Recorded a comparison for all 13 weapons and checked the moving crowd in three isolated loadouts.
+- Ran 18 Node checks, desktop Chrome and a phone-size touch simulation.

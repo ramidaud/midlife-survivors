@@ -2822,3 +2822,7 @@ Choose Auto in Settings under Office Band. Use `&set=auto` with either no-save s
 ## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
 
 In a six-weapon soundcheck, click a starred icon to hear that evolved weapon over a momentarily quieter band. The office set covers Cold Brew, Pun Storm, Smart TV, Pivot Table, Binge Mode and Company-Wide Memo. The field set adds Potluck, Do Not Disturb, Executive Swivel, Wall of Post-its and Polar Vortex. The support set adds Healthy Boundaries and Sabbatical.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+Scratch the bonus, choose EVOLVE and press Cash It In. Click a starred weapon during a desktop test to see a Bill take that hit in slow motion and hear its impact. The office fight keeps moving. The field set is a good first comparison. Watch a coffee splash, a sideways chair hit and a burst of ice. Narrow screens keep the sound and name only.

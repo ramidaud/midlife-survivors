@@ -1260,3 +1260,9 @@ Changes stay in 3D except shared music data and version. No new files to fetch. 
 Branch codex/office-weapon-feedback follows d1747ecd. Start dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&v=455. Swap office for field or support. Scratch, take EVOLVE and cash in. Click a starred weapon during combat to preview it. All three tests remain local and isolated. No new downloadable assets. The 13 buffers are synthesized once per Web Audio context. The comparison in studio/office-play-review/Office Band - 13 Evolved Impacts.wav plays each twice.
 
 The firing and contact pass reuses the existing sprite sheets. No weapon stats or collision radii changed. Desktop Chrome triggered all 13 sounds both manually and through live hits across the three loadouts. Checked at 1280 and 1024 wide. A hardware phone check is still open.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+Local branch codex/office-destruction follows d7eb01e8. Start dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=field&set=auto&v=456. Swap field for office or support. Scratch, choose EVOLVE, cash in and click any starred weapon in combat. The desktop close-up uses the same cuts, poses and material effects as a live Bill in a separate viewport. Compare the 13 isolated impacts in studio/office-play-review/Office - Shred the Evidence.mp4 beside the repo.
+
+The original enemy model provides the surface and texture. No new asset downloads. The three weapon sets ran locally in Chrome. All 18 Node checks passed, including tools/check-reactions.cjs. Checked 390 x 844 with touch emulation. Still measure sustained frame times on a physical phone. The boss keeps its authored finale and gets the weapon burst at payoff.

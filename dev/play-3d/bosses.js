@@ -491,6 +491,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     if (!boss || boss.b!==b) return;
     beaten.push(boss.kind);
     if (boss.D.attack.drop) loot.spawn(boss.D.attack.drop,b.x+.7,b.z-.7);
+    room.reactions?.finish(b,1,true);
     effects.bossBurst(b.x,b.z,true);
     clear();
     downAt=run.seconds;

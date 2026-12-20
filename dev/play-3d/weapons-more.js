@@ -325,21 +325,25 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   }
   function draw(){
     mesh.count=0;
+    const {light}=room.combatLight;
     for (const o of bowls) {
       if (!o.on) continue;
       const f=Math.min(1,o.age*6), fade=Math.min(1,(o.life-o.age)*2);
       sprite(SAUCE,o.x,.03,o.z,2.08*h.casRadius/px,o.age*.3,.9*fade,true);
-      if(h.potluck)sprite(EDGE,o.x,.042,o.z,2.11*h.casRadius/px,0,.55*fade,true);
+      if(h.potluck)light(9,o.x,.044,o.z,2.16*h.casRadius/px,2.16*h.casRadius/px,0,o.age,.76*fade,true);
       sprite(BOWL,o.x,.32,o.z,.62*f,0,fade);
       const s=(time*1.3+o.x)%1;
       sprite(STEAM,o.x+.08*Math.sin(time*3+o.z),.6+s*.5,o.z,.3+s*.25,0,(1-s)*.7*fade);
     }
-    if (h.ooo) sprite(AWAY,h.x,.04,h.z,2.12*h.oooRadius/px,time*.15,.85,true);
+    if(h.ooo)light(8,h.x,.04,h.z,2.16*h.oooRadius/px,2.16*h.oooRadius/px,0,time,.83,true);
     for (const n of notes) {
       if (!n.on) continue;
       const fade=n.armed<0?Math.min(1,(noteLife-n.age)*2):1;
       const pulse=n.armed<0?1:1+.12*Math.sin(time*24);
-      if(n.armed>=0)sprite(EDGE,n.x,.026,n.z,2.11*popR*(h.postItWall?1.4:1),0,.64*fade,true);
+      if(n.armed>=0){
+        const d=2.16*popR*(h.postItWall?1.4:1);
+        light(9,n.x,.038,n.z,d,d,0,n.age,.72*fade,true);
+      }
       sprite(n.armed<0?NOTE:NOTE2,n.x,.035,n.z,.42*pulse*Math.min(1,n.age*8),n.a,fade,true);
     }
     const calm=document.body.classList.contains('calm');
@@ -347,9 +351,8 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       calm?0:h.swivel?c.age*16:Math.sin(time*18)*.25,Math.min(1,(L.chair.life/1000-c.age)*4));
     if (h.phones && h.phonesReady){
       const t=calm?.5:time%1;
-      sprite(BUBBLE,h.x,.9,h.z,1.86,0,.63);
-      if(h.dnd&&!spentShield)sprite(BUBBLE,h.x,.9,h.z,2.12,0,.47);
-      if(!calm)sprite(BUBBLE,h.x,.9,h.z,2.7-.84*t,0,.4*Math.sin(t*Math.PI));
+      const width=h.dnd&&!spentShield?2.15:1.9;
+      light(6,h.x,.9,h.z,width,width,0,t,.9);
     }
     for (const z of zaps) {
       if (z.t<0||z.t>=1) continue;
@@ -358,28 +361,27 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
         const dx=z.x2-z.x,dz=z.z2-z.z;
         // Map the two ends of the painted bolt to the actual world contacts.
         const ang=Math.atan2(-dz,dx),travel=calm?1:Math.min(1,z.t*4);
-        sprite(ZAP,z.x+dx*.5,.84,z.z+dz*.5,Math.hypot(dx,dz)*1.23,ang,a,true,.42);
-        sprite(MAIL,z.x+dx*travel,1.04,z.z+dz*travel,.54,0,a);
+        light(3,z.x+dx*.5,.86,z.z+dz*.5,Math.hypot(dx,dz),.54,ang,calm?0:z.t,a,true);
+        light(5,z.x+dx*travel,.88,z.z+dz*travel,.45,.32,0,z.t,a);
       }
     }
     for (const b of blasts) {
       if (b.t>=1) continue;
       const t=b.t, d=2.17*b.r*(calm?1:1-(1-t)**3);
-      if(b.id===POP)sprite(EDGE,b.x,.04,b.z,2.11*b.r,0,.76*(1-t),true);
-      if(b.id===FROST&&!calm)for(let i=0;i<6;i++){
-        const a=i*tau/6;
-        sprite(FLAKE,b.x+Math.cos(a)*b.r,.23,b.z+Math.sin(a)*b.r,.4,a,1-t);
-      }
-      sprite(b.id,b.x,b.id===POP?.5:.08,b.z,b.id===POP?.6*(b.r/popR)*(1+t):d,0,1-t*t,b.id!==POP);
+      const edge=b.id===FROST?7:b.id===BUBBLE?1:9;
+      const span=b.r*2.16;
+      light(edge,b.x,.076,b.z,span,span,0,t,1-t*t,true);
+      if(!calm)light(edge,b.x,.13,b.z,d,d,0,t,.77*(1-t),true);
     }
     for (const b of bills) {
       if (b.dying||!(b.hold>0&&b.holdBorn===b.born)) continue;
-      if (b.holdKind==='frost') sprite(FLAKE,b.x,1.15*b.size,b.z,.32,time*2,Math.min(1,b.hold*3));
+      if (b.holdKind==='frost') light(6,b.x,.52*b.size,b.z,.75*b.size,.94*b.size,0,0,.41*Math.min(1,b.hold*3));
     }
     if(!calm)for(const p of contacts){
       if(p.end<=time)continue;
       const f=(p.end-time)/.19;
-      sprite(p.id,p.x,.94+.33*(1-f),p.z,.32+.2*(1-f),p.a,.87*f);
+      const type=p.id===FLAKE?7:p.id===BUBBLE?6:p.id===AWAY?8:p.id===ZAP?3:5;
+      light(type,p.x,.82+.23*(1-f),p.z,.66,.53,p.a,1-f,.86*f);
     }
     tile.needsUpdate=true;
     mesh.visible=mesh.count>0;

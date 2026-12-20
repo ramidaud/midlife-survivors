@@ -860,6 +860,7 @@
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}
     if(!title.drawPortrait())look.render(D.blank?empty:scene,hero,D); // Diorama
+    if(soundcheck)room.reactions?.drawPreview();
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
   function retry() {

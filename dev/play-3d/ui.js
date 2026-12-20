@@ -109,7 +109,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     function slot(k,name,path,listen=false){
       const peak=deck?.maxed(k),evo=deck?.evolved(k),lv=levels[k]||1;
       const label=name+' · '+(evo?evo+' evolved':'Level '+lv+(peak?' · Max rank reached':''));
-      if(listen&&evo)return '<button class="slot evolved" data-weapon="'+k+'" aria-label="Hear '+evo+'" title="Hear '+evo+'">'+icon(path)+'<small>★</small></button>';
+      if(listen&&evo)return '<button class="slot evolved" data-weapon="'+k+'" aria-label="Preview '+evo+'" title="Preview '+evo+'">'+icon(path)+'<small>★</small></button>';
       return '<span class="slot'+(evo?' evolved':peak?' peak':'')+'" data-weapon="'+k+'" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+(evo?'★':lv)+'</small></span>';
     }
     const owned=weapons.filter(([k])=>k==='coffee'||hero[k]);
@@ -423,12 +423,14 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     }
     if(soundcheck&&state==='run'&&b.dataset.weapon){
       const key=b.dataset.weapon;
-      if(deck?.evolved(key)&&effects.combat?.weapon(key,0,true)){
+      if(deck?.evolved(key)){
+        effects.combat?.weapon(key,0,true);
         const output=$('#audition');
-        output.textContent=deck.evolved(key);
+        output.querySelector('span').textContent=deck.evolved(key);
         output.hidden=false;
+        room.reactions?.preview(key);
         clearTimeout(output.timer);
-        output.timer=setTimeout(()=>{output.hidden=true;},1150);
+        output.timer=setTimeout(()=>{output.hidden=true;},1850);
         if(!prefs.motion)b.animate([{transform:'scale(.87)'},{transform:'scale(1)'}],{duration:180});
       }
       return;

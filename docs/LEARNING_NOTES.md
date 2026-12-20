@@ -1102,3 +1102,7 @@ Two clocks serve different purposes. Run seconds decide how much of the post-bos
 ## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
 
 Around 1:05 in the local Deep Rock gameplay and sound review, a straight beam, branching electricity and a dotted perimeter can be followed at once. Shape communicates what each attack does even under overlapping effects. In our game, follow the drop from the cup, then look for a splash where it connects. A clear origin and endpoint help a player tell which weapon hit.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+The close-up exposed two problems that were hard to spot in the crowd. A dead enemy snapped upright for a frame, and the print on its pieces looked like plain paper. Pass the last pose into the breakup. For the normalized 16-bit UVs in these GLBs, divide the stored values by 65535 before interpolating a cut. Three r128 normally leaves that conversion to the GPU. The new test checks seam coordinates, triangle winding and total area.

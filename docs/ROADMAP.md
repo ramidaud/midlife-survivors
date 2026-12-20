@@ -683,4 +683,10 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 
 - [x] Give all 13 evolved weapons their own impact and expose each one in a playable six-weapon test.
 - [x] Clarify the coffee trajectory, area edges and chain paths in 3D.
-- [ ] Check how much the densest enemies obscure hit locations in the moving crowd.
+- [x] Check how much the densest enemies obscure hit locations in the moving crowd.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+- [x] Give each of the 13 weapons a distinct hit response and finishing effect in the 3D office.
+- [x] Compare individual effects against a moving crowd with the same weapon buttons and sounds.
+- [ ] Check busy waves on a physical phone, especially when several enemies break apart together.

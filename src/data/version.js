@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.37",
-  displayVersion: "V. 2.55.37",
-  lastUpdated: "Dec 19, 2026",
+  version: "2.55.38",
+  displayVersion: "V. 2.55.38",
+  lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 455,
+  build: 456,
   changelog: [
+    {
+      ver: "V. 2.55.38", date: "Dec 20, 2026", title: "Shred the Evidence", where: "3D office",
+      teaser: "The spreadsheet finally gets to cut costs.",
+      highlights: ["Cold Brew splatters, Pivot Table slices and Polar Vortex shatters. All 13 weapons have their own hit reactions and finishes. Click a starred weapon in a desktop six-weapon test for a slow-motion preview with sound."]
+    },
     {
       ver: "V. 2.55.37", date: "Dec 19, 2026", title: "Every Hit Has a Sound", where: "3D office",
       teaser: "Even the spreadsheet gets a solo.",

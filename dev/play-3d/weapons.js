@@ -39,7 +39,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   function hit(b,kind,damage,dx,dz,look=kind) {
     if (b.isBoss && b.offscreen) return;
     if (h.crit && Math.random()<h.crit) damage*=2;
-    if (room.reactions) room.reactions.hit(b,dx,dz);
+    if (room.reactions) room.reactions.hit(b,dx,dz,kind);
     if(kind!==look)more.contact(kind,b.x,b.z,dx,dz);
     else fx.hit(kind,b.x,b.z,dx,dz);
     const peak=effects.encore?.impact(kind,b.x,b.z);
@@ -58,7 +58,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       }
     }
     if (b.hp<=0) {
-      run.pay(b); effects.defeat(b); b.kx=dx*2.2; b.kz=dz*2.2;
+      run.pay(b); effects.defeat(b,kind); b.kx=dx*2.2; b.kz=dz*2.2;
     } else if (kind==='joke' && !b.isBoss) {
       b.stagger=h.punStorm?.32:.24; b.staggerBorn=b.born;
       b.sx=dx*70/pixels; b.sz=dz*70/pixels;
@@ -198,5 +198,5 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     remote=h.remote ? .22 : 0; podcast=h.podcast ? .48 : 0;
     more.reset(); if (jokes) jokes.reset();
   }
-  return {tick,reset,absorb:more.absorb,draw:()=>{fx.draw(pool);more.draw();}};
+  return {tick,reset,absorb:more.absorb,draw:()=>{fx.draw(pool);more.draw();fx.end();}};
 };
