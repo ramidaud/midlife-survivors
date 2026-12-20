@@ -1164,3 +1164,7 @@ A gameplay loop pairs a repeated action with a reward that changes the next deci
 ## 2026-12-20 · The Living Office · 2.55.51 build 469 (Codex)
 
 A render buffer holds the pixels the game draws before the phone displays a frame. Reducing each side to three quarters of its previous size leaves about 56% of the pixels because width and height multiply. That reduces graphics work, while the phone still needs memory for models, textures and audio.
+
+## 2026-12-20 · The Personality Pass · 2.55.52 build 470 (Codex)
+
+Instancing lets the renderer draw several copies of one 3D model in a single batch. Each flying chair has its own position and rotation while sharing the Holiday Party seat geometry and material. Five chairs still have five trajectories and collision tests, so we count both graphics work and simulation work.

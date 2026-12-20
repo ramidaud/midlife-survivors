@@ -1034,3 +1034,9 @@ The Living Office keeps the eight districts familiar while six partition placeme
 Offer one contract per department in eligible quiet periods. Standard gives 55 seconds. Double or Nothing gives 30 seconds and adds 35% boss health. The harder win grants extra pay and a shift perk. IT adds 15% weapon damage, HR adds three max HP and heals three, Accounting adds 25% gem XP and Executive adds 15% movement speed. A timeout or retreat costs the opportunity and leaves existing earnings intact.
 
 Electric lanes, an expanding circle, three stamps and crossed lanes ask for different dodges. Victory can bring down partitions and lights, open a shortcut and trigger a chain of exploding racks. The placement, broken objects, rewards and active contract survive a regular checkpoint.
+
+## 2026-12-20 · The Personality Pass · 2.55.52 build 470 (Codex)
+
+A large Bill can call two smaller clerks into a pincer. They split and converge. Defeating the caller, detonating an elite or breaking a rack can scatter nearby Bills. Ordinary, auditor and boss or elite XP drops are worth 1×, 3× and 5× base XP respectively. Protect the new-hire grace period.
+
+Legendary equipment opens beside the player as attacks fire, with three simultaneous displays at most. The Holiday Party seat can roll across the floor in a single instanced batch. At player level 70, eligible fusions recur after 4.5 seconds. An announcement strip prioritizes rewards over jokes. Conclude the regular shift after the Gold Watch with an employee pose, music and personal totals. Only the Personality rehearsal previews this ending after a department win.

@@ -1430,7 +1430,7 @@ window.createOffice = function(stage, quality) {
     sharedDecalMat.customProgramCacheKey = () => 'decal-atlas-crt-blink-real';
   }
 
-  // ---------------------------------------------------------------- breakable drywall panels (breaches.js)
+  // ---------------------------------------------------------------- breakable construction barriers (breaches.js)
   // Hero-height cracked partition with a cream top (a Breakable, per the world rules).
   // Cracks deepen at 2/3 and 1/3 health; smashed, it leaves flat walk-over rubble.
   const breachVisuals = new Map();
@@ -1441,11 +1441,21 @@ window.createOffice = function(stage, quality) {
       group.position.set(g.x, 0, g.z);
       const W = g.w, H = 1.42, D = 0.26;
       const wall = makeMerger();
-      wall.addBox(W, H, D, 0, 0, 0, 'mat_paper', { tall: true });
-      wall.addBox(W + 0.04, 0.07, D + 0.04, 0, H, 0, 'mat_cream', { tall: true });
-      wall.addBox(W + 0.02, 0.10, D + 0.02, 0, 0, 0, 'mat_slate_light', { tall: true });
-      // Caution tape across both faces, a little crooked.
-      for (const s of [-1, 1]) wall.addBox(W * 0.96, 0.11, 0.02, 0, 0.78, s * (D / 2 + 0.012), 'mat_cream', { outline: false, ry: s * 0.03 });
+      // Boarded passage with ballasted feet, bolts and a striped safety rail.
+      for(const j of [-1,1]){
+        wall.addBox(.39,.106,.47,j*W*.41,0,0,'mat_navy',{tall:true});
+        wall.addBox(.136,H,.12,j*W*.41,.07,0,'mat_slate',{tall:true});
+        wall.addBox(.179,.12,.175,j*W*.41,H,0,'mat_cream',{tall:true});
+      }
+      for(let i=0;i<3;i++){
+        const h=.17+i*.438;
+        wall.addBox(W,.282,D,0,h,0,i===1?'mat_russet':'mat_oak',{tall:true});
+        for(const j of [-1,1])for(const sign of [-1,1])
+          wall.addBox(.068,.068,.024,j*W*.41,h+.105,sign*.139,'mat_navy',{outline:false});
+      }
+      for(const sign of [-1,1])for(let i=-3;i<=3;i++){
+        wall.addBox(W*.053,.272,.018,i*W*.105,.612,sign*.14,'mat_cream',{outline:false});
+      }
       const panel = wall.finalize().group;
       const crackSet = (seed) => {
         const m = makeMerger();
@@ -1468,7 +1478,7 @@ window.createOffice = function(stage, quality) {
       for (let i = 0; i < 14; i++) {
         const x = ((i * 37) % 100 / 100 - 0.5) * W * 0.95, z = ((i * 53) % 100 / 100 - 0.5) * 1.5;
         const s = 0.14 + (i % 4) * 0.06;
-        rubbleM.addBox(s * 1.4, 0.05 + (i % 3) * 0.02, s, x, 0.005, z, i % 3 ? 'mat_paper' : 'mat_cream', { outline: false, ry: i * 0.7 });
+        rubbleM.addBox(s * 1.4, 0.05 + (i % 3) * 0.02, s, x, 0.005, z, i % 3 ? 'mat_oak' : 'mat_russet', { outline: false, ry: i * 0.7 });
       }
       rubbleM.addBox(W * 0.7, 0.03, 0.10, W * 0.1, 0.005, 0.35, 'mat_cream', { outline: false, ry: 0.25 });
       const rubble = rubbleM.finalize().group; rubble.visible = false;
@@ -1508,7 +1518,7 @@ window.createOffice = function(stage, quality) {
     vis.shake = Math.max(0, vis.shake - dt);
     vis.panel.position.x = vis.shake > 0 ? Math.sin(vis.shake * 140) * 0.035 : 0;
     vis.bump = Math.max(0, (vis.bump || 0) - dt);
-    vis.panel.position.z = vis.bump > 0 ? Math.sin(vis.bump / 0.2 * Math.PI) * 0.05 * (g._knockSide || 1) : 0;
+    vis.panel.position.z = vis.bump > 0 ? Math.sin(vis.bump / 0.2 * Math.PI) * 0.125 * (g._knockSide || 1) : 0;
     vis.panel.scale.y = 1 - (vis.bump > 0.12 ? 0.025 : 0);
   }
 

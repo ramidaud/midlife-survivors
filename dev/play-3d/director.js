@@ -35,7 +35,7 @@ function createShiftDirector({room,hero,bills,run,power,prefs,bosses,effects,dem
     if(n===0)round++;
     phase=n;elapsed=front=0;
     if(n===3)rest=clock+20;
-    if(run.doors.speaking||room.chaos.mission||room.incidents.leader)return;
+    if(room.living?.active||run.doors.speaking||room.chaos.mission||room.incidents.leader)return;
     if(n===1)run.router.story('CROSSFIRE','Two sides. Keep an aisle open.',run.seconds);
     if(n===2){sound('rush');run.router.story('SURGE','Three fronts. Find the gap.',run.seconds);}
     if(n===3)run.router.story('COFFEE BREAK','Grab the drops while the floor is quiet.',run.seconds);
@@ -138,6 +138,7 @@ function createShiftDirector({room,hero,bills,run,power,prefs,bosses,effects,dem
   function warn(kind){
     if(prelude||bosses.active||announced===kind)return;
     announced=kind;
+    room.personality?.incoming(kind);
     prelude=kind;warningAt=clock;profile=null;
     sound('lockdown');room.extras.trip(1.25);
     // The manager's security panel can close briefly, but only over clear

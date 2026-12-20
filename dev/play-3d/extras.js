@@ -105,15 +105,19 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     const c=canvas.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,512,128);
     c.strokeStyle=fg;c.lineWidth=7;c.strokeRect(6,6,500,116);c.fillStyle=fg;
     c.font='bold 52px "Atkinson Hyperlegible", sans-serif';c.textAlign='center';
-    c.fillText(text,256,81,472);
+    if(text==='signal'){
+      c.fillStyle='#fff1ca';
+      for(let i=0;i<4;i++)c.fillRect(201+30*i,88-18*i,21,15+18*i);
+      c.strokeStyle='#ff6852';c.lineWidth=13;c.beginPath();c.moveTo(192,14);c.lineTo(316,114);c.stroke();
+    }else c.fillText(text,256,81,472);
     const t=new T.CanvasTexture(canvas);t.encoding=T.sRGBEncoding;return t;
   }
   function floorTag(tex,x,z,width){
     const m=new T.Mesh(new T.PlaneGeometry(width,width/4),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
     m.rotation.order='YXZ';m.rotation.x=-Math.PI/2;m.rotation.y=-Math.PI/4;m.position.set(x,.045,z);scene.add(m);return m;
   }
-  const lost=label(params.get('phoneCue')==='text'?'CAN YOU HEAR ME NOW?':'CELLULAR SERVICE LOST',ink.surface,ink.text);
-  const stamps=Array.from({length:room.incidents?1:4},()=>{const m=floorTag(lost,0,0,room.incidents?2.6:3.8);m.visible=false;return m;});
+  const lost=label(params.get('phoneCue')==='text'?'CAN YOU HEAR ME NOW?':'signal',ink.surface,ink.text);
+  const stamps=Array.from({length:room.incidents?1:4},()=>{const m=floorTag(lost,0,0,room.incidents?2.85:3.8);m.visible=false;return m;});
   let cursor=0;
   function disconnected(b){
     if(off)return;
@@ -259,7 +263,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
   }
   function save(){
-    return {living:room.living?.save(),paths:room.paths?.save(),director:room.director?.save(),mutations:room.legendary?.save(),chaos:room.chaos?.save(),incidents:room.incidents?.save(),found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
+    return {personality:room.personality?.save(),living:room.living?.save(),paths:room.paths?.save(),director:room.director?.save(),mutations:room.legendary?.save(),chaos:room.chaos?.save(),incidents:room.incidents?.save(),found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
   }
   function restore(s){
     room.furniture?.restore(s?.furniture);
@@ -267,7 +271,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     room.chaos?.reset(s?.chaos);
     room.legendary?.reset(s?.mutations);
     room.director?.reset(s?.director);
-    room.paths?.reset(s?.paths);room.living?.reset(s?.living);
+    room.paths?.reset(s?.paths);room.living?.reset(s?.living);room.personality?.reset(s?.personality);
     found=!!s?.found;mini.hidden=!found;poster.visible=!found&&!off;
     seen.clear();for(const id of s?.seen||[])seen.add(id);
     tripped=!!s?.tripped;note.visible=!tripped&&!off;

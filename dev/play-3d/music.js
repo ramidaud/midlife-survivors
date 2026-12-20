@@ -272,5 +272,28 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     s.start(at);duckUntil=at+b.duration;
     return true;
   }
-  return {tick,sting,get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};
+  // Short in-world motifs share the mixer's mute and pause path.
+  function accent(id){
+    const c=ctx();
+    if(!c||effects.muted||document.hidden||c.state!=='running')return;
+    const big=id==='retire',win=id==='win',bpm=M.band.bpm;
+    const melody={order:[55,62],panic:[80,74,68],pa:[76,71],mail:[72,79,76],
+      reward:[72,76,79,84],win:[45,57,64,69,72,76],retire:[45,52,60,64,67,69,72,76,81]}[id];
+    if(!melody)return;
+    const at=big||win?Math.min(c.currentTime+.115,Beat.next(c.currentTime+.012,32)):c.currentTime+.014;
+    if(win||big)duckUntil=at+(big?2.95:.88);
+    const step=big?30/bpm:win?15/bpm:id==='panic'?.055:.092;
+    for(const [i,n] of melody.entries()){
+      const o=c.createOscillator(),g=c.createGain(),t=at+step*i;
+      const len=big?1.22:win?.48:.225,hz=440*2**((n-69)/12);
+      o.type=big||id==='mail'?'sine':'triangle';
+      o.frequency.setValueAtTime(hz,t);
+      if(id==='panic')o.frequency.exponentialRampToValueAtTime(hz*.64,t+len);
+      const level=big?.145:win?.17:id==='panic'||id==='order'?.048:.091;
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+len);
+      o.connect(g).connect(effects.bus||c.destination);o.start(t);o.stop(t+len+.015);
+    }
+  }
+  return {tick,sting,accent,get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};
 };

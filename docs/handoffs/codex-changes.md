@@ -1374,3 +1374,11 @@ Local codex/living-office branches from 96c52da9 (Career Paths, PR #206). No pub
 living.js plans and restores partitions, the records room, racks, fights and perks. living-art.js draws the encounters. The 3D page loads both directly. extras.js carries the checkpoint. Phone quality caps resolution and reduces shadow, texture and audio costs. A graphics interruption pauses play and offers reload. Slow frames can postpone a due checkpoint by up to two additional active seconds.
 
 27 Node suites passed. Checked all four fights and rewards in Chrome. Forced WebGL loss and recovery, then separately crashed an isolated Chrome renderer and resumed an Accounting fight from a regular checkpoint. This does not establish the cause of the reported iPhone exits to Home. Physical iOS testing and full-shift balance remain open. Watch studio/office-play-review/Living Office - The Firewall.mp4 outside git.
+
+## 2026-12-20 · The Personality Pass · 2.55.52 build 470 (Codex)
+
+Local codex/personality-pass follows 044052c2 (Living Office, #207). No deployment. Play dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&wing=it&v=470 for the six-weapon rehearsal. Other wings are linked from the contract. The normal test uses dev/play-3d/?nostats=1&v=470. Rehearsal wins preview the ending with temporary progress.
+
+personality.js owns reactions, dispatch, tool timing and the report. staff-art.js uses the room batches. The chair uses the existing rehearsal GLB and one instance buffer. The new scripts load directly on the independent 3D page. Regular saves add optional shift totals. New cues use the effects bus. Reduced motion skips last-hit slow motion, confetti and PTO jumping.
+
+28 Node suites passed. Tested IT, HR, Executive and Accounting across Chrome desktop and phone-sized viewports. Verified five flying seat instances on Accounting and Executive, all six legendary triggers, Retry, simulated DualSense and Xbox input, four PTO poses, an accelerated retirement, a simulated graphics outage and resuming after a forced renderer crash. Physical hardware and long-run balance remain open. The local preview, recording and private checklist stay outside git. The final IT recording is 23.3 seconds at 1280 × 800 with stereo AAC.

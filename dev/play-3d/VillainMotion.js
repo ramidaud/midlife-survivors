@@ -12,7 +12,7 @@ const motions=[
  else{stepFeet(p,a,.104,.058);tilt=.086*s;turn=.10+.06*cos(a*2.);p.z+=.042*smoothstep(.5,1.,p.y)*s;}`,
 `float a=t*(special?27.:17.);float wing=_walk.x>=5.?_walk.y:0.;
  vec2 v=vec2(abs(p.x)-.265,p.y-.65);v=rot(v,wing*(.23+.67*sin(a)));p.x=sign(p.x)*(v.x+.265);p.y=v.y+.65;
- p.y+=.062+.052*sin(a-1.);tilt=.052*cos(.5*a);turn=special?.29:.07;
+ p.y+=.031+.011*sin(a-1.);tilt=.027*cos(.5*a);turn=special?.29:.11;
  if(special)p.z+=.18*sin(4.6*t);`,
 `float u=fract(t);float q=smoothstep(.03,.23,u)*(1.-smoothstep(.37,.7,u));
  if(_walk.x>=3.)p.z+=(_walk.x==3.?1.:-1.)*_walk.y*(.09*q-.026);

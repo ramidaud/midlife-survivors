@@ -32,6 +32,8 @@ function partyStage({room,hero,loader,getQuality,load,crowd,effects}){
     }
     return sets.get(q);
   }
+  // Lend the existing model to the projectile batch without loading the actor.
+  room.swivelSeat=()=>furniture()?.Seat0;
   // One draw for the foil. A curved cord joins the hands. Each paper strip twists independently.
   function garland(){
     const count=112,geometry=new T.BufferGeometry(),positions=new T.BufferAttribute(new Float32Array(count*12),3);

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.51",
-  displayVersion: "V. 2.55.51",
+  version: "2.55.52",
+  displayVersion: "V. 2.55.52",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 469,
+  build: 470,
   changelog: [
+    {
+      ver: "V. 2.55.52", date: "Dec 20, 2026", title: "The Personality Pass", where: "3D office",
+      teaser: "Management would like to discuss your use of the office chair.",
+      highlights: ["Watch auditors call in backup and scatter the clerks.", "Deploy legendary equipment and read the office mail.", "Clock out with a personalized shift report."]
+    },
     {
       ver: "V. 2.55.51", date: "Dec 20, 2026", title: "The Living Office", where: "3D office",
       teaser: "The server room is hiring. The Firewall would like a word.",
