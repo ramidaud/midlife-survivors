@@ -3275,3 +3275,9 @@ The Tripo actor replaces the lobby stand-in. Phone and High share the grip, faci
 - Added warnings for all six bosses and a four-note shield break. Recorded live windups and listened to the mix. A staged PTO clear took 31 enemies to six and gave exactly 12 quiet sixteenths.
 - Added musical and visual responses to weapon picks from promotions and gifts. The highest rank uses the existing ring and particle pools. The strength of a hit in the simulation is unchanged.
 - Tested default music, Songs, mute, combat mix, simulated touch and controller in local Chrome. With 300 enemies, 45 frames at 390 × 844 had median 39 draws and 1.5 ms JS. At 1280 × 800, 43 draws and 1.6 ms. Physical testing is pending.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+Ported all 13 weapon evolutions to the office. Promotions and bonus cards offer ready evolutions. The pause menu lists outstanding upgrades and passives, and stars identify evolved weapons. Restored shifts retain their evolved stats and the career remembers all 13 discoveries. Gave each evolution a longer solo with brief musical replies on hits. Reduced the volume and frequency of overlapping paper, impact and gem sounds. Added two six-slot listening presets for Rami.
+
+Compared 100 full hands against the 2D cards and checked trophies, saves, rerolls, volleys, healing and musical priority. Tested regular promotion selection with accelerated XP plus both full loadouts against the Quarterly All-Hands in Chrome.

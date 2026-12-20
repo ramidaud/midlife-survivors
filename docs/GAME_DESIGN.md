@@ -902,3 +902,9 @@ Attack warnings follow the same windups as the floor marks. The conga rhythm fol
 Each of the 13 weapons plays two notes on unlock or rank-up. The last rank of an upgrade track plays five notes with harmony, marks the HUD icon and adds weight to subsequent contacts. Coffee has three separate tracks. This is audiovisual feedback on existing 3D ranks. Separate 2D evolution cards and their stat changes are still outside the 3D deck.
 
 Office Band adds offbeat percussion at eight enemies, then kick and paper accents at 20. After a drop of at least eight and 45% of the crowd, or any drop of 20, within one second, the backing falls to 24% for three beats. Boss cues keep priority.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+Each weapon takes two upgrades after unlock and one rank of its partner passive. Any two Coffee upgrades count. A ready evolution gets priority on the next promotion or bonus. Players can still pick something else. The evolution occupies the same slot, and remaining regular upgrades stay available. Pause and open Weapon evolutions to see what's missing.
+
+Office Band plays a seven-note solo for an evolution. Evolved hits share a short cooldown so one volley leaves room for a warning or a joke. Lifetime progress across shifts counts toward Fully Evolved Adult. The listening presets alone refill health at zero.

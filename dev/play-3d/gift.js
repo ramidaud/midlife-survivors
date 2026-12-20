@@ -8,8 +8,12 @@ window.createGiftSheet=function({hero,show,run,effects,prefs,slots,saves}){
     $('#fine').textContent='Choose an upgrade · '+remaining+' left';
     for(const c of deck.bonusChoices()){
       const row=document.createElement('li'), button=document.createElement('button');
-      button.className='btn';
-      button.textContent=c.name;
+      button.className=c.evolution?'btn evolution':'btn';
+      button.textContent=c.evolution?'EVOLVE · '+c.name:c.name;
+      if(c.evolution){
+        const desc=document.createElement('small');
+        desc.textContent=c.text;button.append(desc);
+      }
       button.title=c.text;
       button.onclick=()=>{
         if(!remaining||!list.contains(button))return;

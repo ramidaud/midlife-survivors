@@ -17,7 +17,7 @@ function create(query=''){
   const document={querySelector:()=>({firstElementChild:{},lastElementChild:{},replaceChildren(){}}),createElement:()=>({})};
   const context=vm.createContext({document,localStorage:storage,navigator:{maxTouchPoints:0},screen:{width:1440}});
   context.window=context;
-  for(const file of ['data','midlife','benefits','achievements','career','office-layout','cards','events','run','loot','saves']){
+  for(const file of ['../../src/data/upgrades','../../src/data/loadout','data','midlife','benefits','achievements','career','office-layout','cards','events','run','loot','saves']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../'+file+'.js'),'utf8'),context,{filename:file});
   }
   const params=new URLSearchParams(query),career=context.openCareer(params);
@@ -89,6 +89,25 @@ c.saves.start();assert.equal(data[active],undefined);
 for(const raw of ['junk','null','{"v":1}',JSON.stringify({...snapshot,v:2}),JSON.stringify({...snapshot,hero:{}})]){
   data[active]=raw;assert.equal(c.saves.read(),null);
 }
+const evo=create();
+evo.saves.start();
+for(const [id,n] of [['darkRoast',2],['goodSleep',1],['wordNo',3],['comfyShoes',1]])evo.deck.give(id,n);
+evo.deck.deal(buttons);evo.saves.choice(true);
+const ready=create();ready.saves.start(ready.saves.read());ready.deck.deal(buttons);
+assert.deepEqual(Array.from(read().deck.picks).slice(0,2).sort(),['evoBoundaries','evoColdBrew']);
+for(const card of ready.deck.bonusChoices().filter(c=>c.evolution))ready.deck.redeem(card);
+ready.hero.boundariesPulse=1;
+ready.saves.choice();ready.saves.write();
+const resumed=create();resumed.saves.start(resumed.saves.read());
+assert.equal(resumed.hero.coldBrew,true);
+assert.equal(resumed.hero.healthyBoundaries,true);
+assert.equal(resumed.hero.boundariesPulse,1);
+assert.equal(resumed.hero.interval,ready.hero.interval);
+assert.equal(resumed.hero.damage,4);
+assert.equal(resumed.deck.bonusChoices().some(c=>c.evolution),false);
+for(const key of Object.keys(snapshot.deck.ranks))if(key.startsWith('evo'))delete snapshot.deck.ranks[key];
+delete snapshot.hero.boundariesPulse;
+data[active]=JSON.stringify(snapshot);assert(c.saves.read(),'pre-evolution shift');
 delete snapshot.deck.ranks.darkRoast;
 data[active]=JSON.stringify(snapshot);assert.equal(c.saves.read(),null);
 assert.equal(data[original],'2D run');assert.equal(data.midlife_survivors_save_v1,'{"coins":4}');

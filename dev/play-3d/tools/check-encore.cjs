@@ -1,6 +1,7 @@
 // Exercise the real 3D deck, upgrade cues, boss warnings and motion/mute settings.
 const assert=require('node:assert/strict');
 global.window=global;
+for(const file of ['upgrades','loadout'])require('node:vm').runInThisContext(require('node:fs').readFileSync(__dirname+'/../../../src/data/'+file+'.js','utf8'));
 global.document={hidden:false,querySelector:()=>null};
 for(const file of ['../../../src/data/music','../../../src/beat','../data','../cards','../encore'])require(file);
 const B=MUSIC.band;
@@ -10,7 +11,7 @@ const param=()=>({setValueAtTime(){},linearRampToValueAtTime(){},exponentialRamp
 const ac={state:'running',currentTime:0,createGain:()=>({gain:param(),connect(){}}),
   createOscillator:()=>({frequency:param(),connect(g){return g;},stop(){},start(t){notes.push([t,this.frequency.v]);}})};
 const effects={ac,combat:{room:{},stamp(t){stamps.push(t);}},fragment(){}};
-const prefs={sound:true,motion:false},hero={clock:1,interval:650,damage:1},bosses={};
+const prefs={sound:true,motion:false,combat:true},hero={clock:1,interval:650,damage:1},bosses={};
 let deck;
 const encore=createOfficeEncore({hero,bosses,prefs,effects,getDeck:()=>deck,
   power:{pulse(...p){rings.push(p);}},bits:{emit(...p){bits.push(p);}}});
@@ -43,6 +44,37 @@ for(const key of weapons){
   assert.equal(rings.length,3,'one contact pulse for an entire volley');
 }
 assert.equal(riffs.size,weapons.length);
+const partners=['goodSleep','readingGlasses','comfyShoes','comfyShoes','readingGlasses','goodSleep','mealPrep','cardigan','comfyShoes','bifocals','lumbar','fitnessTracker','multivitamin'];
+const evos=new Set();
+for(const [i,key] of weapons.entries()){
+  encore.reset();notes.length=0;
+  const give=key==='coffee'?'extraShot,darkRoast':key+':3';
+  deck=createDeck({interval:650,speed:230,damage:1},new URLSearchParams({give}));
+  assert.equal(deck.bonusChoices().some(c=>c.evolution),false);
+  deck.give(partners[i],1);
+  const card=deck.bonusChoices()[0];
+  assert.equal(card.needs,key);
+  assert.ok(card.evolution);
+  const buttons=Array.from({length:3},()=>({firstChild:{},querySelector(){return {};}}));
+  for(const reroll of [false,true]){
+    deck.deal(buttons,reroll);
+    assert.ok(buttons.some(b=>b.firstChild.textContent===card.name));
+  }
+  deck.listen(encore.upgrade);
+  deck.redeem(card);play();play();
+  assert.equal(deck.evolved(key),card.name);
+  assert.equal(notes.length,15,key+' plays seven paired notes and a bass accent');
+  evos.add(card.id);
+  deck.redeem(card);play();
+  assert.equal(notes.length,15,'no double redemption');
+  for(let j=0;j<300;j++)encore.impact(key,1,2);
+  assert.equal(notes.length,17,'one chord for a volley');
+  effects.voice={until:ac.currentTime+4};play();play();encore.impact(key,1,2);
+  assert.equal(notes.length,17,'voice has priority');
+  effects.voice=null;
+}
+assert.equal(evos.size,UPGRADES.filter(c=>c.isEvolution).length);
+encore.reset();
 notes.length=0;
 bosses.active='performanceReview';
 bosses.telegraph={state:'telegraph',t:0,dur:.65};
@@ -71,4 +103,4 @@ assert.equal(notes.length+rings.length+bits.length,0);
 encore.upgrade('coffee',false);play();
 assert.equal(notes.length,2);
 assert.equal(rings.length,0);
-console.log('13 distinct final ranks, saved ranks, crowd impact limit, stamps, watch, shield, mute and reduced motion passed.');
+console.log('13 evolutions, distinct final ranks, saved ranks, crowd impact limit, stamps, watch, shield, mute and reduced motion passed.');

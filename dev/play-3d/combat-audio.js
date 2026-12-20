@@ -92,13 +92,15 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   function impact(kind,peak=false) {
     if (!enabled()) return;
-    const t=book('hit',.095);
+    // Leave space for the band after the first hit of a sustained volley.
+    const volume=ac.currentTime-(last.hit??-Infinity)<.4 ? .4 : 1;
+    const t=book('hit',.15);
     if (t==null) return;
-    if(peak)bend(room,t,185,68,.105,.13);
+    if(peak)bend(room,t,185,68,.105*volume,.13);
     const clip=samples.hit?.[0];
     const rate=kind==='cell'?1.24:kind==='remote' ? .82 : kind==='coffee' ? 1.04 : .94;
-    if (clip) play(clip,room,t,files.hit.vol,rate);
-    else bend(room,t,360,90,.09,.07);
+    if (clip) play(clip,room,t,files.hit.vol*volume,rate);
+    else bend(room,t,360,90,.09*volume,.07);
   }
   // The Review's double clack is a gameplay warning, in either combat mix.
   function stamp(t){
@@ -109,10 +111,11 @@ window.createCombatAudio = function(ac, output, prefs) {
   function tear(count) {
     const clip=samples.billPaid?.[0];
     if (!enabled() || !clip) return false;
-    const t=book('billPaid',.125);
+    const volume=ac.currentTime-(last.billPaid??-Infinity)<.5 ? .34 : 1;
+    const t=book('billPaid',.25);
     if (t!=null) {
-      play(clip,room,t,files.billPaid.vol*(count>1?1.28:1),count>1 ? .89 : 1.06);
-      if (count>1) bend(room,t,210,68,.12,.13);
+      play(clip,room,t,files.billPaid.vol*volume*(count>1?1.28:1),count>1 ? .89 : 1.06);
+      if (count>1) bend(room,t,210,68,.12*volume,.13);
     }
     return true;
   }
@@ -120,7 +123,7 @@ window.createCombatAudio = function(ac, output, prefs) {
     if (!enabled()) return false;
     const name=coin?'coin':'gem', i=coin?0:1, clip=samples[name]?.[i];
     if (!clip) return false;
-    const t=book(name,coin ? .16 : .07);
+    const t=book(name,coin ? .16 : .125);
     if (t!=null) {
       if (!coin) {
         chain=t-previousGem<OFFICE.mix.streak?Math.min(5,chain+1):0;
@@ -130,7 +133,7 @@ window.createCombatAudio = function(ac, output, prefs) {
       let note=Beat.note(0);
       while (note<root-9) note+=12;
       note+=Beat.note(coin?0:chain)-Beat.note(0);
-      play(clip,room,t,files[name].vol,2**((note-root)/12));
+      play(clip,room,t,files[name].vol*(!coin&&chain ? .65 : 1),2**((note-root)/12));
     }
     return true;
   }

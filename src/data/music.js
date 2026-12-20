@@ -44,7 +44,7 @@ window.MUSIC = {
   // 0 or no line = right away (feedback you need instantly, like getting hurt). Every new sound gets a line here.
   // Step 5 (Dec 15): the big moments land on the next beat: level up, a chest, a Dad Joke (the groan ring and the voice),
   // a boss arriving or going down. The boss music itself still changes on a bar line.
-  snap: { hit: 16, billPaid: 16, shoot: 16, gem: 16, coin: 8, hurt: 0, bossWarning: 0, weaponUpgrade: 16,
+  snap: { hit: 16, billPaid: 16, shoot: 16, gem: 16, coin: 8, hurt: 0, bossWarning: 0, weaponUpgrade: 16, evolvedHit: 16,
           levelUp: 8, sting: 4, chestOpen: 4, dadJoke: 4, voice: 4, bossSpawn: 4, bossDefeat: 4,
           pop: 16, ding: 16, pickup: 8, whoomp: 4 },   // 3D sounds (dev/play-3d/defeats.js): a Bill popping, a gem, a loot pickup, PTO Day
   // The longest a moment may wait for its beat (seconds). Menu clicks use the level-up sound, so it never waits long.

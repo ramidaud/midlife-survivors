@@ -59,6 +59,7 @@ window.OFFICE = {
   },
   bill: {speed:84, hp:3, damage:1, size:24, // enemies.js ENEMIES.bill
     newHire:{runs:2, billHpUntilAge:43, billHp:2, bonusMaxHp:2}}, // New Hire Orientation (2D main.js): first 2 shifts get +2 health and 2-HP Bills until 43
+  projectileCap:144, // three-way volleys with Sleep, long range and evolved orbitals
   coffee: {every:650, speed:440, range:480, damage:1, size:12}, // weapons.js WEAPONS.coffeeSplash
   // Dec 15: the seven loadout weapons (weapons.js WEAPONS.casserole ... thermostat). Pixels and ms.
   loadout: {

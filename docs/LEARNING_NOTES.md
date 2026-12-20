@@ -1080,3 +1080,9 @@ Adaptive music responds to what happens in play. All the parts share a beat and 
 ## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
 
 A telegraph is an advance warning of an attack. Four stamp sounds tell you that the Performance Review has locked in his charge. The stamps follow the animation, so they slow down when PTO Day slows the room. That keeps what you see and hear in agreement.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+A quiet single hit can become the loudest instrument in a packed room. Keep the first impact full, then leave gaps and lower repeated hits and tears. Listen to the same boss with two complete hands. A defensive hand can sound busier because its pickups and shields arrive at different times.
+
+An unlock fills a slot but does not count toward the two upgrades. A resumed shift already includes stat changes. Restore the evolution flag from its rank and leave the saved damage and cooldowns alone.

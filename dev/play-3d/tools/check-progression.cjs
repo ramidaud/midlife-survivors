@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict');
 global.window=global;
+for(const file of ['upgrades','loadout'])require('node:vm').runInThisContext(require('node:fs').readFileSync(__dirname+'/../../../src/data/'+file+'.js','utf8'));
 for(const f of ['data','cards','benefits'])require('../'+f);
 let last=[],empty=0,narrow=0;
 for(let seed=1;seed<=100;seed++){

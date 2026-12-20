@@ -72,10 +72,11 @@ window.createOfficeEncore=function({hero,bosses,power,bits,effects,prefs,getDeck
   function audible(){
     return prefs.sound&&!document.hidden&&effects.ac?.state==='running'&&effects.combat;
   }
-  function upgrade(key,final){
-    if(solos[key])pending.set(key,final||pending.get(key)||false);
+  function upgrade(key,final,evolution){
+    if(solos[key])pending.set(key,Math.max(evolution?2:final?1:0,pending.get(key)||0));
   }
-  function celebrate(key,final){
+  function celebrate(key,tier){
+    const final=tier>0,evolved=tier===2;
     const [ink,notes]=solos[key];
     if(!prefs.motion){
       power.pulse(hero.x,hero.z,final?2.3:1.35,.52,ink,.85);
@@ -92,7 +93,7 @@ window.createOfficeEncore=function({hero,bosses,power,bits,effects,prefs,getDeck
         [{transform:'scale(1)'},{transform:'scale(1.28)'},{transform:'scale(1)'}],{duration:420});
     }
     if(audible()){
-      phrase={notes:final?notes:notes.slice(0,2),i:0,final};
+      phrase={notes:evolved?[...notes,8,10]:final?notes:notes.slice(0,2),i:0,final,evolved};
     }
   }
   function tick(){
@@ -116,8 +117,8 @@ window.createOfficeEncore=function({hero,bosses,power,bits,effects,prefs,getDeck
     // Gift cards can grant several upgrades together. Let each play in turn
     // once the sheet closes. Never replay a backlog of notes after a stall.
     if(!phrase&&pending.size){
-      const [weapon,final]=pending.entries().next().value;
-      pending.delete(weapon);celebrate(weapon,final);
+      const [weapon,tier]=pending.entries().next().value;
+      pending.delete(weapon);celebrate(weapon,tier);
     }
     if(!phrase)return;
     if(!audible()){phrase=null;return;}
@@ -128,13 +129,29 @@ window.createOfficeEncore=function({hero,bosses,power,bits,effects,prefs,getDeck
     const d=phrase.notes[phrase.i++];
     pluck(t,d,.12,.3,1.025);
     if(phrase.final)pluck(t,d+3,.055,.35,1,'sine');
+    if(phrase.evolved&&phrase.i===phrase.notes.length)pluck(t,0,.12,.66,1);
     duck=t+.2;
     phrase.after=t+(Beat.info()?.step||.125)*.55;
     if(phrase.i===phrase.notes.length)phrase=null;
   }
+  // Short answers from evolved weapons. At most one every 210 ms
+  // across the loadout, with windups, voice lines and upgrade music first.
+  const answered=new Map();
+  let nextAnswer=0;
   function impact(kind,x,z){
     const k=alias[kind]||kind;
     if(!solos[k]||!getDeck().maxed(k))return false;
+    const now=effects.ac?.currentTime;
+    if(!call&&!phrase&&prefs.combat&&now>=nextAnswer&&now>=(answered.get(k)||0)&&
+       getDeck().evolved?.(k)&&audible()&&!(effects.voice?.until>now)){
+      const t=Beat.when('evolvedHit',now);
+      if(t!=null){
+        const notes=solos[k][1];
+        pluck(t,notes[1],.049,.155,1.08);
+        pluck(t,notes[3],.024,.18,1,'sine');
+        nextAnswer=t+.21;answered.set(k,t+1.15);
+      }
+    }
     if(!prefs.motion&&hero.clock>=lastHit+.14){
       lastHit=hero.clock;
       power.pulse(x,z,.64,.24,solos[k][0],.72);
@@ -146,7 +163,7 @@ window.createOfficeEncore=function({hero,bosses,power,bits,effects,prefs,getDeck
     return true;
   }
   function reset(){
-    pending.clear();phrase=null;call='';guard=open=false;
+    pending.clear();answered.clear();nextAnswer=0;phrase=null;call='';guard=open=false;
     previous=index=lastHit=-1;duck=0;
   }
   return {tick,impact,upgrade,reset,get warning(){return !!call;},

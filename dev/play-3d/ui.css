@@ -363,6 +363,7 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
   background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-bg);border-radius:var(--ms-radius-s)}
 #taskbar i{display:block;height:100%;transform-origin:left;background:var(--ms-paper);transform:scaleX(0)}
 @media(max-width:599px){#todo{top:calc(var(--st) + 3 * var(--ms-touch) + var(--ms-space-2));left:var(--ms-space-3);right:var(--ms-space-3);transform:none;max-width:none}}
+@media(max-width:599px) and (min-height:500px){#todo{position:static;margin-top:var(--ms-space-1)}}
 #todo[hidden],#todo-arrow[hidden],#taskbar[hidden]{display:none}
 /* Dec 15: Dad Joke speech bubble above Artie (jokes.js). Reading text: Atkinson, 14 px or more. */
 #joke{position:absolute;left:0;bottom:calc(var(--diameter) * 1.35);transform:translateX(-50%);margin:0;
@@ -468,3 +469,15 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 
 .watch-visit #hud:not(:has(#bossbar:not([hidden]))) :is(#area,#feature){display:none}
 .watch-fight #hud:has(#bossbar:not([hidden])) #feature{display:none}
+
+/* Evolution cards keep the original weapon icon. A star replaces the rank. */
+.slot.evolved,.slot.evolved small{color:var(--ms-bg);background:var(--ms-paper);border-color:var(--ms-accent)}
+.card.evolution,#payout .evolution{border-color:var(--ms-accent);color:var(--ms-paper)}
+.card.evolution svg,.card.evolution small,#payout .evolution small{color:var(--ms-accent)}
+#payout li:has(> .evolution){grid-column:1/-1}
+#payout .evolution{display:block;white-space:normal;text-align:left}
+#payout .evolution small{display:block;font:400 var(--ms-body-s)/1.35 var(--ms-font-read)}
+#kit summary{color:var(--ms-paper);cursor:pointer;font-weight:700;padding-block:var(--ms-space-2)}
+#kit ul{list-style:none;margin:0;padding:0;font-size:var(--ms-body-s)}
+#kit li{display:flex;align-items:center;gap:var(--ms-space-2);margin-bottom:var(--ms-space-2)}
+#kit li svg{flex:none;width:20px;height:20px;color:var(--ms-accent)}

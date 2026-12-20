@@ -5,6 +5,19 @@
   const params=new URLSearchParams(location.search);
   // Step 7. URL overrides win over saved display preferences.
   const lab=officeLab(params);
+  // Listening rehearsals use the real deck. They never read or bank a career.
+  const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
+    ['office','field'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+  if(soundcheck){
+    const office=soundcheck==='office';
+    params.set('give',office?
+      'darkRoast:2,extraShot:2,remote:3,spreadsheet:3,podcast:3,dadJoke:3,replyAll:3,goodSleep,readingGlasses,comfyShoes,bifocals,lumbar:2,evoSmartTv,evoPivotTable,evoBingeMode,evoMemo,evoPunStorm':
+      'darkRoast:2,extraShot:2,casserole:3,phones:3,chair:3,sticky:3,thermo:3,mealPrep,cardigan,comfyShoes,fitnessTracker,multivitamin,goodSleep,evoDnd,evoSwivel,evoPotluck,evoPostItWall,evoColdBrew');
+    $('#hpread span').textContent='HP ↻';
+    $('#hpread').title='Soundcheck · Health refills at zero';
+    if(!params.has('age'))params.set('age','59.86');
+    if(!params.has('gift'))params.set('gift','1');
+  }
   const timingStyle=['wave','beat','snap'].includes(params.get('pack'))?params.get('pack'):OFFICE.pack.default;
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
@@ -427,6 +440,15 @@
     hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
     deck=createDeck(hero,params,m);
     if(!saved)style.fresh(deck);
+    if(soundcheck){
+      // Promotions are earned one rank at a time. Five evolutions stand in
+      // for earlier boss rewards and do not inflate the enemy health curve.
+      const {levels}=deck.loadout();
+      const target=Object.values(levels).reduce((sum,n)=>sum+n,0);
+      while(hero.level<target){
+        hero.level++;hero.need=Math.round(hero.need*level.growth)+level.step;
+      }
+    }
     if(lab&&params.has('level')){
       const target=Math.min(80,Number(params.get('level')));
       const cards=Array.from({length:hero.cards||3},()=>({firstChild:{},querySelector(){return {}}}));
@@ -442,7 +464,10 @@
     saves.start(saved);
     style.begin();
     bosses.begin(!!saved);
-    deck.listen(effects.encore.upgrade);
+    deck.listen((key,final,evolution)=>{
+      if(evolution)career.achieve('evolve',{name:evolution});
+      effects.encore.upgrade(key,final,evolution);
+    });
     if(saved){
       elapsed=run.seconds;
       weapons.reset();rig.tick(hero,0,false);aim(10);
@@ -593,6 +618,10 @@
     extras.interrupt();
     hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;style.hit();
     rig.play('Hurt');
+    // Preserve damage, shields and the hurt cue during long listening tests.
+    if(soundcheck&&hero.hp<=0){
+      hero.hp=hero.maxHp;hero.mercy+=1.5;
+    }
     if(hero.hp<=0&&hero.revives>0){
       hero.revives--;hero.hp=Math.ceil(hero.maxHp/2);hero.mercy+=1.5;style.revived();
     }

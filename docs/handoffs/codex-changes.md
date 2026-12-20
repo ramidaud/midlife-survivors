@@ -1230,3 +1230,9 @@ Run node dev/play-3d/tools/check-enemy-band.cjs for the roster, timing, exits an
 Local branch codex/office-encore follows cfef397a. Try dev/play-3d/?nostats=1&save=fresh&title=0&give=darkRoast:3&gift=1&boss=holidayParty&v=450. Scratch, pick Dark Roast, then cash in. Use node dev/play-3d/tools/check-encore.cjs and check-enemy-band.cjs for the cues. No save format or combat balance changes. This uses final ranks for audiovisual milestones. It does not port the separate 2D evolution system.
 
 Local listening reel in studio/office-play-review/Office Band - Combat Encore.wav. At 0 seconds, Dark Roast and the Holiday Party. At 8 seconds, the Review. At 13 seconds, the Watch. At 18 seconds, the crowd and PTO exit. Captured in Chrome with staged waves, extra test health and a shortened retirement for the Watch. Fresh saves and stats off.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+Branch codex/office-evolutions follows 884f00a4. 3D loads the two existing 2D card data scripts and uses their evolution rules. No new assets. Run the checks in dev/play-3d/tools, especially check-weapons.cjs, check-encore.cjs, check-saves.cjs and check-career.cjs.
+
+Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&v=451 or swap office for field. Scratch the bonus, take the highlighted evolution and cash in. Both start at level 26 just before the Quarterly All-Hands. Health refills at zero for listening. Both presets require nostats=1 and save=fresh. The 30-second Chrome capture in studio/office-play-review/Office Band - Six Weapons.wav switches to field at 15 seconds. Physical phone and controller checks remain open.

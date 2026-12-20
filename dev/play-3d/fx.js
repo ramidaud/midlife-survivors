@@ -45,14 +45,14 @@ window.createWeaponFX=function(room,rig,h,effects) {
       dummy.scale.set(w,l,1); dummy.updateMatrix(); solid.setMatrixAt(solid.count++,dummy.matrix);
     };
   }
-  const drop=model([[orange,0,0,0,.34,.25,.26,true],[cream,-.04,.058,.101,.125,.055,.04,true]],20);
+  const drop=model([[orange,0,0,0,.34,.25,.26,true],[cream,-.04,.058,.101,.125,.055,.04,true]],OFFICE.projectileCap);
   const remote=model([[0x303750,0,0,0,.275,.56,.095],[0xc45c4b,-.055,.19,.05,.068,.066,.02],
     [0x69bab3,.052,.19,.05,.068,.066,.02],
     [cream,0,.071,.05,.17,.113,.02],[0x303750,0,.071,.065,.08,.052,.02],
     [mint,0,-.19,.05,.16,.04,.02],
-    ...Array.from({length:6},(_,i)=>[0xb8c0d4,(i%3-1)*.068,-.04-.065*Math.floor(i/3),.05,.042,.042,.02])],8);
+    ...Array.from({length:6},(_,i)=>[0xb8c0d4,(i%3-1)*.068,-.04-.065*Math.floor(i/3),.05,.042,.042,.02])],24);
   const cell=model([[0x3e7775,0,0,0,.39,.32,.05],[mint,0,.105,.03,.34,.055,.02],
-    ...Array.from({length:4},(_,i)=>[i===3?mint:cream,i%2?.087:-.087,i<2?.01:-.087,.03,.145,.07,.02])],6);
+    ...Array.from({length:4},(_,i)=>[i===3?mint:cream,i%2?.087:-.087,i<2?.01:-.087,.03,.145,.07,.02])],12);
 
   const sheet=document.createElement('canvas'), ctx=sheet.getContext('2d');
   sheet.width=sheet.height=1024;
@@ -218,11 +218,12 @@ window.createWeaponFX=function(room,rig,h,effects) {
       // Drops start at the cup rim and settle to flight height in 0.15 s.
       if (p.y0 && t<.15) y+=(p.y0-.78)*(1-t/.15)**2;
       if (k==='cell') {
-        const size=.5+.5*Math.min(1,t*9);
+        const size=(h.pivotTable?1.35:1)*(.5+.5*Math.min(1,t*9));
         cell(p.x,y,p.z,.16*Math.sin(t*5+i),.24*Math.cos(t*6+i),size,size);
         sprite(chip,p.x-p.dz*.24,y,p.z+p.dx*.24,.13,3*t,.63);
       } else if (k==='remote') {
-        remote(p.x,y,p.z,14*t,.37*Math.sin(8*t),1,1);
+        const size=h.smartTv?1.4:1;
+        remote(p.x,y,p.z,14*t,.37*Math.sin(8*t),size,size);
         const d=p.back?1:-1;
         sprite(tv,p.x+d*p.dx*.21,y,p.z+d*p.dz*.21,.31,0,.65);
       } else if (k==='pod') {

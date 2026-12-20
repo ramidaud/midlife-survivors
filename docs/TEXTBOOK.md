@@ -2792,3 +2792,9 @@ The groove and enemy parts follow the same clock. Each type shares a musical lin
 | Clock ticks speed up | Watch the hand and move away from its leading edge |
 
 A musical warning shares the attack’s own progress. A pause stops the warning sequence and the attack together.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+Try Extra Shot and Dark Roast with Good Night’s Sleep. At a promotion or bonus, take Cold Brew Concentrate. Coffee now fires three shots in a spread. Each shot can pass through three Bills. The star on the cup tells you the evolution is active.
+
+Pause and open Weapon evolutions to plan the rest of your hand. Good Night’s Sleep also pairs with Podcast, so a single passive can help two weapons evolve.

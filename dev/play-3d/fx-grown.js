@@ -113,7 +113,7 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
   const marks=Array.from({length:48},()=>({id:0,x:0,z:0,r:0,end:0,start:0}));
   const bits=Array.from({length:320},()=>({id:0,x:0,z:0,vx:0,vz:0,start:-1,angle:0}));
   // One held pose per projectile slot in weapons.js. Never step the physics.
-  const poses=Array.from({length:36},()=>({kind:'',x:0,z:0,step:-1,dist:0,age:0}));
+  const poses=Array.from({length:OFFICE.projectileCap},()=>({kind:'',x:0,z:0,step:-1,dist:0,age:0}));
   let time=0,mark=0,bit=0,gems=[];
   function leave(id,x,z,r,life) {
     const m=marks[mark++%marks.length];
@@ -197,7 +197,7 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
       }
       s.age=p.age;
       if(p.kind==='cell'){
-        const flap=Math.sin(12*t+i*2.4),size=Q.page*(t?1:.8),half=(Q.pages-1)>>1;
+        const flap=Math.sin(12*t+i*2.4),size=Q.page*(hero.pivotTable?1.35:1)*(t?1:.8),half=(Q.pages-1)>>1;
         for(let j=-half;j<=half;j++){
           const offset=j*(.079+.032*flap);
           sprite(page,s.x+offset,.8+.03*flap-.04*j*j,s.z+offset,size,
@@ -210,7 +210,7 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
           if(d<0)continue;
           const f=Math.min(1,d/(hero.range/OFFICE.pixels));
           const y=.78+(p.y0-.78)*(1-f)**4+Q.arc*f*(1-f);
-          const size=j===0?Q.dropHead:Q.dropTail-.02*j;
+          const size=(j===0?Q.dropHead:Q.dropTail-.02*j)*(hero.coldBrew?1.18:1);
           const tangent=a-.28*Math.cos(j*.82)*Math.sign(p.dx+p.dz);
           sprite(drop,s.x-p.dx*.12*j,y+.08*Math.sin(j*.82),s.z-p.dz*.12*j,
             size,tangent,Q.dropAlpha,false,size*.84);

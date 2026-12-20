@@ -107,13 +107,19 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function slots(){
     const {levels,passives}=deck?.loadout()||{levels:{coffee:1},passives:[]};
     function slot(k,name,path){
-      const peak=deck?.maxed(k),lv=levels[k]||1,label=name+' · Level '+lv+(peak?' · Max rank reached':'');
-      return '<span class="slot'+(peak?' peak':'')+'" data-weapon="'+k+'" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+lv+'</small></span>';
+      const peak=deck?.maxed(k),evo=deck?.evolved(k),lv=levels[k]||1;
+      const label=name+' · '+(evo?evo+' evolved':'Level '+lv+(peak?' · Max rank reached':''));
+      return '<span class="slot'+(evo?' evolved':peak?' peak':'')+'" data-weapon="'+k+'" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+(evo?'★':lv)+'</small></span>';
     }
     const active=weapons.filter(([k])=>k==='coffee'||hero[k]).map(args=>slot(...args)).join('');
     const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');
     $('.slots').innerHTML=active;
-    $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'');
+    const recipes=weapons.filter(([k])=>k==='coffee'||hero[k]).map(([k,name,path])=>{
+      const info=deck?.recipe(k);
+      return info?'<li>'+icon(path)+'<span><b>'+name+'</b> · '+info+'</span></li>':'';
+    }).join('');
+    $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'')+
+      (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'');
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
   let pull=0,old={},hintUntil=0,padHeld=false;
@@ -128,7 +134,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   const pad={x:0,y:0};
   const info={
     shift:['The Office','The 9-to-5er · Ages 40 to {age}\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
-    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age {age}.']
+    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
   };
   function shop(focus){
     const m=career.latest(),list=$('#benefits');
@@ -204,7 +210,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     const f=document.activeElement;
 
     if(f?.matches('.mystery,#earned-lines p'))return;
-    if(f&&f.matches('.layer.on button:not(:disabled)'))return f.click();
+    if(f&&f.matches('.layer.on button:not(:disabled),.layer.on #kit summary'))return f.click();
     all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
   }
   async function setQuality(value){
@@ -432,7 +438,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(lens.get()!==want)setCamera(want);
   },{passive:true});
   function move(dir){
-    const buttons=all('.layer.on button:not(:disabled),.layer.on .mystery,.layer.on #earned-lines p').filter(b=>!b.hidden);
+    const buttons=all('.layer.on button:not(:disabled),.layer.on #kit summary,.layer.on .mystery,.layer.on #earned-lines p').filter(b=>!b.hidden);
     const index=buttons.indexOf(document.activeElement);
     buttons[(index+dir+buttons.length)%buttons.length]?.focus();
   }
@@ -461,6 +467,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       return;
     }
     if(k==='m'&&(state==='run'||state==='floorplan')){if(!e.repeat)map();e.preventDefault();return;}
+    if(k===' '&&state==='pause'&&e.target.matches?.('#kit summary'))return;
     if(k===' '&&(state==='run'||state==='pause')&&!e.altKey&&!e.metaKey){
       if(!e.repeat)back();e.preventDefault();return;
     }

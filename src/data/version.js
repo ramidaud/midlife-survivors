@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.32",
-  displayVersion: "V. 2.55.32",
+  version: "2.55.33",
+  displayVersion: "V. 2.55.33",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 450,
+  build: 451,
   changelog: [
+    {
+      ver: "V. 2.55.33", date: "Dec 19, 2026", title: "The Six-Piece Band", where: "3D office",
+      teaser: "Even your coffee gets a solo.",
+      highlights: ["All 13 weapon evolutions are here. Upgrade a weapon twice and find its matching passive. Check the recipes on pause, then choose your evolution at a promotion or in a bonus. Listen for the new riffs when you hit a crowd."]
+    },
     {
       ver: "V. 2.55.32", date: "Dec 19, 2026", title: "Listen for the Stamp", where: "3D office",
       teaser: "Four stamps. One angry evaluator. Sidestep.",

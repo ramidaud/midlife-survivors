@@ -18,11 +18,11 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     return {kind:'',x:0,z:0,y0:0,dx:0,dz:0,dist:0,back:false,age:0,hits:0,
       until:new Float64Array(reserve.length),born:new Float64Array(reserve.length)};
   }
-  // Even with Sleep: <15 splashes, 6 remotes, 3 podcasts and 6 cells.
+  // Grow once per occupied slot. Ordinary runs keep the small initial pool.
   const pool=Array.from({length:36},projectile);
   function launch(kind,a) {
-    for (let i=0;i<pool.length;i++) {
-      const p=pool[i];
+    for (let i=0;i<OFFICE.projectileCap;i++) {
+      const p=pool[i]??(pool[i]=projectile());
       if (p.kind) continue;
       p.kind=kind; p.dx=Math.sin(a); p.dz=Math.cos(a);
       p.x=h.x; p.z=h.z; p.y0=0; p.age=p.dist=p.hits=0; p.back=false; p.wallUntil=0;
@@ -59,7 +59,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if (b.hp<=0) {
       run.pay(b); effects.defeat(b); b.kx=dx*2.2; b.kz=dz*2.2;
     } else if (kind==='joke' && !b.isBoss) {
-      b.stagger=.24; b.staggerBorn=b.born;
+      b.stagger=h.punStorm?.32:.24; b.staggerBorn=b.born;
       b.sx=dx*70/pixels; b.sz=dz*70/pixels;
     } else if (kind!=='no') room.move(b,b.radius,dx*.12,dz*.12);
   }
@@ -93,7 +93,9 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     const aim=target ? Math.atan2(target.x-h.x,target.z-h.z) : heading;
     brew-=dt;
     if (brew<=0 && target) {
-      launch('coffee',aim); fx.fire('coffee'); effects.combat?.shot();
+      launch('coffee',aim);
+      if(h.coldBrew){launch('coffee',aim-.22);launch('coffee',aim+.22);}
+      fx.fire('coffee'); effects.combat?.shot();
       brew=Math.max(-dt,brew)+Math.round(h.interval*h.cd)/1000;
     }
     if (h.remote && (remote-=dt)<=0) {
@@ -101,17 +103,27 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       fx.fire('remote'); remote+=h.remoteMs*h.cd/1000;
     }
     if (h.podcast && (podcast-=dt)<=0) {
-      launch('pod',heading); fx.fire('pod'); podcast+=h.podMs*h.cd/1000;
+      launch('pod',heading);
+      if(h.bingeMode){launch('pod',heading-.3);launch('pod',heading+.3);}
+      fx.fire('pod'); podcast+=h.podMs*h.cd/1000;
     }
     if (h.spreadsheet && cells<h.sheetCount) {
       fx.fire('cell');
-      while (cells<h.sheetCount) launch('cell',0).dist=cells++;
+      while(cells<h.sheetCount){
+        const cell=launch('cell',0);
+        if(!cell)break;
+        cell.dist=cells++;
+      }
     }
     if (h.dadJoke && (joke-=dt)<=0) {
       pulse('joke',h.jokeRadius/pixels,h.jokeDamage); joke+=Math.round(h.jokeMs*h.cd)/1000;
       if (jokes) jokes.pulse();
     }
     if (h.wordNo && (no-=dt)<=0) {
+      if(h.healthyBoundaries){
+        h.boundariesPulse=(h.boundariesPulse||0)+1;
+        if(h.boundariesPulse%2===0&&h.hp<h.maxHp){h.hp++;effects.ding?.();}
+      }
       pulse('no',h.noRadius/pixels,h.noDamage); no+=Math.round(3200*h.cd)/1000;
     }
   }
@@ -123,13 +135,13 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       const a=angle+tau*p.dist/cells;
       p.dx=Math.sin(a); p.dz=Math.cos(a);
       p.x=h.x+p.dx*h.sheetRadius/pixels; p.z=h.z+p.dz*h.sheetRadius/pixels;
-      radius=11; damage=h.sheetDamage; delay=.45;
+      radius=h.pivotTable?16:11; damage=h.sheetDamage; delay=.45;
     } else if (k==='remote') {
       p.dist+=520/pixels*dt*(p.back?-1.15:1);
       if (p.dist<=0 && p.back) {p.kind='';return;}
       if (p.dist>=h.remoteRange/pixels) p.back=true;
       p.x=h.x+p.dx*p.dist; p.z=h.z+p.dz*p.dist;
-      radius=12; damage=h.remoteDamage; delay=.35;
+      radius=h.smartTv?18:12; damage=h.remoteDamage; delay=.35;
     } else {
       const pod=k==='pod', speed=pod?480:coffee.speed;
       const travel=Math.min(speed*dt,(pod?480*1.3:h.range)-p.dist)/pixels;
@@ -144,7 +156,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       if (p.until[id]>now && p.born[id]===b.born) continue;
       p.born[id]=b.born; p.until[id]=now+delay;
       hit(b,k,damage,p.back?-p.dx:p.dx,p.back?-p.dz:p.dz);
-      if (k==='coffee'||(k==='pod' && ++p.hits>=h.pierce)) {p.kind='';return;}
+      if ((k==='coffee' && ++p.hits>=(h.coldBrew?3:1))||(k==='pod' && ++p.hits>=h.pierce)) {p.kind='';return;}
     }
     const wall=walls.length && wallAt(p.x,p.z,radius/pixels);
     if (wall && !(p.wallUntil>now)) {

@@ -9,7 +9,8 @@ function shiftTracking(params){
 const WIRED_ACHIEVEMENTS=new Set([
   'firstCoffee','sugarSidestep','overduePro','sockRisk','replyAll','solidAdvice','declineMeeting','muteFailed',
   'showYourWork','hybridSchedule','remoteWorker','pluggedIn','gaussianSplatting','requiredReading',
-  'middleManagement','retired','vested','taxSeason','shopRat'
+  'middleManagement','retired','vested','taxSeason','shopRat',
+  'coldBrewed','punStorm','boundaries','smartTv','pivot','binge','allEvos'
 ]);
 // 3D-only achievements (not in the 2D list). Rami, Dec 14: the jog is earned.
 // Rami picked 10,000 steps across shifts (card, Dec 14). STEPS_FOR_JOG is the one number to tune.
@@ -129,6 +130,9 @@ function openCareer(params) {
       if(!settling)persist();
       notify?.(def);
     }
+    // Seven evolutions have no individual trophy. Keep their lifetime
+    // credit even when the player saves and quits before the shift ends.
+    if(on==='evolve'&&pending.evos[data.name]){latest();persist();}
   }
   return {
     achieve,
