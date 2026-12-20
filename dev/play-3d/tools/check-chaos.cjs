@@ -55,6 +55,26 @@ assert.equal(target.holdKind,'frost');assert.equal(target.holdBorn,target.born);
 step(3.7);step(.4);
 assert.deepEqual(sounds,['thunderbrew','blackIce','roast']);assert.equal(hits.length,4);
 
+// Six evolutions in a legendary shift. Two activations survive a checkpoint,
+// and ten seconds with no visible target breaks the streak.
+room.legendary={};
+const impacts=[];
+room.furniture={contact:(...args)=>impacts.push(args)};
+reset({nextFusion:0});
+spawnBill(true,'bill',hero.x+1,hero.z);
+step(.1);assert.equal(game.momentum,1);
+step(3.7);assert.equal(game.momentum,2);
+const chainSave=JSON.parse(JSON.stringify(game.save()));
+game.reset(chainSave);step(3.7);
+assert.equal(game.momentum,3);
+assert.equal(hits.filter(([,n])=>n===14).length,1);
+assert.deepEqual(impacts,[['chair',hero.x,hero.z,4.4]]);
+game.reset(game.save());assert.equal(game.momentum,0);
+step(3.7);assert.equal(game.momentum,1);
+wall=true;step(10);assert.equal(game.momentum,0);
+wall=false;step(.1);assert.equal(game.momentum,1);
+assert.equal(impacts.length,1);
+delete room.legendary;
 const enter=()=>{hero.x=game.mission.x;hero.z=game.mission.z;};
 for(let job=0;job<4;job++){
   reset({nextJob:0,job});step(.05);

@@ -66,7 +66,16 @@ window.createWeaponFX=function(room,rig,h,effects) {
   for (let i=0;i<12;i++) {
     ctx.save(); ctx.translate(128+256*(i%4),128+256*Math.floor(i/4));
     ctx.lineJoin=ctx.lineCap='round';
-    if (i<6) {
+    // The remote's old muzzle ring is unused in the grown renderer.
+    if(i===tv&&new URLSearchParams(location.search).get('fx')!=='old'){
+      ctx.beginPath();ctx.moveTo(-75,66);ctx.quadraticCurveTo(-108,66,-108,26);
+      ctx.lineTo(-108,-42);ctx.quadraticCurveTo(-108,-87,-65,-87);
+      ctx.lineTo(65,-87);ctx.quadraticCurveTo(108,-87,108,-42);
+      ctx.lineTo(108,24);ctx.quadraticCurveTo(108,66,66,66);
+      ctx.lineTo(1,66);ctx.lineTo(-52,104);ctx.lineTo(-49,66);ctx.closePath();
+      stroke(dark,23);fill('#ff583e');stroke(paper,7);
+      for(const x of [-56,0,56]){ctx.beginPath();ctx.arc(x,-9,17,0,tau);fill(paper);}
+    } else if (i<6) {
       if(i===joke)ctx.setLineDash([14,15]);
       ctx.beginPath(); ctx.arc(0,0,110,0,tau); stroke(dark,15); stroke(palette[i],9);
       ctx.setLineDash([]);
@@ -89,11 +98,19 @@ window.createWeaponFX=function(room,rig,h,effects) {
         ctx.lineTo(r*Math.cos(j*tau/16),r*Math.sin(j*tau/16));
       }
       ctx.closePath(); stroke(dark,16);fill(paper);
+    } else if(i===chip){
+      ctx.beginPath();ctx.moveTo(-80,-105);ctx.lineTo(32,-105);ctx.lineTo(82,-55);
+      ctx.lineTo(82,106);ctx.lineTo(-80,106);ctx.closePath();stroke(dark,22);fill(paper);
+      ctx.beginPath();ctx.moveTo(32,-104);ctx.lineTo(32,-55);ctx.lineTo(82,-55);
+      stroke(dark,9);fill('#edab69');
+      ctx.fillStyle=dark;ctx.fillRect(-58,-79,68,13);ctx.fillRect(-58,-52,48,9);
+      ctx.beginPath();ctx.arc(15,31,58,0,tau);fill('#ed3825');stroke('#ac2c32',7);
+      for(const j of [-1,1]){
+        ctx.beginPath();ctx.moveTo(15-26*j,5);ctx.lineTo(15+26*j,57);stroke('#ffffff',19);
+      }
     } else {
-      ctx.beginPath();
-      if (i===chip) ctx.rect(-92,-92,184,184);
-      else ctx.ellipse(0,0,102,75,0,0,tau);
-      stroke(dark,23); fill(i===chip?palette[grid]:palette[coffee]);
+      ctx.beginPath();ctx.ellipse(0,0,102,75,0,0,tau);
+      stroke(dark,23);fill(palette[coffee]);
       ctx.beginPath();ctx.moveTo(-57,-34);ctx.lineTo(1,-43);stroke(paper,21);
     }
     ctx.restore();
@@ -209,14 +226,22 @@ window.createWeaponFX=function(room,rig,h,effects) {
       if (!p.y) sprite(p.id,hand.x,hand.y+.12,hand.z,p.size*(.55+.5*f),0,1-f*f);
       else sprite(p.id,p.x,p.y,p.z,p.size*(.25+f),0,1-f);
     }
+    const office=room.living;
+    // The four stamps reach the outer ends of the marked lanes on the hit frame.
+    if(office?.fight?.index===3)for(const lane of office.hazards){
+      const t=calm?.68:Math.min(1,(office.clock-lane.start)/(lane.at-lane.start));
+      const r=lane.w*(t-.5);
+      sprite(chip,lane.x+Math.cos(lane.angle)*r,.64,lane.z+Math.sin(lane.angle)*r,
+        lane.fired?.68:.55,calm?0:.21*Math.sin(9*t));
+    }
     for(const p of h.bossPapers||[]){
-      sprite(chip,p.x,.82,p.z,.55,p.age*5);
+      sprite(chip,p.x,.82,p.z,.59,calm?0:.31*Math.sin(p.age*9));
       sprite(star,p.x-p.dx*.055,.82,p.z-p.dz*.055,.29);
     }
     // Group Chat shares the existing atlas and sprite draw.
     for (let i=0;i<h.pings.length;i++) {
       const p=h.pings[i];
-      if (p.left>0) sprite(chip,p.x,.82,p.z,.44);
+      if (p.left>0) sprite(grown?tv:chip,p.x,.82,p.z,.50);
     }
     blast(big[0]); blast(big[1]);
     for (let i=0;i<shots.length;i++) {
@@ -229,7 +254,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
       if (k==='cell') {
         const size=(h.pivotTable?1.35:1)*(.5+.5*Math.min(1,t*9));
         cell(p.x,y,p.z,.16*Math.sin(t*5+i),.24*Math.cos(t*6+i),size,size);
-        sprite(chip,p.x-p.dz*.24,y,p.z+p.dx*.24,.13,3*t,.63);
+        sprite(star,p.x-p.dz*.24,y,p.z+p.dx*.24,.13,3*t,.63);
       } else if (k==='remote') {
         const size=h.smartTv?1.34:1.04;
         remote(p.x,y,p.z,calm?0:(p.back?-1:1)*t*7,.22*Math.sin(8*t),size,size);

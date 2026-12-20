@@ -1,3 +1,10 @@
+function officeLoadError(what){
+  const cover=document.querySelector('#curtain'),retry=document.createElement('button');
+  cover.hidden=false;cover.textContent='Could not load the '+what+'. ';
+  retry.textContent='Try again';retry.onclick=()=>location.reload();
+  cover.style.pointerEvents='auto';cover.append(retry);
+}
+
 (async () => {
   'use strict';
   const T=THREE, $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
@@ -15,6 +22,7 @@
   const personalityTest=soundcheck==='personality'&&!showcase;
   const livingTest=(soundcheck==='living'||personalityTest)&&!showcase;
   const wing=Math.max(0,OFFICE_HEADS.findIndex(h=>h.id===params.get('wing')));
+  const execTest=personalityTest&&OFFICE_HEADS[wing].id==='exec';
   const pathsTest=(soundcheck==='paths'||livingTest)&&!showcase;
   const chaosTest=soundcheck==='chaos'&&!showcase;
   const floorTest=comboTest||soundcheck&&!showcase&&params.get('floor')==='1';
@@ -70,7 +78,7 @@
   if((chaosTest||pathsTest)&&!params.has('spot'))Object.assign(start,{x:36.35,z:-6.5,face:0});
   if(livingTest){
     const {x,z}=OFFICE_HEADS[wing];
-    Object.assign(start,{x,z,face:0});
+    Object.assign(start,execTest?{x:49.65,z:-22.35,face:0}:{x,z,face:0});
   }
   if(drill&&!params.has('spot'))Object.assign(start,{x:27.48,z:4.97,face:0});
   if(floorTest&&!params.has('spot'))Object.assign(start,{x:42.15,z:-6.6,face:0});
@@ -111,11 +119,12 @@
     location.href=url;
   };
   const room=createOffice(stage,quality);
+  room.executiveTest=execTest;
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   look.setTilt(prefs.tilt);
   const {scene,camera,renderer,bounds}=room;
   const tickCoworkers=window.officeCast?.install(scene);
-  const loader=new T.GLTFLoader();
+  const loader=officeLoader(new T.GLTFLoader());
   const crowdModels=new Map(), villainKinds=villainKinds3D(params);
   // Keep the original paper cast available for comparisons and the old villain palette.
   const billModel=params.get('bill')==='classic'||params.has('villains')&&params.get('villains')!=='all'
@@ -238,6 +247,7 @@
     camera.top=h*unit/2;camera.bottom=-camera.top;
     look.project();
   }
+  let lightPhone=false;
   function resize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if (!w || !h) return;
@@ -246,7 +256,7 @@
     const normal=quality==='phone' ? Math.min(native,OFFICE.phonePixelRatio) : native;
     // Smooth fine hair and glasses in the picker, without increasing the in-run render cost.
     const compact=quality==='phone'||contextLosses>0;
-    const cap=contextLosses?440000:760000;
+    const cap=contextLosses?440000:lightPhone?520000:760000;
     const ratio=compact?Math.min(D.ratio||normal,contextLosses?1.15:1.5,Math.sqrt(cap/(w*h))):
       D.ratio || (pickerDetail?Math.max(normal,Math.min(2,Math.sqrt(3000000/(w*h)))):normal);
     const canvas=renderer.domElement;
@@ -266,7 +276,18 @@
   function aim(dt) {
     // Project the four viewport corners onto the floor. Stop tracking at the walls,
     // yielding just enough at cutaway corners to keep Artie clear of the HUD.
-    const margin=studio?0:S*(camera.right+camera.top/sin);
+    const adaptive=!studio&&!test&&!preview&&!showcase;
+    const suite=adaptive?clamp(Math.min((hero.x-42)/5,(-15-hero.z)/5),0,1):0;
+    const department=room.living?.fight?.b;
+    const action=adaptive?Math.max(suite,department?1:clamp(((window.PLAY?.bills||0)-22)/32,0,1)):0;
+    const framing=prefs.motion?0:action;
+    const goal=1-framing*(camera.right<camera.top?.23:.14);
+    if(Math.abs(camera.zoom-goal)>.0001){
+      camera.zoom+=(goal-camera.zoom)*(1-Math.exp(-dt/.38));
+      look.project();
+    }
+    D.focusAction=action;
+    const margin=studio?0:(1-suite)*S*(camera.right+camera.top/sin);
     const mx=Math.min(margin,(bounds.x1-bounds.x0)/2);
     const mz=Math.min(margin,(bounds.z1-bounds.z0)/2);
     const dx=clamp(hero.x,bounds.x0+mx,bounds.x1-mx)-hero.x;
@@ -278,11 +299,10 @@
     const k=1-Math.exp(-dt/view.follow);
     cx+=(hero.x+S*(side-depth)-cx)*k;
     cz+=(hero.z+S*(side+depth)-cz)*k;
-    const department=room.living?.fight?.b;
     if(department&&!prefs.motion){
       // Fit a duo on narrow displays, without losing the movement target.
       const x=department.px-hero.x,z=department.pz-hero.z;
-      const weight=Math.min(.36,camera.right*.38/Math.max(.01,Math.hypot(x,z)));
+      const weight=Math.min(.30,camera.right*.36/Math.max(.01,Math.hypot(x,z)));
       cx+=k*(x*weight-S*(side-depth));
       cz+=k*(z*weight-S*(side+depth));
     }
@@ -300,7 +320,7 @@
         cx+=k*ox*amount;cz+=k*oz*amount;
       }
     }
-    const y=targetBoss?1.36:body.hero*.44;
+    const y=targetBoss?1.36:body.hero*.44+suite*.78;
     if(reorgVisit){
       const target=releasing?0:clamp(1-Math.hypot(hero.x-start.x,hero.z-start.z)/1.55,0,1);
       if(focus!==target){
@@ -316,9 +336,10 @@
       else look.follow(cx+(studio==='hands' ? .99 : .32)*focus,y+.21*focus,cz-(studio==='hands'?1.13:.74)*focus,Math.sin(angle),Math.cos(angle));
     }else{
       const kick=room.combos?.kick;
-      look.follow(cx+(kick?.x||0),y,cz+(kick?.z||0),sin,cos);
+      const shake=prefs.motion?0:1-.63*action;
+      look.follow(cx+(kick?.x||0)*shake,y,cz+(kick?.z||0)*shake,sin,cos);
     }
-    room.updateSkyParallax(cx);
+    room.updateSkyParallax(cx,cz,prefs.motion);
     room.follow(hero.x,hero.z);
   }
   function pressed(attr,value) {
@@ -1081,26 +1102,34 @@
     if(title.active){
       requestAnimationFrame(()=>hire().catch(error=>{
         console.error(error);
-        waitingForStaff=true;curtain.hidden=false;
-        curtain.textContent='Could not load the crew. Reload to retry.';
+        waitingForStaff=true;officeLoadError('crew');
       }));
     }else await hire();
   }
   playing=true;curtain.hidden=true;last=since=performance.now();
-  document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=work=0;});
+  document.addEventListener('visibilitychange',()=>{last=since=performance.now();frames=work=dropFrom=0;});
   // Auto drop (Dec 15, Rami's OK): if High stays under 45 fps for 10 s of play, switch to Phone once.
   // Older iPhones can't draw High Bills past ~30 on screen. A forced ?q= or a test run keeps its quality.
   const canDrop=!params.has('q') && !test && !preview && params.get('diag')!=='1';
   let dropFrom=0, dropFrames=0, slowSeconds=0, dropped=false;
   function autoDrop(now) {
-    if (!canDrop || dropped || quality!=='high') return;
-    if (!dropFrom) {dropFrom=now;dropFrames=0;return;}
+    const phone=quality==='phone';
+    if(!canDrop||(phone?lightPhone:dropped))return;
+    // Pauses reset the sampling window. Long frames during a live fight
+    // count toward the fallback, including severe stalls on slow devices.
+    if(!dropFrom){dropFrom=now;dropFrames=slowSeconds=0;return;}
     dropFrames++;
     if (now-dropFrom<1000) return;
     const fps=dropFrames*1000/(now-dropFrom);
-    slowSeconds=fps<45 ? slowSeconds+1 : 0;
+    slowSeconds=fps<(phone?28:45) ? slowSeconds+1 : 0;
     dropFrom=now; dropFrames=0;
+    if(phone){
+      if(slowSeconds<4)return;
+      lightPhone=D.lightPhone=true;
+      resize();return;
+    }
     if (slowSeconds<10) return;
+    dropFrom=slowSeconds=0;
     dropped=true;
     ui.quality('phone').then(()=>run.router.story('PHONE QUALITY','Switched for smoother play. Settings can change it back.',run.seconds));
   }
@@ -1184,5 +1213,5 @@
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
 })().catch(error=>{
   console.error(error);
-  document.querySelector('#curtain').textContent='Could not load the office. Reload to retry.';
+  officeLoadError('office');
 });

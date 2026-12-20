@@ -1168,3 +1168,7 @@ A render buffer holds the pixels the game draws before the phone displays a fram
 ## 2026-12-20 · The Personality Pass · 2.55.52 build 470 (Codex)
 
 Instancing lets the renderer draw several copies of one 3D model in a single batch. Each flying chair has its own position and rotation while sharing the Holiday Party seat geometry and material. Five chairs still have five trajectories and collision tests, so we count both graphics work and simulation work.
+
+## 2026-12-20 · Executive Makeover · 2.55.53 build 471 (Codex)
+
+The band uses vertical layering. Each weapon pair adds an instrument on the next beat subdivision while the backing track keeps playing. You can hear how close you are to the payoff without looking away from the Chair.

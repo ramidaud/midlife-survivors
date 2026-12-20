@@ -110,9 +110,9 @@ window.createRunLook=function(room,params) {
       gl_FragColor=vec4(mix(texture2D(sharp,v).rgb,texture2D(soft,v).rgb,amount),1.);
     }`);
   function render(scene,hero,D,camera=D.titleCamera||room.camera) {
-    uniforms.strength.value=OFFICE.tiltStrength*(D.titleTilt??1);
-    D.tilt=enabled;
-    if (!enabled || D.titleTilt===0 || D.noTilt || D.blank) return r.render(scene,camera);
+    uniforms.strength.value=OFFICE.tiltStrength*(D.titleTilt??1)*(D.titleCamera?1:1-.79*(D.focusAction||0));
+    D.tilt=enabled&&!D.noTilt&&!(room.phone&&D.lightPhone);
+    if (!D.tilt || D.titleTilt===0 || D.blank) return r.render(scene,camera);
     const {width:w,height:h}=r.domElement;
     sharp.image.width=w; sharp.image.height=h;
     soft.setSize(Math.ceil(w/2),Math.ceil(h/2));

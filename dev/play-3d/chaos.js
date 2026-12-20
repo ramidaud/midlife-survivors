@@ -14,6 +14,13 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     ['swivel','polarVortex','blackIce','Black Ice'],
     ['punStorm','potluck','roast','Roast Battle']
   ];
+  // One bit per distinct pair. A quiet stretch or a repeated pair starts over.
+  let chain,untilPair,encore;
+  function momentum(){
+    if(time<encore)return 3;
+    if(time>=untilPair||!chain)return 0;
+    return chain&(chain-1)?2:1;
+  }
   let time,world,art,mission,nextJob,job,nextElite,elite,nextFusion,pair,toast,until,pending;
   const blocked=()=>bossFight()||room.director?.busy||run.hold||run.doors.speaking;
   const ping=(key,p,level=1)=>world.sound(key,p.x,p.z,level);
@@ -26,7 +33,8 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   function reset(s){
     time=s?.time??0;job=s?.job??0;elite=s?.elite??0;pair=s?.pair??0;
     nextJob=s?.nextJob??(demo?4:29);nextElite=s?.nextElite??(demo?.65:18);
-    nextFusion=s?.nextFusion??(demo?3.36:6);
+    nextFusion=s?.nextFusion??(room.executiveTest?1.95:demo?3.36:6);
+    chain=s?.chain??0;untilPair=s?.untilPair??0;encore=0;
     mission=s?.mission?{...s.mission}:null;
     pending=null;toast='';until=0;
     pools.length=blasts.length=waves.length=0;
@@ -34,7 +42,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     art?.hide();
   }
   function save(){
-    return {time,job,elite,pair,nextJob,nextElite,nextFusion,mission:mission?{...mission}:null,ready:stations.map(p=>p.ready)};
+    return {time,job,elite,pair,chain,untilPair,nextJob,nextElite,nextFusion,mission:mission?{...mission}:null,ready:stations.map(p=>p.ready)};
   }
   function arrive(angle,r){
     for(let i=0;i<12;i++){
@@ -206,8 +214,14 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     for(const b of bills)if(world.usable(b)&&distance(b)<d&&clear(hero,b)){target=b;d=distance(b);}
     if(!target)return;
     const [,,id,name]=recipe;
-    pair=(index+1)%fusions.length;nextFusion=time+(demo?3.65:hero.level>=70?4.5:7.5);
+    pair=(index+1)%fusions.length;nextFusion=time+(room.executiveTest?3.06:demo?3.65:hero.level>=70?4.5:7.5);
     note(name);ping(id,hero);
+    if(room.legendary&&fusions.every(([a,b])=>hero[a]&&hero[b])){
+      const bit=1<<index;
+      if(time>=untilPair||(chain&bit))chain=0;
+      chain|=bit;untilPair=time+10;
+      if(chain!==7)note(name+' · '+momentum()+'/3');
+    }
     if(id==='thunderbrew'){
       const seen=new Set();
       let from=hero;
@@ -232,6 +246,16 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
       wave(id,target,2.52,1.83);pulse(target,2.52,'orange');
       area(target,2.52,b=>world.strike(b,3,target.x,target.z,.56));
       room.combos.heat(target.x,target.z,2.52);
+    }
+    if(chain===7){
+      chain=0;encore=time+2.8;
+      note('Hostile Takeover · 3/3',2.25);
+      wave('takeover',hero,4.4,1.21);pulse(hero,4.4,'orange');
+      area(hero,4.4,b=>world.strike(b,14,hero.x,hero.z,3.6));
+      // Use normal contact gates so desks still need multiple volleys.
+      room.furniture?.contact('chair',hero.x,hero.z,4.4);
+      room.combos.paper?.(hero.x,hero.z);
+      ping('ceremony',hero,.76);
     }
   }
 
@@ -291,6 +315,6 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   return {connect(w){world=w;},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,
     overlay(...args){art?.overlay(...args);},get damage(){return pending;},
     wet(p){return pools.some(q=>time<q.end&&distance(p,q)<q.r&&clear(p,q));},
-    get mission(){return mission;},get intense(){return !!mission&&!blocked();},
+    get mission(){return mission;},get momentum(){return momentum();},get intense(){return momentum()>=2||!!mission&&!blocked();},
     get busy(){return demo||!!mission;}};
 }

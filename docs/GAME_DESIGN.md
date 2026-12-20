@@ -1040,3 +1040,9 @@ Electric lanes, an expanding circle, three stamps and crossed lanes ask for diff
 A large Bill can call two smaller clerks into a pincer. They split and converge. Defeating the caller, detonating an elite or breaking a rack can scatter nearby Bills. Ordinary, auditor and boss or elite XP drops are worth 1×, 3× and 5× base XP respectively. Protect the new-hire grace period.
 
 Legendary equipment opens beside the player as attacks fire, with three simultaneous displays at most. The Holiday Party seat can roll across the floor in a single instanced batch. At player level 70, eligible fusions recur after 4.5 seconds. An announcement strip prioritizes rewards over jokes. Conclude the regular shift after the Gold Watch with an employee pose, music and personal totals. Only the Personality rehearsal previews this ending after a department win.
+
+## 2026-12-20 · Executive Makeover · 2.55.53 build 471 (Codex)
+
+The Executive six-weapon rehearsal starts in the corner office. Standard and Double or Nothing share the real combat rules with 506 base rehearsal HP for the Chair and a faster fusion rotation. The moving stamps lead up to a simultaneous hit across the marked lanes. Step clear of the whole cross before it turns gold.
+
+With all six evolutions equipped, chain three different pairs with less than ten seconds of play between each. A repeat starts a new chain. The third deals 14 bonus damage to valid visible targets within 4.4 metres and tries one ordinary evolved chair contact. Office Band adds syncopated hats, kick and buzz, then a short snare and chime phrase. The backing track stays on its bar clock. Reduced motion suppresses the new camera zoom, moving city and flying pay slips.

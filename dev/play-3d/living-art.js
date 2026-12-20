@@ -50,9 +50,29 @@ function livingOfficeArt({room,hero,prefs,book,chip,bright,pool,put,ring,near}){
       for(let i=0;i<8;i++)face((i%4-1.5)*.19,.1-Math.floor(i/4)*.17,.33,.13,.11,.06,i===7?gold:paper);
       face(0,-.17,.18,1.25,.065,.87,teal);
     }else{
-      face(0,.2,0,1.06,.57,.76,0x653632);face(0,.05,.41,.91,.079,.08,ink,true);
-      for(let i=-1;i<=1;i++)face(i*.36,.46,0,.21,.24,.22,gold,false,.73);
-      for(const j of [-1,1])face(.56*j,-.69,0,.32,.84,.57,0x803d36);
+      // High-backed leather, a scalloped brass crest and the same three
+      // bars as the desk plaque. The visor turns red after the first phase.
+      face(0,.19,-.06,1.06,.57,.74,0x593430);
+      face(0,.16,.321,.95,.39,.035,0x914130);
+      face(0,.42,.33,1.09,.064,.08,gold);
+      for(const j of [-1,0,1]){
+        face(j*.34,.46,0,.21,.21,.24,gold,false,.78);
+        face(j*.117,.20,.36,.078,j?.14:.23,.04,gold,true);
+      }
+      face(0,-.01,.35,1.17,.09,.32,navy);
+      for(const j of [-1,1]){
+        face(.21*j,-.14,.43,.38,.22,.11,navy,false,.09*j);
+        face(.21*j,-.14,.5,.29,.071,.034,f.second?0xff3926:gold,true,.09*j);
+      }
+      const tie=f.second?0xff482d:0xc62b3f;
+      face(0,-.62,.42,.17,.52,.09,tie,true);
+      face(0,-.35,.42,.16,.16,.11,tie,true,PI/4);
+      face(0,-.65,.48,.19,.04,.05,gold,true);
+      for(const j of [-1,1]){
+        face(.56*j,-.69,0,.32,.84,.57,0x803d36);
+        face(.56*j,-.94,0,.33,.07,.59,gold,true);
+        face(.17*j,-.43,.382,.16,.35,.09,paper,false,-j*.58);
+      }
     }
   }
   function draw(l,t){
@@ -85,6 +105,17 @@ function livingOfficeArt({room,hero,prefs,book,chip,bright,pool,put,ring,near}){
     for(const b of l.bursts){
       const age=l.clock-b.at;
       if(age<0||!near(b))continue;
+      if(b.type==='severance'){
+        // Heavy gilt trim follows a short arc. Pay slips tumble behind it.
+        for(let i=0;i<(room.phone?17:36);i++){
+          const a=i*2.4,v=1.1+(i%7)*.44,d=v*age*(1-.31*age);
+          const x=b.x+d*sin(a),z=b.z+d*cos(a),k=Math.min(1,(1.25-age)*5);
+          const h=Math.max(.08,1.2+age*(1.9+i%5*.82)-age*age*(i%3?5:9));
+          if(i%3)put(book,x,h,z,.31*k,.021*k,.16*k,i%2?paper:mint,a+age*6,a,age*4);
+          else put(bright,x,h,z,.19*k,.08*k,.08*k,gold,age*7,a,age*5);
+        }
+        continue;
+      }
       const n=room.phone?9:16,light=b.type==='light',rack=b.type==='rack';
       for(let j=0;j<n;j++){
         const a=j*2.4,v=1.1+j%4*.53,d=v*age,k=Math.min(1,(1.25-age)*5);

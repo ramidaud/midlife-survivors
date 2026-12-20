@@ -7,6 +7,7 @@ for(const file of ['../../../src/data/music','../../../src/beat','../enemy-band'
 
 const timers=new Map(),requested=[],started=[],accents=[];
 let fill=false;
+const chaos={momentum:0},parts=new Set();
 global.setInterval=(fn,ms)=>timers.set(ms,fn);
 global.fetch=async url=>{
   const file=url.split('?')[0].slice(6);
@@ -17,14 +18,14 @@ global.fetch=async url=>{
 const param=()=>({value:1,setValueAtTime(x){this.value=x;},exponentialRampToValueAtTime(){},
   linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}});
 const node=()=>({connect(n){return n;},gain:param(),frequency:param(),playbackRate:param(),
-  start(t){if(this.playbackRate.value===1.7)accents.push(t);if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
+  start(t){parts.add(this.playbackRate.value);if(this.playbackRate.value===1.7)accents.push(t);if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
 const ac={currentTime:0,state:'running',createGain:node,createOscillator:node,
   createBufferSource:node,decodeAudioData:(file,done)=>done({file,duration:32})};
 const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
 const ui={screen:'run',setlistStatus(...args){status=args;}};
 const run={age:59.86,seconds:0},bosses={active:null,lastDefeat:-Infinity};
-const start=soundcheck=>createMusic3D({effects:{ac,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
+const start=soundcheck=>createMusic3D({effects:{ac,chaos,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
 async function advance(seconds){
   const end=ac.currentTime+seconds;
   for(;ac.currentTime<end;ac.currentTime+=.025){
@@ -137,10 +138,18 @@ async function advance(seconds){
   assert.equal(accents.length,5,'one streak gets one drum fill');
   for(let i=1;i<accents.length;i++)assert.ok(Math.abs(accents[i]-accents[i-1]-60/MUSIC.band.bpm/4)<.0001);
   assert.deepEqual(Beat.info(),groove);
+  for(const [stage,rate] of [[1,1.24],[2,1.23],[3,1.14]]){
+    parts.clear();chaos.momentum=stage;await advance(2);
+    assert.ok(parts.has(rate),'missing Office Band part '+stage);
+    assert.deepEqual(Beat.info(),groove);
+  }
+  ui.screen='pause';parts.clear();await advance(1);
+  assert.ok(!parts.has(1.14)&&!parts.has(1.23)&&!parts.has(1.24));
+  ui.screen='run';chaos.momentum=0;
   MUSIC.band.setlist=songs;
   requested.length=0;prefs.quality='phone';prefs.arrangement='auto';
   run.seconds=2;run.age=40;bosses.lastDefeat=-Infinity;
-  const phone=start(false);await advance(2.5);
+  const phone=start(true);await advance(2.5);
   assert.equal(phone.arrangement,'fun');
   assert.ok(!requested.includes(songs.afterHours.file)&&!requested.includes(songs.coffee.file));
   bosses.active='allHands';await advance(2.5);assert.equal(phone.arrangement,'rock');

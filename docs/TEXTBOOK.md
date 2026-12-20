@@ -2983,3 +2983,15 @@ Multiply width by height. The main frame uses about 44% fewer pixels and the sha
 | Extra chair draw batches | 1 |
 
 The artwork can be shared even when five chairs turn and hit enemies independently. The regular combat loop handles hits and damage. Only the drawing step uses the shared batch.
+
+## 2026-12-20 · Executive Makeover · 2.55.53 build 471 (Codex)
+
+### Hearing the weapon chain
+
+| Video | Weapon pair | Listen for |
+| --- | --- | --- |
+| 0:09 | Thunderbrew | Offbeat hi-hat |
+| 0:12 | Black Ice | Kick and buzz |
+| 0:15 | Roast Battle → Hostile Takeover | Snare and rising chimes |
+
+The band uses vertical layering. Each weapon pair adds an instrument on the next beat subdivision while the backing track keeps playing. You can hear how close you are to the payoff without looking away from the Chair. The times refer to the local comparison recording. Actual hits depend on having a target in sight.
