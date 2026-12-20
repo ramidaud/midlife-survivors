@@ -1064,3 +1064,7 @@ A single pair of floats per vertex can carry both a part ID and its influence. C
 ## Dec 19 · Miniature movement (Codex)
 
 A wheel fused to its fender will pull the body apart when it turns. On the mower, retract the fixed tire into the axle, build separate round treads and project the original paint back onto them. Advance rotation by forward travel divided by the scaled circumference. Check every triangle for a single rigid axle ID. A rotation loop may end with the opposite quaternion sign and still close in the same pose.
+
+## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
+
+Remove detached geometry over the knuckles before fitting the grip. Check the thumb against the full shape of the handle from behind as well as from the game camera.

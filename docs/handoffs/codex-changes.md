@@ -1208,3 +1208,7 @@ Open The Last Six.html in that workshop folder for the offline viewer. Play The 
 Rami approved a one-time Codex merge and publication for this enemy release. The three art previews share one release entry after Under Review. Keep the production homepage on the 2D game.
 
 Open dev/play-3d/?nostats=1&save=fresh&title=0&intro=0&zoom=close&tilt=0&studio=regulars for the ten Office enemies. Use studio=guests for the other six. Both starts are isolated from saves and stats. The five visiting characters load only in the latter. Follow up on physical phone performance.
+
+## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
+
+Studio 32 sources in studio/office21/release32.nosync. Test dev/play-3d/?studio=review&age=44.82&title=0&gates=open&save=fresh&nostats=1&tilt=0. Add &cast=29 for the old version. Model quality follows the tier when first loaded.

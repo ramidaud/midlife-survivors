@@ -639,3 +639,7 @@ Performance Review joins reception. New Boss and Holiday Party still need stagin
 - [x] Give the ten regular Office enemies and the Holiday Party conga line their new miniature look in both quality tiers.
 - [x] Stage all sixteen characters across two optional opening waves. Keep four Maple Hollow characters and Bargain Hunter available for their future 3D modes.
 - [ ] Check crowded waves, memory, the party line and the silhouettes of Late Fee and Back Twinge on a physical phone.
+
+## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
+
+Performance Review has his new model. Your New Boss is next in the bullpen.

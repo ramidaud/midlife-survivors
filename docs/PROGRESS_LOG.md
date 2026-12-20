@@ -3252,3 +3252,7 @@ Build 444 adds the lobby staging, Phone and High models and combat poses for Per
 - The old hero's body hides during a hero switch, so the nameplate and model agree while the next one loads.
 - A first load stuck on "Opening the office..." now says so after 15 seconds and a tap reloads. The cause of the stall is still unknown.
 - Still open: a real hero swap was not timed, and the Holiday Party wind-up cues are a separate pass.
+
+## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
+
+The Tripo actor replaces the lobby stand-in. Phone and High share the grip, facial controls and 12 fps desk loop. Existing boss schedule and office waves are unchanged.

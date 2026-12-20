@@ -9,6 +9,113 @@ function reviewStage({room,hero,getQuality,crowd,effects}){
   desk.position.set(x,0,z);root.visible=desk.visible=false;
   room.scene.add(desk,root);
 
+  // Studio 32. Bone directions are expressed in actor coordinates.
+  const classic=new URLSearchParams(location.search).get('cast')==='29';
+  let actor, lastPose=-1;
+  function dress(scene){
+    const V=T.Vector3,Q=T.Quaternion, X=new V(1,0,0),Y=new V(0,1,0),Z=new V(0,0,1);
+    const bones={},world={},rest={},at={},scale=2.29;
+    scene.scale.setScalar(scale);scene.updateMatrixWorld(true);
+    let skin;
+    scene.traverse(o=>{
+      if(o.isSkinnedMesh){skin=o;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;}
+      if(!o.isBone)return;
+      const key=o.name.replace(/^mixamorig:?/,'');
+      bones[key]=o;world[key]=o.getWorldQuaternion(new Q());rest[key]=o.quaternion.clone();
+      at[key]=o.getWorldPosition(new V());
+    });
+    if(!skin||!bones.Head)throw Error('Unexpected Tripo skeleton');
+    const eyes=['A','B'].map(k=>{
+      const bead=scene.getObjectByName('Bead'+k),brow=scene.getObjectByName('Felt'+k);
+      return {bead,brow,origin:bead.position.clone(),size:bead.scale.clone(),home:brow.position.clone(),angle:brow.quaternion.clone()};
+    });
+    const turn=(key,axis,r)=>bones[key].quaternion.copy(rest[key]).multiply(new Q().setFromAxisAngle(axis.clone().applyQuaternion(world[key].clone().invert()),r));
+    function absolute(key,parent,rotation){
+      bones[key].quaternion.copy(rest[key]).premultiply(world[parent].clone().invert().multiply(rotation).multiply(world[parent]));
+    }
+    // Each wrist is positioned from the grip, with a fixed length upper arm and forearm.
+    function reach(side,target,orientation,curl){
+      const arm=side+'Arm',fore=side+'ForeArm',hand=side+'Hand',i=side==='Right'?-1:1;
+      const a=at[arm],u=at[fore].clone().sub(a),v=at[hand].clone().sub(at[fore]);
+      const ray=target.clone().sub(a),l=u.length(),r=v.length(),d=T.MathUtils.clamp(ray.length(),Math.abs(l-r)+.002,l+r-.001);
+      ray.normalize();
+      const pole=new V(i*.74,-.72,-.64);pole.addScaledVector(ray,-pole.dot(ray)).normalize();
+      const h=(l*l-r*r+d*d)/(2*d),bend=ray.clone().multiplyScalar(h).addScaledVector(pole,Math.sqrt(Math.max(0,l*l-h*h)));
+      const upper=new Q().setFromUnitVectors(u.normalize(),bend.clone().normalize());
+      const lower=new Q().setFromUnitVectors(v.normalize(),ray.multiplyScalar(d).sub(bend).normalize());
+      absolute(arm,side+'Shoulder',upper);
+      absolute(fore,arm,upper.clone().invert().multiply(lower));
+      absolute(hand,fore,lower.clone().invert().multiply(orientation));
+      for(const [finger,f] of [['Index',.6492],['Middle',.8404],['Ring',1.064],['Pinky',1.3524]]){
+        for(let n=1;n<=3;n++)turn(hand+finger+n,Z,-i*[0,.29,.44,.33][n]*f*curl);
+      }
+      turn(hand+'Thumb1',X,i===1?-.834:-.533*curl);
+      if(i<0)bones[hand+'Thumb1'].quaternion.multiply(new Q().setFromAxisAngle(Y.clone().applyQuaternion(world[hand+'Thumb1'].clone().invert()),.5256*curl));
+      turn(hand+'Thumb2',Z,-i*.1084*curl);
+    }
+    // Hold the rigid board with the head bone. Darts lead the brow and the head.
+    function expression(read,side,browLift,press,blink,nod,tilt){
+      for(let j=0;j<2;j++){
+        const {bead,brow,origin,size,home,angle}=eyes[j],raise=j===0?browLift:read*.14;
+        const up=.023*raise-.007*press;
+        bead.position.copy(origin).add(new V(-.012*side,-.006*read,.001*read).applyQuaternion(world.Head.clone().invert()));
+        bead.scale.copy(size);bead.scale.y*=1-.91*blink;
+        brow.position.copy(home).add(new V(0,up,-.156*up).applyQuaternion(world.Head.clone().invert()));
+        brow.quaternion.copy(angle).multiply(new Q().setFromAxisAngle(Z,(j===0?1:-1)*raise*.25));
+      }
+      const head=new Q().setFromEuler(new T.Euler(nod,-.19*tilt,.09*tilt-.038*press,'YXZ'));
+      absolute('Head','Neck',head);
+    }
+    const handRot=(rx,ry,rz)=>new Q().setFromEuler(new T.Euler(rx,ry,rz,'YZX'));
+    function work(t,e){
+      const p=parts,F=ease(e,0,.32),letgo=ease(e,.4,.77),air=ease(e,.68,1.69),hop=4*air*(1-air);
+      const strike=pulse(t,.63,.84,.99,1.29)+pulse(t,1.99,2.16,2.31,2.59);
+      const slide=(pulse(t,1.22,1.46,1.53,1.92)+pulse(t,2.61,2.91,2.98,3.36))*(1-F);
+      const ink=pulse(t,5.18,5.72,6.26,6.91)*(1-F);
+      const dip=pulse(t,5.73,5.93,6.11,6.31)*(1-F);
+      const check=pulse(t,3.13,3.27,4.99,5.16)*(1-F);
+      const tilt=pulse(t,3.27,3.74,4.9,5.41)*(1-F);
+      const cock=pulse(t,3.54,3.94,4.72,5.12)*(1-F);
+      const blink=pulse(t,1.08,1.167,1.25,1.36)+pulse(t,4.59,4.67,4.75,4.89);
+      const hit=strike*(1-F)+F,release=letgo;
+      const lift=(.129+.032*Math.sin(t*3.8)+.056*slide-.074*check)*(1-hit)*(1-dip);
+      const sx=-.421-.391*ink,sy=1.131+lift+.08*ink,sz=.564-.025*ink;
+      p.stamp.position.set(sx,sy,sz);
+      p.form.position.set(-.26+.255*slide,1.12,.61);
+      p.form.rotation.y=.105*slide;
+      p.mark.position.set(-.421+.255*slide,1.136,.564+.018*slide);p.mark.rotation.y=.105*slide;
+      p.mark.visible=F===1||(!F&&((t>=.84&&t<1.49)||(t>=2.16&&t<2.94)));
+      const crouch=.048*pulse(e,.3,.51,.56,.72);
+      scene.position.set(-.186*ink,0,.118*(1-release));
+      expression((1-check)*(1-release),check,cock,hit*(1-release),blink,
+        .105*(1-tilt)+.082*hit-.145*tilt-.14*release+.014*Math.sin(5*t),tilt);
+      const stampWrist=new V(sx-.139-scene.position.x,sy+.2619+crouch,sz-.182-scene.position.z);
+      stampWrist.lerp(new V(-.63,1.03+.49*hop,.27),release);
+      stampWrist.x-=.11*Math.sin(Math.PI*release);
+      stampWrist.y+=.19*Math.sin(Math.PI*release);
+      reach('Right',stampWrist,handRot(-1.53+.76*release,.11,-.065),.98-.82*ease(e,.33,.55));
+      const ring=pulse(e,0,.26,.38,.75);
+      const paperWrist=new V(.274+.19*slide-.56*scene.position.x,1.236+.026*Math.sin(Math.PI*slide)+crouch,.202+.015*slide);
+      paperWrist.lerp(new V(.712,1.524+crouch,.32),ring);
+      paperWrist.y+=.052*Math.sin(Math.PI*ring);
+      paperWrist.lerp(new V(.61,1.08+.47*hop,.25),release);
+      reach('Left',paperWrist,handRot(-1.29+.68*release,-.78+.58*release+.945*ring,1.28-.97*release),.045+.036*slide);
+      turn('LeftUpLeg',X,.54*hop);turn('RightUpLeg',X,-.57*hop);
+      turn('LeftLeg',X,.46*hop);turn('RightLeg',X,.74*hop);
+    }
+    function fight(stride,wind,rush,down,step,hurt){
+      scene.position.set(0,0,0);
+      expression(0,0,wind ? .64:0,rush?1:0,pulse(step%32,21,21.6,22,23),rush ? .24:wind?-.13:-hurt,.13*Math.sin(step*.35));
+      for(const side of ['Left','Right']){
+        const sign=side==='Right'?-1:1,swing=stride*sign;
+        turn(side+'UpLeg',X,.6*swing);
+        turn(side+'Leg',X,.4*Math.max(0,-swing));
+        reach(side,new V(sign*(.585+.19*down),.895+(wind ? .26:0)+.32*down,.14+.23*swing+(rush ? .18:0)),handRot(-.52-.48*swing,0,0),wind||rush ? .78:.27);
+      }
+    }
+    return {work,fight,skin,scene};
+  }
+
   // Each pivot contains positions, normalized byte normals and linear colors, then triangle indices.
   function unpack(data){
     const size=new DataView(data).getUint32(0,true);
@@ -28,15 +135,26 @@ function reviewStage({room,hero,getQuality,crowd,effects}){
       (parent?parts[parent]:prop?desk:root).add(m);
       if(!prop)meshes.push(m);
     }
+    if(actor){
+      for(const child of root.children)child.visible=false;
+      root.add(actor.scene);
+      meshes.length=0;meshes.push(actor.skin);
+      parts.counter.position.z=.70;
+    }
     rig={root,meshes,review:true,current:null,actions:{},arms:[],mixer:new T.AnimationMixer(root),
       act(name){if(name==='Hurt')hurt=.36}};
   }
   function load(){
     if(!task){
       const tier=getQuality()==='high'?'high':'phone';
-      task=fetch('models/review-29-'+tier+'.bin').then(r=>{
+      const table=fetch((classic?'models/review-29-':'models/reception-32-')+tier+'.bin').then(r=>{
         if(!r.ok)throw Error(r.status);return r.arrayBuffer();
-      }).then(unpack).catch(e=>{failed=true;console.warn('Reception unavailable',e)});
+      });
+      const model=classic?null:new T.GLTFLoader().loadAsync('models/review-32-'+tier+'.glb');
+      task=Promise.all([table,model]).then(([data,g])=>{
+        if(g)actor=dress(g.scene);
+        unpack(data);
+      }).catch(e=>{failed=true;console.warn('Reception unavailable',e)});
     }
     return rig;
   }
@@ -87,6 +205,7 @@ function reviewStage({room,hero,getQuality,crowd,effects}){
     p.mark.visible=finish===1||(!finish&&((t>=.86&&t<1.26)||(t>=2.16&&t<2.65)));
     p.stamp.position.set(-.427-.823*pad,1.139+rise*(1-pad)+.071*pad,.748-.048*pad);
     p.bell.rotation.z=e>0 ? .24*Math.sin(44*(e-.32))*pulse(e,.31,.35,.4,.74):0;
+    if(actor){actor.work(t,e);return;}
     p.spring.rotation.x=.18*(hit+pulse(e,.33,.41,.42,.69));
     look(t,glare,.108*(1-glare)+.105*(hit+finish)-.19*release);
     arm(-1,p.stamp.position.x-.086,1.414+(p.stamp.position.y-1.144)+release*(.435*hop-.56),.72-.56*release,0);
@@ -102,12 +221,12 @@ function reviewStage({room,hero,getQuality,crowd,effects}){
   }
   function tick(dt,due,absent){
     const distance=Math.hypot(hero.x-x,hero.z-z);
-    if(!rig&&!failed&&distance<12)load();
+    if(!rig&&!failed&&!absent&&distance<12)load();
     if(!rig)return failed;
     desk.visible=distance<18;
     for(const old of room.scene.userData.reception||[])old.visible=!desk.visible;
     if(absent||done){
-      if(!done){root.visible=false;parts.stamp.position.set(-.427,1.139,.748);parts.mark.visible=true}
+      if(!done){root.visible=false;parts.stamp.position.set(...(actor?[-.421,1.131,.564]:[-.427,1.139,.748]));parts.mark.visible=true}
       return true;
     }
     root.visible=desk.visible;
@@ -120,7 +239,11 @@ function reviewStage({room,hero,getQuality,crowd,effects}){
       if(exit<.32&&exit+dt>=.32)ding();
       exit+=dt;
     }
-    if(root.visible)pose(Math.floor(clock*12)/12%7,exit);
+    const frame=Math.floor(clock*12)%84;
+    if(root.visible&&(exit>=0||frame!==lastPose)){
+      pose(frame/12,exit);
+      lastPose=frame;
+    }
     return exit>=1.69;
   }
   function battle(dt,a,b){
@@ -129,6 +252,7 @@ function reviewStage({room,hero,getQuality,crowd,effects}){
     const stride=wind||b.dying?0:Math.sin(step),lift=.052*Math.abs(stride)-(wind ? .078:0);
     hurt=Math.max(0,hurt-dt);
     root.rotation.x=1.54*down;root.position.y=lift+.29*down;
+    if(actor){actor.fight(stride,wind,rush,down,step,hurt);return;}
     look(step/10,wind?1:0,(rush ? .255:wind?-.19:0)-hurt+.12*Math.sin(step)*down);
     p.spring.rotation.x=.12*Math.sin(step*2);
     for(const i of [-1,1]){
@@ -141,8 +265,8 @@ function reviewStage({room,hero,getQuality,crowd,effects}){
     get state(){return failed?'fallback':done?'battle':exit>=.68?'leaving':exit>=0?'press':rig?'idle':'loading'},
     depart(b){if(!landing||Math.hypot(hero.x-landing.x,hero.z-landing.z)<1.2)return false;
       Object.assign(b,landing);return true},
-    commit(){done=true;parts.stamp.position.set(-.427,1.139,.748);parts.mark.visible=true;parts.bell.rotation.z=0},
-    reset(){clock=step=hurt=0;exit=-1;done=false;landing=null;root.visible=false;root.rotation.set(0,0,0);
+    commit(){done=true;parts.stamp.position.set(...(actor?[-.421,1.131,.564]:[-.427,1.139,.748]));parts.mark.visible=true;parts.bell.rotation.z=0},
+    reset(){lastPose=-1;clock=step=hurt=0;exit=-1;done=false;landing=null;root.visible=false;root.rotation.set(0,0,0);
       if(rig)for(const m of rig.meshes)m.material.emissive.setScalar(0)}
   };
 }
