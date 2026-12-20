@@ -1160,3 +1160,7 @@ A swarm director controls when and where the next enemies arrive. It watches cro
 ## 2026-12-20 · Career Paths · 2.55.50 build 468 (Codex)
 
 A gameplay loop pairs a repeated action with a reward that changes the next decision. Field Sales rewards walking, so a detour to an envelope can charge the next lightning strike. Payroll rewards collecting gems, so the same player might double back through a crowd instead. The promotion lets the player lean into that habit or cover a weakness.
+
+## 2026-12-20 · The Living Office · 2.55.51 build 469 (Codex)
+
+A render buffer holds the pixels the game draws before the phone displays a frame. Reducing each side to three quarters of its previous size leaves about 56% of the pixels because width and height multiply. That reduces graphics work, while the phone still needs memory for models, textures and audio.

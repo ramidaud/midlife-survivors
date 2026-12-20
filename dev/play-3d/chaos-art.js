@@ -206,13 +206,21 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       else put(bright,x,.16+h*.6,z,.072*h,.034*h,b.i?.18:.45,ink,u*4,pi/2-a);
     }
   }
+  const living=room.living&&livingOfficeArt({room,hero,prefs,book,chip,bright,pool,put,ring,near});
   function draw(now,m,p,label,message,gamepad){
     clock=now;job=m;chosen=p;
     const t=prefs.motion?0:now;
     group.visible=true;
     for(const mesh of batches)mesh.count=0;
     if(m)missionCard(m);
-    card.hidden=!m;
+    const head=room.living?.fight;
+    if(!!head!==document.body.classList.contains('department-fight'))document.body.classList.toggle('department-fight',!!head);
+    if(head){
+      write(card.children[0],head.def.name+' · '+Math.ceil(head.left)+'s');
+      write(card.children[1],(head.second?'Phase 2 · ':head.risk?'Double · ':'')+Math.ceil(head.b.hp)+' HP');
+      card.children[2].style.transform='scaleX('+Math.max(0,head.b.hp/head.max)+')';
+    }
+    card.hidden=!m&&!head;
     button.hidden=!p;
     if(p)write(button,(gamepad?'A  ·  ':document.body.classList.contains('touch')?'':'E  ·  ')+label);
     toast.hidden=!message||!!room.director?.alert;
@@ -232,6 +240,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     for(const q of stations)if(near(q))machine(q,t);
     for(const q of pools)if(near(q))water(q,t);
     for(const q of waves)if(near(q))surge(q,t);
+    living?.draw(room.living,t);
     if(room.paths)departmentArt(room.paths,t);
     if(room.director)emergency(room.director,t);
     for(const mesh of batches){
@@ -275,6 +284,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       c.fillStyle=dark;c.beginPath();c.arc(x,y,12,0,tau);c.fill();
       c.fillStyle='#ff8979';c.fillText('!',x,y);
     }
+    living?.overlay(room.living,c,project);
     const mail=room.paths?.delivery,goal=job||mail;
     if(goal){
       const ink=job?'#69ffce':'#ffbc4a';
@@ -293,6 +303,6 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     }
     c.restore();
   }
-  function hide(){group.visible=false;button.hidden=card.hidden=toast.hidden=true;}
+  function hide(){document.body.classList.remove('department-fight');group.visible=false;button.hidden=card.hidden=toast.hidden=true;}
   return {draw,overlay,hide};
 }

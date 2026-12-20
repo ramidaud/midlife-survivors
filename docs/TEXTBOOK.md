@@ -2958,3 +2958,16 @@ One office can support different routes when the player chooses what charges the
 | Payroll | Collecting XP gems | Longer loot pull or healing |
 
 This is a gameplay loop. Each reward changes what you want to do next. Try taking the same detour to a gold envelope with two departments and notice where you turn back.
+
+## 2026-12-20 · The Living Office · 2.55.51 build 469 (Codex)
+
+### How much does a smaller frame save?
+
+On a simulated 390 × 844 phone screen at 3× density, the game can fill the same screen with fewer rendered pixels.
+
+| Phone graphics | Build 468 | Build 469 |
+| --- | --- | --- |
+| Main buffer | 780 × 1688 | 585 × 1266 |
+| Shadow map | 2048 × 2048 | 1024 × 1024 |
+
+Multiply width by height. The main frame uses about 44% fewer pixels and the shadow map uses 75% fewer. A crash can also come from other sources, so test whether a shift survives interruption independently of measuring graphics work.

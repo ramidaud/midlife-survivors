@@ -74,8 +74,8 @@ window.createCartTest=async function({loader,scene,hero,run,trace,effects}){
 };
 
 // One instance of each intern. When the cashier runs out, the other covers the counter.
-async function loadOfficeInterns(loader,quality){
-  const people=await Promise.all(INTERNS.roster.map(async person=>{
+async function loadOfficeInterns(loader,quality,fitTexture){
+  async function hire(person){
     const id=person.id;
     const file='models/heroes/'+quality+'/'+id+'15.glb';
     const model=await loader.loadAsync(file).catch(()=>loader.loadAsync('models/interns/phone/'+id+'.glb'));
@@ -90,6 +90,7 @@ async function loadOfficeInterns(loader,quality){
       o.material.skinning=!!o.isSkinnedMesh;
       o.material.morphTargets=!!o.morphTargetInfluences;
       applyCastSurface(o,id);
+      if(quality==='phone')fitTexture?.(o.material.map,512);
     });
     const mixer=new THREE.AnimationMixer(body);
     function pose(name){
@@ -98,7 +99,11 @@ async function loadOfficeInterns(loader,quality){
       mixer.clipAction(clip).reset().play();mixer.update(0);
     }
     return {person,body,mixer,pose,ground:-bounds.min.y*body.scale.x};
-  }));
+  }
+  const people=[];
+  // Avoid decoding two skinned GLBs and their texture sets simultaneously.
+  if(quality==='phone')for(const person of INTERNS.roster)people.push(await hire(person));
+  else people.push(...await Promise.all(INTERNS.roster.map(hire)));
   return {people,runner:null,cover:null};
 }
 

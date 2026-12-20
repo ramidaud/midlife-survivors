@@ -251,7 +251,8 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     },
     pay(b){
       if(b.elite)room.chaos?.paid(b);
-      if(b.lead)room.incidents?.reward(b);
+      if(b.lead==='department')room.living?.reward(b);
+      else if(b.lead)room.incidents?.reward(b);
       achieve('kill',{kind:b.kind});
       if (b.fee) return; // Late Fees count for achievements only, never as paid Bills.
       if(b.isBoss){

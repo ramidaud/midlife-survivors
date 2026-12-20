@@ -309,6 +309,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     const detail=$('#path-detail'),path=room.paths;
     detail.hidden=!path?.current;
     if(!detail.hidden)detail.textContent=path.current.name+' · '+path.line()+' · '+path.current.effect;
+    if(room.living?.report){
+      if(detail.hidden)detail.textContent='';
+      detail.hidden=false;detail.textContent+=(path?.current?' · ':'')+room.living.report;
+    }
     $('#p-age').textContent=Math.floor(run.age);
     $('#p-paid').textContent=run.paid;$('#p-level').textContent=hero.level;
     $('#save-error').hidden=!saves.enabled||saves.write();
@@ -380,6 +384,11 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
       line.textContent=room.paths.report()+(id&&m.departments?.[id]?' · Rank '+m.departments[id]+'/3':'');
       $('#earned-lines').prepend(line);
     }
+    if(room.living?.report){
+      const line=document.createElement('p');line.tabIndex=0;
+      line.textContent='Contract perks · '+room.living.report;
+      $('#earned-lines').prepend(line);
+    }
     $('#earnings').innerHTML=rows.filter(([,n],i)=>i<2||n).map(([label,n])=>
       `<div class="stub-row"><span>${label}</span><b>+${n}k</b></div>`).join('');
     $('#balance').textContent=formatter.format(m.coins)+'k';
@@ -433,6 +442,18 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     promoting=false;camera.zoom=1;look.project();aim(10);slots();show('run');saves.choice();
   }
   let selections;
+  function contract(){
+    const h=room.living.pending,quote=n=>run.ledger.quote(n,run.age);
+    $('#contractpick .kicker').textContent=h.dept+' · Optional assignment';
+    $('#contract-name').textContent=h.name;
+    $('#brief').textContent=h.tip+' Win before time runs out. Leaving the fight forfeits the bonus.';
+    $('#contractpick .primary small').textContent=quote(10)+' coins · Regular health';
+    $('#contractpick [data-risk="1"] small').textContent=quote(20)+' coins · 35% tougher · '+h.bonus+' this shift';
+    const tour=$('#tour');tour.hidden=!room.living.demo;
+    if(!tour.hidden)tour.innerHTML=OFFICE_HEADS.filter(x=>x!==h).map(x=>
+      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck=living&amp;set=auto&amp;wing='+x.id+'&amp;v=469">'+x.dept+'</a>').join('');
+    show('contractpick');
+  }
   function department(){
     const path=room.paths,promoted=path.current;
     $('#pathpick .kicker').textContent=promoted?promoted.name+' · Promotion':soundcheck?'Six weapons · Rehearsal':'Human resources · Shift assignment';
@@ -465,6 +486,11 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     const b=e.target.closest('button');
     if(!b||b.disabled||!$('#curtain').hidden)return;
     if(state==='gift')return;
+    if(state==='run'&&b.id==='contract')return room.living.request();
+    if(state==='contractpick'){
+      if(room.living.start(Number(b.dataset.risk))){show('run');saves.write();}
+      return;
+    }
     if(state==='pathpick'){
       if(room.paths.pick(Number(b.dataset.path))){show('run');saves.write();}
       return;
@@ -582,6 +608,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
   }
   $('#mini').onclick=$('#floorplan button').onclick=map;
   function back(){
+    if(state==='contractpick')return $('#contractpick .quiet').click();
     if(state==='floorplan')return map();
     if(state==='run')pause();
     else if(state==='cartshop')closeCart();
@@ -606,6 +633,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(k==='escape'||k==='p'){if(!e.repeat)back();e.preventDefault();return;}
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d','i','j','k','l'].includes(k)){keys.add(k);e.preventDefault();}
+      if(k==='q'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)room.living?.request();
       if(k==='e'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)room.chaos?.use();
       if(k==='c'&&!e.repeat)toggleCamera();
       if(!autoTest&&!setlist.hidden&&/^[1-9]$/.test(k)&&ids[Number(k)-1]&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)selectSong(ids[Number(k)-1]);
@@ -621,7 +649,8 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(state==='levelup'&&/^[1234]$/.test(k)&&!cards[+k-1].hidden)cards[+k-1].click();
   });
   function poll(){
-    if(state==='run'&&!promoting&&room.paths?.pending)department();
+    if(state==='run'&&!promoting&&room.living?.pending)contract();
+    else if(state==='run'&&!promoting&&room.paths?.pending)department();
     else if(state==='run'&&!promoting&&room.legendary?.pending())mutations();
     const pads=navigator.getGamepads?.();
     pad.x=pad.y=pad.rx=pad.ry=0;
@@ -646,7 +675,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
         if(skipIntro)title.menu.control('back');
         else if(hit(8)&&(state==='run'||state==='floorplan'))map();
         else if(state==='run'){
-          if(hit(9))back();else if(hit(3))toggleCamera();else if(hit(0))room.chaos?.use();
+          if(hit(9))back();else if(hit(3))toggleCamera();else if(hit(2))room.living?.request();else if(hit(0))room.chaos?.use();
           else if(bandStep)selectSong(ids[(ids.indexOf(prefs.arrangement)+(hit(4)?-1:1)+ids.length)%ids.length]);
         } else {
           screen.classList.add('nav');
@@ -706,6 +735,14 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
   function hud(){
     if(preview||(state!=='run'&&!$('#hud').classList.contains('landing'))){dirty=false;return;}
     if(room.paths)pathHud();
+    if(room.living){
+      const index=room.living.spot(),button=$('#contract');
+      if(index!==old.contract||controller!==old.padContract){
+        button.hidden=index<0;
+        if(index>=0)button.textContent=(controller?'X · ':document.body.classList.contains('touch')?'':'Q · ')+OFFICE_HEADS[index].dept+' contract';
+        old.contract=index;old.padContract=controller;
+      }
+    }
     const year=Math.floor(run.age),second=Math.floor(run.seconds),points=run.score;
     if(year!==old.age)age.textContent=old.age=year;
     if(second!==old.second){clock.textContent=time(second);old.second=second;}
@@ -750,5 +787,5 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     get panY(){return keys.has('k')-keys.has('i')||(Math.abs(pad.ry)>.2?pad.ry:0);},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
     get gamepad(){return controller;},setlistStatus,openCart,closeCart,beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
-    invalidate(){dirty=true;},poll,hud,animate};
+    invalidate(){dirty=true;},poll,hud,animate,suspend};
 }

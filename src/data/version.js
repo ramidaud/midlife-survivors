@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.50",
-  displayVersion: "V. 2.55.50",
+  version: "2.55.51",
+  displayVersion: "V. 2.55.51",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 468,
+  build: 469,
   changelog: [
+    {
+      ver: "V. 2.55.51", date: "Dec 20, 2026", title: "The Living Office", where: "3D office",
+      teaser: "The server room is hiring. The Firewall would like a word.",
+      highlights: ["Find the hidden records room and knock through moving layouts.", "Take on four optional department heads. Beat the 30-second contract to earn a perk.", "Watch for falling lights and shorting racks. Phone mode uses smaller buffers and saves during slow frames."]
+    },
     {
       ver: "V. 2.55.50", date: "Dec 20, 2026", title: "Career Paths", where: "3D office",
       teaser: "Pick a department. Earn a promotion. Watch for gold envelopes.",

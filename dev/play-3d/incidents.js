@@ -183,6 +183,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     q.role='rest';q.dash=false;q.end=time+.62;q.speed=0;
   }
   function steer(b,dt){
+    if(b.lead==='department')return room.living?.steer(b);
     const q=crew.get(b);
     if(!q||q.born!==b.born)return;
     if(q.role==='side'){
@@ -302,8 +303,8 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
         leader.again=time+(wind(b)?3.55:.2);
       }
     }
-    if(time>=next&&!room.director?.busy&&!room.director?.calm&&!room.chaos?.busy&&!leader&&!run.hold&&!run.doors.speaking&&(drill||!run.swarmActive))incident();
-    if(time>=nextTeam&&!room.director?.warning&&!room.director?.calm&&!run.hold)nextTeam=time+(team()?(drill?3.7:6.4):.66);
+    if(time>=next&&!room.living?.active&&!room.director?.busy&&!room.director?.calm&&!room.chaos?.busy&&!leader&&!run.hold&&!run.doors.speaking&&(drill||!run.swarmActive))incident();
+    if(time>=nextTeam&&!room.living?.active&&!room.director?.warning&&!room.director?.calm&&!run.hold)nextTeam=time+(team()?(drill?3.7:6.4):.66);
   }
   function overlay(visible){
     if(!visible){art?.hide();return;}

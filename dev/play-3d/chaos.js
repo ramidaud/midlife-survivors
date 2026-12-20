@@ -245,7 +245,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   function jobsTick(dt){
     if(blocked())return;
     if(!mission){
-      if(room.paths?.delivery||time<nextJob||room.director?.calm||run.swarmActive||room.incidents.event||room.incidents.leader)return;
+      if(room.living?.active||room.paths?.delivery||time<nextJob||room.director?.calm||run.swarmActive||room.incidents.event||room.incidents.leader)return;
       const p=destination(job);
       if(!p){nextJob=time+2;return;}
       const slot=job++%4,id=room.paths?.order('jobs',slot)??slot;
@@ -286,7 +286,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     if(!visible||!time){art?.hide();return;}
     art??=officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,quote:id=>run.ledger.quote(prizes[id],run.age)});
     const p=nearby();
-    art.draw(time,blocked()?null:mission,p,p&&(actions[p.id]||'Electrify water'),time<until?toast:'',gamepad);
+    art.draw(time,blocked()?null:mission,p,p&&(actions[p.id]||'Electrify water'),room.living?.message||(time<until?toast:''),gamepad);
   }
   return {connect(w){world=w;},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,
     overlay(...args){art?.overlay(...args);},get damage(){return pending;},

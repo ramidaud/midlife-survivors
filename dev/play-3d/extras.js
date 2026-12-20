@@ -230,6 +230,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     const g=await loader.loadAsync('models/heroes/phone/'+a.model+'.glb');
     const body=g.scene,root=new T.Group();
     applyArtieLook(body);body.updateMatrixWorld(true);
+    if(room.phone)body.traverse(o=>{if(o.isMesh)room.fitTexture(o.material.map,512);});
     const box=new T.Box3().setFromObject(body),scale=1.58/(box.max.y-box.min.y);
     body.scale.setScalar(scale);body.position.y=-box.min.y*scale;
 
@@ -258,7 +259,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
   }
   function save(){
-    return {paths:room.paths?.save(),director:room.director?.save(),mutations:room.legendary?.save(),chaos:room.chaos?.save(),incidents:room.incidents?.save(),found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
+    return {living:room.living?.save(),paths:room.paths?.save(),director:room.director?.save(),mutations:room.legendary?.save(),chaos:room.chaos?.save(),incidents:room.incidents?.save(),found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
   }
   function restore(s){
     room.furniture?.restore(s?.furniture);
@@ -266,7 +267,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     room.chaos?.reset(s?.chaos);
     room.legendary?.reset(s?.mutations);
     room.director?.reset(s?.director);
-    room.paths?.reset(s?.paths);
+    room.paths?.reset(s?.paths);room.living?.reset(s?.living);
     found=!!s?.found;mini.hidden=!found;poster.visible=!found&&!off;
     seen.clear();for(const id of s?.seen||[])seen.add(id);
     tripped=!!s?.tripped;note.visible=!tripped&&!off;
@@ -289,7 +290,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
     room.furniture?.tick(dt);
     discover();server(dt);breakables();coworkers(dt);
-    room.chaos?.tick(dt);
+    room.living?.tick(dt);room.chaos?.tick(dt);
     room.incidents?.tick(dt);
     room.paths?.tick(dt);
   }

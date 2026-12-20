@@ -7,12 +7,14 @@
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
-    ['office','field','support','combos','drill','chaos','overtime','paths'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+    ['office','field','support','combos','drill','chaos','overtime','paths','living'].includes(params.get('soundcheck'))&&params.get('soundcheck');
   const showcase=soundcheck&&params.get('finales')==='1';
   const comboTest=soundcheck==='combos'&&!showcase;
   const drill=soundcheck==='drill'&&!showcase;
   const overtimeTest=soundcheck==='overtime'&&!showcase;
-  const pathsTest=soundcheck==='paths'&&!showcase;
+  const livingTest=soundcheck==='living'&&!showcase;
+  const wing=Math.max(0,OFFICE_HEADS.findIndex(h=>h.id===params.get('wing')));
+  const pathsTest=(soundcheck==='paths'||livingTest)&&!showcase;
   const chaosTest=soundcheck==='chaos'&&!showcase;
   const floorTest=comboTest||soundcheck&&!showcase&&params.get('floor')==='1';
   if(floorTest||drill||chaosTest||pathsTest){
@@ -65,6 +67,10 @@
   const start=campusStart(params);
   if(overtimeTest&&!params.has('spot'))Object.assign(start,{x:27.5,z:3.62,face:0});
   if((chaosTest||pathsTest)&&!params.has('spot'))Object.assign(start,{x:36.35,z:-6.5,face:0});
+  if(livingTest){
+    const {x,z}=OFFICE_HEADS[wing];
+    Object.assign(start,{x,z,face:0});
+  }
   if(drill&&!params.has('spot'))Object.assign(start,{x:27.48,z:4.97,face:0});
   if(floorTest&&!params.has('spot'))Object.assign(start,{x:42.15,z:-6.6,face:0});
   const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review','bullpen','party'].includes(params.get('studio')) ? params.get('studio') : null;
@@ -79,6 +85,7 @@
   const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches;
   let quality=['phone','high'].includes(params.get('q')) ? params.get('q') :
     prefs.quality || (touch || innerWidth<1024 ? 'phone' : 'high');
+  let contextLosses=0,lost=false;
   const meter=$('#meter'), stage=$('#stage'), hint=$('#hint');
   // Dev console (Dec 14): ?fps=1 or ?dev=1 shows the live line without test mode.
   meter.hidden=!['meter','fps','dev'].some(k=>params.get(k)==='1');
@@ -237,7 +244,10 @@
     const native=devicePixelRatio || 1;
     const normal=quality==='phone' ? Math.min(native,OFFICE.phonePixelRatio) : native;
     // Smooth fine hair and glasses in the picker, without increasing the in-run render cost.
-    const ratio=D.ratio || (pickerDetail?Math.max(normal,Math.min(2,Math.sqrt(3000000/(w*h)))):normal);
+    const compact=quality==='phone'||contextLosses>0;
+    const cap=contextLosses?440000:760000;
+    const ratio=compact?Math.min(D.ratio||normal,contextLosses?1.15:1.5,Math.sqrt(cap/(w*h))):
+      D.ratio || (pickerDetail?Math.max(normal,Math.min(2,Math.sqrt(3000000/(w*h)))):normal);
     const canvas=renderer.domElement;
     if (canvas.width!==Math.floor(w*ratio) || canvas.height!==Math.floor(h*ratio) ||
         renderer.getPixelRatio()!==ratio) {
@@ -267,6 +277,14 @@
     const k=1-Math.exp(-dt/view.follow);
     cx+=(hero.x+S*(side-depth)-cx)*k;
     cz+=(hero.z+S*(side+depth)-cz)*k;
+    const department=room.living?.fight?.b;
+    if(department&&!prefs.motion){
+      // Fit a duo on narrow displays, without losing the movement target.
+      const x=department.px-hero.x,z=department.pz-hero.z;
+      const weight=Math.min(.36,camera.right*.38/Math.max(.01,Math.hypot(x,z)));
+      cx+=k*(x*weight-S*(side-depth));
+      cz+=k*(z*weight-S*(side+depth));
+    }
     const targetBoss=showcase&&window.PLAY?.bosses.boss;
     if(targetBoss){
       cx+=(targetBoss.x-cx)*.29;cz+=(targetBoss.z-cz)*.29;
@@ -423,7 +441,7 @@
     const habit=style.move(dt,pushing?(x-y)/wl:0,pushing?(x+y)/wl:0); // Breakaway momentum, Clocked In steady hands
     if (pushing) {
       const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
-      const step=hero.speed*(room.paths?.speed||1)*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
+      const step=hero.speed*(room.living?.speed||1)*(room.paths?.speed||1)*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.pushing=length>view.deadZone;
@@ -532,7 +550,7 @@
     hero.newHire=(m.runsPlayed||0)<NH.runs;
     if(hero.newHire)hero.hp=hero.maxHp+=NH.bonusMaxHp;
     saves.start(saved);
-    room.paths?.begin(m,!!saved);
+    room.paths?.begin(m,!!saved);room.living?.begin();
     if(pathsTest&&room.legendary)room.legendary.apply(Object.fromEntries(room.legendary.owned().map(k=>[k,1])));
     style.begin();
     bosses.begin(!!saved);
@@ -573,7 +591,8 @@
   }
   const scriptedStart=['give','gift','loot','power','drink','boss'].some(key=>params.has(key));
   if(room.director&&(pathsTest||(!soundcheck&&!scriptedStart))){
-    room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
+    room.living=effects.living=createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bosses,demo:livingTest,wing});
+    if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
     off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
@@ -733,7 +752,7 @@
       hero.hp=Math.min(hero.maxHp,hero.hp+1);
       hero.regenAt=hero.clock+hero.regen;
     }
-    const blast=room.chaos?.damage;
+    const blast=room.living?.damage||room.chaos?.damage;
     if(blast&&hero.mercy<=0&&hurt(blast))return;
     ping.source=hero.messageSource;
     if (hero.messageHit && hero.mercy<=0 && hurt(ping)) return;
@@ -814,7 +833,7 @@
       if(g.coin)run.ledger.collect(g.coin,run.age);
       else if (!test && !preview){
         room.paths?.gem();
-        hero.xpFrac+=g.value*hero.xpMult*(hero.treat?.xp||1)*(hero.checkedOff>0?OFFICE_ERRANDS.payoff.xp:1); // errand CHECKED OFF
+        hero.xpFrac+=g.value*(room.living?.xp||1)*hero.xpMult*(hero.treat?.xp||1)*(hero.checkedOff>0?OFFICE_ERRANDS.payoff.xp:1); // errand CHECKED OFF
         const whole=Math.floor(hero.xpFrac);
         hero.xp+=whole;hero.xpFrac-=whole;
       }
@@ -1042,7 +1061,7 @@
   if (preview) {hint.hidden=true;arrange(1);}
   ui.start();
   if(staff){
-    const hire=()=>loadOfficeInterns(loader,quality).then(({people})=>{staff.people=people;});
+    const hire=()=>loadOfficeInterns(loader,quality,room.fitTexture).then(({people})=>{staff.people=people;});
     if(title.active){
       requestAnimationFrame(()=>hire().catch(error=>{
         console.error(error);
@@ -1070,6 +1089,7 @@
     ui.quality('phone').then(()=>run.router.story('PHONE QUALITY','Switched for smoother play. Settings can change it back.',run.seconds));
   }
   function loop(now) {
+    if(lost){last=now;requestAnimationFrame(loop);return;}
     const ms=Math.max(0,now-last);last=now;
     if(window.PLAY?.rehearsal?.studio){
       window.PLAY.rehearsal.studio(Math.min(.05,ms/1000));requestAnimationFrame(loop);return;
@@ -1127,9 +1147,22 @@
   requestAnimationFrame(loop);
   // Safari can drop the WebGL context while the tab is in the background. three.js rebuilds
   // it on restore; count it so ?diag=1 and tests can see it happened, and refit the view.
-  let contextLosses=0;
-  renderer.domElement.addEventListener('webglcontextlost',()=>{contextLosses++;saves.write();});
-  renderer.domElement.addEventListener('webglcontextrestored',()=>{resize();});
+  const recovery=$('#recovery');
+  renderer.domElement.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();contextLosses++;lost=true;
+    ui.suspend();
+    recovery.hidden=false;
+    recovery.querySelector('p').textContent=saves.enabled&&saves.write()?
+      'Shift saved. Waiting for graphics to return. If needed, reload and choose Continue.':
+      'Waiting for graphics to return. Reloading will leave this screen.';
+  });
+  recovery.querySelector('button').onclick=()=>location.reload();
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    resize();look.setTilt(false);
+    last=since=performance.now();frames=work=0;
+    lost=false;recovery.hidden=true;
+    draw();
+  });
   const rehearsal=lab?.start({rig,renderer,camera,room,scene,hero,bills,gems,loot,drop,run,ui,mix});
   window.PLAY={cart,interns,lounge,career,rehearsal,extras,rig,useHero,style,get deck(){return deck;},bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};
   if (params.get('diag')==='1' && window.runDiagnostic) window.runDiagnostic();
