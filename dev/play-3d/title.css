@@ -32,7 +32,7 @@
 #brand button{pointer-events:auto}
 .logo{margin:0;font:var(--ms-display-l)/1 var(--ms-font-label);letter-spacing:var(--ms-label-track);color:var(--ms-paper);
   text-shadow:var(--ms-border-w-strong) var(--ms-border-w-strong) 0 var(--ms-bg)}
-.sub{margin:var(--ms-space-2) 0 var(--ms-space-2);font-size:var(--ms-body-s);color:var(--ms-text-quiet);text-shadow:0 1px 2px var(--ms-bg),0 0 8px var(--ms-bg)}
+.sub{margin:var(--ms-space-2) 0 var(--ms-space-2);font-size:var(--ms-body-s);color:var(--ms-text-quiet);text-shadow:0 var(--ms-border-w) var(--ms-space-1) var(--ms-bg),0 0 var(--ms-space-2) var(--ms-bg)}
 .ver{display:inline-flex;align-items:center;gap:var(--ms-space-2);min-height:var(--ms-touch);padding:0 var(--ms-space-3);font-size:var(--ms-body-s);color:var(--ms-text);
   background:var(--ms-plate);border-radius:var(--ms-touch)}
 .new{padding:var(--ms-border-w) var(--ms-space-1);border-radius:var(--ms-radius-s);background:var(--ms-ok);color:var(--ms-bg);font:var(--ms-label-s) var(--ms-font-label)}
