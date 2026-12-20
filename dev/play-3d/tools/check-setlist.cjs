@@ -137,5 +137,13 @@ async function advance(seconds){
   assert.equal(accents.length,5,'one streak gets one drum fill');
   for(let i=1;i<accents.length;i++)assert.ok(Math.abs(accents[i]-accents[i-1]-60/MUSIC.band.bpm/4)<.0001);
   assert.deepEqual(Beat.info(),groove);
+  MUSIC.band.setlist=songs;
+  requested.length=0;prefs.quality='phone';prefs.arrangement='auto';
+  run.seconds=2;run.age=40;bosses.lastDefeat=-Infinity;
+  const phone=start(false);await advance(2.5);
+  assert.equal(phone.arrangement,'fun');
+  assert.ok(!requested.includes(songs.afterHours.file)&&!requested.includes(songs.coffee.file));
+  bosses.active='allHands';await advance(2.5);assert.equal(phone.arrangement,'rock');
+  bosses.active=null;bosses.lastDefeat=run.seconds;await advance(2.5);assert.equal(phone.arrangement,'coffee');
   console.log('Three tracks, After Hours comparison, bar changes, queue replacement, original, fallback and Songs passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

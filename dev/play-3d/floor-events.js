@@ -202,7 +202,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
     return true;
   }
   const world={overload,hazards,hazard,visible,arc,usable,strike,sound,fixtures,active:()=>on};
-  room.combos?.connect(world);room.incidents?.connect(world);room.chaos?.connect(world);room.director?.connect(world);room.paths?.connect(world);
+  room.combos?.connect(world);room.incidents?.connect(world);room.chaos?.connect(world);room.director?.connect(world);room.paths?.connect(world);room.living?.connect(world);
   return {reset,tick,save,desk,printer,damage,get enabled(){return on;},
     toggle(){on=!on;}};
 }

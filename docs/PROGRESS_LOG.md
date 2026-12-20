@@ -3399,3 +3399,11 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Saved the chosen path, charge, cooldown, shuffled event lists and outstanding delivery with each shift. Clock-out credits one rank for a promoted shift, up to three per department.
 - Added an envelope with a countdown ring and directional marker, ability effects and six stereo cues. Rotated the envelope after spotting the thin edge on a phone-sized screen.
 - All 26 Node checks passed. Verified all three paths across desktop and phone-sized local Chrome sessions, checked save and resume in a disposable profile, and reviewed the stereo gameplay capture.
+
+## 2026-12-20 · The Living Office · 2.55.51 build 469 (Codex)
+
+- Added The Living Office after Career Paths. Six partitions shift between runs, a secret records room moves and department wins can open shortcuts.
+- Built four optional department encounters with separate attack patterns, a timed risk choice and shift perks. Wired falling lights, breakable walls and linked server racks into the room.
+- Reduced phone pixel counts, texture costs and decoded audio. Added graphics recovery and bounded checkpoint delays on slow frames.
+- Passed 27 Node suites and all four six-weapon encounters in Chrome. Tested a forced graphics interruption and an abrupt renderer crash separately. The reported iPhone exit remains undiagnosed.
+- Added docs/3D-GAMEPLAY-RECAP.md and recorded a stereo IT preview in the studio folder. Build 469 is local.

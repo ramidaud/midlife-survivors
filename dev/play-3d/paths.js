@@ -19,7 +19,7 @@ function createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,dem
   const cost=i=>demo?paths[i].trial:paths[i].cost-ranks[i];
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const clear=(a,b)=>world.visible(a.x,a.z,b.x,b.z);
-  const safe=()=>!bosses.active&&!run.hold&&!run.doors.speaking&&!room.director?.alert;
+  const safe=()=>!room.living?.active&&!bosses.active&&!run.hold&&!run.doors.speaking&&!room.director?.alert;
   function deck(n){
     const a=Array.from({length:n},(_,i)=>i);
     for(let i=n-1;i>0;i--){

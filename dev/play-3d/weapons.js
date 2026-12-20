@@ -39,6 +39,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   // Additional weapons draw their own contact shapes and share a base sound until evolved.
   function hit(b,kind,damage,dx,dz,look=kind) {
     if (b.isBoss && b.offscreen) return;
+    if(room.living)damage*=room.living.damageMult;
     if (h.crit && Math.random()<h.crit) damage*=2;
     if (room.reactions) room.reactions.hit(b,dx,dz,kind);
     if(kind!==look)more.contact(kind,b.x,b.z,dx,dz);
@@ -62,7 +63,8 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     }
     if (b.hp<=0) {
       run.pay(b); effects.defeat(b,kind); b.kx=dx*2.2; b.kz=dz*2.2;
-    } else if (kind==='joke' && !b.isBoss) {
+    } else if (b.lead==='department')return;
+    else if (kind==='joke' && !b.isBoss) {
       b.stagger=h.punStorm?.32:.24; b.staggerBorn=b.born;
       b.sx=dx*70/pixels; b.sz=dz*70/pixels;
     } else if (kind!=='no') room.move(b,b.radius,dx*.12,dz*.12);

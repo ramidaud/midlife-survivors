@@ -89,6 +89,9 @@ c.saves.start();assert.equal(data[active],undefined);
 for(const raw of ['junk','null','{"v":1}',JSON.stringify({...snapshot,v:2}),JSON.stringify({...snapshot,hero:{}})]){
   data[active]=raw;assert.equal(c.saves.read(),null);
 }
+const slow=create();
+slow.saves.start();slow.run.tick(5.05,noop);slow.saves.frame(95,78);
+assert.ok(slow.saves.read().run.seconds>=5,'a slow phone still gets a checkpoint');
 const evo=create();
 evo.saves.start();
 for(const [id,n] of [['darkRoast',2],['goodSleep',1],['wordNo',3],['comfyShoes',1]])evo.deck.give(id,n);

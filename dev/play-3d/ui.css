@@ -163,6 +163,9 @@ body.touch #rest,.fixed #rest{display:block}
 /* Live stage and the safe rectangle shared by every layer. */
 body{overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 #screen{position:fixed;inset:0;isolation:isolate;--st:max(env(safe-area-inset-top),var(--ms-space-3));--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+#recovery{position:absolute;inset:0;z-index:var(--ms-z-dev);background:var(--ms-bg);display:grid;
+  align-content:center;justify-items:center;text-align:center;padding:24px;pointer-events:auto}
+#recovery p{margin:0 0 16px;max-width:25rem}
 #stage,#curtain{position:absolute;inset:0;outline:none;touch-action:none}
 #curtain{background:var(--ms-bg);display:grid;place-content:center;z-index:var(--ms-z-dev);font:var(--ms-display-s) var(--ms-font-label)}
 button,.seg button{min-width:var(--ms-touch);min-height:var(--ms-touch);touch-action:manipulation}
@@ -372,7 +375,7 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
   border:var(--ms-border-w-strong) solid var(--ms-bg);border-radius:var(--ms-radius-m);box-shadow:var(--ms-shadow-card)}
 #joke::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);
   border:var(--ms-space-2) solid transparent;border-top-color:var(--ms-bg)}
-body.incoming #joke{visibility:hidden}
+body.department-fight #joke,body.incoming #joke{visibility:hidden}
 #joke.pop{animation:joke-in var(--ms-base) var(--ms-ease-reward)}
 @keyframes joke-in{from{transform:translateX(-50%) scale(.6);opacity:0}}
 /* Step 13: the boss health bar under the HUD (a Chip: plate, paper edge, name in Silkscreen). */
@@ -702,4 +705,27 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
  #path-heading{margin:0 0 6px;font-size:20px}
  #path-hint{margin-top:10px;font-size:14px}
  #path-meter{font-size:11px;margin:0}
+}
+
+/* Live contracts keep the offer separate from the machine control. */
+#hud #contract{position:absolute;right:calc(var(--sr) + 16px);top:calc(var(--st) + 9rem);
+  color:var(--ms-paper);background:#192038f5;box-shadow:0 3px 0 #111228;
+  border:2px solid var(--ms-accent);min-height:var(--ms-touch);padding:6px 10px;
+  font:700 15px var(--ms-font-read);border-radius:9px;pointer-events:auto}
+#hud:has(#todo:not([hidden])) #contract{top:calc(var(--st) + 14rem)}
+#contractpick{justify-content:center;background:var(--ms-scrim);z-index:var(--ms-z-sheet)}
+#contractpick .sheet{margin-block:0;max-height:100%;overflow:auto;text-align:center;width:min(100%,30rem)}
+#contractpick h2{color:var(--ms-paper);font-size:clamp(20px,5vw,28px)}
+#contractpick p{margin:0 auto 12px}
+#contractpick .row{padding:14px 16px;border:2px solid var(--ms-border);margin-bottom:10px;background:var(--ms-bg)}
+#contractpick .row b{color:var(--ms-ok);font-size:18px}
+#contractpick .row small{font-size:15px}
+#contractpick [data-risk="1"] b{color:var(--ms-accent)}
+#contractpick .row:is(:hover,:focus-visible){background:var(--ms-raised);border-color:var(--ms-paper)}
+#tour{border-top:1px solid var(--ms-border);display:flex;justify-content:space-evenly;align-items:center;gap:10px}
+#tour a{color:var(--ms-paper);font:700 15px var(--ms-font-read);padding:14px 3px}
+@media(max-height:499px){
+ #hud #contract,#hud:has(#todo:not([hidden])) #contract{top:auto;bottom:calc(var(--sb) + 80px);font-size:13px}
+ #contractpick .sheet{padding:10px}
+ #contractpick .row{padding:8px 10px}
 }

@@ -1,0 +1,75 @@
+// Exercise the actual campus solids, attack shapes and checkpoint state.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+global.window=global;
+for(const file of ['./data','./office-layout','../../src/data/breakables','./extras-data','./campus']){
+  require('../'+file);
+}
+for(const name of ['living','furniture'])vm.runInThisContext(fs.readFileSync(require.resolve('../'+name+'.js'),'utf8'));
+function scenario(i,demo=false){
+  const plan=planCampus(OFFICE_LAYOUT,80);
+  planLivingOffice(plan);
+  const h=OFFICE_HEADS[i],hero={x:h.x,z:h.z,hp:7,maxHp:12,level:8,rerolls:0};
+  const room={plan,incidents:{},chaos:{},extras:{trip(){}},gates:plan.gates,
+    openGate(id){plan.gates.find(g=>g.id===id).open=true;},free(){return true;}};
+  const crowd={reachable:()=>true,refreshArea(){}},bosses={},bills=[];
+  const run={age:45,doors:{},ledger:{total:0,collect(n){this.total+=n;}}};
+  function spawnBill(v,kind,x,z){
+    const b={kind,x,z,px:x,pz:z,born:0,hp:4};bills.push(b);return b;
+  }
+  const live=createLivingOffice({room,hero,bills,run,crowd,spawnBill,bosses,prefs:{motion:true},power:{pulse(){assert.fail()}},demo,wing:i});
+  live.connect({usable:()=>false,sound(){},visible:()=>true});
+  live.reset();live.begin();
+  return {live,run,hero,bosses,room};
+}
+for(const i of [0,1,2,3])for(const risk of [0,1]){
+  const {live,run,hero,bosses}=scenario(i);
+  assert.equal(live.spot(),i);
+  live.request();assert.equal(live.pending,OFFICE_HEADS[i]);
+  assert.ok(live.start(-1));assert.ok(!live.active);
+  live.request();assert.ok(live.start(risk));assert.equal(live.start(risk),false);
+  const before=live.fight.b.hp;
+  live.tick(.68);
+  assert.equal(live.hazards.length,[1,1,3,4][i]);
+  assert.equal(live.steer(live.fight.b).speed,0);
+  live.tick(1.3);
+  assert.equal(live.damage.attackDamage,risk?2:1);
+  live.tick(.05);assert.equal(live.damage,null);
+  live.fight.b.hp=before*.4;
+  const snap=structuredClone(live.save());
+  live.reset(snap);live.begin();live.tick(.05);
+  assert.equal(live.fight.b.hp,before*.4);assert.equal(live.fight.second,true);
+  assert.equal(live.hazards.length,0);
+  assert.deepEqual(live.save().mask,snap.mask);
+  bosses.active='allHands';live.tick(1);assert.equal(live.active,false);
+  bosses.active=null;live.tick(.05);
+  const b=live.fight.b;
+  live.reward(b);live.reward(b);
+  assert.equal(live.spot(),-1);
+  assert.equal(run.ledger.total,risk?20:10);
+  assert.equal(live.damageMult,i===0&&risk?1.15:1);
+  assert.equal(hero.maxHp,i===1&&risk?15:12);
+  assert.equal(live.xp,i===2&&risk?1.25:1);
+  assert.equal(live.speed,i===3&&risk?1.15:1);
+  live.tick(1.8);assert.equal(live.lights.length,0);
+  live.reset(structuredClone(live.save()));live.begin();live.tick(.1);
+  assert.equal(live.spot(),-1);assert.ok(!live.fight);
+}
+{
+  const {live,run,hero}=scenario(0,true);
+  live.start(1);live.tick(31);assert.ok(!live.active);assert.equal(run.ledger.total,0);
+  const racks=live.props.filter(p=>p.rack);
+  assert.equal(racks.length,3);
+  for(let i=0;i<4;i++){const p=racks[1];live.contact(p.x,p.z,.1,p.x,p.z);live.tick(.4);}
+  live.tick(.4);assert.ok(racks.every(p=>p.open));
+  const site=live.records,panels=live.panels.filter(p=>p.site!=null&&!p.open);
+  assert.equal(panels.length,4);
+  const door=panels[0];
+  Object.assign(hero,{x:door.x-.42,z:door.z,pushing:true,pushX:1,pushZ:0});
+  for(let i=0;i<3;i++)live.tick(.4);
+  assert.ok(door.open);
+  Object.assign(hero,site);live.tick(.1);live.tick(.1);
+  assert.equal(hero.rerolls,1);assert.equal(live.records,null);
+  live.reset(structuredClone(live.save()));live.begin();live.tick(.4);
+  assert.equal(hero.rerolls,1);
+}
+console.log('Living office passed. Four attack patterns, both contracts, expiration, save recovery, boss interruption, chain and hidden room.');

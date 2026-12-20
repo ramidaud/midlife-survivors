@@ -110,7 +110,7 @@ function officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray}){
   function draw(time,blackout,leader){
     matter(time);
     board.hidden=false;
-    const ratio=Math.min(devicePixelRatio,1.5);
+    const ratio=Math.min(devicePixelRatio,room.phone?1:1.5);
     if(innerWidth!==w||innerHeight!==h||ratio!==scale){
       w=innerWidth;h=innerHeight;scale=ratio;board.width=w*ratio;board.height=h*ratio;
       c.setTransform(ratio,0,0,ratio,0,0);c.lineJoin=c.lineCap='round';

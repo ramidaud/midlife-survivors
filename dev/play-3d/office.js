@@ -115,6 +115,7 @@ window.createOffice = function(stage, quality) {
   };
 
   const plan = planCampus(OFFICE_LAYOUT, OFFICE.pixels);
+  if(typeof planLivingOffice==='function')planLivingOffice(plan);
   const bounds = {
     x0: plan.bounds.x0 + 0.35,
     x1: plan.bounds.x1 - 0.35,
@@ -1390,6 +1391,18 @@ window.createOffice = function(stage, quality) {
     return { addSticker, addDeskSticker, toMesh };
   }
 
+  // Downsample only secondary atlases and background actors. Their UVs stay
+  // normalized. The player and the high-detail office keep their originals.
+  function fitTexture(tex,limit){
+    const src=tex?.image;
+    if(!src||Math.max(src.width,src.height)<=limit)return;
+    const scale=limit/Math.max(src.width,src.height),sheet=document.createElement('canvas');
+    sheet.width=Math.round(src.width*scale);sheet.height=Math.round(src.height*scale);
+    const ctx=sheet.getContext('2d');
+    if(!ctx)return;
+    ctx.imageSmoothingQuality='high';ctx.drawImage(src,0,0,sheet.width,sheet.height);
+    tex.image=sheet;tex.needsUpdate=true;
+  }
   function setupDecalMaterial(decalTex) {
     decalTex.encoding = T.sRGBEncoding;
     decalTex.anisotropy = 4;
@@ -2092,7 +2105,9 @@ window.createOffice = function(stage, quality) {
 
   // ---------------------------------------------------------------- base scene & lighting
   function buildBaseScene() {
-    renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    // Avoid a second multisampled framebuffer on phones. Keep the art pass.
+    renderer = new T.WebGLRenderer({ antialias: quality==='high',
+      powerPreference:quality==='phone'?'default':'high-performance' });
     renderer.setPixelRatio(1);
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.shadowMap.enabled = true;
@@ -2120,7 +2135,7 @@ window.createOffice = function(stage, quality) {
     sun.position.set(-10, 24, -14);
     sun.target.position.set(0, 0, 0);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.setScalar(quality==='phone'?1024:2048);
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.03;
     Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 16, bottom: -16, near: 6, far: 64 });
@@ -2293,6 +2308,7 @@ window.createOffice = function(stage, quality) {
       texLoader.loadAsync('textures/exec-skyline-' + q + '.jpg'),
       paint,
     ]);
+    if(!high)fitTexture(richTex,1024);
     richTex.encoding = T.sRGBEncoding;
     richTex.anisotropy = 4;
     richSignsMat[q] = new T.MeshBasicMaterial({
@@ -2491,7 +2507,7 @@ window.createOffice = function(stage, quality) {
           continue;
         }
         const reception=p.key==='reception_counter'&&p.x===4.9&&p.z===-6.22;
-        const batch=p.smash||reception?makeMerger(painted.material):merge;
+        const batch=p.smash||p.rack||reception?makeMerger(painted.material):merge;
         const finishProp=batch.begin(p.obstacle);
         let tile = painted.nodes.get(paintedKey(p));
         // Clear the telephone, pens, writing mat and loose accessories under the presentation case.
@@ -2532,6 +2548,10 @@ window.createOffice = function(stage, quality) {
           const old=batch.finalize().group;
           (scene.userData.reception ||= []).push(old);
           chunk.add(old);
+        }else if(p.rack){
+          const part=batch.finalize().group;
+          part.scale.y=p.rack.open?.075:1;
+          chunk.add(part);p.rack.viewsRack.push(part);
         }else if(p.smash){
           const part=batch.finalize().group;
           part.scale.y=p.smash.open?.08:p.smash.hp<=BREAKABLES.props[p.smash.id].hp/2?.72:1;
@@ -2688,6 +2708,7 @@ window.createOffice = function(stage, quality) {
       'prop_break_counter', 'prop_boxes_tall', 'prop_boxes', 'prop_coat_rack',
       'prop_empty_desk', 'walk_cables',
     ]);
+    if(quality==='phone')fitTexture(decals,1024);
     setupDecalMaterial(decals);
     buildGateDoors();
     (await ensureQuality(quality)).visible = true;
@@ -2737,6 +2758,8 @@ window.createOffice = function(stage, quality) {
     next.visible = true;
     if (next.userData.floors) next.userData.floors.visible = true;
     quality = q;
+    sun.shadow.map?.dispose();sun.shadow.map=null;
+    sun.shadow.mapSize.setScalar(q==='phone'?1024:2048);
     if (lamps && lampsEnabled) {
       lamps.setPool(lampsOff ? 0 : (q === 'high' ? 8 : 3));
       lamps.update(0.35, focusX, focusZ);
@@ -2749,7 +2772,7 @@ window.createOffice = function(stage, quality) {
     get officeLights(){return [sun,hemi,ambient];},
     plan, gates, openGate, damageBreach, follow, scene, camera, renderer, tick, load, setQuality,
     free, move, bounds, updateSkyParallax, toonSteps, patchCleanFinish, yaw, col, P,
-    lamps, setLampsEnabled,
+    lamps, setLampsEnabled,fitTexture,get phone(){return quality==='phone';},
   };
 };
 

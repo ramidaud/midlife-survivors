@@ -1026,3 +1026,11 @@ At the start of an ordinary 3D shift, choose a department. At rank zero, Field S
 After five activations, choose one perk for the rest of the shift. Sales can hit six Bills or walk 20% faster. Collections can double its radius or deal five extra damage. Payroll can double its pull radius or heal one HP per pulse. A promoted shift earns one rank at settlement. Each rank lowers that department’s threshold by one metre, Bill or gem for subsequent shifts, up to three ranks.
 
 Jobs, elites, emergencies and envelope rewards each use a shuffled list saved for the shift. A gold envelope gives 12 seconds to collect coins, up to three HP or eight seconds of double speed. Full health converts sick leave into coins. Boss sequences suspend the countdown. The six-weapon rehearsal uses its own thresholds, a five-second cooldown and two activations for promotion.
+
+## 2026-12-20 · The Living Office · 2.55.51 build 469 (Codex)
+
+The Living Office keeps the eight districts familiar while six partition placements and a hidden records room vary per shift. Mint tabs identify the room. Break in for a reroll. Both the player and Bills can use newly opened routes.
+
+Offer one contract per department in eligible quiet periods. Standard gives 55 seconds. Double or Nothing gives 30 seconds and adds 35% boss health. The harder win grants extra pay and a shift perk. IT adds 15% weapon damage, HR adds three max HP and heals three, Accounting adds 25% gem XP and Executive adds 15% movement speed. A timeout or retreat costs the opportunity and leaves existing earnings intact.
+
+Electric lanes, an expanding circle, three stamps and crossed lanes ask for different dodges. Victory can bring down partitions and lights, open a shortcut and trigger a chain of exploding racks. The placement, broken objects, rewards and active contract survive a regular checkpoint.

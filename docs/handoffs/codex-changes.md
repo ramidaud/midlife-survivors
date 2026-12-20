@@ -1366,3 +1366,11 @@ Local branch codex/shift-stories follows Final Notice 602be2a0. The 2D homepage 
 paths.js owns department effects, earned promotions, deliveries and roster order. extras.js checkpoints them. career.js banks ranks in the 3D file at settlement. A rehearsal skips banking. The original targeted soundchecks retain their existing entry points.
 
 26 Node suites passed. Exercised all three choices in headless Chrome, including phone layouts and reduced motion. Used simulated distance in an isolated normal shift to verify checkpoint restore, settlement and the 17 m threshold on retry. The stereo preview lives outside git in studio/office-play-review/Career Paths - Collections.mp4. Physical iOS testing and full-shift balance remain open.
+
+## 2026-12-20 · The Living Office · 2.55.51 build 469 (Codex)
+
+Local codex/living-office branches from 96c52da9 (Career Paths, PR #206). No publication of 469. The 2D homepage keeps its gameplay. See docs/3D-GAMEPLAY-RECAP.md. Test dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=living&set=auto&wing=it&v=469 and switch wings on the contract card. Use dev/play-3d/?nostats=1&v=469 for Continue. Rehearsals skip saving.
+
+living.js plans and restores partitions, the records room, racks, fights and perks. living-art.js draws the encounters. The 3D page loads both directly. extras.js carries the checkpoint. Phone quality caps resolution and reduces shadow, texture and audio costs. A graphics interruption pauses play and offers reload. Slow frames can postpone a due checkpoint by up to two additional active seconds.
+
+27 Node suites passed. Checked all four fights and rewards in Chrome. Forced WebGL loss and recovery, then separately crashed an isolated Chrome renderer and resumed an Accounting fight from a regular checkpoint. This does not establish the cause of the reported iPhone exits to Home. Physical iOS testing and full-shift balance remain open. Watch studio/office-play-review/Living Office - The Firewall.mp4 outside git.

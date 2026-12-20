@@ -127,3 +127,10 @@ for (const age of [40,45,50,55,60]) {
 testReachability(.58,60);
 
 for(const r of [.22,.30])testReachability(r,50,true);
+
+// Try the union of all alternative partitions. Every real shift removes
+// walls from this worst case, so these paths must remain open in every roll.
+require('node:vm').runInThisContext(require('node:fs').readFileSync(require.resolve('../living.js'),'utf8'));
+planLivingOffice(plan);
+for(const age of [40,45,50,55,60])for(const r of [.22,.30])testReachability(r,age);
+testReachability(.30,50,true);

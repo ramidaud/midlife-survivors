@@ -250,6 +250,11 @@ window.planCampus = function(layout, px) {
       tall: TALL_KEYS.has(p.prop),
       variant: p.variant || 0,
     });
+    if(solid&&p.prop==='server_rack'&&mx>=1.9&&mx<7&&mz<-26){
+      const rack=solids.at(-1);
+      rack.rack=true;rack.viewsRack=[];
+      byId[chunkId].props.at(-1).rack=rack;
+    }
   }
 
   if(cast){

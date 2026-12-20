@@ -767,3 +767,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Earn one of two promotion perks in each department and bank up to three ranks.
 - [x] Shuffle jobs, elite Bills and emergencies each shift. Deliver gold envelopes for a short detour.
 - [x] Add a six-weapon rehearsal with faster promotion and no career writes.
+
+## 2026-12-20 · The Living Office · 2.55.51 build 469 (Codex)
+
+- [x] Local 3D playtest with variable partitions, a moving records room, four department heads, optional timed contracts and cascading office destruction.
+- [x] Lower phone graphics and audio costs and recover interrupted regular shifts.
+- [ ] Verify stability on physical iPhones through a full shift, repeated restarts, backgrounding and boss fights. Capture device details and any diagnostic reports if the browser closes again.

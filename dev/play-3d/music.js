@@ -7,6 +7,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   const M=window.MUSIC, root='../../';
   if(!M||!window.Beat)return {tick(){}};
   const buf={},loading={},failed={},bytes={};
+  const mobile=()=>globalThis.navigator?.maxTouchPoints>0||prefs.quality==='phone';
   // Browsers keep sound off until the first tap, but the files can download before it,
   // so the title song is ready the moment sound is allowed.
   const useBand=()=>M.band&&!failed.band&&(params?.get('band')==='1'||prefs?.music==='band');
@@ -26,7 +27,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   const automatic=()=>prefs.arrangement==='auto';
   function choice(){
     if(!automatic())return Object.hasOwn(songs,prefs.arrangement)?prefs.arrangement:'original';
-    if(bosses?.active||run.swarmActive||effects.chaos?.intense||effects.director?.surge)return 'rock';
+    if(bosses?.active||effects.living?.active||run.swarmActive||effects.chaos?.intense||effects.director?.surge)return 'rock';
     if(effects.director?.calm||effects.director?.warning||run.seconds-bosses?.lastDefeat<M.band.auto.breakSeconds)return 'coffee';
     if(run.seconds<M.band.auto.openingSeconds||run.age<M.office.busyAt)return 'fun';
     return 'afterHours';
@@ -89,12 +90,23 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     const want=desired();
     load('s_levelUp');
     if(want)load(want);
-    if(useBand()){
+    if(mobile()){
+      // A decoded title track alone occupies several minutes of
+      // stereo samples. A fading source retains its buffer until it ends.
+      for(const id of Object.keys(M.tracks))if(id!==want&&id!==cur?.name)delete buf[id];
+      const next=want==='band'?choice():null;
+      for(const id of Object.keys(songs)){
+        if(id===next||id===cur?.active||id===cur?.change?.id)continue;
+        if(id!=='rock'||!next)delete buf[id];
+      }
+      if(next&&next!=='original')load(next);
+      if(next&&automatic()&&buf[next])load('rock');
+    }else if(useBand()){
       if(choice()!=='original')load(choice());
       if(soundcheck||(automatic()&&want==='band'))Object.keys(songs).forEach(load);
     }
     if(want==='title'&&useBand())loadBand();
-    if(want==='calm')load('busy');
+    if(!mobile()&&want==='calm')load('busy');
     const s=ui.screen,v=effects.voice;
     let level=document.hidden?0:(s==='run'||s==='title')?1:M.pauseLevel;
     if(c.currentTime<duckUntil)level=Math.min(level,M.stingDuck);

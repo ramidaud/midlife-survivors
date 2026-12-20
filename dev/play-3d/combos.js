@@ -76,7 +76,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
   // A finite impulse, with up to two transfers through a pack. No
   // secondary pushes to bosses, ghosts or a newly recycled enemy slot.
   function launch(b,kind,x,z,speed,depth=0){
-    if(shove.size>=10||!world.usable(b)||shove.has(b))return false;
+    if(b.lead==='department'||shove.size>=10||!world.usable(b)||shove.has(b))return false;
     const r=rest.get(b);
     if(r?.born===b.born&&r.until>time)return false;
     let d=Math.hypot(x,z);

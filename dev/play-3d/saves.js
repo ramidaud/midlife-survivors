@@ -86,7 +86,7 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
     }catch{return false;}
   }
   function frame(ms,work){
-    if(active&&run.seconds>=due&&ms<OFFICE.timing.hitch&&work<OFFICE.timing.hitch-1){
+    if(active&&run.seconds>=due&&(run.seconds>=due+2||ms<OFFICE.timing.hitch&&work<OFFICE.timing.hitch-1)){
       if(!write())due=run.seconds+3;
     }
   }
