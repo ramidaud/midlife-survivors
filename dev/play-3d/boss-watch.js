@@ -270,7 +270,7 @@
   function clockOut(dt) {
     if (ended) return false;
     if (!clock) {
-      clock={t:0,len:Math.max(2.4,(rig.actions['Clock out']?.getClip().duration||2)+.4)};
+      clock={t:0,len:Math.max(3.48,(rig.actions['Clock out']?.getClip().duration||2)+.4)};
       hide(); gears.length=0; gearMesh.visible=false;
       play(rig,'Clock out',.12);
       const V=A.victory;

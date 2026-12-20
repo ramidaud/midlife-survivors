@@ -942,3 +942,9 @@ The first seven ordinary defeats per effects update can release full textured pa
 Office bosses have a windup, an impact and a musical payoff. The Review gets stamped, the new manager's phones scatter, the party throws ribbons, the Reorg breaks its reporting lines and the quarterly slide topples. The killing weapon adds a second material effect at impact. The Gold Watch stops at five, releases its gears and rings out. Survive until retirement to earn that win.
 
 During the hit the music drops to at most 34% gain and keeps its beat. The regular fights retain their damage, rewards and 3.2-second defeat window. The Watch uses its own clock. Reduced motion keeps a small scattering of fragments and skips the large props and bright core.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+Bosses call one last meeting. Extra swivel chairs roll into the room with a stack of forms and a mug on each seat. They draw together during the windup. The pressure wave throws them apart, spills coffee and lifts paperwork from nearby desks. Heavy frames kick up dust, ceramic rings and forms drift down last. Artie and the swarm can walk through the loose wreckage.
+
+Up to three exposed breakables within 4.8 metres can break. They open real routes and use the normal 90-second repair timer with an occupancy check. The blast grants no extra loot. Gates, fixed desks and walls remain in place. Reduced motion keeps the floor scuff and route changes while omitting flying furniture, its contact sounds and extra dust.

@@ -176,11 +176,13 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     else for(const v of p.views)v.scale.y=p.open?.08:p.hp<=BREAKABLES.props[p.id].hp/2?.72:1;
     crowd.refreshArea(p.x-p.w/2,p.z-p.d/2,p.x+p.w/2,p.z+p.d/2);
   }
-  room.smash=(p,n)=>{
-    if(off||p.open)return;
+  // Air pressure uses the existing break/repair and navigation path. No
+  // extra loot rolls, stories or score from an incidental boss shockwave.
+  room.smash=(p,n,shock=false)=>{
+    if((off&&!shock)||p.open)return;
     const def=BREAKABLES.props[p.id];
     p.hp-=n;
-    for(let i=0;i<(p.hp>0?2:8);i++)bits.emit(p.id==='plant'?'leaf':'paper',p.x,.65,p.z,Math.random()*3-1.5,2,Math.random()*3-1.5);
+    if(!shock)for(let i=0;i<(p.hp>0?2:8);i++)bits.emit(p.id==='plant'?'leaf':'paper',p.x,.65,p.z,Math.random()*3-1.5,2,Math.random()*3-1.5);
     if(p.hp>0){
       if(p.rigs){
         if(state(p)!==p.rigs[0].state)sync(p,true);
@@ -188,7 +190,9 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
       }else if(p.hp<=def.hp/2)for(const v of p.views)v.scale.y=.72;
       return;
     }
-    p.open=true;p.back=run.seconds+BREAKABLES.regrowMs/1000;sync(p,true);effects.pop(2);
+    p.open=true;p.back=run.seconds+BREAKABLES.regrowMs/1000;sync(p,true);
+    if(shock)return;
+    effects.pop(2);
     const s={x:p.x,z:p.z,t:OFFICE.mix.gem},L=def.loot;
     for(let i=0;i<(L.coins||0);i++)drop(s,0,1,24*i-10);
     for(let i=0;i<(L.gems||0);i++)drop(s,0,0,-16*i);

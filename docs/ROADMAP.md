@@ -696,3 +696,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Give every 3D office boss its own visual and musical finish, including the Gold Watch clock-out.
 - [x] Make the six finales playable in one short local rehearsal.
 - [ ] Check thermal load and frame pacing on a real phone with several weapons and a boss defeat together.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+- [x] Let boss impacts rearrange the office, using Workshop chairs, mugs and printed forms from the loaded room.
+- [x] Add dust, coffee spills and landing sounds. Keep debris walkable and honour reduced motion.
+- [x] Check both detail tiers, a normal reward and an accelerated furniture repair in a local browser.

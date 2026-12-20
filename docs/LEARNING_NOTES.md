@@ -1112,3 +1112,7 @@ The close-up exposed two problems that were hard to spot in the crowd. A dead en
 The burst samples points on the posed meshes once. One instanced draw animates up to 768 scraps and sparks on High, 288 on Phone or 42 with reduced motion. Three more reusable batches build the temporary 3D props. In Three r128, create the instance color buffer before dropping the draw count to zero. The first color write sizes the buffer from that count.
 
 Trigger each sound as the simulation crosses the matching animation cue. Scheduling the full sequence at the killing blow would let audio run ahead during slow motion.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+A convincing impact has more than one clock. A heavy chair tumbles and rattles on contact, a mug bounces and rings, and paper drifts on a slower current. The simulation starts each landing sound on the first floor contact so the sound stays with the picture when the game slows down. A single graphics draw animates the finer chips and dust from the recorded impact positions.

@@ -8,7 +8,8 @@
 window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve,params,
   getQuality,view,visible,test,prefs,showcase=false,hurt=()=>false}) {
   const T=THREE, B=OFFICE.bosses, {pixels}=OFFICE, S=Math.SQRT1_2, $=s=>document.querySelector(s);
-  const finale=createOfficeFinales({room,effects,prefs,getQuality});
+  const debris=createOfficeWreckage({room,hero,effects,prefs,getQuality});
+  const finale=createOfficeFinales({room,effects,prefs,getQuality,debris});
   const off=!!test || params.get('diag')==='1' || params.get('bosses')==='0';
   // Dev switch: ?boss=performanceReview (or any built id) arrives 3 s in; ?boss=all runs them back to back.
   const ask=params.get('boss');
@@ -322,6 +323,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     rig.root.visible=true; rig.root.position.set(b.x,0,b.z); rig.root.rotation.y=b.face;
     play(rig,'Walking',0);
     run.setHold(D.swarm);
+    debris.arrive(b);
     if(featured!==kind&&!router.feature?.('boss',kind))router.alarm({badge:D.name.toUpperCase(),text:D.intro},run.seconds,true);
     effects.whoomp();
     bar.hidden=false; name.textContent=D.name.toUpperCase(); fill.style.transform='scaleX(1)';
@@ -429,6 +431,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     return from+Math.max(-max,Math.min(max,d));
   }
   function tick(dt) {
+    debris.tick(dt);
     const k=due();
     const ready=planning?.tick(dt,k==='theReorg',beaten.includes('theReorg')||boss?.kind==='theReorg');
     const speech=conference?.tick(dt,k==='allHands',beaten.includes('allHands')||boss?.kind==='allHands');
@@ -502,6 +505,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   function clockOut(dt) {
     if (!boss || !boss.style || !boss.style.clockOut) return false;
     bar.classList.add('finishing');
+    debris.tick(dt);
     return boss.style.clockOut(dt);
   }
   // Called by play.js when the boss's slot is recycled (its defeat finished).
@@ -538,12 +542,14 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   }
   // A new shift: bosses before the starting age don't come (2D beginFreshRunAtDecade).
   function begin(saved) {
+    debris.clear();
     review?.reset();planning?.reset();conference?.reset();timepiece?.reset();featured="";
     if (boss) clear();
     if (!saved) beaten=Object.keys(B.ages).filter(k=>k!=='goldWatch' && B.ages[k]<run.start); // the Watch waits for your retirement
     downAt=-Infinity; slowUntil=0;
   }
   function reset() {
+    debris.clear();
     review?.reset();planning?.reset();conference?.reset();timepiece?.reset();
     if (boss) clear(); else b_reset();
     beaten=[]; downAt=-Infinity; slowUntil=0;
@@ -570,7 +576,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
 
 // Reusable office finale stage. The prop builders work in metres, with +X
 // across the screen, Y up and +Z towards the player. Nothing collides here.
-function createOfficeFinales({room,effects,prefs,getQuality}){
+function createOfficeFinales({room,effects,prefs,getQuality,debris}){
   const T=THREE,tau=Math.PI*2,S=Math.SQRT1_2;
   const shows={
     // style, time of break, accent, secondary, light
@@ -908,6 +914,7 @@ function createOfficeFinales({room,effects,prefs,getQuality}){
       current={kind:b.kind,rig,scale:rig.root.scale.clone(),rotation:rig.root.rotation.clone(),hit:false,resolve:false};
       colors[0].setHex(c0);colors[1].setHex(c1);colors[2].setHex(c2);
       stage.visible=true;mode.value=id;
+      debris.prime(b);
       effects.hush();
       if(!prefs.combat)effects.whoomp();
       effects.combat?.bossCue(b.kind,0);
@@ -936,6 +943,7 @@ function createOfficeFinales({room,effects,prefs,getQuality}){
       }
       for(const m of rig.meshes)m.material.emissive.copy(colors[1]).multiplyScalar((calm?.15:.85)*smooth((t+.32)/.32));
       if(t>=0){
+        debris.blast(b,id);
         sample(rig,b);
         current.hit=true;root.visible=false;
         effects.combat?.bossCue(b.kind,1);

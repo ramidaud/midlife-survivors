@@ -1272,3 +1272,11 @@ The original enemy model provides the surface and texture. No new asset download
 Branch codex/office-boss-finales follows 8168401f. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&finales=1&v=457 locally. Scratch the bonus, choose EVOLVE and cash in. Six abbreviated fights follow automatically. That link skips regular spawns and mid-run gift cards, caps the fight time and stages the Watch early. Leave out finales=1 to try the usual six-weapon run.
 
 The six signature effects use the existing 3D rigs and Web Audio. No asset downloads were added. The local cut with the actual band mix is studio/office-play-review/Office - Six Boss Finales.mp4. Chrome played all 18 cues in order on desktop and at phone size. In a separate reduced-motion crowd test, a weakened Review dropped the normal gift and the stage cleared. All 18 Node checks passed. A physical phone performance check remains open.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+Branch codex/office-blast follows f49d8dfd. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&finales=1&v=458 locally. Scratch, choose EVOLVE and cash in. The review cut lives outside git at studio/office-play-review/Boss Blast - Office Demolition.mp4.
+
+No new models or texture downloads. officeLooseKit extracts the seated props from kit 1. Run node dev/play-3d/tools/check-wreckage.cjs after Workshop rebuilds to catch moved parts in both tiers. Extra dust and chips share a draw. Up to three real breakables open through room.smash with the normal repair timer and no loot. The Gold Watch minimum clock-out is 3.48 seconds.
+
+Checked all 19 scripts, desktop, touch emulation, reduced motion, a regular gift and a rigged vending machine with the timer advanced to repair. Physical phone frame pacing remains unmeasured. Local branch only.

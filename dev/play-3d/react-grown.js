@@ -261,7 +261,7 @@ window.createGrownReactions=function(room,prefs){
     r.setViewport(viewport);r.setScissor(scissor);r.setScissorTest(test);
     r.info.autoReset=auto;
   }
-  return {hit,reset,bind,draw,pose,register,preview,drawPreview,finish:breaks.burst,
+  return {hit,reset,bind,draw,pose,register,preview,drawPreview,finish:breaks.burst,spill:breaks.spill,
     tick(dt){clock+=dt;breaks.tick(dt);}};
 };
 
@@ -626,5 +626,17 @@ function makeBreaks(room,prefs,style,pose){
       b.dirty=false;
     }
   }
-  return {register,burst,tick};
+  // Match the same lit liquid and irregular floor print as Cold Brew,
+  // without the weapon flash or a second enemy defeat.
+  function spill(x,y,z,dx,dz,landed){
+    const s=style('coffee'),seq=++sequence;
+    if(landed)put(marks,x,.029+.0004*(seq%7),z,5.6,dx,dz,1.17,seq%6,hue.setHex(s[1]),s,0,0,0);
+    for(let j=0;j<(landed?12:4);j++){
+      const k=seq*13+j,a=k*2.39996,r=.54+.46*Math.cos(k*31);
+      ink.setHex(j%4?0x703018:0xef9347);
+      put(spray,x,y,z,landed?.47:.64,dx+Math.cos(a)*(1+r*2),dz+Math.sin(a)*(1+r*2),
+        .048+r*.079,k%811,ink,s,landed?1.2+1.9*r:.5+r,12+r*6,0);
+    }
+  }
+  return {register,burst,spill,tick};
 }

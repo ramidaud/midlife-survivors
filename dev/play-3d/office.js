@@ -2313,6 +2313,7 @@ window.createOffice = function(stage, quality) {
     });
 
     const root = new T.Group();
+    root.userData.looseKit=officeLooseKit(T,painted.nodes);
     const transform = (x, y, z, ry, sx = 1, sy = sx, sz = sx) =>
       new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(sx, sy, sz)).setPosition(x, y, z);
 
@@ -2621,9 +2622,420 @@ window.createOffice = function(stage, quality) {
   }
 
   return {
+    get looseKit(){return qualityGroups[quality]?.userData.looseKit;},
     get officeLights(){return [sun,hemi,ambient];},
     plan, gates, openGate, damageBreach, follow, scene, camera, renderer, tick, load, setQuality,
     free, move, bounds, updateSkyParallax, toonSteps, patchCleanFinish, yaw, col, P,
     lamps, setLampsEnabled,
   };
 };
+
+// Keep the airborne props on the same atlas as the district kit. Bounds are
+// the parts authored in Workshop/office_stories.py, in local metres, both tiers.
+// Copy only complete faces, preserving baked grain, print, normals and UVs.
+function officeLooseKit(T,nodes){
+  const chair=nodes.get('chair'),counter=nodes.get('kitchen_counter'),stack=nodes.get('top_paperwork');
+  if(!chair||!counter||!stack)return null;
+  function piece(mesh,inside,x,y,z){
+    const src=mesh.geometry,{position:p}=src.attributes;
+    const keep=i=>inside(p.getX(i),p.getY(i),p.getZ(i));
+    const idx=src.index,verts=[];
+    for(let j=0;j<(idx?idx.count:p.count);j+=3){
+      const a=idx?idx.getX(j):j,b=idx?idx.getX(j+1):j+1,c=idx?idx.getX(j+2):j+2;
+      if(keep(a)&&keep(b)&&keep(c))verts.push(a,b,c);
+    }
+    if(!verts.length)return null;
+    const g=new T.BufferGeometry();
+    for(const name of ['position','normal','uv']){
+      const a=src.attributes[name],n=a.itemSize,out=new a.array.constructor(verts.length*n);
+      for(let i=0;i<verts.length;i++)for(let k=0;k<n;k++)out[i*n+k]=a.array[verts[i]*n+k];
+      g.setAttribute(name,new T.BufferAttribute(out,n,a.normalized));
+    }
+    g.translate(-x,-y,-z);
+    return g;
+  }
+  const cup=(x,z)=>piece(counter,(a,b,c)=>a>x-.061&&a<x+.092&&b>.949&&b<1.084&&Math.abs(c-z)<.061,x,1.016,z);
+  const parts={
+    chair:piece(chair,()=>true,0,.525,0),
+    teal:cup(.825,.04),cream:cup(.44,.224),
+    form:piece(stack,(x,y,z)=>y>.321&&Math.abs(x)<.122&&Math.abs(z)<.151,0,.332,0)
+  };
+  if(Object.values(parts).some(g=>!g))return null;
+  return {parts,map:chair.material.map};
+}
+
+// Loose meeting furniture carries its own momentum. It can slide past Artie,
+// but cannot open a shortcut, seal a doorway or change an attack's hit test.
+function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
+  const T=THREE,S=Math.SQRT1_2,tau=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const group=new T.Group(),models={};
+  group.name='Office aftermath';group.visible=false;room.scene.add(group);
+  const trace=officeImpactDust(T,group,room.P,getQuality);
+  const dummy=new T.Object3D(),scratch=new T.Vector3();
+  let kit=null,items=[],seats=[],clock=0,when=-1,number=0,active=false;
+  const floorShade=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    vertexShader:`varying vec2 v;
+      void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 v;
+      void main(){gl_FragColor=vec4(.062,.047,.12,.48*exp(-4.4*dot(v,v)));}`
+  }),80);
+  floorShade.count=0;floorShade.visible=false;floorShade.renderOrder=4;floorShade.frustumCulled=false;
+  group.add(floorShade);
+  function prepare(){
+    if(kit===room.looseKit)return;
+    kit=room.looseKit;
+    if(!kit)return;
+    for(const [id,geo] of Object.entries(kit.parts)){
+      let m=models[id];
+      if(!m){
+        const mat=new T.MeshToonMaterial({map:kit.map,gradientMap:room.toonSteps,side:T.DoubleSide});
+        room.patchCleanFinish(mat,{key:'loose-office'});
+        m=models[id]=new T.InstancedMesh(geo,mat,id==='form'?64:10);
+        m.name='Loose '+id;m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+        m.frustumCulled=false;m.receiveShadow=true;m.count=0;m.visible=false;group.add(m);
+      }
+      m.castShadow=id!=='form'&&getQuality()==='high';
+      m.geometry=geo;m.material.map=kit.map;
+    }
+  }
+  prepare();
+  const hash=i=>{const v=Math.sin(i*123.47+number*2.63)*6731.43;return v-Math.floor(v);};
+  function clear(){
+    items.length=seats.length=0;clock=0;when=-1;active=false;group.visible=false;trace.clear();
+    for(const m of [floorShade,...Object.values(models)]){m.count=0;m.visible=false;}
+  }
+  function add(id,x,y,z,yaw,size){
+    const i=items.length;
+    const obj={id,x,y,z,yaw,size,i,seed:hash(i+33),vx:0,vy:0,vz:0,roll:0,pitch:0,spin:0,
+      grounded:false,bounces:0,delay:0,tilt:0,cup:id==='teal'||id==='cream'};
+    items.push(obj);return obj;
+  }
+  // Reject paths across walls and closed doors, including the narrow shortcuts.
+  function clearRay(x,z,ex,ez,r,ignore){
+    const n=Math.max(1,Math.ceil(Math.hypot(ex-x,ez-z)/.16));
+    for(let j=1;j<=n;j++){
+      const a=x+(ex-x)*j/n,b=z+(ez-z)*j/n;
+      if(ignore&&Math.abs(a-ignore.x)<ignore.w/2+.04&&Math.abs(b-ignore.z)<ignore.d/2+.04)break;
+      if(!room.free(a,b,r))return false;
+    }
+    return true;
+  }
+  function station(b,gather=false){
+    if(!kit||prefs.motion)return;
+    const count=getQuality()==='high'?4:3;
+    const narrow=room.camera.right<3;
+    // A chair on each side of the meeting. Find clear floor and roll into
+    // position with a stack of forms and a mug perched on the cushion.
+    const waiting=gather?seats.splice(0):[];
+    for(let j=0;j<48&&seats.length<count;j++){
+      const wings=narrow?[-1.05,4.19,1.1,2.04]:[-.42,3.56,.49,2.65];
+      const angle=wings[j%4]+.49*Math.floor(j/4)+.24*(hash(j)-.5);
+      const d=1.26+.48*hash(j+11),dx=S*(Math.cos(angle)-Math.sin(angle)),dz=S*(Math.sin(angle)+Math.cos(angle));
+      const x=b.x+d*dx,z=b.z+d*dz;
+      if(!room.free(x,z,.38)||!clearRay(b.x,b.z,x,z,.085)||
+         Math.hypot(hero.x-x,hero.z-z)<1.04||seats.some(s=>Math.hypot(s.homeX-x,s.homeZ-z)<1.06))continue;
+      const yaw=Math.atan2(-dx,-dz)+hash(j+12)*.75-.38;
+      if(waiting.length){
+        // Pull each chair towards a different side of the windup. Never
+        // teleport visible chairs when a boss moves across the room.
+        const distance=s=>Math.hypot(s.x-x,s.z-z);
+        waiting.sort((p,q)=>distance(p)-distance(q));
+        const i=waiting.findIndex(s=>distance(s)<5.8&&clearRay(s.x,s.z,x,z,.29));
+        if(i<0)continue;
+        const [s]=waiting.splice(i,1);
+        s.ox=s.x-x;s.oz=s.z-z;s.start=clock;s.angle=yaw;
+        s.turn=Math.atan2(Math.sin(s.yaw-yaw),Math.cos(s.yaw-yaw));
+        s.homeX=x;s.homeZ=z;seats.push(s);continue;
+      }
+      let lead=2.9;
+      while(lead>.1&&!clearRay(x,z,x+lead*dx,z+lead*dz,.32))lead-=.3;
+      const seat=add('chair',x,.525,z,yaw,1);
+      seat.homeX=x;seat.homeZ=z;seat.ox=lead*dx;seat.oz=lead*dz;seat.start=clock;
+      seat.stowed=[];seat.angle=yaw;seat.turn=1.35;seats.push(seat);
+      const sheets=getQuality()==='high'?7:5;
+      for(let n=0;n<sheets;n++){
+        const leaf=add('form',x,0,z,yaw+.38*(hash(n+31)-.5),1.19);
+        leaf.offset=-.096+.06*hash(n);leaf.stack=n;seat.stowed.push(leaf);
+      }
+      const cup=add(seats.length%2?'cream':'teal',x,0,z,yaw-1.2,1.85);
+      cup.offset=.126;seat.stowed.push(cup);
+    }
+    seats.push(...waiting);
+  }
+  function rollIn(seat,dt){
+    const u=clamp((clock-seat.start)/.84,0,1),remain=1-u*u*(3-2*u);
+    seat.x=seat.homeX+seat.ox*remain;seat.z=seat.homeZ+seat.oz*remain;
+    seat.yaw=seat.angle+remain*seat.turn;
+    // Wheels yield to the player and do not change the navigation grid.
+    const dx=seat.x-hero.x,dz=seat.z-hero.z,d=Math.hypot(dx,dz);
+    if(d<.78&&d>.001){
+      const f=Math.min(.78-d,dt*3)/d;
+      if(room.free(seat.x+dx*f,seat.z+dz*f,.32)){
+        seat.homeX+=dx*f;seat.homeZ+=dz*f;seat.x+=dx*f;seat.z+=dz*f;
+      }
+    }
+    for(const p of seat.stowed){
+      p.x=seat.x+Math.cos(seat.yaw)*p.offset;
+      p.z=seat.z-Math.sin(seat.yaw)*p.offset;
+      p.y=p.cup?.673:.546+.009*p.stack;
+    }
+  }
+  function arrive(b){
+    clear();prepare();number++;
+    if(!kit||prefs.motion)return;
+    station({x:b.x*.54+hero.x*.46,z:b.z*.54+hero.z*.46});
+    active=true;
+  }
+  function prime(b){
+    prepare();
+    if(!kit||prefs.motion)return;
+    // Bosses roam. Only replace a distant set after it has left the shot.
+    if(seats.length&&seats.every(s=>{
+      scratch.set(s.x,.55,s.z).project(room.camera);
+      return Math.abs(scratch.x)>1.18||Math.abs(scratch.y)>1.23;
+    })){items.length=seats.length=0;}
+    station(b,true);active=true;
+  }
+  function launch(o,b,style){
+    const dx=o.x-b.x,dz=o.z-b.z,d=Math.hypot(dx,dz);
+    const r=o.seed,q=hash(o.i+17),chair=o.id==='chair',paper=o.id==='form';
+    const a=Math.atan2(dz,dx)+(q-.5)*(paper?2.5:o.cup?1.55:.54)+(style===2?.36:0);
+    const speed=(chair?1.55+r*1.62:paper?1.66+3.45*q:1.95+3.19*r)*clamp(1.39-d*.18,.52,1.08);
+    o.vx=Math.cos(a)*speed;o.vz=Math.sin(a)*speed;
+    // On portrait screens favour the long axis of the floor.
+    const sideways=(o.vx+o.vz)*.5*clamp(1-room.camera.right/4.5,0,.68);
+    o.vx-=sideways;o.vz-=sideways;
+    o.vy=chair?4.9+1.62*q:paper?3.05+r*3.1:6.25+1.7*q;
+    if(style===0)o.vy*=.88;
+    if(style===2)o.vy*=1.1;
+    o.spin=(r<.5?-1:1)*(chair?5+r*5:paper?4+q*7:9+q*6);
+    o.tilt=(q<.5?1:-1)*(chair?5.7+q*3:paper?3+q*6:10+r*11);
+    o.delay=.055*d+(paper?.175*r:0);
+  }
+  function blast(b,style){
+    const still=prefs.motion;
+    // Only existing breakables, never gates, task props or fixed desks.
+    const near=(room.breakables||[]).filter(s=>!s.open&&Math.hypot(s.x-b.x,s.z-b.z)<=4.8)
+      .sort((p,q)=>Math.hypot(p.x-b.x,p.z-b.z)-Math.hypot(q.x-b.x,q.z-b.z));
+    let n=0;
+    for(const s of near){
+      if(n===3)break;
+      if(!clearRay(b.x,b.z,s.x,s.z,.014,s))continue;
+      room.smash(s,s.hp,true);n++;
+      if(!still)trace.burst(s.x,.6,s.z,0,0,clock,2);
+    }
+    trace.mark(b.x,b.z,clock,style);
+    active=true;when=clock;
+    if(still||!kit){items.length=seats.length=0;return;}
+    // Files from desks and printer trays join the loose sheets.
+    const sources=[];
+    function tray(p){
+      const dist=Math.hypot(p.x-b.x,p.z-b.z);
+      if(dist>4.6)return;
+      const foot=room.plan.solids.find(s=>Math.abs(s.x-p.x)+Math.abs(s.z-p.z)<.02);
+      if(clearRay(b.x,b.z,p.x,p.z,.02,foot))sources.push({p,foot,dist});
+    }
+    for(const chunk of room.plan.chunks){
+      for(const p of chunk.desks)tray(p);
+      for(const p of chunk.props)if(['printer','reception_counter','conference_table','cabinet'].includes(p.key))tray(p);
+    }
+    sources.sort((p,q)=>p.dist-q.dist);
+    for(const {p,foot} of sources.slice(0,3))for(let i=0;i<6;i++){
+      const x=p.x+(hash(i+1)-.5)*.41,z=p.z+(hash(i+8)-.5)*.28;
+      const leaf=add('form',x,1.07+i*.022,z,hash(i)*tau,1.24);
+      leaf.fromDesk=foot;
+    }
+    for(const o of items){
+      if(Math.hypot(b.x-o.x,b.z-o.z)>6||(!o.fromDesk&&!clearRay(b.x,b.z,o.x,o.z,.02)))o.delay=Infinity;
+      else launch(o,b,style);
+    }
+    trace.burst(b.x,.15,b.z,0,0,clock,0);
+    effects.combat?.wreck('air');
+  }
+  function settle(o,dt,t){
+    const chair=o.id==='chair',paper=o.id==='form',rate=paper?1.56:chair?.86:.52;
+    const wasGrounded=o.grounded;
+    const drag=Math.exp(-dt*(wasGrounded?5.2:rate));
+    o.vx*=drag;o.vz*=drag;
+    if(paper&&!wasGrounded){
+      o.vx+=dt*3.85*Math.sin(6.2*t+o.i);o.vz+=dt*3.85*Math.cos(5.7*t+o.i);
+    }
+    // A file can fly over its source tray. Other solids and doors deflect it.
+    const radius=chair?.21:.065;
+    const x=o.x+o.vx*dt,z=o.z+o.vz*dt;
+    const foot=o.fromDesk;
+    if(foot&&room.free(o.x,o.z,radius))o.fromDesk=null;
+    const overTray=o.fromDesk&&Math.abs(x-foot.x)<foot.w/2+radius&&Math.abs(z-foot.z)<foot.d/2+radius;
+    if(overTray||room.free(x,o.z,radius))o.x=x;
+    else{o.vx*=-.55;o.spin*=-.71;}
+    if(overTray||room.free(o.x,z,radius))o.z=z;
+    else{o.vz*=-.55;o.spin*=-.71;}
+    o.yaw+=o.spin*dt;
+    if(wasGrounded){
+      o.spin*=drag;
+      o.pitch+=(o.rest-o.pitch)*Math.min(1,dt*14);
+      o.roll*=Math.exp(-12*dt);
+    }else{
+      o.vy-=dt*(paper?8.45:16.3);
+      if(paper)o.vy=Math.max(-1.93,o.vy);
+      o.y+=dt*o.vy;
+      o.pitch+=dt*o.tilt;o.roll=.5*Math.sin(t*7+o.i);
+      if(o.cup&&t>.16&&!o.poured){
+        o.poured=true;room.reactions?.spill(o.x,o.y,o.z,.42*o.vx,.42*o.vz,false);
+      }
+    }
+    const surface=o.fromDesk&&!o.fromDesk.open?.98:0;
+    const height=paper?surface+.023+.006*(o.i%5):o.cup?.112:.28+.234*Math.abs(Math.cos(o.pitch));
+    if(o.y<=height||wasGrounded){
+      o.y=height;
+      if(wasGrounded)return;
+      if(!o.bounces&&!paper){
+        const speed=Math.max(1,Math.hypot(o.vx,o.vz)),dx=o.vx/speed,dz=o.vz/speed;
+        trace.burst(o.x,.07,o.z,dx,dz,clock,chair?1:2);
+        effects.combat?.wreck(chair?'wheel':'ceramic',o.seed);
+        if(o.cup)room.reactions?.spill(o.x,.12,o.z,dx,dz,true);
+      }
+      if(!paper&&o.bounces++===0){
+        o.vy=Math.abs(o.vy)*(chair?.32:.39);
+        o.spin*=-.44;o.tilt*=.41;o.vx*=.65;o.vz*=.65;
+      }else{
+        o.grounded=true;
+        const target=paper?0:Math.PI*.5;
+        o.rest=target+Math.round((o.pitch-target)/Math.PI)*Math.PI;
+      }
+    }
+  }
+  function tick(dt){
+    if(!active)return;
+    prepare();clock+=dt;
+    const t=when<0?-1:clock-when;
+    if(t>7.6||(prefs.motion&&items.length)){clear();return;}
+    group.visible=true;
+    if(kit&&when<0)for(const s of seats)rollIn(s,dt);
+    floorShade.count=0;
+    for(const m of Object.values(models))m.count=0;
+    if(kit)for(const o of items){
+      const age=t-o.delay;
+      if(age>0&&age<4.3){
+        // Bound collision steps even when a browser misses a frame.
+        const span=Math.min(dt,age),n=Math.ceil(span*90);
+        for(let j=0;j<n;j++)settle(o,span/n,age);
+      }
+      const chair=o.id==='chair',paper=o.id==='form';
+      const scale=o.size*(1-clamp((t-5.42-o.seed*1.22)/.63,0,1));
+      if(scale<=0)continue;
+      const m=models[o.id];
+      dummy.position.set(o.x,o.y,o.z);
+      dummy.rotation.set(o.pitch,o.yaw,o.roll,'YXZ');
+      dummy.scale.setScalar(scale);dummy.updateMatrix();
+      m.setMatrixAt(m.count++,dummy.matrix);
+      if(paper||(!chair&&age<0))continue;
+      const width=(chair?1.09:.29)*(1+.24*o.y)*scale;
+      dummy.position.set(o.x+.086*o.y,.023,o.z-.08*o.y);
+      dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(width,width*.77,1);dummy.updateMatrix();
+      floorShade.setMatrixAt(floorShade.count++,dummy.matrix);
+    }
+    for(const m of [floorShade,...Object.values(models)]){
+      m.visible=m.count>0;
+      if(m.visible)m.instanceMatrix.needsUpdate=true;
+    }
+    trace.tick(clock);
+  }
+  return {arrive,prime,blast,tick,clear};
+}
+
+// One buffer for the pressure front and the smaller impacts that follow it.
+// Only write the origins on contact. The GPU animates each chip and puff.
+function officeImpactDust(T,group,P,getQuality){
+  const now={value:0},capacity=1024;
+  const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));
+  const attr=()=>new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage);
+  const origin=attr(),flow=attr();
+  geo.setAttribute('origin',origin);geo.setAttribute('flow',flow);
+  const grit=new T.Mesh(geo,new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    uniforms:{now,paper:{value:new T.Color(P.paper)},oak:{value:new T.Color(P.oak)},sage:{value:new T.Color(P.sage)}},
+    vertexShader:`
+      attribute vec4 origin,flow;
+      uniform float now;
+      varying vec2 v;
+      varying vec3 tone;
+      uniform vec3 paper,oak,sage;
+      varying float alpha,dust;
+      void main(){
+        v=uv*2.-1.;
+        float seed=flow.z, k=fract(seed*67.221);
+        dust=step(.77,k);
+        float t=max(0.,now-origin.w-seed*.065);
+        float radius=flow.w;
+        float life=(.19+seed*.27+dust*.35)*min(1.,.55+radius*.17);
+        float u=clamp(t/life,0.,1.);
+        float reach=radius*(.35+.8*fract(seed*125.))+dust*.14;
+        vec3 dir=vec3(flow.x,0.,flow.y);
+        vec3 pos=origin.xyz+dir*reach*u*(2.-u);
+        float height=(.057+.46*fract(95.*seed))*min(1.,radius);
+        pos.y+=4.*height*u*(1.-u)+dust*u*.35;
+        vec4 eye=modelViewMatrix*vec4(pos,1.);
+        vec3 slope=dir*reach*(2.-2.*u)+vec3(0.,height*4.*(1.-2.*u),0.);
+        vec2 along=normalize((mat3(modelViewMatrix)*slope).xy+vec2(.0001));
+        vec2 side=vec2(-along.y,along.x);
+        float size=mix(.014+.012*seed,(.22+.48*u)*min(1.,radius),dust);
+        eye.xy+=size*(along*v.x*mix(2.+6.*k,1.28,dust)+side*v.y);
+        tone=mix(mix(sage,paper,step(.21,k)),mix(oak,paper,.48),dust);
+        alpha=(1.-smoothstep(.24,1.,u))*smoothstep(0.,.06,u);
+        gl_Position=projectionMatrix*eye;
+      }`,
+    fragmentShader:`
+      varying vec2 v;
+      varying vec3 tone;
+      varying float alpha,dust;
+      void main(){
+        float r=dot(v,v);
+        float a=mix(1.-smoothstep(.48,1.,r+v.y*v.y*(1.-v.x)),.17*pow(max(0.,1.-r),2.),dust);
+        gl_FragColor=vec4(tone,alpha*a);
+      }`
+  }));
+  grit.name='Office dust';grit.frustumCulled=false;grit.renderOrder=12;group.add(grit);
+  const skid=new T.Mesh(new T.PlaneGeometry(5.8,5.8),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    uniforms:{ink:{value:new T.Color(P.navy)},now,start:{value:0},angle:{value:0}},
+    vertexShader:`varying vec2 v;
+      void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`
+      varying vec2 v;
+      uniform vec3 ink;
+      uniform float now,start,angle;
+      void main(){
+        float a=atan(v.y,v.x)+angle,r=length(v);
+        float rib=sin(11.*a)+.55*sin(27.*a)+.36*sin(47.*a);
+        float scuff=1.-smoothstep(.09,.68+.16*rib,r);
+        float lines=smoothstep(.91,1.,cos(36.*a+.31*sin(9.*a)))*scuff;
+        gl_FragColor=vec4(ink,(.34*scuff+.24*lines)*(1.-smoothstep(4.,7.,now-start)));
+      }`
+  }));
+  skid.name='Carpet scuff';skid.rotation.x=-Math.PI/2;skid.renderOrder=3;group.add(skid);
+  let until=0;
+  function clear(){grit.visible=skid.visible=false;geo.instanceCount=0;until=0;}
+  clear();
+  function burst(x,y,z,dx,dz,t,mode){
+    const count=Math.round([248,64,44][mode]*(getQuality()==='high'?1:.45));
+    const heading=Math.atan2(dz,dx),bias=dx||dz;
+    for(let j=0;j<count&&geo.instanceCount<capacity;j++){
+      const n=geo.instanceCount++,seed=(n*.618033989+.039)%1;
+      const a=heading+(j/count-.5)*(bias&&j%3!==0?2.6:Math.PI*2);
+      origin.setXYZW(n,x,y,z,t);flow.setXYZW(n,Math.cos(a),Math.sin(a),seed,[3.35,1.05,.73][mode]);
+    }
+    origin.needsUpdate=flow.needsUpdate=true;
+    grit.visible=true;until=t+.94;
+  }
+  function mark(x,z,t,style){
+    skid.position.set(x,.018,z);skid.visible=true;
+    skid.material.uniforms.start.value=t;skid.material.uniforms.angle.value=style;
+  }
+  function tick(t){
+    now.value=t;
+    if(t>until){grit.visible=false;geo.instanceCount=0;}
+  }
+  return {tick,clear,burst,mark};
+}

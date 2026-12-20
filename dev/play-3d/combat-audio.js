@@ -192,6 +192,37 @@ window.createCombatAudio = function(ac, output, prefs) {
     play(finales.get(key),output,now,[.38,.55,.34][beat],1);
     return true;
   }
+  // Collisions follow the picture rather than the beat grid. A cluster of
+  // chairs landing together should sound like one heavy, rattling impact.
+  const debris={};
+  function wreck(kind,seed=.5){
+    if(!enabled())return false;
+    const now=ac.currentTime,key='wreck-'+kind;
+    if(now<(next[key]??0))return false;
+    next[key]=now+(kind==='air'?.45:.115);
+    if(!debris[kind]){
+      let state=5923,low=0;
+      debris[kind]=toneBuffer(.46,t=>{
+        state=(1664525*state+1013904223)>>>0;
+        const n=state/2147483648-1;
+        low+=.36*(n-low);
+        const p=2*PI*t;
+        if(kind==='air'){
+          const flutter=.5+.35*sin(23*p)+.15*sin(41*p);
+          return (.54*low+.23*(n-low)*flutter)*sin(PI*t/.46)*(1+.56*sin(9*p));
+        }
+        if(kind==='wheel'){
+          const knock=.85*sin(101*p+4*sin(8*p)*exp(-42*t))*exp(-26*t);
+          const chatter=exp(-97*t)+.56*exp(-74*Math.abs(t-.061))+.27*exp(-65*Math.abs(t-.139));
+          return Math.tanh(knock+chatter*(.77*low+.32*sin(362*p)+.14*sin(1237*p)));
+        }
+        const ring=.43*sin(1557*p)+.26*sin(2251*p)+.21*sin(3690*p);
+        return Math.tanh(ring*(exp(-15*t)+.5*exp(-38*Math.abs(t-.075)))+.6*n*exp(-102*t));
+      });
+    }
+    play(debris[kind],output,now,{air:.29,wheel:.31,ceramic:.18}[kind],.91+.18*seed);
+    return true;
+  }
   function reset() {
     const t=ac.currentTime;
     for (const src of playing) src.stop(t);
@@ -200,7 +231,7 @@ window.createCombatAudio = function(ac, output, prefs) {
     for (const key in next) {delete next[key];delete last[key];}
     lastHurt=previousGem=-Infinity;previewUntil=highlightUntil=0;
   }
-  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,
+  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,wreck,
     get highlighting(){return enabled()&&ac.currentTime<highlightUntil;}};
 };
 

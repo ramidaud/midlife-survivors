@@ -3318,3 +3318,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Added three stereo cues per boss, with music ducking and separate timing for slow motion. Moved the victory text out of the centre.
 - Added a short, isolated six-weapon comparison run. The standard Watch still requires survival to retirement.
 - Tested desktop, touch emulation, reduced motion and normal reward delivery. Extended the audio tests and ran all 18 checks.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+- Reused the office kit geometry and baked paint for rolling chairs, cream and teal mugs and flying forms. Added an impact batch for dust and chips.
+- Routed up to three nearby breakables through the normal break and repair system. Loose props leave paths open.
+- Added three contact sounds and allowed the Watch clock-out to run for at least 3.48 seconds so the chairs can land.
+- Checked all six finales on desktop and in a touch viewport, plus reduced motion, a regular gift, a vending machine repair and all 19 local checks.

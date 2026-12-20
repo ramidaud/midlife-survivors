@@ -84,12 +84,23 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
     }
   }
   assert.equal(cues.size,18);
+  for(const sound of ['air','wheel','ceramic']){
+    assert.ok(mix.wreck(sound));
+    const hit=started.at(-1);
+    assert.equal(hit.t,ctx.currentTime);
+    const samples=hit.file.getChannelData(0);
+    assert.ok(samples.every(v=>Number.isFinite(v)&&Math.abs(v)<=1));
+    assert.ok(samples.some(v=>Math.abs(v)>.12));
+    assert.equal(mix.wreck(sound),false,'combine simultaneous impacts');
+  }
   mix.reset();
   assert.equal(mix.highlighting,false);
   prefs.combat=false;
+  assert.equal(mix.wreck('wheel'),false);
   assert.equal(mix.bossCue('goldWatch',0),false);
   prefs.combat=true;
   prefs.sound=false;
+  assert.equal(mix.wreck('ceramic'),false);
   assert.equal(mix.bossCue('newBoss',1),false);
   assert.equal(mix.weapon('coffee',0,true),false);
   console.log('Combat audio passed: timing, crowd caps, mute, classic, damage priority and reset.');

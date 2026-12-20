@@ -2830,3 +2830,17 @@ Scratch the bonus, choose EVOLVE and press Cash It In. Click a starred weapon du
 ## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
 
 Use the local six-weapon test with finales=1, soundcheck=office, set=auto, nostats=1, save=fresh and title=0. Scratch, choose EVOLVE and cash in. Move as usual or let the test run. Watch for the stamp and listen for the paper shred. Each boss gets a turn in about 48 seconds total. Only the rehearsal shortens the fights and skips the extra scratch cards.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+### Reading an impact
+
+| Windup | Blast | Landing |
+| --- | --- | --- |
+| Chairs roll in | Frames tumble | Wheels rattle and dust kicks up |
+| Mugs ride on seats | Coffee arcs out | Ceramic clinks and coffee stains the floor |
+| Forms sit in stacks | Sheets fan out | Paper flutters down last |
+
+The office kit already contains all three objects. Keeping the triangles and their original paint coordinates lets the same grain, lettering and glaze travel with them. Gravity and floor contact control the larger objects. The graphics card handles the much smaller dust and chips in one batch.
+
+Try the local six-boss rehearsal with sound on. Watch the two sides of the Performance Review stamp as it hits, then listen for the second beat when the wheels land.
