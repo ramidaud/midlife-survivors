@@ -7,9 +7,10 @@
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
-    ['office','field','support'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+    ['office','field','support','combos'].includes(params.get('soundcheck'))&&params.get('soundcheck');
   const showcase=soundcheck&&params.get('finales')==='1';
-  const floorTest=soundcheck&&!showcase&&params.get('floor')==='1';
+  const comboTest=soundcheck==='combos'&&!showcase;
+  const floorTest=comboTest||soundcheck&&!showcase&&params.get('floor')==='1';
   if(floorTest){
     if(!params.has('errands'))params.set('errands','0');
     params.set('bosses','0');
@@ -21,7 +22,9 @@
   }
   if(soundcheck){
     const office=soundcheck==='office';
-    params.set('give',soundcheck==='support'?
+    params.set('give',comboTest?
+      'darkRoast:2,extraShot:2,chair:3,thermo:3,casserole:3,replyAll:3,dadJoke:3,comfyShoes,multivitamin,mealPrep,bifocals,readingGlasses,goodSleep,evoSwivel,evoPolarVortex,evoPotluck,evoMemo,evoPunStorm':
+      soundcheck==='support'?
       'darkRoast:2,extraShot:2,wordNo:3,ooo:3,remote:3,replyAll:3,sticky:3,lumbar,comfyShoes,bifocals,fitnessTracker,goodSleep,readingGlasses,evoColdBrew,evoBoundaries,evoSmartTv,evoMemo,evoPostItWall':
       office?
       'darkRoast:2,extraShot:2,remote:3,spreadsheet:3,podcast:3,dadJoke:3,replyAll:3,goodSleep,readingGlasses,comfyShoes,bifocals,lumbar:2,evoSmartTv,evoPivotTable,evoBingeMode,evoMemo,evoPunStorm':
@@ -259,7 +262,10 @@
       if(studio==='review')look.follow(cx+1.25*focus,y+.43*focus+(window.PLAY?.bosses.review?.lift||0)*.76,cz-2.09*focus,Math.sin(angle),Math.cos(angle));
       else if(studio==='watch')look.follow(cx+.88*focus,y+.46*focus,cz-1.46*focus,Math.sin(angle),Math.cos(angle));
       else look.follow(cx+(studio==='hands' ? .99 : .32)*focus,y+.21*focus,cz-(studio==='hands'?1.13:.74)*focus,Math.sin(angle),Math.cos(angle));
-    }else look.follow(cx,y,cz,sin,cos);
+    }else{
+      const kick=room.combos?.kick;
+      look.follow(cx+(kick?.x||0),y,cz+(kick?.z||0),sin,cos);
+    }
     room.updateSkyParallax(cx);
     room.follow(hero.x,hero.z);
   }
@@ -514,6 +520,10 @@
   // Dec 15: Dad Joke bubbles with the hero's own recorded voice (jokes.js).
   const jokes=createJokes(hero,run,effects);
   room.breakables=room.plan.solids.filter(s=>s.views&&!s.podCopier);
+  if(!showcase&&!test&&!preview&&params.get('diag')!=='1'){
+    room.combos=effects.combos=createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,
+      comboTest,getQuality:()=>quality,bossFight:()=>!!bosses.active});
+  }
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
     off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
@@ -572,7 +582,7 @@
       dummy.updateMatrix();stones.setMatrixAt(visible++,dummy.matrix);
     }
     stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
-    weapons.draw();
+    weapons.draw();room.combos?.draw();
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
@@ -626,7 +636,7 @@
     if(!g)return;
     if(!coin)looseGems++;
     g.x=b.x+offset/pixels;g.z=b.z+(coin?10/pixels:0);
-    g.lift=0;g.flight=null;g.value=value;g.coin=coin;g.pulled=false;g.age=b.t-mix.gem-dt;
+    g.trail=null;g.lift=0;g.flight=null;g.value=value;g.coin=coin;g.pulled=false;g.age=b.t-mix.gem-dt;
     gems.push(g);
   }
   // Step 6: pings and contact share the same mercy interval and death attribution.
@@ -737,12 +747,14 @@
       if (g.age<mix.flash) continue;
       if (preview ? g.age>=mix.pull : d<hero.magnet/pixels || hero.treat?.vacuum>0) g.pulled=true;
       if (!g.pulled) continue;
+      room.combos?.trail(g,dt);
       if(g.flight){
         if(!flyGem(g,hero,dt,prefs.motion))continue;
         lab?.trace('bank',{xp:g.value});
       }
       const step=dt*gem.speed/pixels;
       if (!g.flight && d>Math.max(step,player.size/(2*pixels))) {g.x+=dx*step/d;g.z+=dz*step/d;continue;}
+      room.combos?.collect();
       if (!effects.combat?.collect(!!g.coin)) effects.ding();
       if(g.coin)run.ledger.collect(g.coin,run.age);
       else if (!test && !preview){
@@ -825,7 +837,7 @@
     });
   }
   let clockingOut=false;
-  function simulate(dt,activeSeconds) {
+  function simulate(dt,activeSeconds,moveDt=dt) {
     if (preview) {
       elapsed+=dt;
       if (trialTime>=0) {
@@ -836,7 +848,7 @@
       effects.tick(dt); room.tick(dt); rig.tick(hero,dt,false);
       return;
     }
-    input(dt);
+    input(moveDt);
     if (!ui.running) return;
     if (celebration>0) {
       ui.push(1-celebration/rig.duration);
@@ -849,7 +861,7 @@
     if(studio==='review')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.review?.state);
     else if(studio==='watch')releasing=['flying','battle'].includes(bosses.timepiece?.state);
     else if(reorgVisit)releasing=['leaving','battle'].includes((studio==='hands'?bosses.conference:bosses.planning)?.state);
-    aim(dt);
+    aim(moveDt);
     if (openingWave) {openingWave(run,hero,bills,test);openingWave=null;}
     // Step 6: run.tick opens doors and refreshes routes before retirement.
     const retired=run.tick(activeSeconds,spawnBill);
@@ -1013,7 +1025,12 @@
       const active=ui.running;
       if(active)tickCoworkers?.(dt,hero);
       // Power-up slow motion runs the whole world's clock slower for a moment.
-      if (active) {const k=power.scale()*bosses.scale();power.tick(dt,hero);simulate(dt*k,ms/1000*k);}
+      if (active) {
+        const pace=power.scale()*bosses.scale();
+        const k=pace*(room.combos?.frame(dt,pace)??1);
+        power.tick(dt,hero);
+        simulate(dt*k,ms/1000*k,dt*pace);
+      }
       else if (!ui.animate(dt)) {
         jokes.hush(); // a sheet is open: a joke still talking stops, like the 2D game
         perf.pause(now); dropFrom=0; // A sheet is open: this time isn't play, so it can't lower the fps sample.

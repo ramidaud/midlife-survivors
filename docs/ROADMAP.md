@@ -725,3 +725,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Show progressive damage and trigger nearby copiers from a desk short.
 - [x] Let spilled coffee, sparking sockets and rolling chairs affect regular enemies. Keep debris visible until the repair.
 - [x] Compare all four effects with the same six weapons, desk strength and Office Band mix in one local run.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+- [x] Add knockbacks, collisions, heavy attackers and three weapon interactions to the 3D office.
+- [x] Reward long chains with a short camera and music accent. Give golden coffee a distinct reveal and pickup sound.
+- [x] Offer a live six-weapon comparison with the same desk durability and band arrangement on both sides.

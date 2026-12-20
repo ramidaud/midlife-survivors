@@ -142,12 +142,15 @@ window.createCrowd = function(room, models, hero, bills, effects) {
       if (slowed) b.slowT-=dt;
       const scale=held ? 0 : dt*b.stride/pixels/Math.max(1,Math.sqrt(dx*dx+dz*dz))*(slowed?b.slow:1);
       // Step 4: stagger through the normal gait and collision path.
-      if (b.stagger>0 && b.staggerBorn===b.born) {
+      const launched=room.combos?.move(b,dt);
+      if(b.dying)continue;
+      if (!launched&&b.stagger>0 && b.staggerBorn===b.born) {
         const t=Math.min(dt,b.stagger);
         move(b,b.radius,b.sx*t,b.sz*t); b.stagger-=t;
-      } else {
+      } else if(!launched) {
         const ox=b.x,oz=b.z;
         move(b,b.radius,dx*scale,dz*scale);
+        if(b.size>=1.16&&scale>0)room.combos?.bulldoze(b);
         if ((b.charge || b.kind==='mathWorksheet') && scale>0 &&
             ((b.x-ox)**2+(b.z-oz)**2<scale*scale*.12 || b.life>6500 && b.charge)) {
           b.spent=true;b.charge=false;b.orbit=0;

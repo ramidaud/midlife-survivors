@@ -79,7 +79,7 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
   mix.reset();
   assert.ok(mix.furniture('coffee','ceramic',.8,.5));
   const sounds=new Set();
-  for(const event of ['static','creak','spill','roll','clack','charge','copier','zap']){
+  for(const event of ['static','creak','spill','roll','clack','charge','copier','zap','current','ice','fire','rush','ceremony']){
     ctx.currentTime+=.7;
     assert.ok(mix.incident(event,.7,-.3));
     assert.equal(mix.incident(event),false);
@@ -88,7 +88,14 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
     assert.ok(wave.some(v=>Math.abs(v)>.2));
     sounds.add(Buffer.from(wave.buffer).toString('base64'));
   }
-  assert.equal(sounds.size,8);
+  assert.equal(sounds.size,13);
+  const base=started.length;
+  assert.ok(mix.cascade(false));
+  assert.equal(started.length,base+2);
+  assert.equal(mix.cascade(false),false);
+  assert.ok(mix.cascade(true));
+  assert.equal(started.length,base+6);
+  assert.ok(started.at(-1).t>ctx.currentTime);
   const cues=new Set();
   for(const kind of ['performanceReview','newBoss','holidayParty','theReorg','allHands','goldWatch']){
     for(let beat=0;beat<3;beat++){
@@ -123,6 +130,7 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
   assert.equal(mix.bossCue('goldWatch',0),false);
   prefs.combat=true;
   prefs.sound=false;
+  assert.equal(mix.cascade(true),false);
   assert.equal(mix.wreck('ceramic'),false);
   assert.equal(mix.bossCue('newBoss',1),false);
   assert.equal(mix.weapon('coffee',0,true),false);

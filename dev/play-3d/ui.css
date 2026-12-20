@@ -575,6 +575,11 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 /* Local six-weapon comparison. Reserve the same width as the weapon row. */
 #floor-mix:not([hidden]){display:grid;gap:var(--ms-space-1);margin-top:var(--ms-space-2);font:var(--ms-body-s)/1.2 var(--ms-font-read);color:var(--ms-text)}
 #floor-mix b{color:var(--ms-accent)}
+#combo-note{color:var(--ms-paper);font-weight:700}
+@media(max-width:599px){
+  #floor-mix:has(#combo-note){font-size:12px;max-width:154px}
+  #floor-mix:has(#combo-note) b{display:none}
+}
 #floor-mix output{font-variant-numeric:tabular-nums}
 #hud .slots:has([aria-pressed=true]) [aria-pressed=false]{opacity:.62}
 #hud .slots button.slot[aria-pressed=true],#hud .slots button.slot[aria-pressed=true] small{background:var(--ms-ok)}

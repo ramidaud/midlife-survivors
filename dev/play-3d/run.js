@@ -44,7 +44,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     b.size=stats.size/OFFICE.bill.size;
     b.radius=body.billRadius*b.size;
     b.px=b.x; b.pz=b.z; b.phase=Math.random();
-    b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;
+    b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;b.burnUntil=0;
     b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop;
     b.stagger=0; b.lunge=0;
     b.ghost=b.typing=b.ringing=false;

@@ -49,6 +49,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if (h.treat?.damage) damage*=h.treat.damage; // intern treat (FOOD COMA POWER)
     if (b.guard) damage=Math.max(1,Math.round(damage*b.guard)); // step 13: the Holiday Party's conga line soaks 3/4
     if (b.unbeatable) {if (b.wind) b.wind(damage,dx,dz); return;} // step 13: the Gold Watch can't be beaten; hits wind it back
+    damage+=room.combos?.hit(b,kind,dx,dz)||0;
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
     if (kind==='no' && b.hp>0 && !b.isBoss) {
       // Step along the collision map so even a capped shove respects walls.

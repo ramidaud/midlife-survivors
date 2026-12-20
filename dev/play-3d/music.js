@@ -215,6 +215,16 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       cur.mix.warning=live&&effects.encore?.warning;
       const solo=live&&cur.enemies(n,when,bills,retired,cur.mix);
       const quiet=live&&cur.mix.quiet;
+      // Answer one big chain with a single beat of live drums. Never move
+      // the arrangement clock or compete with a boss warning or band solo.
+      if(live&&effects.combos?.takeFill())cur.fillAt=Math.ceil(n/4)*4;
+      const fill=n-cur.fillAt;
+      if(live&&!solo&&!quiet&&!cur.mix.warning&&fill>=0&&fill<=4){
+        const kit=buf.band;
+        if(fill===0||fill===4)hit(c,cur.groove,kit.kick,when,1.3,.54,.21);
+        if(fill===1||fill===3)hit(c,cur.groove,kit.snare,when,1.13+fill*.09,.36,.105);
+        hit(c,cur.groove,kit.hats,when,1.7,.21,.07);
+      }
       const backing=cur.active!=='original';
       const level=retired ? 0 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
       if(level!==cur.level){

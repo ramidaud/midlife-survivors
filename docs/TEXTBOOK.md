@@ -2897,3 +2897,15 @@ Each desk counts one damaging contact every 0.4 seconds at most. The heaviest at
 | Until repair | Walkable wreckage marks the shortcut |
 
 A blast applies damage once. A puddle checks who is standing in it as the fight moves. The debris is visual and never blocks the route.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+A reward needs a moment of its own. Compare the order of the sights and sounds.
+
+| Moment | What you see | What you hear |
+| --- | --- | --- |
+| Desk breaks | Monitor falls | Crash |
+| 0.72 seconds later | Gold mug pops up | Reveal chime |
+| You collect it | Gems and coins fly in | Rising notes |
+
+The short gap makes the reward easier to spot even when six weapons are firing.

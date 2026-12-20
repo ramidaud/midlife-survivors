@@ -1314,3 +1314,9 @@ Local follow-up to 07e76585 on codex/office-weapon-damage. Run dev/play-3d/?nost
 Local follow-up to 9891a98e on codex/office-weapon-damage. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&floor=1&v=462, scratch the bonus, select EVOLVE and cash in. Chain reactions starts on. Switching it restores unoccupied desks and keeps combat running. The stereo comparison is in studio/office-play-review/Chain Reactions - Six Weapons.mp4.
 
 floor-events.js owns the bounded hazard groups, damaged desk variant, reusable debris and separate copier repair clocks. campus.js appends the four row-end machines after the task printer. Keep the machines out of the standard smashable save array. No new model files or 2D gameplay changes. All 21 script checks passed, including check-floor-events.cjs. Tested in Chrome with desktop and phone-size viewports. No physical device test, merge or publication.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+Local follow-up to 2fcc06a1 on codex/office-combos. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=combos&set=auto&floor=1&v=463, scratch the bonus, evolve Cold Brew and cash in. Combos on switches the four systems together. Restore desks for another mug. The stereo clip is in studio/office-play-review/Office Combos - Six Weapons.mp4.
+
+combos.js shares the floor events clock, damage path and barrier checks. combo-art.js uses the lit Workshop mug and forms in capped batches. Furniture saves include the reward history and outstanding mugs. Office Band reads a single fill request on its own beat clock. These files load in dev/play-3d/index.html only. No new models or 2D gameplay changes. All 22 checks passed. Tested in local Chrome with desktop and phone-size viewports, including reduced motion, boss playback and a save restore. No physical phone test, merge or publication.

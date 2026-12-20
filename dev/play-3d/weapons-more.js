@@ -202,7 +202,12 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       o.age+=dt; if (o.age>=o.life) {o.on=false;continue;}
       const r=h.casRadius/px;
       if ((h.x-o.x)**2+(h.z-o.z)**2<=r*r) inBowl=true;
-      if ((o.tick-=dt)<=0) {o.tick+=L.casserole.tick/1000; room.furniture?.contact('casserole',o.x,o.z,r); near(o.x,o.z,r,(b,dx,dz)=>hit(b,'casserole',h.casDamage,dx*.2,dz*.2,'no'));}
+      if((o.tick-=dt)<=0){
+        o.tick+=L.casserole.tick/1000;
+        room.furniture?.contact('casserole',o.x,o.z,r);
+        if(h.potluck)room.combos?.heat(o.x,o.z,r);
+        near(o.x,o.z,r,(b,dx,dz)=>hit(b,'casserole',h.casDamage,dx*.2,dz*.2,'no'));
+      }
     }
     if (inBowl && h.hp<(h.maxHp||OFFICE.player.hp)) {
       if ((heal+=dt)>=L.casserole.healEvery/(h.potluck?2000:1000)) {heal=0;h.hp=Math.min(h.maxHp||OFFICE.player.hp,h.hp+Math.round(L.casserole.heal*(h.foodMult||1)));effects.ding();}
@@ -259,6 +264,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
           seen.add(cur);zap(fx,fz,cur.x,cur.z,k*.06);
           const dx=cur.x-fx,dz=cur.z-fz,d=Math.hypot(dx,dz)||1;
           room.furniture?.contact('replyAll',cur.x,cur.z,.29,fx,fz);
+          room.combos?.conduct(fx,fz,cur.x,cur.z);
           hit(cur,'replyAll',h.replyDamage,dx/d,dz/d,'cell');
           fx=cur.x;fz=cur.z;
           cur=closest(fx,fz,jump);

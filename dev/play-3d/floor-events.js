@@ -98,6 +98,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
       arc(x,.45,z,p.x,1.1,p.z,.55);
       sound('charge',p.x,p.z);
     }
+    room.combos?.desk(f);
     return true;
   }
   function printer(p){
@@ -111,6 +112,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
       if(++count===24)break;
     }
     sound('copier',x,z);
+    room.combos?.paper(x,z,true);
     if(!prefs.motion){
       power.pulse(x,z,3.75,.36,'teal',.91);
       power.pulse(x,z,2.7,.48,'navy',.72,.06);
@@ -130,7 +132,8 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
         if(!usable(b)||(h.hits.has(b)&&h.hits.get(b)===b.born)||(h.x-b.x)**2+(h.z-b.z)**2>(.37+b.radius)**2)continue;
         if(!visible(h.x,h.z,b.x,b.z))continue;
         h.hits.set(b,b.born);
-        strike(b,3,h.x,h.z,4.2);sound('clack',h.x,h.z);
+        const bonus=room.combos?.hit(b,'chair',h.vx,h.vz)||0;
+        strike(b,3+bonus,h.x,h.z,4.2);sound('clack',h.x,h.z);
         if(h.hits.size>=4){h.end=now;return;}
       }
     }
@@ -139,6 +142,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
   function tick(dt){
     if(!on)return;
     now+=dt;
+    room.combos?.tick(dt);
     for(const p of pods){
       if(p.trip&&now>=p.trip){
         p.trip=0;p.back=run.seconds+(floorTest?24:BREAKABLES.regrowMs/1000);
@@ -161,6 +165,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
         h.next=now+.78;
         if(target){
           arc(h.x,.19,h.z,target.x,.53,target.z,.21);
+          room.combos?.conduct(h.x,h.z,target.x,target.z);
           strike(target,2,h.x,h.z,0);
           sound('zap',h.x,h.z);
         }else arc(h.x,.12,h.z,h.x+.18,.54,h.z-.18,.16);
@@ -191,6 +196,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
     for(const b of blasts)art.blast(b);
     art.end();
   }
+  room.combos?.connect({hazards,hazard,visible,arc,usable,strike,sound,fixtures,active:()=>on});
   return {reset,tick,save,desk,printer,damage,get enabled(){return on;},
     toggle(){on=!on;}};
 }

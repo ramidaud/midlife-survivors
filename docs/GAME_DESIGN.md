@@ -974,3 +974,11 @@ Desks keep 16 HP and the 0.4-second damage window. At 12 HP the screen faults, a
 Coffee slows regular enemies to 47% speed in the spill. A rolling chair can hit up to four targets once each for three damage and knockback. Shorted electronics zap a nearby target for two damage. Walls and closed gates block the chain. These effects spare the player and bosses. Active hazards expire on reload. Saved openings and spent copiers keep their repair clocks. Walkable rubble lasts until repair.
 
 In the local floor test, Chain reactions switches all four features together and restores free desks without resetting combat. Repairs take 24 seconds with effects on, nine with them off. Regular shifts keep 90 seconds. Errands are hidden by default only for the floor comparison.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+Ordinary enemies can transfer momentum twice. Walls stop them and body hits still respect the 16 HP desk and its 0.4-second contact window. Large enemies can shoulder through a weakening desk. Bosses, conga lines and ghosts stay out of the chain.
+
+Cold Brew leaves spills. Reply-All or a live socket can send three pulses through one spill. Chairs consume frost for seven bonus damage and a small splash. Potluck lights loose forms, with 0.3 seconds between pages. Eight points of nearby action with gaps under 1.2 seconds invite a drum fill. A brief slowdown and a directional kick have a nine-second cooldown. Boss fights suppress the big accent and reduced motion keeps full speed.
+
+Golden Coffee first drops on a random desk among the first six distinct desks broken, then every sixth new desk. Repairs cannot pay again. The mug lasts 18 seconds after appearing, heals up to two HP and pulls in gems and coins within 5.6 metres. The six-weapon comparison guarantees a mug on the first desk. Its switch restores available desks and keeps the earlier power strips, sockets and chairs running.

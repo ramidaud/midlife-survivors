@@ -1,0 +1,349 @@
+// Ordinary enemies, furniture and elemental contacts share one combat clock.
+// Keep camera and band accents on their own clocks so they never change aim.
+function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboTest,getQuality,bossFight}){
+  const lab=comboTest?document.querySelector('#floor-mix'):null;
+  const flash={strength:0,x:0,z:0};
+  const kick={x:0,z:0},shove=new Map(),rest=new Map(),bursts=[],sheets=[],mugs=[],paid=new Set();
+  let world,on=true,time=0,sequence=0,nextBump=0,nextSplash=0,nextHeavy=0;
+  let last=-10,chain=0,peak=0,recover=0,vx=0,vz=0,fill=0,notes=0,lastNote=-10;
+  let prize=0,art,summary,summaryUntil=0;
+  const active=()=>on&&world?.active();
+  const close=(x,z,r=6.8)=>(x-hero.x)**2+(z-hero.z)**2<r*r;
+  function labels(){
+    if(!lab)return;
+    const btn=lab.querySelector('#floor-effects');
+    btn.textContent=on?'Combos on':'Combos off';
+    btn.setAttribute('aria-pressed',String(on));
+    btn.title='Compare collisions, weapon combos, streaks and coffee rewards';
+    if(!summary){
+      summary=document.createElement('span');summary.id='combo-note';
+      lab.querySelector('output').after(summary);
+    }
+    summary.textContent=on?'Find the gold mug':'Original desk effects';
+  }
+  function note(text,seconds=1){
+    if(!lab||time<summaryUntil)return;
+    summary.textContent=text;summaryUntil=time+seconds;
+  }
+  function reset(data){
+    flash.strength=0;
+    time=sequence=nextBump=nextSplash=nextHeavy=summaryUntil=0;
+    last=lastNote=-10;chain=peak=recover=fill=vx=vz=kick.x=kick.z=notes=0;
+    shove.clear();rest.clear();sheets.length=bursts.length=mugs.length=0;
+    art?.hide();paid.clear();
+    for(const id of data?.paid||[])paid.add(id);
+    prize=data?.prize??(comboTest?1:1+Math.floor(Math.random()*6));
+    for(const m of data?.mugs||[])if(mugs.length<4&&Number.isFinite(m.x+m.z+m.age))mugs.push({...m});
+    labels();
+  }
+  function save(){
+    return {paid:[...paid],prize,mugs:mugs.map(m=>({...m}))};
+  }
+  function burst(kind,x,z,dx=0,dz=0){
+    if(prefs.motion||!close(x,z,8))return;
+    if(bursts.length>=22)bursts.shift();
+    bursts.push({kind,x,z,dx,dz,start:time,seed:++sequence});
+  }
+  function score(label,x,z,points=1){
+    if(!close(x,z,6.3))return;
+    if(time-last>1.2)chain=0;
+    chain=Math.min(20,chain+points);last=time;
+    if(label)note(label+' · ×'+chain);
+    if(chain<8||recover>0||bossFight())return;
+    recover=9;fill=1;
+    world.sound('rush',x,z,.84);
+    if(!prefs.motion){
+      peak=.31;flash.x=x;flash.z=z;
+      const d=Math.hypot(hero.x-x,hero.z-z)||1;
+      vx=.073*(hero.x-x)/d;vz=.073*(hero.z-z)/d;
+      power.pulse(x,z,1.68,.32,'teal',.86);
+      burst('impact',x,z);
+    }
+    note('Chain ×'+chain);
+    chain=0;
+  }
+  function frame(dt,pace){
+    flash.strength=0;kick.x=kick.z=0;
+    if(!active())return 1;
+    recover=Math.max(0,recover-dt);
+    if(prefs.motion||pace<.99||bossFight())peak=0;
+    if(peak<=0)return 1;
+    peak=Math.max(0,peak-dt);
+    const t=.31-peak,k=Math.sin(t*65)*Math.exp(-t*13);
+    kick.x=vx*k;kick.z=vz*k;flash.strength=3.8*Math.exp(-16*t);
+    return .62+.38*Math.min(1,Math.max(0,(t-.075)/.22));
+  }
+  // A finite impulse, with up to two transfers through a pack. No
+  // secondary pushes to bosses, ghosts or a newly recycled enemy slot.
+  function launch(b,kind,x,z,speed,depth=0){
+    if(shove.size>=10||!world.usable(b)||shove.has(b))return false;
+    const r=rest.get(b);
+    if(r?.born===b.born&&r.until>time)return false;
+    let d=Math.hypot(x,z);
+    if(d<.01){x=b.x-hero.x;z=b.z-hero.z;d=Math.hypot(x,z)||1;}
+    shove.set(b,{born:b.born,kind,dx:x/d,dz:z/d,speed:speed/Math.max(.88,b.size),depth,end:time+.255});
+    rest.set(b,{born:b.born,until:time+.76});
+    b.stagger=0;
+    return true;
+  }
+  function move(b,dt){
+    const s=shove.get(b);
+    if(!s||!active()||s.born!==b.born||!world.usable(b))return false;
+    const {dx,dz}=s;
+    let hit=null;
+    for(let left=s.speed*dt;left>0;left-=.085){
+      const step=Math.min(.085,left),x=b.x+step*dx,z=b.z+step*dz;
+      if(!room.free(x,z,b.radius)){
+        for(const p of world.fixtures){
+          if(p.open||Math.abs(x-p.x)>p.w/2+b.radius||Math.abs(z-p.z)>p.d/2+b.radius)continue;
+          room.furniture.slam(p,s.kind);break;
+        }
+        shove.delete(b);
+        burst('impact',b.x,b.z,-dx,-dz);
+        world.sound('clack',b.x,b.z,.66);
+        world.strike(b,2,x,z,1.45);
+        score('Slam',x,z);
+        return true;
+      }
+      b.x=x;b.z=z;
+    }
+    s.speed*=Math.exp(-4*dt);
+    if(s.depth>=2||s.speed<2.3)return true;
+    for(const other of bills){
+      if(other===b||shove.has(other)||!world.usable(other))continue;
+      const x=other.x-b.x,z=other.z-b.z,r=b.radius+other.radius+.055;
+      if(x*x+z*z>r*r||x*dx+z*dz<.03||!world.visible(b.x,b.z,other.x,other.z))continue;
+      if(launch(other,s.kind,dx+x,dz+z,s.speed*.84,s.depth+1)){
+        room.reactions?.hit(other,dx,dz,s.kind);hit=other;break;
+      }
+    }
+    if(hit){
+      shove.delete(b);
+      world.strike(hit,1,b.x,b.z,0);
+      burst('impact',b.x,b.z,dx,dz);
+      world.sound('clack',b.x,b.z,.55);
+      score('Domino',b.x,b.z);
+    }
+    return true;
+  }
+  function bulldoze(b){
+    if(!active()||time<nextHeavy||!world.usable(b)||b.ghost||b.hold>0&&b.holdBorn===b.born||
+       !close(b.x,b.z,5.5)||shove.has(b))return;
+    const dx=hero.x-b.x,dz=hero.z-b.z;
+    for(const p of world.fixtures){
+      if(p.open||Math.abs(p.x-b.x)>p.w/2+b.radius+.075||Math.abs(p.z-b.z)>p.d/2+b.radius+.075)continue;
+      if((p.x-b.x)*dx+(p.z-b.z)*dz<=0||!world.visible(b.x,b.z,p.x,p.z))continue;
+      if(!room.furniture.slam(p,'chair'))return;
+      nextHeavy=time+.8;
+      // When a heavy finishes breaking the obstacle, let its momentum
+      // carry it through the opening instead of following the old detour.
+      if(p.open)launch(b,'chair',dx,dz,9);
+      else if(!prefs.motion)room.reactions?.hit(b,-dx,-dz,'chair');
+      burst('impact',b.x,b.z,dx,dz);
+      world.sound('clack',b.x,b.z,.78);
+      score('Bulldoze',b.x,b.z);
+      return;
+    }
+  }
+  function hit(b,kind,dx,dz){
+    if(!active()||!world.usable(b)||!close(b.x,b.z,7))return 0;
+    if(kind==='coffee'&&hero.coldBrew&&time>=nextSplash){
+      nextSplash=time+1.65;
+      if(!world.hazards.some(h=>h.kind==='coffee'&&(b.x-h.x)**2+(b.z-h.z)**2<1)){
+        const h=world.hazard('coffee',b.x,b.z,3.6);
+        h.brew=true;
+        if(!prefs.motion)room.reactions?.spill(b.x,.17,b.z,dx,dz,true,false);
+      }
+    }
+    const ice=kind==='chair'&&b.holdBorn===b.born&&b.holdKind==='frost'&&b.hold>0;
+    if(ice){
+      b.hold=0;
+      burst('ice',b.x,b.z,dx,dz);
+      world.sound('ice',b.x,b.z);
+      score('Shatter',b.x,b.z,3);
+      for(const other of bills){
+        if(other===b||!world.usable(other)||(other.x-b.x)**2+(other.z-b.z)**2>1.12**2)continue;
+        if(world.visible(b.x,b.z,other.x,other.z))world.strike(other,2,b.x,b.z,1.75);
+      }
+    }
+    if(kind==='chair'||kind==='joke'&&hero.punStorm||kind==='pod'&&hero.bingeMode||kind==='remote'&&hero.smartTv){
+      if(time>=nextBump&&launch(b,kind,dx,dz,kind==='chair'?10:7.2))nextBump=time+.125;
+    }
+    return ice?7:0;
+  }
+  function conduct(x,z,tx,tz){
+    if(!active())return;
+    const dx=tx-x,dz=tz-z;
+    for(const h of world.hazards){
+      if(h.kind!=='coffee'||h.charged)continue;
+      const t=Math.max(0,Math.min(1,((h.x-x)*dx+(h.z-z)*dz)/(dx*dx+dz*dz||1)));
+      if((h.x-x-dx*t)**2+(h.z-z-dz*t)**2>1.16||!world.visible(x,z,h.x,h.z))continue;
+      h.charged=true;h.next=0;h.pulses=3;
+      world.sound('current',h.x,h.z);
+      score('Live wire',h.x,h.z,2);
+    }
+  }
+  function paper(x,z,copier=false){
+    if(!active())return;
+    const n=copier?5:3;
+    for(let j=0;j<n;j++){
+      const a=(sequence+j)*2.4,r=.47+j*.35;
+      const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
+      if(!room.free(px,pz,.04)||!world.visible(x,z,px,pz))continue;
+      if(sheets.length>=24)sheets.shift();
+      sheets.push({x:px,z:pz,angle:a,start:time,fire:null});
+    }
+    if(copier)score('Copier',x,z,2);
+  }
+  function ignite(s,delay){
+    if(s.fire!==null)return;
+    s.fire=time+delay;s.next=s.fire;
+    if(!delay){
+      score('Flash fire',s.x,s.z,2);
+      world.sound('fire',s.x,s.z);
+    }
+  }
+  function heat(x,z,r){
+    if(!active())return;
+    for(const s of sheets){
+      if(s.fire===null&&(s.x-x)**2+(s.z-z)**2<(r+.32)**2&&world.visible(x,z,s.x,s.z)){
+        ignite(s,0);break;
+      }
+    }
+  }
+
+  function elemental(dt){
+    for(const h of world.hazards){
+      if(!h.charged||!h.pulses||h.next>time)continue;
+      h.next=time+.48;h.pulses--;
+      let hits=0;
+      for(const b of bills){
+        if(!world.usable(b)||(b.x-h.x)**2+(b.z-h.z)**2>1.32**2||!world.visible(h.x,h.z,b.x,b.z))continue;
+        world.arc(h.x,.09,h.z,b.x,b.size*.63,b.z,.19);
+        world.strike(b,2,h.x,h.z,0);
+        if(++hits>=4)break;
+      }
+      if(hits)world.sound('zap',h.x,h.z,.66);
+      if(!prefs.motion)power.pulse(h.x,h.z,1.32,.26,'blue',.72);
+    }
+    for(let i=sheets.length-1;i>=0;i--){
+      const s=sheets[i];
+      if(s.fire===null){
+        if(time-s.start>7)sheets.splice(i,1);
+        continue;
+      }
+      if(time>s.fire+1.45){sheets.splice(i,1);continue;}
+      if(s.next>time)continue;
+      s.next=time+.48;
+      if(!s.spread){
+        s.spread=true;
+        for(const n of sheets){
+          if(n.fire!==null||(n.x-s.x)**2+(n.z-s.z)**2>1.68**2||!world.visible(s.x,s.z,n.x,n.z))continue;
+          ignite(n,.3);break;
+        }
+      }
+      for(const b of bills){
+        if(!world.usable(b)||(b.x-s.x)**2+(b.z-s.z)**2>.74**2||!world.visible(s.x,s.z,b.x,b.z))continue;
+        if(b.burnBorn===b.born&&b.burnUntil>time)continue;
+        b.burnBorn=b.born;b.burnUntil=time+.39;
+        world.strike(b,2,s.x,s.z,0);
+      }
+    }
+  }
+
+  // One golden mug per group of six distinct desks. Repairs can't reroll
+  // a desk. The isolated comparison guarantees a mug on its first break.
+  function desk(f){
+    if(!active())return;
+    paper(f.x,f.z);
+    score('Break',f.x,f.z,2);
+    const id=f.x+'/'+f.z;
+    if(paid.has(id))return;
+    paid.add(id);
+    if(paid.size!==prize)return;
+    prize+=6;
+    // Let the monitor fall before the reward comes out of the drawer.
+    mugs.push({x:f.x,z:f.z,age:-.72});
+  }
+  // Mirror the isometric movement controls. On narrow screens the mug
+  // can land behind the HUD or just outside the visible aisle.
+  function guide(m){
+    const x=m.x-hero.x,z=m.z-hero.z;
+    const sector=Math.round(Math.atan2(z-x,x+z)*4/Math.PI);
+    const arrow='→↘↓↙←↖↑↗'[(sector+8)%8];
+    const hint=x*x+z*z<.36?'Golden coffee':'Gold mug '+arrow;
+    if(summary.textContent!==hint)summary.textContent=hint;
+    summaryUntil=time+.24;
+  }
+  function rewards(dt){
+    for(let i=mugs.length-1;i>=0;i--){
+      const m=mugs[i],prev=m.age;
+      m.age+=dt;
+      if(prev<0&&m.age>=0)world.sound('ceremony',m.x,m.z);
+      if(prev<.53&&m.age>=.53){
+        if(!prefs.motion)room.reactions?.spill(m.x,.07,m.z,.1,.2,true,false);
+        world.sound('spill',m.x,m.z,.71);
+      }
+      if(lab&&m.age>=0&&i===0)guide(m);
+      if(m.age<1.15)continue;
+      if(m.age>18){mugs.splice(i,1);continue;}
+      const dx=hero.x-m.x,dz=hero.z-m.z,d=Math.hypot(dx,dz);
+      if(d>Math.max(2.05,hero.magnet/OFFICE.pixels)||!world.visible(m.x,m.z,hero.x,hero.z))continue;
+      if(d>.33){
+        const k=Math.min(1,4.5*dt/d);
+        m.x+=dx*k;m.z+=dz*k;
+        continue;
+      }
+      mugs.splice(i,1);
+      const max=hero.maxHp||OFFICE.player.hp;
+      const heal=Math.min(2,Math.max(0,max-hero.hp));
+      hero.hp+=heal;
+      for(const g of gems)if(close(g.x,g.z,5.6))g.pulled=true;
+      if(!prefs.motion)power.pulse(hero.x,hero.z,2,.38,'orange',.73);
+      effects.combat?.cascade(true);
+      if(!run.doors.speaking)run.router.story('GOLDEN COFFEE',(heal?'+'+heal+' HP · ':'')+'Nearby gems and coins pulled in.',run.seconds);
+    }
+  }
+  function trail(g,dt){
+    if(!active()||prefs.motion||g.age<0){
+      if(g.trail&&!g.flight)g.lift=0;
+      g.trail=null;
+      return;
+    }
+    const d=Math.hypot(hero.x-g.x,hero.z-g.z);
+    const t=g.trail??={x:g.x,z:g.z,start:Math.max(.01,d)};
+    if(!g.flight)g.lift=Math.min(.73,t.start*.22)*Math.sin(Math.PI*Math.min(1,d/t.start));
+    const follow=1-Math.exp(-dt*14);
+    t.x+=follow*(g.x-t.x);t.z+=follow*(g.z-t.z);
+  }
+  function collect(){
+    if(!active())return;
+    if(time-lastNote>.64)notes=0;
+    notes++;lastNote=time;
+    if(notes===4||notes===9||notes%16===0)effects.combat?.cascade(false);
+  }
+  function tick(dt){
+    if(!active())return;
+    time+=dt;
+    if(lab&&summaryUntil>0&&time>=summaryUntil){
+      summaryUntil=0;summary.textContent=paid.size?'Combos ready':'Find the gold mug';
+    }
+    for(const [b,s] of shove)if(s.end<time||s.born!==b.born||!world.usable(b))shove.delete(b);
+    for(const [b,r] of rest)if(r.until<time||r.born!==b.born)rest.delete(b);
+    for(let i=bursts.length-1;i>=0;i--)if(time-bursts[i].start>.58)bursts.splice(i,1);
+    elemental(dt);rewards(dt);
+  }
+  function draw(){
+    if(!active()||!room.looseKit){art?.hide();return;}
+    if(!bursts.length&&!sheets.length&&!mugs.length&&!world.hazards.length&&!gems.length){art?.hide();return;}
+    if(art?.kit!==room.looseKit){
+      art?.hide();
+      const kit=room.looseKit;
+      art=kit.combos??=officeComboArt(room,kit,getQuality(),prefs);
+    }
+    art.draw(time,bursts,sheets,mugs,world.hazards,gems);
+  }
+  return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,bulldoze,hit,conduct,heat,desk,paper,
+    trail,collect,tick,draw,reset,save,toggle(){on=!on;},
+    takeFill(){const play=fill;fill=0;return play&&active();}};
+}

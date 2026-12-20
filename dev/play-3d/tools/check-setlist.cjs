@@ -5,7 +5,8 @@ global.window=global;
 global.document={hidden:false,getElementById:()=>null};
 for(const file of ['../../../src/data/music','../../../src/beat','../enemy-band','../music'])require(file);
 
-const timers=new Map(),requested=[],started=[];
+const timers=new Map(),requested=[],started=[],accents=[];
+let fill=false;
 global.setInterval=(fn,ms)=>timers.set(ms,fn);
 global.fetch=async url=>{
   const file=url.split('?')[0].slice(6);
@@ -16,14 +17,14 @@ global.fetch=async url=>{
 const param=()=>({value:1,setValueAtTime(x){this.value=x;},exponentialRampToValueAtTime(){},
   linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}});
 const node=()=>({connect(n){return n;},gain:param(),frequency:param(),playbackRate:param(),
-  start(t){if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
+  start(t){if(this.playbackRate.value===1.7)accents.push(t);if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
 const ac={currentTime:0,state:'running',createGain:node,createOscillator:node,
   createBufferSource:node,decodeAudioData:(file,done)=>done({file,duration:32})};
 const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
 const ui={screen:'run',setlistStatus(...args){status=args;}};
 const run={age:59.86,seconds:0},bosses={active:null,lastDefeat:-Infinity};
-const start=soundcheck=>createMusic3D({effects:{ac,bus:node()},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
+const start=soundcheck=>createMusic3D({effects:{ac,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
 async function advance(seconds){
   const end=ac.currentTime+seconds;
   for(;ac.currentTime<end;ac.currentTime+=.025){
@@ -131,5 +132,10 @@ async function advance(seconds){
     assert.equal(started.at(-1).loopEnd,32);
     assert.deepEqual(Beat.info(),groove);
   }
+  accents.length=0;fill=true;
+  await advance(1.4);
+  assert.equal(accents.length,5,'one streak gets one drum fill');
+  for(let i=1;i<accents.length;i++)assert.ok(Math.abs(accents[i]-accents[i-1]-60/MUSIC.band.bpm/4)<.0001);
+  assert.deepEqual(Beat.info(),groove);
   console.log('Three tracks, After Hours comparison, bar changes, queue replacement, original, fallback and Songs passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

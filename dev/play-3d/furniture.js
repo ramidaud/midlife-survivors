@@ -172,7 +172,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     recent.set(kind,clock+(solo?.44:1.32));
     if(lab){
       const what=f.kind||p.id.replaceAll('_',' ');
-      lab.querySelector('output').textContent=solo?'Broke a '+what:getDeck().evolved(key)+' · '+what;
+      lab.querySelector('output').textContent=solo?'Broke a '+what:(getDeck().evolved(key)||'Heavy impact')+' · '+what;
     }
     if(prefs.motion||!room.looseKit)return;
     prepare();
@@ -232,11 +232,22 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       if(p.open)burst(p,kind);
       return;
     }
+    damage(p,kind);
+  }
+  // Heavy bodies still have to work through the desk's contact window.
+  function slam(p,kind){
+    if(off||!p.fixture||p.open||p.fixture.hitUntil>clock||clock-lastBreak<.37)return false;
+    const key=floorStyles[kind]?.[0];
+    if(solo&&key!==solo)return false;
+    damage(p,kind,true);
+    return true;
+  }
+  function damage(p,kind,body=false){
     const f=p.fixture;
     if(f.hitUntil>clock)return;
     f.hitUntil=clock+deskHitGap;
     const before=f.hp;
-    f.hp-=kind==='chair'||kind==='thermo'||kind==='phones'||kind==='joke'?2:1;
+    f.hp-=body||kind==='chair'||kind==='thermo'||kind==='phones'||kind==='joke'?2:1;
     if(f.hp>0){
       events?.damage(f,before);
       if(lab&&clock-lastBreak>=1)showWear();
@@ -264,7 +275,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   }
   function maxHp(f){return f.kind==='chair'?1:deskHp;}
   function rebuild(){
-    events?.reset();
+    events?.reset();room.combos?.reset();
     recent.clear();
     for(const s of slots)clear(s);
     for(const p of fixtures){
@@ -294,9 +305,10 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     for(const {fixture:f} of fixtures)
       if(f.hp!==maxHp(f))data[f.x+'/'+f.z]=[f.hp,f.back,maxHp(f)];
     if(events)data.copiers=events.save();
+    if(room.combos)data.combos=room.combos.save();
     return data;
   }
-  let prepared='',aftermath=null;
+  let prepared='',aftermath=null,lit=false;
   function prepare(){
     if(prefs.motion||!room.looseKit||prepared===getQuality())return;
     if(!floorTest&&(!fixtures.some(p=>occupied(p,hero,12))||
@@ -310,10 +322,10 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     aftermath=room.scene.getObjectByName('Office aftermath');
   }
   function restore(data){
-    events?.reset(data?.copiers);
+    events?.reset(data?.copiers);room.combos?.reset(data?.combos);
     for(const s of slots)clear(s);
-    if(pulse&&room.impactLight&&!aftermath?.visible)room.impactLight.intensity=0;
-    clock=sequence=pulse=0;lastBreak=-1;recent.clear();solo='';
+    if((pulse||lit)&&room.impactLight&&!aftermath?.visible)room.impactLight.intensity=0;
+    lit=false;clock=sequence=pulse=0;lastBreak=-1;recent.clear();solo='';
     for(const p of fixtures){
       const f=p.fixture,old=data?.[f.x+'/'+f.z];
       // Build 460 stored absolute HP without the maximum. Preserve the
@@ -339,6 +351,13 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
         if(clock>=pulse)pulse=0;
       }
     }
+    const flash=room.combos?.flash,light=room.impactLight;
+    if(!pulse&&light&&!aftermath?.visible){
+      if(flash?.strength>0){
+        lit=true;light.position.set(flash.x,1.45,flash.z);
+        light.color.setHex(0xffdf9d);light.intensity=flash.strength;
+      }else if(lit){light.intensity=0;lit=false;}
+    }
     for(const s of slots){
       if(!s.group.visible)continue;
       const age=clock-s.start;
@@ -357,10 +376,11 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   }
   function toggle(){
     if(!lab||!events)return;
+    if(room.combos?.comparison){room.combos.toggle();rebuild();return;}
     events.toggle();rebuild();
     const btn=lab.querySelector('#floor-effects');
     btn.setAttribute('aria-pressed',String(events.enabled));
     btn.textContent=events.enabled?'Chain reactions on':'Chain reactions off';
   }
-  return {contact,secondary,tick,save,restore,rebuild,focus,labels,toggle,printer:events?.printer};
+  return {contact,secondary,tick,save,restore,rebuild,focus,labels,toggle,slam,printer:events?.printer};
 }

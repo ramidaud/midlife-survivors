@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.44",
-  displayVersion: "V. 2.55.44",
+  version: "2.55.45",
+  displayVersion: "V. 2.55.45",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 462,
+  build: 463,
   changelog: [
+    {
+      ver: "V. 2.55.45", date: "Dec 20, 2026", title: "Office Combos", where: "3D office",
+      teaser: "A rolling chair, a frozen bill and a very expensive cup of coffee.",
+      highlights: ["Knock bills into desks and each other. Shock spilled coffee, shatter frozen enemies and set loose paperwork alight with Potluck. Listen for the band to join a big streak. Look for a gold mug in the wreckage to heal and pull in nearby gems and coins."]
+    },
     {
       ver: "V. 2.55.44", date: "Dec 20, 2026", title: "Chain Reactions", where: "3D office",
       teaser: "Four desks on one power strip. What could go wrong?",

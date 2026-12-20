@@ -254,7 +254,7 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   // The quick charge leads the copier's radial hit by half a second.
   // Cache one short mono source per incident, then place it in the stereo field.
-  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205};
+  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21};
   function incident(kind,seed=.5,pan=0,scale=1){
     if(!enabled()||!incidentLevels[kind])return false;
     const t=ac.currentTime,key='incident-'+kind;
@@ -267,6 +267,17 @@ window.createCombatAudio = function(ac, output, prefs) {
         const noise=state/2147483648-1,p=2*PI*s;
         lo+=.29*(noise-lo);
         let v=0;
+        if(kind==='ice'){
+          v=(noise-lo)*1.32*exp(-24*s);
+          for(let i=0;i<8;i++){
+            const a=s-i*.013;
+            if(a>0)v+=.42*sin((1724+i*387)*p)*exp(-24*a);
+          }
+        }
+        if(kind==='fire')v=lo*(.92+.62*sin(p*6))*sin(s*PI/.54)+noise*exp(-42*s);
+        if(kind==='current')v=(sin(p*(340+640*s)+3.1*sin(39*p))*.58+.56*lo)*exp(-7*s);
+        if(kind==='rush')v=(sin(p*(126-180*s))+.54*lo)*exp(-7*s)+.32*lo*sin(s*PI/.54);
+        if(kind==='ceremony')v=(sin(880*p)+.45*sin(1320*p)+.23*sin(2210*p))*exp(-9*s);
         if(kind==='static')v=(noise-lo+.42*sin(p*1812))*exp(-14*s)*(.6+.4*sin(p*62));
         if(kind==='creak')v=(sin(222*p+3*sin(p*13))+.34*sin(p*691)+lo)*exp(-6*s)*(.65+.35*sin(p*34));
         if(kind==='spill'){
@@ -330,6 +341,18 @@ window.createCombatAudio = function(ac, output, prefs) {
     }
     return true;
   }
+  // Short answers to a stream of collected gems. Use the active song key.
+  function cascade(rare){
+    if(!enabled())return false;
+    const t=ac.currentTime;
+    if(!rare&&t<(next.cascade??0))return false;
+    next.cascade=t+(rare?.86:.54);
+    const at=Beat.next(t,16),step=Beat.info()?.step||.125;
+    for(const [i,n] of (rare?[0,2,4,5]:[2,4]).entries()){
+      play(tine,output,at+i*step*.5,rare?.155:.068,2**((Beat.note(n)+12-69)/12));
+    }
+    return true;
+  }
   function reset() {
     const t=ac.currentTime;
     for (const src of playing) src.stop(t);
@@ -338,7 +361,7 @@ window.createCombatAudio = function(ac, output, prefs) {
     for (const key in next) {delete next[key];delete last[key];}
     lastHurt=previousGem=-Infinity;previewUntil=highlightUntil=0;
   }
-  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,wreck,furniture,incident,
+  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,wreck,furniture,incident,cascade,
     get highlighting(){return enabled()&&ac.currentTime<highlightUntil;}};
 };
 

@@ -1132,3 +1132,7 @@ A desk's durability depends on the damage it can take and how often it can take 
 ## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
 
 An event can have several different lifetimes. A desk short gives the copier half a second to warn you, then the blast hits once. A nearby puddle can keep slowing enemies for several seconds, while the broken desk stays visible much longer. Saving the empty space lets us rebuild the rubble on resume without paying for the same enemy twice.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+Timing can make a reward easier to spot. The first gold mug bounced behind a falling monitor, so most of the animation was invisible. Waiting 0.72 seconds lets the wreckage drop before the mug and its chime draw your attention. A separate rising tune confirms you collected it.

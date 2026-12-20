@@ -181,7 +181,7 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
       }
       g.fxAge=g.age;
       const phase=t*4+i,bounce=Math.sin(Math.PI*Math.min(1,t/jump));
-      const y=.16+.02*Math.sin(phase)+bounce*Q.bounce,size=(g.coin?Q.coin:Q.receipt)*(1+.3*bounce);
+      const y=(g.lift||0)+.16+.02*Math.sin(phase)+bounce*Q.bounce,size=(g.coin?Q.coin:Q.receipt)*(1+.3*bounce);
       const tilt=g.coin?.67+.26*Math.cos(phase):1;
       sprite(g.coin?coin:receipt,g.fxX,y,g.fxZ,size,.14*Math.sin(phase),1,false,
         size*tilt*(t===.25?.83:1));

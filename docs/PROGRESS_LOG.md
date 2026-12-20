@@ -3352,3 +3352,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Added a 0.55-second copier warning and eight positional cues. Blasts, live sockets, runaway chairs and coffee affect ordinary enemies. The original printer errand remains usable.
 - Added a live comparison switch to the six-weapon Bullpen test. Recorded the actual stereo mix with the switch off and on. Desks still took about seven seconds to break in those runs.
 - All 21 offline checks passed. Compared High and Phone in desktop Chrome. Physical phone frame timing is still open.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+- Added short knockbacks, two enemy transfers and heavy enemies that work through the same desk damage window as the weapons.
+- Linked electricity with coffee, rolling chairs with frost and Potluck with loose forms. Added a short camera accent and an Office Band fill for a big chain.
+- Hid a healing gold mug in the desks. Delayed its reveal until the monitor falls, added a direction hint in the comparison and saved the reward history.
+- Recorded a 28-second stereo comparison. Checked normal play, saves, finales, reduced motion, desktop and phone-size Chrome. All 22 local checks passed. Physical device performance is still open.
