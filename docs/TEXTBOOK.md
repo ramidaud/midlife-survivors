@@ -3033,3 +3033,16 @@ A chain reaction lets one hit set up the next. Shattering one frozen enemy can f
 | Polar Vortex + Executive Swivel | Shatter a frozen enemy and send ice splinters into the crowd |
 | Cold Brew + Company-Wide Memo | Send electricity through spilled coffee and into sprinkler water |
 | Potluck + Pun Storm | Blast enemies back and ignite loose paperwork |
+
+## 2026-12-20 · The Great Escape · 2.55.57 build 475 (Codex)
+
+### Timing a perfect dodge
+
+A dodge window is the short stretch of time when a move earns a reward. Here the game remembers if you were inside a warning zone during its final 0.35 seconds. Move clear before it fires and the guitar bend tells you the damage bonus has started. Quick feet adds 0.08 seconds to that window each time you pick it.
+
+| Moment | What to try |
+| --- | --- |
+| Perfect dodge | Step out of the red zone just before impact. Listen for the guitar bend and watch for +35% damage. |
+| Last Call | Dodge five beams, two rings, five stamps and eight spokes across the four fights. |
+| Perk breaks | Pick Overtime, Quick feet or Counteroffer with 1, 2 or 3. Repeat a pick to stack it. |
+| The Great Escape | Follow the green arrows to the lift in 30 seconds. Press E or tap Follow signs for steering help. |

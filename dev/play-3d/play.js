@@ -477,13 +477,16 @@ function officeLoadError(what){
     if (ui.padMoving) {x=ui.x;y=ui.y;}
     if (!ui.running || celebration>0) return;
     hero.velocity=0;
+    const auto=room.finale?.steer(Math.hypot(x,y));
+    if(auto){x=(auto.dx+auto.dz)*S;y=(auto.dz-auto.dx)*S;}
     const length=Math.hypot(x,y), px=hero.x,pz=hero.z;
     const threshold=(pointer!==null&&!mouse&&!ui.padMoving) ? .025 : view.deadZone;
     const pushing=length>threshold, wl=Math.hypot(x-y,x+y)||1;
     const habit=style.move(dt,pushing?(x-y)/wl:0,pushing?(x+y)/wl:0); // Breakaway momentum, Clocked In steady hands
     if (pushing) {
       const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
-      const step=hero.speed*(room.living?.speed||1)*(room.paths?.speed||1)*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
+      const stride=hero.speed*(room.living?.speed||1)*(room.paths?.speed||1)*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
+      const step=auto?Math.min(stride,auto.distance*S):stride;
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
     hero.pushing=pushing;
@@ -534,7 +537,7 @@ function officeLoadError(what){
     sweep(list){
       effects.whoomp();
       power.sweep(list,hero,b=>{
-        if(b.dying||!bills.includes(b))return;
+        if(b.dying||b.lead==='department'||!bills.includes(b))return;
         run.pay(b);effects.defeat(b);
         const dx=b.x-hero.x,dz=b.z-hero.z,d=Math.hypot(dx,dz)||1;
         b.kx=dx/d*2.4;b.kz=dz/d*2.4;
@@ -638,6 +641,7 @@ function officeLoadError(what){
     if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
   if(room.legendary)room.specials=createOfficeSpecials({room,hero,bills,run,demo:personalityTest});
+  if(room.personality)room.finale=effects.finale=createOfficeFinale({room,hero,prefs,crowd,power});
   if(room.personality)room.fallout=effects.fallout=createOfficeFallout({room,hero,run,prefs,power});
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
     off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
@@ -659,7 +663,7 @@ function officeLoadError(what){
     },
     defeatNear(x,z,radius){
       for(const b of bills){
-        if(b.dying||b.boss||b.isBoss)continue;
+        if(b.dying||b.boss||b.isBoss||b.lead==='department')continue;
         const dx=b.x-x,dz=b.z-z,d=Math.hypot(dx,dz);
         if(d>radius)continue;
         run.pay(b);effects.defeat(b);b.kx=(d?dx/d:1)*3;b.kz=(d?dz/d:0)*3;
@@ -1007,7 +1011,7 @@ function officeLoadError(what){
       return;
     }
     const lift=room.living?.transfer;
-    if(lift&&room.living.clock>=lift.at)changeFloor(lift.next);
+    if(lift?.chosen&&room.living.clock>=lift.at)changeFloor(lift.next);
     elapsed+=dt;
     if(studio==='party')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.rehearsal?.state);
     else if(studio==='bullpen')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.bullpen?.state);
@@ -1208,7 +1212,7 @@ function officeLoadError(what){
       if(active)tickCoworkers?.(dt,hero);
       // Power-up slow motion runs the whole world's clock slower for a moment.
       if (active) {
-        const pace=power.scale()*bosses.scale()*(room.personality?.scale(dt)??1);
+        const pace=power.scale()*bosses.scale()*(room.personality?.scale(dt)??1)*(room.finale?.scale(dt)??1);
         const k=pace*(room.combos?.frame(dt,pace)??1);
         power.tick(dt,hero);
         simulate(dt*k,ms/1000*k,dt*pace);

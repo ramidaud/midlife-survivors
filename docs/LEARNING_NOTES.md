@@ -1184,3 +1184,7 @@ Adaptive music changes with the action. The drummer plays more often as a depart
 ## 2026-12-20 · Aftershock · 2.55.56 build 474 (Codex)
 
 A chain reaction lets one hit set up the next. Shattering one frozen enemy can freeze another in the path of your next chair. Each reaction reaches up to three distinct targets, so the same two enemies cannot keep the chain going forever.
+
+## 2026-12-20 · The Great Escape · 2.55.57 build 475 (Codex)
+
+A dodge window is the short stretch of time when a move earns a reward. Here the game remembers if you were inside a warning zone during its final 0.35 seconds. Move clear before it fires and the guitar bend tells you the damage bonus has started. Quick feet adds 0.08 seconds to that window each time you pick it.

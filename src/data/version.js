@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.56",
-  displayVersion: "V. 2.55.56",
+  version: "2.55.57",
+  displayVersion: "V. 2.55.57",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 474,
+  build: 475,
   changelog: [
+    {
+      ver: "V. 2.55.57", date: "Dec 20, 2026", title: "The Great Escape", where: "3D office",
+      teaser: "Dodge at the last second and catch the last lift out.",
+      highlights: ["Slip past a final boss attack for a burst of damage.", "Stack three perks in the six-weapon rush.", "Race through a collapsing office to a live band finale."]
+    },
     {
       ver: "V. 2.55.56", date: "Dec 20, 2026", title: "Aftershock", where: "3D office",
       teaser: "The managers have a second form. The office has an escape route.",

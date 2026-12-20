@@ -811,3 +811,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Add breakaway glass and cubicles to all four rush arenas. Let chains damage existing partitions.
 - [x] Adapt phone debris, release distant coworkers and recover after an interrupted graphics or audio session.
 - [ ] Verify heat, long shifts and repeated backgrounding in Safari on a physical iPhone.
+
+## 2026-12-20 · The Great Escape · 2.55.57 build 475 (Codex)
+
+- [x] Reward last-second dodges with a damage boost, slow motion and a guitar bend.
+- [x] Give each department a final attack and distinct destruction sequence.
+- [x] Offer three stackable perks between fights in Department Rush.
+- [x] Run a timed evacuation to the lobby with a band finale and optional steering.
+- [ ] Time the manual route on an actual iPhone and check for browser exits.

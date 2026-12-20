@@ -1412,3 +1412,9 @@ Fallout logic and art use the existing chaos clock, instanced geometry and audio
 Local codex/aftershock from published 577d1d88. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&rush=1&v=474 and pick Standard. Press E or tap the department machine. The clip is outside Git and studio. The 2D homepage only advances its build number and release notes.
 
 31 Node suites passed, including half-health attacks, HR safe centre, rush route collisions, chain limits, saves and retry age. Desktop Standard reached 4/4 with 35 chain activations. In an isolated phone-sized Chrome window, graphics and sound were deliberately interrupted during HR. The initial test exposed stale WebGL handles. After cleanup changes, two consecutive runs completed with the one induced loss and no graphics errors. Ordinary retirement and saved Accounting contract recovery passed. Physical iPhone verification is still open.
+
+## 2026-12-20 · The Great Escape · 2.55.57 build 475 (Codex)
+
+Local branch codex/great-escape from published 179dac23. Start dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&rush=1&v=475 and choose Standard. The MP4 sits outside the repo. Only version and build metadata changed in the 2D entry.
+
+All 32 suites passed. Standard cleared 4/4 with one perfect dodge and 14.8s left. Double on touch cleared 4/4 with 16s left after a forced WebGL loss and suspended audio during HR. Tested retry, timeout, keyboard and touch assist, accelerated retirement and recovery of an Accounting contract after tab interruption. Browser emulation cannot establish physical iPhone stability. The recorded opening brief predates the final instruction text.

@@ -403,6 +403,8 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
         const [ice,brew,heat]=room.combos.links;
         tally.textContent='Ice ×'+ice+'   ·   Espresso ×'+brew+'   ·   Pressure ×'+heat+'   ·   Routes '+room.living.routes+'/4';
         report.append(document.createElement('br'),tally);
+        const perks=room.finale.perks.map((n,i)=>n&&['Overtime','Quick feet','Counteroffer'][i]+(n>1?' ×'+n:'')).filter(Boolean);
+        if(perks.length)report.append(document.createElement('br'),perks.join('   ·   '));
       }
       if(room.personality.demo){
         $('.joke').textContent='Rehearsal only. Your regular shift is safe.';
@@ -471,13 +473,13 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     $('#contractpick [data-risk="1"] small').textContent=quote(20)+' coins · 35% tougher · '+h.bonus+' this shift';
     const tour=$('#tour');tour.hidden=!room.living.demo;
     if(!tour.hidden)tour.innerHTML=OFFICE_HEADS.filter(x=>x!==h).map(x=>
-      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=474">'+x.dept+'</a>').join('');
+      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=475">'+x.dept+'</a>').join('');
     if(room.personality?.demo){
-      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=474';
+      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=475';
       if(room.rush){
         $('#contractpick .kicker').textContent='Six weapons  /  Boss rush';
         $('#contract-name').textContent='Department Rush';
-        $('#brief').textContent='Four bosses transform at half health. Chain weapon hits to smash through the dividers. Keep every perk.';
+        $('#brief').textContent='Dodge just before impact for bonus damage. Choose a perk after each of the first three bosses, then race to the lift in 30 seconds.';
         $('#contractpick .primary small').textContent='Per boss · Earn a perk every round';
         $('#contractpick [data-risk="1"] small').textContent='Per boss · 35% tougher · Double pay';
         $('#contractpick [data-risk="-1"]').hidden=true;
@@ -523,6 +525,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(!b||b.disabled||!$('#curtain').hidden)return;
     if(state==='gift')return;
     if(state==='run'&&b.id==='contract')return room.living.request();
+    if(state==='rushpick'){
+      if(room.finale.choose(Number(b.dataset.bonus)))show('run');
+      return;
+    }
     if(state==='contractpick'){
       if(room.living.start(Number(b.dataset.risk))){show('run');saves.write();}
       return;
@@ -680,12 +686,22 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(e.repeat){e.preventDefault();return;}
     if(k.startsWith('arrow')||['w','a','s','d'].includes(k)){move(['arrowleft','arrowup','a','w'].includes(k)?-1:1);e.preventDefault();}
     if(k==='enter'||k===' '){activate();e.preventDefault();}
+    if(state==='rushpick'&&/^[123]$/.test(k))all('#rushpick button')[+k-1].click();
     if(state==='pathpick'&&/^[123]$/.test(k))$('#departments').children[+k-1]?.click();
     if(state==='levelup'&&k==='r')reroll.click();
     if(state==='levelup'&&/^[1234]$/.test(k)&&!cards[+k-1].hidden)cards[+k-1].click();
   });
   function poll(){
-    if(state==='run'&&!promoting&&room.living?.pending)contract();
+    if(state==='run'&&room.finale?.choosing){
+      const [a,b,c]=room.finale.perks;
+      const next=room.living.transfer.next;
+      $('#rushpick .kicker').textContent=next+' / 4 cleared   ·   Next up '+OFFICE_HEADS[next].dept;
+      const lines=['+'+15*(a+1)+'% damage on all six weapons',
+        '+'+12*(b+1)+'% speed · '+(.43+.08*b).toFixed(2)+'s dodge window',
+        'Perfect dodge grants +'+(60+25*c)+'% damage for '+(3.5+c)+'s'];
+      all('#rushpick small').forEach((el,i)=>el.textContent=lines[i]);
+      show('rushpick');
+    }else if(state==='run'&&!promoting&&room.living?.pending)contract();
     else if(state==='run'&&!promoting&&room.paths?.pending)department();
     else if(state==='run'&&!promoting&&room.legendary?.pending())mutations();
     const pads=navigator.getGamepads?.();

@@ -713,21 +713,21 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
   border:2px solid var(--ms-accent);min-height:var(--ms-touch);padding:6px 10px;
   font:700 15px var(--ms-font-read);border-radius:9px;pointer-events:auto}
 #hud:has(#todo:not([hidden])) #contract{top:calc(var(--st) + 14rem)}
-#contractpick{justify-content:center;background:var(--ms-scrim);z-index:var(--ms-z-sheet)}
-#contractpick .sheet{margin-block:0;max-height:100%;overflow:auto;text-align:center;width:min(100%,30rem)}
-#contractpick h2{color:var(--ms-paper);font-size:clamp(20px,5vw,28px)}
-#contractpick p{margin:0 auto 12px}
-#contractpick .row{padding:14px 16px;border:2px solid var(--ms-border);margin-bottom:10px;background:var(--ms-bg)}
-#contractpick .row b{color:var(--ms-ok);font-size:18px}
-#contractpick .row small{font-size:15px}
-#contractpick [data-risk="1"] b{color:var(--ms-accent)}
-#contractpick .row:is(:hover,:focus-visible){background:var(--ms-raised);border-color:var(--ms-paper)}
+:is(#contractpick,#rushpick){justify-content:center;background:var(--ms-scrim);z-index:var(--ms-z-sheet)}
+:is(#contractpick,#rushpick) .sheet{margin-block:0;max-height:100%;overflow:auto;text-align:center;width:min(100%,30rem)}
+:is(#contractpick,#rushpick) h2{color:var(--ms-paper);font-size:clamp(20px,5vw,28px)}
+:is(#contractpick,#rushpick) p{margin:0 auto 12px}
+:is(#contractpick,#rushpick) .row{padding:14px 16px;border:2px solid var(--ms-border);margin-bottom:10px;background:var(--ms-bg)}
+:is(#contractpick,#rushpick) .row b{color:var(--ms-ok);font-size:18px}
+:is(#contractpick,#rushpick) .row small{font-size:15px}
+:is(#contractpick,#rushpick) [data-risk="1"] b{color:var(--ms-accent)}
+:is(#contractpick,#rushpick) .row:is(:hover,:focus-visible){background:var(--ms-raised);border-color:var(--ms-paper)}
 #tour{border-top:1px solid var(--ms-border);display:flex;justify-content:space-evenly;align-items:center;gap:10px}
 #tour a{color:var(--ms-paper);font:700 15px var(--ms-font-read);padding:14px 3px}
 @media(max-height:499px){
  #hud #contract,#hud:has(#todo:not([hidden])) #contract{top:auto;bottom:calc(var(--sb) + 80px);font-size:13px}
- #contractpick .sheet{padding:10px}
- #contractpick .row{padding:8px 10px}
+ :is(#contractpick,#rushpick) .sheet{padding:10px}
+ :is(#contractpick,#rushpick) .row{padding:8px 10px}
 }
 
 /* Dispatches stay clear of the hero and of the tap targets. */
@@ -769,3 +769,10 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 @media(max-height:490px){
   .touch #hud:has(#operate:not([hidden])) #dispatch{max-width:44%}
 }
+
+#rushpick [data-bonus="1"] b{color:#82dcff}
+#rushpick [data-bonus="2"] b{color:var(--ms-accent)}
+#rushpick .row::before{content:counter(choice);counter-increment:choice;font-weight:800;color:var(--ms-paper);padding-right:10px}
+#rushpick .sheet{counter-reset:choice}
+#dispatch[data-type=dodge]{--stamp:#77efc4!important}
+#dispatch[data-type=evacuate]{--stamp:#ffb348!important}
