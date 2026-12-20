@@ -1280,3 +1280,11 @@ Branch codex/office-blast follows f49d8dfd. Try dev/play-3d/?nostats=1&save=fres
 No new models or texture downloads. officeLooseKit extracts the seated props from kit 1. Run node dev/play-3d/tools/check-wreckage.cjs after Workshop rebuilds to catch moved parts in both tiers. Extra dust and chips share a draw. Up to three real breakables open through room.smash with the normal repair timer and no loot. The Gold Watch minimum clock-out is 3.48 seconds.
 
 Checked all 19 scripts, desktop, touch emulation, reduced motion, a regular gift and a rigged vending machine with the timer advanced to repair. Physical phone frame pacing remains unmeasured. Local branch only.
+
+## 2026-12-20 · Last Meeting · Workshop art review (Codex)
+
+Approval pending on four office destruction candidates. No changes to playable build 458. The local review branch codex/office-wreckage-art follows 73658410. Open studio/3d/Workshop/assets/last-meeting/review/Last Meeting.html for the interactive comparison or review.png for the four-up sheet. The viewer embeds the full 4:59 reference desk. Select Beside the desk for scale and Spread for the individual parts.
+
+Editable Workshop folders are wreck-chair, wreck-mug, wreck-mug-cream, wreck-desk and wreck-monitor. Each holds source.blend and a build with Phone and High bakes. The pieces GLBs add independent pivots to the same triangles, normals and paint. Both mug finishes use the same seven part names. Keep the spill flat. The chair has six pieces, the desk eleven and the CRT eight. These are static aftermath poses for a later physics pass. No new GLBs have entered git.
+
+After approval, test the fragments with the existing boss impact timing in the six-weapon rehearsal. Check the centre of the action, landing sounds, frame times on a physical phone, and a full reset before shipping. Keep gates and story furniture out of the damage path.
