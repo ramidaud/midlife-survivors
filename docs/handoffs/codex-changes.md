@@ -1398,3 +1398,11 @@ Local codex/hostile-workplace based on published 014657c3. Play dev/play-3d/?nos
 The 3D entry loads specials.js and specials-art.js. Weapons use their normal hit rules, the machine controls share the existing action input and the art reuses instanced batches. Chaos saves the rotation, clock and machine cooldowns. No pending strikes, formations or GPU data persist. Touch release, blur and orientation changes clear the stick. Phone limits expensive fragments under load. The 2D entry only advances build markers.
 
 30 Node suites passed, including all 13 specials and the two charge lanes. Desktop Chrome ran the six weapon rehearsal and the ordinary accelerated retirement test. Phone-sized Chrome exercised all four machines and checked button placement. Five consecutive Executive fights in one tab had running audio and zero WebGL context losses. Renderer counts stabilized at 84 geometries, 67 textures and 88 programs over the last three fights. These counters do not measure total device memory. Physical iPhone and full-length shift testing remain open.
+
+## 2026-12-20 · Department Rush · 2.55.55 build 473 (Codex)
+
+Local codex/department-rush on dc1c38dc. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&rush=1&v=473. Select Standard or Double or nothing. Press E or tap the nearby machine. Single fights remain available.
+
+Fallout logic and art use the existing chaos clock, instanced geometry and audio bus. Saved shifts carry furniture roll history, pickup positions, gold files and the department sprinkler flag. Live arcs, camera movement and attack effects stay out of the save. Changes to 2D are limited to shared version markers and release notes. Recording and QA files stay outside Git and studio.
+
+31 Node suites passed. Desktop Standard and 390 x 844 touch Chrome Double or nothing completed with all six weapons and no WebGL context loss. Retry returned to IT with six weapons, zero perks and no gold files. Checked accelerated retirement and restored a saved Accounting fight after a forced tab crash in isolated Chrome. Physical iPhone testing is still open.

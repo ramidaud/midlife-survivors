@@ -91,6 +91,8 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
   function paid(b,kind){
     const k=toolKey(kind);
     if(k&&SHIFT_TOOLS[k])stats.hits[k]=(stats.hits[k]||0)+1;
+    const heavy=b.role==='chief'||b.elite&&b.elite.id!=='infected';
+    if(heavy||b.isBoss||b.lead==='department')room.fallout?.impact(b);
     if(b.role==='chief'&&!b.lead&&!b.isBoss){room.incidents?.disband(b);stats.heavy++;scare(b,3.7);}
     if(b.isBoss||b.lead==='department'){
       const name=b.isBoss?OFFICE.bosses[b.kind]?.name:room.living.fight?.def.name;
@@ -100,8 +102,11 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     }
   }
   function win(def,amount,risk){
-    notice(def.name+'  /  Cleared','+'+amount+' coins'+(risk?'   ·   '+def.bonus:'   ·   Shortcut unlocked'),'win',5,3.4);
-    if(demo)showAt=clock+1.85;
+    const next=room.living.transfer?.next;
+    if(room.rush)notice(def.dept+' cleared  /  '+(next?'Next up · '+OFFICE_HEADS[next].dept:'4 of 4'),
+      def.perk+'   ·   '+(next===3?'+12% damage':def.bonus),'win',5,2.7);
+    else notice(def.name+'  /  Cleared','+'+amount+' coins'+(risk?'   ·   '+def.bonus:'   ·   Shortcut unlocked'),'win',5,3.4);
+    if(demo&&!next)showAt=clock+1.85;
   }
   function caught(name,hp,hits,treat){
     stats.catches++;
@@ -161,15 +166,17 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     const k=Object.keys(stats.hits).sort((a,b)=>stats.hits[b]-stats.hits[a])[0];
     const title=stats.boss?'Management material':stats.catches?'Intern wrangler':stats.heavy?'Debt collector':'On the payroll';
     const top=k?(room.legendary.owned().includes(k)?SHIFT_TOOLS[k][0]:k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()))+' · '+stats.hits[k]+(stats.hits[k]===1?' finish':' finishes'):'Bills paid · '+run.paid;
+    if(room.rush)return [room.living.cleared===4?'All departments cleared':'Rush interrupted',top,
+      room.living.cleared+'/4 bosses   ·   '+room.fallout.count+(room.fallout.count===1?' pickup':' pickups')+'   ·   '+room.fallout.files+(room.fallout.files===1?' gold file':' gold files')];
     return [employee()+'  /  '+title,top,
       [stats.lastBoss&&stats.lastBoss+' down',stats.catches&&stats.catches+(stats.catches===1?' catch':' catches'),stats.scares&&stats.scares+(stats.scares===1?' panic reaction':' panic reactions')].filter(Boolean).join('   ·   ')||'Reached age '+Math.floor(run.age)];
   }
   function close(dt){
     if(!scene){
       scene=true;strip.hidden=true;bits.length=0;
-      const [,b]=report();
-      film.querySelector('small').textContent=demo?'RETIREMENT PREVIEW':'LAST DAY  /  AGE '+Math.floor(run.age);
-      film.querySelector('strong').textContent=employee()+' clocked out.';
+      const [title,b]=report();
+      film.querySelector('small').textContent=room.rush?'DEPARTMENT RUSH  /  '+room.living.cleared+' OF 4':demo?'RETIREMENT PREVIEW':'LAST DAY  /  AGE '+Math.floor(run.age);
+      film.querySelector('strong').textContent=room.rush?title:employee()+' clocked out.';
       film.querySelector('span').textContent=b;
       film.hidden=false;tone('retire');
     }
@@ -177,6 +184,8 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     return finish>3.35;
   }
   return {demo,incoming,hire,steer,paid,scare,fire,win,caught,tick,notice,reset,close,report,bits,
+    arrive(){strip.hidden=true;priority=until=0;target=null;bits.length=0;},
+    expired(def){notice(def.name+'  /  Contract lost','Rush ended. Try again.','boss',5,2);showAt=clock+1.85;},
     save:()=>({...stats,hits:{...stats.hits}}),get clock(){return clock;},
     get closing(){return scene||clock>=showAt;},get scene(){return scene;},get elapsed(){return finish;},
     scale(dt){slow=Math.max(0,slow-dt);return slow?1-.72*Math.sin(Math.PI*slow/.74):1;}};

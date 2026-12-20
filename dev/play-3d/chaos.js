@@ -33,8 +33,8 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   function reset(s){
     time=s?.time??0;job=s?.job??0;elite=s?.elite??0;pair=s?.pair??0;
     nextJob=s?.nextJob??(demo?4:29);nextElite=s?.nextElite??(demo?.65:18);
-    nextFusion=s?.nextFusion??(room.executiveTest?1.95:demo?3.36:6);
-    room.specials?.reset(s?.specials);
+    nextFusion=s?.nextFusion??(room.rush||room.executiveTest?1.95:demo?3.36:6);
+    room.specials?.reset(s?.specials);room.fallout?.reset(s?.fallout);
     chain=s?.chain??0;untilPair=s?.untilPair??0;encore=0;
     mission=s?.mission?{...s.mission}:null;
     pending=null;toast='';until=0;
@@ -43,7 +43,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     art?.hide();
   }
   function save(){
-    return {specials:room.specials?.save(),time,job,elite,pair,chain,untilPair,nextJob,nextElite,nextFusion,mission:mission?{...mission}:null,ready:stations.map(p=>p.ready)};
+    return {fallout:room.fallout?.save(),specials:room.specials?.save(),time,job,elite,pair,chain,untilPair,nextJob,nextElite,nextFusion,mission:mission?{...mission}:null,ready:stations.map(p=>p.ready)};
   }
   function arrive(angle,r){
     for(let i=0;i<12;i++){
@@ -130,11 +130,21 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   }
   function flood(x,z,r,life,spill=false){
     if(pools.length>=8)pools.shift();
-    pools.push({x,z,r,spill,at:time,end:time+life,hot:0,next:0});
+    const p={x,z,r,spill,at:time,end:time+life,hot:0,next:0};
+    pools.push(p);return p;
   }
   function charge(p){
     if(p.hot>time)return;
-    p.hot=time+2.4;ping('current',p);pulse(p,p.r,'blue');
+    p.spark=0;p.hot=time+2.4;ping('current',p);pulse(p,p.r,'blue');
+    // The front advances once across touching pools, never back into dry
+    // ground or through walls. Each pool can be recharged independently.
+    if(p.spread)return;
+    p.spread=true;
+    for(const q of pools){
+      if(q===p||q.hot>time||q.spark||time>=q.end||distance(p,q)>p.r+q.r||!clear(p,q))continue;
+      q.spark=time+.38;
+      world.arc(p.x,.15,p.z,q.x,.17,q.z,.38);
+    }
   }
   function conduct(x,z,tx,tz){
     const dx=tx-x,dz=tz-z;
@@ -182,6 +192,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     for(let i=pools.length-1;i>=0;i--){
       const p=pools[i];
       if(time>=p.end){pools.splice(i,1);continue;}
+      if(p.spark&&time>=p.spark)charge(p);
       const zap=p.hot>time&&time>=p.next;
       if(zap)p.next=time+.47;
       area(p,p.r,b=>{
@@ -218,7 +229,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     for(const b of bills)if(world.usable(b)&&distance(b)<d&&clear(hero,b)){target=b;d=distance(b);}
     if(!target)return;
     const [,,id,name]=recipe;
-    pair=(index+1)%fusions.length;nextFusion=time+(room.executiveTest?3.06:demo?3.65:hero.level>=70?4.5:7.5);
+    pair=(index+1)%fusions.length;nextFusion=time+(room.rush||room.executiveTest?3.06:demo?3.65:hero.level>=70?4.5:7.5);
     note(name);ping(id,hero);
     if(room.legendary&&fusions.every(([a,b])=>hero[a]&&hero[b])){
       const bit=1<<index;
@@ -308,7 +319,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   }
   function tick(dt){
     time+=dt;pending=null;
-    machines(dt);enemies();fusion();room.specials?.tick(dt);jobsTick(dt);
+    room.fallout?.tick(dt);machines(dt);enemies();fusion();room.specials?.tick(dt);jobsTick(dt);
   }
   function draw(visible,gamepad){
     if(!visible||!time){art?.hide();return;}
@@ -316,8 +327,13 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     const p=nearby();
     art.draw(time,blocked()?null:mission,p,p&&(p.label||actions[p.id]||'Electrify water'),room.living?.message||(time<until?toast:''),gamepad);
   }
-  return {connect(w){world=w;room.specials?.connect(w);},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,
+  return {connect(w){world=w;room.specials?.connect(w);room.fallout?.connect(w);},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,
     overlay(...args){art?.overlay(...args);},get damage(){return pending;},
+    travel(){
+      pools.length=blasts.length=waves.length=0;
+      pending=null;until=0;room.incidents?.disband();room.fallout.travel();
+    },
+    get pools(){return pools;},
     wet(p){return pools.some(q=>time<q.end&&distance(p,q)<q.r&&clear(p,q));},
     get mission(){return mission;},get momentum(){return momentum();},get intense(){return momentum()>=2||!!mission&&!blocked();},
     get busy(){return demo||!!mission;}};

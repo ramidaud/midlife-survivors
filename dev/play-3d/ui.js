@@ -400,7 +400,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
       $('#earned-lines').prepend(report);
       if(room.personality.demo){
         $('.joke').textContent='Rehearsal only. Your regular shift is safe.';
-        $('#results .kicker').textContent='SIX WEAPONS  /  REHEARSAL';
+        $('#results .kicker').textContent=room.rush?'DEPARTMENT RUSH  /  '+room.living.cleared+' OF 4':'SIX WEAPONS  /  REHEARSAL';
       }
     }
     $('#earnings').innerHTML=rows.filter(([,n],i)=>i<2||n).map(([label,n])=>
@@ -465,7 +465,23 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     $('#contractpick [data-risk="1"] small').textContent=quote(20)+' coins · 35% tougher · '+h.bonus+' this shift';
     const tour=$('#tour');tour.hidden=!room.living.demo;
     if(!tour.hidden)tour.innerHTML=OFFICE_HEADS.filter(x=>x!==h).map(x=>
-      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=472">'+x.dept+'</a>').join('');
+      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=473">'+x.dept+'</a>').join('');
+    if(room.personality?.demo){
+      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=473';
+      if(room.rush){
+        $('#contractpick .kicker').textContent='Six weapons  /  Boss rush';
+        $('#contract-name').textContent='Department Rush';
+        $('#brief').textContent='IT → HR → Accounting → Executive. Carry each perk forward. Smash filing cabinets for loot.';
+        $('#contractpick .primary small').textContent='Per boss · Earn a perk every round';
+        $('#contractpick [data-risk="1"] small').textContent='Per boss · 35% tougher · Double pay';
+        $('#contractpick [data-risk="-1"]').hidden=true;
+        tour.replaceChildren();
+      }
+      const link=document.createElement('a');
+      link.href=url+(room.rush?'':'&rush=1');
+      link.textContent=room.rush?'Single fights':'Boss rush';
+      tour.append(link);
+    }
     show('contractpick');
   }
   function department(){
@@ -622,7 +638,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
   }
   $('#mini').onclick=$('#floorplan button').onclick=map;
   function back(){
-    if(state==='contractpick')return $('#contractpick .quiet').click();
+    if(state==='contractpick')return $(room.rush?'#tour a':'#contractpick .quiet').click();
     if(state==='floorplan')return map();
     if(state==='run')pause();
     else if(state==='cartshop')closeCart();

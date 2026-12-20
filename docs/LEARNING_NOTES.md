@@ -1176,3 +1176,7 @@ The band uses vertical layering. Each weapon pair adds an instrument on the next
 ## 2026-12-20 · Hostile Workplace · 2.55.54 build 472 (Codex)
 
 An attack telegraph shows where a hit will land before it happens. The clerks drop their shields and mark their lanes in sequence, giving you time to step aside. Triggering the blinds during the formation breaks it up before the charge.
+
+## 2026-12-20 · Department Rush · 2.55.55 build 473 (Codex)
+
+Adaptive music changes with the action. The drummer plays more often as a department boss loses health, while the band keeps the same tempo. You can hear the finish coming even when six weapons are covering the health bar.

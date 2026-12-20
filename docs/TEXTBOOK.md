@@ -3008,3 +3008,16 @@ An attack telegraph shows where a hit will land before it happens. The clerks dr
 | IT | Surge rack | Arc electricity through nearby enemies |
 | HR | Call meeting | Freeze nearby staff for 2.5 seconds |
 | Accounting | Shred files | Damage the crowd and scatter paperwork |
+
+## 2026-12-20 · Department Rush · 2.55.55 build 473 (Codex)
+
+### Hearing the end of a boss fight
+
+Adaptive music changes with the action. The drummer plays more often as a department boss loses health, while the band keeps the same tempo. You can hear the finish coming even when six weapons are covering the health bar.
+
+| Boss health | What you hear |
+| --- | --- |
+| Below 44% | One snare hit per beat |
+| Below 28% | Two hits per beat |
+| Below 12% | Four hits per beat |
+| Knockout | Kick drum and a rising six-note chime |

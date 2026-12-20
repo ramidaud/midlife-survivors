@@ -97,4 +97,14 @@ for(let job=0;job<4;job++){
 }
 assert.deepEqual(rewards,['pack','pto','pizza','pto']);assert.equal(run.ledger.total,32);
 reset({nextJob:0});step(.1);step(12);assert.equal(game.mission,null);assert.equal(rewards.length,4);
+// Adjacent pools conduct on a delay. A wall or a dry aisle stops the chain.
+for(const blocked of [false,true]){
+  reset();
+  const puddles=[0,1.65,3.3,6].map(x=>game.flood(x,0,1,6));
+  wall=false;puddles[0].spark=.1;
+  wall=blocked;step(.11);assert.ok(puddles[0].hot);assert.equal(puddles[1].hot,0);
+  step(.4);assert.equal(!!puddles[1].hot,!blocked);assert.equal(puddles[2].hot,0);
+  step(.4);assert.equal(!!puddles[2].hot,!blocked);assert.equal(puddles[3].hot,0);
+  step(6);assert.equal(game.pools.length,0);
+}
 console.log('Office Chaos passed. Machinery, walls, elites, fusion, mission clocks, restore and payouts.');

@@ -26,6 +26,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   const panels=room.plan.panels,racks=room.plan.solids.filter(p=>p.rack);
   const props=panels.concat(racks),bursts=[],lights=[],hazards=[];
   let world,state,fight,notice='',until=0,damage=null,restore,clock=0;
+  let transfer=null,failed=false;
   const dist=(a,b=hero)=>Math.hypot(a.x-b.x,a.z-b.z);
   const near=(p,b,r)=>Math.abs(p.x-b.x)<p.w/2+r&&Math.abs(p.z-b.z)<p.d/2+r;
   const clear=(p,b)=>world.visible(p.x,p.z,b.x,b.z);
@@ -35,7 +36,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     crowd.refreshArea(p.x-p.w/2,p.z-p.d/2,p.x+p.w/2,p.z+p.d/2);
   }
   function reset(data){
-    clock=until=0;fight=damage=null;notice='';
+    clock=until=0;failed=false;transfer=fight=damage=null;notice='';
     lights.length=hazards.length=bursts.length=0;
     state=null;pending=offer=null;
     restore=data&&Array.isArray(data.mask)&&data.mask.length===panels.length&&
@@ -71,12 +72,12 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   let pending=null,offer=null;
   function save(){
     if(!state)return;
-    const resume=fight?{index:fight.index,risk:fight.risk,hp:fight.b.hp,max:fight.max,left:fight.left}:pending;
+    const resume=fight?{index:fight.index,risk:fight.risk,hp:fight.b.hp,max:fight.max,left:fight.left,sprayed:!!fight.sprayed}:pending;
     return {...state,health:props.map(p=>p.hp),resume};
   }
   function note(text,n=2.1){notice=text;until=clock+n;}
   function spot(){
-    if(!state||fight||pending||busy()||room.incidents.leader||room.chaos.mission||run.swarmActive)return -1;
+    if(room.rush||!state||fight||pending||busy()||room.incidents.leader||room.chaos.mission||run.swarmActive)return -1;
     const zone=room.plan.floorRects.find(f=>hero.x>=f.x0&&hero.x<=f.x1&&hero.z>=f.z0&&hero.z<=f.z1)?.district;
     return OFFICE_HEADS.findIndex((h,i)=>h.district===zone&&!state.done.includes(i));
   }
@@ -86,7 +87,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   }
   function start(risk){
     const index=offer;
-    if(index==null||!state||fight)return false;
+    if(index==null||!state||fight||(room.rush&&risk<0))return false;
     offer=null;
     if(risk<0)return true;
     pending={index,risk:!!risk};
@@ -110,7 +111,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     return step;
   }
   function summon(){
-    const {index,risk,hp,max,left}=pending;
+    const {index,risk,hp,max,left,sprayed}=pending;
     for(let i=0;i<36;i++){
       const a=i*2.4-.93,r=i<16?2.9:2.22;
       const p={x:hero.x+Math.cos(a)*r,z:hero.z+Math.sin(a)*r};
@@ -118,9 +119,9 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       const b=spawnBill(true,'bill',p.x,p.z,0);
       if(!b)return;
       const evolved=room.legendary?.owned().length||0;
-      const health=max??Math.round((room.executiveTest?548:room.specials&&demo?492:demo?365:12+hero.level*3+b.hp*2+evolved*35)*(risk?1.35:1));
+      const health=max??Math.round((room.rush?[245,325,410,535][index]:room.executiveTest?548:room.specials&&demo?492:demo?365:12+hero.level*3+b.hp*2+evolved*35)*(risk?1.35:1));
       Object.assign(b,{lead:'department',size:1.85,radius:.36,guard:.72,hp:hp??health,attackDamage:1});
-      fight={index,def:OFFICE_HEADS[index],b,max:health,risk,left:left??(risk?30:55),next:clock+.65,round:0,at:clock};
+      fight={index,sprayed,def:OFFICE_HEADS[index],b,max:health,risk,left:left??(risk?30:55),next:clock+.65,round:0,at:clock};
       pending=null;
       room.extras.trip(.8);world.sound('lockdown',b.x,b.z,.86);
       note(fight.def.tip,1.7);
@@ -171,19 +172,21 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     fight=null;hazards.length=0;damage=null;
     state.done.push(index);
     if(!won){
+      if(room.rush){failed=true;room.personality.expired(def);}
       b.lead=null;b.size=1;b.radius=OFFICE.body.billRadius;b.guard=0;b.attackDamage=undefined;
       b.hp=Math.min(b.hp,OFFICE.bill.hp);b.born=run.seconds;
       note('Contract expired · Bonus lost');return;
     }
     collapse(b,index);
-    if(risk){
+    if(risk||room.rush){
       state.wins.push(index);
       if(index===1){hero.maxHp+=3;hero.hp+=3;}
     }
     const before=run.ledger.total;
     run.ledger.collect(risk?20:10,run.age);
-    room.personality?.win(def,run.ledger.total-before,risk);
-    note('+'+(run.ledger.total-before)+' coins · '+(risk?def.perk:def.name+' down'),3.6);
+    if(room.rush&&index<3)transfer={next:index+1,risk,at:clock+2.15};
+    room.personality?.win(def,run.ledger.total-before,risk||room.rush);
+    note('+'+(run.ledger.total-before)+' coins · '+(risk||room.rush?def.perk:def.name+' down'),3.6);
     if(index===0||index===3)for(const g of room.gates)if(g.toDistrict==='closet')room.openGate(g.id);
     const gate=room.gates.find(g=>g.breach&&!g.open&&g.id.includes(['executive','conference','wellness','executive'][index]));
     if(gate)room.damageBreach(gate,gate.hp);
@@ -245,7 +248,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     if(pending&&!busy())summon();
     if(fight&&bosses.active){
       const {b,index,risk,max,left}=fight;
-      pending={index,risk,hp:b.hp,max,left};fight=null;hazards.length=0;
+      pending={index,risk,hp:b.hp,max,left,sprayed:!!fight.sprayed};fight=null;hazards.length=0;
       b.lead=null;b.guard=0;b.size=1;b.radius=OFFICE.body.billRadius;b.attackDamage=undefined;b.hp=1;
     }
     combat(dt);
@@ -278,9 +281,15 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   return {connect(w){world=w;},reset,begin,save,tick,contact,request,start,spot,steer,
     reward(b){if(fight?.b===b)resolve(true);},collapse,
     get pending(){return offer==null?null:OFFICE_HEADS[offer];},
-    get active(){return !!fight;},get fight(){return fight;},get damage(){return damage;},
+    advance(){
+      if(!transfer||clock<transfer.at)return;
+      pending={index:transfer.next,risk:transfer.risk};transfer=null;summon();
+    },
+    get transfer(){return transfer;},get failed(){return failed;},
+    get cleared(){return state?.wins.length||0;},
+    get active(){return !!fight||!!transfer;},get fight(){return fight;},get damage(){return damage;},
     get speed(){return state?.wins.includes(3)?1.15:1;},get xp(){return state?.wins.includes(2)?1.25:1;},
-    get damageMult(){return state?.wins.includes(0)?1.15:1;},
+    get damageMult(){return (state?.wins.includes(0)?1.15:1)*(room.rush&&state?.wins.includes(2)?1.12:1);},
     get clock(){return clock;},get message(){return until>clock?notice:'';},
     get records(){return state&&!state.opened?FILE_ROOMS[state.site]:null;},
     get vault(){return state&&!state.found&&room.gates.some(g=>g.toDistrict==='closet'&&g.open);},
