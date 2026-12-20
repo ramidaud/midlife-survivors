@@ -41,6 +41,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if (h.crit && Math.random()<h.crit) damage*=2;
     if (room.reactions) room.reactions.hit(b,dx,dz);
     fx.hit(look,b.x,b.z,dx,dz);
+    effects.combat?.impact(look);
     b.flash=mix.flash;
     if (h.checkedOff>0) damage*=OFFICE_ERRANDS.payoff.damage; // errand CHECKED OFF
     if (h.treat?.damage) damage*=h.treat.damage; // intern treat (FOOD COMA POWER)
@@ -91,7 +92,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     const aim=target ? Math.atan2(target.x-h.x,target.z-h.z) : heading;
     brew-=dt;
     if (brew<=0 && target) {
-      launch('coffee',aim); fx.fire('coffee');
+      launch('coffee',aim); fx.fire('coffee'); effects.combat?.shot();
       brew=Math.max(-dt,brew)+Math.round(h.interval*h.cd)/1000;
     }
     if (h.remote && (remote-=dt)<=0) {
@@ -147,6 +148,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     const wall=walls.length && wallAt(p.x,p.z,radius/pixels);
     if (wall && !(p.wallUntil>now)) {
       fx.hit(k,p.x,p.z,-p.dx,-p.dz);
+      effects.combat?.impact('remote');
       strike(wall,damage);
       p.wallUntil=now+(k==='coffee'?0:delay);
       if (k==='coffee'||k==='pod') {p.kind='';return;}

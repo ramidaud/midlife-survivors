@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.29",
-  displayVersion: "V. 2.55.29",
+  version: "2.55.30",
+  displayVersion: "V. 2.55.30",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 447,
+  build: 448,
   changelog: [
+    {
+      ver: "V. 2.55.30", date: "Dec 19, 2026", title: "Paper Cuts", where: "3D office",
+      teaser: "You can hear the Bills getting paid.",
+      highlights: ["Coffee splashes, hits land and Bills tear. Damage briefly quiets the office. Switch off Combat audio in Settings for the classic mix."]
+    },
     {
       ver: "V. 2.55.29", date: "Dec 19, 2026", title: "One Last Stamp", where: "3D office",
       teaser: "He looked up from your paperwork.",

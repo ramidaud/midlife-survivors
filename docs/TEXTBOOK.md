@@ -2756,3 +2756,15 @@ The shared animation mixer blends carry tracks into authored actions. The select
 ## 2026-12-18 · Office review · 2.55.20 (Codex)
 
 Use ?villains=old for the tinted fallback and ?ring=0 to isolate the marker. For a mixed late swarm, use ?diag=1&spot=busy and sample age 62. The opening swarm alone cannot expose all seven draws.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+### Hearing damage through a crowd
+
+| When Artie loses health | What you hear |
+| --- | --- |
+| Immediately | A low thud and a short grunt if the last one has had time to rest |
+| After 12 ms | The music and routine effects reach 48% gain |
+| After 290 ms | The original mix is back |
+
+This brief dip is called ducking. Test it by listening for a second hit with your eyes closed. A shield or a dodge should never sound like lost health.

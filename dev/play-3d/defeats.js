@@ -1,5 +1,5 @@
 // Bill's mix from dev/defeats. Keep four draws, including simultaneous payoffs.
-window.createDefeats = function(room) {
+window.createDefeats = function(room,prefs) {
   const {scene, P, col}=room;
   // Grown look is the default (Dec 15, Rami). ?react=old shows the previous look.
   const reactions=room.reactions=new URLSearchParams(location.search).get('react')!=='old'
@@ -223,15 +223,15 @@ window.createDefeats = function(room) {
     const t = new T.CanvasTexture(c); t.anisotropy = 4; return t;
   }
 
-  // ---------------------------------------------------------------- sound (made on the fly, no files)
+  // ---------------------------------------------------------------- sound and combat mixer
   // Group simultaneous hits into one chord and one short rising run.
   // Keep the voice count bounded even when 50 gems reach Artie together.
   let ac, noise, lastPop=-10, lastGem=-10, streak=0, note=0;
   // Step 7. Muting the bus also silences already scheduled rings.
-  let muted=false,bus;
+  let muted=false,bus,combat;
   function sound(on) {
     muted=!on;
-    if (!on) hush();
+    if (!on) {hush();combat?.reset();}
     if (on) audioInit();
     if (bus) bus.gain.value=on?1:0;
   }
@@ -242,6 +242,7 @@ window.createDefeats = function(room) {
     if (!ac) {
       ac = new AC();
       bus=ac.createGain(); bus.connect(ac.destination);
+      combat=createCombatAudio(ac,bus,prefs);
       noise = ac.createBuffer(1, Math.ceil(ac.sampleRate*.09), ac.sampleRate);
       const d=noise.getChannelData(0);
       for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
@@ -253,7 +254,7 @@ window.createDefeats = function(room) {
     gain.gain.setValueAtTime(0,t);
     gain.gain.linearRampToValueAtTime(peak,t+.003);
     gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    node.connect(gain).connect(bus);
+    node.connect(gain).connect(combat.room);
     node.start(t);node.stop(t+duration);
   }
   function tone(t,from,to,volume,duration,type='sine') {
@@ -290,7 +291,7 @@ window.createDefeats = function(room) {
   // Pops and gems wait for the music's next sixteenth note (never more than ~130 ms); no music, no wait.
   const onBeat=(name,t)=>window.Beat?Beat.when(name,t):t;
   function pop(count) {
-    if (!ac) return;
+    if (!ac || combat.tear(count)) return;
     const now0=ac.currentTime, t=onBeat('pop',now0);
     if (t==null) return; // that note already has enough pops on it
     streak=now0-lastPop<mix.streak ? Math.min(6,streak+1) : 0;
@@ -491,7 +492,7 @@ window.createDefeats = function(room) {
       .then(b=>{clips[url]=b;go(b);}).catch(()=>{});
     return true;
   }
-  const api={get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
+  const api={get combat(){return combat;},get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
     get voice(){return {from:clipFrom,until:clipUntil};},   // step 5: when a Dad Joke is being spoken, so the music can dip
     leave,pickup,promote,sound,ring, fragment, bossBurst, audioInit, pop, ding, defeat, finish, clip, hush, whoomp, tick(dt) {
     uTime.value = now += dt;

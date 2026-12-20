@@ -123,7 +123,7 @@
   const bills=[], gems=[];
   const rig=createHeroRig(scene); rig.use(game,heroSlug3D(HEROES_3D[heroPick],params));
   hero.who=HEROES_3D[heroPick].id;
-  const effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
+  const effects=createDefeats(room,prefs), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
   const power=createPowerFX(room,rig,prefs,params); // Dec 15: PTO slow-mo waves, Energy Drink glow
   const fresh={...hero};
@@ -586,6 +586,7 @@
     const before=hero.hp;
     if (!test) hero.hp=Math.max(0,hero.hp-Math.max(1,run.damage(b)-(hero.armor||0)));
     hero.mercy=player.mercy/1000;
+    if (hero.hp<before) effects.combat?.hurt();
     lab?.damage(b,hero,bosses.boss,camera,before);
     extras.interrupt();
     hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;style.hit();
@@ -676,7 +677,7 @@
       }
       const step=dt*gem.speed/pixels;
       if (!g.flight && d>Math.max(step,player.size/(2*pixels))) {g.x+=dx*step/d;g.z+=dz*step/d;continue;}
-      effects.ding();
+      if (!effects.combat?.collect(!!g.coin)) effects.ding();
       if(g.coin)run.ledger.collect(g.coin,run.age);
       else if (!test && !preview){
         hero.xpFrac+=g.value*hero.xpMult*(hero.treat?.xp||1)*(hero.checkedOff>0?OFFICE_ERRANDS.payoff.xp:1); // errand CHECKED OFF
@@ -824,7 +825,7 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset();lounge.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset();lounge.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.combat?.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.

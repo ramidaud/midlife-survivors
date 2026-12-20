@@ -1212,3 +1212,9 @@ Open dev/play-3d/?nostats=1&save=fresh&title=0&intro=0&zoom=close&tilt=0&studio=
 ## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
 
 Studio 32 sources in studio/office21/release32.nosync. Test dev/play-3d/?studio=review&age=44.82&title=0&gates=open&save=fresh&nostats=1&tilt=0. Add &cast=29 for the old version. Model quality follows the tier when first loaded.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+Play dev/play-3d/?nostats=1&save=fresh&compare=1 and punch in. F or the button beside Pause changes mixes. The button names the active mix. Settings has the same switch on all visits. Local launcher in studio/office-play-review/Play Combat Audio.command. The Mac preview uses the pinned Three r128 locally.
+
+Branch codex/office-combat-audio. No changes to combat balance. Use node dev/play-3d/tools/check-combat-audio.cjs for the clock, mute, fallback and crowd checks. Physical phone listening remains open.

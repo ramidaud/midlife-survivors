@@ -1,6 +1,6 @@
 // Step 7. The office owns simulation. This layer owns navigation and presentation.
 function shiftPreferences(params,meta) {
-  const prefs={sound:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+  const prefs={sound:true,combat:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
     lefty:false,stick:'zone',tilt:true,music:'songs'};
   Object.assign(prefs,meta.settings3d);
   if (params.has('tilt')) prefs.tilt=params.get('tilt')!=='0';
@@ -167,7 +167,18 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function closeCart(){
     const c=cartCfg;cartCfg=null;show('run');c?.onClose?.();
   }
+  // The comparison button only appears on listening visits. Settings works in every run.
+  const compare=$('#compare-mix');
+  compare.hidden=params.get('compare')!=='1';
+  function flipMix(){
+    prefs.combat=!prefs.combat;
+    effects.combat?.reset();
+    save('combat');
+    if(state==='run')stage.focus({preventScroll:true});
+  }
   function settings(){
+    compare.textContent=prefs.combat?'NEW MIX':'CLASSIC';
+    compare.setAttribute('aria-pressed',String(prefs.combat));
     document.body.classList.toggle('calm',prefs.motion);
     screen.classList.toggle('lefty',prefs.lefty);
     screen.classList.toggle('fixed',prefs.stick==='fixed');
@@ -377,6 +388,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     }
     if(b===reroll&&hero.rerolls>0){hero.rerolls--;return promote(deck,true);}
     if(b.dataset.go)return navigate(b.dataset.go);
+    if(b===compare||b.dataset.toggle==='combat')return flipMix();
     if(b.dataset.toggle){
       const k=b.dataset.toggle;prefs[k]=!prefs[k];
       if(k==='sound')effects.sound(prefs.sound);
@@ -456,6 +468,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d','i','j','k','l'].includes(k)){keys.add(k);e.preventDefault();}
       if(k==='c'&&!e.repeat)toggleCamera();
+      if(k==='f'&&!compare.hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)flipMix();
       return;
     }
     screen.classList.add('nav');

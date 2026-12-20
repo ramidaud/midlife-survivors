@@ -643,3 +643,8 @@ Performance Review joins reception. New Boss and Holiday Party still need stagin
 ## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
 
 Performance Review has his new model. Your New Boss is next in the bullpen.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+- [x] Add a new combat mix to the 3D Office, with a classic switch for comparison.
+- [ ] Listen on a physical phone and check that the damage cue is clear during crowded waves.

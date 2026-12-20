@@ -886,3 +886,7 @@ Conga Coworker wears a red diamond-pattern sweater and a striped party hat. The 
 ## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
 
 At reception the evaluator stamps two forms, checks the player and re-inks the stamp. At 45 he leaves it behind and vaults into the existing charge attack.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+The new 3D mix gives Coffee a splash, impacts a tap and groups of defeated enemies a paper tear. Gems climb the current scale. Coins have a separate chime. Losing health briefly quiets the room and triggers an immediate thud. The vocal reaction rests for 2.6 seconds between takes. Sound controls everything. Combat audio selects the new or classic mix.

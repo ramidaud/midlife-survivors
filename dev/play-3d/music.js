@@ -66,7 +66,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params}){
   }
   function tick(){
     const c=ctx();if(!c)return;
-    if(!master){master=c.createGain();master.connect(effects.bus||c.destination);}
+    if(!master){master=c.createGain();master.connect(effects.combat?.room||effects.bus||c.destination);}
     const want=desired();
     load('s_levelUp');
     if(want)load(want);

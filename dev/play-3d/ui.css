@@ -99,6 +99,14 @@ h2{margin:var(--ms-space-2) 0 var(--ms-space-3);font:var(--ms-display-s) var(--m
 .slots{display:flex;gap:var(--ms-space-1);margin-top:var(--ms-space-2)}
 .slot{width:var(--ms-title);height:var(--ms-title);border-radius:var(--ms-radius-s);background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-border);position:relative}
 .hud-right{display:flex;align-items:center;gap:var(--ms-space-2)}
+#compare-mix{padding-inline:var(--ms-space-2)}
+#compare-mix[aria-pressed="true"]{border-color:var(--ms-ok);color:var(--ms-ok)}
+@media(max-width:599px){
+ .hud-right:has(#compare-mix:not([hidden])){display:grid;grid-template-columns:auto auto;justify-items:end}
+ #compare-mix{grid-column:1}
+ .hud-right:has(#compare-mix:not([hidden])) .round{grid-row:1;grid-column:2}
+ .hud-right:has(#compare-mix:not([hidden])) #mini{grid-column:1 / -1}
+}
 .round{width:var(--ms-touch);height:var(--ms-touch);border-radius:50%;background:var(--ms-plate);border:var(--ms-border-w) solid var(--ms-border)}
 .headline{display:flex;gap:var(--ms-space-3);align-items:center;margin-top:var(--ms-space-3);padding:var(--ms-space-2) var(--ms-space-3);background:var(--ms-plate);
   border:var(--ms-border-w) solid var(--ms-danger);border-radius:var(--ms-radius-m);animation:drop var(--ms-base) var(--ms-ease) both}
@@ -192,6 +200,9 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 .card small{font-size:var(--ms-body-s);color:var(--ms-text-quiet)}
 .card.sel{border-width:var(--ms-border-w);box-shadow:inset 0 0 0 var(--ms-border-w) var(--ms-accent)}
 #settings .sheet,#pause .sheet{min-height:0;flex-shrink:1}
+#settings .sheet{display:flex;flex-direction:column;overflow:hidden}
+#settings .options{min-height:0;overflow:auto;overscroll-behavior:contain}
+#settings .actions{flex-shrink:0}
 .sheet .actions{position:sticky;bottom:0;background:var(--ms-surface);padding-block:var(--ms-space-1)}
 #tools,#meter{position:absolute;z-index:var(--ms-z-dev);left:calc(var(--sl) + var(--ms-space-2));bottom:calc(var(--sb) + var(--ms-space-2));background:var(--ms-plate);padding:var(--ms-space-1);font-size:var(--ms-body-s);max-width:calc(100% - var(--sl) - var(--sr) - var(--ms-space-4))}
 #tools button{padding:var(--ms-space-1)}

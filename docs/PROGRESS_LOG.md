@@ -3256,3 +3256,10 @@ Build 444 adds the lobby staging, Phone and High models and combat poses for Per
 ## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
 
 The Tripo actor replaces the lobby stand-in. Phone and High share the grip, facial controls and 12 fps desk loop. Existing boss schedule and office waves are unchanged.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+- Added coffee, impact, paper and pickup cues. HP loss gets a separate foreground sound and a brief dip in the music and effects.
+- Added a combat switch to Settings and an optional live comparison button. The local playtest uses fresh data and skips stats.
+- All 14 Office checks passed. Recorded and listened to Chrome output from a staged encounter. Tested keyboard, emulated touch, a simulated gamepad, phone and tablet in both orientations and desktop.
+- With Office Band and 300 enemies, 45 sampled frames had median 40 calls and 1.4 ms JS at 390 × 844, 45 calls and 1.5 ms JS at 1280 × 800. A real phone still needs a listening pass.

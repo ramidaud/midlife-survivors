@@ -1068,3 +1068,7 @@ A wheel fused to its fender will pull the body apart when it turns. On the mower
 ## 2026-12-19 · One Last Stamp · 2.55.29 build 447 (Codex)
 
 Remove detached geometry over the knuckles before fitting the grip. Check the thumb against the full shape of the handle from behind as well as from the game camera.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+Ducking means lowering background audio for a moment to make an important sound easier to hear. A hit lowers the room to 48% gain in 12 milliseconds. It recovers by 290 milliseconds. The thud plays immediately, even between beats.
