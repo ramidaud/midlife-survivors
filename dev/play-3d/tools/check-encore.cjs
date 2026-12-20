@@ -10,7 +10,8 @@ const notes=[],rings=[],bits=[],stamps=[];
 const param=()=>({setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(v){this.v=v;}});
 const ac={state:'running',currentTime:0,createGain:()=>({gain:param(),connect(){}}),
   createOscillator:()=>({frequency:param(),connect(g){return g;},stop(){},start(t){notes.push([t,this.frequency.v]);}})};
-const effects={ac,combat:{room:{},stamp(t){stamps.push(t);}},fragment(){}};
+const heard=[];
+const effects={ac,combat:{room:{},weapon(k,t){heard.push([k,t]);return true;},stamp(t){stamps.push(t);}},fragment(){}};
 const prefs={sound:true,motion:false,combat:true},hero={clock:1,interval:650,damage:1},bosses={};
 let deck;
 const encore=createOfficeEncore({hero,bosses,prefs,effects,getDeck:()=>deck,
@@ -68,12 +69,21 @@ for(const [i,key] of weapons.entries()){
   deck.redeem(card);play();
   assert.equal(notes.length,15,'no double redemption');
   for(let j=0;j<300;j++)encore.impact(key,1,2);
-  assert.equal(notes.length,17,'one chord for a volley');
+  assert.equal(heard.length,i+1,'one sound per volley');
+  assert.equal(heard.at(-1)[0],key);
   effects.voice={until:ac.currentTime+4};play();play();encore.impact(key,1,2);
-  assert.equal(notes.length,17,'voice has priority');
+  assert.equal(heard.length,i+1,'voice has priority');
   effects.voice=null;
 }
 assert.equal(evos.size,UPGRADES.filter(c=>c.isEvolution).length);
+encore.reset();
+deck=createDeck({interval:650,damage:1},new URLSearchParams({give:'extraShot,darkRoast,goodSleep,evoColdBrew,phones:3,cardigan,evoDnd,podcast:3,evoBingeMode'}));
+heard.length=0;
+for(let j=0;j<200;j++)for(const k of ['coffee','phones','pod'])encore.impact(k,1,2);
+assert.deepEqual(heard.map(h=>h[0]),['coffee','phones'],'a shield can cut through a volley, capped at two');
+play();
+encore.impact('pod',1,2);
+assert.equal(heard.at(-1)[0],'podcast');
 encore.reset();
 notes.length=0;
 bosses.active='performanceReview';

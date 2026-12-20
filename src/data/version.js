@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.36",
-  displayVersion: "V. 2.55.36",
+  version: "2.55.37",
+  displayVersion: "V. 2.55.37",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 454,
+  build: 455,
   changelog: [
+    {
+      ver: "V. 2.55.37", date: "Dec 19, 2026", title: "Every Hit Has a Sound", where: "3D office",
+      teaser: "Even the spreadsheet gets a solo.",
+      highlights: ["Hear all 13 evolved impacts across three six-weapon tests. Click a starred weapon to hear it up close. Follow coffee spray, chain lightning and attack boundaries through the crowd."]
+    },
     {
       ver: "V. 2.55.36", date: "Dec 19, 2026", title: "The Band Follows the Fight", where: "3D office",
       teaser: "The band knows when the boss walks in.",

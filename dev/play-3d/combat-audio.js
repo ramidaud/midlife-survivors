@@ -107,6 +107,22 @@ window.createCombatAudio = function(ac, output, prefs) {
     lastHurt=t;
   }
 
+  const impacts=createWeaponImpacts(ac);
+  let previewUntil=0;
+  function weapon(key,t,preview=false){
+    if(!enabled()||!Object.hasOwn(impacts,key))return false;
+    if(preview){
+      t=ac.currentTime;
+      if(t<previewUntil-.31)return false;
+      previewUntil=t+.41;
+      const g=room.gain;
+      g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);
+      g.linearRampToValueAtTime(.23,t+.012);
+      g.setValueAtTime(.23,t+.25);g.linearRampToValueAtTime(1,previewUntil);
+    }else if(t<previewUntil)return false;
+    play(impacts[key],preview?output:room,t,preview?.34:.195,1);
+    return true;
+  }
   function shot() {
     if (!enabled()) return;
     const t=book('shoot',.13);
@@ -171,7 +187,72 @@ window.createCombatAudio = function(ac, output, prefs) {
     room.gain.cancelScheduledValues(t);
     room.gain.setValueAtTime(1,t);
     for (const key in next) {delete next[key];delete last[key];}
-    lastHurt=previousGem=-Infinity;
+    lastHurt=previousGem=-Infinity;previewUntil=0;
   }
-  return {room,hurt,shot,impact,stamp,tear,collect,reset};
+  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset};
+};
+
+// Small mono one-shots, built once per audio context. The body, attack and
+// movement of each sound are separate so each reads even under the same chord.
+window.createWeaponImpacts=function(ac){
+  const sr=24000,tau=2*Math.PI,kit={};
+  let seed=455;
+  function strike(key,events){
+    const length=Math.max(...events.map(([at,len])=>at+len));
+    const buffer=ac.createBuffer(1,Math.ceil(length*sr),sr),d=buffer.getChannelData(0);
+    for(const [at,len,from,to,gain,type='tone'] of events){
+      let phase=0,low=0;
+      for(let i=0,n=Math.floor(len*sr),start=Math.floor(at*sr);i<n;i++){
+        const f=i/n,t=i/sr;
+        // An exponential pitch glide, or a moving cutoff for a rustle.
+        const hz=from*(to/from)**(f*(2-f));
+        phase+=tau*hz/sr;
+        let x;
+        if(type==='air'){
+          seed=(1664525*seed+1013904223)>>>0;
+          low+=Math.min(.95,tau*hz/sr)*(seed/2147483648-1-low);
+          x=low;
+        }else if(type==='glass')x=Math.sin(phase)+.42*Math.sin(phase*2.71)+.2*Math.sin(phase*4.13);
+        else if(type==='reed')x=Math.tanh(2.8*Math.sin(phase+.45*Math.sin(phase*2)));
+        else if(type==='spring')x=Math.sin(phase+2.6*Math.sin(phase*.49)*(1-f));
+        else x=Math.sin(phase);
+        const envelope=Math.min(1,t/.0015)*(1-f)**2*Math.exp(-2*f);
+        d[start+i]+=x*gain*envelope;
+      }
+    }
+    let peak=.001,power=0;
+    for(const x of d){peak=Math.max(peak,Math.abs(x));power+=x*x;}
+    // Match energy across durations, retaining headroom for the initial click.
+    const scale=Math.min(.88/peak,Math.sqrt(.006*sr/power));
+    for(let i=0;i<d.length;i++)d[i]*=scale;
+    kit[key]=buffer;
+  }
+  // [start, duration, start Hz, end Hz, amplitude, texture]
+  strike('coffee',[ // liquid slap, two rising bubbles
+    [0,.087,2700,350,.6,'air'],[0,.126,196,510,.68],[.036,.102,350,880,.4],[.072,.103,550,1130,.26]]);
+  strike('dadJoke',[ // rimshot and a short, sandy cymbal
+    [0,.084,310,155,.8],[0,.076,6100,1500,.64,'air'],[.052,.081,425,301,.47,'spring'],[.092,.21,6900,5200,.47,'air']]);
+  strike('wordNo',[ // rubber stamp and handle rebound
+    [0,.18,142,52,1],[0,.059,2800,260,.84,'air'],[.012,.095,216,114,.48,'reed'],[.095,.066,304,180,.4]]);
+  strike('remote',[ // button click and channel lock
+    [0,.034,4200,1700,.64,'air'],[0,.081,1319,660,.38,'reed'],[.062,.109,880,880,.44,'reed']]);
+  strike('spreadsheet',[ // mechanical key and adding-machine ratchet
+    [0,.054,1610,485,.45,'glass'],[0,.06,5000,310,.62,'air'],[.033,.044,920,517,.55,'glass'],[.066,.07,544,322,.5,'glass']]);
+  strike('podcast',[ // compressed bass hit and tape echo
+    [0,.21,239,92,.84,'spring'],[.069,.145,239,100,.51,'spring'],[.139,.14,239,104,.24,'spring']]);
+  strike('replyAll',[ // send swoosh and ascending mail notification
+    [0,.119,490,4900,.82,'air'],[.013,.124,660,660,.52],[.075,.174,988,988,.42,'glass']]);
+  strike('casserole',[ // ceramic dish and bubbling sauce
+    [0,.198,481,434,.58,'glass'],[.024,.093,126,204,.6],[.076,.105,179,341,.51],[.116,.078,242,361,.32]]);
+  strike('phones',[ // sealed cushion pop, low filtered tail
+    [0,.078,1980,190,.39,'air'],[0,.187,628,93,.72],[.03,.213,147,73,.59]]);
+  strike('chair',[ // heavy castors skipping over floor seams
+    [0,.095,180,64,.92,'reed'],[.038,.071,940,417,.43,'spring'],[.081,.109,146,75,.68,'reed'],[.14,.084,152,67,.46]]);
+  strike('ooo',[ // two descending, airy chimes
+    [0,.237,784,784,.47],[0,.153,1569,1568,.23],[.106,.25,523,523,.43],[.106,.19,1050,1047,.19]]);
+  strike('sticky',[ // peel and snap
+    [0,.106,4800,6500,.8,'air'],[.017,.099,561,170,.55,'spring'],[.067,.072,3120,370,.82,'air'],[.067,.082,320,140,.61]]);
+  strike('thermo',[ // ice fracture and three glass shards
+    [0,.111,6300,2600,.66,'air'],[0,.22,1319,1319,.36,'glass'],[.036,.24,1760,1760,.29,'glass'],[.076,.24,2217,2217,.19,'glass']]);
+  return kit;
 };

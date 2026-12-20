@@ -51,5 +51,19 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
   mix.impact('cell');mix.impact('cell');
   assert.equal(started.length,n+3);
   assert.equal(started.at(-1).t,ctx.currentTime);
+  const voices=createWeaponImpacts(ctx), signatures=new Set();
+  assert.equal(Object.keys(voices).length,13);
+  for(const [key,b] of Object.entries(voices)){
+    const data=b.getChannelData(0);
+    assert.ok(data.every(x=>Number.isFinite(x)&&Math.abs(x)<=.9));
+    signatures.add(Buffer.from(data.buffer).toString('base64'));
+    ctx.currentTime+=.45;
+    assert.equal(mix.weapon(key,0,true),true);
+    assert.equal(started.at(-1).t,ctx.currentTime);
+    assert.equal(mix.weapon(key,ctx.currentTime+.03),false);
+  }
+  assert.equal(signatures.size,13);
+  prefs.sound=false;
+  assert.equal(mix.weapon('coffee',0,true),false);
   console.log('Combat audio passed: timing, crowd caps, mute, classic, damage priority and reset.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

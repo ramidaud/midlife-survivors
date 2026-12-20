@@ -35,14 +35,15 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       return p;
     }
   }
-  // look: which hit spark to show (the loadout weapons borrow the existing ones).
+  // Additional weapons draw their own contact shapes and share a base sound until evolved.
   function hit(b,kind,damage,dx,dz,look=kind) {
     if (b.isBoss && b.offscreen) return;
     if (h.crit && Math.random()<h.crit) damage*=2;
     if (room.reactions) room.reactions.hit(b,dx,dz);
-    fx.hit(look,b.x,b.z,dx,dz);
+    if(kind!==look)more.contact(kind,b.x,b.z,dx,dz);
+    else fx.hit(kind,b.x,b.z,dx,dz);
     const peak=effects.encore?.impact(kind,b.x,b.z);
-    effects.combat?.impact(look,peak);
+    if(peak!=='evolved')effects.combat?.impact(look,peak);
     b.flash=mix.flash;
     if (h.checkedOff>0) damage*=OFFICE_ERRANDS.payoff.damage; // errand CHECKED OFF
     if (h.treat?.damage) damage*=h.treat.damage; // intern treat (FOOD COMA POWER)
@@ -95,7 +96,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if (brew<=0 && target) {
       launch('coffee',aim);
       if(h.coldBrew){launch('coffee',aim-.22);launch('coffee',aim+.22);}
-      fx.fire('coffee'); effects.combat?.shot();
+      fx.fire('coffee',0,aim); effects.combat?.shot();
       brew=Math.max(-dt,brew)+Math.round(h.interval*h.cd)/1000;
     }
     if (h.remote && (remote-=dt)<=0) {
@@ -161,7 +162,8 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     const wall=walls.length && wallAt(p.x,p.z,radius/pixels);
     if (wall && !(p.wallUntil>now)) {
       fx.hit(k,p.x,p.z,-p.dx,-p.dz);
-      effects.combat?.impact('remote');
+      const peak=effects.encore?.impact(k,p.x,p.z);
+      if(peak!=='evolved')effects.combat?.impact(k,peak);
       strike(wall,damage);
       p.wallUntil=now+(k==='coffee'?0:delay);
       if (k==='coffee'||k==='pod') {p.kind='';return;}

@@ -1254,3 +1254,9 @@ The reference was harachan's Paradise. All sounds in after-hours.mp3 are origina
 Branch codex/office-adaptive-band follows 5c60cf74. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&v=454. Scratch, evolve and cash in. The display names the automatic selection. The earlier manual links still work. The regular Settings row cycles Auto, Original and four fixed songs. A saved manual choice wins.
 
 Changes stay in 3D except shared music data and version. No new files to fetch. All 17 Node checks passed. Desktop Chrome played the six-weapon opening through All-Hands, and a separate no-save run with a weakened Performance Review reached Coffee Break. Checked the complete Settings cycle. Review the new damage knock, XP and Spam Likely cue in a crowded room before publishing.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+Branch codex/office-weapon-feedback follows d1747ecd. Start dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&v=455. Swap office for field or support. Scratch, take EVOLVE and cash in. Click a starred weapon during combat to preview it. All three tests remain local and isolated. No new downloadable assets. The 13 buffers are synthesized once per Web Audio context. The comparison in studio/office-play-review/Office Band - 13 Evolved Impacts.wav plays each twice.
+
+The firing and contact pass reuses the existing sprite sheets. No weapon stats or collision radii changed. Desktop Chrome triggered all 13 sounds both manually and through live hits across the three loadouts. Checked at 1280 and 1024 wide. A hardware phone check is still open.

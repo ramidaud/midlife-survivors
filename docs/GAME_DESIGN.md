@@ -924,3 +924,9 @@ After Hours starts the optional two-song rehearsal. Bass pickups, short electric
 Auto starts with Mandatory Fun. After eight active seconds, shifts at age 50 or above use After Hours. A boss or a tracked swarm takes priority with Quarterly Apocalypse. When clear, the first 16 active seconds after a boss win belong to Existential Coffee Break. Song changes start on the next bar with a one-beat blend, shortened to a sixteenth for danger. Enemy leads and weapon music stay live.
 
 HP loss plays an immediate knock with low end. Consecutive impacts use less volume and dip the room less. XP plays short in-key piano notes, coins keep their recorded sound and grouped calls lead with one double ring.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+Each evolved weapon has its own short impact. Boss warnings, voices and upgrade phrases have priority. The same weapon rests at least 640 ms between accents. A second slot lets an infrequent contact get through during heavy fire. Clicks on evolved weapon icons in a soundcheck briefly dip the room and play the same sound without causing damage.
+
+The cup flashes at launch. Coffee drops track the simulation every frame. Directional splashes and short stains mark contact. Chained emails travel along a visible link between the targets. Pulse attacks use thin area boundaries. Healthy Boundaries keeps red ink on the stamp with teal on the friendly perimeter.

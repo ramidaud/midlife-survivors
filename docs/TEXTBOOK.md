@@ -2818,3 +2818,7 @@ Add `&set=afterhours` to either six-weapon soundcheck. In this comparison only, 
 ## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
 
 Choose Auto in Settings under Office Band. Use `&set=auto` with either no-save six-weapon soundcheck to start at age 59.4. The first change happens roughly ten seconds into play. All-Hands arrives around 27 seconds. Finish the fight to hear the post-boss break.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+In a six-weapon soundcheck, click a starred icon to hear that evolved weapon over a momentarily quieter band. The office set covers Cold Brew, Pun Storm, Smart TV, Pivot Table, Binge Mode and Company-Wide Memo. The field set adds Potluck, Do Not Disturb, Executive Swivel, Wall of Post-its and Polar Vortex. The support set adds Healthy Boundaries and Sabbatical.

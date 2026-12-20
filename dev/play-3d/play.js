@@ -7,10 +7,12 @@
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
-    ['office','field'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+    ['office','field','support'].includes(params.get('soundcheck'))&&params.get('soundcheck');
   if(soundcheck){
     const office=soundcheck==='office';
-    params.set('give',office?
+    params.set('give',soundcheck==='support'?
+      'darkRoast:2,extraShot:2,wordNo:3,ooo:3,remote:3,replyAll:3,sticky:3,lumbar,comfyShoes,bifocals,fitnessTracker,goodSleep,readingGlasses,evoColdBrew,evoBoundaries,evoSmartTv,evoMemo,evoPostItWall':
+      office?
       'darkRoast:2,extraShot:2,remote:3,spreadsheet:3,podcast:3,dadJoke:3,replyAll:3,goodSleep,readingGlasses,comfyShoes,bifocals,lumbar:2,evoSmartTv,evoPivotTable,evoBingeMode,evoMemo,evoPunStorm':
       'darkRoast:2,extraShot:2,casserole:3,phones:3,chair:3,sticky:3,thermo:3,mealPrep,cardigan,comfyShoes,fitnessTracker,multivitamin,goodSleep,evoDnd,evoSwivel,evoPotluck,evoPostItWall,evoColdBrew');
     $('#hpread span').textContent='HP ↻';

@@ -471,6 +471,14 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 .watch-fight #hud:has(#bossbar:not([hidden])) #feature{display:none}
 
 /* Evolution cards keep the original weapon icon. A star replaces the rank. */
+#hud .slots button.slot{min-width:0;min-height:0;touch-action:manipulation}
+#hud .slots button.slot:is(:hover,:focus-visible){background:var(--ms-accent)}
+#audition{position:absolute;top:calc(100% + var(--ms-space-1));left:0;background:var(--ms-plate);border-radius:var(--ms-radius-s);padding:var(--ms-space-2);color:var(--ms-paper);font:700 var(--ms-body-s) var(--ms-font-read);white-space:nowrap}
+.age-block:has(#audition:not([hidden])){position:relative}
+@media(min-width:1024px) and (min-height:500px){
+  #hud .slots button.slot{width:clamp(28px,calc(8vw - 55px),var(--ms-touch));height:auto;aspect-ratio:1;padding:var(--ms-space-1)}
+  #hud:has(.slots button) #todo{max-width:min(42%,28rem)}
+}
 .slot.evolved,.slot.evolved small{color:var(--ms-bg);background:var(--ms-paper);border-color:var(--ms-accent)}
 .card.evolution,#payout .evolution{border-color:var(--ms-accent);color:var(--ms-paper)}
 .card.evolution svg,.card.evolution small,#payout .evolution small{color:var(--ms-accent)}

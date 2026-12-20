@@ -134,22 +134,23 @@ window.createOfficeEncore=function({hero,bosses,power,bits,effects,prefs,getDeck
     phrase.after=t+(Beat.info()?.step||.125)*.55;
     if(phrase.i===phrase.notes.length)phrase=null;
   }
-  // Short answers from evolved weapons. At most one every 210 ms
-  // across the loadout, with windups, voice lines and upgrade music first.
+  // Reserve one extra voice for a rare hit when a fast weapon owns the beat.
+  // Keep the same precedence for boss warnings, voices and upgrade music.
   const answered=new Map();
-  let nextAnswer=0;
+  let nextAnswer=0,nextAccent=0;
   function impact(kind,x,z){
     const k=alias[kind]||kind;
     if(!solos[k]||!getDeck().maxed(k))return false;
     const now=effects.ac?.currentTime;
-    if(!call&&!phrase&&prefs.combat&&now>=nextAnswer&&now>=(answered.get(k)||0)&&
-       getDeck().evolved?.(k)&&audible()&&!(effects.voice?.until>now)){
+    const evolved=getDeck().evolved?.(k),last=answered.get(k)??-Infinity;
+    const accent=now<nextAnswer;
+    if(evolved&&!call&&!phrase&&prefs.combat&&now-last>=.64&&
+       (!accent||(now>=nextAccent&&now-last>=1.6))&&audible()&&!(effects.voice?.until>now)){
       const t=Beat.when('evolvedHit',now);
-      if(t!=null){
-        const notes=solos[k][1];
-        pluck(t,notes[1],.049,.155,1.08);
-        pluck(t,notes[3],.024,.18,1,'sine');
-        nextAnswer=t+.21;answered.set(k,t+1.15);
+      if(t!=null&&effects.combat.weapon(k,t)){
+        if(accent)nextAccent=t+.38;
+        else nextAnswer=t+.125;
+        answered.set(k,t);
       }
     }
     if(!prefs.motion&&hero.clock>=lastHit+.14){
@@ -160,10 +161,10 @@ window.createOfficeEncore=function({hero,bosses,power,bits,effects,prefs,getDeck
         bits.emit('ribbon',x,.48,z,2*Math.cos(a),1.5,2*Math.sin(a),a);
       }
     }
-    return true;
+    return evolved?'evolved':true;
   }
   function reset(){
-    pending.clear();answered.clear();nextAnswer=0;phrase=null;call='';guard=open=false;
+    pending.clear();answered.clear();nextAnswer=nextAccent=0;phrase=null;call='';guard=open=false;
     previous=index=lastHit=-1;duck=0;
   }
   return {tick,impact,upgrade,reset,get warning(){return !!call;},

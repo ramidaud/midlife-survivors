@@ -106,15 +106,17 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
   }
   function slots(){
     const {levels,passives}=deck?.loadout()||{levels:{coffee:1},passives:[]};
-    function slot(k,name,path){
+    function slot(k,name,path,listen=false){
       const peak=deck?.maxed(k),evo=deck?.evolved(k),lv=levels[k]||1;
       const label=name+' · '+(evo?evo+' evolved':'Level '+lv+(peak?' · Max rank reached':''));
+      if(listen&&evo)return '<button class="slot evolved" data-weapon="'+k+'" aria-label="Hear '+evo+'" title="Hear '+evo+'">'+icon(path)+'<small>★</small></button>';
       return '<span class="slot'+(evo?' evolved':peak?' peak':'')+'" data-weapon="'+k+'" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+(evo?'★':lv)+'</small></span>';
     }
-    const active=weapons.filter(([k])=>k==='coffee'||hero[k]).map(args=>slot(...args)).join('');
+    const owned=weapons.filter(([k])=>k==='coffee'||hero[k]);
+    const active=owned.map(args=>slot(...args)).join('');
     const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');
-    $('.slots').innerHTML=active;
-    const recipes=weapons.filter(([k])=>k==='coffee'||hero[k]).map(([k,name,path])=>{
+    $('.slots').innerHTML=soundcheck?owned.map(args=>slot(...args,true)).join(''):active;
+    const recipes=owned.map(([k,name,path])=>{
       const info=deck?.recipe(k);
       return info?'<li>'+icon(path)+'<span><b>'+name+'</b> · '+info+'</span></li>':'';
     }).join('');
@@ -418,6 +420,18 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(b.getAttribute('aria-disabled')==='true')return;
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
+    }
+    if(soundcheck&&state==='run'&&b.dataset.weapon){
+      const key=b.dataset.weapon;
+      if(deck?.evolved(key)&&effects.combat?.weapon(key,0,true)){
+        const output=$('#audition');
+        output.textContent=deck.evolved(key);
+        output.hidden=false;
+        clearTimeout(output.timer);
+        output.timer=setTimeout(()=>{output.hidden=true;},1150);
+        if(!prefs.motion)b.animate([{transform:'scale(.87)'},{transform:'scale(1)'}],{duration:180});
+      }
+      return;
     }
     if(b.id==='share-run')return shareRun();
     if(b.id==='save-quit'){

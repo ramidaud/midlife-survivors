@@ -66,7 +66,9 @@ window.createWeaponFX=function(room,rig,h,effects) {
     ctx.save(); ctx.translate(128+256*(i%4),128+256*Math.floor(i/4));
     ctx.lineJoin=ctx.lineCap='round';
     if (i<6) {
-      ctx.beginPath(); ctx.arc(0,0,110,0,tau); stroke(dark,17); stroke(palette[i],12);
+      if(i===joke)ctx.setLineDash([14,15]);
+      ctx.beginPath(); ctx.arc(0,0,110,0,tau); stroke(dark,15); stroke(palette[i],9);
+      ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(0,0,111,3.5,5.2); stroke(paper,4);
     } else if (i===ha||i===word) {
       ctx.font='100px Silkscreen'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -140,7 +142,9 @@ window.createWeaponFX=function(room,rig,h,effects) {
   }
   // One reserved word per pulse, independent of the number of contacts.
   const big=[{t:1,id:joke},{t:1,id:no}];
-  function fire(kind,radius) {
+  let fired=-1,direction=0;
+  function fire(kind,radius,aim) {
+    if(kind==='coffee'){fired=time;direction=aim;}
     const id=ids[kind];
     if (grown && grown.fire(kind,radius) && kind!=='no') return;
     if (!radius) return emit(id,0,0,0,.49,.13);
@@ -167,9 +171,13 @@ window.createWeaponFX=function(room,rig,h,effects) {
   function blast(b) {
     if (b.t>=.32) return;
     const t=Math.min(1,b.t/.23),d=2.22*b.r*(1-(1-t)**3);
-    if (t<1) {
-      sprite(b.id,b.x,.12,b.z,d,0,.76*(1-t*t),true);
-      if(b.id===no&&!document.body.classList.contains('calm')){
+    const calm=document.body.classList.contains('calm');
+    if (t<1&&!(grown&&b.id===no)) {
+      // A fixed dotted boundary shows the actual reach as the inner wave moves.
+      sprite(b.id,b.x,.065,b.z,2.23*b.r,0,.8*(1-t*t),true);
+      if(calm)return;
+      sprite(b.id,b.x,.12,b.z,d,0,.42*(1-t),true);
+      if(b.id===no){
         // Transparent rim above the floor mark leaves attack lanes readable.
         sprite(no,b.x,.78,b.z,d*.78,0,.42*(1-t*t));
       }
@@ -178,6 +186,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
         sprite(star,b.x+Math.cos(a)*d*.41,.52,b.z+Math.sin(a)*d*.41,.19*(1-t),a);
       }
     }
+    if(grown&&b.id===no)return;
     sprite(b.id===joke?ha:word,b.x,1.93+b.t*.76,b.z,.68,0,Math.min(1,(.32-b.t)*7));
   }
   let cold=true;
@@ -193,6 +202,12 @@ window.createWeaponFX=function(room,rig,h,effects) {
     mug.getWorldPosition(hand);
     // Lift the firing spark towards the lens so it clears the cup rim.
     hand.addScaledVector(dummy.position.setFromMatrixColumn(camera.matrixWorld,2),.32);
+    const calm=document.body.classList.contains('calm');
+    if(!calm&&time-fired<.095){
+      const t=(time-fired)/.095,dx=Math.sin(direction),dz=Math.cos(direction);
+      const a=Math.atan2((dx-dz)*.643,dx+dz);
+      sprite(star,hand.x+dx*.15,hand.y+.04,hand.z+dz*.15,.45+.23*t,a,1-t,false,.33);
+    }
     for (let i=0;i<pool.length;i++) {
       const p=pool[i],t=p.t;
       if (t>=p.life) continue;
@@ -225,10 +240,11 @@ window.createWeaponFX=function(room,rig,h,effects) {
         const size=h.smartTv?1.4:1;
         remote(p.x,y,p.z,14*t,.37*Math.sin(8*t),size,size);
         const d=p.back?1:-1;
-        sprite(tv,p.x+d*p.dx*.21,y,p.z+d*p.dz*.21,.31,0,.65);
+        if(!calm)for(let j=1;j<=(h.smartTv?3:1);j++)
+          sprite(tv,p.x+d*p.dx*.23*j,y,p.z+d*p.dz*.23*j,.31-j*.024,a,.73-.16*j,false,.45-.06*j);
       } else if (k==='pod') {
-        for (let j=2;j>=0;j--) sprite(wave,p.x-j*p.dx*.28,y,p.z-j*p.dz*.28,
-          .76+.045*Math.sin(20*t)-.16*j,a,1-.34*j);
+        for (let j=calm?0:2;j>=0;j--) sprite(wave,p.x-j*p.dx*.28,y,p.z-j*p.dz*.28,
+          (h.bingeMode?.87:.72)+.045*Math.sin(20*t)-.17*j,a,1-.34*j);
       } else {
         const stretch=.06*Math.sin(t*23);
         drop(p.x,y,p.z,a,0,1.06+stretch,1-stretch);

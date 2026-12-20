@@ -1098,3 +1098,7 @@ A pickup leads into a beat. Here the bass plays a note just below the next chord
 ## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
 
 Two clocks serve different purposes. Run seconds decide how much of the post-boss break is left. The audio clock decides when the next bar starts. Opening a card stops the countdown while the band keeps playing quietly.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+Around 1:05 in the local Deep Rock gameplay and sound review, a straight beam, branching electricity and a dotted perimeter can be followed at once. Shape communicates what each attack does even under overlapping effects. In our game, follow the drop from the cup, then look for a splash where it connects. A clear origin and endpoint help a player tell which weapon hit.

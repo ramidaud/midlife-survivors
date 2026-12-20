@@ -12,7 +12,7 @@
 window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   const T=THREE, {scene,camera}=room, tau=Math.PI*2, px=OFFICE.pixels;
   // ---------------------------------------------------------------- the painted sheet
-  const SAUCE=0,BOWL=1,BUBBLE=2,CHAIR=3,MAIL=4,AWAY=5,NOTE=6,FLAKE=7,FROST=8,POP=9,STEAM=10,ZAP=11,NOTE2=12;
+  const SAUCE=0,BOWL=1,BUBBLE=2,CHAIR=3,MAIL=4,AWAY=5,NOTE=6,FLAKE=7,FROST=8,POP=9,STEAM=10,ZAP=11,NOTE2=12,EDGE=13,SKID=14;
   const sheet=document.createElement('canvas'), g=sheet.getContext('2d');
   sheet.width=sheet.height=1024;
   const ink='#10142a', paper='#fff0cf', orange='#ef9347', russet='#b5543c', teal='#3e7775',
@@ -92,6 +92,14 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     ()=>{ // NOTE2: a note that is holding a Bill
       g.rotate(.1);g.beginPath();g.rect(-80,-80,160,160);stroke(ink,16);fill(orange);
       g.beginPath();g.rect(-80,-80,160,34);fill(russet);
+    },
+    ()=>{ // Friendly blast perimeter with a dark keyline on bright flooring.
+      g.setLineDash([18,14]);circle(116);stroke(ink,10);stroke(butter,6);
+    },
+    ()=>{
+      for(const y of [-42,42]){
+        g.beginPath();g.moveTo(-106,y);g.lineTo(93,y);stroke(ink,19);stroke(paper,8);
+      }
     }
   ];
   paint.forEach((p,i)=>{g.save();g.translate(128+256*(i%4),128+256*Math.floor(i/4));p();g.restore();});
@@ -111,13 +119,13 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   mesh.name='More Weapons FX'; mesh.frustumCulled=false; mesh.count=0; mesh.renderOrder=11;
   scene.add(mesh);
   const mat=new T.Matrix4(), rot=new T.Matrix4(), scl=new T.Vector3();
-  function sprite(id,x,y,z,size,a=0,alpha=1,floor=false) {
+  function sprite(id,x,y,z,size,a=0,alpha=1,floor=false,height=size) {
     const i=mesh.count;
     if (i>=capacity || alpha<=0) return;
     tile.setXYZ(i,id%4,3-Math.floor(id/4),alpha);
     if (floor) mat.makeRotationX(-Math.PI/2); else mat.makeRotationFromQuaternion(camera.quaternion);
     if (a) mat.multiply(rot.makeRotationZ(a));
-    mat.scale(scl.set(size,size,1)); mat.setPosition(x,y,z);
+    mat.scale(scl.set(size,height,1)); mat.setPosition(x,y,z);
     mesh.setMatrixAt(i,mat); mesh.count++;
   }
 
@@ -146,7 +154,21 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   let cas=0, chair=0, reply=0, sticky=0, thermo=0, phonesWait=0, heal=0, zapAt=0, blastAt=0, time=0;
   function blast(id,r,x=h.x,z=h.z){const b=blasts[blastAt++%blasts.length];b.id=id;b.x=x;b.z=z;b.r=r;b.t=0;}
   function zap(x,z,x2,z2,delay){const p=zaps[zapAt++%zaps.length];p.x=x;p.z=z;p.x2=x2;p.z2=z2;p.t=-delay;}
+  // One brief material response per target group. Keep these in the same atlas.
+  const prints={casserole:STEAM,phones:BUBBLE,chair:SKID,replyAll:ZAP,ooo:AWAY,sticky:NOTE,thermo:FLAKE};
+  const contacts=Array.from({length:28},()=>({end:0}));
+  const nextPrint={};
+  let printAt=0;
+  function contact(kind,x,z,dx,dz){
+    if(time<(nextPrint[kind]||0))return;
+    nextPrint[kind]=time+.065;
+    const p=contacts[printAt++%contacts.length];
+    p.id=prints[kind];p.x=x;p.z=z;p.end=time+.19;
+    p.a=p.id===SKID?Math.atan2((dx-dz)*.643,dx+dz):0;
+  }
   function reset(){
+    for(const p of contacts)p.end=0;
+    for(const k in nextPrint)nextPrint[k]=0;
     for (const list of [bowls,chairs,notes]) for (const o of list) o.on=false;
     for (const z of zaps) z.t=1; for (const b of blasts) b.t=1;
     cas=1.6; chair=.9; reply=.6; sticky=.4; thermo=2.4; phonesWait=0; heal=0; time=0;
@@ -248,7 +270,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     if (h.ooo) near(h.x,h.z,h.oooRadius/px,(b,dx,dz)=>{
       // A slow field makes contact only on entry, never once per frame.
       if(burn)hit(b,'ooo',1,0,0,'no');
-      else if(!(b.slowT>0&&b.slowBorn===b.born)&&effects.encore?.impact('ooo',b.x,b.z))
+      else if(!(b.slowT>0&&b.slowBorn===b.born)&&effects.encore?.impact('ooo',b.x,b.z)===true)
         effects.combat?.impact('ooo',true);
       b.slow=boss(b)?Math.max(h.oooSlow,.8):h.oooSlow;b.slowBorn=b.born;b.slowT=.12;
     });
@@ -296,6 +318,8 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     if(h.dnd&&!spentShield)spentShield=true;
     else {spentShield=false;h.phonesReady=false;phonesWait=h.phonesMs*h.cd/1000;}
     const r=h.phonesPopRadius/px; blast(BUBBLE,r);
+    // A ranged attack may pop the shield with no enemy inside its blast.
+    if(h.dnd)effects.encore?.impact('phones',h.x,h.z);
     near(h.x,h.z,r,(b,dx,dz)=>hit(b,'phones',h.phonesPopDamage,dx,dz,'no'));
     return true;
   }
@@ -304,16 +328,18 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     for (const o of bowls) {
       if (!o.on) continue;
       const f=Math.min(1,o.age*6), fade=Math.min(1,(o.life-o.age)*2);
-      sprite(SAUCE,o.x,.03,o.z,2*h.casRadius/px*f,o.age*.3,.9*fade,true);
+      sprite(SAUCE,o.x,.03,o.z,2.08*h.casRadius/px,o.age*.3,.9*fade,true);
+      if(h.potluck)sprite(EDGE,o.x,.042,o.z,2.11*h.casRadius/px,0,.55*fade,true);
       sprite(BOWL,o.x,.32,o.z,.62*f,0,fade);
       const s=(time*1.3+o.x)%1;
       sprite(STEAM,o.x+.08*Math.sin(time*3+o.z),.6+s*.5,o.z,.3+s*.25,0,(1-s)*.7*fade);
     }
-    if (h.ooo) sprite(AWAY,h.x,.04,h.z,2*h.oooRadius/px,time*.15,.85,true);
+    if (h.ooo) sprite(AWAY,h.x,.04,h.z,2.12*h.oooRadius/px,time*.15,.85,true);
     for (const n of notes) {
       if (!n.on) continue;
       const fade=n.armed<0?Math.min(1,(noteLife-n.age)*2):1;
       const pulse=n.armed<0?1:1+.12*Math.sin(time*24);
+      if(n.armed>=0)sprite(EDGE,n.x,.026,n.z,2.11*popR*(h.postItWall?1.4:1),0,.64*fade,true);
       sprite(n.armed<0?NOTE:NOTE2,n.x,.035,n.z,.42*pulse*Math.min(1,n.age*8),n.a,fade,true);
     }
     const calm=document.body.classList.contains('calm');
@@ -329,23 +355,35 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if (z.t<0||z.t>=1) continue;
       const a=1-z.t;
       if (z.x!==z.x2||z.z!==z.z2) {
-        const ang=Math.atan2(-(z.z2-z.z)*.6,(z.x2-z.x)+(z.z2-z.z)*.3);
-        for (let k=1;k<=3;k++) sprite(ZAP,z.x+(z.x2-z.x)*k/4,.8,z.z+(z.z2-z.z)*k/4,.4,ang,a);
-        sprite(MAIL,z.x2,1.08+(calm?0:.32*z.t),z.z2,.82,0,a);
+        const dx=z.x2-z.x,dz=z.z2-z.z;
+        // Map the two ends of the painted bolt to the actual world contacts.
+        const ang=Math.atan2(-dz,dx),travel=calm?1:Math.min(1,z.t*4);
+        sprite(ZAP,z.x+dx*.5,.84,z.z+dz*.5,Math.hypot(dx,dz)*1.23,ang,a,true,.42);
+        sprite(MAIL,z.x+dx*travel,1.04,z.z+dz*travel,.54,0,a);
       }
     }
     for (const b of blasts) {
       if (b.t>=1) continue;
-      const t=b.t, d=2*b.r*(1-(1-t)**3);
+      const t=b.t, d=2.17*b.r*(calm?1:1-(1-t)**3);
+      if(b.id===POP)sprite(EDGE,b.x,.04,b.z,2.11*b.r,0,.76*(1-t),true);
+      if(b.id===FROST&&!calm)for(let i=0;i<6;i++){
+        const a=i*tau/6;
+        sprite(FLAKE,b.x+Math.cos(a)*b.r,.23,b.z+Math.sin(a)*b.r,.4,a,1-t);
+      }
       sprite(b.id,b.x,b.id===POP?.5:.08,b.z,b.id===POP?.6*(b.r/popR)*(1+t):d,0,1-t*t,b.id!==POP);
     }
     for (const b of bills) {
       if (b.dying||!(b.hold>0&&b.holdBorn===b.born)) continue;
       if (b.holdKind==='frost') sprite(FLAKE,b.x,1.15*b.size,b.z,.32,time*2,Math.min(1,b.hold*3));
     }
+    if(!calm)for(const p of contacts){
+      if(p.end<=time)continue;
+      const f=(p.end-time)/.19;
+      sprite(p.id,p.x,.94+.33*(1-f),p.z,.32+.2*(1-f),p.a,.87*f);
+    }
     tile.needsUpdate=true;
     mesh.visible=mesh.count>0;
     if (mesh.visible) mesh.instanceMatrix.needsUpdate=true;
   }
-  return {tick,draw,reset,absorb};
+  return {tick,draw,reset,absorb,contact};
 };

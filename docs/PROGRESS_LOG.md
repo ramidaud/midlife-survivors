@@ -3298,3 +3298,9 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Made Auto the default 3D Office Band arrangement for players without a saved selection. Uses live swarm and boss state plus active run time. Crossfades on a shared bar line without resetting the clock.
 - Replaced the repeated damage voice with three short synthesized knocks, softened pickup chains and shortened overlapping phone warnings. The 2D recordings are intact.
 - Tested play, manual selection, return to Auto, boss removal, mute, pause, swarm duration and timing. Recorded the local desktop mix.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+- Replaced the shared evolved hit chord with 13 distinct sounds and tested both individual preview buttons and live contacts in the office, field and support loadouts. Added a reserved second sound for infrequent hits.
+- Drew the coffee trail at the simulation position. Added cup flashes, directional splashes, connected mail links, area perimeters and material-specific contact shapes. Kept the existing instanced drawing batches.
+- Ran all 17 Node checks and recorded desktop runs with movement through the crowd.

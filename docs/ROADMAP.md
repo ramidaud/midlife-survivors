@@ -678,3 +678,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Use Quarterly Apocalypse at the peak of combat. Give each of the other three tracks a place in a regular shift.
 - [x] Replace the repeated grunt and reduce ringing over the music.
 - [ ] Listen for the first Spam Likely warning when several phones rush at once.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+- [x] Give all 13 evolved weapons their own impact and expose each one in a playable six-weapon test.
+- [x] Clarify the coffee trajectory, area edges and chain paths in 3D.
+- [ ] Check how much the densest enemies obscure hit locations in the moving crowd.
