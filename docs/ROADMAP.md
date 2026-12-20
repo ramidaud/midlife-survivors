@@ -690,3 +690,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Give each of the 13 weapons a distinct hit response and finishing effect in the 3D office.
 - [x] Compare individual effects against a moving crowd with the same weapon buttons and sounds.
 - [ ] Check busy waves on a physical phone, especially when several enemies break apart together.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+- [x] Give every 3D office boss its own visual and musical finish, including the Gold Watch clock-out.
+- [x] Make the six finales playable in one short local rehearsal.
+- [ ] Check thermal load and frame pacing on a real phone with several weapons and a boss defeat together.

@@ -6,12 +6,13 @@
 // it), contact damage and the gift card drop (loot.drop) all treat it like the 2D game does.
 // Models: Meshy + Blender by Codex, approved by Rami on Dec 15 (Phone and High GLBs, baked clips).
 window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve,params,
-  getQuality,view,visible,test,hurt=()=>false}) {
+  getQuality,view,visible,test,prefs,showcase=false,hurt=()=>false}) {
   const T=THREE, B=OFFICE.bosses, {pixels}=OFFICE, S=Math.SQRT1_2, $=s=>document.querySelector(s);
+  const finale=createOfficeFinales({room,effects,prefs,getQuality});
   const off=!!test || params.get('diag')==='1' || params.get('bosses')==='0';
   // Dev switch: ?boss=performanceReview (or any built id) arrives 3 s in; ?boss=all runs them back to back.
   const ask=params.get('boss');
-  const forced=ask==='all' ? B.built.slice() : B.built.includes(ask) ? [ask] : null;
+  const forced=ask==='all'||(showcase&&!ask) ? B.built.slice() : B.built.includes(ask) ? [ask] : null;
   const bar=$('#bossbar'), name=bar && bar.querySelector('b'), fill=bar && bar.querySelector('i');
   const lines=window.BOSS_ATTACKS||{}; // 2D pep talks, crash line and bonk words (src/data/bosses.js)
   let beaten=[], boss=null, downAt=-Infinity, slowUntil=0;
@@ -236,7 +237,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
       }
       const visit=(studio==='reorg'&&k==='theReorg')||(studio==='hands'&&k==='allHands');
       if (k) {load(k);if(!visit||run.seconds>=11.5)preview(k);}
-      return k && run.seconds>=Math.max(visit?(studio==='hands'?11.95:13.65):3,downAt+3) ? k : null;
+      return k && run.seconds>=Math.max(visit?(studio==='hands'?11.95:13.65):3,downAt+(showcase?1.15:3)) ? k : null;
     }
     for (const k of B.built) {
       if (beaten.includes(k)) continue;
@@ -259,6 +260,12 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   function place(b) {
     const {camera,bounds}=room, {cx,cz}=view(), el=OFFICE.view.elevation*Math.PI/180;
     const sin=Math.sin(el), cos=Math.cos(el), pad=-.65;
+    if(showcase)for(const u of [2.7,-2.7,2.25,-2.25,1.95,-1.95]){
+      for(const v of [0,-.85,.75,1.32,-1.32]){
+        b.x=hero.x+(u-v)*S;b.z=hero.z+(u+v)*S;
+        if(room.free(b.x,b.z,.54)&&crowd.reachable(b,.3))return true;
+      }
+    }
     for (let n=0;n<160;n++) {
       let u=Math.random()*2-1, v=Math.random()*2-1;
       if (n<120) {
@@ -291,7 +298,10 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
       if (far<0) return;
       b=bills[far]; bills[far]=bills[bills.length-1]; bills.pop();
     }
-    if (!(rig.review&&review.depart(b)) && !(kind==="theReorg"&&planning?.depart(b)) && !(kind==='allHands'&&conference?.depart(b)) && !(kind==='goldWatch'&&timepiece?.depart(b)) && !place(b)) {reserve.push(b); return;}
+    const entered=!showcase&&((rig.review&&review.depart(b))||
+      (kind==='theReorg'&&planning?.depart(b))||(kind==='allHands'&&conference?.depart(b))||
+      (kind==='goldWatch'&&timepiece?.depart(b)));
+    if(!entered&&!place(b)){reserve.push(b);return;}
     if(rig.review)review.commit();
     if(rig.mechanical)timepiece.commit();
     if(kind==='allHands')conference?.commit(rig);
@@ -427,16 +437,23 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     if(k && (k!=='performanceReview'||signed!==false) && (k!=='goldWatch'||wake!==false) && (k!=='theReorg'||ready!==false) && (k!=='allHands'||speech!==false))spawn(k);
     if (!boss) return;
     const {b,rig}=boss;
+    // The isolated six-weapon rehearsal also works hands-free. Let a
+    // weapon finish the boss, with a timed fallback for missed volleys.
+    if(showcase&&!b.dying&&!b.unbeatable){
+      const age=run.seconds-b.born;
+      if(age>2.65)b.hp=Math.min(b.hp,1);
+      if(age>3.55){b.hp=0;effects.defeat(b,b.hitKind);}
+    }
     if (b.dying) {
       if (!boss.downDone) { // the defeat beat: a short slow-mo, the crumple, then the gift card
         boss.downDone=true; lane.mesh.visible=false;
         slowUntil=performance.now()+B.slowMo.seconds*1000;
         papers.length=0;
         play(rig,'Defeat',.1,B.finale);
-        effects.whoomp();
         achieve('bossKill',{kind:boss.kind});
         router.alarm({badge:'BOSS DOWN',text:B.pressure[boss.kind]?.shout||'TIME IS UP!'},run.seconds,true);
-        effects.bossBurst(b.x,b.z);
+        bar.classList.add('finishing');
+        name.textContent=boss.D.name.toUpperCase();
         if (boss.style && boss.style.down) boss.style.down();
       }
     } else {
@@ -474,7 +491,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
         const axis=new T.Vector3(0,bone.name.startsWith('Arm')?-1:1,0);
         bone.quaternion.slerp(new T.Quaternion().setFromUnitVectors(axis,direction),weight);
       }
-      if(b.t>1.25&&!boss.burst){boss.burst=true;effects.bossBurst(b.x,b.z);}
+      finale.step(b,rig,b.t);
     }
     const frac=boss.style && boss.style.bar!=null ? boss.style.bar : b.hp/b.hpMax; // the Watch shows time left, not health
     fill.style.transform='scaleX('+Math.max(0,Math.min(1,frac)).toFixed(3)+')';
@@ -484,19 +501,20 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   // results screen while this returns true (about 2.4 s), so the moment gets its beat.
   function clockOut(dt) {
     if (!boss || !boss.style || !boss.style.clockOut) return false;
+    bar.classList.add('finishing');
     return boss.style.clockOut(dt);
   }
   // Called by play.js when the boss's slot is recycled (its defeat finished).
   function finish(b) {
     if (!boss || boss.b!==b) return;
     beaten.push(boss.kind);
-    if (boss.D.attack.drop) loot.spawn(boss.D.attack.drop,b.x+.7,b.z-.7);
-    room.reactions?.finish(b,1,true);
-    effects.bossBurst(b.x,b.z,true);
+    if (!showcase&&boss.D.attack.drop) loot.spawn(boss.D.attack.drop,b.x+.7,b.z-.7);
+    if(showcase)b.bonusPaid=true;
     clear();
     downAt=run.seconds;
   }
   function clear() {
+    finale.clear();
     if (boss && boss.style && boss.style.end) boss.style.end();
     arrow.hidden=true;papers.length=0;
     if (boss) {
@@ -507,7 +525,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     b_reset();
   }
   function b_reset() {
-    bar.hidden=true; bar.classList.remove('low');
+    bar.hidden=true; bar.classList.remove('low','finishing');
     run.setHold(null);
   }
   // Saves (step 11): bosses already beaten stay beaten after resume. A boss you were fighting comes back.
@@ -531,7 +549,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     beaten=[]; downAt=-Infinity; slowUntil=0;
   }
   // What a boss style (boss-party.js, boss-reorg.js) gets to work with.
-  const ctx={T,B,room,loader,hero,bills,reserve,run,crowd,effects,loot,router,lines,pixels,params,achieve,
+  const ctx={T,B,room,loader,finale,hero,bills,reserve,run,crowd,effects,loot,router,lines,pixels,params,achieve,
     blockers,blocked,baseFree,view,visible,scaling,play,walk,turn,showLane,hideLane,hurt,prop,conference,timepiece,ageOf,late,
     get boss(){return boss;}};
   run.attachBosses({save,restore,reset});
@@ -549,3 +567,388 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     },
     get style(){return boss ? boss.style : null;}, get blockers(){return blockers.length;}};
 };
+
+// Reusable office finale stage. The prop builders work in metres, with +X
+// across the screen, Y up and +Z towards the player. Nothing collides here.
+function createOfficeFinales({room,effects,prefs,getQuality}){
+  const T=THREE,tau=Math.PI*2,S=Math.SQRT1_2;
+  const shows={
+    // style, time of break, accent, secondary, light
+    performanceReview:[0,1.02,0xe44438,0xffbc61,0xffefcd],
+    newBoss:[1,1.12,0x498cff,0x27efee,0xdbffff],
+    holidayParty:[2,1.19,0xff396f,0xffd84a,0x4ff6d5],
+    theReorg:[3,1.15,0x17bdb5,0xf8b558,0xffefd5],
+    allHands:[4,1.24,0x7762ff,0x47ddff,0xff7ca7],
+    goldWatch:[5,1.67,0xffac25,0xffdf84,0xffffed]
+  };
+  const stage=new T.Group();
+  stage.name='Boss finale';stage.visible=false;stage.rotation.y=-Math.PI/4;
+  room.scene.add(stage);
+  const timing={value:0},mode={value:0},strength={value:1};
+  const colors=[new T.Color(),new T.Color(),new T.Color()];
+  const shared={age:timing,style:mode,palette:{value:colors},force:strength};
+  const glsl=`
+    uniform float age,style,force;
+    uniform vec3 palette[3];
+    const float TAU=6.2831853;
+    mat2 rot(float v){float s=sin(v),c=cos(v);return mat2(c,s,-s,c);}`;
+  // One draw for a dense burst of foils, material scraps and hot trails.
+  // The particles begin on the posed model, then the GPU integrates their
+  // trajectories from birth time. No per-frame spawning or sorting.
+  const limit=768;
+  const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));
+  const seeds=new T.InstancedBufferAttribute(new Float32Array(limit*4),4);
+  const origins=new T.InstancedBufferAttribute(new Float32Array(limit*3),3);
+  geo.setAttribute('initial',seeds);geo.setAttribute('shell',origins);
+  let noise=4567;
+  const random=()=> (noise=noise*16807%2147483647)/2147483647;
+  for(let i=0;i<limit;i++)seeds.setXYZW(i,random(),random(),random(),i%8);
+  const sparks=new T.Mesh(geo,new T.ShaderMaterial({
+    uniforms:shared,transparent:true,side:T.DoubleSide,depthWrite:false,
+    vertexShader:glsl+`
+      attribute vec4 initial;
+      attribute vec3 shell;
+      varying vec2 st;
+      varying vec3 shade;
+      varying float trail,alpha;
+      void main(){
+        float a=initial.x*TAU,r=initial.y,q=initial.z,k=initial.w;
+        trail=step(4.5,k);
+        float t=age-(style==5.?.08:.22)*r*r;
+        float life=mix(1.1+.72*q,.32+.4*q,trail);
+        if(style==2. && trail==0.)life+=.36;
+        float f=t/life;
+        if(f<0.||f>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+        vec3 p=shell;
+        vec3 v=vec3(cos(a),.29+sin(a),sin(1.7*a+q*7.)*.8)*(2.+5.*q);
+        float g=8.7;
+        if(style==0.){v.y=1.+r*5.;v.x*=1.33;p.y*=.4;}
+        if(style==1.){v.y=(q-.44)*5.;v.x=sign(cos(a))*(3.+6.*r);g=4.;}
+        if(style==2.){v.y=1.7+4.25*q;v.x*=.94;g=7.3;}
+        if(style==3.){v.x=mod(k,3.)*3.2-3.2+cos(a);v.y=1.+r*4.;g=11.;}
+        if(style==4.){v.x*=1.16;v.y=sin(a)*6.;v.z*=.28;}
+        if(style==5.){
+          a=floor(initial.x*12.)*TAU/12.+(q-.5)*.15;
+          v=vec3(cos(a),sin(a),-.38*sin(a))*(1.9+6.2*r);g=2.9;
+        }
+        v*=force;
+        float travel=(1.-exp(-2.2*t))*.455;
+        p.xz+=v.xz*travel;
+        float landing=(v.y+sqrt(v.y*v.y+4.*g*max(.01,p.y)))/(2.*g);
+        float bounce=max(0.,t-landing);
+        p.y=t<landing?p.y+t*(v.y-g*t):.048+max(0.,bounce*(1.76-7.*bounce));
+        float flutter=(a*2.+t*(8.+r*13.))*force;
+        if(style==2.&&trail==0.)p.x+=.14*sin(flutter);
+        vec4 eye=modelViewMatrix*vec4(p,1.);
+        st=uv*2.-1.;
+        vec2 v2=(modelViewMatrix*vec4(v.x,v.y-2.*g*t,v.z,0.)).xy;
+        float angle=atan(v2.y,v2.x+.0001);
+        float w=.042+.099*r;
+        vec2 size=vec2(w,w*(.48+.46*q));
+        if(style==0.)size*=vec2(1.26,1.54);
+        if(style==1.)size=vec2(w*.78);
+        if(style==2.&&k<2.)size*=vec2(2.35,.53);
+        if(style==4.)size=vec2(1.43*w,w);
+        size.y*=.22+.78*abs(cos(flutter));
+        if(trail>.5)size=vec2((.24+.68*r)*(1.-f),.025+.042*q);
+        eye.xy+=rot(trail>.5?angle:flutter)*(position.xy*size)*(1.-smoothstep(.64,1.,f));
+        shade=k<1.5?palette[0]:k<3.5?palette[1]:palette[2];
+        if(style==2.&&k==3.)shade=vec3(.54,.25,1.);
+        if(style==0.&&k<4.)shade=vec3(1.,.91,.72);
+        if(trail<.5)shade*=.67+.39*abs(sin(flutter));
+        shade+=.48*exp(-8.*t)+.46*pow(abs(cos(flutter)),24.);
+        alpha=(1.-smoothstep(.66,1.,f))*(trail>.5?.84:1.);
+        gl_Position=projectionMatrix*eye;
+      }`,
+    fragmentShader:glsl+`
+      varying vec2 st;
+      varying vec3 shade;
+      varying float trail,alpha;
+      void main(){
+        vec3 c=shade;
+        float opacity=alpha;
+        if(trail>.5){
+          opacity*=exp(-abs(st.y)*3.)*(1.-st.x*st.x);
+          c+=.73*exp(-abs(st.y)*9.);
+        }else if(style==0.||style==3.){
+          if(st.y>.53)c*=palette[0];
+          else if(abs(st.x)<.68&&fract(st.y*2.35)<.25)c*=.54;
+        }else if(style==5.){
+          opacity*=1.-smoothstep(.37,.91,abs(st.x)+abs(st.y));
+        }
+        gl_FragColor=vec4(c,opacity);
+      }`
+  }));
+  sparks.frustumCulled=false;sparks.renderOrder=17;stage.add(sparks);
+  const vec=new T.Vector3();
+  function sample(rig,b){
+    const tier=getQuality()==='high'?limit:288;
+    geo.instanceCount=prefs.motion?42:tier;
+    const available=rig.meshes.filter(m=>m.geometry?.attributes.position&&m.visible);
+    const total=available.reduce((n,m)=>n+m.geometry.attributes.position.count,0);
+    rig.root.updateMatrixWorld(true);
+    for(let i=0;i<geo.instanceCount;i++){
+      let n=Math.floor(seeds.getY(i)*total);
+      vec.set(0,1,0);
+      if(!rig.mechanical)for(const m of available){
+        const attr=m.geometry.attributes.position;
+        if(n>=attr.count){n-=attr.count;continue;}
+        if(m.isSkinnedMesh)m.boneTransform(n,vec);
+        else vec.fromBufferAttribute(attr,n);
+        vec.applyMatrix4(m.matrixWorld);
+        const x=vec.x-b.x,z=vec.z-b.z;
+        vec.set((x+z)*S,Math.max(.09,vec.y),(z-x)*S);
+        break;
+      }
+      origins.setXYZ(i,vec.x,vec.y,vec.z);
+    }
+    origins.needsUpdate=true;
+  }
+  // Two planes share the same clock, a carpet shockwave and a local light.
+  function light(floor){
+    const mat=new T.ShaderMaterial({uniforms:shared,transparent:true,depthWrite:false,
+      blending:floor?T.NormalBlending:T.AdditiveBlending,
+      vertexShader:`varying vec2 st;
+        void main(){st=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:glsl+`
+        varying vec2 st;
+        void main(){
+          float d=length(st),a=atan(st.y,st.x);
+          float t=max(0.,age);
+          float pre=age<0.?smoothstep(-.63,0.,age):0.;
+          float shape=0.;
+          vec3 c=mix(palette[0],palette[1],.5+.48*cos(a*4.));
+          ${floor?`
+            float r=.13+.82*(1.-exp(-3.2*t));
+            float off=abs(d-r);
+            shape=(exp(-off*114.)+.47*exp(-off*22.))*(1.-smoothstep(.09,.85,t));
+            shape+=.48*exp(-d*d*8.)*(pre+exp(-4.*t)*step(0.,age));
+            shape+=.62*exp(-abs(d-.23+.12*pre)*88.)*pre;
+            if(style==5.)shape+=.61*pow(max(0.,cos(a*12.)),16.)*exp(-abs(d-.58)*21.)*smoothstep(-1.5,-.3,age);
+          `:`
+            float pulse=age>=0.?exp(-5.7*t):.35*pre;
+            float beams=pow(abs(cos(a*5.+sin(3.*a))),18.);
+            shape=pulse*(exp(-d*d*7.)+.68*beams*(1.-d)+.69*exp(-abs(st.y)*66.)*(1.-d));
+            c=mix(c,vec3(1.,.96,.82),exp(-d*d*11.));
+          `}
+          float opacity=force*clamp(shape,0.,1.)*(1.-smoothstep(.89,1.,d));
+          ${floor?`
+            float contrast=.58*force*(1.-smoothstep(.24,.97,d))*(1.-smoothstep(.05,.97,age))*smoothstep(-.95,-.34,age);
+            float alpha=opacity+contrast*(1.-opacity);
+            vec3 base=vec3(.047,.032,.11);
+            c=mix(c,vec3(1.,.94,.77),.7*smoothstep(.68,1.14,shape));
+            gl_FragColor=vec4(mix(base,c,opacity/max(.001,alpha)),alpha);
+          `:`gl_FragColor=vec4(c,opacity);`}
+
+        }`});
+    const size=floor?7.7:5.2;
+    const m=new T.Mesh(new T.PlaneGeometry(size,size),mat);
+    m.position.y=floor?.042:.94;m.rotation.x=floor?-Math.PI/2:-.69;
+    m.renderOrder=floor?8:15;stage.add(m);
+    return m;
+  }
+  const wave=light(true),flash=light(false);
+  // Three instanced solids construct the six signature props. No dynamic lights.
+  function pool(geometry,capacity){
+    const m=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({roughness:.38,metalness:.17}),capacity);
+    // r128 sizes instanceColor from count on the first write.
+    m.setColorAt(0,new T.Color(1,1,1));
+    m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    stage.add(m);return m;
+  }
+  // Bevel each edge once. A narrow normal transition catches the office key.
+  const block=new T.BoxGeometry(1,1,1,3,3,3),{position:pos,normal:norm}=block.attributes;
+  for(let i=0;i<pos.count;i++){
+    vec.fromBufferAttribute(pos,i);
+    for(const axis of ['x','y','z'])if(Math.abs(vec[axis])<.48)vec[axis]=Math.sign(vec[axis])*.433;
+    const dx=Math.sign(vec.x)*Math.max(0,Math.abs(vec.x)-.433);
+    const dy=Math.sign(vec.y)*Math.max(0,Math.abs(vec.y)-.433);
+    const dz=Math.sign(vec.z)*Math.max(0,Math.abs(vec.z)-.433);
+    const s=1/Math.hypot(dx,dy,dz);
+    norm.setXYZ(i,s*dx,s*dy,s*dz);
+    pos.setXYZ(i,vec.x+dx*(.067*s-1),vec.y+dy*(.067*s-1),vec.z+dz*(.067*s-1));
+  }
+  const cube=pool(block,128),round=pool(new T.CylinderGeometry(.5,.5,1,24),20);
+  const orb=pool(new T.SphereGeometry(.5,20,12),8),pools=[cube,round,orb];
+  const dummy=new T.Object3D(),color=new T.Color();
+  function part(m,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
+    if(Math.min(w,h,d)<=.001)return;
+    dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,ry,rz);
+    dummy.updateMatrix();m.setMatrixAt(m.count,dummy.matrix);
+    m.setColorAt(m.count++,color.setHex(c).convertSRGBToLinear());
+  }
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  function smooth(x){const f=clamp(x);return f*f*(3-2*f);}
+  const cream=0xffefc6,red=0xf04135,ink=0x182243,gold=0xffb93b,mint=0x24dbbc,blue=0x4ecffe;
+  function props(id,t){
+    for(const m of pools)m.count=0;
+    const a=Math.max(0,t),fade=1-smooth((a-1.23)/.56);
+    const amount=smooth((t+shows[current.kind][1])/.34)*fade;
+    if(id===0){
+      // Enormous lacquered rubber stamp. One hard landing, one short rebound.
+      const k=amount*(1-smooth((a-.28)/.42));
+      const y=.08+2.36*(1-smooth((t+.38)/.38))+.31*Math.max(0,Math.sin(a*12))*Math.exp(-4*a);
+      part(cube,red,0,y,0,2.54*k,.16*k,1.42*k);
+      part(cube,ink,0,y+.14*k,0,2.6*k,.15*k,1.48*k);
+      part(cube,0xa54d2a,0,y+.28*k,0,2.46*k,.19*k,1.32*k);
+      part(cube,gold,0,y+.23*k,0,2.49*k,.034*k,1.36*k);
+      part(cube,0x703725,0,y+.377*k,0,2.25*k,.06*k,1.14*k);
+      part(round,gold,0,y+.42*k,0,.88*k,.13*k,.88*k);
+      part(round,0x932619,0,y+.62*k,0,.47*k,.41*k,.47*k);
+      part(round,gold,0,y+.74*k,0,.53*k,.052*k,.53*k);
+      part(orb,red,0,y+.96*k,0,.82*k,.82*k,.82*k);
+      if(t>=0){
+        for(const s of [-1,1]){
+          part(cube,red,0,.056,.53*s,2.22*fade,.022,.074);
+          part(cube,red,1.1*s,.056,0,.074,.022,1.12*fade);
+        }
+        part(cube,red,-.23,.06,0,.67*fade,.026,.14,0,-.54);
+        part(cube,red,.27,.06,-.11,.88*fade,.026,.14,0,.74);
+      }
+    }else if(id===1){
+      // The quick sync ends in a three-way phone crash.
+      for(let i=0;i<3;i++){
+        const s=i-1,h=1-smooth((a-.56)/.4),k=amount*h;
+        const x=s*(1.3+.34*Math.sin(10*t+i)+2.5*a),y=2.78-.96*s*s+Math.cos(t*13+i)*.18+a*(2.6-7*a);
+        const r=.31*s+6*a;
+        // Each alert is a little handset with a speaker, chat and reply.
+        const panel=(c,u,v,z,w,h,d)=>{
+          const px=u*Math.cos(r)-v*Math.sin(r),py=u*Math.sin(r)+v*Math.cos(r);
+          part(cube,c,x+k*px,y+k*(.873*py+.488*z),.21+k*(.873*z-.488*py),w*k,h*k,d*k,-.51,0,r);
+        };
+        panel(ink,0,0,0,.56,1.02,.103);
+        panel(0x235487,0,0,.057,.47,.815,.024);
+        panel(cream,0,.455,.058,.15,.029,.016);
+        panel(blue,0,-.453,.058,.101,.037,.016);
+        panel(cream,-.046,.19,.085,.32,.158,.018);
+        panel(mint,.047,-.041,.085,.32,.145,.018);
+        panel(blue,.086,-.226,.085,.234,.083,.018);
+        for(let j=-1;j<=1;j++)panel(ink,-.046+.074*j,.19,.101,.034,.04,.017);
+      }
+    }else if(id===2){
+      const k=amount*(1-smooth(a/.16)),y=2.89+.12*Math.cos(6*t);
+      part(orb,ink,0,y,-.46,.81*k,.81*k,.81*k);
+      for(let j=-2;j<=2;j++)for(let i=0;i<12;i++){
+        const u=i*tau/12+t*5,r=.42*k*Math.cos(j*.5);
+        part(cube,[red,mint,cream,gold,blue][(i+2*j+5)%5],r*Math.sin(u),y+.42*k*Math.sin(j*.5),r*Math.cos(u)-.46,
+          .21*k*Math.cos(j*.5),.193*k,.037*k,-j*.5,u);
+      }
+      // Two loose, curling ribbons from the party cannons.
+      if(t>=0)for(let i=0;i<52;i++){
+        const s=i%2?1:-1,f=(i>>1)/26,u=a-f*.39;
+        if(u<=0)continue;
+        const x=s*(.38+u*2.58+.14*Math.sin(18*u)),h=1.07+5.32*u-4.09*u*u;
+        part(cube,s>0?gold:0xff4687,x,h,.4*Math.sin(12*u),.126*fade,.076*fade,.063*fade,0,0,s*(1.09-1.28*u));
+      }
+    }else if(id===3){
+      // Pull the reporting lines taut. The connectors snap first.
+      for(let i=0;i<7;i++){
+        const row=i===0?0:i<3?1:2,slot=i+1-2**row;
+        const x=(slot-(2**row-1)/2)*(3.68/2**row),y=2.91-row*.76;
+        const u=Math.max(0,t-row*.095),turn=(i%2?1:-1)*u*5.6;
+        const h=Math.max(.09,y+u*(1.14-9*u)),k=amount*(1-smooth((u-.72)/.47));
+        if(t<0&&row){
+          const parent=row===1?0:slot<2?-.92:.92;
+          part(cube,cream,x,y+.22,0,.034,.45*amount,.03);
+          part(cube,cream,(parent+x)*.5,y+.43,0,Math.abs(parent-x)*amount,.035,.03);
+          part(cube,cream,parent,y+.62,0,.034,.4*amount,.03);
+        }
+        part(cube,[gold,mint,cream][row],x*(1+.78*u),h,0,.72*k,.39*k,.16*k,-.52,0,turn);
+        if(!u){
+          part(cube,ink,x+.08,h+.096,.052,.32*k,.052*k,.036*k,-.52);
+          part(cube,0x735841,x+.04,h+.025,.098,.24*k,.029*k,.035*k,-.52);
+          part(orb,ink,x-.21,h+.093,.067,.102*k,.103*k,.102*k);
+          part(cube,ink,x-.21,h+.009,.115,.149*k,.061*k,.044*k,-.52);
+        }
+      }
+    }else if(id===4){
+      // The last slide overshoots the target, scatters and falls flat.
+      for(let i=0;i<9;i++){
+        const x=(i-4)*.43,k=amount*(1-smooth((a-.56)/.58));
+        const h=.38+(.14*i+.68*Math.abs(Math.sin(5*t+i)))*amount;
+        const y=Math.max(.1,h/2+a*(4.5+Math.sin(i)*2-10*a));
+        const rot=a*(i-4)*1.88,px=x*(1+1.5*a);
+        part(cube,[mint,blue,0xb891ff,0xff478c][i%4],px,y,-.24,.32*k,h*k,.33*k,0,0,rot);
+        part(cube,cream,px-.5*h*k*Math.sin(rot),y+.5*h*k*Math.cos(rot),-.24,.342*k,.046*k,.356*k,0,0,rot);
+      }
+    }else{
+      // The hands stop first, then the twelve brass indices fly off the dial.
+      const r=1.35+1.95*smooth(a/.65),k=amount*(1-smooth((a-.42)/.27));
+      for(let i=0;i<12;i++){
+        const u=i*tau/12,x=Math.sin(u)*r,y=Math.cos(u)*r;
+        part(cube,i%3?gold:cream,x,1.23+.77*y,-.64*y,(i%3?.07:.14)*k,.35*k,.08*k,-.69,0,-u);
+      }
+      if(t>=0)for(let i=0;i<5;i++){
+        const u=i*tau/5+a*.68,r=.68+2.1*a,x=r*Math.sin(u),y=1.18+.74*r*Math.cos(u),z=-.67*r*Math.cos(u);
+        part(round,gold,x,y,z,.43*k,.11*k,.43*k,.88);
+        part(round,ink,x,y+.05,z+.06,.19*k,.12*k,.19*k,.88);
+        for(let j=0;j<8;j++){
+          const v=j*tau/8+4*a;
+          part(cube,gold,x+.244*k*Math.sin(v),y+.18*k*Math.cos(v),z-.16*k*Math.cos(v),.093*k,.135*k,.074*k,-.69,0,-v);
+        }
+      }
+    }
+    for(const m of pools){
+      m.visible=m.count>0;
+      if(!m.count)continue;
+      m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
+    }
+  }
+  let current=null;
+  function clear(){
+    if(!current)return;
+    const {rig,scale,rotation}=current;
+    rig.root.scale.copy(scale);rig.root.rotation.copy(rotation);
+    for(const m of rig.meshes)m.material.emissive.setScalar(0);
+    stage.visible=false;current=null;
+  }
+  function step(b,rig,elapsed){
+    const [id,at,c0,c1,c2]=shows[b.kind];
+    if(!current){
+      current={kind:b.kind,rig,scale:rig.root.scale.clone(),rotation:rig.root.rotation.clone(),hit:false,resolve:false};
+      colors[0].setHex(c0);colors[1].setHex(c1);colors[2].setHex(c2);
+      stage.visible=true;mode.value=id;
+      effects.hush();
+      if(!prefs.combat)effects.whoomp();
+      effects.combat?.bossCue(b.kind,0);
+    }
+    const root=rig.root,calm=prefs.motion,t=elapsed-at;
+    stage.position.set(b.x,0,b.z);
+    timing.value=t;strength.value=calm?.23:1;
+    if(!current.hit){
+      const k=calm?0:smooth(elapsed/at);
+      root.scale.copy(current.scale);
+      if(id===0){
+        const squish=.77*smooth((t+.15)/.15)*k;
+        root.scale.y*=1-squish;root.scale.x*=1+squish*.74;
+      }else if(id===1){
+        const dash=Math.sin(elapsed*17)*.62*k;
+        root.position.x+=dash;root.position.z+=dash;
+        root.rotation.z=dash*.6;root.scale.x*=1+Math.abs(dash);
+      }else if(id===2){
+        root.rotation.y+=k*tau*1.45;root.position.y+=k*(1.25+.24*Math.sin(elapsed*11));
+      }else if(id===3){
+        root.rotation.z=Math.sin(elapsed*14)*.21*k;
+        root.scale.y*=1+.4*k;root.scale.x*=1-.38*k;
+      }else if(id===4){
+        root.scale.y*=1-.78*k;root.scale.x*=1+.83*k;
+        root.position.y+=.68*k;
+      }
+      for(const m of rig.meshes)m.material.emissive.copy(colors[1]).multiplyScalar((calm?.15:.85)*smooth((t+.32)/.32));
+      if(t>=0){
+        sample(rig,b);
+        current.hit=true;root.visible=false;
+        effects.combat?.bossCue(b.kind,1);
+        if(!calm&&b.finisher&&!b.unbeatable)room.reactions?.finish(b,1,true);
+      }
+    }
+    // The Watch has a shorter clock-out window than a combat defeat.
+    if(!current.resolve&&elapsed>=(id===5?2.04:2.39)){
+      current.resolve=true;effects.combat?.bossCue(b.kind,2);
+    }
+    flash.visible=!calm;wave.visible=t<1.1;sparks.visible=current.hit;
+    if(calm)for(const m of pools)m.visible=false;
+    else props(id,t);
+  }
+  return {step,clear};
+}

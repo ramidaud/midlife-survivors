@@ -546,3 +546,28 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
   #setlist.live-set output{max-width:none;padding:var(--ms-space-2) var(--ms-space-3);color:var(--ms-accent)}
   #setlist:not(.live-set) output{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+
+/* Give the centre of the stage back to the boss during the payoff. */
+#hud:has(#bossbar.finishing) :is(#feature,#area,#hint,#todo,#todo-arrow),
+.finales #hud :is(#area,#feature,#hint,#todo,#todo-arrow){display:none}
+#hud #bossbar.finishing{
+  position:absolute;bottom:calc(var(--sb) + var(--ms-space-3));left:50%;transform:translateX(-50%);
+  width:fit-content;max-width:94%;padding:var(--ms-space-2) var(--ms-space-4);
+  background:var(--ms-plate);border-color:var(--ms-accent);pointer-events:none
+}
+#hud #bossbar.finishing b{color:var(--ms-paper)}
+#bossbar.finishing span{display:none}
+#hud #bossbar.finishing ~ #alarm:not([hidden]){
+  position:absolute;bottom:calc(var(--sb) + var(--ms-space-3) + 3rem);margin:auto;
+  left:0;right:0;max-width:92%;border-color:var(--ms-accent);pointer-events:none
+}
+#hud #bossbar.finishing ~ #alarm b{color:var(--ms-accent)}
+@media(min-width:900px) and (min-height:480px){
+  .finales #hud #bossbar:not(.finishing){position:absolute;top:calc(var(--st) + 5.5rem);width:39%}
+  .finales #hud #bossbar:not(.finishing) ~ #alarm:not([hidden]){
+    position:absolute;bottom:calc(var(--sb) + var(--ms-space-3));left:0;right:0;margin:auto
+  }
+  #hud #bossbar.finishing{bottom:auto;top:calc(var(--st) + 2.1rem);max-width:42%}
+  #hud #bossbar.finishing ~ #alarm:not([hidden]){bottom:calc(var(--sb) + var(--ms-space-3))}
+  #hud:has(#bossbar.finishing) #setlist.live-set{visibility:hidden}
+}

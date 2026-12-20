@@ -270,7 +270,7 @@
   function clockOut(dt) {
     if (ended) return false;
     if (!clock) {
-      clock={t:0,len:Math.max(2.2,(rig.actions['Clock out']?.getClip().duration||2)+.4)};
+      clock={t:0,len:Math.max(2.4,(rig.actions['Clock out']?.getClip().duration||2)+.4)};
       hide(); gears.length=0; gearMesh.visible=false;
       play(rig,'Clock out',.12);
       const V=A.victory;
@@ -279,13 +279,13 @@
       achieve('bossKill',{kind:'goldWatch'});
       if (!hits) achieve('bossKill',{kind:'goldWatchClean'});
       const L=run.ledger; if (L) {L.bonus+=A.killBonusCoins; L.total+=A.killBonusCoins;}
-      effects.bossBurst && effects.bossBurst(b.x,b.z);
       window.goldWatchBeat=true;
     }
     clock.t+=dt;
     if(rig.mechanical)ctx.timepiece.battle(dt,a,clock.t);
     rig.mixer.update(dt);
     rig.root.position.set(b.x,0,b.z);
+    ctx.finale.step(b,rig,clock.t);
     return clock.t<clock.len;
   }
   function end() {

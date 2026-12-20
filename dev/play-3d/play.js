@@ -8,6 +8,11 @@
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
     ['office','field','support'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+  const showcase=soundcheck&&params.get('finales')==='1';
+  if(showcase){
+    params.set('age','40');params.set('zoom','close');
+    document.body.classList.add('finales');
+  }
   if(soundcheck){
     const office=soundcheck==='office';
     params.set('give',soundcheck==='support'?
@@ -176,7 +181,7 @@
     params.get('diag')==='1' ? 'close' :
     ['close','wide'].includes(prefs.camera) ? prefs.camera : (touch || innerWidth<1024 ? 'close' : 'wide');
   // Diagnostic switches (diag.js, ?diag=1). All off in normal play.
-  const D={ratio:0, noEvents:false, blank:false}, empty=new T.Scene();
+  const D={ratio:0, noEvents:false, blank:false, noTilt:!!showcase}, empty=new T.Scene();
   let ui;
   let pickerDetail=false;
   // Studio visit only. Ease back to the selected gameplay lens as soon as the
@@ -231,7 +236,11 @@
     const k=1-Math.exp(-dt/view.follow);
     cx+=(hero.x+S*(side-depth)-cx)*k;
     cz+=(hero.z+S*(side+depth)-cz)*k;
-    const y=body.hero*.44;
+    const targetBoss=showcase&&window.PLAY?.bosses.boss;
+    if(targetBoss){
+      cx+=(targetBoss.x-cx)*.29;cz+=(targetBoss.z-cz)*.29;
+    }
+    const y=targetBoss?1.36:body.hero*.44;
     if(reorgVisit){
       const target=releasing?0:clamp(1-Math.hypot(hero.x-start.x,hero.z-start.z)/1.55,0,1);
       if(focus!==target){
@@ -436,7 +445,7 @@
   run.router.birthday=loot.birthday;
   // Step 13: the office bosses (bosses.js). They borrow a Bill slot, so weapons and the gift card drop just work.
   const bosses=createBosses({studio,room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve:career.achieve,params,test,
-    getQuality:()=>quality,view:()=>({cx,cz}),
+    prefs,showcase,getQuality:()=>quality,view:()=>({cx,cz}),
     // Stage C: a slide or a clock hand hits like a Bill would (same mercy window), with the attack's own damage.
     hurt:(kind,damage,source,reason='boss pattern',area)=>hero.mercy<=0 && ui.running && hurt({kind,source,reason,area,attackDamage:damage}),
     visible(b){
@@ -502,7 +511,7 @@
   // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.
   const bits=createTaskBits(room);
   effects.encore=createOfficeEncore({hero,bosses,power,bits,effects,prefs,getDeck:()=>deck});
-  const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:studio==='review'||!!test||preview||params.get('diag')==='1',
+  const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:showcase||studio==='review'||!!test||preview||params.get('diag')==='1',
     reward(e,prop,P){
       const spot={x:hero.x,z:hero.z,t:mix.gem};
       if(e.reward==='coins')for(const o of [-30,-15,0,15,30])drop(spot,0,1,o);
@@ -558,6 +567,7 @@
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
+    if(showcase)return null;
     if(studio==='review'&&!bosses.active&&!bosses.beaten.includes('performanceReview'))return null;
     if(studio==='watch'&&!bosses.active)return null;
     if((studio==='hands'&&!bosses.active&&!bosses.beaten.includes('allHands'))||(studio==='reorg'&& !bosses.active&&!bosses.beaten.includes('theReorg')))return null;
@@ -662,14 +672,15 @@
       if (!(b.reboot>0) && d<body.heroRadius+b.radius && hero.mercy<=0 && hurt(b)) return;
     }
     // Step 4: all six attacks share the nearest-target scan.
-    weapons.tick(dt,nearest,D.noEvents);
+    weapons.tick(dt,nearest,D.noEvents||(showcase&&(!bosses.active||bosses.boss.dying)));
+    if(bosses.boss?.dying&&!$('#joke').hidden)jokes.hush();
     breaches(dt);
     collect(dt);
     if(ui.running)errands.tick(dt);
   }
   // Breakable walls (breaches.js): Artie can shoulder into one, and a smashed
   // wall pays out a few coins and maybe a treat.
-  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,off:test||preview||params.get('diag')==='1'});
+  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,off:showcase||test||preview||params.get('diag')==='1'});
   const walls=room.gates.filter(g=>g.breach);
   let pounding=false, poundBeat=0;
   function breaches(dt) {
@@ -804,6 +815,7 @@
       if(e.code==='Space' && !e.repeat) {e.preventDefault();pay.click();}
     });
   }
+  let clockingOut=false;
   function simulate(dt,activeSeconds) {
     if (preview) {
       elapsed+=dt;
@@ -831,7 +843,15 @@
     aim(dt);
     if (openingWave) {openingWave(run,hero,bills,test);openingWave=null;}
     // Step 6: run.tick opens doors and refreshes routes before retirement.
-    if (run.tick(activeSeconds,spawnBill)) {if (!bosses.clockOut(dt)) showChoices(true); return;} // the Watch stops at 5:00 first
+    const retired=run.tick(activeSeconds,spawnBill);
+    if(retired||(showcase&&bosses.active==='goldWatch'&&run.seconds-bosses.boss.born>=3.3)){
+      // The normal combat loop stops here. Clear the flying shots before
+      // the hands stop so the victory tableau has no frozen projectiles.
+      if(!clockingOut){clockingOut=true;weapons.reset();}
+      effects.tick(dt);
+      if(!bosses.clockOut(dt))showChoices(true);
+      return;
+    }
     loot.tick(activeSeconds);
     if(!ui.running)return;
     cart?.tick(dt);interns.tick(dt);lounge.tick(dt);tickTreat(hero,dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); effects.encore.tick(); combat(dt);
@@ -864,7 +884,7 @@
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
   function retry() {
-    openingWave=swarmVisit;
+    clockingOut=false;openingWave=swarmVisit;
     while (bills.length) {const b=bills.pop();effects.ring(b,false);reserve.push(b);}
     while (gems.length) spareGems.push(gems.pop());
     looseGems=0;

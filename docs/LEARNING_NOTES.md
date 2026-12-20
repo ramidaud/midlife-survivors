@@ -1106,3 +1106,9 @@ Around 1:05 in the local Deep Rock gameplay and sound review, a straight beam, b
 ## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
 
 The close-up exposed two problems that were hard to spot in the crowd. A dead enemy snapped upright for a frame, and the print on its pieces looked like plain paper. Pass the last pose into the breakup. For the normalized 16-bit UVs in these GLBs, divide the stored values by 65535 before interpolating a cut. Three r128 normally leaves that conversion to the GPU. The new test checks seam coordinates, triangle winding and total area.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+The burst samples points on the posed meshes once. One instanced draw animates up to 768 scraps and sparks on High, 288 on Phone or 42 with reduced motion. Three more reusable batches build the temporary 3D props. In Three r128, create the instance color buffer before dropping the draw count to zero. The first color write sizes the buffer from that count.
+
+Trigger each sound as the simulation crosses the matching animation cue. Scheduling the full sequence at the killing blow would let audio run ahead during slow motion.

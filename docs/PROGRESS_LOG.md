@@ -3311,3 +3311,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Added lit coffee drops, a sharper area edge and electrical arcs between real hits. Kept the original damage, collision and payout rules.
 - Added a slow-motion close-up to the existing sound preview. Recorded a comparison for all 13 weapons and checked the moving crowd in three isolated loadouts.
 - Ran 18 Node checks, desktop Chrome and a phone-size touch simulation.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+- Staged the stamp, phone crash, disco burst, falling org chart, broken presentation and five o'clock gear release for the six office bosses.
+- Added three stereo cues per boss, with music ducking and separate timing for slow motion. Moved the victory text out of the centre.
+- Added a short, isolated six-weapon comparison run. The standard Watch still requires survival to retirement.
+- Tested desktop, touch emulation, reduced motion and normal reward delivery. Extended the audio tests and ran all 18 checks.

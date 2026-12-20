@@ -936,3 +936,9 @@ The cup flashes at launch. Coffee drops track the simulation every frame. Direct
 A hit briefly changes the enemy's posture. The last weapon to deal damage determines its finish. Coffee flattens a target into a splash, Pivot Table pulls it apart in rows, Executive Swivel throws pieces in the direction of the hit and Polar Vortex scatters ice. Ground marks clear quickly so later attacks and loot stay legible. Bosses keep their own finale and add a weapon burst at its end.
 
 The first seven ordinary defeats per effects update can release full textured panels. Extra defeats use a smaller spray. Reduced motion keeps a slight lean, a brief mark and three small fragments. Gameplay still releases enemies and drops loot on the original clock.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+Office bosses have a windup, an impact and a musical payoff. The Review gets stamped, the new manager's phones scatter, the party throws ribbons, the Reorg breaks its reporting lines and the quarterly slide topples. The killing weapon adds a second material effect at impact. The Gold Watch stops at five, releases its gears and rings out. Survive until retirement to earn that win.
+
+During the hit the music drops to at most 34% gain and keeps its beat. The regular fights retain their damage, rewards and 3.2-second defeat window. The Watch uses its own clock. Reduced motion keeps a small scattering of fragments and skips the large props and bright core.

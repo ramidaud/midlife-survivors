@@ -1,5 +1,5 @@
 // The 3D desk mix. Keep the mute switch downstream of both the room and
-// the foreground. Only actual HP loss gets the foreground, never a dodge.
+// the foreground. Damage, weapon previews and boss finales use the foreground.
 window.createCombatAudio = function(ac, output, prefs) {
   const room = ac.createGain();
   room.connect(output);
@@ -181,15 +181,27 @@ window.createCombatAudio = function(ac, output, prefs) {
     }
     return true;
   }
+  const finales=new Map();
+  let highlightUntil=0;
+  function bossCue(kind,beat){
+    if(!enabled())return false;
+    const key=kind+'-'+beat;
+    if(!finales.has(key))finales.set(key,officeBossCue(ac,kind,beat));
+    const now=ac.currentTime;
+    highlightUntil=Math.max(highlightUntil,now+(beat===1?1.18:.65));
+    play(finales.get(key),output,now,[.38,.55,.34][beat],1);
+    return true;
+  }
   function reset() {
     const t=ac.currentTime;
     for (const src of playing) src.stop(t);
     room.gain.cancelScheduledValues(t);
     room.gain.setValueAtTime(1,t);
     for (const key in next) {delete next[key];delete last[key];}
-    lastHurt=previousGem=-Infinity;previewUntil=0;
+    lastHurt=previousGem=-Infinity;previewUntil=highlightUntil=0;
   }
-  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset};
+  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,
+    get highlighting(){return enabled()&&ac.currentTime<highlightUntil;}};
 };
 
 // Small mono one-shots, built once per audio context. The body, attack and
@@ -256,3 +268,108 @@ window.createWeaponImpacts=function(ac){
     [0,.111,6300,2600,.66,'air'],[0,.22,1319,1319,.36,'glass'],[.036,.24,1760,1760,.29,'glass'],[.076,.24,2217,2217,.19,'glass']]);
   return kit;
 };
+
+// Three independent cues per boss. The simulation triggers them as the pose,
+// break and reward land, so slow motion never pulls sound ahead of the hit.
+function officeBossCue(ac,kind,beat){
+  const sr=24000,len=[.86,1.46,1.08][beat];
+  const buf=ac.createBuffer(2,Math.ceil(sr*len),sr);
+  const L=buf.getChannelData(0),R=buf.getChannelData(1),tau=2*Math.PI;
+  let seed=3457+beat;
+  const rng=()=>((seed=seed*16807%2147483647)/1073741824-1);
+  function layer(at,duration,level,pan,fn,attack=.002){
+    const start=Math.round(at*sr),end=Math.min(L.length,start+Math.floor(duration*sr));
+    for(let i=start;i<end;i++){
+      const t=(i-start)/sr,f=t/duration;
+      const s=level*fn(t,f)*Math.min(1,t/attack,(end-i)/260);
+      L[i]+=s*Math.sqrt(1-pan);R[i]+=s*Math.sqrt(1+pan);
+    }
+  }
+  function bend(at,hz,to,duration,level,pan=0,fall=4){
+    layer(at,duration,level,pan,(t,f)=>Math.sin(tau*t*(hz+(to-hz)*f*.5))*Math.exp(-fall*f));
+  }
+  function noise(at,duration,level,warm,pan=0,rise=false){
+    let lo=0;
+    layer(at,duration,level,pan,(t,f)=>{
+      const n=rng();lo+=warm*(n-lo);
+      return lo*(rise?f*f:Math.exp(-5*f));
+    });
+  }
+  function bell(at,hz,volume,pan,d=.84){
+    for(const [r,g,l] of [[1,1,1],[2.007,.5,.78],[2.73,.24,.44],[5.08,.16,.24]])
+      bend(at,hz*r,hz*r*.998,l*d,g*volume,pan);
+  }
+  function clack(at,root,volume,pan=0){
+    noise(at,.073,volume*.65,.9,pan);
+    bend(at,root*2.7,root*1.3,.067,volume*.56,pan);
+    bend(at,root,root*.62,.14,volume,pan);
+  }
+  if(beat===0){
+    bend(0,140,37,.32,.41);
+    noise(.08,.55,.33,.16,0,true);
+  }
+  if(beat===1){
+    // Transient, pitch drop, low tail, then the room reflection.
+    const k=kind==='goldWatch'?.55:1;
+    bend(0,186,32,.136,.69*k);
+    bend(.044,63,36,.83,.59*k,0,4);
+    noise(.003,.48,.86*k,.47);
+    noise(.065,1,.44*k,.1,-.52);noise(.11,1,.44*k,.085,.52);
+  }
+  if(kind==='performanceReview'){
+    if(!beat){clack(0,290,.48,-.32);clack(.15,202,.55,.33);noise(.22,.48,.4,.74,0,true);}
+    if(beat===1){
+      clack(0,136,.85);clack(.091,202,.36);
+      for(let i=0;i<29;i++)noise(.12+i*.021,.102,.39,.82,rng()*.76);
+      bell(.46,1175,.2,.25);
+    }
+    if(beat===2){clack(0,192,.55);bell(.085,880,.35,-.13);bell(.18,1318.5,.24,.13);}
+  }else if(kind==='newBoss'){
+    if(!beat)for(let i=0;i<3;i++){
+      const p=i===1?.82:-.82;
+      bend(i*.19,310,1560,.17,.32,p,1.9);noise(i*.19,.17,.33,.6,p,true);
+    }
+    if(beat===1){
+      for(let j=1;j<5;j++)bend(.03,337*j,29*j,.58,.43/j);
+      for(let i=0;i<17;i++)bend(.04+i*.034,240+1950*(1-i/17),181,.072,.31,rng()*.8);
+    }
+    if(beat===2)[740,554,370].forEach((h,i)=>bell(.097*i,h,.32,i*.25-.25,.48));
+  }else if(kind==='holidayParty'){
+    if(!beat)for(let i=0;i<8;i++)clack(.077*i,305-i*18,.17+.038*i,Math.sin(i)*.6);
+    if(beat===1){
+      for(const p of [-.76,.76]){noise(.06+p*.06,.64,.8,.91,p);bend(.12+p*.075,1040,2380,.6,.14,p,1.7);}
+      for(let i=0;i<22;i++)bell(.21+i*.042,[784,988,1175,1568][i%4],.085,rng()*.8,.26);
+    }
+    if(beat===2)[392,494,587,784].forEach((n,i)=>bell(i*.086,n,.26,i*.4-.6));
+  }else if(kind==='theReorg'){
+    if(!beat)for(let i=0;i<5;i++)clack(i*.117,383-i*55,.48,(i%2-.5)*1.4);
+    if(beat===1)for(let i=0;i<12;i++){
+      const p=rng()*.8,t=.032+i*.076;
+      clack(t,179-9*i,.59-i*.023,p);noise(t,.27,.47,.26,p);
+    }
+    if(beat===2){clack(0,132,.68,-.4);clack(.113,90,.47,.4);bell(.24,523,.25,0);}
+  }else if(kind==='allHands'){
+    if(!beat){
+      for(let i=0;i<4;i++)bend(.136*i,440*2**(i/4),440*2**(i/4),.18,.25,.3*i-.5);
+      noise(.21,.46,.41,.85,0,true);
+    }
+    if(beat===1){
+      bend(.02,1960,80,.33,.39);noise(.065,.46,.74,1);
+      for(let i=0;i<19;i++)bell(.09+.031*i,810+1150*Math.abs(rng()),.118,rng()*.85,.5);
+    }
+    if(beat===2){bend(0,932,155,.27,.22);bell(.21,698,.32,-.3);bell(.32,1046,.31,.3);}
+  }else if(kind==='goldWatch'){
+    if(!beat)for(let i=0;i<5;i++)clack(i*.16,i%2?900:1370,.34,(i%2-.5)*.66);
+    if(beat===1){
+      for(const [i,n] of [329.63,493.88,659.26,830.61].entries())bell(.14*i,n,.48-i*.05,i*.32-.5,1.4);
+    }
+    if(beat===2){bell(0,659,.33,-.25);bell(.14,988,.26,.25);bell(.23,1318,.21,0);}
+  }
+  // A short stereo office echo. Keep headroom for the band and live attacks.
+  for(let i=0;i<L.length;i++){
+    const l=L[i]+(i>1920?R[i-1920]*.21:0),r=R[i]+(i>2860?L[i-2860]*.2:0);
+    const edge=Math.min(1,(L.length-i)/970);
+    L[i]=Math.tanh(l*1.43)*edge;R[i]=Math.tanh(r*1.43)*edge;
+  }
+  return buf;
+}

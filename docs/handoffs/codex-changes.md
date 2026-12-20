@@ -1266,3 +1266,9 @@ The firing and contact pass reuses the existing sprite sheets. No weapon stats o
 Local branch codex/office-destruction follows d7eb01e8. Start dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=field&set=auto&v=456. Swap field for office or support. Scratch, choose EVOLVE, cash in and click any starred weapon in combat. The desktop close-up uses the same cuts, poses and material effects as a live Bill in a separate viewport. Compare the 13 isolated impacts in studio/office-play-review/Office - Shred the Evidence.mp4 beside the repo.
 
 The original enemy model provides the surface and texture. No new asset downloads. The three weapon sets ran locally in Chrome. All 18 Node checks passed, including tools/check-reactions.cjs. Checked 390 x 844 with touch emulation. Still measure sustained frame times on a physical phone. The boss keeps its authored finale and gets the weapon burst at payoff.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+Branch codex/office-boss-finales follows 8168401f. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&finales=1&v=457 locally. Scratch the bonus, choose EVOLVE and cash in. Six abbreviated fights follow automatically. That link skips regular spawns and mid-run gift cards, caps the fight time and stages the Watch early. Leave out finales=1 to try the usual six-weapon run.
+
+The six signature effects use the existing 3D rigs and Web Audio. No asset downloads were added. The local cut with the actual band mix is studio/office-play-review/Office - Six Boss Finales.mp4. Chrome played all 18 cues in order on desktop and at phone size. In a separate reduced-motion crowd test, a weakened Review dropped the normal gift and the stage cleared. All 18 Node checks passed. A physical phone performance check remains open.

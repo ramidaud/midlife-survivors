@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.38",
-  displayVersion: "V. 2.55.38",
+  version: "2.55.39",
+  displayVersion: "V. 2.55.39",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 456,
+  build: 457,
   changelog: [
+    {
+      ver: "V. 2.55.39", date: "Dec 20, 2026", title: "The Last Slide", where: "3D office",
+      teaser: "HR gets the stamp. The Reorg loses its reporting lines.",
+      highlights: ["Each office boss gets a different finale with its own sound. Watch meeting alerts scatter, the org chart collapse and the Gold Watch burst into gears at five. Office Band quiets down for the big hit."]
+    },
     {
       ver: "V. 2.55.38", date: "Dec 20, 2026", title: "Shred the Evidence", where: "3D office",
       teaser: "The spreadsheet finally gets to cut costs.",

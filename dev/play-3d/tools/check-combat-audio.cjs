@@ -8,7 +8,10 @@ const param=()=>({value:1,setValueAtTime(v){this.value=v;},cancelScheduledValues
   linearRampToValueAtTime(v,t){this.ramp=[v,t];},exponentialRampToValueAtTime(){}});
 const node=()=>({connect(n){return n;},disconnect(){},gain:param(),frequency:param(),playbackRate:param(),
   start(t){started.push({t,file:this.buffer,rate:this.playbackRate.value});},stop(t){stopped.push(t);}});
-const ctx={sampleRate:44100,createBuffer:(_,n)=>{const data=new Float32Array(n);return {getChannelData:()=>data};},currentTime:.031,state:'running',createGain:node,createBufferSource:node,createOscillator:node,
+const ctx={sampleRate:44100,createBuffer:(channels,n,rate)=>{
+  const data=Array.from({length:channels},()=>new Float32Array(n));
+  return {getChannelData:i=>data[i],sampleRate:rate};
+},currentTime:.031,state:'running',createGain:node,createBufferSource:node,createOscillator:node,
   decodeAudioData:(data,ok)=>ok(data)};
 const prefs={sound:true,combat:true};
 global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().split('?')[0]});
@@ -63,7 +66,31 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
     assert.equal(mix.weapon(key,ctx.currentTime+.03),false);
   }
   assert.equal(signatures.size,13);
+  const cues=new Set();
+  for(const kind of ['performanceReview','newBoss','holidayParty','theReorg','allHands','goldWatch']){
+    for(let beat=0;beat<3;beat++){
+      ctx.currentTime+=2;
+      assert.equal(mix.highlighting,false);
+      assert.ok(mix.bossCue(kind,beat));
+      assert.equal(mix.highlighting,true);
+      const {file,t}=started.at(-1);
+      assert.equal(t,ctx.currentTime);
+      const left=file.getChannelData(0),right=file.getChannelData(1);
+      assert.ok(left.every(x=>Number.isFinite(x)&&Math.abs(x)<=1));
+      assert.ok(right.every(x=>Number.isFinite(x)&&Math.abs(x)<=1));
+      assert.ok(left.some((x,i)=>Math.abs(x-right[i])>.001));
+      assert.ok(left.some(x=>Math.abs(x)>.12));
+      cues.add(Buffer.from(left.buffer).toString('base64'));
+    }
+  }
+  assert.equal(cues.size,18);
+  mix.reset();
+  assert.equal(mix.highlighting,false);
+  prefs.combat=false;
+  assert.equal(mix.bossCue('goldWatch',0),false);
+  prefs.combat=true;
   prefs.sound=false;
+  assert.equal(mix.bossCue('newBoss',1),false);
   assert.equal(mix.weapon('coffee',0,true),false);
   console.log('Combat audio passed: timing, crowd caps, mute, classic, damage priority and reset.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

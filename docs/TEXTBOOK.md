@@ -2826,3 +2826,7 @@ In a six-weapon soundcheck, click a starred icon to hear that evolved weapon ove
 ## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
 
 Scratch the bonus, choose EVOLVE and press Cash It In. Click a starred weapon during a desktop test to see a Bill take that hit in slow motion and hear its impact. The office fight keeps moving. The field set is a good first comparison. Watch a coffee splash, a sideways chair hit and a burst of ice. Narrow screens keep the sound and name only.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+Use the local six-weapon test with finales=1, soundcheck=office, set=auto, nostats=1, save=fresh and title=0. Scratch, choose EVOLVE and cash in. Move as usual or let the test run. Watch for the stamp and listen for the paper shred. Each boss gets a turn in about 48 seconds total. Only the rehearsal shortens the fights and skips the extra scratch cards.

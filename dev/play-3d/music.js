@@ -99,6 +99,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     let level=document.hidden?0:(s==='run'||s==='title')?1:M.pauseLevel;
     if(c.currentTime<duckUntil)level=Math.min(level,M.stingDuck);
     if(effects.encore?.ducking)level=Math.min(level,.55);
+    if(effects.combat?.highlighting)level=Math.min(level,.34);
     const vd=Math.min(level,M.voiceDuck??.4);
     if(v&&c.currentTime>=v.from&&c.currentTime<v.until)level=vd;   // a Dad Joke is being told: dip under it
     master.gain.setTargetAtTime(level,c.currentTime,.15);
