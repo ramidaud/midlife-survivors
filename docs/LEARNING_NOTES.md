@@ -1069,6 +1069,10 @@ A wheel fused to its fender will pull the body apart when it turns. On the mower
 
 Remove detached geometry over the knuckles before fitting the grip. Check the thumb against the full shape of the handle from behind as well as from the game camera.
 
+## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
+
+The drink shrinks vertically while its rims keep their radius. Closing both palms sideways drove index fingers into the rims. Control the digit curls independently and open the fingertips before rotating the wrists. In a local 60 Hz sample the worst measured radial overlap was about 1 mm in each tier. Vertex samples do not guarantee perfect contact.
+
 ## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
 
 Ducking means lowering background audio for a moment to make an important sound easier to hear. A hit lowers the room to 48% gain in 12 milliseconds. It recovers by 290 milliseconds. The thud plays immediately, even between beats.
@@ -1136,3 +1140,7 @@ An event can have several different lifetimes. A desk short gives the copier hal
 ## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
 
 Timing can make a reward easier to spot. The first gold mug bounced behind a falling monitor, so most of the animation was invisible. Waiting 0.72 seconds lets the wreckage drop before the mug and its chime draw your attention. A separate rising tune confirms you collected it.
+
+## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
+
+A release can combine several rounds of testing. The two boss updates already had public version numbers that overlapped with local builds. One new release entry keeps the public history clear and leaves the individual experiments in the progress log.

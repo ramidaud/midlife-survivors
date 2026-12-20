@@ -1213,6 +1213,16 @@ Open dev/play-3d/?nostats=1&save=fresh&title=0&intro=0&zoom=close&tilt=0&studio=
 
 Studio 32 sources in studio/office21/release32.nosync. Test dev/play-3d/?studio=review&age=44.82&title=0&gates=open&save=fresh&nostats=1&tilt=0. Add &cast=29 for the old version. Model quality follows the tier when first loaded.
 
+## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
+
+Integrated the bullpen portion of f156de73, the off-camera safeguard and Studio 36 grip. Chair and can sources live in studio/office21/bullpen33.nosync. The fitted Blender master is in boss35.nosync. See release36.nosync for the grip probe and motion comparison. No changes to combat balance or the 2D roster.
+
+## 2026-12-19 · Attendance Encouraged · 2.55.31 build 449 (Codex)
+
+Studio 40 Holiday Party rehearses in the break room. Set the visit to dev/play-3d/?studio=party&age=51.82&intro=0&title=0&gates=open&save=fresh&nostats=1&tilt=0 to see both cycles and the age 52 entrance. Off-camera fights retain the normal spawn. Inez, Walt and Dee share folded invitations, proximity timing and existing light slots. All Hands can flinch while walking without interrupting a chart. The Watch remains invulnerable.
+
+Local sources and capture scripts are in studio/office21/release40.nosync. Both quality tiers, a mid-rehearsal quality switch, the distant fallback, six encounters and 13 Node checks were exercised in Chrome or Node. Phone testing used emulation. The opening film is unchanged.
+
 ## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
 
 Play dev/play-3d/?nostats=1&save=fresh&compare=1 and punch in. F or the button beside Pause changes mixes. The button names the active mix. Settings has the same switch on all visits. Local launcher in studio/office-play-review/Play Combat Audio.command. The Mac preview uses the pinned Three r128 locally.
@@ -1320,3 +1330,9 @@ floor-events.js owns the bounded hazard groups, damaged desk variant, reusable d
 Local follow-up to 2fcc06a1 on codex/office-combos. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=combos&set=auto&floor=1&v=463, scratch the bonus, evolve Cold Brew and cash in. Combos on switches the four systems together. Restore desks for another mug. The stereo clip is in studio/office-play-review/Office Combos - Six Weapons.mp4.
 
 combos.js shares the floor events clock, damage path and barrier checks. combo-art.js uses the lit Workshop mug and forms in capped batches. Furniture saves include the reward history and outstanding mugs. Office Band reads a single fill request on its own beat clock. These files load in dev/play-3d/index.html only. No new models or 2D gameplay changes. All 22 checks passed. Tested in local Chrome with desktop and phone-size viewports, including reduced motion, boss playback and a save restore. No physical phone test, merge or publication.
+
+## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
+
+Release branch codex/office-combos-release incorporates origin/main at 7761ec2b and the complete Office Combos work through a4167d54. Use /dev/play-3d/?v=464 for the ordinary game. For the six-weapon comparison use /dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=combos&set=auto&floor=1&v=464. Keep the regular 2D homepage.
+
+Verified the Pages include list for all 93 local script references and all changed runtime files. All 22 Node checks passed. Both boss entrances and six finales ran in Chrome, with 18 cues triggered. Six-weapon samples measured median JS time of 2.3 ms with 100 desktop and 76 phone-size median draw calls. Phone checks were emulated. Check the Deploy site workflow and live version after merging.

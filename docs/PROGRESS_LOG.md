@@ -3257,6 +3257,10 @@ Build 444 adds the lobby staging, Phone and High models and combat poses for Per
 
 The Tripo actor replaces the lobby stand-in. Phone and High share the grip, facial controls and 12 fps desk loop. Existing boss schedule and office waves are unchanged.
 
+## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
+
+Staged Your New Boss with the fitted portrait, 65-bone rig and separate deforming can in both 3D Office quality tiers. All 13 Office checks passed. Test with studio=bullpen, age=47.82, title=0, intro=0, gates=open, save=fresh, nostats=1 and tilt=0. Holiday Party remains separate.
+
 ## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
 
 - Added coffee, impact, paper and pickup cues. HP loss gets a separate foreground sound and a brief dip in the music and effects.
@@ -3359,3 +3363,9 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Linked electricity with coffee, rolling chairs with frost and Potluck with loose forms. Added a short camera accent and an Office Band fill for a big chain.
 - Hid a healing gold mug in the desks. Delayed its reveal until the monitor falls, added a direction hint in the comparison and saved the reward history.
 - Recorded a 28-second stereo comparison. Checked normal play, saves, finales, reduced motion, desktop and phone-size Chrome. All 22 local checks passed. Physical device performance is still open.
+
+## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
+
+- Integrated the combat, music, evolution, boss and furniture work with the live bullpen and Holiday Party staging from main.
+- Preserved the public patch history and grouped the local builds into one release entry. Matched the homepage, loader and version at 464.
+- All 22 Node checks passed. Chrome played both staged entrances, all 18 finale cues, and the six-weapon comparison at 1280 × 800 and 390 × 844 with stats off.

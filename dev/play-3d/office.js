@@ -721,6 +721,13 @@ window.createOffice = function(stage, quality) {
     const anchors = [];
     const warm = 0xffd49a, parkWarm = 0xffdfad, screen = 0x9fcfff;
     const serverCol = 0x68d8e8, fridgeCol = 0xd4f0ff, day = 0xdfeaff;
+    // Use the existing light pool. Only add practicals where the cast is present.
+    for (const [name,dx,dz,color,intensity] of [
+      ['Inez',.18,.62,screen,.86],['Walt',.83,.42,day,.68],['Dee',-.33,.77,warm,.82]
+    ]) {
+      const seat=window.officeCast?.find(name);
+      if(seat)anchors.push({kind:'lamp',x:seat.x+dx,y:1.68,z:seat.z+dz,color,intensity,distance:2.7,flicker:0});
+    }
     const vendTeal = 0x7ce6d4, vendCoral = 0xffb48a;
 
     for (const c of plan.chunks) {

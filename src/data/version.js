@@ -2,91 +2,30 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.45",
-  displayVersion: "V. 2.55.45",
+  version: "2.55.46",
+  displayVersion: "V. 2.55.46",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 463,
+  build: 464,
   changelog: [
     {
-      ver: "V. 2.55.45", date: "Dec 20, 2026", title: "Office Combos", where: "3D office",
+      ver: "V. 2.55.46", date: "Dec 20, 2026", title: "Office Combos", where: "3D office",
       teaser: "A rolling chair, a frozen bill and a very expensive cup of coffee.",
-      highlights: ["Knock bills into desks and each other. Shock spilled coffee, shatter frozen enemies and set loose paperwork alight with Potluck. Listen for the band to join a big streak. Look for a gold mug in the wreckage to heal and pull in nearby gems and coins."]
+      highlights: [
+        "Evolve all 13 office weapons. Each has its own impact sound and way of taking a bill apart.",
+        "Knock bills into desks, electrify spilled coffee, shatter frozen enemies and set paperwork alight. Look for a gold mug in the wreckage.",
+        "Hear Office Band follow the fight across four tracks and play along with a streak. Each boss gets a different send-off."
+      ]
     },
     {
-      ver: "V. 2.55.44", date: "Dec 20, 2026", title: "Chain Reactions", where: "3D office",
-      teaser: "Four desks on one power strip. What could go wrong?",
-      highlights: ["Look for flickering screens, falling drawers and buckling desks. A short can set off the copier at the end of a row. Spilled coffee slows the swarm, sockets spark and runaway chairs knock enemies back. You can still walk through the wreckage."]
+      ver: "V. 2.55.31", date: "Dec 19, 2026", title: "Attendance Encouraged", where: "3D office",
+      teaser: "Dee sent invitations. Walt slept through his.",
+      highlights: ["Catch the Holiday Party rehearsing in the break room before the conga line starts at 52.", "Look for the invitations around the office."]
     },
     {
-      ver: "V. 2.55.43", date: "Dec 20, 2026", title: "Built to Last", where: "3D office",
-      teaser: "Turns out the desks are solid oak.",
-      highlights: ["Desks take sustained fire to break. Listen for the drawer rattle at half strength and a sharp snap when only a quarter remains. Visitor chairs still go down in one hit."]
-    },
-    {
-      ver: "V. 2.55.42", date: "Dec 20, 2026", title: "Open Floor Plan", where: "3D office",
-      teaser: "Someone approved a little more elbow room.",
-      highlights: ["Evolved weapons break desks and visitor chairs during combat. Pivot Table slices sideways and Unhinged Pun Storm sends the whole setup bouncing. Watch your back. The swarm can use your new shortcut too."]
-    },
-    {
-      ver: "V. 2.55.41", date: "Dec 20, 2026", title: "Last Meeting", where: "3D office",
-      teaser: "Even the furniture clocks out.",
-      highlights: ["Beat a boss to split the 4:59 desk, short out the monitor and send casters rolling. Coffee mugs shatter on contact. Listen for the drawer sliding out and ceramic pieces skittering across the floor."]
-    },
-    {
-      ver: "V. 2.55.40", date: "Dec 20, 2026", title: "Take a Seat", where: "3D office",
-      teaser: "Management has rearranged the furniture.",
-      highlights: ["Beat a boss and watch chairs tumble, coffee splash and paperwork rain down. Listen for rattling wheels and clinking mugs. Nearby breakable furniture can give way and open a route through the office."]
-    },
-    {
-      ver: "V. 2.55.39", date: "Dec 20, 2026", title: "The Last Slide", where: "3D office",
-      teaser: "HR gets the stamp. The Reorg loses its reporting lines.",
-      highlights: ["Each office boss gets a different finale with its own sound. Watch meeting alerts scatter, the org chart collapse and the Gold Watch burst into gears at five. Office Band quiets down for the big hit."]
-    },
-    {
-      ver: "V. 2.55.38", date: "Dec 20, 2026", title: "Shred the Evidence", where: "3D office",
-      teaser: "The spreadsheet finally gets to cut costs.",
-      highlights: ["Cold Brew splatters, Pivot Table slices and Polar Vortex shatters. All 13 weapons have their own hit reactions and finishes. Click a starred weapon in a desktop six-weapon test for a slow-motion preview with sound."]
-    },
-    {
-      ver: "V. 2.55.37", date: "Dec 19, 2026", title: "Every Hit Has a Sound", where: "3D office",
-      teaser: "Even the spreadsheet gets a solo.",
-      highlights: ["Hear all 13 evolved impacts across three six-weapon tests. Click a starred weapon to hear it up close. Follow coffee spray, chain lightning and attack boundaries through the crowd."]
-    },
-    {
-      ver: "V. 2.55.36", date: "Dec 19, 2026", title: "The Band Follows the Fight", where: "3D office",
-      teaser: "The band knows when the boss walks in.",
-      highlights: ["Office Band Auto brings in Quarterly Apocalypse for bosses and swarms. After a boss win, take a short Existential Coffee Break. Damage gets a desk knock and XP plays softer piano notes. Spam Likely rings in two short notes."]
-    },
-    {
-      ver: "V. 2.55.35", date: "Dec 19, 2026", title: "After Hours", where: "3D soundcheck",
-      teaser: "The office band missed the last train.",
-      highlights: ["In the After Hours rehearsal, switch between Quarterly Apocalypse and a new city-pop take while all six weapons keep firing."]
-    },
-    {
-      ver: "V. 2.55.34", date: "Dec 19, 2026", title: "Office Band Takes Requests", where: "3D office",
-      teaser: "The band booked three gigs in the same conference room.",
-      highlights: ["Try Mandatory Fun, Quarterly Apocalypse and Existential Coffee Break. Choose a tune in Settings. The band switches on the next bar while the boss and your weapons keep playing."]
-    },
-    {
-      ver: "V. 2.55.33", date: "Dec 19, 2026", title: "The Six-Piece Band", where: "3D office",
-      teaser: "Even your coffee gets a solo.",
-      highlights: ["All 13 weapon evolutions are here. Upgrade a weapon twice and find its matching passive. Check the recipes on pause, then choose your evolution at a promotion or in a bonus. Listen for the new riffs when you hit a crowd."]
-    },
-    {
-      ver: "V. 2.55.32", date: "Dec 19, 2026", title: "Listen for the Stamp", where: "3D office",
-      teaser: "Four stamps. One angry evaluator. Sidestep.",
-      highlights: ["Hear the bosses wind up, break the Holiday Party’s rhythm and earn a solo when a weapon reaches its last rank. Office Band picks up in a crowd and takes a breath after a big clear."]
-    },
-    {
-      ver: "V. 2.55.31", date: "Dec 19, 2026", title: "Battle of the Office Bands", where: "3D office",
-      teaser: "The Bills brought instruments.",
-      highlights: ["Office Band now starts your shift unless you picked Songs. Each kind of enemy joins the groove. Each boss takes a solo and plays a different ending."]
-    },
-    {
-      ver: "V. 2.55.30", date: "Dec 19, 2026", title: "Paper Cuts", where: "3D office",
-      teaser: "You can hear the Bills getting paid.",
-      highlights: ["Coffee splashes, hits land and Bills tear. Damage briefly quiets the office. Switch off Combat audio in Settings for the classic mix."]
+      ver: "V. 2.55.30", date: "Dec 19, 2026", title: "Quick Sync", where: "3D office",
+      teaser: "He said it would only take a minute.",
+      highlights: ["Find Your New Boss in the bullpen. When he crushes the can at 48, get out of his way."]
     },
     {
       ver: "V. 2.55.29", date: "Dec 19, 2026", title: "One Last Stamp", where: "3D office",

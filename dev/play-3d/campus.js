@@ -256,7 +256,11 @@ window.planCampus = function(layout, px) {
   }
   if(params.get('bosses')!=='0' && params.get('diag')!=='1' &&
      !(params.get('meter')==='1' && Number(params.get('bills'))>0))
+  {
     box(6.8,-24.51,1.56,.68,'planningCart');
+    box(25.38,-5.38,1.84,1.57,'bullpenSeat');
+    for(let j=0;j<3;j++)box(-21.32+.64*j,2.95+.354*j,.68,.65,'partySeat');
+  }
   // 7. Signature architectural additions requested for each district:
   // Lobby Reception Desk (from officeLoop.workstations 'reception' at x=392, y=-498)
   addProp('lobby', 'reception_counter', 4.90, -6.22, 3.60, 0.90, 0, 0, 1.12, { tall: false });

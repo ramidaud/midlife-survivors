@@ -887,6 +887,10 @@ Conga Coworker wears a red diamond-pattern sweater and a striped party hat. The 
 
 At reception the evaluator stamps two forms, checks the player and re-inks the stamp. At 45 he leaves it behind and vaults into the existing charge attack.
 
+## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
+
+Your New Boss waits in the bullpen on a swivel chair, squeezing an energy drink. At the age 48 encounter he crushes the can, lets go and kicks the chair back before the dash. The staged actor takes no combat slot. Away from the chair the usual encounter takes over.
+
 ## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
 
 The new 3D mix gives Coffee a splash, impacts a tap and groups of defeated enemies a paper tear. Gems climb the current scale. Coins have a separate chime. Losing health briefly quiets the room and triggers an immediate thud. The vocal reaction rests for 2.6 seconds between takes. Sound controls everything. Combat audio selects the new or classic mix.
@@ -982,3 +986,7 @@ Ordinary enemies can transfer momentum twice. Walls stop them and body hits stil
 Cold Brew leaves spills. Reply-All or a live socket can send three pulses through one spill. Chairs consume frost for seven bonus damage and a small splash. Potluck lights loose forms, with 0.3 seconds between pages. Eight points of nearby action with gaps under 1.2 seconds invite a drum fill. A brief slowdown and a directional kick have a nine-second cooldown. Boss fights suppress the big accent and reduced motion keeps full speed.
 
 Golden Coffee first drops on a random desk among the first six distinct desks broken, then every sixth new desk. Repairs cannot pay again. The mug lasts 18 seconds after appearing, heals up to two HP and pulls in gems and coins within 5.6 metres. The six-weapon comparison guarantees a mug on the first desk. Its switch restores available desks and keeps the earlier power strips, sockets and chairs running.
+
+## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
+
+The regular Office shift keeps the staged boss introductions. The optional six-weapon finale test brings the bosses to the player. The combo comparison requires fresh data and disabled stats. The homepage still launches the 2D game.
