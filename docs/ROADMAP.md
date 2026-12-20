@@ -746,3 +746,10 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Break glass, topple shelves, burst water coolers and trip the lights.
 - [x] Highlight readable attack paths, incoming shots and player position in crowds.
 - [x] Mix room-specific surprises and two mini-bosses into ordinary shifts. Add a repeatable six-weapon drill.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+- [x] Introduce armored, explosive, shielded and contagious Bills.
+- [x] Let the player fire the copier, fan and sprinklers and electrify water.
+- [x] Combine six evolved weapons into three extra attacks. Show the recipes on pause.
+- [x] Offer four optional timed jobs with visible payouts and an automatic Office Band change.

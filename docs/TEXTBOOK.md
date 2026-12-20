@@ -2921,3 +2921,15 @@ A telegraph gives you a decision before an attack lands. The line shows the inte
 | Power cut | Move past rebooting phones |
 
 The warning and the charge share a direction. Moving after the warning appears takes you off the attacker's line.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+### How weapon fusion works
+
+| Evolved pair | Bonus attack | What to look for |
+| --- | --- | --- |
+| Cold Brew + Company-Wide Memo | Thunderbrew | Lightning jumps between Bills and charges water |
+| Executive Swivel + Polar Vortex | Black Ice | Ice freezes Bills for a chair strike |
+| Pun Storm + Potluck | Roast Battle | Fire keeps burning and ignites paperwork |
+
+Both weapons keep firing. The unlocked pairs take turns on a shared timer. The pause menu marks ready pairs with a star.

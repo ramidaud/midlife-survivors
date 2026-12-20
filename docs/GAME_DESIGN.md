@@ -998,3 +998,13 @@ Small groups of Bills can peel off to either side of an attacker. A red lane loc
 The manager's glass takes five hits, archive shelves take seven and a shoulder push deals two. A broken pane opens the floor to both sides. Repairs wait for empty space. Water slows nearby ordinary enemies to 42% speed for 4.4 seconds. The lobby errand cooler is protected.
 
 Regular shifts can get their first incident at 32 seconds. The next waits 38 to 57 seconds, with room-specific odds and breaks during bosses, door announcements and swarms. Collections charges and drops a Fanny Pack. The Auditor fans three shots and drops PTO. These pickups use the existing floor limit. Both mini-bosses can fall back into the crowd after 17 seconds. The local drill starts with six weapons after the bonus and stages Collections, a power cut and the Auditor in order.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+Use E, gamepad A or the nearby button. Floor fans repel ordinary enemies for 3.6 seconds. Sprinklers slow Bills for seven seconds. Send a Reply-All through a flood or activate the water to electrify it. A copier has a 0.55 second fuse and uses the same repair timer as a desk overload.
+
+A chair breaks armor. A shield faces the player and lets electricity through. An explosive Bill leaves a red warning for 1.18 seconds before hitting both sides. Contagion gives two nearby Bills 50% more speed for four seconds. Those two cannot pass it on.
+
+Cold Brew and Company-Wide Memo chain lightning to six targets. Executive Swivel and Polar Vortex freeze the crowd for 1.45 seconds. Pun Storm and Potluck leave a burning patch that can ignite paperwork. Unlocked pairs take turns every 7.5 seconds when ordinary targets are available. Both original attacks keep firing. See Weapon fusions on pause.
+
+The first job can appear at 29 seconds. Grab a crate, stand still for two seconds in a vault, reach two exits in sequence or survive eight seconds inside a marked zone. Only the last stand sends reinforcements, starting when the player enters. Each pays 4, 9, 7 or 12 times a normal coin drop through the current bank rules and tries to spawn a pickup within its usual cap. Letting the timer expire costs nothing. Boss fights and door announcements suspend the job. The next job waits 47 seconds after the last one ends.

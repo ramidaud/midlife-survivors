@@ -1,0 +1,80 @@
+// The same simulation as a shift, with a controllable clock and a single aisle.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const make=vm.runInNewContext(fs.readFileSync(require.resolve('../chaos'),'utf8')+'\ncreateOfficeChaos');
+let boss=false,wall=false;
+const bills=[],hits=[],sounds=[],rewards=[],hero={x:36.35,z:-6.5,level:4};
+const copier={podCopier:true,x:38.22,z:-8};
+const room={plan:{solids:[copier]},incidents:{},combos:{heat(){}},free:()=>true,
+  move(b,r,dx,dz){b.x+=dx;b.z+=dz;}};
+const run={age:48,seconds:0,doors:{},router:{story(){}},ledger:{total:0,collect(n){this.total+=n;}}};
+function spawnBill(visible,kind,x,z){
+  const b={kind,x,z,face:0,hp:20,born:run.seconds,stride:100,radius:.22};
+  bills.push(b);return b;
+}
+const game=make({room,run,hero,bills,spawnBill,prefs:{motion:true},demo:true,bossFight:()=>boss,
+  crowd:{reachable:()=>true},loot:{spawn:k=>rewards.push(k)},power:{pulse(){assert.fail('reduced motion');}}});
+game.connect({usable:b=>!b.isBoss&&!b.dying&&b.hp>0,visible:()=>!wall,active:()=>true,
+  strike:(b,n)=>hits.push([b,n]),arc(){},sound:k=>sounds.push(k),overload(p){p.trip=true;}});
+function step(dt){run.seconds+=dt;game.tick(dt);}
+function reset(s={}){
+  bills.length=hits.length=sounds.length=0;
+  game.reset({nextJob:500,nextElite:500,nextFusion:500,...s});
+}
+reset();
+const blown=spawnBill(true,'bill',hero.x-.9,hero.z);
+game.use();game.use();game.use();assert.ok(copier.trip);
+step(.05);assert.equal(blown.slow,.42);assert.ok(blown.x>hero.x-.9);
+assert.ok(sounds.includes('turbine')&&sounds.includes('water'));
+wall=true;game.conduct(hero.x,hero.z,hero.x-1,hero.z);step(.05);assert.equal(hits.length,0);
+wall=false;game.conduct(hero.x,hero.z,hero.x-1,hero.z);step(.05);assert.equal(hits.length,1);
+step(.05);assert.equal(hits.length,1);step(.49);assert.equal(hits.length,2);
+const cooled=game.save();game.reset(cooled);game.use();assert.equal(sounds.filter(k=>k==='water').length,1);
+
+reset({nextElite:0});step(.1);
+let b=bills[0];assert.equal(b.elite.id,'armor');
+assert.ok(game.mitigate(b,5,'coffee')<5);assert.equal(game.mitigate(b,5,'chair'),5);assert.equal(b.elite.plates,0);
+reset({nextElite:0,elite:1});step(.1);b=bills[0];
+b.x=hero.x+1;b.z=hero.z;game.paid(b);assert.ok(!sounds.includes('fuse'));
+b.hp=0;game.paid(b);game.paid(b);assert.equal(sounds.filter(k=>k==='fuse').length,1);
+step(1);assert.equal(game.damage,null);step(.19);assert.equal(game.damage.attackDamage,1);
+step(.1);assert.equal(game.damage,null);
+reset({nextElite:0,elite:2});step(.1);b=bills[0];
+b.x=hero.x;b.z=hero.z-2;assert.equal(game.mitigate(b,8,'coffee'),0);
+b.face=Math.PI;assert.equal(game.mitigate(b,8,'coffee'),8);
+reset({nextElite:0,elite:3});step(.1);b=bills[0];
+for(let i=0;i<4;i++)spawnBill(true,'bill',b.x+.16*i,b.z);
+step(1);assert.equal(bills.filter(t=>t.stride===150).length,2);
+step(4.1);assert.ok(bills.every(t=>t.stride===100));
+
+reset({nextFusion:0});
+const target=spawnBill(true,'bill',hero.x+1,hero.z);
+hero.memo=true;step(.1);assert.equal(hits.length,0);
+Object.assign(hero,{coldBrew:true,swivel:true,polarVortex:true,punStorm:true,potluck:true});
+assert.ok(game.recipes().every(f=>f.active));step(.1);step(3.7);
+assert.equal(target.holdKind,'frost');assert.equal(target.holdBorn,target.born);
+step(3.7);step(.4);
+assert.deepEqual(sounds,['thunderbrew','blackIce','roast']);assert.equal(hits.length,4);
+
+const enter=()=>{hero.x=game.mission.x;hero.z=game.mission.z;};
+for(let job=0;job<4;job++){
+  reset({nextJob:0,job});step(.05);
+  assert.equal(game.mission.id,job);
+  const before=game.mission.left;
+  boss=true;step(3);assert.equal(game.mission.left,before);assert.equal(game.intense,false);
+  boss=false;enter();
+  if(job===1){
+    hero.walking=true;step(2.1);assert.equal(game.mission.progress,0);
+    hero.walking=false;step(1);game.reset(JSON.parse(JSON.stringify(game.save())));step(1);
+  }else if(job===2){
+    step(.12);assert.equal(game.mission.stage,1);assert.ok(Math.hypot(hero.x-game.mission.x,hero.z-game.mission.z)>1);
+    enter();step(.12);
+  }else if(job===3){
+    for(let i=0;i<8;i++)step(1);
+    assert.equal(bills.length,8);
+  }else step(.1);
+  assert.equal(game.mission,null);game.reset(game.save());step(.1);
+  assert.equal(rewards.length,job+1);
+}
+assert.deepEqual(rewards,['pack','pto','pizza','pto']);assert.equal(run.ledger.total,32);
+reset({nextJob:0});step(.1);step(12);assert.equal(game.mission,null);assert.equal(rewards.length,4);
+console.log('Office Chaos passed. Machinery, walls, elites, fusion, mission clocks, restore and payouts.');

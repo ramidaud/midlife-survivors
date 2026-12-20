@@ -258,9 +258,12 @@ window.createLedger=function(start,hero){
     for(const tier of C.compoundTiers)if(age>=tier.minAge)n=tier.value;
     return n;
   }
+  const rate=age=>Math.max(E.taperFloor,1-E.taperPerYear*Math.max(0,age-E.taperStartAge));
+  const gross=amount=>amount*C.bankMult*(hero.coinMult||1);
+  // Quote the same rounded bank change the player would get right now.
+  ledger.quote=(mult,age)=>Math.floor(fraction+gross(value(age)*mult)*rate(age));
   function bank(source,amount,age){
-    const raw=amount*C.bankMult*(hero.coinMult||1);
-    const t=Math.max(E.taperFloor,1-E.taperPerYear*Math.max(0,age-E.taperStartAge));
+    const raw=gross(amount),t=rate(age);
     ledger.tapered+=raw*(1-t);
     fraction+=raw*t;
     const n=Math.floor(fraction);
@@ -271,7 +274,7 @@ window.createLedger=function(start,hero){
   // 2D boss chest pays the full compound value, subject only to late-run taper.
   ledger.gift=(mult,age)=>{
     const raw=value(age)*mult;
-    const payout=Math.round(raw*Math.max(E.taperFloor,1-E.taperPerYear*Math.max(0,age-E.taperStartAge)));
+    const payout=Math.round(raw*rate(age));
     ledger.tapered+=raw-payout;
     ledger.bonus+=payout;ledger.total+=payout;
     return payout;

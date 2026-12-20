@@ -196,8 +196,13 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
     for(const b of blasts)art.blast(b);
     art.end();
   }
-  const world={hazards,hazard,visible,arc,usable,strike,sound,fixtures,active:()=>on};
-  room.combos?.connect(world);room.incidents?.connect(world);
+  function overload(p){
+    if(!on||p.open||p.trip||!pods.includes(p))return false;
+    p.trip=now+.55;sound('charge',p.x,p.z);
+    return true;
+  }
+  const world={overload,hazards,hazard,visible,arc,usable,strike,sound,fixtures,active:()=>on};
+  room.combos?.connect(world);room.incidents?.connect(world);room.chaos?.connect(world);
   return {reset,tick,save,desk,printer,damage,get enabled(){return on;},
     toggle(){on=!on;}};
 }

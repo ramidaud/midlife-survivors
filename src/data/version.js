@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.47",
-  displayVersion: "V. 2.55.47",
+  version: "2.55.48",
+  displayVersion: "V. 2.55.48",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 465,
+  build: 466,
   changelog: [
+    {
+      ver: "V. 2.55.48", date: "Dec 20, 2026", title: "Office Chaos", where: "3D office",
+      teaser: "Start the sprinklers. Send a Reply-All. Watch the sparks fly.",
+      highlights: ["Flank shielded Bills, break armor, dodge blasts and stop contagious Bills.", "Use E, gamepad A or the action button to run fans, sprinklers and copiers.", "Pair evolved weapons for Thunderbrew, Black Ice and Roast Battle.", "Chase supply drops, crack vaults, evacuate and hold your ground for bonus coins."]
+    },
     {
       ver: "V. 2.55.47", date: "Dec 20, 2026", title: "Office Drill", where: "3D office",
       teaser: "Collections is coming. Step out of the red lane.",

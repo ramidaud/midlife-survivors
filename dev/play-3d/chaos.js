@@ -1,0 +1,295 @@
+// All timers advance on the playable shift clock. Save decisions and cooldowns,
+// never references to a Bill, a flying projectile or a transient blast.
+function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill,loot,bossFight}){
+  const distance=(a,b=hero)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const clear=(a,b)=>world.visible(a.x,a.z,b.x,b.z);
+  const stations=[],pools=[],blasts=[],waves=[];
+  const types=['armor','explosive','shield','virus'];
+  const colors={armor:0xffbd55,explosive:0xff6651,shield:0x89dcff,virus:0xb3ee64,infected:0xb3ee64};
+  const hints=['A chair breaks all three plates.','Leave the red circle. Lure Bills in.','Flank the blue shield.','Stop the spread before the pulse.'];
+  const jobs=['Supply drop','Executive vault','Evacuation','Last stand'];
+  const prizes=[4,9,7,12];
+  const fusions=[
+    ['coldBrew','memo','thunderbrew','Thunderbrew'],
+    ['swivel','polarVortex','blackIce','Black Ice'],
+    ['punStorm','potluck','roast','Roast Battle']
+  ];
+  let time,world,art,mission,nextJob,job,nextElite,elite,nextFusion,pair,toast,until,pending;
+  const blocked=()=>bossFight()||run.hold||run.doors.speaking;
+  const ping=(key,p,level=1)=>world.sound(key,p.x,p.z,level);
+  const pulse=(p,r,color)=>{if(!prefs.motion)power.pulse(p.x,p.z,r,.34,color,.85);};
+  function note(text,duration=1.65){toast=text;until=time+duration;}
+  const ingredients=['Cold Brew + Company-Wide Memo','Executive Swivel + Polar Vortex','Pun Storm + Potluck'];
+  function recipes(){
+    return fusions.map(([a,b,,name],i)=>({name,active:!!(hero[a]&&hero[b]),pair:ingredients[i]}));
+  }
+  function reset(s){
+    time=s?.time??0;job=s?.job??0;elite=s?.elite??0;pair=s?.pair??0;
+    nextJob=s?.nextJob??(demo?4:29);nextElite=s?.nextElite??(demo?.65:18);
+    nextFusion=s?.nextFusion??(demo?3.36:6);
+    mission=s?.mission?{...s.mission}:null;
+    pending=null;toast='';until=0;
+    pools.length=blasts.length=waves.length=0;
+    for(const [i,p] of stations.entries()){p.ready=s?.ready?.[i]??0;p.end=0;}
+    art?.hide();
+  }
+  function save(){
+    return {time,job,elite,pair,nextJob,nextElite,nextFusion,mission:mission?{...mission}:null,ready:stations.map(p=>p.ready)};
+  }
+  function arrive(angle,r){
+    for(let i=0;i<12;i++){
+      const a=angle+i*2.4,x=hero.x+Math.cos(a)*r,z=hero.z+Math.sin(a)*r;
+      if(room.free(x,z,.36)&&world.visible(hero.x,hero.z,x,z))return spawnBill(true,'bill',x,z,0);
+    }
+  }
+  function promote(){
+    const index=elite%4,id=types[index],b=arrive(2.48+elite*1.6,3.65);
+    if(!b)return false;
+    b.elite={id,ink:colors[id],plates:id==='armor'?3:id==='shield'?2:0,at:time+.96};
+    b.hp=demo?46:b.hp+Math.min(18,2+hero.level);
+    b.size=1.32;
+    if(id==='virus')b.hp+=demo?15:1;
+    if(demo||elite<4)run.router.story(['Armored Bill','Explosive Bill','Shielded Bill','Contagious Bill'][index],hints[index],run.seconds);
+    ping('arrival',b,.8);elite++;return true;
+  }
+  function mitigate(b,n,kind){
+    const e=b.elite;
+    if(!e.plates)return n;
+    const shield=e.id==='shield';
+    if(shield&&((hero.x-b.x)*Math.sin(b.face)+(hero.z-b.z)*Math.cos(b.face)<=0||kind==='replyAll'))return n;
+    if(kind==='chair')e.plates=0;
+    else e.plates--;
+    ping(e.plates?'clack':'pane',b,.66);
+    if(!e.plates){pulse(b,1,'blue');return n;}
+    return shield?0:Math.max(1,Math.round(n*.35));
+  }
+  function paid(b){
+    if(b.hp>0||b.elite.id!=='explosive'||b.elite.spent)return;
+    b.elite.spent=true;
+    blasts.push({x:b.x,z:b.z,end:time+1.18,r:2.08});
+    ping('fuse',b);
+  }
+  function enemies(){
+    let count=0;
+    for(const b of bills){
+      const e=b.elite;
+      if(!e||!world.usable(b))continue;
+      if(e.id==='infected'){
+        if(time>=e.at){b.stride=e.stride;b.elite=null;}
+        continue;
+      }
+      count++;
+      if(e.id!=='virus'||time<e.at)continue;
+      e.at=Infinity;
+      let left=2;
+      for(const t of bills){
+        if(t.elite||t.lead||t.kind!=='bill'||!world.usable(t)||distance(b,t)>3||!clear(b,t))continue;
+        t.elite={id:'infected',ink:colors.infected,at:time+4,stride:t.stride};
+        t.stride*=1.5;
+        world.arc(b.x,1,b.z,t.x,1,t.z,.26);
+        if(!--left)break;
+      }
+      wave('virus',b,3,.52);ping('static',b);
+    }
+    for(let i=blasts.length-1;i>=0;i--){
+      const p=blasts[i];
+      if(time<p.end)continue;
+      blasts.splice(i,1);
+      if(!blocked()&&distance(p)<p.r&&clear(p,hero))pending={kind:'bill',attackDamage:1,x:p.x,z:p.z};
+      area(p,p.r,b=>world.strike(b,10,p.x,p.z,4));
+      wave('blast',p,p.r,.42);ping('copier',p);pulse(p,p.r,'orange');
+    }
+    if(time<nextElite||blocked()||room.incidents.leader||count>=(demo?4:2))return;
+    nextElite=time+(promote()?(demo?4.6:16+Math.random()*6):1);
+  }
+  function area(p,r,visit){
+    for(const b of bills)if(world.usable(b)&&distance(b,p)<r&&clear(p,b))visit(b);
+  }
+
+  // Each switch is flush with the ground. Test the live collision map, since
+  // the layout may change independently of these preferred anchor points.
+  for(const p of room.plan.solids)if(p.podCopier)stations.push({id:'copier',x:p.x,z:p.z,p});
+  for(const [x,z] of [[36.35,-6.5],[24,-2],[44,0],[1,0],[-23,6],[7,-19],[37,21],[41,-21],[9,16],[-24,-20]]){
+    for(const id of ['rain','fan']){
+      for(let i=0;i<16;i++){
+        const a=(id==='rain'?1.78:3.16)+2.4*i,r=1.63+i*.17;
+        const q={id,x:x+r*Math.cos(a),z:z+r*Math.sin(a)};
+        if(!room.free(q.x,q.z,.65)||stations.some(p=>distance(q,p)<1.36))continue;
+        stations.push(q);break;
+      }
+    }
+  }
+  function flood(x,z,r,life,spill=false){
+    if(pools.length>=8)pools.shift();
+    pools.push({x,z,r,spill,at:time,end:time+life,hot:0,next:0});
+  }
+  function charge(p){
+    if(p.hot>time)return;
+    p.hot=time+2.4;ping('current',p);pulse(p,p.r,'blue');
+  }
+  function conduct(x,z,tx,tz){
+    const dx=tx-x,dz=tz-z;
+    for(const p of pools){
+      if(p.hot>time)continue;
+      const u=Math.max(0,Math.min(1,((p.x-x)*dx+(p.z-z)*dz)/(dx*dx+dz*dz||1)));
+      const px=x+dx*u,pz=z+dz*u;
+      if(Math.hypot(px-p.x,pz-p.z)<p.r&&world.visible(px,pz,p.x,p.z))charge(p);
+    }
+  }
+  function nearby(){
+    if(!world?.active())return;
+    let best,d=2.65;
+    for(const p of stations){
+      const r=distance(p);
+      if(r>d||time<p.ready||p.p?.open||p.p?.trip||!clear(hero,p))continue;
+      best=p;d=r;
+    }
+    return best||pools.find(p=>p.hot<=time&&p.end>time+.3&&distance(p)<p.r&&clear(hero,p));
+  }
+  const actions={copier:'Overload copier',rain:'Sprinklers',fan:'Start fan'};
+  function use(){
+    const p=nearby();
+    if(!p)return;
+    if(p.id==='copier'){
+      if(!world.overload(p.p))return;
+      world.arc(hero.x,1,hero.z,p.x,1,p.z,.48);
+    }else if(p.id){
+      p.ready=time+(demo?10:23);
+      if(p.id==='fan'){p.end=time+3.6;ping('turbine',p);}
+      else{flood(p.x,p.z,3.14,7);ping('water',p);}
+    }else charge(p);
+    pulse(p,1.5,'teal');
+  }
+  function machines(dt){
+    for(const p of stations)if(p.end>time){
+      area(p,3.65,b=>{
+        const k=dt*4.8/(distance(p,b)||1);
+        room.move(b,b.radius,(b.x-p.x)*k,(b.z-p.z)*k);
+      });
+    }
+    for(let i=pools.length-1;i>=0;i--){
+      const p=pools[i];
+      if(time>=p.end){pools.splice(i,1);continue;}
+      const zap=p.hot>time&&time>=p.next;
+      if(zap)p.next=time+.47;
+      area(p,p.r,b=>{
+        if(!(b.slowT>0&&b.slowBorn===b.born&&b.slow<.42)){
+          b.slow=.42;b.slowT=.19;b.slowBorn=b.born;
+        }
+        if(zap){world.arc(p.x,.08,p.z,b.x,.7,b.z,.19);world.strike(b,3,p.x,p.z,.4);}
+      });
+    }
+  }
+
+  // Consume one shared cooldown, never a weapon slot. Rotate past locked pairs.
+  function wave(id,p,r,duration){
+    if(waves.length>=10)waves.shift();
+    waves.push({id,x:p.x,z:p.z,r,at:time,end:time+duration,next:time+.34});
+  }
+  function fusion(){
+    for(let i=waves.length-1;i>=0;i--){
+      const p=waves[i];
+      if(time>=p.end){waves.splice(i,1);continue;}
+      if(p.id==='roast'&&time>=p.next){
+        p.next+=.36;area(p,p.r,b=>world.strike(b,3,p.x,p.z,0));
+      }
+    }
+    if(nextFusion>time||run.hold||run.doors.speaking)return;
+    let recipe,index;
+    for(let i=0;i<fusions.length;i++){
+      index=(pair+i)%fusions.length;
+      const f=fusions[index];
+      if(hero[f[0]]&&hero[f[1]]){recipe=f;break;}
+    }
+    if(!recipe)return;
+    let target,d=5.4;
+    for(const b of bills)if(world.usable(b)&&distance(b)<d&&clear(hero,b)){target=b;d=distance(b);}
+    if(!target)return;
+    const [,,id,name]=recipe;
+    pair=(index+1)%fusions.length;nextFusion=time+(demo?3.65:7.5);
+    note(name);ping(id,hero);
+    if(id==='thunderbrew'){
+      const seen=new Set();
+      let from=hero;
+      for(let i=0;i<6&&target;i++){
+        const b=target;
+        seen.add(b);world.arc(from.x,1,from.z,b.x,.85,b.z,.34);
+        conduct(from.x,from.z,b.x,b.z);wave(id,b,.81,.43);
+        world.strike(b,7,from.x,from.z,2);
+        from=b;d=3.5;target=null;
+        area(from,d,t=>{if(!seen.has(t)&&distance(t,from)<d){target=t;d=distance(t,from);}});
+      }
+      pulse(hero,2,'blue');
+    }else if(id==='blackIce'){
+      const r=Math.max(3.45,d+.15);
+      area(hero,r,b=>{
+        if(b.holdBorn!==b.born||!(b.hold>1.45))b.hold=1.45;
+        b.holdBorn=b.born;b.holdKind='frost';
+        world.strike(b,4,hero.x,hero.z,0);
+      });
+      wave(id,hero,r,.83);pulse(hero,r,'teal');
+    }else{
+      wave(id,target,2.52,1.83);pulse(target,2.52,'orange');
+      area(target,2.52,b=>world.strike(b,3,target.x,target.z,.56));
+      room.combos.heat(target.x,target.z,2.52);
+    }
+  }
+
+  function destination(n){
+    for(let i=0;i<48;i++){
+      const a=2.34+n*1.41+i*2.4,r=(demo?3.1:7.2)*(1-Math.floor(i/12)*.18);
+      const p={x:hero.x+r*Math.cos(a),z:hero.z+r*Math.sin(a)};
+      if(crowd.reachable(p,.54)&&clear(hero,p)&&stations.every(t=>distance(t,p)>1.15))return p;
+    }
+  }
+  function jobsTick(dt){
+    if(blocked())return;
+    if(!mission){
+      if(time<nextJob||run.swarmActive||room.incidents.event||room.incidents.leader)return;
+      const p=destination(job);
+      if(!p){nextJob=time+2;return;}
+      const id=job++%4;
+      mission={...p,id,stage:0,left:(demo?10:21)+(id===3?6:0),progress:0,adds:0,r:id===3?2.14:.98};
+      ping('signal',hero);
+    }
+    const m=mission,inside=distance(m)<m.r&&clear(hero,m);
+    m.left-=dt;
+    if(m.left<=0){mission=null;nextJob=time+(demo?3:47);return;}
+    if(m.id===1){
+      m.progress=inside&&!hero.walking?m.progress+dt:0;
+      if(m.progress<2)return;
+    }else if(m.id===3){
+      if(!inside)return;
+      if(m.progress>=m.adds*2&&m.adds<4){
+        arrive(1.6*m.adds,3.6);arrive(1.6*m.adds+Math.PI,3.8);m.adds++;
+      }
+      m.progress+=dt;
+      if(m.progress<8)return;
+    }else if(!inside)return;
+    else if(m.id===2&&!m.stage){
+      const exit=destination(job+1);
+      if(exit){Object.assign(m,exit,{stage:1});ping('signal',hero);}
+      return;
+    }
+    mission=null;nextJob=time+(demo?3.3:47);
+    const before=run.ledger.total;
+    run.ledger.collect(prizes[m.id],run.age);
+    const amount=run.ledger.total-before;
+    loot.spawn(['pack','pto','pizza','pto'][m.id],m.x,m.z);
+    note(jobs[m.id]+'  +'+amount+' coins',2.35);ping('ceremony',hero);pulse(hero,2,'teal');
+  }
+  function tick(dt){
+    time+=dt;pending=null;
+    machines(dt);enemies();fusion();jobsTick(dt);
+  }
+  function draw(visible,gamepad){
+    if(!visible||!time){art?.hide();return;}
+    art??=officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,quote:id=>run.ledger.quote(prizes[id],run.age)});
+    const p=nearby();
+    art.draw(time,blocked()?null:mission,p,p&&(actions[p.id]||'Electrify water'),time<until?toast:'',gamepad);
+  }
+  return {connect(w){world=w;},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,
+    overlay(...args){art?.overlay(...args);},get damage(){return pending;},
+    get mission(){return mission;},get intense(){return !!mission&&!blocked();},
+    get busy(){return demo||!!mission;}};
+}

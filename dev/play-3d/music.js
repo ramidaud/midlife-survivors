@@ -26,7 +26,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   const automatic=()=>prefs.arrangement==='auto';
   function choice(){
     if(!automatic())return Object.hasOwn(songs,prefs.arrangement)?prefs.arrangement:'original';
-    if(bosses?.active||run.swarmActive)return 'rock';
+    if(bosses?.active||run.swarmActive||effects.chaos?.intense)return 'rock';
     if(run.seconds-bosses?.lastDefeat<M.band.auto.breakSeconds)return 'coffee';
     if(run.seconds<M.band.auto.openingSeconds||run.age<M.office.busyAt)return 'fun';
     return 'afterHours';

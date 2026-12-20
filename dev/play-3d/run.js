@@ -44,7 +44,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     b.size=stats.size/OFFICE.bill.size;
     b.radius=body.billRadius*b.size;
     b.px=b.x; b.pz=b.z; b.phase=Math.random();
-    b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;b.burnUntil=0;b.lead=null;b.aimPing=null;
+    b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;b.burnUntil=0;b.lead=null;b.elite=null;b.aimPing=null;
     b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop;
     b.stagger=0; b.lunge=0;
     b.ghost=b.typing=b.ringing=false;
@@ -168,7 +168,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
         if (room.free(b.x,b.z,body.billRadius*OFFICE[kind].size/OFFICE.bill.size)) init(b,kind);
         continue;
       }
-      if (b.kind!=='bill'||b.lead) continue;
+      if (b.kind!=='bill'||b.lead||b.elite) continue;
       const left=Math.min(overdue.overdueEarlyMs/1000-life,
         Math.max(birthday,overdue.overdueAfterMs/1000-life));
       if (left<=0) split(b);
@@ -246,6 +246,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       return (b.attackDamage??OFFICE[b.kind].damage)+Math.round(curve(I.hitDamageByAge)); // step 13: a boss attack names its own damage
     },
     pay(b){
+      if(b.elite)room.chaos?.paid(b);
       if(b.lead)room.incidents?.reward(b);
       achieve('kill',{kind:b.kind});
       if (b.fee) return; // Late Fees count for achievements only, never as paid Bills.

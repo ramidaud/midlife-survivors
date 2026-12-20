@@ -159,6 +159,7 @@ function officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray}){
       c.beginPath();c.ellipse(fx,fy,r,r*.68,0,.15*pi,.85*pi);
       c.strokeStyle=dark;c.lineWidth=5;c.stroke();c.lineWidth=2.6;c.strokeStyle=ink;c.stroke();
     }
+    room.chaos?.overlay(c,project,w,h);
     if(leader&&!leader.b.dying)label(leader);
   }
   function hide(){document.body.classList.remove('incoming');board.hidden=true;group.visible=false;}

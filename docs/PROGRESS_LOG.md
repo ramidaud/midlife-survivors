@@ -3376,3 +3376,11 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Gave the manager's glass and two archive shelves independent damage, collision, repair and saves. Broken coolers spray water and slow enemies. The lobby errand cooler stays intact.
 - Added Collections, the Auditor and rotating incidents including power cuts, a mail rush, donuts and crossfire. A six-weapon drill stages both mini-bosses in the Bullpen.
 - All 23 script checks passed. Verified movement, pause, a scheduled incident, reduced motion, restored glass collision and both mini-bosses in Chrome. Recorded a 31-second stereo preview. Phone size used emulation.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+- Added four elite variants with defenses, warnings and distinct ways to respond. A contagious Bill can speed up at most two other Bills for four seconds.
+- Added office machine controls for keyboard, touch and gamepad. Floods from sprinklers and damaged water coolers conduct electricity.
+- Added three fusion attacks with different sounds and shapes. A shared cooldown and bounded effects keep all six weapons in the mix.
+- Added supply drops, executive vaults, evacuation and last stand. Each job shows the current coin reward. Automatic Office Band cues Quarterly Apocalypse.
+- All 24 Node checks passed. Ran the six-weapon mix on desktop and phone-size Chrome, checked pause and restored a regular shift objective. Recorded and listened to the local stereo preview.

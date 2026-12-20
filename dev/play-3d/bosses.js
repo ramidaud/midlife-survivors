@@ -317,7 +317,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     if ((showcase||!stage?.depart(b)) && !place(b)) {reserve.push(b); return;}
     stage?.commit(rig);
     const D=B[kind], years=Math.max(0,run.age-40), radius=D.radius||B.radius;
-    Object.assign(b,{kind,lead:null,bonusPaid:false,isBoss:true,reboot:0,unbeatable:false,attackDamage:undefined,guard:0,conga:false,tint:null,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
+    Object.assign(b,{kind,lead:null,elite:null,bonusPaid:false,isBoss:true,reboot:0,unbeatable:false,attackDamage:undefined,guard:0,conga:false,tint:null,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
       dying:false,t:0,flash:0,kx:0,kz:0,roll:0,phase:0,stagger:0,lunge:0,hold:0,slowT:0,
       born:run.seconds,radius,size:radius*2*pixels/OFFICE.bill.size,speed:D.speed*(B.pressure[kind]?.pace||1),
       popAt:B.finale});

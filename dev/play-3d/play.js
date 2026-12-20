@@ -7,15 +7,16 @@
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
-    ['office','field','support','combos','drill'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+    ['office','field','support','combos','drill','chaos'].includes(params.get('soundcheck'))&&params.get('soundcheck');
   const showcase=soundcheck&&params.get('finales')==='1';
   const comboTest=soundcheck==='combos'&&!showcase;
   const drill=soundcheck==='drill'&&!showcase;
+  const chaosTest=soundcheck==='chaos'&&!showcase;
   const floorTest=comboTest||soundcheck&&!showcase&&params.get('floor')==='1';
-  if(floorTest||drill){
+  if(floorTest||drill||chaosTest){
     if(!params.has('errands'))params.set('errands','0');
     params.set('bosses','0');
-    if(!params.has('age'))params.set('age',drill?'50.5':'53');
+    if(!params.has('age'))params.set('age',chaosTest?'49.4':drill?'50.5':'53');
   }
   if(showcase){
     params.set('age','40');params.set('zoom','close');
@@ -23,7 +24,7 @@
   }
   if(soundcheck){
     const office=soundcheck==='office';
-    params.set('give',comboTest||drill?
+    params.set('give',comboTest||drill||chaosTest?
       'darkRoast:2,extraShot:2,chair:3,thermo:3,casserole:3,replyAll:3,dadJoke:3,comfyShoes,multivitamin,mealPrep,bifocals,readingGlasses,goodSleep,evoSwivel,evoPolarVortex,evoPotluck,evoMemo,evoPunStorm':
       soundcheck==='support'?
       'darkRoast:2,extraShot:2,wordNo:3,ooo:3,remote:3,replyAll:3,sticky:3,lumbar,comfyShoes,bifocals,fitnessTracker,goodSleep,readingGlasses,evoColdBrew,evoBoundaries,evoSmartTv,evoMemo,evoPostItWall':
@@ -52,6 +53,7 @@
     }
   }
   const start=campusStart(params);
+  if(chaosTest&&!params.has('spot'))Object.assign(start,{x:36.35,z:-6.5,face:0});
   if(drill&&!params.has('spot'))Object.assign(start,{x:27.48,z:4.97,face:0});
   if(floorTest&&!params.has('spot'))Object.assign(start,{x:42.15,z:-6.6,face:0});
   const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review','bullpen','party'].includes(params.get('studio')) ? params.get('studio') : null;
@@ -534,8 +536,12 @@
     room.combos=effects.combos=createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,
       comboTest,getQuality:()=>quality,bossFight:()=>!!bosses.active});
   }
-  if(room.combos&&!studio&&(!soundcheck||drill)){
+  if(room.combos&&!studio&&(!soundcheck||drill||chaosTest)){
     room.incidents=createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,drill,
+      spawnBill,loot,bossFight:()=>!!bosses.active});
+  }
+  if(room.incidents&&!drill){
+    room.chaos=effects.chaos=createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo:chaosTest,
       spawnBill,loot,bossFight:()=>!!bosses.active});
   }
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
@@ -596,7 +602,7 @@
       dummy.updateMatrix();stones.setMatrixAt(visible++,dummy.matrix);
     }
     stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
-    weapons.draw();room.combos?.draw();
+    weapons.draw();room.combos?.draw();room.chaos?.draw(ui.running&&!D.titleCamera&&!D.blank,ui.gamepad);
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
@@ -696,6 +702,8 @@
       hero.hp=Math.min(hero.maxHp,hero.hp+1);
       hero.regenAt=hero.clock+hero.regen;
     }
+    const blast=room.chaos?.damage;
+    if(blast&&hero.mercy<=0&&hurt(blast))return;
     ping.source=hero.messageSource;
     if (hero.messageHit && hero.mercy<=0 && hurt(ping)) return;
     let nearest=null, distance=Infinity;

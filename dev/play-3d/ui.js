@@ -122,7 +122,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
       return info?'<li>'+icon(path)+'<span><b>'+name+'</b> · '+info+'</span></li>':'';
     }).join('');
     $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'')+
-      (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'');
+      (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'')+
+      (room.chaos?'<details><summary>Weapon fusions</summary><ul>'+room.chaos.recipes().map(f=>
+        '<li><span><b>'+(f.active?'★ ':'')+f.name+'</b> · '+f.pair+'</span></li>').join('')+'</ul></details>':'');
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
   let pull=0,old={},hintUntil=0,padHeld=false;
@@ -137,7 +139,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
   const pad={x:0,y:0};
   const info={
     shift:['The Office','The 9-to-5er · Ages 40 to {age}\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
-    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
+    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself. Tap the nearby machine button, press E or use gamepad A. Pair two matching evolutions to fire a bonus attack. Pause for recipes.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
   };
   function shop(focus){
     const m=career.latest(),list=$('#benefits');
@@ -422,6 +424,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
     }
+    if(state==='run'&&b.id==='operate')return room.chaos?.use();
     if(state==='run'&&b.id==='floor-effects')return room.furniture.toggle();
     if(state==='run'&&b.id==='restore-desks')return room.furniture.rebuild();
     if(soundcheck&&state==='run'&&b.dataset.weapon){
@@ -541,6 +544,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(k==='escape'||k==='p'){if(!e.repeat)back();e.preventDefault();return;}
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d','i','j','k','l'].includes(k)){keys.add(k);e.preventDefault();}
+      if(k==='e'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)room.chaos?.use();
       if(k==='c'&&!e.repeat)toggleCamera();
       if(!autoTest&&!setlist.hidden&&/^[1-9]$/.test(k)&&ids[Number(k)-1]&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)selectSong(ids[Number(k)-1]);
       if(k==='f'&&!compare.hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)flipMix();
@@ -577,7 +581,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
         if(skipIntro)title.menu.control('back');
         else if(hit(8)&&(state==='run'||state==='floorplan'))map();
         else if(state==='run'){
-          if(hit(9))back();else if(hit(3))toggleCamera();
+          if(hit(9))back();else if(hit(3))toggleCamera();else if(hit(0))room.chaos?.use();
           else if(bandStep)selectSong(ids[(ids.indexOf(prefs.arrangement)+(hit(4)?-1:1)+ids.length)%ids.length]);
         } else {
           screen.classList.add('nav');
@@ -667,6 +671,6 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     get panX(){return keys.has('l')-keys.has('j')||(Math.abs(pad.rx)>.2?pad.rx:0);},
     get panY(){return keys.has('k')-keys.has('i')||(Math.abs(pad.ry)>.2?pad.ry:0);},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
-    setlistStatus,openCart,closeCart,beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
+    get gamepad(){return controller;},setlistStatus,openCart,closeCart,beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
     invalidate(){dirty=true;},poll,hud,animate};
 }

@@ -88,7 +88,9 @@ assert.deepEqual([h.damage,h.jokeDamage,h.noDamage,h.remoteDamage,h.sheetDamage,
 const l=createLedger(40,h);
 l.collect(1,40);l.collect(1,40);
 assert.equal(l.drops,1);
+const quote=l.quote(2,75),beforeDrop=l.total;
 l.collect(2,75);
+assert.equal(l.total-beforeDrop,quote);
 assert.equal(l.bonus,1);
 assert.ok(Math.abs(l.tapered-2.73)<1e-9);
 for(let i=0;i<100;i++)l.walk(60);

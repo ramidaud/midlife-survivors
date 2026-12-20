@@ -50,6 +50,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
   function cooler(p){
     if(wet.length===4)wet.shift();
     wet.push({x:p.x,z:p.z,at:time});
+    room.chaos?.flood(p.x,p.z,2.05,4.4,true);
     burst('water',p.x,p.z);
     world.sound('water',p.x,p.z);
     shock(p.x,p.z,2.36,4);
@@ -153,7 +154,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
   function team(){
     let runner=null,left=null,right=null,best=Infinity;
     for(const b of bills){
-      if(!active(b)||held(b)||crew.has(b)||b.lead||b.kind!=='bill')continue;
+      if(!active(b)||held(b)||crew.has(b)||b.lead||b.elite||b.kind!=='bill')continue;
       const d=distance(b);
       if(d<2.15||d>6.6||!world.visible(b.x,b.z,hero.x,hero.z))continue;
       const cost=Math.abs(d-3.5);
@@ -301,7 +302,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
         leader.again=time+(wind(b)?3.55:.2);
       }
     }
-    if(time>=next&&!leader&&!run.hold&&!run.doors.speaking&&(drill||!run.swarmActive))incident();
+    if(time>=next&&!room.chaos?.busy&&!leader&&!run.hold&&!run.doors.speaking&&(drill||!run.swarmActive))incident();
     if(time>=nextTeam&&!run.hold)nextTeam=time+(team()?(drill?3.7:6.4):.66);
   }
   function overlay(visible){

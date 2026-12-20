@@ -254,7 +254,7 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   // The quick charge leads the copier's radial hit by half a second.
   // Cache one short mono source per incident, then place it in the stereo field.
-  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26};
+  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29};
   function incident(kind,seed=.5,pan=0,scale=1){
     if(!enabled()||!incidentLevels[kind])return false;
     const t=ac.currentTime,key='incident-'+kind;
@@ -267,6 +267,24 @@ window.createCombatAudio = function(ac, output, prefs) {
         const noise=state/2147483648-1,p=2*PI*s;
         lo+=.29*(noise-lo);
         let v=0;
+        if(kind==='thunderbrew'){
+          v=(sin(p*(128-113*s)+1.6*sin(35*p))+lo)*exp(-6*s);
+          for(const a of [s,s-.09,s-.17])if(a>=0)v+=noise*exp(-52*a);
+        }
+        if(kind==='blackIce'){
+          for(let i=0;i<5;i++){
+            const a=s-i*.065;
+            if(a>=0)v+=(sin(2*PI*a*(587+i*147))+.43*sin(2*PI*a*2349)+lo)*exp(-19*a);
+          }
+        }
+        if(kind==='roast'){
+          for(const a of [s,s-.18])if(a>=0)v+=(sin(2*PI*a*(191/(1+11*a)))+1.7*lo)*exp(-8*a);
+        }
+        if(kind==='turbine')v=(lo*1.6+.45*sin(p*(78+163*s)))*sin(s*PI/.54)*(.78+.22*sin(18*p));
+        if(kind==='fuse'){
+          const a=s%.16;
+          v=sin(p*(s<.16?659:s<.32?880:1175))*exp(-23*a);
+        }
         if(kind==='signal'){
           const a=s<.19?s:s-.19;
           v=sin(2*PI*(s<.19?588:784)*a)*exp(-16*a)+.15*lo*exp(-9*s);
@@ -330,6 +348,7 @@ window.createCombatAudio = function(ac, output, prefs) {
       });
     }
     play(incidents[kind],output,t,incidentLevels[kind]*scale,.92+seed*.16,pan);
+    if(kind==='thunderbrew'||kind==='blackIce'||kind==='roast')highlightUntil=Math.max(highlightUntil,t+.39);
     if(kind==='copier')highlightUntil=Math.max(highlightUntil,t+.28);
     return true;
   }

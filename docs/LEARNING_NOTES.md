@@ -1148,3 +1148,7 @@ A release can combine several rounds of testing. The two boss updates already ha
 ## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
 
 A telegraph is a warning that shows what an enemy is about to do. It gives the player a chance to act. A charge feels fair when the enemy locks its aim before you dodge and needs a moment to recover if it misses.
+
+## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
+
+Weapon fusion is a bonus attack for owning a specific pair of evolved weapons. Each pair keeps firing its normal attacks. All unlocked fusions share a cooldown and take turns, giving each sound and animation room to stand out.
