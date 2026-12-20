@@ -882,3 +882,7 @@ All ten regular enemies now use the miniature look in the 3D Office. Calendar In
 ## Dec 19 · Party Line (Codex)
 
 Conga Coworker wears a red diamond-pattern sweater and a striped party hat. The dancers kick in sequence while the Holiday Party leads them around the room. Formation, shielding and damage are unchanged. The 3D guests preview also includes four Maple Hollow characters and the Bargain Hunter from Clean Out Your Desk. The ordinary Office waves stay the same.
+
+## 2026-12-19 · One Last Stamp · 2.55.28 build 446 (Codex)
+
+At reception the evaluator stamps two forms, checks the player and re-inks the stamp. At 45 he leaves it behind and vaults into the existing charge attack.
