@@ -9,7 +9,8 @@
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
   const start=campusStart(params);
-  const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review','bullpen'].includes(params.get('studio')) ? params.get('studio') : null;
+  const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review','bullpen','party'].includes(params.get('studio')) ? params.get('studio') : null;
+  if(studio==='party')Object.assign(start,{x:-21.32,z:7.17});
   if(studio==='bullpen')Object.assign(start,{x:25.01,z:-1.53});
   if(studio==='review')Object.assign(start,{x:3.65,z:-4.45});
   if(studio==='watch')Object.assign(start,{x:48.64,z:-23.35});
@@ -154,13 +155,17 @@
   let pickerDetail=false;
   // Studio visit only. Ease back to the selected gameplay lens as soon as the
   // player walks away or the director steps out from behind the cart.
-  const reorgVisit=['hands','reorg','watch','review','bullpen'].includes(studio) && !params.has('zoom');
+  const reorgVisit=!!studio && !params.has('zoom');
   if(studio==='hands')document.body.classList.add('conference-visit');
-  if(studio==='watch'||studio==='review'||studio==='bullpen')document.body.classList.add('watch-visit');
+  if(['watch','review','bullpen','party'].includes(studio))document.body.classList.add('watch-visit');
   if(reorgVisit)document.body.classList.add('cart-visit');
   let focus=reorgVisit?1:0, releasing=false;
+  const [minSpan,minHeight,minWidth]=({
+    party:[3.26,2.76,4.12],bullpen:[3.12,2.62,2.6],review:[4.3,3.44,3.38],
+    watch:[3.2,2.73,2.6],hands:[4.6,3.7,3.58]
+  })[studio]||[3.95,3.48,3.02];
   function frameVisit(w,h){
-    const span=studio==='bullpen'?Math.max(3.12,2.62*Math.sqrt(w/h),2.6*Math.sqrt(h/w)):studio==='review'?Math.max(4.3,3.44*Math.sqrt(w/h),3.38*Math.sqrt(h/w)):studio==='watch'?Math.max(3.2,2.73*Math.sqrt(w/h),2.6*Math.sqrt(h/w)):studio==='hands'?Math.max(4.6,3.7*Math.sqrt(w/h),3.58*Math.sqrt(h/w)):Math.max(3.95,3.48*Math.sqrt(w/h),3.02*Math.sqrt(h/w));
+    const span=Math.max(minSpan,minHeight*Math.sqrt(w/h),minWidth*Math.sqrt(h/w));
     const fightSpan=Math.max(8.65,view[zoom]);
     const unit=(fightSpan+(span-fightSpan)*focus)/Math.sqrt(w*h);
     camera.right=w*unit/2;camera.left=-camera.right;
@@ -212,8 +217,9 @@
         if(Math.abs(target-focus)<.0008)focus=target;
         frameVisit(stage.clientWidth,stage.clientHeight);
       }
-      const angle=elevation-focus*(studio==='bullpen' ? .39 : .24);
-      if(studio==='bullpen')look.follow(cx+.13*focus,y+.12*focus,cz-3.53*focus,Math.sin(angle),Math.cos(angle));
+      const angle=elevation-focus*(['bullpen','party'].includes(studio) ? .39 : .24);
+      if(studio==='party')look.follow(cx+.20*focus,y+.46*focus,cz-4.31*focus,Math.sin(angle),Math.cos(angle));
+      else if(studio==='bullpen')look.follow(cx+.13*focus,y+.12*focus,cz-3.53*focus,Math.sin(angle),Math.cos(angle));
       else if(studio==='review')look.follow(cx+1.25*focus,y+.43*focus+(window.PLAY?.bosses.review?.lift||0)*.76,cz-2.09*focus,Math.sin(angle),Math.cos(angle));
       else if(studio==='watch')look.follow(cx+.88*focus,y+.46*focus,cz-1.46*focus,Math.sin(angle),Math.cos(angle));
       else look.follow(cx+(studio==='hands' ? .99 : .32)*focus,y+.21*focus,cz-(studio==='hands'?1.13:.74)*focus,Math.sin(angle),Math.cos(angle));
@@ -462,7 +468,7 @@
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
   // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.
   const bits=createTaskBits(room);
-  const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:studio==='review'||studio==='bullpen'||!!test||preview||params.get('diag')==='1',
+  const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:['review','bullpen','party'].includes(studio)||!!test||preview||params.get('diag')==='1',
     reward(e,prop,P){
       const spot={x:hero.x,z:hero.z,t:mix.gem};
       if(e.reward==='coins')for(const o of [-30,-15,0,15,30])drop(spot,0,1,o);
@@ -518,6 +524,7 @@
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
+    if(studio==='party'&&!bosses.active&&!bosses.beaten.includes('holidayParty'))return null;
     if(studio==='bullpen'&&!bosses.active&&!bosses.beaten.includes('newBoss'))return null;
     if(studio==='review'&&!bosses.active&&!bosses.beaten.includes('performanceReview'))return null;
     if(studio==='watch'&&!bosses.active)return null;
@@ -781,7 +788,8 @@
       return;
     }
     elapsed+=dt;
-    if(studio==='bullpen')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.bullpen?.state);
+    if(studio==='party')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.rehearsal?.state);
+    else if(studio==='bullpen')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.bullpen?.state);
     else if(studio==='review')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.review?.state);
     else if(studio==='watch')releasing=['flying','battle'].includes(bosses.timepiece?.state);
     else if(reorgVisit)releasing=['leaving','battle'].includes((studio==='hands'?bosses.conference:bosses.planning)?.state);
@@ -836,6 +844,7 @@
     heroes:{use:useHero,get pick(){return heroPick;}}});
   const cart=lab&&params.get('cart')==='1'?await createCartTest({loader,scene,hero,run,trace:lab.trace,effects}):null;
   const interns=await createInternRun({staff,scene,camera,room,hero,run,bosses,effects,achieve:career.achieve,params,off:skipStaff,running:()=>ui.running});
+  if(studio==='party')bosses.rehearsal?.preload();
   if(studio==='bullpen')bosses.bullpen?.preload();
   await title.load(quality); // Nearby coworkers stream on approach in extras.tick.
   T.Cache.clear();T.Cache.enabled=false;

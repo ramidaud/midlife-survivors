@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.30",
-  displayVersion: "V. 2.55.30",
+  version: "2.55.31",
+  displayVersion: "V. 2.55.31",
   lastUpdated: "Dec 19, 2026",
   codename: "Version Two",
-  build: 448,
+  build: 449,
   changelog: [
+    {
+      ver: "V. 2.55.31", date: "Dec 19, 2026", title: "Attendance Encouraged", where: "3D office",
+      teaser: "Dee sent invitations. Walt slept through his.",
+      highlights: ["Catch the Holiday Party rehearsing in the break room before the conga line starts at 52.", "Look for the invitations around the office."]
+    },
     {
       ver: "V. 2.55.30", date: "Dec 19, 2026", title: "Quick Sync", where: "3D office",
       teaser: "He said it would only take a minute.",
