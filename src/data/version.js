@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.48",
-  displayVersion: "V. 2.55.48",
+  version: "2.55.49",
+  displayVersion: "V. 2.55.49",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 466,
+  build: 467,
   changelog: [
+    {
+      ver: "V. 2.55.49", date: "Dec 20, 2026", title: "Final Notice", where: "3D office",
+      teaser: "The screens turn red. The band drops to bass. HR is here.",
+      highlights: ["Pick one of two legendary mutations for each of 13 evolved weapons.", "Dodge attacks from opposite sides, then use the break to pick up gems.", "Charge a burst pipe, outrun a blackout or lead Bills into a spreading paper fire.", "Fight through a glass partition and watch for five memos in the second half of the Performance Review."]
+    },
     {
       ver: "V. 2.55.48", date: "Dec 20, 2026", title: "Office Chaos", where: "3D office",
       teaser: "Start the sprinklers. Send a Reply-All. Watch the sparks fly.",

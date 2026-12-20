@@ -1152,3 +1152,7 @@ A telegraph is a warning that shows what an enemy is about to do. It gives the p
 ## 2026-12-20 · Office Chaos · 2.55.48 build 466 (Codex)
 
 Weapon fusion is a bonus attack for owning a specific pair of evolved weapons. Each pair keeps firing its normal attacks. All unlocked fusions share a cooldown and take turns, giving each sound and animation room to stand out.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+A swarm director controls when and where the next enemies arrive. It watches crowd size, recent hits and health, so a rough fight can bring the next break forward. Enemies already in the room keep their speed and health. That lets the player learn how to dodge them even as the tempo changes.

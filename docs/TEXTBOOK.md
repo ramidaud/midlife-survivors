@@ -2933,3 +2933,16 @@ The warning and the charge share a direction. Moving after the warning appears t
 | Pun Storm + Potluck | Roast Battle | Fire keeps burning and ignites paperwork |
 
 Both weapons keep firing. The unlocked pairs take turns on a shared timer. The pause menu marks ready pairs with a star.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+### How the swarm director sets the pace
+
+| Phase | What changes |
+| --- | --- |
+| Build | Pressure builds from one side |
+| Crossfire | Packs alternate between opposite sides |
+| Surge | Three sides send reinforcements |
+| Breather | Fewer arrivals leave time to collect gems |
+
+The director adjusts future packs. Bills already in the room keep their speed and health. In an ordinary shift, a crowded floor or a sudden loss of health can bring the break forward.

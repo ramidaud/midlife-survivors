@@ -83,6 +83,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     const radius=body.billRadius*OFFICE[kind].size/OFFICE.bill.size;
     // Pick a point just outside one screen edge, then invert the iso projection.
     const pad=visible ? -body.bill/2 : body.bill;
+    const edge=!visible&&!sides&&x===undefined&&room.director?.side();
     for (let n=0;n<100;n++) {
       if (x!==undefined && n<40) {
         const jitter=spread+n*.06;
@@ -94,7 +95,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
           // Keep each wave on one front. If blocked, try adjacent edges in order.
           const {fronts,frontSeconds}=OFFICE.balance;
           const s=sides ? sides[Math.floor(Math.random()*sides.length)] :
-            fronts[(Math.floor(seconds/frontSeconds)+Math.floor(n/25))%fronts.length];
+            n<25&&edge||fronts[(Math.floor(seconds/frontSeconds)+Math.floor(n/25))%fronts.length];
           if (s==='L'||s==='R') u=s==='L'?-1:1;
           else v=s==='T'?-1:1;
         }
@@ -176,21 +177,24 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     }
     if (test) return false;
     swarms.tick(seconds);
+    const director=room.director;
+    director?.tick(dt);
     if (elapsedOffset+seconds*rate>=nextEvent) {
       // A held swarm checks again every 5 s (MSG_PACING.swarmRetryMs).
-      if (hold && hold.pauseEvents) nextEvent=elapsedOffset+seconds*rate+5;
+      if ((hold && hold.pauseEvents)||director?.warning||director?.calm||director?.busy) nextEvent=elapsedOffset+seconds*rate+5;
       else {
         nextEvent=elapsedOffset+seconds*rate+curve(I.eventEveryMsByAge)/1000;
         swarms.fire(age,seconds,spawnBill,reserve.length);
       }
     }
-    if (seconds<next) return false;
+    if (director?.warning||seconds<next) return false;
+    const pace=director?.profile;
     const cur=waves[wave], after=waves[wave+1], levels=hero.level-1;
     const blend=(age-cur.minAge)/(after.minAge-cur.minAge);
-    const delay=(cur.everyMs+(after.everyMs-cur.everyMs)*blend)*(hold ? hold.spawnDelayMult : 1);
+    const delay=(cur.everyMs+(after.everyMs-cur.everyMs)*blend)*(hold ? hold.spawnDelayMult : pace?.delay??1);
     next=Math.max(next,seconds-dt)+Math.round(delay*Math.max(.45,1-levels*I.spawnFasterPerLevel))/1000;
-    const cap=Math.round(curve(I.maxOnScreenByAge)*(hold ? hold.maxOnScreenMult : 1));
-    const pack=Math.max(1,Math.round((Math.round(curve(I.packSizeByAge))+Math.floor(levels*I.packPerLevel))*(hold ? hold.packSizeMult : 1)));
+    const cap=Math.round(curve(I.maxOnScreenByAge)*(hold ? hold.maxOnScreenMult : pace?.cap??1));
+    const pack=Math.max(1,Math.round((Math.round(curve(I.packSizeByAge))+Math.floor(levels*I.packPerLevel))*(hold ? hold.packSizeMult : pace?.pack??1)));
     let anchor;
     for (let i=0;i<pack && bills.length<cap;i++) {
       if (!anchor) anchor=spawnBill(false);

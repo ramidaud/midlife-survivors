@@ -121,7 +121,15 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
       const info=deck?.recipe(k);
       return info?'<li>'+icon(path)+'<span><b>'+name+'</b> · '+info+'</span></li>':'';
     }).join('');
+    const legendary=room.legendary;
+    const equipped=legendary?.owned().filter(k=>legendary.mods[k])||[];
+    $('#remix').hidden=!legendary?.demo||!equipped.length;
+    const choices=equipped.map(k=>{
+      const i=(legendary.mods[k]-1)*2,row=legendary.catalog[k];
+      return '<li><span><b>'+row[i]+'</b> · '+row[i+1]+'</span></li>';
+    }).join('');
     $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'')+
+      (choices?'<details><summary>Legendary mutations</summary><ul>'+choices+'</ul></details>':'')+
       (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'')+
       (room.chaos?'<details><summary>Weapon fusions</summary><ul>'+room.chaos.recipes().map(f=>
         '<li><span><b>'+(f.active?'★ ':'')+f.name+'</b> · '+f.pair+'</span></li>').join('')+'</ul></details>':'');
@@ -415,6 +423,22 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     deck.clearPicks();
     promoting=false;camera.zoom=1;look.project();aim(10);slots();show('run');saves.choice();
   }
+  let selections;
+  function mutations(){
+    const f=room.legendary;
+    selections={};
+    $('#fork-hint').textContent=f.demo?'Pick one per weapon. Change your picks from Pause.':'Pick one per weapon for the rest of this shift.';
+    $('#fork-list').innerHTML=f.owned().filter(k=>f.demo||!f.mods[k]).map(k=>{
+      const row=f.catalog[k],title=deck.evolved(k),path=weapons.find(w=>w[0]===k)[2];
+      selections[k]=f.mods[k]||1;
+      return '<div class="fork-row" role="group" aria-label="'+title+'"><strong>'+icon(path)+title+'</strong>'+
+        [1,2].map((n,i)=>'<button type="button" data-fork="'+k+'" data-pick="'+n+'" aria-pressed="'+(selections[k]===n)+'"><b>'+
+          row[i*2]+'</b><span>'+row[i*2+1]+'</span></button>').join('')+'</div>';
+    }).join('');
+    show('mutations');
+    $('#fork-list button')?.focus({preventScroll:true});
+    $('#fork-list').scrollTop=0;
+  }
   function tap(e){
     const b=e.target.closest('button');
     if(!b||b.disabled||!$('#curtain').hidden)return;
@@ -423,6 +447,18 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(b.getAttribute('aria-disabled')==='true')return;
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
+    }
+    if(state==='pause'&&b.id==='remix')return mutations();
+    if(state==='mutations'){
+      if(b.dataset.fork){
+        selections[b.dataset.fork]=Number(b.dataset.pick);
+        for(const item of b.parentNode.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===b));
+        effects.ding();
+      }else if(b.id==='apply-forks'){
+        room.legendary.apply(selections);slots();effects.combat?.incident('ceremony');
+        show('run');saves.write();
+      }
+      return;
     }
     if(state==='run'&&b.id==='operate')return room.chaos?.use();
     if(state==='run'&&b.id==='floor-effects')return room.furniture.toggle();
@@ -558,6 +594,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(state==='levelup'&&/^[1234]$/.test(k)&&!cards[+k-1].hidden)cards[+k-1].click();
   });
   function poll(){
+    if(state==='run'&&!promoting&&room.legendary?.pending())mutations();
     const pads=navigator.getGamepads?.();
     pad.x=pad.y=pad.rx=pad.ry=0;
     for(let i=0;pads&&i<pads.length;i++){

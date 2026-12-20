@@ -165,7 +165,10 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
         if(Math.abs(point.x)<1&&Math.abs(point.y)<1)b.reboot=E.reboot;
       }
     }
-    if(outage>0){outage=Math.max(0,outage-dt);power(Math.min(1,outage));}
+    if(outage>0||room.director){
+      outage=Math.max(0,outage-dt);
+      power(Math.max(Math.min(1,outage),room.director?.dim||0));
+    }
   }
 
   // Collision and the enemy route grid change together. Never rebuild on top of someone.
@@ -255,12 +258,14 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
   }
   function save(){
-    return {chaos:room.chaos?.save(),incidents:room.incidents?.save(),found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
+    return {director:room.director?.save(),mutations:room.legendary?.save(),chaos:room.chaos?.save(),incidents:room.incidents?.save(),found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
   }
   function restore(s){
     room.furniture?.restore(s?.furniture);
     room.incidents?.reset(s?.incidents);
     room.chaos?.reset(s?.chaos);
+    room.legendary?.reset(s?.mutations);
+    room.director?.reset(s?.director);
     found=!!s?.found;mini.hidden=!found;poster.visible=!found&&!off;
     seen.clear();for(const id of s?.seen||[])seen.add(id);
     tripped=!!s?.tripped;note.visible=!tripped&&!off;

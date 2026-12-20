@@ -1008,3 +1008,13 @@ A chair breaks armor. A shield faces the player and lets electricity through. An
 Cold Brew and Company-Wide Memo chain lightning to six targets. Executive Swivel and Polar Vortex freeze the crowd for 1.45 seconds. Pun Storm and Potluck leave a burning patch that can ignite paperwork. Unlocked pairs take turns every 7.5 seconds when ordinary targets are available. Both original attacks keep firing. See Weapon fusions on pause.
 
 The first job can appear at 29 seconds. Grab a crate, stand still for two seconds in a vault, reach two exits in sequence or survive eight seconds inside a marked zone. Only the last stand sends reinforcements, starting when the player enters. Each pays 4, 9, 7 or 12 times a normal coin drop through the current bank rules and tries to spawn a pickup within its usual cap. Letting the timer expire costs nothing. Boss fights and door announcements suspend the job. The next job waits 47 seconds after the last one ends.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+Regular packs build on one front, alternate between opposite edges, surge from three sides and thin out. Each cycle rotates the gap. Counts, delays and caps scale around the existing age and level curves. Crowding, damage and low health can bring a break forward. Named swarms and boss patterns keep their original rules.
+
+Every evolution adds a choice of two legendary mutations. The chosen effect is active for the shift, alongside the base attack and any available fusion. The loadout holds the decision separately from numeric stats. Pause lists the picks. The isolated six-weapon rehearsal also allows changes from Pause.
+
+Outages reboot phone enemies. A pipe floods an aisle for nine seconds. Fire spreads to a visible desk or an adjacent patch of floor. Each ignition can reach three more patches. A fire damages Bills and wears down furnishings, leaves a scorch mark, and goes out when water reaches it. Ordinary desk hit windows and durability still apply.
+
+In automatic Office Band mode the score drops to bass and kick for a boss warning. Incoming packs wait. The Performance Review can crash through the manager's glass if the player stays close. Only a clear panel can reseal during the warning. Other rooms keep their own entrances. The Review walks faster, recovers its next charge sooner and throws five memos at half health. The other bosses retain their own patterns and finales. Each fight gains entrance and phase accents, fire or water and impact damage to nearby fixtures. The Watch uses remaining time. There is no permanent lock on public exits.

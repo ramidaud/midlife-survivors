@@ -1,4 +1,4 @@
-// The same toon ramp and paper palette as the office. Four instanced
+// The same toon ramp and paper palette as the office. Instanced
 // batches cover switches, elite accessories, job props and fusion effects.
 function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,quote}){
   const T=THREE,pi=Math.PI,pose=new T.Object3D(),color=new T.Color(),group=new T.Group();
@@ -110,6 +110,74 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     }
     for(const s of [-1,1])put(book,x+.12*s,1.36+.06*sin(t*4),z,.36,.105,.1,mint,0,0,s*.58);
   }
+  // Paper fires, scorch marks and shards stay on the same depth-tested plane
+  // as the machines. One unlit batch keeps the sparks visible during outages.
+  const bright=room.director&&batch(new T.BoxGeometry(1,1,1),216,new T.MeshBasicMaterial());
+  const desks=room.director&&room.plan.chunks.flatMap(c=>c.desks);
+  function flames(){
+    const g=new T.ConeGeometry(1,1,7,6,1,true),v=g.attributes.position;
+    const rgb=new T.BufferAttribute(new Float32Array(v.count*3),3);
+    // A bowed tip, hot base and cooler orange edge. Each tongue tumbles
+    // independently and shares the same instanced mesh.
+    for(let i=0;i<v.count;i++){
+      const u=v.getY(i)+.5,bend=.27*sin(u*6.28)+u*u*.82;
+      v.setX(i,v.getX(i)*(1+.33*sin(5*u))+bend);
+      rgb.setXYZ(i,1,.08+.76*(1-u)**1.5,.015+.34*(1-u)**3);
+    }
+    g.setAttribute('color',rgb);
+    return batch(g,144,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
+  }
+  const flame=room.director&&flames();
+  function emergency(d,t){
+    for(const p of d.marks){
+      if(!near(p))continue;
+      put(pool,p.x,.031,p.z,p.r,1,p.r*.87,0x332735);
+      for(let i=0;i<6;i++){
+        const a=i*2.4;
+        put(book,p.x+.57*cos(a),.04,p.z+.51*sin(a),.22,.014,.13,i%2?0x50383b:0x997765,0,a);
+      }
+    }
+    for(const p of d.fires){
+      if(!near(p))continue;
+      const k=Math.min(1,(p.end-d.time)*2),r=p.r*k;
+      put(pool,p.x,.055,p.z,r,1,r,0xf2521f);
+      for(let i=0;i<14;i++){
+        const a=i*2.4,u=(t*1.68+i*.277)%1;
+        const x=p.x+r*cos(a)*(.3+.06*(i%10)),z=p.z+r*sin(a)*(.24+.15*(i%5));
+        const h=(.76+.22*sin(10*t+a)+.23*cos(7*t+i*4))*k;
+        put(flame,x,.055+h*.5,z,.2*k,h,.185*k,i%2?0xffdb94:0xffad68,0,a+sin(t*3+i),-.08);
+        put(flame,x+.06,.047+h*.31,z+.06,.117*k,h*.62,.125*k,0xfffddc,0,a,.16);
+        if(!prefs.motion)put(bright,x+.24*u,.42+u*1.13,z,.058*(1-u),.13*(1-u),.053,0xffc471,u*7,a,.25);
+      }
+    }
+    if(d.alert){
+      for(const p of desks){
+        if(p.obstacle?.open||p.obstacle?.fixture?.buckled||!near(p))continue;
+        const {x,z}=p,high=d.getQuality()==='high';
+        // High and Phone use different 4:59 monitor meshes.
+        const mx=x-(high?.25:.12),my=high?1.17:1.236,mz=z-(high?.135:.155);
+        const active=prefs.motion||sin(t*4.3+x*.38)>.04;
+        put(bright,mx,my,mz,high?.36:.412,.285,.021,active?0xf83b42:0x9f1726);
+        put(bright,mx,my+.04,mz+.019,.046,.12,.019,cream);
+        put(bright,mx,my-.076,mz+.019,.047,.04,.019,cream);
+        put(pool,x,.07,z+.77,1.25,1,.65,0xde3540);
+      }
+    }
+    for(const p of d.impacts){
+      const u=(d.time-p.at)/1.12;
+      ring(p,p.r*(prefs.motion?1:.15+.85*(1-(1-u)**3)),p.ink,.18);
+      if(prefs.motion)continue;
+      const glass=d.entry?.at===p.at&&d.entry.kind==='performanceReview';
+      for(let i=0;i<36;i++){
+        const a=i*2.4,r=(.32+i%7*.1)*p.r*(1-(1-u)**2);
+        const x=p.x+r*cos(a),z=p.z+r*sin(a);
+        const y=(.2+i%5*.29)+(2+i%6*.53)*u-6.8*u*u;
+        if(y<0)continue;
+        if(glass)put(chip,x,y,z,.06,.085,.28,i%3?0x85c7d2:cream,u*12+a,a,u*5);
+        else put(book,x,y,z,.17,.025,.24,i%4?cream:p.ink,a,u*11,a+u*5);
+      }
+    }
+  }
   function draw(now,m,p,label,message,gamepad){
     clock=now;job=m;chosen=p;
     const t=prefs.motion?0:now;
@@ -119,7 +187,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     card.hidden=!m;
     button.hidden=!p;
     if(p)write(button,(gamepad?'A  ·  ':document.body.classList.contains('touch')?'':'E  ·  ')+label);
-    toast.hidden=!message;
+    toast.hidden=!message||!!room.director?.alert;
     if(message)write(toast,message);
     if(m&&near(m))objective(m,t);
     for(const q of blasts){ring(q,q.r,red,.14);ring(q,q.r*(q.end-now)/1.18,cream,.15);}
@@ -136,6 +204,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     for(const q of stations)if(near(q))machine(q,t);
     for(const q of pools)if(near(q))water(q,t);
     for(const q of waves)if(near(q))surge(q,t);
+    if(room.director)emergency(room.director,t);
     for(const mesh of batches){
       mesh.visible=mesh.count>0;
       if(mesh.visible)mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;

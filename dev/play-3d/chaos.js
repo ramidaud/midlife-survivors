@@ -15,7 +15,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     ['punStorm','potluck','roast','Roast Battle']
   ];
   let time,world,art,mission,nextJob,job,nextElite,elite,nextFusion,pair,toast,until,pending;
-  const blocked=()=>bossFight()||run.hold||run.doors.speaking;
+  const blocked=()=>bossFight()||room.director?.busy||run.hold||run.doors.speaking;
   const ping=(key,p,level=1)=>world.sound(key,p.x,p.z,level);
   const pulse=(p,r,color)=>{if(!prefs.motion)power.pulse(p.x,p.z,r,.34,color,.85);};
   function note(text,duration=1.65){toast=text;until=time+duration;}
@@ -99,7 +99,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
       area(p,p.r,b=>world.strike(b,10,p.x,p.z,4));
       wave('blast',p,p.r,.42);ping('copier',p);pulse(p,p.r,'orange');
     }
-    if(time<nextElite||blocked()||room.incidents.leader||count>=(demo?4:2))return;
+    if(time<nextElite||room.director?.calm||blocked()||room.incidents.leader||count>=(demo?4:2))return;
     nextElite=time+(promote()?(demo?4.6:16+Math.random()*6):1);
   }
   function area(p,r,visit){
@@ -245,7 +245,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   function jobsTick(dt){
     if(blocked())return;
     if(!mission){
-      if(time<nextJob||run.swarmActive||room.incidents.event||room.incidents.leader)return;
+      if(time<nextJob||room.director?.calm||run.swarmActive||room.incidents.event||room.incidents.leader)return;
       const p=destination(job);
       if(!p){nextJob=time+2;return;}
       const id=job++%4;
@@ -290,6 +290,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   }
   return {connect(w){world=w;},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,
     overlay(...args){art?.overlay(...args);},get damage(){return pending;},
+    wet(p){return pools.some(q=>time<q.end&&distance(p,q)<q.r&&clear(p,q));},
     get mission(){return mission;},get intense(){return !!mission&&!blocked();},
     get busy(){return demo||!!mission;}};
 }

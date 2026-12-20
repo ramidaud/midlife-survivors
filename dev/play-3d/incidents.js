@@ -302,8 +302,8 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
         leader.again=time+(wind(b)?3.55:.2);
       }
     }
-    if(time>=next&&!room.chaos?.busy&&!leader&&!run.hold&&!run.doors.speaking&&(drill||!run.swarmActive))incident();
-    if(time>=nextTeam&&!run.hold)nextTeam=time+(team()?(drill?3.7:6.4):.66);
+    if(time>=next&&!room.director?.busy&&!room.director?.calm&&!room.chaos?.busy&&!leader&&!run.hold&&!run.doors.speaking&&(drill||!run.swarmActive))incident();
+    if(time>=nextTeam&&!room.director?.warning&&!room.director?.calm&&!run.hold)nextTeam=time+(team()?(drill?3.7:6.4):.66);
   }
   function overlay(visible){
     if(!visible){art?.hide();return;}
@@ -311,5 +311,11 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     art.draw(time,blackout,leader);
   }
   return {connect(w){world=w;},tick,steer,stop,reward,reset,save,contact,cooler,overlay,
+    seal(p){
+      const inside=a=>Math.abs(a.x-p.x)<p.w/2+.65&&Math.abs(a.z-p.z)<p.d/2+.65;
+      if(!props.includes(p)||inside(hero)||bills.some(inside))return;
+      p.open=false;p.hp=hp(p);p.ready=time+3.5;pose(p);
+    },
+    breach(p){if(props.includes(p)&&!p.open){p.hp=0;breakProp(p);}},
     get event(){return mode;},get count(){return round;},get leader(){return leader?.b;}};
 }

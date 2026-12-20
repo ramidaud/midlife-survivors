@@ -622,3 +622,45 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 @media(max-height:500px){
  .touch #hud:has(#operate:not([hidden])) #area{max-width:48%}
 }
+
+/* The mutation sheet pauses the same shift as a promotion. */
+#mutations{z-index:var(--ms-z-sheet);justify-content:center;background:var(--ms-scrim)}
+#mutations .sheet{width:min(100%,47rem);max-height:100%;margin-block:0;display:flex;flex-direction:column;
+  gap:var(--ms-space-2);padding:clamp(10px,2vh,22px)}
+#mutations h2,#mutations p{margin:0;text-align:center}
+#mutations h2{font:var(--ms-label-l) var(--ms-font-label);color:var(--ms-paper)}
+#mutations .kicker{color:var(--ms-accent)}
+#fork-hint{font:var(--ms-body-s)/1.25 var(--ms-font-read)}
+#fork-list{display:grid;gap:8px;overflow:auto;padding:4px;overscroll-behavior:contain;scroll-padding:5px}
+.fork-row{display:grid;grid-template-columns:minmax(118px,.72fr) repeat(2,1fr);gap:6px;align-items:stretch}
+.fork-row strong{display:flex;gap:10px;align-items:center;color:var(--ms-paper);font:700 14px/1.15 var(--ms-font-read)}
+.fork-row svg{flex:none;width:22px;height:22px;color:var(--ms-accent)}
+.fork-row button{display:grid;align-content:center;gap:3px;min-height:var(--ms-touch);
+ padding:7px 9px;border:2px solid var(--ms-border);border-radius:var(--ms-radius-m);
+ background:var(--ms-raised);text-align:left;color:var(--ms-text);font:400 13px/1.21 var(--ms-font-read)}
+.fork-row button b{font-size:15px;color:var(--ms-paper)}
+.fork-row button[aria-pressed=true]{border-color:var(--ms-accent);background:#39334a}
+.fork-row button[aria-pressed=true] b{color:var(--ms-accent)}
+.fork-row button[aria-pressed=true] b:before{content:"✓ ";}
+#apply-forks{flex-shrink:0}
+@media(max-width:570px){
+ #mutations{padding-inline:var(--ms-space-2)}
+ #mutations .sheet{padding:9px;gap:5px}
+ .fork-row{grid-template-columns:1fr 1fr;gap:4px}
+ .fork-row strong{grid-column:1/-1;gap:6px;font-size:13px}
+ .fork-row svg{width:17px;height:17px}
+ .fork-row button{padding:5px 6px;font-size:12px}
+ .fork-row button b{font-size:14px}
+}
+@media(max-height:500px){
+ #mutations :is(.kicker,#fork-hint){display:none}
+ #mutations .sheet{padding:7px;gap:4px}
+}
+
+/* Hold the centre clear for the boss's charge and the player's feet. */
+@media(min-width:940px) and (min-height:550px){
+ #hud:has(#bossbar:not([hidden]):not(.finishing)) #bossbar{
+   position:absolute;top:calc(var(--st) + 5.3rem);left:50%;transform:translateX(-50%);width:min(36%,26rem)}
+ #hud:has(#bossbar:not([hidden]):not(.finishing)) #alarm{
+   position:absolute;top:calc(var(--st) + 8.4rem);left:50%;transform:translateX(-50%);max-width:36%;font-size:var(--ms-body-s)}
+}

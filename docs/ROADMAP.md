@@ -753,3 +753,10 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Let the player fire the copier, fan and sprinklers and electrify water.
 - [x] Combine six evolved weapons into three extra attacks. Show the recipes on pause.
 - [x] Offer four optional timed jobs with visible payouts and an automatic Office Band change.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+- [x] Direct incoming packs from different sides, with room to recover after heavy damage.
+- [x] Give every evolved weapon two legendary mutations. Save the player's choice for that shift.
+- [x] Let outages, flooding and spreading fires reshape an occupied office.
+- [x] Stage a boss warning, a glass entrance and a second attack phase for the Performance Review. Include all four systems in the six-weapon playtest.

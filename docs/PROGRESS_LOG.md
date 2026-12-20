@@ -3384,3 +3384,11 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Added three fusion attacks with different sounds and shapes. A shared cooldown and bounded effects keep all six weapons in the mix.
 - Added supply drops, executive vaults, evacuation and last stand. Each job shows the current coin reward. Automatic Office Band cues Quarterly Apocalypse.
 - All 24 Node checks passed. Ran the six-weapon mix on desktop and phone-size Chrome, checked pause and restored a regular shift objective. Recorded and listened to the local stereo preview.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+- Added build, crossfire, surge and breather phases. Ordinary shifts react to nearby crowds, recent hits and remaining HP. Existing boss holds and story waves take priority.
+- Added 26 legendary mutations across 13 evolved weapons, with a comparison sheet, pause summary and saved picks. Re-picking is exclusive to the new rehearsal.
+- Connected emergency lighting, desktop warnings, water, spreading paper fires, scorch marks, destructible glass and workstation damage to combat.
+- Added bass and kick before the entrance, a second-phase drum accent and four stereo cues. The Performance Review throws five papers at half health. Active errands suspend for the fight.
+- Passed 25 Node checks. Tested the six-weapon encounter, alternate normal-shift loadouts, pause, switching and restore in desktop and phone-size Chrome. A normal errand resumed with 41.63 of 41.69 seconds left. Recorded a 39-second stereo preview.

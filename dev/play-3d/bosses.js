@@ -34,8 +34,9 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   function volley(){
     const {b,kind}=boss, p=B.pressure[kind];
     const aim=kind==='performanceReview'?Math.atan2(boss.a.dz,boss.a.dx):Math.atan2(hero.z-b.z,hero.x-b.x);
-    for(let i=0;i<p.fan;i++){
-      const a=aim+(i-(p.fan-1)/2)*p.spread;
+    const fan=kind==='performanceReview'&&room.director?.second?5:p.fan;
+    for(let i=0;i<fan;i++){
+      const a=aim+(i-(fan-1)/2)*p.spread;
       papers.push({x:b.x,z:b.z,dx:Math.cos(a)*p.speed,dz:Math.sin(a)*p.speed,age:0});
     }
     effects.whoomp();
@@ -244,13 +245,20 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
         return timepiece.elapsed>=4.48||timepiece.failed||timepiece.distant?k:null;
       }
       const visit=(studio==='reorg'&&k==='theReorg')||(studio==='hands'&&k==='allHands');
+      if(k&&room.director?.demo){
+        load(k);
+        if(run.seconds>=22){room.director.warn(k);preview(k);}
+        return run.seconds>=25?k:null;
+      }
       if (k) {load(k);if(!visit||run.seconds>=11.5)preview(k);}
       return k && run.seconds>=Math.max(visit?(studio==='hands'?11.95:13.65):3,downAt+(showcase?1.15:3)) ? k : null;
     }
     for (const k of B.built) {
       if (beaten.includes(k)) continue;
       if (run.age>=ageOf(k)-.4) load(k); // fetch the model a few seconds early
-      if(run.age>=ageOf(k)-3/OFFICE.secondsPerYear && run.seconds-downAt>=B.breather-3)preview(k);
+      if(run.age>=ageOf(k)-3/(late()&&run.age>=OFFICE.endAge?OFFICE.lateSecondsPerYear:OFFICE.secondsPerYear) && run.seconds-downAt>=B.breather-3){
+        room.director?.warn(k);preview(k);
+      }
       if (run.age<ageOf(k) || (k!=='goldWatch' && run.seconds-downAt<B.breather)) return null;
       return k;
     }
@@ -314,7 +322,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     // A failed custom rig falls back to the ordinary spawn and combat clips.
     const stage=(kind==='performanceReview'&&!rig.review)||(kind==='goldWatch'&&!rig.mechanical)
       ? null : stages[kind];
-    if ((showcase||!stage?.depart(b)) && !place(b)) {reserve.push(b); return;}
+    if ((showcase||!stage?.depart(b)) && !room.director?.breach(b,kind) && !place(b)) {reserve.push(b); return;}
     stage?.commit(rig);
     const D=B[kind], years=Math.max(0,run.age-40), radius=D.radius||B.radius;
     Object.assign(b,{kind,lead:null,elite:null,bonusPaid:false,isBoss:true,reboot:0,unbeatable:false,attackDamage:undefined,guard:0,conga:false,tint:null,fee:false,ghost:false,typing:false,ringing:false,charge:false,spent:false,
@@ -322,6 +330,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
       born:run.seconds,radius,size:radius*2*pixels/OFFICE.bill.size,speed:D.speed*(B.pressure[kind]?.pace||1),
       popAt:B.finale});
     b.hp=b.hpMax=Math.max(1,Math.round(D.hp*(B.pressure[kind]?.hp||1)*(1+Math.max(0,hero.level-1)*B.hpPerLevel)*(1+years*B.hpPerYear)));
+    if(room.director?.demo)b.hp=b.hpMax=Math.round(b.hp*1.25);
     b.px=b.x; b.pz=b.z; b.face=Math.atan2(hero.x-b.x,hero.z-b.z);
     if (room.reactions) room.reactions.reset(b);
     bills.push(b);
@@ -332,7 +341,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     rig.root.visible=true; rig.root.position.set(b.x,0,b.z); rig.root.rotation.y=b.face;
     play(rig,'Walking',0);
     run.setHold(D.swarm);
-    debris.arrive(b);
+    debris.arrive(b);room.director?.arrive(b);
     if(featured!==kind&&!router.feature?.('boss',kind))router.alarm({badge:D.name.toUpperCase(),text:D.intro},run.seconds,true);
     effects.whoomp();
     bar.hidden=false; name.textContent=D.name.toUpperCase(); fill.style.transform='scaleX(1)';
@@ -377,10 +386,10 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     const {b,D,a,rig}=boss, A=D.attack, Sc=scaling();
     if (boss.style) return boss.style.think(dt); // Stage B styles keep their own clock and phase
     a.t=(a.t||0)+dt;
-    boss.phase2=!!A.phase2 && b.hp/b.hpMax<=A.phase2.atHpFrac;
+    boss.phase2=A.phase2?b.hp/b.hpMax<=A.phase2.atHpFrac:!!room.director?.second;
     if (a.state==='chase' || a.state==='recover') {
-      if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase';a.next=run.seconds+B.cooldown*A.cooldownMs/1000;}
-      walk(dt,(boss.phase2&&A.phase2.walkSpeedMult||1)*(a.state==='recover'?.5:1));
+      if (a.state==='recover' && a.t>A.recoverMs/1000) {a.state='chase';a.next=run.seconds+B.cooldown*A.cooldownMs/1000*(boss.phase2?.74:1);}
+      walk(dt,(boss.phase2&&(A.phase2?.walkSpeedMult||1.18)||1)*(a.state==='recover'?.5:1));
       if (a.state==='chase' && run.seconds>=a.next && visible(b)) {
         a.left=A.style==='dashChain' ? (boss.phase2 ? A.phase2.chainCount : A.chainCount) : 1;
         startTelegraph(true);
@@ -397,6 +406,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
       const spd=(A.style==='charge' ? A.chargeSpeed : A.dashSpeed*B.dashBoost*(boss.phase2?A.phase2.dashSpeedMult:1))*Sc.speed/pixels;
       const step=spd*dt, ox=b.x, oz=b.z;
       room.move(b,.3,a.dx*step,a.dz*step);
+      room.director?.movingBoss(b);
       b.face=Math.atan2(a.dx,a.dz);
       const went=Math.hypot(b.x-a.sx,b.z-a.sz);
       // Walls and big furniture stop a charge: bounce back, wobble, then chase again.
@@ -450,6 +460,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     if(k&&ready)spawn(k);
     if (!boss) return;
     const {b,rig}=boss;
+    room.director?.battle(b,boss.style?.bar??b.hp/b.hpMax);
     // The isolated six-weapon rehearsal also works hands-free. Let a
     // weapon finish the boss, with a timed fallback for missed volleys.
     if(showcase&&!b.dying&&!b.unbeatable){
@@ -521,7 +532,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   // Called by play.js when the boss's slot is recycled (its defeat finished).
   function finish(b) {
     if (!boss || boss.b!==b) return;
-    beaten.push(boss.kind);
+    beaten.push(boss.kind);room.director?.end();
     if (!showcase&&boss.D.attack.drop) loot.spawn(boss.D.attack.drop,b.x+.7,b.z-.7);
     if(showcase)b.bonusPaid=true;
     clear();

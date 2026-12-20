@@ -1350,3 +1350,11 @@ Local branch codex/office-chaos on top of Office Drill 605408bb. No release or m
 chaos.js runs elite behavior, machine interactions, fusion and the four optional jobs. chaos-art.js uses four bounded instance batches and the incident warning canvas. The switches, crate, vault and effects use runtime geometry. No new external models. The normal shift uses longer cooldowns, keeps bosses and incidents and restores the job countdown, progress and machine cooldowns. Transient hazards and enemies clear on load. Existing listening modes are separate.
 
 All 24 script checks passed. Verified a fresh six-weapon run in Chrome at 1280 × 800 and 390 × 844, the automatic song change, all three fusion cues, touch, simulated gamepad A, keyboard, pause, a supply payout and a regular shift objective round trip. Physical phone, physical controller and full-career balance remain unverified.
+
+## 2026-12-20 · Final Notice · 2.55.49 build 467 (Codex)
+
+Local branch codex/office-overtime follows Office Chaos 69151894. No publication or merge. The 2D game stays on the homepage. Use dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=overtime&set=auto&v=467. Scratch the bonus, evolve Cold Brew, cash in, pick mutations and equip them. Pause to change the loadout. Stay near the glass for the entrance at 25 seconds. The demo uses a fixed opening cadence, health refills and a 25% boss health increase. The first boss still requires a real defeat. The stereo preview is studio/office-play-review/Final Notice - Six Weapons.mp4.
+
+director.js controls pacing, environmental changes and boss accents. mutations.js owns the 13 branches and save choices. weapons.js and weapons-more.js read them when firing. chaos-art.js adds instanced flames, monitor warnings, scorch marks and falling fragments. No new GLBs. The 3D page loads both new scripts directly with build 467 cache tags, separate from the 2D loader.
+
+Verified 25 Node checks, mutation switching, selection restore, a scheduled Performance Review in two other six-weapon builds and the entire demo fight. The phone-size runs used Chrome emulation, including reduced motion. Hardware performance, full-length pacing and the other five bosses with the new accents still need playtesting. The recording predates the last errand and spawn-edge refinements.

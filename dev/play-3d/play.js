@@ -7,10 +7,11 @@
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
-    ['office','field','support','combos','drill','chaos'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+    ['office','field','support','combos','drill','chaos','overtime'].includes(params.get('soundcheck'))&&params.get('soundcheck');
   const showcase=soundcheck&&params.get('finales')==='1';
   const comboTest=soundcheck==='combos'&&!showcase;
   const drill=soundcheck==='drill'&&!showcase;
+  const overtimeTest=soundcheck==='overtime'&&!showcase;
   const chaosTest=soundcheck==='chaos'&&!showcase;
   const floorTest=comboTest||soundcheck&&!showcase&&params.get('floor')==='1';
   if(floorTest||drill||chaosTest){
@@ -18,13 +19,17 @@
     params.set('bosses','0');
     if(!params.has('age'))params.set('age',chaosTest?'49.4':drill?'50.5':'53');
   }
+  if(overtimeTest){
+    params.set('age','44');params.set('errands','0');params.set('bosses','1');
+    params.set('boss','performanceReview');
+  }
   if(showcase){
     params.set('age','40');params.set('zoom','close');
     document.body.classList.add('finales');
   }
   if(soundcheck){
     const office=soundcheck==='office';
-    params.set('give',comboTest||drill||chaosTest?
+    params.set('give',comboTest||drill||chaosTest||overtimeTest?
       'darkRoast:2,extraShot:2,chair:3,thermo:3,casserole:3,replyAll:3,dadJoke:3,comfyShoes,multivitamin,mealPrep,bifocals,readingGlasses,goodSleep,evoSwivel,evoPolarVortex,evoPotluck,evoMemo,evoPunStorm':
       soundcheck==='support'?
       'darkRoast:2,extraShot:2,wordNo:3,ooo:3,remote:3,replyAll:3,sticky:3,lumbar,comfyShoes,bifocals,fitnessTracker,goodSleep,readingGlasses,evoColdBrew,evoBoundaries,evoSmartTv,evoMemo,evoPostItWall':
@@ -53,6 +58,7 @@
     }
   }
   const start=campusStart(params);
+  if(overtimeTest&&!params.has('spot'))Object.assign(start,{x:27.5,z:3.62,face:0});
   if(chaosTest&&!params.has('spot'))Object.assign(start,{x:36.35,z:-6.5,face:0});
   if(drill&&!params.has('spot'))Object.assign(start,{x:27.48,z:4.97,face:0});
   if(floorTest&&!params.has('spot'))Object.assign(start,{x:42.15,z:-6.6,face:0});
@@ -259,6 +265,16 @@
     const targetBoss=showcase&&window.PLAY?.bosses.boss;
     if(targetBoss){
       cx+=(targetBoss.x-cx)*.29;cz+=(targetBoss.z-cz)*.29;
+    }
+    const entrance=room.director?.entry;
+    if(entrance&&!prefs.motion){
+      const t=room.director.time-entrance.at;
+      if(t<1.6){
+        const blend=.39*Math.sin(t*Math.PI/1.6);
+        const ox=entrance.x-hero.x,oz=entrance.z-hero.z;
+        const amount=blend*Math.min(1,Math.min(camera.right,camera.top)/Math.max(.1,Math.hypot(ox,oz)));
+        cx+=k*ox*amount;cz+=k*oz*amount;
+      }
     }
     const y=targetBoss?1.36:body.hero*.44;
     if(reorgVisit){
@@ -536,13 +552,17 @@
     room.combos=effects.combos=createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,
       comboTest,getQuality:()=>quality,bossFight:()=>!!bosses.active});
   }
-  if(room.combos&&!studio&&(!soundcheck||drill||chaosTest)){
+  if(room.combos&&!studio&&(!soundcheck||drill||chaosTest||overtimeTest)){
     room.incidents=createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,drill,
       spawnBill,loot,bossFight:()=>!!bosses.active});
   }
   if(room.incidents&&!drill){
     room.chaos=effects.chaos=createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo:chaosTest,
       spawnBill,loot,bossFight:()=>!!bosses.active});
+  }
+  if(room.chaos&&(!soundcheck||overtimeTest)){
+    room.legendary=createLegendaryMutations({getDeck:()=>deck,demo:overtimeTest});
+    room.director=effects.director=createShiftDirector({room,hero,bills,run,power,prefs,bosses,effects,demo:overtimeTest,getQuality:()=>quality});
   }
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
     off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
