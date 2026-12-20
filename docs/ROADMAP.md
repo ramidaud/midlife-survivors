@@ -779,3 +779,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Local Personality Pass. Coordinated Bills, legendary equipment, office messages and a retirement sequence with a personal report.
 - [x] Added character-specific PTO poses, construction barriers, clearer continuation choices and controller-aware contract prompts.
 - [ ] Test full-length shift balance, level 70 fusions, physical controllers and iPhone stability before drawing conclusions about the new tuning.
+
+## 2026-12-20 · Executive Makeover · 2.55.53 build 471 (Codex)
+
+- [x] Dress the corner office and open up views of the city.
+- [x] Distinguish clerks, the Chair, chat pings and dangerous memos.
+- [x] Chain three pairs into Hostile Takeover with an evolving Office Band mix.
+- [x] Ease crowded camera framing, retry interrupted loads and lower GPU demand during sustained slow frames.
+- [ ] Check a long shift and repeated boss fights on a physical iPhone.

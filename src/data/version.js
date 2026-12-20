@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.52",
-  displayVersion: "V. 2.55.52",
+  version: "2.55.53",
+  displayVersion: "V. 2.55.53",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 470,
+  build: 471,
   changelog: [
+    {
+      ver: "V. 2.55.53", date: "Dec 20, 2026", title: "Executive Makeover", where: "3D office",
+      teaser: "The Chair has a corner office. You have six weapons.",
+      highlights: ["Dodge stamped memos under the city skyline.", "Chain all three weapon pairs for a Hostile Takeover.", "Hear the Office Band build as the camera pulls back."]
+    },
     {
       ver: "V. 2.55.52", date: "Dec 20, 2026", title: "The Personality Pass", where: "3D office",
       teaser: "Management would like to discuss your use of the office chair.",

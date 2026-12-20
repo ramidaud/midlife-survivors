@@ -59,8 +59,9 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     if(room.director.warning&&b.press){unit.dx=dx;unit.dz=dz;unit.speed=b.speed*b.press;return unit;}
     if(b.order>clock){
       // Two clerks split to either side, then close at the same time.
-      const k=b.order-clock>.57?b.flank*.93:0;
-      unit.dx=dx-dz*k;unit.dz=dz+dx*k;unit.speed=b.speed*(k?.95:1.32);return unit;
+      const arc=Math.max(0,Math.min(1,(b.order-clock-.44)/.91));
+      const k=b.flank*Math.sin(arc*2.86)*1.12;
+      unit.dx=dx-dz*k;unit.dz=dz+dx*k;unit.speed=b.speed*(1.32-.37*arc);return unit;
     }
   }
   function muster(b){

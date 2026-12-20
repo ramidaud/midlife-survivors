@@ -1382,3 +1382,11 @@ Local codex/personality-pass follows 044052c2 (Living Office, #207). No deployme
 personality.js owns reactions, dispatch, tool timing and the report. staff-art.js uses the room batches. The chair uses the existing rehearsal GLB and one instance buffer. The new scripts load directly on the independent 3D page. Regular saves add optional shift totals. New cues use the effects bus. Reduced motion skips last-hit slow motion, confetti and PTO jumping.
 
 28 Node suites passed. Tested IT, HR, Executive and Accounting across Chrome desktop and phone-sized viewports. Verified five flying seat instances on Accounting and Executive, all six legendary triggers, Retry, simulated DualSense and Xbox input, four PTO poses, an accelerated retirement, a simulated graphics outage and resuming after a forced renderer crash. Physical hardware and long-run balance remain open. The local preview, recording and private checklist stay outside git. The final IT recording is 23.3 seconds at 1280 × 800 with stereo AAC.
+
+## 2026-12-20 · Executive Makeover · 2.55.53 build 471 (Codex)
+
+Local branch codex/executive-makeover, based on e7bf527d. No deployment. Use dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&wing=exec&v=471 and select Double or Nothing. The first six seconds of the local video show 470. The recording remains outside the repo and studio. Normal play uses dev/play-3d/?nostats=1&v=471.
+
+The independent 3D page loads delivery.js and executive.js. The 2D page and loader only advance their build markers. Dressing uses existing kit footprints and a shared skyline. Chaos persists pair flags and the next deadline, with no transient wave replay. The phone fallback drops tilt and caps the drawing buffer at 520k pixels after four consecutive slow samples. A context loss keeps its tighter limit.
+
+29 suites passed. Checked the moving desktop fight with stereo sound, touch-sized Chrome at 390 × 844 and 3× scale, five simultaneous chairs, all six weapon triggers, all three band layers, Retry, a temporary HTTP 503, forced slow frames, a WebGL outage and a forced test renderer exit with contract recovery. Hardware Safari stability and long-run balance still need testing.

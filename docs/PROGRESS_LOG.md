@@ -3415,3 +3415,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Changed PTO poses, running, the wall strike, wooden barriers, calendar movement, remote visibility, controller prompts and the Continue dialog.
 - Verified all four rehearsals across Chrome desktop and phone profiles. Ran 28 Node suites, simulated controller inputs, graphics loss, browser renderer crash and an accelerated retirement.
 - Local build 470 only. The public release remains 469. No change to the 2D gameplay.
+
+## 2026-12-20 · Executive Makeover · 2.55.53 build 471 (Codex)
+
+- Framed the Executive contract in the corner office with walnut, brass, a woven rug and wraparound city views.
+- Added clerk flanking arcs, distinct projectile art, a two-phase visor and a burst of pay slips for the Chair.
+- Connected three successive pairs to a furniture hit, area damage and live musical layers. Retained normal desk durability.
+- Verified 29 Node suites, a desktop capture, the portrait run, a model retry, the slow-frame fallback, graphics restoration and continuing after a simulated tab crash. Local only.

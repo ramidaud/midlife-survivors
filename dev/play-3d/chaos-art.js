@@ -22,7 +22,9 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
   function put(m,x,y,z,w,h,d,ink,rx=0,ry=0,rz=0){
     if(m.count>=m.instanceMatrix.count)return;
     pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.set(rx,ry,rz);pose.updateMatrix();
-    m.setColorAt(m.count,color.setHex(ink));m.setMatrixAt(m.count++,pose.matrix);
+    color.setHex(ink);
+    if(m===book)color.convertSRGBToLinear();
+    m.setColorAt(m.count,color);m.setMatrixAt(m.count++,pose.matrix);
   }
   const button=document.querySelector('#operate'),card=document.querySelector('#assignment'),toast=document.querySelector('#fusion');
   const navy=0x293850,cream=0xffedbd,blue=0x5bd8ff,mint=0x69ffce,gold=0xffbc4a,red=0xff5343;
@@ -76,6 +78,17 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
   }
   function surge(p,t){
     const {id,x,z}=p,u=(clock-p.at)/(p.end-p.at),f=prefs.motion?.68:u;
+    if(id==='takeover'){
+      const r=p.r*(1-(1-f)**3);
+      ring(p,r,gold,.15);ring(p,r*.91,cream,.11);
+      if(!prefs.motion)for(let i=0;i<(room.phone?24:54);i++){
+        const a=i*2.4+f*.43,d=r*(.48+.54*(i%8)/7);
+        const h=.12+Math.max(0,f*(4.5+i%7)-10*f*f),size=Math.min(1,(1-f)*5);
+        put(i%3?book:bright,x+d*cos(a),h,z+d*sin(a),.22*size,.034*size,.13*size,
+          i%3?i%2?cream:mint:gold,f*9,a,f*13);
+      }
+      return;
+    }
     const fire=id==='roast',ice=id==='blackIce',zap=id==='thunderbrew';
     const ink=fire||id==='blast'?0xff833f:ice?0xa1fff3:zap?gold:0xadef58;
     const r=p.r*(fire?Math.min(1,f*6):.18+.82*Math.sin(f*pi/2));

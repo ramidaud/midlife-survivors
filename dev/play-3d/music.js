@@ -7,18 +7,19 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   const M=window.MUSIC, root='../../';
   if(!M||!window.Beat)return {tick(){}};
   const buf={},loading={},failed={},bytes={};
+  const read=globalThis.officeFetch||fetch;
   const mobile=()=>globalThis.navigator?.maxTouchPoints>0||prefs.quality==='phone';
   // Browsers keep sound off until the first tap, but the files can download before it,
   // so the title song is ready the moment sound is allowed.
   const useBand=()=>M.band&&!failed.band&&(params?.get('band')==='1'||prefs?.music==='band');
-  for(const n of (useBand()?['title']:['title','calm']))bytes[n]=fetch(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+  for(const n of (useBand()?['title']:['title','calm']))bytes[n]=read(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   let master=null,cur=null,duckUntil=0,lastSting={};
   const ctx=()=>{const c=effects.ac;return c&&c.state==='running'?c:null;};
   // Office Band (step 6): its five samples count as one "track" that is ready once all of them are decoded.
   function loadBand(){
     const c=ctx(),B=M.band;
     if(!c||!B||buf.band||loading.band||failed.band)return;
-    loading.band=Promise.all(Object.entries(B.files).map(([k,f])=>fetch(root+f).then(r=>r.ok?r.arrayBuffer():Promise.reject(f))
+    loading.band=Promise.all(Object.entries(B.files).map(([k,f])=>read(root+f).then(r=>r.ok?r.arrayBuffer():Promise.reject(f))
       .then(a=>new Promise((res,rej)=>c.decodeAudioData(a,res,rej))).then(b=>[k,b])))
       .then(list=>{buf.band=Object.fromEntries(list);}).catch(()=>{failed.band=true;}).finally(()=>{delete loading.band;});
   }
@@ -32,14 +33,14 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     if(run.seconds<M.band.auto.openingSeconds||run.age<M.office.busyAt)return 'fun';
     return 'afterHours';
   }
-  if(soundcheck)for(const [id,song] of Object.entries(songs)){
-    bytes[id]=fetch(root+song.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+  if(soundcheck&&!mobile())for(const [id,song] of Object.entries(songs)){
+    bytes[id]=read(root+song.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   }
   function load(name){
     if(name==='band')return loadBand();
     const def=name.startsWith('s_')?M.stings[name.slice(2)]:songs[name]||M.tracks[name],c=ctx();
     if(!def||!c||buf[name]||loading[name]||failed[name])return;
-    const got=bytes[name]||fetch(root+def.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null);
+    const got=bytes[name]||read(root+def.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null);
     delete bytes[name];
     loading[name]=got
       .then(a=>{if(!a)throw new Error('missing');return a;})
@@ -244,6 +245,23 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         if(fill===0||fill===4)hit(c,cur.groove,kit.kick,when,1.3,.54,.21);
         if(fill===1||fill===3)hit(c,cur.groove,kit.snare,when,1.13+fill*.09,.36,.105);
         hit(c,cur.groove,kit.hats,when,1.7,.21,.07);
+      }
+      // On the same sixteenth-note clock as the backing track, each pair
+      // adds a part. Leave space for the voice, warnings and solo breaks.
+      const drive=live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!quiet?
+        effects.chaos?.momentum:0;
+      if(drive){
+        const s=n%16,kit=buf.band;
+        if(s%4===2)hit(c,cur.groove,kit.hats,when,1.24,.34,.1);
+        if(drive>=2&&[0,3,6,10,14].includes(s)){
+          hit(c,cur.groove,kit.kick,when,1.23,.52,.18);
+          hit(c,cur.groove,kit.buzz,when,s===14?1.51:1.01,.24,.09);
+        }
+        if(drive===3){
+          if(s%4===0)hit(c,cur.groove,kit.snare,when,1.14,.48,.17);
+          if(s%2===1)hit(c,cur.groove,kit.chime,when,
+            rate(B.roots.chime,[69,76,81,84,88,84,81,76][s>>1]),.39,.28);
+        }
       }
       const backing=cur.active!=='original';
       const level=retired ? 0 : warning ? .055 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;

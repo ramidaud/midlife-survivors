@@ -70,7 +70,7 @@ window.createOffice = function(stage, quality) {
   glowInk.customProgramCacheKey = () => 'glow-ink';
   // Drop the animation block from a GLB (the pointer track crashes the r128 loader), keep the geometry.
   async function loadGlow(loader, url) {
-    const buf = await (await fetch(url)).arrayBuffer(), view = new DataView(buf);
+    const buf = await (await officeFetch(url)).arrayBuffer(), view = new DataView(buf);
     const jsonLen = view.getUint32(12, true);
     const json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jsonLen)));
     delete json.animations;
@@ -129,6 +129,7 @@ window.createOffice = function(stage, quality) {
 
   let sharedDecalMat = null;
   let richSignsMat = { phone: null, high: null };
+  const city={};
   let execSkylineMat = { phone: null, high: null };
   let catalog = {};
   const qualityGroups = { phone: null, high: null };
@@ -539,7 +540,7 @@ window.createOffice = function(stage, quality) {
       carpetMat.needsUpdate = true;
       return;
     }
-    const tex = await new T.TextureLoader().loadAsync('textures/office-surfaces-' + q + '.jpg');
+    const tex = await officeLoader(new T.TextureLoader()).loadAsync('textures/office-surfaces-' + q + '.jpg');
     tex.flipY = false;
     sheet.value?.dispose();
     sheet.value = tex;
@@ -800,6 +801,7 @@ window.createOffice = function(stage, quality) {
   const col = n => new T.Color(n).convertSRGBToLinear();
 
   const MAT_COLORS = {
+    mat_brass: col(0xe8bc6d), mat_walnut: col(0x643a39),
     mat_oak:         col(P.oak),
     mat_sage:        col(P.sage),
     mat_teal:        col(P.teal),
@@ -2094,8 +2096,6 @@ window.createOffice = function(stage, quality) {
       r.addSticker('sgVisionMtn',      1.56, 1.56,  36.80, 1.76, -28.12, 0, 0, 0);
       r.addSticker('sgDisruptSelf',    1.52, 1.52,  40.20, 1.76, -28.12, 0, 0, 0);
       r.addSticker('sgHandshake',      1.50, 1.50,  43.40, 1.76, -28.12, 0, 0, 0);
-      r.addSticker('nbWallClock',      1.46, 1.46,  54.32, 1.78, -22.80, 0, -Math.PI / 2, 0);
-      r.addSticker('sgCornerGoals',    1.48, 1.48,  54.32, 1.74, -26.00, 0, -Math.PI / 2, 0);
       r.addSticker('nbMoraleGauge',    1.46, 1.46,  28.08, 1.74, -20.50, 0,  Math.PI / 2, 0);
     } else if (chunk.id === 'wellness') {
       r.addSticker('sgYogaSchedule',   1.52, 1.52,   1.80, 1.74,  12.88, 0, 0, 0);
@@ -2305,10 +2305,10 @@ window.createOffice = function(stage, quality) {
   async function ensureQuality(q) {
     if (qualityGroups[q]) return qualityGroups[q];
     const high = q === 'high';
-    const loader = new T.GLTFLoader();
+    const loader = officeLoader(new T.GLTFLoader());
     if (high) { await loadMeshopt(); loader.setMeshoptDecoder(MeshoptDecoder); }
 
-    const texLoader = new T.TextureLoader();
+    const texLoader = officeLoader(new T.TextureLoader());
     const paint = loadPaint(loader, q);
     const [kit, desk, richTex, skyTex, painted] = await Promise.all([
       loader.loadAsync('models/campus-' + q + '.glb'),
@@ -2357,7 +2357,7 @@ window.createOffice = function(stage, quality) {
     // Glowing props. A missing file keeps the static kit heater.
     if (useGlow) {
       try {
-        const frames = await (await fetch('models/glow/pulse.json')).json();
+        const frames = await (await officeFetch('models/glow/pulse.json')).json();
         Object.assign(glowFrames, frames);
         await Promise.all(Object.keys(frames).map(async key => {
           const g = await loadGlow(loader, 'models/glow/' + key + '-' + q + '.glb');
@@ -2617,22 +2617,13 @@ window.createOffice = function(stage, quality) {
         finishDesk();
       }
 
+      if(c.id==='executive')city[q]=dressExecutive({chunk,merge,sky:execSkylineMat[q],high});
       const merged = merge.finalize().group;
       chunk.add(merged);
       chunk.userData.paintBatch = merged.getObjectByName('painted-office');
       const chunkDecals = buildChunkDecals(c, high, paintedDesk);
       if (chunkDecals.std.tris > 0) chunk.add(chunkDecals.std.mesh);
       if (chunkDecals.rich.tris > 0) chunk.add(chunkDecals.rich.mesh);
-      // Executive Corner Office panoramic skyline window (Nano Banana 3 high-res view!)
-      if (c.id === 'executive') {
-        const win = new T.Mesh(new T.PlaneGeometry(4.80, 2.10), execSkylineMat[q]);
-        win.position.set(50.60, 1.56, -28.08);
-        chunk.add(win);
-        const winE = new T.Mesh(new T.PlaneGeometry(4.40, 2.10), execSkylineMat[q]);
-        winE.position.set(54.18, 1.56, -18.20);
-        winE.rotation.y = -Math.PI / 2;
-        chunk.add(winE);
-      }
       chunk.userData.box = new T.Box3().setFromObject(chunk);
       root.add(chunk);
     }
@@ -2687,7 +2678,7 @@ window.createOffice = function(stage, quality) {
     }
   }
 
-  function updateSkyParallax() {}
+  function updateSkyParallax(x,z,calm){city[quality]?.(x,z,calm);}
 
   function toonOf(m, extra = {}) {
     return new T.MeshToonMaterial(Object.assign({
@@ -2704,9 +2695,9 @@ window.createOffice = function(stage, quality) {
   buildBaseScene();
 
   async function load() {
-    const textures = new T.TextureLoader();
+    const textures = officeLoader(new T.TextureLoader());
     const [props, decals] = await Promise.all([
-      new T.GLTFLoader().loadAsync('models/office-props.glb'),
+      officeLoader(new T.GLTFLoader()).loadAsync('models/office-props.glb'),
       textures.loadAsync('textures/decal-atlas.png?v=2'),
       document.fonts.load('24px Silkscreen'),
     ]);

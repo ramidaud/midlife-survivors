@@ -97,6 +97,11 @@ function createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put}){
         put(book,x,y+.102,z,.45,.17,.32,0x824635,0,-PI/4);
         put(bright,x,y+.068,z,.478,.052,.34,gold,0,-PI/4);
       }
+      if(b.role==='clerk'){
+        const lean=prefs.motion?0:b.order>p.clock?b.flank*.32:.09*sin(9*p.clock+b.x);
+        put(book,x,y+.035,z,.45,.097,.34,0x126973,0,-PI/4,lean);
+        put(book,x-.099,y,z+.099,.48,.038,.33,0x58c8be,0,-PI/4,lean);
+      }
       if(b.flee>p.clock||b.flag>p.clock||b.order>p.clock){
         const h=y+(b.role==='chief'?.55:.33),ink=b.flee>p.clock?cream:red;
         put(bright,x,h,z,.067,.189,.067,ink,.15);
