@@ -2314,6 +2314,11 @@ window.createOffice = function(stage, quality) {
 
     const root = new T.Group();
     root.userData.looseKit=officeLooseKit(T,painted.nodes);
+    if(root.userData.looseKit){
+      const prop=high?desk.scene.clone(true):painted.nodes.get('desk459')?.clone();
+      if(prop&&!high)prop.material=patchCleanFinish(toonOf(prop.material),{key:'meeting-desk'});
+      root.userData.looseKit.desk=prop;
+    }
     const transform = (x, y, z, ry, sx = 1, sy = sx, sz = sx) =>
       new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(sx, sy, sz)).setPosition(x, y, z);
 
@@ -2666,7 +2671,7 @@ function officeLooseKit(T,nodes){
 
 // Loose meeting furniture carries its own momentum. It can slide past Artie,
 // but cannot open a shortcut, seal a doorway or change an attack's hit test.
-function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
+function createOfficeWreckage({room,hero,effects,prefs,getQuality,loader}){
   const T=THREE,S=Math.SQRT1_2,tau=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const group=new T.Group(),models={};
   group.name='Office aftermath';group.visible=false;room.scene.add(group);
@@ -2700,9 +2705,10 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
     }
   }
   prepare();
+  const parts=createMeetingFragments({room,group,loader,effects,prefs,getQuality,trace,clearRay});
   const hash=i=>{const v=Math.sin(i*123.47+number*2.63)*6731.43;return v-Math.floor(v);};
   function clear(){
-    items.length=seats.length=0;clock=0;when=-1;active=false;group.visible=false;trace.clear();
+    items.length=seats.length=0;clock=0;when=-1;active=false;group.visible=false;trace.clear();parts.clear();
     for(const m of [floorShade,...Object.values(models)]){m.count=0;m.visible=false;}
   }
   function add(id,x,y,z,yaw,size){
@@ -2733,7 +2739,7 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
       const angle=wings[j%4]+.49*Math.floor(j/4)+.24*(hash(j)-.5);
       const d=1.26+.48*hash(j+11),dx=S*(Math.cos(angle)-Math.sin(angle)),dz=S*(Math.sin(angle)+Math.cos(angle));
       const x=b.x+d*dx,z=b.z+d*dz;
-      if(!room.free(x,z,.38)||!clearRay(b.x,b.z,x,z,.085)||
+      if(parts.atDesk(x,z)||!room.free(x,z,.38)||!clearRay(b.x,b.z,x,z,.085)||
          Math.hypot(hero.x-x,hero.z-z)<1.04||seats.some(s=>Math.hypot(s.homeX-x,s.homeZ-z)<1.06))continue;
       const yaw=Math.atan2(-dx,-dz)+hash(j+12)*.75-.38;
       if(waiting.length){
@@ -2782,7 +2788,7 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
     }
   }
   function arrive(b){
-    clear();prepare();number++;
+    clear();prepare();number++;parts.warm();
     if(!kit||prefs.motion)return;
     station({x:b.x*.54+hero.x*.46,z:b.z*.54+hero.z*.46});
     active=true;
@@ -2795,6 +2801,7 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
       scratch.set(s.x,.55,s.z).project(room.camera);
       return Math.abs(scratch.x)>1.18||Math.abs(scratch.y)>1.23;
     })){items.length=seats.length=0;}
+    parts.stage(b,number,clock,hero);
     station(b,true);active=true;
   }
   function launch(o,b,style){
@@ -2828,6 +2835,7 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
     trace.mark(b.x,b.z,clock,style);
     active=true;when=clock;
     if(still||!kit){items.length=seats.length=0;return;}
+    parts.hit(clock,style);
     // Files from desks and printer trays join the loose sheets.
     const sources=[];
     function tray(p){
@@ -2885,6 +2893,8 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
         o.poured=true;room.reactions?.spill(o.x,o.y,o.z,.42*o.vx,.42*o.vz,false);
       }
     }
+    // The stem shears near the top of the arc. Porcelain holds until contact.
+    if(chair&&t>.29+.08*o.seed&&parts.breakLoose(o,clock)){o.broken=true;return;}
     const surface=o.fromDesk&&!o.fromDesk.open?.98:0;
     const height=paper?surface+.023+.006*(o.i%5):o.cup?.112:.28+.234*Math.abs(Math.cos(o.pitch));
     if(o.y<=height||wasGrounded){
@@ -2892,6 +2902,7 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
       if(wasGrounded)return;
       if(!o.bounces&&!paper){
         const speed=Math.max(1,Math.hypot(o.vx,o.vz)),dx=o.vx/speed,dz=o.vz/speed;
+        if(o.cup&&parts.breakLoose(o,clock)){o.broken=true;return;}
         trace.burst(o.x,.07,o.z,dx,dz,clock,chair?1:2);
         effects.combat?.wreck(chair?'wheel':'ceramic',o.seed);
         if(o.cup)room.reactions?.spill(o.x,.12,o.z,dx,dz,true);
@@ -2916,11 +2927,13 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
     floorShade.count=0;
     for(const m of Object.values(models))m.count=0;
     if(kit)for(const o of items){
+      if(o.broken)continue;
       const age=t-o.delay;
       if(age>0&&age<4.3){
         // Bound collision steps even when a browser misses a frame.
         const span=Math.min(dt,age),n=Math.ceil(span*90);
-        for(let j=0;j<n;j++)settle(o,span/n,age);
+        for(let j=0;j<n&&!o.broken;j++)settle(o,span/n,age);
+        if(o.broken)continue;
       }
       const chair=o.id==='chair',paper=o.id==='form';
       const scale=o.size*(1-clamp((t-5.42-o.seed*1.22)/.63,0,1));
@@ -2936,28 +2949,32 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality}){
       dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(width,width*.77,1);dummy.updateMatrix();
       floorShade.setMatrixAt(floorShade.count++,dummy.matrix);
     }
+    parts.tick(dt,clock,t,floorShade);
     for(const m of [floorShade,...Object.values(models)]){
       m.visible=m.count>0;
       if(m.visible)m.instanceMatrix.needsUpdate=true;
     }
     trace.tick(clock);
   }
-  return {arrive,prime,blast,tick,clear};
+  return {arrive,prime,blast,tick,clear,warm:parts.warm};
 }
 
 // One buffer for the pressure front and the smaller impacts that follow it.
 // Only write the origins on contact. The GPU animates each chip and puff.
 function officeImpactDust(T,group,P,getQuality){
-  const now={value:0},capacity=1024;
+  const now={value:0},capacity=2048;
   const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));
   const attr=()=>new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage);
   const origin=attr(),flow=attr();
+  const surface=new T.InstancedBufferAttribute(new Float32Array(capacity),1).setUsage(T.DynamicDrawUsage);
+  geo.setAttribute('surface',surface);
   geo.setAttribute('origin',origin);geo.setAttribute('flow',flow);
   const grit=new T.Mesh(geo,new T.ShaderMaterial({
     transparent:true,depthWrite:false,
     uniforms:{now,paper:{value:new T.Color(P.paper)},oak:{value:new T.Color(P.oak)},sage:{value:new T.Color(P.sage)}},
     vertexShader:`
       attribute vec4 origin,flow;
+      attribute float surface;
       uniform float now;
       varying vec2 v;
       varying vec3 tone;
@@ -2966,7 +2983,7 @@ function officeImpactDust(T,group,P,getQuality){
       void main(){
         v=uv*2.-1.;
         float seed=flow.z, k=fract(seed*67.221);
-        dust=step(.77,k);
+        dust=step(.77,k)*(1.-step(3.5,surface));
         float t=max(0.,now-origin.w-seed*.065);
         float radius=flow.w;
         float life=(.19+seed*.27+dust*.35)*min(1.,.55+radius*.17);
@@ -2976,13 +2993,22 @@ function officeImpactDust(T,group,P,getQuality){
         vec3 pos=origin.xyz+dir*reach*u*(2.-u);
         float height=(.057+.46*fract(95.*seed))*min(1.,radius);
         pos.y+=4.*height*u*(1.-u)+dust*u*.35;
+        if(surface>2.5)pos.y=max(.04,pos.y+height*u*1.52-7.5*t*t);
         vec4 eye=modelViewMatrix*vec4(pos,1.);
         vec3 slope=dir*reach*(2.-2.*u)+vec3(0.,height*4.*(1.-2.*u),0.);
         vec2 along=normalize((mat3(modelViewMatrix)*slope).xy+vec2(.0001));
         vec2 side=vec2(-along.y,along.x);
         float size=mix(.014+.012*seed,(.22+.48*u)*min(1.,radius),dust);
-        eye.xy+=size*(along*v.x*mix(2.+6.*k,1.28,dust)+side*v.y);
+        float lengthScale=mix(2.+6.*k,1.28,dust);
+        if(surface==3.&&dust<.5){size*=1.42;lengthScale=1.4+3.*seed;}
+        if(surface==4.)lengthScale=3.+6.*seed;
+        if(surface==5.)lengthScale=1.3;
+        eye.xy+=size*(along*v.x*lengthScale+side*v.y);
         tone=mix(mix(sage,paper,step(.21,k)),mix(oak,paper,.48),dust);
+        if(surface==3.)tone=mix(oak,paper,k);
+        if(surface==4.)tone=mix(vec3(.08,.59,1.),vec3(.94,1.,1.),seed);
+        if(surface==5.)tone=mix(vec3(.32,.63,.59),paper,step(.28,k));
+        if(surface==6.)tone=mix(vec3(.39,.44,.52),paper,step(.71,k));
         alpha=(1.-smoothstep(.24,1.,u))*smoothstep(0.,.06,u);
         gl_Position=projectionMatrix*eye;
       }`,
@@ -3019,14 +3045,15 @@ function officeImpactDust(T,group,P,getQuality){
   function clear(){grit.visible=skid.visible=false;geo.instanceCount=0;until=0;}
   clear();
   function burst(x,y,z,dx,dz,t,mode){
-    const count=Math.round([248,64,44][mode]*(getQuality()==='high'?1:.45));
+    const count=Math.round([248,48,44,92,112,38,42][mode]*(getQuality()==='high'?1:.45));
     const heading=Math.atan2(dz,dx),bias=dx||dz;
     for(let j=0;j<count&&geo.instanceCount<capacity;j++){
       const n=geo.instanceCount++,seed=(n*.618033989+.039)%1;
       const a=heading+(j/count-.5)*(bias&&j%3!==0?2.6:Math.PI*2);
-      origin.setXYZW(n,x,y,z,t);flow.setXYZW(n,Math.cos(a),Math.sin(a),seed,[3.35,1.05,.73][mode]);
+      surface.setX(n,mode);origin.setXYZW(n,x,y,z,t);
+      flow.setXYZW(n,Math.cos(a),Math.sin(a),seed,[3.35,1.05,.73,1.57,1.4,.62,.88][mode]);
     }
-    origin.needsUpdate=flow.needsUpdate=true;
+    origin.needsUpdate=flow.needsUpdate=surface.needsUpdate=true;
     grit.visible=true;until=t+.94;
   }
   function mark(x,z,t,style){

@@ -1116,3 +1116,7 @@ Trigger each sound as the simulation crosses the matching animation cue. Schedul
 ## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
 
 A convincing impact has more than one clock. A heavy chair tumbles and rattles on contact, a mug bounces and rings, and paper drifts on a slower current. The simulation starts each landing sound on the first floor contact so the sound stays with the picture when the game slows down. A single graphics draw animates the finer chips and dust from the recorded impact positions.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+A rigid piece can use one bone as its pivot. We assign every vertex in that piece to the same bone so the shape stays solid when it spins. Four chairs can then share one draw for their colour even though their wheels, arms and seats follow different paths. The engine still draws a separate shadow pass on High.

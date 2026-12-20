@@ -628,9 +628,9 @@ function makeBreaks(room,prefs,style,pose){
   }
   // Match the same lit liquid and irregular floor print as Cold Brew,
   // without the weapon flash or a second enemy defeat.
-  function spill(x,y,z,dx,dz,landed){
+  function spill(x,y,z,dx,dz,landed,paint=true){
     const s=style('coffee'),seq=++sequence;
-    if(landed)put(marks,x,.029+.0004*(seq%7),z,5.6,dx,dz,1.17,seq%6,hue.setHex(s[1]),s,0,0,0);
+    if(landed&&paint)put(marks,x,.029+.0004*(seq%7),z,5.6,dx,dz,1.17,seq%6,hue.setHex(s[1]),s,0,0,0);
     for(let j=0;j<(landed?12:4);j++){
       const k=seq*13+j,a=k*2.39996,r=.54+.46*Math.cos(k*31);
       ink.setHex(j%4?0x703018:0xef9347);

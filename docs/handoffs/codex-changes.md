@@ -1288,3 +1288,11 @@ Approval pending on four office destruction candidates. No changes to playable b
 Editable Workshop folders are wreck-chair, wreck-mug, wreck-mug-cream, wreck-desk and wreck-monitor. Each holds source.blend and a build with Phone and High bakes. The pieces GLBs add independent pivots to the same triangles, normals and paint. Both mug finishes use the same seven part names. Keep the spill flat. The chair has six pieces, the desk eleven and the CRT eight. These are static aftermath poses for a later physics pass. No new GLBs have entered git.
 
 After approval, test the fragments with the existing boss impact timing in the six-weapon rehearsal. Check the centre of the action, landing sounds, frame times on a physical phone, and a full reset before shipping. Keep gates and story furniture out of the damage path.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+Rami approved all four Workshop candidates and both finishes. Branch codex/office-breakup follows f09a8931. Play dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&finales=1&v=459 locally. Scratch the bonus, select EVOLVE and cash in. The stereo comparison is in studio/office-play-review/Last Meeting - Before and After.mp4.
+
+Added the approved pieces GLBs under dev/play-3d/models as wreck-<name>-<tier>.glb. Sources and rebuild instructions remain in studio/3d/Workshop/assets/last-meeting. wreckage.js builds one rigid skeletal batch per finish, with the existing Workshop pivots. The temporary desk needs clear floor. Fixed map desks stay intact. Failure to load an individual set keeps the intact-prop fallback. No score, damage or reward changes.
+
+All 19 scripts passed, including GLB pivot, naming, budget and sound checks. All six finales triggered the new cues on desktop and in a phone-sized touch viewport. A reduced-motion run delivered the gift and the accelerated vending machine repair restored its collision. Physical device performance remains unmeasured. Local only.

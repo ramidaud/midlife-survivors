@@ -948,3 +948,9 @@ During the hit the music drops to at most 34% gain and keeps its beat. The regul
 Bosses call one last meeting. Extra swivel chairs roll into the room with a stack of forms and a mug on each seat. They draw together during the windup. The pressure wave throws them apart, spills coffee and lifts paperwork from nearby desks. Heavy frames kick up dust, ceramic rings and forms drift down last. Artie and the swarm can walk through the loose wreckage.
 
 Up to three exposed breakables within 4.8 metres can break. They open real routes and use the normal 90-second repair timer with an occupancy check. The blast grants no extra loot. Gates, fixed desks and walls remain in place. Reduced motion keeps the floor scuff and route changes while omitting flying furniture, its contact sounds and extra dust.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+The boss calls one last meeting. When the floor is clear, a separate 4:59 workstation drops into the windup. The oak splits shortly after impact, exposing the drawer. The monitor throws a blue flash, then its screen, case, cord and circuit board part company. The caster assembly snaps near the top of the chair's arc. Both colours of ceramic shatter on landing, with one spill each.
+
+All fragments have independent pivots, gravity and damping. Wheels coast longer than the heavy slabs. Loose pieces check walls and the floor but remain walkable and do no damage. Permanent desks, errands and gates keep their original behaviour. Nearby breakables still use the existing repair rules. Reduced motion omits the new flying props, light and impact sounds.

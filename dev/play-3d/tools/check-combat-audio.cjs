@@ -84,7 +84,7 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
     }
   }
   assert.equal(cues.size,18);
-  for(const sound of ['air','wheel','ceramic']){
+  for(const sound of ['air','wheel','ceramic','snap','timber','short','drawer','glass','tinkle']){
     assert.ok(mix.wreck(sound));
     const hit=started.at(-1);
     assert.equal(hit.t,ctx.currentTime);

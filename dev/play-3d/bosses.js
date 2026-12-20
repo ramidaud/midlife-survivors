@@ -8,7 +8,7 @@
 window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve,params,
   getQuality,view,visible,test,prefs,showcase=false,hurt=()=>false}) {
   const T=THREE, B=OFFICE.bosses, {pixels}=OFFICE, S=Math.SQRT1_2, $=s=>document.querySelector(s);
-  const debris=createOfficeWreckage({room,hero,effects,prefs,getQuality});
+  const debris=createOfficeWreckage({room,hero,effects,prefs,getQuality,loader});
   const finale=createOfficeFinales({room,effects,prefs,getQuality,debris});
   const off=!!test || params.get('diag')==='1' || params.get('bosses')==='0';
   // Dev switch: ?boss=performanceReview (or any built id) arrives 3 s in; ?boss=all runs them back to back.
@@ -74,6 +74,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   const ramp=new T.DataTexture(new Uint8Array([48,156,255]),3,1,T.LuminanceFormat);
   ramp.minFilter=ramp.magFilter=T.NearestFilter; ramp.needsUpdate=true;
   function load(kind) {
+    debris.warm();
     if(kind==='performanceReview'&&review&&!review.failed)return review.load();
     if(kind==='goldWatch'&&timepiece&&!timepiece.failed)return timepiece.load();
     if(kind==='allHands')conference?.preload();

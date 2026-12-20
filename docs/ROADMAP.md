@@ -702,3 +702,10 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Let boss impacts rearrange the office, using Workshop chairs, mugs and printed forms from the loaded room.
 - [x] Add dust, coffee spills and landing sounds. Keep debris walkable and honour reduced motion.
 - [x] Check both detail tiers, a normal reward and an accelerated furniture repair in a local browser.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+- [x] Integrate the four approved Workshop props and both mug finishes with the 3D boss finales.
+- [x] Match the desk, glass, casters and ceramic to directional audio, contact particles and lighting.
+- [x] Compare the six-weapon rehearsal with build 458. Check both detail tiers and reduced motion.
+- [ ] Measure frame times on physical phones during real swarm combat.

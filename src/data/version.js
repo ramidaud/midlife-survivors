@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.40",
-  displayVersion: "V. 2.55.40",
+  version: "2.55.41",
+  displayVersion: "V. 2.55.41",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 458,
+  build: 459,
   changelog: [
+    {
+      ver: "V. 2.55.41", date: "Dec 20, 2026", title: "Last Meeting", where: "3D office",
+      teaser: "Even the furniture clocks out.",
+      highlights: ["Beat a boss to split the 4:59 desk, short out the monitor and send casters rolling. Coffee mugs shatter on contact. Listen for the drawer sliding out and ceramic pieces skittering across the floor."]
+    },
     {
       ver: "V. 2.55.40", date: "Dec 20, 2026", title: "Take a Seat", where: "3D office",
       teaser: "Management has rearranged the furniture.",

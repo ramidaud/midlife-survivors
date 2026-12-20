@@ -53,3 +53,44 @@ for(const tier of ['high','phone']){
     console.log(tier,key,position.count/3,dims);
   }
 }
+
+// The rigid batch copies attributes directly and uses node names to select
+// hinges, sockets and landing sounds. Catch incompatible Workshop re-exports.
+const models={
+  chair:'arm-pad bolt broken-star loose-caster spare-wheel tilted-seat',
+  mug:'chip-0 chip-1 chip-2 front-lip mug rim spill',
+  desk:'broken-rail left-slab loose-form pedestal pulled-drawer right-slab splinter-0 splinter-1 splinter-2 splinter-3 splinter-4',
+  monitor:'face logic-board plastic-0 plastic-1 plastic-2 plastic-3 plug vent-shell'
+};
+models['mug-cream']=models.mug;
+for(const tier of ['phone','high'])for(const [key,names] of Object.entries(models)){
+  const tag='wreck-'+key+'-'+tier;
+  const file=fs.readFileSync(__dirname+'/../models/'+tag+'.glb');
+  const len=file.readUInt32LE(12),g=JSON.parse(file.toString('utf8',20,20+len));
+  assert.equal(file.readUInt32LE(8),file.length);
+  assert.equal(g.materials.length,1);
+  assert.equal(g.images.length,1);
+  assert.ok(Number.isInteger(g.images[0].bufferView));
+  const nodes=g.scenes[g.scene].nodes.map(i=>g.nodes[i]);
+  assert.deepEqual(nodes.map(p=>p.name).sort(),names.split(' ').sort(),tag);
+  let triangles=0;
+  for(const node of nodes){
+    assert.ok(node.translation?.length===3&&node.translation.every(Number.isFinite));
+    assert.ok(!node.scale&&!node.rotation&&!node.matrix&&!node.children);
+    const primitives=g.meshes[node.mesh].primitives;
+    assert.equal(primitives.length,1);
+    const {indices,attributes:a,material}=primitives[0],pos=g.accessors[a.POSITION];
+    assert.equal(material,0);
+    for(const k of ['POSITION','NORMAL','TEXCOORD_0']){
+      const attr=g.accessors[a[k]];
+      assert.equal(attr.componentType,5126);
+      assert.equal(attr.count,pos.count);
+      assert.ok(!g.bufferViews[attr.bufferView].byteStride);
+    }
+    assert.ok(pos.min.every((v,i)=>Math.abs(v+pos.max[i])<.0001),node.name+' pivot');
+    assert.equal(g.accessors[indices].count%3,0);
+    triangles+=g.accessors[indices].count/3;
+  }
+  assert.ok(triangles>0&&triangles<(tier==='phone'?2000:28403),tag);
+  console.log(tag,nodes.length,'parts',triangles,'triangles');
+}

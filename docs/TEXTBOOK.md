@@ -2844,3 +2844,17 @@ Use the local six-weapon test with finales=1, soundcheck=office, set=auto, nosta
 The office kit already contains all three objects. Keeping the triangles and their original paint coordinates lets the same grain, lettering and glaze travel with them. Gravity and floor contact control the larger objects. The graphics card handles the much smaller dust and chips in one batch.
 
 Try the local six-boss rehearsal with sound on. Watch the two sides of the Performance Review stamp as it hits, then listen for the second beat when the wheels land.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+### One meeting, three beats
+
+| Moment | Picture | Sound |
+| --- | --- | --- |
+| Impact | Oak splits and the drawer lifts | A low wooden crack |
+| In flight | Screen flashes blue and casters separate | Electrical snap and rattling wheels |
+| Landing | Glass scatters and mugs spill | Glass crunch and ceramic clinks |
+
+The blast starts the desk sequence. A mug waits for actual floor contact to trigger its sound. Stereo position follows the projected point of contact on screen. This keeps the sound in place even as the camera follows the boss.
+
+Compare the Performance Review in the local Last Meeting video. The first shot is build 458 and the second is build 459. In the six-weapon test, scratch the bonus, select EVOLVE and cash in.

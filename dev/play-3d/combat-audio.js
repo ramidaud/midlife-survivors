@@ -67,14 +67,17 @@ window.createCombatAudio = function(ac, output, prefs) {
     return t;
   }
 
-  function play(buffer, out, t, volume, rate) {
+  function play(buffer, out, t, volume, rate, pan=0) {
     const src = ac.createBufferSource(), gain = ac.createGain();
     src.buffer = buffer;
     src.playbackRate.value = rate;
     gain.gain.value = volume;
-    src.connect(gain).connect(out);
+    const stereo=pan&&ac.createStereoPanner?ac.createStereoPanner():null;
+    src.connect(gain);
+    if(stereo){stereo.pan.value=pan;gain.connect(stereo).connect(out);}
+    else gain.connect(out);
     playing.add(src);
-    src.onended = ()=>{ playing.delete(src); gain.disconnect(); };
+    src.onended = ()=>{ playing.delete(src); gain.disconnect();stereo?.disconnect(); };
     src.start(t);
   }
 
@@ -189,17 +192,18 @@ window.createCombatAudio = function(ac, output, prefs) {
     if(!finales.has(key))finales.set(key,officeBossCue(ac,kind,beat));
     const now=ac.currentTime;
     highlightUntil=Math.max(highlightUntil,now+(beat===1?1.18:.65));
-    play(finales.get(key),output,now,[.38,.55,.34][beat],1);
+    play(finales.get(key),output,now,[.38,.46,.34][beat],1);
     return true;
   }
   // Collisions follow the picture rather than the beat grid. A cluster of
   // chairs landing together should sound like one heavy, rattling impact.
   const debris={};
-  function wreck(kind,seed=.5){
+  const levels={air:.27,wheel:.31,ceramic:.24,snap:.24,timber:.31,short:.27,drawer:.34,glass:.26,tinkle:.135};
+  function wreck(kind,seed=.5,pan=0){
     if(!enabled())return false;
     const now=ac.currentTime,key='wreck-'+kind;
     if(now<(next[key]??0))return false;
-    next[key]=now+(kind==='air'?.45:.115);
+    next[key]=now+(kind==='air'?.45:kind==='tinkle'?.3:.16);
     if(!debris[kind]){
       let state=5923,low=0;
       debris[kind]=toneBuffer(.46,t=>{
@@ -216,11 +220,36 @@ window.createCombatAudio = function(ac, output, prefs) {
           const chatter=exp(-97*t)+.56*exp(-74*Math.abs(t-.061))+.27*exp(-65*Math.abs(t-.139));
           return Math.tanh(knock+chatter*(.77*low+.32*sin(362*p)+.14*sin(1237*p)));
         }
+        // A dry joint failure, a hollow cabinet slam and the staggered
+        // grain of a splitting board occupy different parts of the mix.
+        if(kind==='snap'||kind==='timber'||kind==='drawer'){
+          const wood=kind==='timber',pin=kind==='snap',hz=wood?94:pin?318:142;
+          const body=sin(p*hz+1.8*sin(p*9)*exp(-18*t))+.52*sin(p*hz*1.74)+.34*sin(p*hz*2.83);
+          const crack=exp(-90*t)+.63*exp(-131*Math.abs(t-.039))+.39*exp(-105*Math.abs(t-.072));
+          const thump=exp(-(wood?16:pin?51:25)*t);
+          const rail=sin(752*p)*exp(-45*Math.abs(t-.108));
+          return Math.tanh(body*thump*.81+crack*(low*1.9+n*(wood?.53:.28))+
+            (wood?low*exp(-10*t)*Math.sin(23*p):pin?.21*sin(1088*p)*thump:.34*rail));
+        }
+        if(kind==='short'){
+          const zap=sin(p*(1222-2040*t)+2.4*sin(71*p))*exp(-18*t);
+          const sizzle=(n-low)*(.4+.6*Math.abs(sin(49*p)))*exp(-10*t);
+          return Math.tanh(zap*.66+sizzle+.37*sin(117*p)*exp(-15*t));
+        }
+        if(kind==='glass'||kind==='tinkle'){
+          const shatter=kind==='glass';
+          let sum=shatter?(.7*sin(172*p)+.7*low)*exp(-31*t):0;
+          for(let j=0;j<6;j++){
+            const a=t-.009*j-.003*j*j;
+            if(a>0)sum+=(.31*sin((shatter?2270:2950)*(1+.21*(j*7%5))*p)+.32*n)*exp(-a*(35+4*j));
+          }
+          return Math.tanh(sum);
+        }
         const ring=.43*sin(1557*p)+.26*sin(2251*p)+.21*sin(3690*p);
         return Math.tanh(ring*(exp(-15*t)+.5*exp(-38*Math.abs(t-.075)))+.6*n*exp(-102*t));
       });
     }
-    play(debris[kind],output,now,{air:.29,wheel:.31,ceramic:.18}[kind],.91+.18*seed);
+    play(debris[kind],output,now,levels[kind],.91+.18*seed,pan);
     return true;
   }
   function reset() {
