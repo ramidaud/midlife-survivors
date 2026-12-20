@@ -5,6 +5,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
   // Dec 16: the hero model can change on the title, so find the cup socket on the current one.
   let mugRoot=null, mugAt=null; const hand=new T.Vector3();
   const mug={getWorldPosition(v){if(mugRoot!==rig.root){mugRoot=rig.root;mugAt=rig.root.getObjectByName('MugSocket')||rig.root;}return mugAt.getWorldPosition(v);}};
+  const lighting=room.combatLight=createOfficeLightFX(room),{light}=lighting;
   const dummy=new T.Object3D(), mat=new T.Matrix4();
   const ink=0x10142a, cream=0xfff0cf, orange=0xef9347, mint=0x88bfaf;
   const batches=[];
@@ -45,14 +46,14 @@ window.createWeaponFX=function(room,rig,h,effects) {
       dummy.scale.set(w,l,1); dummy.updateMatrix(); solid.setMatrixAt(solid.count++,dummy.matrix);
     };
   }
-  const drop=model([[orange,0,0,0,.34,.25,.26,true],[cream,-.04,.058,.101,.125,.055,.04,true]],20);
+  const drop=model([[orange,0,0,0,.34,.25,.26,true],[cream,-.04,.058,.101,.125,.055,.04,true]],OFFICE.projectileCap);
   const remote=model([[0x303750,0,0,0,.275,.56,.095],[0xc45c4b,-.055,.19,.05,.068,.066,.02],
     [0x69bab3,.052,.19,.05,.068,.066,.02],
     [cream,0,.071,.05,.17,.113,.02],[0x303750,0,.071,.065,.08,.052,.02],
     [mint,0,-.19,.05,.16,.04,.02],
-    ...Array.from({length:6},(_,i)=>[0xb8c0d4,(i%3-1)*.068,-.04-.065*Math.floor(i/3),.05,.042,.042,.02])],8);
+    ...Array.from({length:6},(_,i)=>[0xb8c0d4,(i%3-1)*.068,-.04-.065*Math.floor(i/3),.05,.042,.042,.02])],24);
   const cell=model([[0x3e7775,0,0,0,.39,.32,.05],[mint,0,.105,.03,.34,.055,.02],
-    ...Array.from({length:4},(_,i)=>[i===3?mint:cream,i%2?.087:-.087,i<2?.01:-.087,.03,.145,.07,.02])],6);
+    ...Array.from({length:4},(_,i)=>[i===3?mint:cream,i%2?.087:-.087,i<2?.01:-.087,.03,.145,.07,.02])],12);
 
   const sheet=document.createElement('canvas'), ctx=sheet.getContext('2d');
   sheet.width=sheet.height=1024;
@@ -66,7 +67,9 @@ window.createWeaponFX=function(room,rig,h,effects) {
     ctx.save(); ctx.translate(128+256*(i%4),128+256*Math.floor(i/4));
     ctx.lineJoin=ctx.lineCap='round';
     if (i<6) {
-      ctx.beginPath(); ctx.arc(0,0,110,0,tau); stroke(dark,17); stroke(palette[i],12);
+      if(i===joke)ctx.setLineDash([14,15]);
+      ctx.beginPath(); ctx.arc(0,0,110,0,tau); stroke(dark,15); stroke(palette[i],9);
+      ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(0,0,111,3.5,5.2); stroke(paper,4);
     } else if (i===ha||i===word) {
       ctx.font='100px Silkscreen'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -140,7 +143,9 @@ window.createWeaponFX=function(room,rig,h,effects) {
   }
   // One reserved word per pulse, independent of the number of contacts.
   const big=[{t:1,id:joke},{t:1,id:no}];
-  function fire(kind,radius) {
+  let fired=-1,direction=0;
+  function fire(kind,radius,aim) {
+    if(kind==='coffee'){fired=time;direction=aim;}
     const id=ids[kind];
     if (grown && grown.fire(kind,radius) && kind!=='no') return;
     if (!radius) return emit(id,0,0,0,.49,.13);
@@ -167,18 +172,11 @@ window.createWeaponFX=function(room,rig,h,effects) {
   function blast(b) {
     if (b.t>=.32) return;
     const t=Math.min(1,b.t/.23),d=2.22*b.r*(1-(1-t)**3);
-    if (t<1) {
-      sprite(b.id,b.x,.12,b.z,d,0,.76*(1-t*t),true);
-      if(b.id===no&&!document.body.classList.contains('calm')){
-        // Transparent rim above the floor mark leaves attack lanes readable.
-        sprite(no,b.x,.78,b.z,d*.78,0,.42*(1-t*t));
-      }
-      for (let i=0;i<5;i++) {
-        const a=i*tau/5;
-        sprite(star,b.x+Math.cos(a)*d*.41,.52,b.z+Math.sin(a)*d*.41,.19*(1-t),a);
-      }
+    const calm=document.body.classList.contains('calm');
+    if(t<1){
+      const size=b.r*2.16;
+      light(b.id===joke?0:1,b.x,.08,b.z,size,size,0,t,(calm?.6:1)*(1-t*t),true);
     }
-    sprite(b.id===joke?ha:word,b.x,1.93+b.t*.76,b.z,.68,0,Math.min(1,(.32-b.t)*7));
   }
   let cold=true;
   function draw(shots) {
@@ -189,14 +187,25 @@ window.createWeaponFX=function(room,rig,h,effects) {
       drop(0,0,0,0,0,1,1); remote(0,0,0,0,0,1,1); cell(0,0,0,0,0,1,1);
       sprite(coffee,0,0,0,1);
     }
+    lighting.begin();
     if (grown) grown.draw(shots);
     mug.getWorldPosition(hand);
     // Lift the firing spark towards the lens so it clears the cup rim.
     hand.addScaledVector(dummy.position.setFromMatrixColumn(camera.matrixWorld,2),.32);
+    const calm=document.body.classList.contains('calm');
+    if(!calm&&time-fired<.095){
+      const t=(time-fired)/.095,dx=Math.sin(direction),dz=Math.cos(direction);
+      const a=Math.atan2((dx-dz)*.643,dx+dz);
+      light(5,hand.x+dx*.15,hand.y+.04,hand.z+dz*.15,.99,.73,a,t,1-t);
+    }
     for (let i=0;i<pool.length;i++) {
       const p=pool[i],t=p.t;
       if (t>=p.life) continue;
       const f=t/p.life;
+      if(grown){
+        if(p.y&&p.id!==joke)light(5,p.x,p.y,p.z,.68,.49,t,t,.7*(1-f));
+        continue;
+      }
       if (!p.y) sprite(p.id,hand.x,hand.y+.12,hand.z,p.size*(.55+.5*f),0,1-f*f);
       else sprite(p.id,p.x,p.y,p.z,p.size*(.25+f),0,1-f);
     }
@@ -218,16 +227,16 @@ window.createWeaponFX=function(room,rig,h,effects) {
       // Drops start at the cup rim and settle to flight height in 0.15 s.
       if (p.y0 && t<.15) y+=(p.y0-.78)*(1-t/.15)**2;
       if (k==='cell') {
-        const size=.5+.5*Math.min(1,t*9);
+        const size=(h.pivotTable?1.35:1)*(.5+.5*Math.min(1,t*9));
         cell(p.x,y,p.z,.16*Math.sin(t*5+i),.24*Math.cos(t*6+i),size,size);
         sprite(chip,p.x-p.dz*.24,y,p.z+p.dx*.24,.13,3*t,.63);
       } else if (k==='remote') {
-        remote(p.x,y,p.z,14*t,.37*Math.sin(8*t),1,1);
+        const size=h.smartTv?1.04:.85;
+        remote(p.x,y,p.z,14*t,.37*Math.sin(8*t),size,size);
         const d=p.back?1:-1;
-        sprite(tv,p.x+d*p.dx*.21,y,p.z+d*p.dz*.21,.31,0,.65);
+        if(!calm)light(4,p.x+d*p.dx*.48,y,p.z+d*p.dz*.48,1.13,.36,a+(p.back?Math.PI:0),t,.94,false,1);
       } else if (k==='pod') {
-        for (let j=2;j>=0;j--) sprite(wave,p.x-j*p.dx*.28,y,p.z-j*p.dz*.28,
-          .76+.045*Math.sin(20*t)-.16*j,a,1-.34*j);
+        light(2,p.x,y,p.z,.78,h.bingeMode?1.36:1.05,a,t,.98);
       } else {
         const stretch=.06*Math.sin(t*23);
         drop(p.x,y,p.z,a,0,1.06+stretch,1-stretch);
@@ -240,5 +249,151 @@ window.createWeaponFX=function(room,rig,h,effects) {
       if (m.visible) m.instanceMatrix.needsUpdate=true;
     }
   }
-  return {fire,hit,tick,draw};
+  return {fire,hit,tick,draw,end:lighting.end};
 };
+
+
+// All translucent shot edges, arcs and reflections share one instanced draw.
+// Work in eye space for signal waves and on the ground plane for range marks.
+function createOfficeLightFX(room){
+  const T=THREE,max=520,quad=new T.PlaneGeometry(1,1);
+  const data=new T.InstancedBufferAttribute(new Float32Array(max*4),4).setUsage(T.DynamicDrawUsage);
+  quad.setAttribute('effect',data);
+  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:`
+    attribute vec4 effect;
+    varying vec2 v;
+    varying vec4 fx;
+    void main(){
+      v=uv*2.-1.;fx=effect;
+      gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
+    }`,fragmentShader:`
+    varying vec2 v;
+    varying vec4 fx;
+    void main(){
+      float id=fx.x,t=fx.y,r=length(v),a=atan(v.y,v.x);
+      float line=0.,haze=0.;
+      vec3 tint=vec3(.99,.56,.13);
+      if(id<1.5){
+        // Wavefront with a fine continuous edge, a soft inside and moving ticks.
+        if(id>0.5)tint=vec3(.13,.96,.8);
+        float d=abs(r-.926);
+        float tick=smoothstep(.69,.96,cos(a*48.+t*2.));
+        line=exp(-d*136.)+.72*tick*exp(-abs(r-.89)*81.);
+        haze=.42*exp(-d*22.)+.26*exp(-abs(r-.86+t*.6)*48.);
+      }else if(id<2.5){
+        // Violet compression front. The gaps between lobes stay clear.
+        tint=vec3(.65,.35,1.);
+        float arc=v.x+v.y*v.y*.64;
+        float edge=(1.-smoothstep(.34,1.,abs(v.y)))*(1.-smoothstep(.75,1.,abs(v.x)));
+        float d=min(abs(arc-.64),min(abs(arc-.065),abs(arc+.50)));
+        line=exp(-d*34.)*edge;
+        haze=exp(-d*6.6)*edge*.79;
+      }else if(id<3.5){
+        // A hot wire connects the real contact points with a splitting strand.
+        tint=vec3(1.,.71,.12);
+        float l=max(0.,1.-v.x*v.x);
+        float y=v.y+l*(.17*sin(13.*v.x+t*16.)+.105*sin(29.*v.x-t*9.)+.052*sin(61.*v.x));
+        float fork=abs(y+.35*l+.1*sin(v.x*18.)*l);
+        line=exp(-abs(y)*36.)+.67*exp(-fork*51.)*l;
+        haze=.73*exp(-abs(y)*5.)+.32*exp(-abs(v.x+1.-2.*t)*6.)*l;
+      }else if(id<4.5){
+        // Thin wake, brightest at the head.
+        tint=fx.w<.5?vec3(.98,.38,.06):fx.w<1.5?vec3(.31,.71,1.):vec3(.16,.92,.54);
+        float taper=smoothstep(-1.,.95,v.x);
+        line=exp(-abs(v.y)*16.)*taper;
+        haze=exp(-abs(v.y)*4.)*taper*.85;
+      }else if(id<5.5){
+        tint=vec3(1.,.48,.08);
+        line=exp(-r*r*21.)+.83*exp(-abs(v.y)*51.)*(1.-abs(v.x));
+        haze=.81*exp(-r*r*5.);
+      }else if(id<6.5){
+        tint=vec3(.16,.86,1.);
+        float rim=1.-smoothstep(.94,.995,r);
+        line=exp(-abs(r-.91)*111.)+.52*exp(-abs(r-.758)*98.)*max(0.,sin(a*6.));
+        haze=rim*(.04+.47*pow(min(1.,r),6.))+.53*exp(-length(v-vec2(-.4,.67))*7.);
+      }else{
+        tint=id<7.5?vec3(.26,.74,1.):id<8.5?vec3(.74,.42,1.):vec3(1.,.6,.21);
+        float tick=sin(a*24.+.34*sin(a*13.));
+        float d=abs(r-.925);
+        line=exp(-d*105.);
+        if(id<7.5){
+          float f=abs(tick+.33*cos(r*47.));
+          line+=.63*exp(-f*11.)*smoothstep(.43,.92,r)*(1.-smoothstep(.91,.99,r));
+        }else line*=.35+.65*smoothstep(-.35,.1,tick);
+        haze=.6*exp(-d*16.)+.12*(1.-smoothstep(.62,.91,r));
+      }
+      float alpha=fx.z*min(1.,line+haze);
+      if(alpha<.01)discard;
+      gl_FragColor=vec4(mix(tint,vec3(1.,.992,.94),min(1.,line)),alpha);
+    }`});
+  const mesh=new T.InstancedMesh(quad,mat,max);
+  mesh.name='Combat light';mesh.frustumCulled=false;mesh.renderOrder=13;mesh.count=0;
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);room.scene.add(mesh);
+  const m=new T.Matrix4(),rot=new T.Matrix4(),size=new T.Vector3();
+  function light(type,x,y,z,w,h,angle,t,opacity,floor=false,tone=0){
+    if(opacity<=0||mesh.count===max)return;
+    if(floor)m.makeRotationX(-Math.PI/2);
+    else m.makeRotationFromQuaternion(room.camera.quaternion);
+    if(angle)m.multiply(rot.makeRotationZ(angle));
+    m.scale(size.set(w,h,1));m.setPosition(x,y,z);
+    data.setXYZW(mesh.count,type,t,opacity,tone);
+    mesh.setMatrixAt(mesh.count++,m);
+  }
+  // A smooth tapered body with a dark underside, amber transmissive edge and
+  // two sharp studio reflections. The long axis follows the flight tangent.
+  const geo=new T.SphereGeometry(1,14,10),pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),k=.61+.39*x;
+    pos.setXYZ(i,x,pos.getY(i)*k,pos.getZ(i)*k);
+  }
+  geo.computeVertexNormals();
+  const liquid=new T.ShaderMaterial({vertexShader:`
+    varying vec3 n;
+    void main(){
+      mat3 m=mat3(instanceMatrix);
+      vec3 nn=normal/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]));
+      n=normalize(mat3(viewMatrix)*m*nn);
+      gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
+    }`,fragmentShader:`
+    varying vec3 n;
+    void main(){
+      vec3 N=normalize(n);
+      float rim=pow(1.-max(N.z,0.),2.);
+      float light=smoothstep(-.73,.95,N.y-.23*N.x);
+      vec3 c=mix(vec3(.22,.057,.02),vec3(.98,.51,.095),light);
+      c+=rim*vec3(.74,.46,.07);
+      float glint=pow(max(0.,dot(N,normalize(vec3(-.24,.66,.82)))),32.);
+      glint+=.89*pow(max(0.,dot(N,normalize(vec3(.55,-.22,.8)))),45.);
+      gl_FragColor=vec4(c+glint*vec3(1.1,1.02,.88),1.);
+    }`});
+  const drops=new T.InstancedMesh(geo,liquid,OFFICE.projectileCap*3);
+  drops.frustumCulled=false;drops.name='Liquid coffee';drops.count=0;
+  drops.instanceMatrix.setUsage(T.DynamicDrawUsage);room.scene.add(drops);
+  const dir=new T.Vector3(),xAxis=new T.Vector3(1,0,0),q=new T.Quaternion();
+  function coffee(p,hero,calm){
+    const range=hero.range/OFFICE.pixels,dist=p.dist/OFFICE.pixels;
+    const origin=(p.y0||.83)-.78,scale=hero.coldBrew?1.12:1;
+    for(let j=0;j<(calm?1:3);j++){
+      const d=dist-[0,.28,.49][j];
+      if(d<0)break;
+      const t=Math.min(1,d/range),y=.78+origin*(1-t)**4+1.27*t*(1-t);
+      const dy=(-4*origin*(1-t)**3+1.27*(1-2*t))/range;
+      const x=p.x-p.dx*(dist-d),z=p.z-p.dz*(dist-d);
+      const radius=scale*(j===0?.128:j===1?.067:.04);
+      q.setFromUnitVectors(xAxis,dir.set(p.dx,dy,p.dz).normalize());
+      m.compose(dir.set(x,y,z),q,size.set(radius*(j?1.35:1.74),radius,radius));
+      drops.setMatrixAt(drops.count++,m);
+      if(!calm&&!j){
+        const len=Math.min(d,.83);
+        light(4,x-p.dx*len*.5,y-dy*len*.5,z-p.dz*len*.5,len,.26,Math.atan2((p.dx-p.dz)*.643+dy,p.dx+p.dz),0,.72);
+      }
+    }
+  }
+  function begin(){mesh.count=drops.count=0;}
+  function end(){
+    mesh.visible=mesh.count>0;drops.visible=drops.count>0;
+    if(mesh.visible){mesh.instanceMatrix.needsUpdate=true;data.needsUpdate=true;}
+    if(drops.visible)drops.instanceMatrix.needsUpdate=true;
+  }
+  return {light,coffee,begin,end};
+}

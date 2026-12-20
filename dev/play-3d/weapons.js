@@ -18,11 +18,11 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     return {kind:'',x:0,z:0,y0:0,dx:0,dz:0,dist:0,back:false,age:0,hits:0,
       until:new Float64Array(reserve.length),born:new Float64Array(reserve.length)};
   }
-  // Even with Sleep: <15 splashes, 6 remotes, 3 podcasts and 6 cells.
+  // Grow once per occupied slot. Ordinary runs keep the small initial pool.
   const pool=Array.from({length:36},projectile);
   function launch(kind,a) {
-    for (let i=0;i<pool.length;i++) {
-      const p=pool[i];
+    for (let i=0;i<OFFICE.projectileCap;i++) {
+      const p=pool[i]??(pool[i]=projectile());
       if (p.kind) continue;
       p.kind=kind; p.dx=Math.sin(a); p.dz=Math.cos(a);
       p.x=h.x; p.z=h.z; p.y0=0; p.age=p.dist=p.hits=0; p.back=false; p.wallUntil=0;
@@ -35,17 +35,21 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       return p;
     }
   }
-  // look: which hit spark to show (the loadout weapons borrow the existing ones).
+  // Additional weapons draw their own contact shapes and share a base sound until evolved.
   function hit(b,kind,damage,dx,dz,look=kind) {
     if (b.isBoss && b.offscreen) return;
     if (h.crit && Math.random()<h.crit) damage*=2;
-    if (room.reactions) room.reactions.hit(b,dx,dz);
-    fx.hit(look,b.x,b.z,dx,dz);
+    if (room.reactions) room.reactions.hit(b,dx,dz,kind);
+    if(kind!==look)more.contact(kind,b.x,b.z,dx,dz);
+    else fx.hit(kind,b.x,b.z,dx,dz);
+    const peak=effects.encore?.impact(kind,b.x,b.z);
+    if(peak!=='evolved')effects.combat?.impact(look,peak);
     b.flash=mix.flash;
     if (h.checkedOff>0) damage*=OFFICE_ERRANDS.payoff.damage; // errand CHECKED OFF
     if (h.treat?.damage) damage*=h.treat.damage; // intern treat (FOOD COMA POWER)
     if (b.guard) damage=Math.max(1,Math.round(damage*b.guard)); // step 13: the Holiday Party's conga line soaks 3/4
     if (b.unbeatable) {if (b.wind) b.wind(damage,dx,dz); return;} // step 13: the Gold Watch can't be beaten; hits wind it back
+    damage+=room.combos?.hit(b,kind,dx,dz)||0;
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
     if (kind==='no' && b.hp>0 && !b.isBoss) {
       // Step along the collision map so even a capped shove respects walls.
@@ -55,15 +59,19 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       }
     }
     if (b.hp<=0) {
-      run.pay(b); effects.defeat(b); b.kx=dx*2.2; b.kz=dz*2.2;
+      run.pay(b); effects.defeat(b,kind); b.kx=dx*2.2; b.kz=dz*2.2;
     } else if (kind==='joke' && !b.isBoss) {
-      b.stagger=.24; b.staggerBorn=b.born;
+      b.stagger=h.punStorm?.32:.24; b.staggerBorn=b.born;
       b.sx=dx*70/pixels; b.sz=dz*70/pixels;
     } else if (kind!=='no') room.move(b,b.radius,dx*.12,dz*.12);
   }
   // Breakable walls (breaches.js) soak up hits like a very patient Bill.
   const walls=room.gates.filter(g=>g.breach).concat(room.breakables||[]);
-  const strike=(g,n)=>g.views?room.smash(g,n):room.damageBreach(g,n);
+  function strike(g,n,kind){
+    if(!g.views)return room.damageBreach(g,n);
+    room.smash(g,n);
+    if(g.open)room.furniture?.secondary(g,kind);
+  }
   function wallAt(x,z,r) {
     for (let i=0;i<walls.length;i++) {
       const g=walls[i];
@@ -75,9 +83,10 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   }
   function pulse(kind,radius,damage) {
     fx.fire(kind,radius);
+    room.furniture?.contact(kind,h.x,h.z,radius);
     for (const g of walls) {
       const dx=Math.max(Math.abs(h.x-g.x)-g.w/2,0), dz=Math.max(Math.abs(h.z-g.z)-g.d/2,0);
-      if (!g.open && dx*dx+dz*dz<=radius*radius) strike(g,damage);
+      if (!g.open && dx*dx+dz*dz<=radius*radius) strike(g,damage,kind);
     }
     for (let i=0;i<bills.length;i++) {
       const b=bills[i], dx=b.x-h.x,dz=b.z-h.z,d2=dx*dx+dz*dz;
@@ -91,7 +100,9 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     const aim=target ? Math.atan2(target.x-h.x,target.z-h.z) : heading;
     brew-=dt;
     if (brew<=0 && target) {
-      launch('coffee',aim); fx.fire('coffee');
+      launch('coffee',aim);
+      if(h.coldBrew){launch('coffee',aim-.22);launch('coffee',aim+.22);}
+      fx.fire('coffee',0,aim); effects.combat?.shot();
       brew=Math.max(-dt,brew)+Math.round(h.interval*h.cd)/1000;
     }
     if (h.remote && (remote-=dt)<=0) {
@@ -99,17 +110,27 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       fx.fire('remote'); remote+=h.remoteMs*h.cd/1000;
     }
     if (h.podcast && (podcast-=dt)<=0) {
-      launch('pod',heading); fx.fire('pod'); podcast+=h.podMs*h.cd/1000;
+      launch('pod',heading);
+      if(h.bingeMode){launch('pod',heading-.3);launch('pod',heading+.3);}
+      fx.fire('pod'); podcast+=h.podMs*h.cd/1000;
     }
     if (h.spreadsheet && cells<h.sheetCount) {
       fx.fire('cell');
-      while (cells<h.sheetCount) launch('cell',0).dist=cells++;
+      while(cells<h.sheetCount){
+        const cell=launch('cell',0);
+        if(!cell)break;
+        cell.dist=cells++;
+      }
     }
     if (h.dadJoke && (joke-=dt)<=0) {
       pulse('joke',h.jokeRadius/pixels,h.jokeDamage); joke+=Math.round(h.jokeMs*h.cd)/1000;
       if (jokes) jokes.pulse();
     }
     if (h.wordNo && (no-=dt)<=0) {
+      if(h.healthyBoundaries){
+        h.boundariesPulse=(h.boundariesPulse||0)+1;
+        if(h.boundariesPulse%2===0&&h.hp<h.maxHp){h.hp++;effects.ding?.();}
+      }
       pulse('no',h.noRadius/pixels,h.noDamage); no+=Math.round(3200*h.cd)/1000;
     }
   }
@@ -121,13 +142,13 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       const a=angle+tau*p.dist/cells;
       p.dx=Math.sin(a); p.dz=Math.cos(a);
       p.x=h.x+p.dx*h.sheetRadius/pixels; p.z=h.z+p.dz*h.sheetRadius/pixels;
-      radius=11; damage=h.sheetDamage; delay=.45;
+      radius=h.pivotTable?16:11; damage=h.sheetDamage; delay=.45;
     } else if (k==='remote') {
       p.dist+=520/pixels*dt*(p.back?-1.15:1);
       if (p.dist<=0 && p.back) {p.kind='';return;}
       if (p.dist>=h.remoteRange/pixels) p.back=true;
       p.x=h.x+p.dx*p.dist; p.z=h.z+p.dz*p.dist;
-      radius=12; damage=h.remoteDamage; delay=.35;
+      radius=h.smartTv?18:12; damage=h.remoteDamage; delay=.35;
     } else {
       const pod=k==='pod', speed=pod?480:coffee.speed;
       const travel=Math.min(speed*dt,(pod?480*1.3:h.range)-p.dist)/pixels;
@@ -142,12 +163,15 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       if (p.until[id]>now && p.born[id]===b.born) continue;
       p.born[id]=b.born; p.until[id]=now+delay;
       hit(b,k,damage,p.back?-p.dx:p.dx,p.back?-p.dz:p.dz);
-      if (k==='coffee'||(k==='pod' && ++p.hits>=h.pierce)) {p.kind='';return;}
+      if ((k==='coffee' && ++p.hits>=(h.coldBrew?3:1))||(k==='pod' && ++p.hits>=h.pierce)) {p.kind='';return;}
     }
+    room.furniture?.contact(k,p.x,p.z,radius/pixels);
     const wall=walls.length && wallAt(p.x,p.z,radius/pixels);
     if (wall && !(p.wallUntil>now)) {
       fx.hit(k,p.x,p.z,-p.dx,-p.dz);
-      strike(wall,damage);
+      const peak=effects.encore?.impact(k,p.x,p.z);
+      if(peak!=='evolved')effects.combat?.impact(k,peak);
+      strike(wall,damage,k);
       p.wallUntil=now+(k==='coffee'?0:delay);
       if (k==='coffee'||k==='pod') {p.kind='';return;}
       if (k==='remote') p.back=true;
@@ -181,5 +205,5 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     remote=h.remote ? .22 : 0; podcast=h.podcast ? .48 : 0;
     more.reset(); if (jokes) jokes.reset();
   }
-  return {tick,reset,absorb:more.absorb,draw:()=>{fx.draw(pool);more.draw();}};
+  return {tick,reset,absorb:more.absorb,draw:()=>{fx.draw(pool);more.draw();fx.end();}};
 };

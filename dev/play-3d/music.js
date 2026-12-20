@@ -1,15 +1,16 @@
 // 3D music (Dec 15, beat audio step 3). The same tracks as the 2D game, on the shared beat clock
 // (../../src/beat.js), using the numbers in ../../src/data/music.js: tempo, first beat, loop length, key.
-// Title music on the title screen, the office music by age during a shift (calm, busy at 50, chaos at 58),
+// Title music on the title screen, Office Band or age-based songs during a shift,
 // quieter while a sheet is open, silent on the results screen. Songs loop on whole bars and change on a bar line.
 // It plays through the effects' own audio context, so the sound toggle mutes it with everything else.
-window.createMusic3D=function({effects,ui,run,prefs,params}){
+window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,soundcheck}){
   const M=window.MUSIC, root='../../';
   if(!M||!window.Beat)return {tick(){}};
   const buf={},loading={},failed={},bytes={};
   // Browsers keep sound off until the first tap, but the files can download before it,
   // so the title song is ready the moment sound is allowed.
-  for(const n of ['title','calm'])bytes[n]=fetch(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+  const useBand=()=>M.band&&!failed.band&&(params?.get('band')==='1'||prefs?.music==='band');
+  for(const n of (useBand()?['title']:['title','calm']))bytes[n]=fetch(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   let master=null,cur=null,duckUntil=0,lastSting={};
   const ctx=()=>{const c=effects.ac;return c&&c.state==='running'?c:null;};
   // Office Band (step 6): its five samples count as one "track" that is ready once all of them are decoded.
@@ -20,9 +21,22 @@ window.createMusic3D=function({effects,ui,run,prefs,params}){
       .then(a=>new Promise((res,rej)=>c.decodeAudioData(a,res,rej))).then(b=>[k,b])))
       .then(list=>{buf.band=Object.fromEntries(list);}).catch(()=>{failed.band=true;}).finally(()=>{delete loading.band;});
   }
+  // Follow simulation time so a pause or a choice card cannot use up a break.
+  const songs=M.band.setlist;
+  const automatic=()=>prefs.arrangement==='auto';
+  function choice(){
+    if(!automatic())return Object.hasOwn(songs,prefs.arrangement)?prefs.arrangement:'original';
+    if(bosses?.active||run.swarmActive)return 'rock';
+    if(run.seconds-bosses?.lastDefeat<M.band.auto.breakSeconds)return 'coffee';
+    if(run.seconds<M.band.auto.openingSeconds||run.age<M.office.busyAt)return 'fun';
+    return 'afterHours';
+  }
+  if(soundcheck)for(const [id,song] of Object.entries(songs)){
+    bytes[id]=fetch(root+song.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+  }
   function load(name){
     if(name==='band')return loadBand();
-    const def=name.startsWith('s_')?M.stings[name.slice(2)]:M.tracks[name],c=ctx();
+    const def=name.startsWith('s_')?M.stings[name.slice(2)]:songs[name]||M.tracks[name],c=ctx();
     if(!def||!c||buf[name]||loading[name]||failed[name])return;
     const got=bytes[name]||fetch(root+def.file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null);
     delete bytes[name];
@@ -47,10 +61,15 @@ window.createMusic3D=function({effects,ui,run,prefs,params}){
   const loopEnd=name=>{const t=M.tracks[name];return t.bpm&&t.loopBars?t.beat0+t.loopBars*240/t.bpm:buf[name].duration;};
   function play(c,name,at,fade,offset){
     if(name==='band'){   // no file: a gain the band player below plays into, from step 0 on this bar line
-      const g=c.createGain();g.connect(master);
+      const g=c.createGain(),groove=c.createGain();groove.connect(g).connect(master);
       g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(M.band.vol??.5,at+Math.max(.02,fade));
       Beat.set(at,M.band.bpm,M.band.key);
-      return {name,segs:[{s:{stop(){}},g}],nextAt:Infinity,began:at,step:0,t0:at};
+      const desk=c.createGain();
+      desk.connect(groove);
+      const band={name,nextAt:Infinity,began:at,step:0,liveStep:0,t0:at,groove,desk,
+        active:'original',mix:{},enemies:createEnemyBand(c,g,M.band,buf.band,hit)};
+      band.segs=[{g,s:{stop(t){band.player?.stop(t);}}}];
+      return band;
     }
     const t=M.tracks[name],sg=seg(c,name,at,fade,offset);
     if(t.bpm)Beat.set(at-offset+t.beat0,t.bpm,t.key);
@@ -60,26 +79,34 @@ window.createMusic3D=function({effects,ui,run,prefs,params}){
     const s=ui.screen;
     if(s==='title')return 'title';
     if(!s||s==='results')return null;
-    if(M.band&&(params&&params.get('band')==='1'||prefs&&prefs.music==='band'))return 'band';   // Settings > Music > BAND
+    if(useBand())return 'band';   // Settings > Music > BAND
     const age=run.age||40;
     return age>=M.office.chaosAt?'chaos':age>=M.office.busyAt?'busy':'calm';
   }
   function tick(){
     const c=ctx();if(!c)return;
-    if(!master){master=c.createGain();master.connect(effects.bus||c.destination);}
+    if(!master){master=c.createGain();master.connect(effects.combat?.room||effects.bus||c.destination);}
     const want=desired();
     load('s_levelUp');
     if(want)load(want);
+    if(useBand()){
+      if(choice()!=='original')load(choice());
+      if(soundcheck||(automatic()&&want==='band'))Object.keys(songs).forEach(load);
+    }
+    if(want==='title'&&useBand())loadBand();
     if(want==='calm')load('busy');
     const s=ui.screen,v=effects.voice;
     let level=document.hidden?0:(s==='run'||s==='title')?1:M.pauseLevel;
     if(c.currentTime<duckUntil)level=Math.min(level,M.stingDuck);
+    if(effects.encore?.ducking)level=Math.min(level,.55);
+    if(effects.combat?.highlighting)level=Math.min(level,.34);
     const vd=Math.min(level,M.voiceDuck??.4);
     if(v&&c.currentTime>=v.from&&c.currentTime<v.until)level=vd;   // a Dad Joke is being told: dip under it
     master.gain.setTargetAtTime(level,c.currentTime,.15);
     if(v&&v.from>c.currentTime)master.gain.setTargetAtTime(vd,v.from,.08);   // one starts on the next beat: dip right then
     const now=c.currentTime;
     if((cur?cur.name:null)!==want){
+      if(!cur&&want==='band'&&choice()!=='original'&&loading[choice()])return;
       if(want&&!buf[want]){if(!failed[want])return;}
       // A song that only just started (the title song when you clock in right away) changes on the next beat, not the next bar.
       const brief=cur&&now-cur.began<6;
@@ -132,17 +159,81 @@ window.createMusic3D=function({effects,ui,run,prefs,params}){
     if(age>=B.ages.snare&&(s===4||s===12))hit(c,out,S.snare,when,1.3,.7,.12);
     if(age>=B.ages.hats&&s%2===0)hit(c,out,S.hats,when,rate(B.roots.hats,93),s%4?.16:.24,.05);
     if(age>=B.ages.buzz&&(s===7||s===15))hit(c,out,S.buzz,when,1.2,.25,.07);
-    const d=B.melody[s];
-    if(age>=B.ages.melody&&d>=0)hit(c,out,S.chime,when,rate(B.roots.chime,B.key[d]+12),.22,.3);
   }
+  // Keep the cast, Beat and weapon music running across a change. Only commit a
+  // request in the last 125 ms before the downbeat, so quick taps replace the queue.
+  function setlist(c,band,now){
+    if(band.change&&now>=band.change.at){
+      band.active=band.change.id;
+      band.change=null;
+    }
+    const id=choice(),at=Beat.next(now+.005,1);
+    if(!band.change&&id!==band.active&&at<=now+.125&&(id==='original'||buf[id])){
+      // Blend over one beat, with a quicker attack for a boss or swarm.
+      const fade=automatic()&&band.player ? (id==='rock'?.125:60/M.band.bpm) : .09;
+      if(band.player){
+        const gain=band.volume.gain;
+        gain.setValueAtTime(gain.value,at);
+        gain.linearRampToValueAtTime(0,at+fade);
+        band.player.stop(at+(fade+.01));
+        band.player=null;
+      }
+      band.desk.gain.setTargetAtTime(id==='original'?1:0,at,.013);
+      if(id!=='original'){
+        const source=c.createBufferSource(),volume=c.createGain();
+        source.buffer=buf[id];
+        source.loop=true;
+        source.loopEnd=M.band.setBars*240/M.band.bpm;
+        volume.gain.setValueAtTime(0,at);
+        volume.gain.linearRampToValueAtTime(songs[id].vol,at+(automatic()&&band.active!=='original'?fade:.012));
+        source.connect(volume).connect(band.groove);
+        source.start(at);
+        band.player=source;
+        band.volume=volume;
+      }
+      band.change={id,at};
+    }
+    ui.setlistStatus?.(band.active,id,!!failed[id]);
+  }
+  // Give the rhythm section a long buffer for slow frames. Check the cast closer to
+  // each beat so an enemy can join or sign off without waiting for that buffer.
   setInterval(()=>{
     const c=ctx();
     if(!c||!cur||cur.name!=='band'||!buf.band)return;
-    const st=60/M.band.bpm/4,out=cur.segs[0].g;
-    while(cur.t0+cur.step*st<c.currentTime+.4){   // 0.4 s ahead, so a slow frame never leaves a gap
-      const when=cur.t0+cur.step*st;
-      if(when>=c.currentTime-.01)bandNote(c,out,cur.step,when);
+    const B=M.band,st=60/B.bpm/4,now=c.currentTime;
+    setlist(c,cur,now);
+    const first=Math.ceil((now-.01-cur.t0)/st); // skip missed beats after a background tab wakes
+    cur.step=Math.max(first,cur.step);
+    cur.liveStep=Math.max(first,cur.liveStep);
+    while(cur.t0+cur.step*st<now+.4){
+      if(cur.active==='original'||choice()==='original'||cur.step%16===0)bandNote(c,cur.desk,cur.step,cur.t0+cur.step*st);
       cur.step++;
+    }
+    while(cur.t0+cur.liveStep*st<now+.095){
+      const n=cur.liveStep++,when=cur.t0+n*st,retired=run.age>=run.endAge;
+      const live=ui.screen==='run'&&!document.hidden;
+      cur.mix.warning=live&&effects.encore?.warning;
+      const solo=live&&cur.enemies(n,when,bills,retired,cur.mix);
+      const quiet=live&&cur.mix.quiet;
+      // Answer one big chain with a single beat of live drums. Never move
+      // the arrangement clock or compete with a boss warning or band solo.
+      if(live&&effects.combos?.takeFill())cur.fillAt=Math.ceil(n/4)*4;
+      const fill=n-cur.fillAt;
+      if(live&&!solo&&!quiet&&!cur.mix.warning&&fill>=0&&fill<=4){
+        const kit=buf.band;
+        if(fill===0||fill===4)hit(c,cur.groove,kit.kick,when,1.3,.54,.21);
+        if(fill===1||fill===3)hit(c,cur.groove,kit.snare,when,1.13+fill*.09,.36,.105);
+        hit(c,cur.groove,kit.hats,when,1.7,.21,.07);
+      }
+      const backing=cur.active!=='original';
+      const level=retired ? 0 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
+      if(level!==cur.level){
+        cur.groove.gain.setTargetAtTime(level,when,.06);
+        cur.level=level;
+      }
+      // At 60, the house melody hands its spot to the boss. At five the clock rings alone.
+      const d=B.melody[n%16];
+      if(cur.active==='original'&&!solo&&!quiet&&run.age>=B.ages.melody&&d>=0)hit(c,cur.desk,buf.band.chime,when,rate(B.roots.chime,B.key[d]+12),.22,.3);
     }
   },25);
   effects.onVoice=tick;   // a Dad Joke was just booked: dip the music in time for it
@@ -161,5 +252,5 @@ window.createMusic3D=function({effects,ui,run,prefs,params}){
     s.start(at);duckUntil=at+b.duration;
     return true;
   }
-  return {tick,sting,get now(){return cur?cur.name:null;}};
+  return {tick,sting,get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};
 };

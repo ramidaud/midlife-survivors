@@ -51,6 +51,7 @@ window.createVillainCrowd = function(room, models, capacity) {
     mesh.instanceColor.setUsage(T.DynamicDrawUsage);
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     group.add(mesh);
+    room.reactions?.register(kind,mesh,BILL_H/model.fit);
     kinds[kind] = {mesh, motion, shadow, modes, starts, model, count: 0};
   }
   scene.add(group);
@@ -90,16 +91,12 @@ window.createVillainCrowd = function(room, models, capacity) {
   }
   function has(kind) { return !!kinds[kind]; }
   function begin() { for (const k in kinds) kinds[k].count = 0; }
-  // One villain, alive, dying or a short fold-away tail after the pop.
-  function pose(b, hero, tail) {
+  // The intact model is replaced by its cut surface on the payoff frame.
+  function pose(b, hero) {
     const v = kinds[b.kind], slot = v.count++, m = v.model;
     let scale = BILL_H * (b.size || 1) / m.fit;
-    tint.copy(b.flash > 0 ? hit : white);
-    if (tail) {
-      const left = 1 - Math.min(1, b.t / b.until);
-      scale *= .2 + .8*left*left;
-      tint.setScalar(1 + 6*left);
-    } else if (b.dying) {
+    tint.copy(!room.reactions&&b.flash > 0 ? hit : white);
+    if (!room.reactions&&b.dying) {
       const {pop, swell} = OFFICE.mix;
       const rise = T.MathUtils.clamp((b.t-swell)/(pop-swell), 0, 1);
       scale *= 1 + .32*rise;
@@ -108,9 +105,10 @@ window.createVillainCrowd = function(room, models, capacity) {
     if (b.stageTint) tint.multiplyScalar(b.stageTint);
     const c = Math.cos(b.face)*scale, s = Math.sin(b.face)*scale;
     transform.set(c,0,s,b.px, 0,scale,0,-m.floor*scale, -s,0,c,b.pz, 0,0,0,1);
+    room.reactions?.pose(b,transform,tint);
     v.mesh.setMatrixAt(slot, transform);
     v.mesh.setColorAt(slot, tint);
-    const [mode, start] = tail || b.dying ? [0, 0] : move(b, hero);
+    const [mode, start] = b.dying ? [0, 0] : move(b, hero);
     v.modes.array[slot] = mode;
     v.starts.array[slot] = start;
   }
@@ -140,6 +138,7 @@ window.createVillainCrowd = function(room, models, capacity) {
       v.mesh.material.map = m.map;
       v.mesh.material.needsUpdate = true;
       v.model = m;
+      room.reactions?.register(k,v.mesh,BILL_H/m.fit);
     }
   }
   return {mesh: group, has, begin, pose, end, tick, setModels};

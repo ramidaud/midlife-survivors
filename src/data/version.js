@@ -2,12 +2,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.31",
-  displayVersion: "V. 2.55.31",
-  lastUpdated: "Dec 19, 2026",
+  version: "2.55.46",
+  displayVersion: "V. 2.55.46",
+  lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 449,
+  build: 464,
   changelog: [
+    {
+      ver: "V. 2.55.46", date: "Dec 20, 2026", title: "Office Combos", where: "3D office",
+      teaser: "A rolling chair, a frozen bill and a very expensive cup of coffee.",
+      highlights: [
+        "Evolve all 13 office weapons. Each has its own impact sound and way of taking a bill apart.",
+        "Knock bills into desks, electrify spilled coffee, shatter frozen enemies and set paperwork alight. Look for a gold mug in the wreckage.",
+        "Hear Office Band follow the fight across four tracks and play along with a streak. Each boss gets a different send-off."
+      ]
+    },
     {
       ver: "V. 2.55.31", date: "Dec 19, 2026", title: "Attendance Encouraged", where: "3D office",
       teaser: "Dee sent invitations. Walt slept through his.",

@@ -130,12 +130,20 @@ window.planCampus = function(layout, px) {
       c.desks.push({ x, z, style, ry: 0, hero: style === 'y2009_1' });
       if (c.desks.some(d => eq(d.x, x - PITCH) && eq(d.z, z))) c.bridges.push([x - PITCH / 2, z]);
     }
+    // Split a continuous row at each seam. Include half the connecting
+    // strip on each side to preserve the original navigation footprint.
     for (const d of c.desks) {
-      if (c.desks.some(p => eq(p.x, d.x - PITCH) && eq(p.z, d.z))) continue;
-      let end = d.x;
-      while (c.desks.some(p => eq(p.x, end + PITCH) && eq(p.z, d.z))) end += PITCH;
-      box((d.x + end) / 2, d.z, end - d.x + 2.16, 1.44, 'desk');
+      const neighbor=dx=>c.desks.some(p=>eq(p.x,d.x+dx)&&eq(p.z,d.z));
+      const left=neighbor(-PITCH)?.12:0,right=neighbor(PITCH)?.12:0;
+      box(d.x+(right-left)/2,d.z,2.16+left+right,1.44,'desk');
+      // The occupied workstation is replaced by a coworker vignette below.
+      if(!d.hero)track(d,solids[solids.length-1],'desk');
     }
+  }
+
+  function track(prop,solid,kind){
+    solid.fixture={kind,style:prop.style,x:prop.x,z:prop.z,ry:prop.ry,draw:[]};
+    prop.obstacle=solid;
   }
 
   // Helper to place props cleanly into a district chunk
@@ -146,6 +154,7 @@ window.planCampus = function(layout, px) {
     c.props.push({ key, x, z, ry, y, scale, sx: extra.sx, sy: extra.sy, sz: extra.sz, flat, tall, variant: extra.variant || 0 });
     if (w > 0 && d > 0) {
       box(x,z,w,d,'prop');
+      if(key==='visitor_chair')track(c.props[c.props.length-1],solids[solids.length-1],'chair');
       const id=window.OFFICE?.extras?.aliases[key]||key;
       // Keep the printer and cooler used by errands in service.
       if(window.BREAKABLES?.props[id] && !(id==='printer'&&chunkId==='bullpen') &&
@@ -239,7 +248,7 @@ window.planCampus = function(layout, px) {
   }
 
   if(cast){
-    // Keep the row collision calculated above, replace only the rendered desk.
+    // Keep the workstation collision calculated above, replace only the rendered desk.
     const bullpen=byId.bullpen;
     if(bullpen)bullpen.desks=bullpen.desks.filter(d=>!(eq(d.x,20.4)&&eq(d.z,-5.2)));
     box(-28.4,2.97,.82,.84,'coworker');
@@ -281,6 +290,15 @@ window.planCampus = function(layout, px) {
   addProp('bullpen', 'prop_boxes_tall', 23.0, -12.55, 0.56, 0.56, 0.06, 0, 1.0, { tall: true });
   addProp('bullpen', 'prop_boxes', 23.6, -12.55, 0.48, 0.48, -0.08, 0, 1.0);
   addProp('bullpen', 'prop_coat_rack', 17.0, -12.50, 0.52, 0.52, 0.3, 0, 1.0, { tall: true });
+
+  // Local copiers share power with the desk islands. The original printer
+  // stays first in the Bullpen for its errand. These never roll prop loot.
+  for(const [x,z] of [[24.74,-5.2],[38.22,-8],[44.18,-5.2],[43,3.2]]){
+    addProp('bullpen','printer',x,z,.86,.82,0,0,.88);
+    const s=solids[solids.length-1];
+    s.id='printer';s.podCopier=true;s.views=[];
+    byId.bullpen.props.at(-1).smash=s;
+  }
 
   // Break Room clutter: extra archive box & paper drift near kitchenette
   addProp('breakroom', 'prop_boxes', -26.0, -0.60, 0.50, 0.50, 0.1, 0, 1.0);

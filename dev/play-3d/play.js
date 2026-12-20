@@ -5,10 +5,53 @@
   const params=new URLSearchParams(location.search);
   // Step 7. URL overrides win over saved display preferences.
   const lab=officeLab(params);
+  // Listening rehearsals use the real deck. They never read or bank a career.
+  const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
+    ['office','field','support','combos'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+  const showcase=soundcheck&&params.get('finales')==='1';
+  const comboTest=soundcheck==='combos'&&!showcase;
+  const floorTest=comboTest||soundcheck&&!showcase&&params.get('floor')==='1';
+  if(floorTest){
+    if(!params.has('errands'))params.set('errands','0');
+    params.set('bosses','0');
+    if(!params.has('age'))params.set('age','53');
+  }
+  if(showcase){
+    params.set('age','40');params.set('zoom','close');
+    document.body.classList.add('finales');
+  }
+  if(soundcheck){
+    const office=soundcheck==='office';
+    params.set('give',comboTest?
+      'darkRoast:2,extraShot:2,chair:3,thermo:3,casserole:3,replyAll:3,dadJoke:3,comfyShoes,multivitamin,mealPrep,bifocals,readingGlasses,goodSleep,evoSwivel,evoPolarVortex,evoPotluck,evoMemo,evoPunStorm':
+      soundcheck==='support'?
+      'darkRoast:2,extraShot:2,wordNo:3,ooo:3,remote:3,replyAll:3,sticky:3,lumbar,comfyShoes,bifocals,fitnessTracker,goodSleep,readingGlasses,evoColdBrew,evoBoundaries,evoSmartTv,evoMemo,evoPostItWall':
+      office?
+      'darkRoast:2,extraShot:2,remote:3,spreadsheet:3,podcast:3,dadJoke:3,replyAll:3,goodSleep,readingGlasses,comfyShoes,bifocals,lumbar:2,evoSmartTv,evoPivotTable,evoBingeMode,evoMemo,evoPunStorm':
+      'darkRoast:2,extraShot:2,casserole:3,phones:3,chair:3,sticky:3,thermo:3,mealPrep,cardigan,comfyShoes,fitnessTracker,multivitamin,goodSleep,evoDnd,evoSwivel,evoPotluck,evoPostItWall,evoColdBrew');
+    $('#hpread span').textContent='HP ↻';
+    $('#hpread').title='Soundcheck · Health refills at zero';
+    if(!params.has('age'))params.set('age',params.get('set')==='auto'?'59.4':'59.86');
+    if(!params.has('gift'))params.set('gift','1');
+  }
   const timingStyle=['wave','beat','snap'].includes(params.get('pack'))?params.get('pack'):OFFICE.pack.default;
   const career=openCareer(params);
   const prefs=shiftPreferences(params,career.meta);
+  if(soundcheck){
+    // The two manual rehearsal links keep their original numbering.
+    const mode=params.get('set'),band=window.MUSIC.band;
+    const {fun,rock,coffee,afterHours}=band.setlist;
+    if(mode==='auto')prefs.arrangement='auto';
+    else if(mode==='afterhours'){
+      band.setlist={rock,afterHours};
+      prefs.arrangement='afterHours';
+    }else{
+      band.setlist={fun,rock,coffee};
+      prefs.arrangement='fun';
+    }
+  }
   const start=campusStart(params);
+  if(floorTest&&!params.has('spot'))Object.assign(start,{x:42.15,z:-6.6,face:0});
   const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review','bullpen','party'].includes(params.get('studio')) ? params.get('studio') : null;
   if(studio==='party')Object.assign(start,{x:-21.32,z:7.17});
   if(studio==='bullpen')Object.assign(start,{x:25.01,z:-1.53});
@@ -125,7 +168,7 @@
   const bills=[], gems=[];
   const rig=createHeroRig(scene); rig.use(game,heroSlug3D(HEROES_3D[heroPick],params));
   hero.who=HEROES_3D[heroPick].id;
-  const effects=createDefeats(room), crowd=createCrowd(room,models,hero,bills,effects);
+  const effects=createDefeats(room,prefs), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
   const power=createPowerFX(room,rig,prefs,params); // Dec 15: PTO slow-mo waves, Energy Drink glow
   const fresh={...hero};
@@ -150,7 +193,7 @@
     params.get('diag')==='1' ? 'close' :
     ['close','wide'].includes(prefs.camera) ? prefs.camera : (touch || innerWidth<1024 ? 'close' : 'wide');
   // Diagnostic switches (diag.js, ?diag=1). All off in normal play.
-  const D={ratio:0, noEvents:false, blank:false}, empty=new T.Scene();
+  const D={ratio:0, noEvents:false, blank:false, noTilt:!!showcase}, empty=new T.Scene();
   let ui;
   let pickerDetail=false;
   // Studio visit only. Ease back to the selected gameplay lens as soon as the
@@ -209,7 +252,11 @@
     const k=1-Math.exp(-dt/view.follow);
     cx+=(hero.x+S*(side-depth)-cx)*k;
     cz+=(hero.z+S*(side+depth)-cz)*k;
-    const y=body.hero*.44;
+    const targetBoss=showcase&&window.PLAY?.bosses.boss;
+    if(targetBoss){
+      cx+=(targetBoss.x-cx)*.29;cz+=(targetBoss.z-cz)*.29;
+    }
+    const y=targetBoss?1.36:body.hero*.44;
     if(reorgVisit){
       const target=releasing?0:clamp(1-Math.hypot(hero.x-start.x,hero.z-start.z)/1.55,0,1);
       if(focus!==target){
@@ -223,7 +270,10 @@
       else if(studio==='review')look.follow(cx+1.25*focus,y+.43*focus+(window.PLAY?.bosses.review?.lift||0)*.76,cz-2.09*focus,Math.sin(angle),Math.cos(angle));
       else if(studio==='watch')look.follow(cx+.88*focus,y+.46*focus,cz-1.46*focus,Math.sin(angle),Math.cos(angle));
       else look.follow(cx+(studio==='hands' ? .99 : .32)*focus,y+.21*focus,cz-(studio==='hands'?1.13:.74)*focus,Math.sin(angle),Math.cos(angle));
-    }else look.follow(cx,y,cz,sin,cos);
+    }else{
+      const kick=room.combos?.kick;
+      look.follow(cx+(kick?.x||0),y,cz+(kick?.z||0),sin,cos);
+    }
     room.updateSkyParallax(cx);
     room.follow(hero.x,hero.z);
   }
@@ -416,7 +466,7 @@
   run.router.birthday=loot.birthday;
   // Step 13: the office bosses (bosses.js). They borrow a Bill slot, so weapons and the gift card drop just work.
   const bosses=createBosses({studio,room,loader,hero,bills,reserve,run,crowd,effects,loot,achieve:career.achieve,params,test,
-    getQuality:()=>quality,view:()=>({cx,cz}),
+    prefs,showcase,getQuality:()=>quality,view:()=>({cx,cz}),
     // Stage C: a slide or a clock hand hits like a Bill would (same mercy window), with the attack's own damage.
     hurt:(kind,damage,source,reason='boss pattern',area)=>hero.mercy<=0 && ui.running && hurt({kind,source,reason,area,attackDamage:damage}),
     visible(b){
@@ -435,6 +485,15 @@
     hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
     deck=createDeck(hero,params,m);
     if(!saved)style.fresh(deck);
+    if(soundcheck){
+      // Promotions are earned one rank at a time. Five evolutions stand in
+      // for earlier boss rewards and do not inflate the enemy health curve.
+      const {levels}=deck.loadout();
+      const target=Object.values(levels).reduce((sum,n)=>sum+n,0);
+      while(hero.level<target){
+        hero.level++;hero.need=Math.round(hero.need*level.growth)+level.step;
+      }
+    }
     if(lab&&params.has('level')){
       const target=Math.min(80,Number(params.get('level')));
       const cards=Array.from({length:hero.cards||3},()=>({firstChild:{},querySelector(){return {}}}));
@@ -450,6 +509,10 @@
     saves.start(saved);
     style.begin();
     bosses.begin(!!saved);
+    deck.listen((key,final,evolution)=>{
+      if(evolution)career.achieve('evolve',{name:evolution});
+      effects.encore.upgrade(key,final,evolution);
+    });
     if(saved){
       elapsed=run.seconds;
       weapons.reset();rig.tick(hero,0,false);aim(10);
@@ -464,11 +527,18 @@
   // Step 4: shared combat and rendering pools.
   // Dec 15: Dad Joke bubbles with the hero's own recorded voice (jokes.js).
   const jokes=createJokes(hero,run,effects);
-  room.breakables=room.plan.solids.filter(s=>s.views);
+  room.breakables=room.plan.solids.filter(s=>s.views&&!s.podCopier);
+  if(!showcase&&!test&&!preview&&params.get('diag')!=='1'){
+    room.combos=effects.combos=createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,
+      comboTest,getQuality:()=>quality,bossFight:()=>!!bosses.active});
+  }
+  room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
+    off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
   // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.
   const bits=createTaskBits(room);
-  const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:['review','bullpen','party'].includes(studio)||!!test||preview||params.get('diag')==='1',
+  effects.encore=createOfficeEncore({hero,bosses,power,bits,effects,prefs,getDeck:()=>deck});
+  const errands=createErrands({room,crowd,hero,run,bits,camera,params,off:showcase||['review','bullpen','party'].includes(studio)||!!test||preview||params.get('diag')==='1',
     reward(e,prop,P){
       const spot={x:hero.x,z:hero.z,t:mix.gem};
       if(e.reward==='coins')for(const o of [-30,-15,0,15,30])drop(spot,0,1,o);
@@ -520,10 +590,11 @@
       dummy.updateMatrix();stones.setMatrixAt(visible++,dummy.matrix);
     }
     stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
-    weapons.draw();
+    weapons.draw();room.combos?.draw();
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
+    if(showcase)return null;
     if(studio==='party'&&!bosses.active&&!bosses.beaten.includes('holidayParty'))return null;
     if(studio==='bullpen'&&!bosses.active&&!bosses.beaten.includes('newBoss'))return null;
     if(studio==='review'&&!bosses.active&&!bosses.beaten.includes('performanceReview'))return null;
@@ -575,7 +646,7 @@
     if(!g)return;
     if(!coin)looseGems++;
     g.x=b.x+offset/pixels;g.z=b.z+(coin?10/pixels:0);
-    g.lift=0;g.flight=null;g.value=value;g.coin=coin;g.pulled=false;g.age=b.t-mix.gem-dt;
+    g.trail=null;g.lift=0;g.flight=null;g.value=value;g.coin=coin;g.pulled=false;g.age=b.t-mix.gem-dt;
     gems.push(g);
   }
   // Step 6: pings and contact share the same mercy interval and death attribution.
@@ -596,10 +667,15 @@
     const before=hero.hp;
     if (!test) hero.hp=Math.max(0,hero.hp-Math.max(1,run.damage(b)-(hero.armor||0)));
     hero.mercy=player.mercy/1000;
+    if (hero.hp<before) effects.combat?.hurt();
     lab?.damage(b,hero,bosses.boss,camera,before);
     extras.interrupt();
     hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;style.hit();
     rig.play('Hurt');
+    // Preserve damage, shields and the hurt cue during long listening tests.
+    if(soundcheck&&hero.hp<=0){
+      hero.hp=hero.maxHp;hero.mercy+=1.5;
+    }
     if(hero.hp<=0&&hero.revives>0){
       hero.revives--;hero.hp=Math.ceil(hero.maxHp/2);hero.mercy+=1.5;style.revived();
     }
@@ -625,14 +701,15 @@
       if (!(b.reboot>0) && d<body.heroRadius+b.radius && hero.mercy<=0 && hurt(b)) return;
     }
     // Step 4: all six attacks share the nearest-target scan.
-    weapons.tick(dt,nearest,D.noEvents);
+    weapons.tick(dt,nearest,D.noEvents||(showcase&&(!bosses.active||bosses.boss.dying)));
+    if(bosses.boss?.dying&&!$('#joke').hidden)jokes.hush();
     breaches(dt);
     collect(dt);
     if(ui.running)errands.tick(dt);
   }
   // Breakable walls (breaches.js): Artie can shoulder into one, and a smashed
   // wall pays out a few coins and maybe a treat.
-  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,off:test||preview||params.get('diag')==='1'});
+  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,off:showcase||test||preview||params.get('diag')==='1'});
   const walls=room.gates.filter(g=>g.breach);
   let pounding=false, poundBeat=0;
   function breaches(dt) {
@@ -680,13 +757,15 @@
       if (g.age<mix.flash) continue;
       if (preview ? g.age>=mix.pull : d<hero.magnet/pixels || hero.treat?.vacuum>0) g.pulled=true;
       if (!g.pulled) continue;
+      room.combos?.trail(g,dt);
       if(g.flight){
         if(!flyGem(g,hero,dt,prefs.motion))continue;
         lab?.trace('bank',{xp:g.value});
       }
       const step=dt*gem.speed/pixels;
       if (!g.flight && d>Math.max(step,player.size/(2*pixels))) {g.x+=dx*step/d;g.z+=dz*step/d;continue;}
-      effects.ding();
+      room.combos?.collect();
+      if (!effects.combat?.collect(!!g.coin)) effects.ding();
       if(g.coin)run.ledger.collect(g.coin,run.age);
       else if (!test && !preview){
         hero.xpFrac+=g.value*hero.xpMult*(hero.treat?.xp||1)*(hero.checkedOff>0?OFFICE_ERRANDS.payoff.xp:1); // errand CHECKED OFF
@@ -767,7 +846,8 @@
       if(e.code==='Space' && !e.repeat) {e.preventDefault();pay.click();}
     });
   }
-  function simulate(dt,activeSeconds) {
+  let clockingOut=false;
+  function simulate(dt,activeSeconds,moveDt=dt) {
     if (preview) {
       elapsed+=dt;
       if (trialTime>=0) {
@@ -778,7 +858,7 @@
       effects.tick(dt); room.tick(dt); rig.tick(hero,dt,false);
       return;
     }
-    input(dt);
+    input(moveDt);
     if (!ui.running) return;
     if (celebration>0) {
       ui.push(1-celebration/rig.duration);
@@ -793,13 +873,21 @@
     else if(studio==='review')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.review?.state);
     else if(studio==='watch')releasing=['flying','battle'].includes(bosses.timepiece?.state);
     else if(reorgVisit)releasing=['leaving','battle'].includes((studio==='hands'?bosses.conference:bosses.planning)?.state);
-    aim(dt);
+    aim(moveDt);
     if (openingWave) {openingWave(run,hero,bills,test);openingWave=null;}
     // Step 6: run.tick opens doors and refreshes routes before retirement.
-    if (run.tick(activeSeconds,spawnBill)) {if (!bosses.clockOut(dt)) showChoices(true); return;} // the Watch stops at 5:00 first
+    const retired=run.tick(activeSeconds,spawnBill);
+    if(retired||(showcase&&bosses.active==='goldWatch'&&run.seconds-bosses.boss.born>=3.3)){
+      // The normal combat loop stops here. Clear the flying shots before
+      // the hands stop so the victory tableau has no frozen projectiles.
+      if(!clockingOut){clockingOut=true;weapons.reset();}
+      effects.tick(dt);
+      if(!bosses.clockOut(dt))showChoices(true);
+      return;
+    }
     loot.tick(activeSeconds);
     if(!ui.running)return;
-    cart?.tick(dt);interns.tick(dt);lounge.tick(dt);tickTreat(hero,dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); combat(dt);
+    cart?.tick(dt);interns.tick(dt);lounge.tick(dt);tickTreat(hero,dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); effects.encore.tick(); combat(dt);
     // In the mixed stress test replace dashes that leave the camera, so
     // offscreen phones cannot quietly thin out the benchmark.
     if (stressPhones) {
@@ -825,10 +913,11 @@
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}
     if(!title.drawPortrait())look.render(D.blank?empty:scene,hero,D); // Diorama
+    if(soundcheck)room.reactions?.drawPreview();
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
   function retry() {
-    openingWave=swarmVisit;
+    clockingOut=false;openingWave=swarmVisit;
     while (bills.length) {const b=bills.pop();effects.ring(b,false);reserve.push(b);}
     while (gems.length) spareGems.push(gems.pop());
     looseGems=0;
@@ -836,7 +925,7 @@
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset();lounge.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.tick(10);
+    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset();lounge.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.combat?.reset(); effects.encore.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
@@ -848,12 +937,12 @@
   if(studio==='bullpen')bosses.bullpen?.preload();
   await title.load(quality); // Nearby coworkers stream on approach in extras.tick.
   T.Cache.clear();T.Cache.enabled=false;
-  ui=createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
+  ui=createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
     extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9
   const lounge=await createLoungeCart({staff,scene,camera,room,hero,run,bosses,bills,effects,career,ui,params,off:skipStaff});
-  const music=createMusic3D({effects,ui,run,prefs,params}); // Beat audio step 3: the 2D game's tracks, on the beat clock
+  const music=createMusic3D({effects,ui,run,prefs,params,bills,bosses,soundcheck});
   // Dev console: every shift keeps a small performance log on this device (perf.html reads it).
   const perf=createPerfLog({renderer,params,quality:()=>quality,getZoom:()=>zoom});
   window.PLAY_PERF_END=perf.end;
@@ -950,7 +1039,12 @@
       const active=ui.running;
       if(active)tickCoworkers?.(dt,hero);
       // Power-up slow motion runs the whole world's clock slower for a moment.
-      if (active) {const k=power.scale()*bosses.scale();power.tick(dt,hero);simulate(dt*k,ms/1000*k);}
+      if (active) {
+        const pace=power.scale()*bosses.scale();
+        const k=pace*(room.combos?.frame(dt,pace)??1);
+        power.tick(dt,hero);
+        simulate(dt*k,ms/1000*k,dt*pace);
+      }
       else if (!ui.animate(dt)) {
         jokes.hush(); // a sheet is open: a joke still talking stops, like the 2D game
         perf.pause(now); dropFrom=0; // A sheet is open: this time isn't play, so it can't lower the fps sample.

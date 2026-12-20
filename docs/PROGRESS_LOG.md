@@ -3260,3 +3260,112 @@ The Tripo actor replaces the lobby stand-in. Phone and High share the grip, faci
 ## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
 
 Staged Your New Boss with the fitted portrait, 65-bone rig and separate deforming can in both 3D Office quality tiers. All 13 Office checks passed. Test with studio=bullpen, age=47.82, title=0, intro=0, gates=open, save=fresh, nostats=1 and tilt=0. Holiday Party remains separate.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+- Added coffee, impact, paper and pickup cues. HP loss gets a separate foreground sound and a brief dip in the music and effects.
+- Added a combat switch to Settings and an optional live comparison button. The local playtest uses fresh data and skips stats.
+- All 14 Office checks passed. Recorded and listened to Chrome output from a staged encounter. Tested keyboard, emulated touch, a simulated gamepad, phone and tablet in both orientations and desktop.
+- With Office Band and 300 enemies, 45 sampled frames had median 40 calls and 1.4 ms JS at 390 × 844, 45 calls and 1.5 ms JS at 1280 × 800. A real phone still needs a listening pass.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+- Made Office Band the default for 3D shifts. Added 11 regular and party parts, five studio guest parts and six boss themes with endings. No changes to enemy behavior.
+- All 15 Office checks passed. Tested mute, the Songs switch and the separate combat mix in Chrome at five sizes. Listened to the band render and live Performance Review, Holiday Party and Gold Watch captures. Used extra health and shortened retirement in a temporary test to catch clock-out.
+- With 300 enemies over 45 frames, median draw calls and JS time were 39 and 1.7 ms at 390 × 844, 43 and 1.6 ms at 1280 × 800. Headless Chrome with a simulated controller. Physical phone listening remains open.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+- Added warnings for all six bosses and a four-note shield break. Recorded live windups and listened to the mix. A staged PTO clear took 31 enemies to six and gave exactly 12 quiet sixteenths.
+- Added musical and visual responses to weapon picks from promotions and gifts. The highest rank uses the existing ring and particle pools. The strength of a hit in the simulation is unchanged.
+- Tested default music, Songs, mute, combat mix, simulated touch and controller in local Chrome. With 300 enemies, 45 frames at 390 × 844 had median 39 draws and 1.5 ms JS. At 1280 × 800, 43 draws and 1.6 ms. Physical testing is pending.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+Ported all 13 weapon evolutions to the office. Promotions and bonus cards offer ready evolutions. The pause menu lists outstanding upgrades and passives, and stars identify evolved weapons. Restored shifts retain their evolved stats and the career remembers all 13 discoveries. Gave each evolution a longer solo with brief musical replies on hits. Reduced the volume and frequency of overlapping paper, impact and gem sounds. Added two six-slot listening presets for Rami.
+
+Compared 100 full hands against the 2D cards and checked trophies, saves, rerolls, volleys, healing and musical priority. Tested regular promotion selection with accelerated XP plus both full loadouts against the Quarterly All-Hands in Chrome.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+- Wrote and rendered Mandatory Fun, Quarterly Apocalypse and Existential Coffee Break. Each loops over 16 bars. Kept the live enemy parts, weapon responses and warnings on the same clock.
+- Added live controls for both six-weapon tests and an Office Band selector in regular Settings. The listening links keep their preferences in memory.
+- Recorded both level 26 runs, tested keyboard, touch and simulated shoulders, and checked seven viewport sizes in local Chrome. With a simulated controller the phone layout had a median of 52 draws and 2.2 ms JS. Desktop had 56 draws and 2.2 ms JS.
+
+## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
+
+- Added a two-song rehearsal gated by the existing fresh, no-stats soundcheck. Regular music preferences and the three-song test stay the same.
+- All 17 Node checks passed. Desktop Chrome keys and emulated touch toggled both ways with six evolutions. Both runs kept their beat origin. Recorded and listened to the All-Hands mix.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+- Made Auto the default 3D Office Band arrangement for players without a saved selection. Uses live swarm and boss state plus active run time. Crossfades on a shared bar line without resetting the clock.
+- Replaced the repeated damage voice with three short synthesized knocks, softened pickup chains and shortened overlapping phone warnings. The 2D recordings are intact.
+- Tested play, manual selection, return to Auto, boss removal, mute, pause, swarm duration and timing. Recorded the local desktop mix.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+- Replaced the shared evolved hit chord with 13 distinct sounds and tested both individual preview buttons and live contacts in the office, field and support loadouts. Added a reserved second sound for infrequent hits.
+- Drew the coffee trail at the simulation position. Added cup flashes, directional splashes, connected mail links, area perimeters and material-specific contact shapes. Kept the existing instanced drawing batches.
+- Ran all 17 Node checks and recorded desktop runs with movement through the crowd.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+- Replaced the shrinking enemy tail with a posed hit and a breakup of the actual textured enemy. The killing weapon sets the motion, material and ground mark.
+- Added lit coffee drops, a sharper area edge and electrical arcs between real hits. Kept the original damage, collision and payout rules.
+- Added a slow-motion close-up to the existing sound preview. Recorded a comparison for all 13 weapons and checked the moving crowd in three isolated loadouts.
+- Ran 18 Node checks, desktop Chrome and a phone-size touch simulation.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+- Staged the stamp, phone crash, disco burst, falling org chart, broken presentation and five o'clock gear release for the six office bosses.
+- Added three stereo cues per boss, with music ducking and separate timing for slow motion. Moved the victory text out of the centre.
+- Added a short, isolated six-weapon comparison run. The standard Watch still requires survival to retirement.
+- Tested desktop, touch emulation, reduced motion and normal reward delivery. Extended the audio tests and ran all 18 checks.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+- Reused the office kit geometry and baked paint for rolling chairs, cream and teal mugs and flying forms. Added an impact batch for dust and chips.
+- Routed up to three nearby breakables through the normal break and repair system. Loose props leave paths open.
+- Added three contact sounds and allowed the Watch clock-out to run for at least 3.48 seconds so the chairs can land.
+- Checked all six finales on desktop and in a touch viewport, plus reduced motion, a regular gift, a vending machine repair and all 19 local checks.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+- Integrated ten approved GLBs across High and Phone. Load the selected set as bosses approach and keep the earlier loose props as a fallback.
+- Added a temporary 4:59 workstation to the finale when space permits. The left slab stays on its pedestal. Chairs separate in flight and mugs break on landing.
+- Timed light, chips, dust and stereo contacts around the boss and band mix. Adjusted the screen trajectory to clear the desk and reduced overlapping sound peaks.
+- Played all six finales on desktop and in phone emulation, and checked reduced motion, repairs and gift delivery in a regular fight. All 19 scripts passed.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+- Split the desk rows into individual obstacles. Evolved attacks can clear 19 desks and four visitor chairs for both the player and the swarm.
+- Gave all 13 evolutions their own motion, lighting, debris and sound combinations. Reused the approved Last Meeting models and printed forms.
+- Added a six-weapon comparison in the Bullpen. Select a weapon to isolate its furniture hits or bring the desks back without restarting.
+- Ran 20 offline checks, desktop and touch viewport runs, a reduced-motion pass and a boss finale. Recorded the live mix in studio/office-play-review/Bullpen - Six Weapons.mp4. Local only.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+- Set desk health to 16 in both modes and space damaging contacts on the same desk at least 0.4 seconds apart. Kept visitor chairs at one.
+- Added a drawer rattle at half strength, a snap at one quarter and a playtest readout for the weakest desk under fire.
+- Timed the first break at 6.94 seconds on desktop and 6.89 seconds in a phone viewport. All 20 offline checks passed.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+- Reused the Workshop models on both graphics tiers for flickering screens, loose drawers, buckled desks, four row-end copiers and lasting debris.
+- Added a 0.55-second copier warning and eight positional cues. Blasts, live sockets, runaway chairs and coffee affect ordinary enemies. The original printer errand remains usable.
+- Added a live comparison switch to the six-weapon Bullpen test. Recorded the actual stereo mix with the switch off and on. Desks still took about seven seconds to break in those runs.
+- All 21 offline checks passed. Compared High and Phone in desktop Chrome. Physical phone frame timing is still open.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+- Added short knockbacks, two enemy transfers and heavy enemies that work through the same desk damage window as the weapons.
+- Linked electricity with coffee, rolling chairs with frost and Potluck with loose forms. Added a short camera accent and an Office Band fill for a big chain.
+- Hid a healing gold mug in the desks. Delayed its reveal until the monitor falls, added a direction hint in the comparison and saved the reward history.
+- Recorded a 28-second stereo comparison. Checked normal play, saves, finales, reduced motion, desktop and phone-size Chrome. All 22 local checks passed. Physical device performance is still open.
+
+## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
+
+- Integrated the combat, music, evolution, boss and furniture work with the live bullpen and Holiday Party staging from main.
+- Preserved the public patch history and grouped the local builds into one release entry. Matched the homepage, loader and version at 464.
+- All 22 Node checks passed. Chrome played both staged entrances, all 18 finale cues, and the six-weapon comparison at 1280 × 800 and 390 × 844 with stats off.

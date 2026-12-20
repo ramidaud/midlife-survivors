@@ -1072,3 +1072,75 @@ Remove detached geometry over the knuckles before fitting the grip. Check the th
 ## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
 
 The drink shrinks vertically while its rims keep their radius. Closing both palms sideways drove index fingers into the rims. Control the digit curls independently and open the fingertips before rotating the wrists. In a local 60 Hz sample the worst measured radial overlap was about 1 mm in each tier. Vertex samples do not guarantee perfect contact.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+Ducking means lowering background audio for a moment to make an important sound easier to hear. A hit lowers the room to 48% gain in 12 milliseconds. It recovers by 290 milliseconds. The thud plays immediately, even between beats.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+Adaptive music responds to what happens in play. All the parts share a beat and a scale, so a new enemy can join mid-song. Ten Bills share one part. When the last Bill disappears, its last note tells you the room has changed.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+A telegraph is an advance warning of an attack. Four stamp sounds tell you that the Performance Review has locked in his charge. The stamps follow the animation, so they slow down when PTO Day slows the room. That keeps what you see and hear in agreement.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+A quiet single hit can become the loudest instrument in a packed room. Keep the first impact full, then leave gaps and lower repeated hits and tears. Listen to the same boss with two complete hands. A defensive hand can sound busier because its pickups and shields arrive at different times.
+
+An unlock fills a slot but does not count toward the two upgrades. A resumed shift already includes stat changes. Restore the evolution flag from its rank and leave the saved damage and cooldowns alone.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+A bar is a group of beats. At 120 beats per minute a four-beat bar takes two seconds. The live switch waits for that boundary so the next drum pattern starts on beat one. Keeping one clock means the boss can finish a phrase even when the backing changes.
+
+## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
+
+A pickup leads into a beat. Here the bass plays a note just below the next chord's root, then reaches the root a sixteenth early. The kick lands on beat one, so the bass feels eager while the tempo stays steady.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+Two clocks serve different purposes. Run seconds decide how much of the post-boss break is left. The audio clock decides when the next bar starts. Opening a card stops the countdown while the band keeps playing quietly.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+Around 1:05 in the local Deep Rock gameplay and sound review, a straight beam, branching electricity and a dotted perimeter can be followed at once. Shape communicates what each attack does even under overlapping effects. In our game, follow the drop from the cup, then look for a splash where it connects. A clear origin and endpoint help a player tell which weapon hit.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+The close-up exposed two problems that were hard to spot in the crowd. A dead enemy snapped upright for a frame, and the print on its pieces looked like plain paper. Pass the last pose into the breakup. For the normalized 16-bit UVs in these GLBs, divide the stored values by 65535 before interpolating a cut. Three r128 normally leaves that conversion to the GPU. The new test checks seam coordinates, triangle winding and total area.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+The burst samples points on the posed meshes once. One instanced draw animates up to 768 scraps and sparks on High, 288 on Phone or 42 with reduced motion. Three more reusable batches build the temporary 3D props. In Three r128, create the instance color buffer before dropping the draw count to zero. The first color write sizes the buffer from that count.
+
+Trigger each sound as the simulation crosses the matching animation cue. Scheduling the full sequence at the killing blow would let audio run ahead during slow motion.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+A convincing impact has more than one clock. A heavy chair tumbles and rattles on contact, a mug bounces and rings, and paper drifts on a slower current. The simulation starts each landing sound on the first floor contact so the sound stays with the picture when the game slows down. A single graphics draw animates the finer chips and dust from the recorded impact positions.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+A rigid piece can use one bone as its pivot. We assign every vertex in that piece to the same bone so the shape stays solid when it spins. Four chairs can then share one draw for their colour even though their wheels, arms and seats follow different paths. The engine still draws a separate shadow pass on High.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+A collision footprint is the patch of floor a desk blocks. When a desk breaks, the game hides its model and tells the swarm which patch of floor just opened. The pieces can keep tumbling while you run through the gap. Before the desk comes back, the game checks that nobody is standing there.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+A desk's durability depends on the damage it can take and how often it can take it. Several weapons can land together, so each desk gets 0.4 seconds to settle between hits. A different desk can still take damage during that time. We measured the first break with six weapons running to see how the timing feels in a crowd.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+An event can have several different lifetimes. A desk short gives the copier half a second to warn you, then the blast hits once. A nearby puddle can keep slowing enemies for several seconds, while the broken desk stays visible much longer. Saving the empty space lets us rebuild the rubble on resume without paying for the same enemy twice.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+Timing can make a reward easier to spot. The first gold mug bounced behind a falling monitor, so most of the animation was invisible. Waiting 0.72 seconds lets the wreckage drop before the mug and its chime draw your attention. A separate rising tune confirms you collected it.
+
+## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
+
+A release can combine several rounds of testing. The two boss updates already had public version numbers that overlapped with local builds. One new release entry keeps the public history clear and leaves the individual experiments in the progress log.

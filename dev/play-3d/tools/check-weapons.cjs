@@ -18,16 +18,17 @@ const names={interval:'fireEveryMs',jokeMs:'jokeEveryMs',remoteMs:'remoteEveryMs
   casMs:'casEveryMs',phonesMs:'phonesRechargeMs',chairMs:'chairEveryMs',replyMs:'replyEveryMs',
   thermoMs:'thermoEveryMs',thermoFreezeMs:'thermoFreezeMs'};
 // 3D-only bookkeeping, not a card stat.
-const skip=new Set(['casLife','jokeAnnounce','regenAt','shieldAt','regen','cardigan']);
-// The 16 original cards plus each loadout weapon's unlock and upgrade (no evolutions or Lounge cards yet).
+const skip=new Set(['boundariesPulse','casLife','jokeAnnounce','regenAt','shieldAt','regen','cardigan']);
+// The 16 original cards plus each loadout weapon's unlock and upgrade plus the shared evolution cards.
 const loadoutCards=['unlockCasserole','secondHelping','unlockPhones','activeNoise','unlockChair','wd40',
   'unlockReplyAll','ccEveryone','unlockOoo','extendedLeave','unlockSticky','bulkPack','unlockThermo','crankAc','multivitamin','mealPrep','cardigan','lumbar','fitnessTracker','bifocals'];
-const cards=UPGRADES.slice(0,16).concat(loadoutCards.map(id=>UPGRADES.find(c=>c.id===id)));
+const cards=UPGRADES.slice(0,16).concat(loadoutCards.map(id=>UPGRADES.find(c=>c.id===id)),UPGRADES.filter(c=>c.isEvolution));
 assert.ok(cards.every(Boolean));
 // Six weapons in hand, Coffee included (LOADOUT.weaponSlots).
 const held=s=>1+['dadJoke','wordNo','remote','sheet','podcast','casserole','phones','chair','replyAll','ooo','sticky','thermo'].filter(k=>s[k]).length;
-const unlocks=new Set(cards.filter(c=>c.maxRank===1).map(c=>c.id));
+const unlocks=new Set(cards.filter(c=>c.maxRank===1&&!c.isEvolution).map(c=>c.id));
 function title(c) {
+  if(c.isEvolution)return c.name.slice(8);
   return c.id==='unlockNo'?'The Word “No.”':c.name.replace('Unlock: ','').replaceAll("'",'’');
 }
 for (let trial=0;trial<100;trial++) {
@@ -39,8 +40,8 @@ for (let trial=0;trial<100;trial++) {
     sheetCount:w.spreadsheet.count,sheetRadius:w.spreadsheet.radius,sheetDamage:w.spreadsheet.damage,
     podEveryMs:w.podcast.fireEveryMs,podDamage:w.podcast.damage,podPierce:w.podcast.pierce,cooldownMult:1,magnetRadius:110};
   loadoutResetStats(s,0);
-  let picks=0;
-  while (picks<54 && d.deal(buttons)) {
+  let picks=0,evolved=0;
+  while (picks<60 && d.deal(buttons)) {
     const legal=cards.filter(c=>c.when(s)&&!(unlocks.has(c.id)&&held(s)>=LOADOUT.weaponSlots));
     if(!legal.length)break;
     const shown=buttons.filter(b=>!b.disabled);
@@ -52,11 +53,13 @@ for (let trial=0;trial<100;trial++) {
     assert.equal(new Set(options).size,options.length);
     if (!picks) assert.match(options[0].id,/^unlock(Joke|Sheet|Remote|Podcast|Chair|ReplyAll|Sticky)$/);
     const i=(trial+picks++)%options.length;
+    if(legal.some(c=>c.isEvolution))assert.ok(options.some(c=>c.isEvolution));
+    if(options[i].isEvolution)evolved++;
     options[i].apply(s);d.pick(i);
     assert.equal(h.regen*1000,s.regenMs);assert.equal(h.cardigan*1000,s.cardiganMs);
     for (const id of Object.keys(h)) if (!skip.has(id)) assert.equal(h[id],s[names[id]||id],id);
   }
-  assert.ok(picks===53||picks===54); // Lumbar has two ranks. Other passives have three.
+  assert.ok(picks-evolved===53||picks-evolved===54); // Lumbar has two ranks. Other passives have three.
   for(let i=0;i<60;i++){
     assert.equal(d.deal(buttons),3);
     assert.ok(buttons.some(b=>['Reading Glasses','Long Pour','Dark Roast'].includes(b.firstChild.textContent)));
@@ -67,7 +70,7 @@ for (let trial=0;trial<100;trial++) {
 function simulate(give,targets,frames,walking=false,hidden=false) {
   const h=newHero(),hits=[];
   createDeck(h,new URLSearchParams({give}));
-  h.walking=walking; h.face=0;
+  h.hp=8;h.maxHp=12;h.walking=walking; h.face=0;
   const bills=targets.map(([x,z])=>({x,z,isBoss:hidden,offscreen:hidden,born:0,radius:.22,size:1,hp:100}));
   env.createWeaponFX=()=>({fire(){},tick(){},hit(k){hits.push(k);}});
   env.createMoreWeapons=()=>({tick(){},draw(){},reset(){},absorb:()=>false});
@@ -89,4 +92,12 @@ const joke=simulate('dadJoke:1',[[1,0],[2,0]],55);
 assert.equal(joke.bills[0].stagger,.24);
 assert.equal(joke.bills[0].sx,70/80);
 assert.equal(joke.bills[1].stagger,0);
+const brew=simulate('darkRoast:2,goodSleep,evoColdBrew',[[2,0],[3,0],[4,0],[5,0]],43);
+assert.deepEqual(brew.bills.map(b=>b.hp),[96,96,96,100],'a single center shot pierces three targets');
+const boundary=simulate('wordNo:3,comfyShoes,evoBoundaries',[],280);
+assert.equal(boundary.h.hp,9,'second pulse heals');
+const storm=simulate('dadJoke:3,readingGlasses,evoPunStorm',[[1,0]],55);
+assert.equal(storm.bills[0].stagger,.32);
+const binge=simulate('podcast:3,goodSleep,evoBingeMode',[[0,2],[.62,2],[-.62,2]],60,true);
+assert.equal(binge.hits.filter(k=>k==='pod').length,3,'three lanes');
 console.log('100 full decks (with the loadout weapons and six-slot hands) match the 2D pool. Remote return, directed pierce and stagger passed.');

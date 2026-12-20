@@ -24,6 +24,15 @@ window.MUSIC = {
   band: {
     bpm: 120, key: [57, 60, 62, 64, 67],   // A minor pentatonic, the 2D game's old groove
     vol: 0.5,
+    // 3D rhythm sections. The original desk instruments and all live sections share this clock.
+    setlist: {
+      fun:    {name:'Mandatory Fun', file:'assets/audio/music/mandatory-fun.mp3', vol:1.3},
+      rock:   {name:'Quarterly Apocalypse', file:'assets/audio/music/quarterly-apocalypse.mp3', vol:1.29},
+      coffee: {name:'Existential Coffee Break', file:'assets/audio/music/existential-coffee-break.mp3', vol:1.3},
+      afterHours: {name:'After Hours', file:'assets/audio/music/after-hours.mp3', vol:1.3}
+    },
+    auto: {openingSeconds:8, breakSeconds:16},
+    setBars: 16,
     files: { kick: "assets/audio/sfx/sfx-wall-bonk-3.mp3", snare: "assets/audio/sfx/sfx-paper-rip.mp3",
              hats: "assets/audio/sfx/sfx-xp-gem-2.mp3", buzz: "assets/audio/sfx/sfx-phone-buzz.mp3", chime: "assets/audio/sfx/sfx-phone-chime.mp3" },
     roots: { hats: 81, chime: 69 },       // the note those two files already play
@@ -44,7 +53,7 @@ window.MUSIC = {
   // 0 or no line = right away (feedback you need instantly, like getting hurt). Every new sound gets a line here.
   // Step 5 (Dec 15): the big moments land on the next beat: level up, a chest, a Dad Joke (the groan ring and the voice),
   // a boss arriving or going down. The boss music itself still changes on a bar line.
-  snap: { hit: 16, billPaid: 16, shoot: 16, gem: 16, coin: 8, hurt: 0,
+  snap: { hit: 16, billPaid: 16, shoot: 16, gem: 16, coin: 8, hurt: 0, bossWarning: 0, weaponUpgrade: 16, evolvedHit: 16,
           levelUp: 8, sting: 4, chestOpen: 4, dadJoke: 4, voice: 4, bossSpawn: 4, bossDefeat: 4,
           pop: 16, ding: 16, pickup: 8, whoomp: 4 },   // 3D sounds (dev/play-3d/defeats.js): a Bill popping, a gem, a loot pickup, PTO Day
   // The longest a moment may wait for its beat (seconds). Menu clicks use the level-up sound, so it never waits long.

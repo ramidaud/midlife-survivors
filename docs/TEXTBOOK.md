@@ -2756,3 +2756,156 @@ The shared animation mixer blends carry tracks into authored actions. The select
 ## 2026-12-18 · Office review · 2.55.20 (Codex)
 
 Use ?villains=old for the tinted fallback and ?ring=0 to isolate the marker. For a mixed late swarm, use ?diag=1&spot=busy and sample age 62. The opening swarm alone cannot expose all seven draws.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+### Hearing damage through a crowd
+
+| When Artie loses health | What you hear |
+| --- | --- |
+| Immediately | A low thud and a short grunt if the last one has had time to rest |
+| After 12 ms | The music and routine effects reach 48% gain |
+| After 290 ms | The original mix is back |
+
+This brief dip is called ducking. Test it by listening for a second hit with your eyes closed. A shield or a dodge should never sound like lost health.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+### Hear who is in the room
+
+| On screen | What joins the band |
+| --- | --- |
+| Medical Bill | A wooden tap and a paper shuffle |
+| Holiday Party | Bells answered by conga dancers |
+| Gold Watch | Ticking that gives way to a final chime |
+
+The groove and enemy parts follow the same clock. Each type shares a musical line, so a busy room changes the tune without multiplying the volume.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+### Learning a fight by ear
+
+| What you hear | What to do |
+| --- | --- |
+| Four rapid stamps | Sidestep the Performance Review’s charge |
+| Conga stops and four notes climb | Hit the Holiday Party while her shield is down |
+| Clock ticks speed up | Watch the hand and move away from its leading edge |
+
+A musical warning shares the attack’s own progress. A pause stops the warning sequence and the attack together.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+Try Extra Shot and Dark Roast with Good Night’s Sleep. At a promotion or bonus, take Cold Brew Concentrate. Coffee now fires three shots in a spread. Each shot can pass through three Bills. The star on the cup tells you the evolution is active.
+
+Pause and open Weapon evolutions to plan the rest of your hand. Good Night’s Sleep also pairs with Podcast, so a single passive can help two weapons evolve.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+Scratch the bonus, choose the evolution, then cash in. Tap a number or press a number key. Orange shows the active song. A light border shows the queued song until the next bar.
+
+| Key | Backing | Listen for |
+| --- | --- | --- |
+| 1 | Mandatory Fun | Bass and guitar answering each other |
+| 2 | Quarterly Apocalypse | Wide guitar chords and organ |
+| 3 | Existential Coffee Break | Electric piano and a half-time beat |
+
+The shoulder buttons cycle between songs. The fight keeps running through each switch.
+
+## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
+
+Add `&set=afterhours` to either six-weapon soundcheck. In this comparison only, 1 plays Quarterly Apocalypse and 2 plays After Hours. Give the new tune eight bars to hear the gap before the guitar comes back. Listen for which combat sounds get through that gap.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+Choose Auto in Settings under Office Band. Use `&set=auto` with either no-save six-weapon soundcheck to start at age 59.4. The first change happens roughly ten seconds into play. All-Hands arrives around 27 seconds. Finish the fight to hear the post-boss break.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+In a six-weapon soundcheck, click a starred icon to hear that evolved weapon over a momentarily quieter band. The office set covers Cold Brew, Pun Storm, Smart TV, Pivot Table, Binge Mode and Company-Wide Memo. The field set adds Potluck, Do Not Disturb, Executive Swivel, Wall of Post-its and Polar Vortex. The support set adds Healthy Boundaries and Sabbatical.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+Scratch the bonus, choose EVOLVE and press Cash It In. Click a starred weapon during a desktop test to see a Bill take that hit in slow motion and hear its impact. The office fight keeps moving. The field set is a good first comparison. Watch a coffee splash, a sideways chair hit and a burst of ice. Narrow screens keep the sound and name only.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+Use the local six-weapon test with finales=1, soundcheck=office, set=auto, nostats=1, save=fresh and title=0. Scratch, choose EVOLVE and cash in. Move as usual or let the test run. Watch for the stamp and listen for the paper shred. Each boss gets a turn in about 48 seconds total. Only the rehearsal shortens the fights and skips the extra scratch cards.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+### Reading an impact
+
+| Windup | Blast | Landing |
+| --- | --- | --- |
+| Chairs roll in | Frames tumble | Wheels rattle and dust kicks up |
+| Mugs ride on seats | Coffee arcs out | Ceramic clinks and coffee stains the floor |
+| Forms sit in stacks | Sheets fan out | Paper flutters down last |
+
+The office kit already contains all three objects. Keeping the triangles and their original paint coordinates lets the same grain, lettering and glaze travel with them. Gravity and floor contact control the larger objects. The graphics card handles the much smaller dust and chips in one batch.
+
+Try the local six-boss rehearsal with sound on. Watch the two sides of the Performance Review stamp as it hits, then listen for the second beat when the wheels land.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+### One meeting, three beats
+
+| Moment | Picture | Sound |
+| --- | --- | --- |
+| Impact | Oak splits and the drawer lifts | A low wooden crack |
+| In flight | Screen flashes blue and casters separate | Electrical snap and rattling wheels |
+| Landing | Glass scatters and mugs spill | Glass crunch and ceramic clinks |
+
+The blast starts the desk sequence. A mug waits for actual floor contact to trigger its sound. Stereo position follows the projected point of contact on screen. This keeps the sound in place even as the camera follows the boss.
+
+Compare the Performance Review in the local Last Meeting video. The first shot is build 458 and the second is build 459. In the six-weapon test, scratch the bonus, select EVOLVE and cash in.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+### One workstation, six ways to take it apart
+
+| Weapon | What moves | What to listen for |
+| --- | --- | --- |
+| Cold Brew Concentrate | Low fan of debris | Ceramic crack |
+| Unhinged Pun Storm | High launch and rebound | Second knock |
+| Smart TV | Sideways kick and pullback | Electrical short |
+| Pivot Table | Two sideways lanes | Double snap |
+| Binge Mode | Rolling wave | Sliding drawer |
+| Company-Wide Memo | Monitor first, desk follows | Stuttering zap |
+
+The weapon gives each piece its starting speed, spin and delay. Gravity, drag and nearby obstacles take over from there. A floor impact triggers the landing sound at the piece’s screen position. Try Pivot Table and Unhinged Pun Storm at the same desk to compare the low sideways split with the high rebound.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+### Reading a desk under fire
+
+| Desk health | 16 HP | 8 HP | 4 HP | 0 HP |
+| --- | --- | --- | --- | --- |
+| Cue | Intact | Drawer rattles | Wood snaps | Desk breaks |
+
+Each desk counts one damaging contact every 0.4 seconds at most. The heaviest attacks can still deal two points at once. In the six-weapon comparison, the first desk lasted about seven seconds.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+### One desk, several clocks
+
+| When | What happens |
+| --- | --- |
+| 12 / 8 / 4 HP | Monitor flickers, drawer drops, frame buckles |
+| Desk breaks | The shortcut opens and the copier charges |
+| 0.55 seconds later | Paper flies and the copier blast hits nearby enemies |
+| Next few seconds | Coffee slows enemies, sockets zap and chairs roll |
+| Until repair | Walkable wreckage marks the shortcut |
+
+A blast applies damage once. A puddle checks who is standing in it as the fight moves. The debris is visual and never blocks the route.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+A reward needs a moment of its own. Compare the order of the sights and sounds.
+
+| Moment | What you see | What you hear |
+| --- | --- | --- |
+| Desk breaks | Monitor falls | Crash |
+| 0.72 seconds later | Gold mug pops up | Reveal chime |
+| You collect it | Gems and coins fly in | Rising notes |
+
+The short gap makes the reward easier to spot even when six weapons are firing.

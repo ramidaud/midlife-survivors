@@ -2,7 +2,7 @@
 // between ranks, then convert only at the physics boundary.
 window.createDeck=function(hero,params,meta) {
   const s=hero, round=Math.round;
-  Object.assign(s,{range:OFFICE.coffee.range,magnet:OFFICE.gem.radius,cd:1,
+  Object.assign(s,{boundariesPulse:0,range:OFFICE.coffee.range,magnet:OFFICE.gem.radius,cd:1,
     jokeMs:2200,jokeRadius:130,jokeDamage:2,noRadius:140,noPush:110,noDamage:1,
     remoteMs:1900,remoteRange:300,remoteDamage:2,remoteCount:1,
     sheetCount:2,sheetRadius:78,sheetDamage:1,podMs:1400,podDamage:2,pierce:3});
@@ -24,6 +24,9 @@ window.createDeck=function(hero,params,meta) {
     return c;
   }
   function unlock(key,id,title,text) {
+    // The title preview and punch-in share a hero. Clear preview ownership
+    // before checking the six-slot limit on the new deck.
+    delete s[key];
     weapons[key]=card(id,title,text,1,null,()=>{s[key]=true; if (key==='dadJoke') s.jokeAnnounce=true;});
   }
   card('extraShot','Extra Shot','Coffee fires 18% faster.',4,null,()=>s.interval=Math.max(160,round(s.interval*.82)));
@@ -50,7 +53,7 @@ window.createDeck=function(hero,params,meta) {
   card('playbackSpeed','Playback Speed','Fire 15% faster for +1 damage and pierce one more Bill.',4,'podcast',()=>{
     s.podMs=Math.max(450,round(s.podMs*.85)); s.podDamage++; s.pierce++;
   });
-  // Dec 15: the loadout weapons (src/data/loadout.js). Evolutions wait, like the rest of 3D.
+  // Dec 15: the loadout weapons (src/data/loadout.js).
   const mult=(v,k,min=0)=>Math.max(min,round(v*k));
   unlock('casserole','unlockCasserole',"Mom’s Spaghetti",'Drops a bowl of spaghetti. It burns Bills that walk in, and standing in it heals you.');
   card('secondHelping','Second Helping','A bigger bowl, +1 damage, and it comes out 10% sooner.',4,'casserole',()=>{
@@ -105,7 +108,49 @@ window.createDeck=function(hero,params,meta) {
   const held=()=>1+Object.keys(weapons).filter(k=>s[k]).length;
   const isUnlock=c=>c.max===1&&!c.needs&&Object.values(weapons).includes(c);
   const passives=pool.slice(pool.findIndex(c=>c.id==='comfyShoes'));
+  // The 2D cards own the unlock checks, numbers and names. Translate the
+  // handful of different stat names here. Two upgrades exclude the unlock.
+  const recipes={
+    evoColdBrew:   ['coffee','coffeeRank','goodSleep','hasSleep','coldBrew'],
+    evoPunStorm:   ['dadJoke','jokeRank','readingGlasses','hasGlasses','punStorm'],
+    evoBoundaries: ['wordNo','noRank','comfyShoes','hasShoes','healthyBoundaries'],
+    evoSmartTv:    ['remote','remoteRank','comfyShoes','hasShoes','smartTv'],
+    evoPivotTable: ['spreadsheet','sheetRank','readingGlasses','hasGlasses','pivotTable'],
+    evoBingeMode:  ['podcast','podRank','goodSleep','hasSleep','bingeMode'],
+    evoPotluck:    ['casserole','casRank','mealPrep','hasMealPrep','potluck'],
+    evoDnd:        ['phones','phonesRank','cardigan','hasCardigan','dnd'],
+    evoSwivel:     ['chair','chairRank','comfyShoes','hasShoes','swivel'],
+    evoMemo:       ['replyAll','replyRank','bifocals','hasBifocals','memo'],
+    evoSabbatical: ['ooo','oooRank','lumbar','hasLumbar','sabbatical'],
+    evoPostItWall: ['sticky','stickyRank','fitnessTracker','hasTracker','postItWall'],
+    evoPolarVortex:['thermo','thermoRank','multivitamin','hasVitamin','polarVortex']
+  };
+  const aliases={fireEveryMs:'interval',jokeEveryMs:'jokeMs',remoteEveryMs:'remoteMs',
+    podPierce:'pierce',phonesRechargeMs:'phonesMs'};
+  const evos=new Map();
+  for(const def of window.UPGRADES||[]){
+    if(!def.isEvolution)continue;
+    const [key,counter,passive,has,flag]=recipes[def.id];
+    delete s[flag];
+    const upgrades=key==='coffee'?pool.slice(0,3):pool.filter(c=>c.needs===key&&!c.evolution);
+    const count=()=>upgrades.reduce((sum,c)=>sum+ranks[c.id],0);
+    const ready=()=>def.when({[key]:s[key],sheet:s.spreadsheet,[counter]:count(),
+      [has]:!!ranks[passive],[flag]:!!s[flag]});
+    const description=def.text.split(': ').at(-1);
+    const c=card(def.id,def.name.slice('EVOLVE: '.length),description[0].toUpperCase()+description.slice(1),1,key,()=>{
+      // Isolate 2D bookkeeping. The 3D deck owns its own perk ranks.
+      const stats=Object.create(s);
+      stats.perkRanks={};
+      for(const [src,dst] of Object.entries(aliases))stats[src]=s[dst];
+      def.apply(stats);
+      for(const [k,value] of Object.entries(stats))if(k!=='perkRanks')s[aliases[k]||k]=value;
+    });
+    Object.assign(c,{evolution:def,flag,ready,count,passive});
+    evos.set(key,c);
+    late.add(c.id);
+  }
   function eligible(c) {
+    if(c.evolution)return !ranks[c.id]&&c.ready();
     if(!ranks[c.id] && passives.includes(c) && passives.filter(p=>ranks[p.id]).length>=L.passiveSlots)return false;
     return ranks[c.id]<c.max && (!c.needs || s[c.needs]) && !(isUnlock(c) && held()>=slotsMax && !allowAll);}
   function take(c) {if (eligible(c)) c.apply(++ranks[c.id]);}
@@ -116,7 +161,7 @@ window.createDeck=function(hero,params,meta) {
     const first=weapons[key];
     if (first) take(first);
     for (const c of pool) {
-      const target=c.id===key ? n : first && c.needs===key ? n-1 :
+      const target=c.id===key ? n : first && c.needs===key && !c.evolution ? n-1 :
         (key==='coffeeSplash'||key==='coffee') && pool.indexOf(c)<3 ? n-1 : 0;
       while (ranks[c.id]<target && eligible(c)) take(c);
     }
@@ -150,7 +195,7 @@ window.createDeck=function(hero,params,meta) {
   }
   function bonusChoices(){
     const own=pool.filter(c=>eligible(c)&&!isUnlock(c)&&(c.needs||ranks[c.id]||pool.indexOf(c)<3));
-    return own.length?own:extended();
+    return own.length?own.sort((a,b)=>Number(!!b.evolution)-Number(!!a.evolution)):extended();
   }
   const picks=[];
   let savedPicks;
@@ -164,6 +209,8 @@ window.createDeck=function(hero,params,meta) {
   }
   function restore(s){
     for(const c of pool)ranks[c.id]=s.ranks[c.id]||0;
+    // Damage and cooldowns have already been saved. Never apply them twice.
+    for(const c of evos.values())if(ranks[c.id])hero[c.flag]=true;
     savedPicks=s.picks;
   }
   // Dec 16: each hero's favorite weapons (data.js heroStyles) come up more often. Coffee means Coffee's own three upgrades.
@@ -187,23 +234,25 @@ window.createDeck=function(hero,params,meta) {
       choices.push(...spare.slice(0,buttons.length-choices.length));
     }
     if(reroll){
-      const fresh=choices.filter(c=>!picks.includes(c));
+      const fresh=choices.filter(c=>c.evolution||!picks.includes(c));
       if(fresh.length>=3)choices.splice(0,choices.length,...fresh);
     }
     // Good first pick: a damage weapon, not a shield, slow or healing one.
-    const starter=c=>c.max===1 && !['wordNo','phones','ooo','thermo','casserole'].some(k=>c===weapons[k]);
+    const starter=c=>isUnlock(c) && !['wordNo','phones','ooo','thermo','casserole'].some(k=>c===weapons[k]);
     const first=!Object.keys(weapons).some(key=>s[key]) && choices.some(starter);
     picks.length=0;
     buttons.forEach((button,i)=>{
       button.disabled=button.hidden=!choices.length;
       if (!choices.length) return;
       const ranked=choices.filter(c=>c.id);
-      const options=first && !i ? choices.filter(starter) : ranked.length ? ranked : choices;
+      const ready=ranked.filter(c=>c.evolution);
+      const options=first && !i ? choices.filter(starter) : ready.length ? ready : ranked.length ? ranked : choices;
       const prior=savedPicks?.[i];
       const c=(prior&&choices.find(c=>(c.id||c.name)===prior))||weighted(options);
       choices.splice(choices.indexOf(c),1); picks.push(c);
+      button.classList?.toggle('evolution',!!c.evolution);
       button.firstChild.textContent=c.name;
-      button.querySelector('small').textContent=!c.id ? c.text : (c.max===1 ? first&&!i?'Good first pick':'New weapon' :
+      button.querySelector('small').textContent=c.evolution?'EVOLVE · '+c.text:!c.id ? c.text : (c.max===1 ? first&&!i?'Good first pick':'New weapon' :
         'Rank '+(ranks[c.id]+1)+'/'+c.max)+' · '+c.text;
     });
     savedPicks=null;
@@ -211,13 +260,40 @@ window.createDeck=function(hero,params,meta) {
   }
   const track=c=>c.needs||Object.keys(weapons).find(k=>weapons[k]===c)||
     (passives.includes(c)?c.id:'coffee');
+  // Only a player choice makes music. Rebuilding a save or equipping a
+  // starting loadout silently restores the same final-rank impact effects.
+  const tracks=new Map();
+  for(const c of pool)if(c.max>1&&!passives.includes(c)){
+    const k=track(c);
+    if(!tracks.has(k))tracks.set(k,[]);
+    tracks.get(k).push(c);
+  }
+  const evolved=k=>{const c=evos.get(k);return c&&ranks[c.id]?c.name:null;};
+  const maxed=k=>!!evolved(k)||tracks.get(k)?.some(c=>ranks[c.id]===c.max)||false;
+  function recipe(k){
+    const c=evos.get(k);
+    if(!c)return '';
+    if(evolved(k))return c.name+' · Evolved';
+    if(eligible(c))return c.name+' · Ready';
+    const missing=[];
+    if(c.count()<2)missing.push((2-c.count())+' more upgrade'+(c.count()?'':'s'));
+    if(!ranks[c.passive])missing.push(passives.find(p=>p.id===c.passive).name);
+    return c.name+' · Needs '+missing.join(' + ');
+  }
+  let onUpgrade;
+  function choose(c){
+    if(!c.id)return c.apply();
+    if(!eligible(c))return;
+    take(c);
+    if(!passives.includes(c))onUpgrade?.(track(c),c.max>1&&ranks[c.id]===c.max,c.evolution?.name);
+  }
   function loadout(){
     const levels={coffee:1};
-    for(const c of pool)if(ranks[c.id]){
+    for(const c of pool)if(ranks[c.id]&&!c.evolution){
       const k=track(c);
       levels[k]=(levels[k]||0)+ranks[c.id];
     }
     return {levels,passives:passives.filter(c=>ranks[c.id])};
   }
-  return {loadout,iconAt:i=>track(picks[i]),bonusChoices,redeem:c=>c.id?take(c):c.apply(),save,restore,validRanks,clearPicks(){picks.length=0;},deal,give,pick:i=>picks[i].id ? take(picks[i]) : picks[i].apply()};
+  return {loadout,maxed,evolved,recipe,listen(fn){onUpgrade=fn;},iconAt:i=>track(picks[i]),bonusChoices,redeem:choose,save,restore,validRanks,clearPicks(){picks.length=0;},deal,give,pick:i=>choose(picks[i])};
 };

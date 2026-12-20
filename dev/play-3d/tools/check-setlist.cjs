@@ -1,0 +1,141 @@
+// Drive the game's own audio scheduler. No speakers, browser or wall-clock waits.
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+global.window=global;
+global.document={hidden:false,getElementById:()=>null};
+for(const file of ['../../../src/data/music','../../../src/beat','../enemy-band','../music'])require(file);
+
+const timers=new Map(),requested=[],started=[],accents=[];
+let fill=false;
+global.setInterval=(fn,ms)=>timers.set(ms,fn);
+global.fetch=async url=>{
+  const file=url.split('?')[0].slice(6);
+  requested.push(file);
+  assert.ok(fs.existsSync(path.join(__dirname,'../../..',file)),file);
+  return {ok:!file.includes('quarterly-apocalypse')||!offline,arrayBuffer:async()=>file};
+};
+const param=()=>({value:1,setValueAtTime(x){this.value=x;},exponentialRampToValueAtTime(){},
+  linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}});
+const node=()=>({connect(n){return n;},gain:param(),frequency:param(),playbackRate:param(),
+  start(t){if(this.playbackRate.value===1.7)accents.push(t);if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
+const ac={currentTime:0,state:'running',createGain:node,createOscillator:node,
+  createBufferSource:node,decodeAudioData:(file,done)=>done({file,duration:32})};
+const prefs={music:'band',arrangement:'original'};
+let offline=false,status;
+const ui={screen:'run',setlistStatus(...args){status=args;}};
+const run={age:59.86,seconds:0},bosses={active:null,lastDefeat:-Infinity};
+const start=soundcheck=>createMusic3D({effects:{ac,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
+async function advance(seconds){
+  const end=ac.currentTime+seconds;
+  for(;ac.currentTime<end;ac.currentTime+=.025){
+    timers.get(250)();
+    await new Promise(setImmediate);
+    timers.get(25)();
+  }
+}
+(async()=>{
+  const music=start(false);
+  await advance(.5);
+  assert.equal(music.arrangement,'original');
+  const songs=MUSIC.band.setlist;
+  assert.ok(!requested.some(f=>Object.values(songs).some(s=>s.file===f)));
+  const clock=Beat.info();
+  prefs.arrangement='fun';
+  await advance(.5);
+  assert.equal(started.length,0);
+  prefs.arrangement='coffee';
+  await advance(1.3);
+  assert.equal(music.arrangement,'coffee');
+  assert.equal(started.length,1,'a change of mind cancels the pending song');
+  assert.equal(started[0].buffer.file,songs.coffee.file);
+  prefs.arrangement='rock';
+  await advance(2);
+  assert.equal(music.arrangement,'rock');
+  assert.equal(started[0].stopped,started[1].began+.1);
+  prefs.arrangement='fun';
+  await advance(2);
+  assert.equal(music.arrangement,'fun');
+  assert.deepEqual(Beat.info(),clock);
+  for(const s of started){
+    assert.equal(s.loopEnd,32);
+    assert.ok(Math.abs(Beat.next(s.began,1)-s.began)<.0001,'bar-aligned start');
+  }
+  prefs.arrangement='original';
+  await advance(2);
+  assert.ok(started.every(s=>s.stopped));
+  assert.equal(music.arrangement,'original');
+  offline=true;
+  prefs.arrangement='rock';
+  const check=start(true);
+  await advance(2.5);
+  assert.equal(check.arrangement,'original','a missing audio file keeps the original backing');
+  assert.deepEqual(status,['original','rock',true]);
+  prefs.arrangement='coffee';
+  await advance(2);
+  assert.equal(check.arrangement,'coffee');
+  prefs.music='songs';
+  await advance(.5);
+  assert.equal(check.now,'chaos');
+  assert.ok(started.at(-1).stopped,'no looping source left playing after leaving Band');
+  offline=false;
+  prefs.music='band';
+  prefs.arrangement='auto';
+  const auto=start(false);
+  await advance(2.5);
+  const origin=Beat.info();
+  assert.equal(auto.arrangement,'fun');
+  async function expect(id){
+    await advance(2.1);
+    assert.equal(auto.arrangement,id);
+    assert.deepEqual(Beat.info(),origin);
+    assert.equal(started.at(-1).buffer.file,songs[id].file);
+  }
+  run.seconds=11;
+  run.age=42;
+  await expect('fun');
+  run.swarmActive=true;
+  await expect('rock');
+  run.swarmActive=false;
+  run.age=59;
+  await expect('afterHours');
+  bosses.active='allHands';
+  await expect('rock');
+  bosses.active=null;
+  bosses.lastDefeat=run.seconds;
+  await expect('coffee');
+  ui.screen='pause';
+  await advance(18);
+  assert.equal(auto.arrangement,'coffee');
+  ui.screen='run';
+  run.seconds+=16;
+  await expect('afterHours');
+  prefs.arrangement='fun';
+  bosses.active='goldWatch';
+  await expect('fun');
+  prefs.arrangement='auto';
+  await expect('rock');
+  bosses.active=null;
+  MUSIC.band.setlist={rock:songs.rock,afterHours:songs.afterHours};
+  prefs.music='band';
+  prefs.arrangement='afterHours';
+  requested.length=0;
+  const demo=start(true);
+  await advance(2.5);
+  assert.equal(demo.arrangement,'afterHours');
+  assert.equal(started.at(-1).buffer.file,songs.afterHours.file);
+  assert.ok(!requested.includes(songs.fun.file)&&!requested.includes(songs.coffee.file));
+  const groove=Beat.info();
+  for(const id of ['rock','afterHours']){
+    prefs.arrangement=id;
+    await advance(2);
+    assert.equal(demo.arrangement,id);
+    assert.equal(started.at(-1).loopEnd,32);
+    assert.deepEqual(Beat.info(),groove);
+  }
+  accents.length=0;fill=true;
+  await advance(1.4);
+  assert.equal(accents.length,5,'one streak gets one drum fill');
+  for(let i=1;i<accents.length;i++)assert.ok(Math.abs(accents[i]-accents[i-1]-60/MUSIC.band.bpm/4)<.0001);
+  assert.deepEqual(Beat.info(),groove);
+  console.log('Three tracks, After Hours comparison, bar changes, queue replacement, original, fallback and Songs passed.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

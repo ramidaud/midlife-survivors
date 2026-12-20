@@ -40,7 +40,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
   flood();
   // Route 1 gait. Only forward travel advances a foot, never time or a sideways shove.
   const reactions=room.reactions;
-  const capacity=MAX_BILLS+(reactions ? reactions.tails.length : 0);
+  const capacity=MAX_BILLS;
   const gait=createWalk(T,geo,capacity);
   const mat = patchCleanFinish(gait.material(new T.MeshToonMaterial({
     map:geo.userData.crowdMap||null, vertexColors:!geo.userData.crowdMap, side:T.DoubleSide, gradientMap:toonSteps
@@ -76,6 +76,13 @@ window.createCrowd = function(room, models, hero, bills, effects) {
   const M=OFFICE.phoneMotion;
   // The source GLB is already shorter. Normalize before applying the gameplay size.
   const phoneScale=BILL_H/new T.Box3().setFromBufferAttribute(phones.attributes.position).max.y;
+  function bindSurfaces(){
+    if(!reactions)return;
+    reactions.register('bill',billMesh,swarmScale);
+    reactions.register('spamCall',phoneMesh,phoneScale);
+    reactions.register('snackAttack',donutMesh,swarmScale);
+  }
+  bindSurfaces();
   const motion=createOfficeMotion(room,hero);
   const head = new Int32Array(w*h), next = new Int16Array(MAX_BILLS);
   const reach = Math.ceil(body.spacing/cell);
@@ -135,12 +142,15 @@ window.createCrowd = function(room, models, hero, bills, effects) {
       if (slowed) b.slowT-=dt;
       const scale=held ? 0 : dt*b.stride/pixels/Math.max(1,Math.sqrt(dx*dx+dz*dz))*(slowed?b.slow:1);
       // Step 4: stagger through the normal gait and collision path.
-      if (b.stagger>0 && b.staggerBorn===b.born) {
+      const launched=room.combos?.move(b,dt);
+      if(b.dying)continue;
+      if (!launched&&b.stagger>0 && b.staggerBorn===b.born) {
         const t=Math.min(dt,b.stagger);
         move(b,b.radius,b.sx*t,b.sz*t); b.stagger-=t;
-      } else {
+      } else if(!launched) {
         const ox=b.x,oz=b.z;
         move(b,b.radius,dx*scale,dz*scale);
+        if(b.size>=1.16&&scale>0)room.combos?.bulldoze(b);
         if ((b.charge || b.kind==='mathWorksheet') && scale>0 &&
             ((b.x-ox)**2+(b.z-oz)**2<scale*scale*.12 || b.life>6500 && b.charge)) {
           b.spent=true;b.charge=false;b.orbit=0;
@@ -178,13 +188,11 @@ window.createCrowd = function(room, models, hero, bills, effects) {
   const ghost=room.col(0x526078), warning=room.col(0xf2d7a1);
   function draw(cast=bills) {
     let n=0,m=0,k=0;
-    const extra=reactions && cast===bills ? reactions.tails.length : 0;
     if (villains) villains.begin();
-    for (let i=0;i<cast.length+extra;i++) {
-      const b=i<cast.length ? cast[i] : reactions.tails[i-cast.length];
+    for (let i=0;i<cast.length;i++) {
+      const b=cast[i];
       if (b.isBoss) continue; // drawn by bosses.js
-      if (i>=cast.length && !reactions.active(b)) continue;
-      if (villains && villains.has(b.kind)) {villains.pose(b,hero,i>=cast.length);continue;}
+      if (villains && villains.has(b.kind)) {villains.pose(b,hero);continue;}
       const phone=b.kind==='spamCall', snack=b.kind==='snackAttack';
       const slot=snack?k++:phone?m++:n++, target=snack?donutMesh:phone?phoneMesh:billMesh;
       if (snack) donut.pose(slot,b);
@@ -245,6 +253,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
       batch.geometry=next;
       if (next.userData.crowdMap) batch.material.map=next.userData.crowdMap;
     });
+    bindSurfaces();
     if (villains && models.villains) villains.setModels(models.villains);
   }
   // An opened age gate frees new floor: rebuild the open map and re-flood (Claude, Dec 14).

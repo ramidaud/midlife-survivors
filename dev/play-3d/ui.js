@@ -1,7 +1,7 @@
 // Step 7. The office owns simulation. This layer owns navigation and presentation.
 function shiftPreferences(params,meta) {
-  const prefs={sound:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
-    lefty:false,stick:'zone',tilt:true,music:'songs'};
+  const prefs={sound:true,combat:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+    lefty:false,stick:'zone',tilt:true,music:'band',arrangement:'auto'};
   Object.assign(prefs,meta.settings3d);
   if (params.has('tilt')) prefs.tilt=params.get('tilt')!=='0';
   if (params.get('diag')==='1' && !params.has('tilt')) prefs.tilt=true;
@@ -65,7 +65,7 @@ function crowdOutline(root,crowd,renderer) {
   return outline;
 }
 
-function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
+function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
                          extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),age=$('#age'),clock=$('#clock'),
@@ -106,14 +106,23 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   }
   function slots(){
     const {levels,passives}=deck?.loadout()||{levels:{coffee:1},passives:[]};
-    function slot(k,name,path){
-      const lv=levels[k]||1,label=name+' · Level '+lv;
-      return '<span class="slot" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+lv+'</small></span>';
+    function slot(k,name,path,listen=false){
+      const peak=deck?.maxed(k),evo=deck?.evolved(k),lv=levels[k]||1;
+      const label=name+' · '+(evo?evo+' evolved':'Level '+lv+(peak?' · Max rank reached':''));
+      if(listen&&evo)return '<button class="slot evolved" data-weapon="'+k+'" aria-label="Preview '+evo+'" title="Preview '+evo+'">'+icon(path)+'<small>★</small></button>';
+      return '<span class="slot'+(evo?' evolved':peak?' peak':'')+'" data-weapon="'+k+'" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+(evo?'★':lv)+'</small></span>';
     }
-    const active=weapons.filter(([k])=>k==='coffee'||hero[k]).map(args=>slot(...args)).join('');
+    const owned=weapons.filter(([k])=>k==='coffee'||hero[k]);
+    const active=owned.map(args=>slot(...args)).join('');
     const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');
-    $('.slots').innerHTML=active;
-    $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'');
+    $('.slots').innerHTML=soundcheck?owned.map(args=>slot(...args,true)).join(''):active;
+    room.furniture?.labels();
+    const recipes=owned.map(([k,name,path])=>{
+      const info=deck?.recipe(k);
+      return info?'<li>'+icon(path)+'<span><b>'+name+'</b> · '+info+'</span></li>':'';
+    }).join('');
+    $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'')+
+      (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'');
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
   let pull=0,old={},hintUntil=0,padHeld=false;
@@ -128,7 +137,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   const pad={x:0,y:0};
   const info={
     shift:['The Office','The 9-to-5er · Ages 40 to {age}\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
-    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. SKIP heals 2 HP. Survive to age {age}.']
+    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
   };
   function shop(focus){
     const m=career.latest(),list=$('#benefits');
@@ -167,7 +176,60 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
   function closeCart(){
     const c=cartCfg;cartCfg=null;show('run');c?.onClose?.();
   }
+  // The comparison button only appears on listening visits. Settings works in every run.
+  const compare=$('#compare-mix');
+  compare.hidden=params.get('compare')!=='1';
+  function flipMix(){
+    prefs.combat=!prefs.combat;
+    effects.combat?.reset();
+    save('combat');
+    if(state==='run')stage.focus({preventScroll:true});
+  }
+  const setlist=$('#setlist'),songButton=$('#band-song'),songs=window.MUSIC.band.setlist;
+  const autoTest=soundcheck&&params.get('set')==='auto';
+  const ids=Object.keys(songs),buttons=[];
+  const name=id=>id==='auto'?'Auto':songs[id]?.name||'Original';
+  setlist.classList.toggle('live-set',!!autoTest);
+  let lastStatus='';
+  if(soundcheck&&!autoTest)ids.forEach((id,i)=>{
+    const b=document.createElement('button');
+    b.dataset.song=id;
+    b.title=name(id)+' ('+(i+1)+')';
+    b.setAttribute('aria-label',name(id));
+    b.setAttribute('aria-keyshortcuts',String(i+1));
+    b.innerHTML='<b>'+(i+1)+'</b><span>'+name(id)+'</span>';
+    setlist.firstElementChild.append(b);buttons.push(b);
+  });
+  function setlistStatus(active,id,failed){
+    const status=failed?'Unavailable':active!==id?'Next bar':'Playing';
+    const auto=prefs.arrangement==='auto';
+    const label=(auto?'Auto · ':'')+status+' · '+name(id);
+    if(lastStatus===label&&setlist.dataset.active===active)return;
+    lastStatus=label;
+    setlist.dataset.active=active;
+    setlist.querySelector('output').textContent=status==='Playing'?(auto?'Auto · ':'')+name(id):label;
+    songButton.querySelector('.row-text span').textContent=label;
+    buttons.forEach(b=>{
+      b.setAttribute('aria-pressed',String(b.dataset.song===active));
+      b.classList.toggle('queued',status==='Next bar'&&b.dataset.song===id);
+      b.classList.toggle('unavailable',failed&&b.dataset.song===id);
+    });
+  }
+  function selectSong(id){
+    prefs.arrangement=id;
+    if(!soundcheck)career.settings({arrangement:id});
+    if(id==='auto'){
+      lastStatus='';
+      songButton.querySelector('.row-text span').textContent='Auto';
+    }else setlistStatus(setlist.dataset.active||'original',id,false);
+    if(state==='run')stage.focus({preventScroll:true});
+  }
   function settings(){
+    setlist.hidden=!soundcheck||prefs.music!=='band';
+    songButton.hidden=prefs.music!=='band';
+    if(!lastStatus)songButton.querySelector('.row-text span').textContent=name(prefs.arrangement);
+    compare.textContent=prefs.combat?'NEW MIX':'CLASSIC';
+    compare.setAttribute('aria-pressed',String(prefs.combat));
     document.body.classList.toggle('calm',prefs.motion);
     screen.classList.toggle('lefty',prefs.lefty);
     screen.classList.toggle('fixed',prefs.stick==='fixed');
@@ -193,7 +255,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     const f=document.activeElement;
 
     if(f?.matches('.mystery,#earned-lines p'))return;
-    if(f&&f.matches('.layer.on button:not(:disabled)'))return f.click();
+    if(f&&f.matches('.layer.on button:not(:disabled),.layer.on #kit summary'))return f.click();
     all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
   }
   async function setQuality(value){
@@ -360,6 +422,23 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
     }
+    if(state==='run'&&b.id==='floor-effects')return room.furniture.toggle();
+    if(state==='run'&&b.id==='restore-desks')return room.furniture.rebuild();
+    if(soundcheck&&state==='run'&&b.dataset.weapon){
+      const key=b.dataset.weapon;
+      if(deck?.evolved(key)){
+        if(room.furniture?.focus(key))return;
+        effects.combat?.weapon(key,0,true);
+        const output=$('#audition');
+        output.querySelector('span').textContent=deck.evolved(key);
+        output.hidden=false;
+        room.reactions?.preview(key);
+        clearTimeout(output.timer);
+        output.timer=setTimeout(()=>{output.hidden=true;},1850);
+        if(!prefs.motion)b.animate([{transform:'scale(.87)'},{transform:'scale(1)'}],{duration:180});
+      }
+      return;
+    }
     if(b.id==='share-run')return shareRun();
     if(b.id==='save-quit'){
       if(!saves.quit()){$('#save-error').hidden=false;return;}
@@ -377,6 +456,12 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     }
     if(b===reroll&&hero.rerolls>0){hero.rerolls--;return promote(deck,true);}
     if(b.dataset.go)return navigate(b.dataset.go);
+    if(b.dataset.song)return selectSong(b.dataset.song);
+    if(b===songButton){
+      const list=soundcheck&&!autoTest?['original',...ids]:['auto','original',...ids];
+      return selectSong(list[(list.indexOf(prefs.arrangement)+1)%list.length]);
+    }
+    if(b===compare||b.dataset.toggle==='combat')return flipMix();
     if(b.dataset.toggle){
       const k=b.dataset.toggle;prefs[k]=!prefs[k];
       if(k==='sound')effects.sound(prefs.sound);
@@ -420,7 +505,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(lens.get()!==want)setCamera(want);
   },{passive:true});
   function move(dir){
-    const buttons=all('.layer.on button:not(:disabled),.layer.on .mystery,.layer.on #earned-lines p').filter(b=>!b.hidden);
+    const buttons=all('.layer.on button:not(:disabled),.layer.on #kit summary,.layer.on .mystery,.layer.on #earned-lines p').filter(b=>!b.hidden);
     const index=buttons.indexOf(document.activeElement);
     buttons[(index+dir+buttons.length)%buttons.length]?.focus();
   }
@@ -449,6 +534,7 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       return;
     }
     if(k==='m'&&(state==='run'||state==='floorplan')){if(!e.repeat)map();e.preventDefault();return;}
+    if(k===' '&&state==='pause'&&e.target.matches?.('#kit summary'))return;
     if(k===' '&&(state==='run'||state==='pause')&&!e.altKey&&!e.metaKey){
       if(!e.repeat)back();e.preventDefault();return;
     }
@@ -456,6 +542,8 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     if(state==='run'){
       if(k.startsWith('arrow')||['w','a','s','d','i','j','k','l'].includes(k)){keys.add(k);e.preventDefault();}
       if(k==='c'&&!e.repeat)toggleCamera();
+      if(!autoTest&&!setlist.hidden&&/^[1-9]$/.test(k)&&ids[Number(k)-1]&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)selectSong(ids[Number(k)-1]);
+      if(k==='f'&&!compare.hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)flipMix();
       return;
     }
     screen.classList.add('nav');
@@ -483,12 +571,14 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
       const next=hit(15)||hit(13)||pad.x>.6||pad.y>.6;
       // PR 79. Include triggers, shoulders and stick buttons during the intro.
       const skipIntro=state==='title'&&title.intro&&g.buttons.some(b=>b.pressed);
-      const held=skipIntro||((state==='run'||state==='floorplan')&&hit(8))||(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
+      const bandStep=state==='run'&&!autoTest&&!setlist.hidden&&(hit(4)||hit(5));
+      const held=bandStep||skipIntro||((state==='run'||state==='floorplan')&&hit(8))||(state!=='run'&&(prev||next))||(state==='levelup'&&hit(2))||hit(0)||hit(1)||hit(3)||hit(9);
       if(held&&!padHeld){
         if(skipIntro)title.menu.control('back');
         else if(hit(8)&&(state==='run'||state==='floorplan'))map();
         else if(state==='run'){
           if(hit(9))back();else if(hit(3))toggleCamera();
+          else if(bandStep)selectSong(ids[(ids.indexOf(prefs.arrangement)+(hit(4)?-1:1)+ids.length)%ids.length]);
         } else {
           screen.classList.add('nav');
           if(state==='title'&&!hit(3))title.menu.control(hit(1)?'back':hit(9)||hit(0)?'accept':
@@ -577,6 +667,6 @@ function createShiftUI({title,room,rig,crowd,run,hero,look,prefs,quality,changeQ
     get panX(){return keys.has('l')-keys.has('j')||(Math.abs(pad.rx)>.2?pad.rx:0);},
     get panY(){return keys.has('k')-keys.has('i')||(Math.abs(pad.ry)>.2?pad.ry:0);},
     get padMoving(){return Math.hypot(pad.x,pad.y)>OFFICE.view.deadZone;},
-    openCart,closeCart,beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
+    setlistStatus,openCart,closeCart,beginPromotion(){promoting=true;saves.choice(true);marker.hidden=true;release();keys.clear();},push,promote,finish,
     invalidate(){dirty=true;},poll,hud,animate};
 }

@@ -1222,3 +1222,117 @@ Integrated the bullpen portion of f156de73, the off-camera safeguard and Studio 
 Studio 40 Holiday Party rehearses in the break room. Set the visit to dev/play-3d/?studio=party&age=51.82&intro=0&title=0&gates=open&save=fresh&nostats=1&tilt=0 to see both cycles and the age 52 entrance. Off-camera fights retain the normal spawn. Inez, Walt and Dee share folded invitations, proximity timing and existing light slots. All Hands can flinch while walking without interrupting a chart. The Watch remains invulnerable.
 
 Local sources and capture scripts are in studio/office21/release40.nosync. Both quality tiers, a mid-rehearsal quality switch, the distant fallback, six encounters and 13 Node checks were exercised in Chrome or Node. Phone testing used emulation. The opening film is unchanged.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+Play dev/play-3d/?nostats=1&save=fresh&compare=1 and punch in. F or the button beside Pause changes mixes. The button names the active mix. Settings has the same switch on all visits. Local launcher in studio/office-play-review/Play Combat Audio.command. The Mac preview uses the pinned Three r128 locally.
+
+Branch codex/office-combat-audio. No changes to combat balance. Use node dev/play-3d/tools/check-combat-audio.cjs for the clock, mute, fallback and crowd checks. Physical phone listening remains open.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+Local branch codex/office-enemy-band builds on the combat mix in 006a2f24. Try dev/play-3d/?nostats=1&save=fresh&title=0&age=51.98 and move to unlock audio. Use Settings to change music. F in the comparison build still affects combat only. The title song stays in place.
+
+Run node dev/play-3d/tools/check-enemy-band.cjs for the roster, timing, exits and 300 Bills. Listen to studio/office-play-review/Office Band - Meet the Cast.wav for 12 seconds of minor enemies and six seconds per boss in arrival order. This is a local render of the live score. No new sound files to ship.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+Local branch codex/office-encore follows cfef397a. Try dev/play-3d/?nostats=1&save=fresh&title=0&give=darkRoast:3&gift=1&boss=holidayParty&v=450. Scratch, pick Dark Roast, then cash in. Use node dev/play-3d/tools/check-encore.cjs and check-enemy-band.cjs for the cues. No save format or combat balance changes. This uses final ranks for audiovisual milestones. It does not port the separate 2D evolution system.
+
+Local listening reel in studio/office-play-review/Office Band - Combat Encore.wav. At 0 seconds, Dark Roast and the Holiday Party. At 8 seconds, the Review. At 13 seconds, the Watch. At 18 seconds, the crowd and PTO exit. Captured in Chrome with staged waves, extra test health and a shortened retirement for the Watch. Fresh saves and stats off.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+Branch codex/office-evolutions follows 884f00a4. 3D loads the two existing 2D card data scripts and uses their evolution rules. No new assets. Run the checks in dev/play-3d/tools, especially check-weapons.cjs, check-encore.cjs, check-saves.cjs and check-career.cjs.
+
+Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&v=451 or swap office for field. Scratch the bonus, take the highlighted evolution and cash in. Both start at level 26 just before the Quarterly All-Hands. Health refills at zero for listening. Both presets require nostats=1 and save=fresh. The 30-second Chrome capture in studio/office-play-review/Office Band - Six Weapons.wav switches to field at 15 seconds. Physical phone and controller checks remain open.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+Branch codex/office-setlist follows 6b0a5f76. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&v=452 and the field variant. Scratch, take the evolution and cash in. Use keys 1 through 3, buttons or controller shoulders. Both tests begin with Mandatory Fun. Outside the tests, switch in Settings under Office Band. The original backing stays the default.
+
+The three stereo files in assets/audio/music are original synthesized arrangements. Rebuild with dev/play-3d/tools/render-setlist.py using NumPy and ffmpeg. No runtime dependencies added. Run node dev/play-3d/tools/check-setlist.cjs to test the clock and fallback. Local comparisons in studio/office-play-review/Office Band - Setlist.wav and Office Band - Setlist Combat.wav. The latter is one field run in Chrome. Physical phone and controller checks remain open.
+
+## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
+
+Branch codex/office-after-hours follows ec15e1a1. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=afterhours&v=453. Scratch, evolve and cash in. Press 1 for Quarterly Apocalypse and 2 for After Hours. Remove set=afterhours for the usual three-song rehearsal.
+
+The reference was harachan's Paradise. All sounds in after-hours.mp3 are original synthesis. Rebuild with dev/play-3d/tools/render-setlist.py. The desktop Chrome capture is in studio/office-play-review/Office Band - After Hours Combat.wav. The pickup run can briefly cover the piano. Kept identical combat levels for comparison.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+Branch codex/office-adaptive-band follows 5c60cf74. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&v=454. Scratch, evolve and cash in. The display names the automatic selection. The earlier manual links still work. The regular Settings row cycles Auto, Original and four fixed songs. A saved manual choice wins.
+
+Changes stay in 3D except shared music data and version. No new files to fetch. All 17 Node checks passed. Desktop Chrome played the six-weapon opening through All-Hands, and a separate no-save run with a weakened Performance Review reached Coffee Break. Checked the complete Settings cycle. Review the new damage knock, XP and Spam Likely cue in a crowded room before publishing.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+Branch codex/office-weapon-feedback follows d1747ecd. Start dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&v=455. Swap office for field or support. Scratch, take EVOLVE and cash in. Click a starred weapon during combat to preview it. All three tests remain local and isolated. No new downloadable assets. The 13 buffers are synthesized once per Web Audio context. The comparison in studio/office-play-review/Office Band - 13 Evolved Impacts.wav plays each twice.
+
+The firing and contact pass reuses the existing sprite sheets. No weapon stats or collision radii changed. Desktop Chrome triggered all 13 sounds both manually and through live hits across the three loadouts. Checked at 1280 and 1024 wide. A hardware phone check is still open.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+Local branch codex/office-destruction follows d7eb01e8. Start dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=field&set=auto&v=456. Swap field for office or support. Scratch, choose EVOLVE, cash in and click any starred weapon in combat. The desktop close-up uses the same cuts, poses and material effects as a live Bill in a separate viewport. Compare the 13 isolated impacts in studio/office-play-review/Office - Shred the Evidence.mp4 beside the repo.
+
+The original enemy model provides the surface and texture. No new asset downloads. The three weapon sets ran locally in Chrome. All 18 Node checks passed, including tools/check-reactions.cjs. Checked 390 x 844 with touch emulation. Still measure sustained frame times on a physical phone. The boss keeps its authored finale and gets the weapon burst at payoff.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+Branch codex/office-boss-finales follows 8168401f. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&finales=1&v=457 locally. Scratch the bonus, choose EVOLVE and cash in. Six abbreviated fights follow automatically. That link skips regular spawns and mid-run gift cards, caps the fight time and stages the Watch early. Leave out finales=1 to try the usual six-weapon run.
+
+The six signature effects use the existing 3D rigs and Web Audio. No asset downloads were added. The local cut with the actual band mix is studio/office-play-review/Office - Six Boss Finales.mp4. Chrome played all 18 cues in order on desktop and at phone size. In a separate reduced-motion crowd test, a weakened Review dropped the normal gift and the stage cleared. All 18 Node checks passed. A physical phone performance check remains open.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+Branch codex/office-blast follows f49d8dfd. Try dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&finales=1&v=458 locally. Scratch, choose EVOLVE and cash in. The review cut lives outside git at studio/office-play-review/Boss Blast - Office Demolition.mp4.
+
+No new models or texture downloads. officeLooseKit extracts the seated props from kit 1. Run node dev/play-3d/tools/check-wreckage.cjs after Workshop rebuilds to catch moved parts in both tiers. Extra dust and chips share a draw. Up to three real breakables open through room.smash with the normal repair timer and no loot. The Gold Watch minimum clock-out is 3.48 seconds.
+
+Checked all 19 scripts, desktop, touch emulation, reduced motion, a regular gift and a rigged vending machine with the timer advanced to repair. Physical phone frame pacing remains unmeasured. Local branch only.
+
+## 2026-12-20 · Last Meeting · Workshop art review (Codex)
+
+Approval pending on four office destruction candidates. No changes to playable build 458. The local review branch codex/office-wreckage-art follows 73658410. Open studio/3d/Workshop/assets/last-meeting/review/Last Meeting.html for the interactive comparison or review.png for the four-up sheet. The viewer embeds the full 4:59 reference desk. Select Beside the desk for scale and Spread for the individual parts.
+
+Editable Workshop folders are wreck-chair, wreck-mug, wreck-mug-cream, wreck-desk and wreck-monitor. Each holds source.blend and a build with Phone and High bakes. The pieces GLBs add independent pivots to the same triangles, normals and paint. Both mug finishes use the same seven part names. Keep the spill flat. The chair has six pieces, the desk eleven and the CRT eight. These are static aftermath poses for a later physics pass. No new GLBs have entered git.
+
+After approval, test the fragments with the existing boss impact timing in the six-weapon rehearsal. Check the centre of the action, landing sounds, frame times on a physical phone, and a full reset before shipping. Keep gates and story furniture out of the damage path.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+Rami approved all four Workshop candidates and both finishes. Branch codex/office-breakup follows f09a8931. Play dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&finales=1&v=459 locally. Scratch the bonus, select EVOLVE and cash in. The stereo comparison is in studio/office-play-review/Last Meeting - Before and After.mp4.
+
+Added the approved pieces GLBs under dev/play-3d/models as wreck-<name>-<tier>.glb. Sources and rebuild instructions remain in studio/3d/Workshop/assets/last-meeting. wreckage.js builds one rigid skeletal batch per finish, with the existing Workshop pivots. The temporary desk needs clear floor. Fixed map desks stay intact. Failure to load an individual set keeps the intact-prop fallback. No score, damage or reward changes.
+
+All 19 scripts passed, including GLB pivot, naming, budget and sound checks. All six finales triggered the new cues on desktop and in a phone-sized touch viewport. A reduced-motion run delivered the gift and the accelerated vending machine repair restored its collision. Physical device performance remains unmeasured. Local only.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+Local branch codex/office-weapon-damage follows 81ba9218. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&floor=1&v=460, scratch the bonus, choose EVOLVE and cash it in. Tap a starred weapon to isolate its furniture damage. Tap again for all six. Restore desks leaves occupied spaces open. Swap office for field or support for the rest of the evolutions. The existing finales=1 demo stays separate.
+
+The new 3D-only furniture.js shares the approved Workshop fragments, atlas, particles and point light with boss wreckage. campus.js splits each row at the existing seams. office.js hides and restores the right merged triangles, bridges, decals and High clones. extras.js persists damage by workstation location. The collider and crowd map change together. Existing errand protections, ordinary weapon hits and the 2D game stay intact.
+
+20 offline checks passed, including check-furniture.cjs. Local Chrome played all six solo breaks with sound. The recorded 18.5-second stereo clip is in studio/office-play-review/Bullpen - Six Weapons.mp4. Verified collision, reset and restore in regular play. Checked Phone rendering, touch controls, field and support loadouts, reduced motion and a boss desk break at phone size. Physical phone timing still needs a device. Nothing published.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+Local follow-up to 07e76585 on codex/office-weapon-damage. Run dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&floor=1&v=461. Desk health is 16 in both modes. Furniture saves now include maximum health so partially damaged desks retain their fraction on resume. The old format uses the original three-point regular desk maximum. The 20 checks passed, including all 13 evolution hit counts. First desk broke on hit 11 after roughly seven seconds in desktop and phone-size Chrome. No physical phone test or public release.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+Local follow-up to 9891a98e on codex/office-weapon-damage. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&floor=1&v=462, scratch the bonus, select EVOLVE and cash in. Chain reactions starts on. Switching it restores unoccupied desks and keeps combat running. The stereo comparison is in studio/office-play-review/Chain Reactions - Six Weapons.mp4.
+
+floor-events.js owns the bounded hazard groups, damaged desk variant, reusable debris and separate copier repair clocks. campus.js appends the four row-end machines after the task printer. Keep the machines out of the standard smashable save array. No new model files or 2D gameplay changes. All 21 script checks passed, including check-floor-events.cjs. Tested in Chrome with desktop and phone-size viewports. No physical device test, merge or publication.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+Local follow-up to 2fcc06a1 on codex/office-combos. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=combos&set=auto&floor=1&v=463, scratch the bonus, evolve Cold Brew and cash in. Combos on switches the four systems together. Restore desks for another mug. The stereo clip is in studio/office-play-review/Office Combos - Six Weapons.mp4.
+
+combos.js shares the floor events clock, damage path and barrier checks. combo-art.js uses the lit Workshop mug and forms in capped batches. Furniture saves include the reward history and outstanding mugs. Office Band reads a single fill request on its own beat clock. These files load in dev/play-3d/index.html only. No new models or 2D gameplay changes. All 22 checks passed. Tested in local Chrome with desktop and phone-size viewports, including reduced motion, boss playback and a save restore. No physical phone test, merge or publication.
+
+## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
+
+Release branch codex/office-combos-release incorporates origin/main at 7761ec2b and the complete Office Combos work through a4167d54. Use /dev/play-3d/?v=464 for the ordinary game. For the six-weapon comparison use /dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=combos&set=auto&floor=1&v=464. Keep the regular 2D homepage.
+
+Verified the Pages include list for all 93 local script references and all changed runtime files. All 22 Node checks passed. Both boss entrances and six finales ran in Chrome, with 18 cues triggered. Six-weapon samples measured median JS time of 2.3 ms with 100 desktop and 76 phone-size median draw calls. Phone checks were emulated. Check the Deploy site workflow and live version after merging.

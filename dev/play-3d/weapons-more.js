@@ -1,6 +1,6 @@
 // Dec 15 (Rami: "add the other weapons back into the game"). The seven loadout weapons
 // from the 2D game. Numbers live in data.js (OFFICE.loadout, copied from src/data/weapons.js),
-// card upgrades in cards.js, the behaviour follows src/weapons_more.js. Evolutions wait, like the rest of 3D.
+// card upgrades in cards.js, the behaviour follows src/weapons_more.js.
 // Everything draws as one batch of sprites from one small painted sheet (one draw call).
 //   Mom's Spaghetti   drops a bowl: burns Bills inside, heals Artie standing in it
 //   Headphones        a bubble eats one hit, then pops in a damage wave, recharges
@@ -12,7 +12,7 @@
 window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   const T=THREE, {scene,camera}=room, tau=Math.PI*2, px=OFFICE.pixels;
   // ---------------------------------------------------------------- the painted sheet
-  const SAUCE=0,BOWL=1,BUBBLE=2,CHAIR=3,MAIL=4,AWAY=5,NOTE=6,FLAKE=7,FROST=8,POP=9,STEAM=10,ZAP=11,NOTE2=12;
+  const SAUCE=0,BOWL=1,BUBBLE=2,CHAIR=3,MAIL=4,AWAY=5,NOTE=6,FLAKE=7,FROST=8,POP=9,STEAM=10,ZAP=11,NOTE2=12,EDGE=13,SKID=14;
   const sheet=document.createElement('canvas'), g=sheet.getContext('2d');
   sheet.width=sheet.height=1024;
   const ink='#10142a', paper='#fff0cf', orange='#ef9347', russet='#b5543c', teal='#3e7775',
@@ -92,6 +92,14 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     ()=>{ // NOTE2: a note that is holding a Bill
       g.rotate(.1);g.beginPath();g.rect(-80,-80,160,160);stroke(ink,16);fill(orange);
       g.beginPath();g.rect(-80,-80,160,34);fill(russet);
+    },
+    ()=>{ // Friendly blast perimeter with a dark keyline on bright flooring.
+      g.setLineDash([18,14]);circle(116);stroke(ink,10);stroke(butter,6);
+    },
+    ()=>{
+      for(const y of [-42,42]){
+        g.beginPath();g.moveTo(-106,y);g.lineTo(93,y);stroke(ink,19);stroke(paper,8);
+      }
     }
   ];
   paint.forEach((p,i)=>{g.save();g.translate(128+256*(i%4),128+256*Math.floor(i/4));p();g.restore();});
@@ -111,13 +119,13 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   mesh.name='More Weapons FX'; mesh.frustumCulled=false; mesh.count=0; mesh.renderOrder=11;
   scene.add(mesh);
   const mat=new T.Matrix4(), rot=new T.Matrix4(), scl=new T.Vector3();
-  function sprite(id,x,y,z,size,a=0,alpha=1,floor=false) {
+  function sprite(id,x,y,z,size,a=0,alpha=1,floor=false,height=size) {
     const i=mesh.count;
     if (i>=capacity || alpha<=0) return;
     tile.setXYZ(i,id%4,3-Math.floor(id/4),alpha);
     if (floor) mat.makeRotationX(-Math.PI/2); else mat.makeRotationFromQuaternion(camera.quaternion);
     if (a) mat.multiply(rot.makeRotationZ(a));
-    mat.scale(scl.set(size,size,1)); mat.setPosition(x,y,z);
+    mat.scale(scl.set(size,height,1)); mat.setPosition(x,y,z);
     mesh.setMatrixAt(i,mat); mesh.count++;
   }
 
@@ -136,20 +144,35 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if (d2<=reach*reach){const d=Math.sqrt(d2);f(b,d?dx/d:1,d?dz/d:0);}
     }
   }
-  const bowls=Array.from({length:4},()=>({on:false,x:0,z:0,age:0,tick:0}));
-  const chairs=Array.from({length:6},()=>({on:false,x:0,z:0,dx:0,dz:0,age:0,hit:new Float64Array(slots).fill(-1)}));
+  const bowls=Array.from({length:12},()=>({on:false,x:0,z:0,age:0,tick:0}));
+  const chairs=Array.from({length:12},()=>({on:false,x:0,z:0,dx:0,dz:0,age:0,hit:new Float64Array(slots).fill(-1)}));
   const zaps=Array.from({length:48},()=>({x:0,z:0,x2:0,z2:0,t:1}));
-  const notes=Array.from({length:OFFICE.loadout.sticky.max},()=>({on:false,x:0,z:0,age:0,armed:-1,a:0}));
+  const notes=Array.from({length:OFFICE.loadout.sticky.max+10},()=>({on:false,x:0,z:0,age:0,armed:-1,a:0}));
   const blasts=Array.from({length:4},()=>({id:FROST,x:0,z:0,r:0,t:1}));
   const L=OFFICE.loadout, popR=L.sticky.popRadius/px, noteLife=L.sticky.life/1000, jump=L.replyAll.jump/px;
+  let away=0,spentShield=false;
   let cas=0, chair=0, reply=0, sticky=0, thermo=0, phonesWait=0, heal=0, zapAt=0, blastAt=0, time=0;
   function blast(id,r,x=h.x,z=h.z){const b=blasts[blastAt++%blasts.length];b.id=id;b.x=x;b.z=z;b.r=r;b.t=0;}
   function zap(x,z,x2,z2,delay){const p=zaps[zapAt++%zaps.length];p.x=x;p.z=z;p.x2=x2;p.z2=z2;p.t=-delay;}
+  // One brief material response per target group. Keep these in the same atlas.
+  const prints={casserole:STEAM,phones:BUBBLE,chair:SKID,replyAll:ZAP,ooo:AWAY,sticky:NOTE,thermo:FLAKE};
+  const contacts=Array.from({length:28},()=>({end:0}));
+  const nextPrint={};
+  let printAt=0;
+  function contact(kind,x,z,dx,dz){
+    if(time<(nextPrint[kind]||0))return;
+    nextPrint[kind]=time+.065;
+    const p=contacts[printAt++%contacts.length];
+    p.id=prints[kind];p.x=x;p.z=z;p.end=time+.19;
+    p.a=p.id===SKID?Math.atan2((dx-dz)*.643,dx+dz):0;
+  }
   function reset(){
+    for(const p of contacts)p.end=0;
+    for(const k in nextPrint)nextPrint[k]=0;
     for (const list of [bowls,chairs,notes]) for (const o of list) o.on=false;
     for (const z of zaps) z.t=1; for (const b of blasts) b.t=1;
     cas=1.6; chair=.9; reply=.6; sticky=.4; thermo=2.4; phonesWait=0; heal=0; time=0;
-    h.phonesReady=!!h.phones;
+    away=0;spentShield=false;h.phonesReady=!!h.phones;
   }
   reset();
 
@@ -161,19 +184,33 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     // Mom's Spaghetti
     if (h.casserole && (cas-=dt)<=0) {
       cas+=h.casMs*h.cd/1000;
-      const n=bowls.find(o=>!o.on)||bowls.reduce((a,o)=>o.age>a.age?o:a);
-      n.on=true;n.x=h.x;n.z=h.z;n.age=0;n.tick=0;
+      for(let i=0;i<(h.potluck?2:1);i++){
+        const n=bowls.find(o=>!o.on)||bowls.reduce((a,o)=>o.age>a.age?o:a);
+        n.on=true;n.x=h.x;n.z=h.z;n.age=0;n.tick=0;n.life=h.casLife*(h.potluck?1.5:1);
+        if(i){
+          const angle=Math.random()*tau;
+          for(let j=0;j<8;j++){
+            const a=angle+j*tau/8,x=h.x+70*Math.cos(a)/px,z=h.z+70*Math.sin(a)/px;
+            if(room.free(x,z,.12)){n.x=x;n.z=z;break;}
+          }
+        }
+      }
     }
     let inBowl=false;
     for (const o of bowls) {
       if (!o.on) continue;
-      o.age+=dt; if (o.age>=h.casLife) {o.on=false;continue;}
+      o.age+=dt; if (o.age>=o.life) {o.on=false;continue;}
       const r=h.casRadius/px;
       if ((h.x-o.x)**2+(h.z-o.z)**2<=r*r) inBowl=true;
-      if ((o.tick-=dt)<=0) {o.tick+=L.casserole.tick/1000; near(o.x,o.z,r,(b,dx,dz)=>hit(b,'more',h.casDamage,dx*.2,dz*.2,'no'));}
+      if((o.tick-=dt)<=0){
+        o.tick+=L.casserole.tick/1000;
+        room.furniture?.contact('casserole',o.x,o.z,r);
+        if(h.potluck)room.combos?.heat(o.x,o.z,r);
+        near(o.x,o.z,r,(b,dx,dz)=>hit(b,'casserole',h.casDamage,dx*.2,dz*.2,'no'));
+      }
     }
     if (inBowl && h.hp<(h.maxHp||OFFICE.player.hp)) {
-      if ((heal+=dt)>=L.casserole.healEvery/1000) {heal=0;h.hp=Math.min(h.maxHp||OFFICE.player.hp,h.hp+Math.round(L.casserole.heal*(h.foodMult||1)));effects.ding();}
+      if ((heal+=dt)>=L.casserole.healEvery/(h.potluck?2000:1000)) {heal=0;h.hp=Math.min(h.maxHp||OFFICE.player.hp,h.hp+Math.round(L.casserole.heal*(h.foodMult||1)));effects.ding();}
     } else heal=0;
 
     // Headphones recharge
@@ -182,52 +219,84 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     // Rolling Office Chair
     if (h.chair && target && (chair-=dt)<=0) {
       chair+=h.chairMs*h.cd/1000;
-      const c=chairs.find(o=>!o.on);
-      if (c) {
-        const dx=target.x-h.x,dz=target.z-h.z,d=Math.hypot(dx,dz)||1;
-        c.on=true;c.x=h.x;c.z=h.z;c.dx=dx/d;c.dz=dz/d;c.age=0;c.hit.fill(-1);
+      const heading=Math.atan2(target.z-h.z,target.x-h.x);
+      for(const offset of (h.swivel?[-.4,0,.4]:[0])){
+        const c=chairs.find(o=>!o.on);
+        if(!c)break;
+        c.on=true;c.x=h.x;c.z=h.z;c.dx=Math.cos(heading+offset);c.dz=Math.sin(heading+offset);c.age=0;c.hit.fill(-1);
       }
     }
     for (const c of chairs) {
       if (!c.on) continue;
       c.age+=dt; if (c.age>=L.chair.life/1000) {c.on=false;continue;}
       const step=h.chairSpeed/px*dt;
+      room.furniture?.contact('chair',c.x+c.dx*step,c.z+c.dz*step,L.chair.radius*1.3/px);
       if (!room.free(c.x+c.dx*step,c.z+c.dz*step,.12)) {c.on=false;continue;}
       c.x+=c.dx*step;c.z+=c.dz*step;
-      near(c.x,c.z,L.chair.radius/px,b=>{
+      near(c.x,c.z,L.chair.radius*(h.swivel?1.3:1)/px,b=>{
         const id=b.weaponSlot; if (c.hit[id]===b.born) return;
-        c.hit[id]=b.born; hit(b,'more',h.chairDamage,c.dx,c.dz,'remote');
+        c.hit[id]=b.born; hit(b,'chair',h.chairDamage,c.dx,c.dz,'remote');
       });
     }
 
     // Reply-All Storm: a chain from the nearest Bill
     if (h.replyAll && target && (reply-=dt)<=0) {
       reply+=h.replyMs*h.cd/1000;
-      const seen=new Set(); let cur=target, fx=h.x, fz=h.z;
-      for (let k=0;k<h.replyChains&&cur;k++) {
-        seen.add(cur); zap(fx,fz,cur.x,cur.z,k*.06);
-        const dx=cur.x-fx,dz=cur.z-fz,d=Math.hypot(dx,dz)||1;
-        hit(cur,'more',h.replyDamage,dx/d,dz/d,'cell');
-        fx=cur.x;fz=cur.z;
-        let next=null,best=jump*jump;
-        for (const b of bills) {
-          if (!alive(b)||seen.has(b)||b.hp<=0) continue;
-          const d2=(b.x-fx)**2+(b.z-fz)**2;
-          if (d2<best){best=d2;next=b;}
+      // Reserve a second starting point before walking either chain. One
+      // hit per enemy per cast, even where the two branches cross.
+      const seen=new Set([target]),starts=[target];
+      function closest(x,z,r){
+        let best=r*r,next=null;
+        for(const b of bills){
+          if(!alive(b)||seen.has(b)||b.hp<=0||b.offscreen)continue;
+          const d2=(b.x-x)**2+(b.z-z)**2;
+          if(d2<best){best=d2;next=b;}
         }
-        cur=next;
+        return next;
+      }
+      if(h.memo){
+        const second=closest(h.x,h.z,320/px);
+        if(second){starts.push(second);seen.add(second);}
+      }
+      for(let cur of starts){
+        let fx=h.x,fz=h.z;
+        for(let k=0;cur&&k<h.replyChains+(h.memo?1:0);k++){
+          seen.add(cur);zap(fx,fz,cur.x,cur.z,k*.06);
+          const dx=cur.x-fx,dz=cur.z-fz,d=Math.hypot(dx,dz)||1;
+          room.furniture?.contact('replyAll',cur.x,cur.z,.29,fx,fz);
+          room.combos?.conduct(fx,fz,cur.x,cur.z);
+          hit(cur,'replyAll',h.replyDamage,dx/d,dz/d,'cell');
+          fx=cur.x;fz=cur.z;
+          cur=closest(fx,fz,jump);
+        }
       }
     }
 
     // Out-of-Office: the slow field follows Artie
-    if (h.ooo) near(h.x,h.z,h.oooRadius/px,b=>{b.slow=boss(b)?Math.max(h.oooSlow,.8):h.oooSlow;b.slowBorn=b.born;b.slowT=.12;});
+    const burn=h.sabbatical&&(away-=dt)<=0;
+    if(burn)away+=1;
+    if (h.ooo&&burn)room.furniture?.contact('ooo',h.x,h.z,h.oooRadius/px);
+    if (h.ooo) near(h.x,h.z,h.oooRadius/px,(b,dx,dz)=>{
+      // A slow field makes contact only on entry, never once per frame.
+      if(burn)hit(b,'ooo',1,0,0,'no');
+      else if(!(b.slowT>0&&b.slowBorn===b.born)&&effects.encore?.impact('ooo',b.x,b.z)===true)
+        effects.combat?.impact('ooo',true);
+      b.slow=boss(b)?Math.max(h.oooSlow,.8):h.oooSlow;b.slowBorn=b.born;b.slowT=.12;
+    });
 
     // Sticky Notes
     if (h.sticky && (sticky-=dt)<=0) {
       sticky+=h.stickyEveryMs*h.cd/1000;
-      for (let k=0;k<h.stickyCount;k++) {
-        const n=notes.find(o=>!o.on)||notes.reduce((a,o)=>o.armed<0&&o.age>a.age?o:a);
-        const a=Math.random()*tau, r=(40+Math.random()*90)/px, x=h.x+Math.cos(a)*r, z=h.z+Math.sin(a)*r;
+      const count=h.stickyCount+(h.postItWall?6:0),cap=L.sticky.max+(h.postItWall?10:0);
+      for (let k=0;k<count;k++) {
+        let n=notes[0];
+        for(let i=0;i<cap;i++){
+          const o=notes[i];
+          if(!o.on){n=o;break;}
+          if(o.armed<0&&(n.armed>=0||o.age>n.age))n=o;
+        }
+        const a=h.postItWall?k*tau/count:Math.random()*tau,r=(h.postItWall?90:40+Math.random()*90)/px;
+        const x=h.x+Math.cos(a)*r,z=h.z+Math.sin(a)*r;
         if (!room.free(x,z,.05)) continue;
         n.on=true;n.x=x;n.z=z;n.age=0;n.armed=-1;n.a=(Math.random()-.5)*.6;
       }
@@ -239,71 +308,94 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
         if (n.age>=noteLife) {n.on=false;continue;}
         near(n.x,n.z,22/px,b=>{if(n.armed<0){n.armed=h.stickyMs/1000;hold(b,h.stickyMs/1000,'note');}});
       } else if ((n.armed-=dt)<=0) {
-        n.on=false; blast(POP,popR,n.x,n.z);
-        near(n.x,n.z,popR,(b,dx,dz)=>hit(b,'more',h.stickyDamage,dx,dz,'no'));
+        const r=popR*(h.postItWall?1.4:1);
+        n.on=false; blast(POP,r,n.x,n.z);
+        room.furniture?.contact('sticky',n.x,n.z,r);
+        near(n.x,n.z,r,(b,dx,dz)=>hit(b,'sticky',h.stickyDamage,dx,dz,'no'));
       }
     }
 
     // Thermostat Wars
     if (h.thermo && (thermo-=dt)<=0) {
       thermo+=h.thermoMs*h.cd/1000;
-      const r=h.thermoRadius/px; blast(FROST,r);
-      near(h.x,h.z,r,(b,dx,dz)=>{hold(b,h.thermoFreezeMs/1000,'frost');hit(b,'more',h.thermoDamage,dx*.1,dz*.1,'no');});
+      const r=h.thermoRadius/px; blast(FROST,r);room.furniture?.contact('thermo',h.x,h.z,r);
+      near(h.x,h.z,r,(b,dx,dz)=>{hold(b,h.thermoFreezeMs/1000,'frost');hit(b,'thermo',h.thermoDamage,dx*.1,dz*.1,'no');});
     }
   }
   // Headphones: called by play.js before a hit lands. True means the bubble ate it.
   function absorb(){
     if (!h.phones || !h.phonesReady) return false;
-    h.phonesReady=false; phonesWait=h.phonesMs*h.cd/1000;
+    if(h.dnd&&!spentShield)spentShield=true;
+    else {spentShield=false;h.phonesReady=false;phonesWait=h.phonesMs*h.cd/1000;}
     const r=h.phonesPopRadius/px; blast(BUBBLE,r);
-    near(h.x,h.z,r,(b,dx,dz)=>hit(b,'more',h.phonesPopDamage,dx,dz,'no'));
+    // A ranged attack may pop the shield with no enemy inside its blast.
+    if(h.dnd){effects.encore?.impact('phones',h.x,h.z);room.furniture?.contact('phones',h.x,h.z,r);}
+    near(h.x,h.z,r,(b,dx,dz)=>hit(b,'phones',h.phonesPopDamage,dx,dz,'no'));
     return true;
   }
   function draw(){
     mesh.count=0;
+    const {light}=room.combatLight;
     for (const o of bowls) {
       if (!o.on) continue;
-      const f=Math.min(1,o.age*6), fade=Math.min(1,(h.casLife-o.age)*2);
-      sprite(SAUCE,o.x,.03,o.z,2*h.casRadius/px*f,o.age*.3,.9*fade,true);
+      const f=Math.min(1,o.age*6), fade=Math.min(1,(o.life-o.age)*2);
+      sprite(SAUCE,o.x,.03,o.z,2.08*h.casRadius/px,o.age*.3,.9*fade,true);
+      if(h.potluck)light(9,o.x,.044,o.z,2.16*h.casRadius/px,2.16*h.casRadius/px,0,o.age,.76*fade,true);
       sprite(BOWL,o.x,.32,o.z,.62*f,0,fade);
       const s=(time*1.3+o.x)%1;
       sprite(STEAM,o.x+.08*Math.sin(time*3+o.z),.6+s*.5,o.z,.3+s*.25,0,(1-s)*.7*fade);
     }
-    if (h.ooo) sprite(AWAY,h.x,.04,h.z,2*h.oooRadius/px,time*.15,.85,true);
+    if(h.ooo)light(8,h.x,.04,h.z,2.16*h.oooRadius/px,2.16*h.oooRadius/px,0,time,.83,true);
     for (const n of notes) {
       if (!n.on) continue;
       const fade=n.armed<0?Math.min(1,(noteLife-n.age)*2):1;
       const pulse=n.armed<0?1:1+.12*Math.sin(time*24);
+      if(n.armed>=0){
+        const d=2.16*popR*(h.postItWall?1.4:1);
+        light(9,n.x,.038,n.z,d,d,0,n.age,.72*fade,true);
+      }
       sprite(n.armed<0?NOTE:NOTE2,n.x,.035,n.z,.42*pulse*Math.min(1,n.age*8),n.a,fade,true);
     }
-    for (const c of chairs) if (c.on) sprite(CHAIR,c.x,.5,c.z,.78,Math.sin(time*18)*.25,Math.min(1,(L.chair.life/1000-c.age)*4));
     const calm=document.body.classList.contains('calm');
+    for (const c of chairs) if (c.on) sprite(CHAIR,c.x,.5,c.z,h.swivel?.94:.78,
+      calm?0:h.swivel?c.age*16:Math.sin(time*18)*.25,Math.min(1,(L.chair.life/1000-c.age)*4));
     if (h.phones && h.phonesReady){
       const t=calm?.5:time%1;
-      sprite(BUBBLE,h.x,.9,h.z,1.86,0,.63);
-      if(!calm)sprite(BUBBLE,h.x,.9,h.z,2.7-.84*t,0,.4*Math.sin(t*Math.PI));
+      const width=h.dnd&&!spentShield?2.15:1.9;
+      light(6,h.x,.9,h.z,width,width,0,t,.9);
     }
     for (const z of zaps) {
       if (z.t<0||z.t>=1) continue;
       const a=1-z.t;
       if (z.x!==z.x2||z.z!==z.z2) {
-        const ang=Math.atan2(-(z.z2-z.z)*.6,(z.x2-z.x)+(z.z2-z.z)*.3);
-        for (let k=1;k<=3;k++) sprite(ZAP,z.x+(z.x2-z.x)*k/4,.8,z.z+(z.z2-z.z)*k/4,.4,ang,a);
-        sprite(MAIL,z.x2,1.08+(calm?0:.32*z.t),z.z2,.82,0,a);
+        const dx=z.x2-z.x,dz=z.z2-z.z;
+        // Map the two ends of the painted bolt to the actual world contacts.
+        const ang=Math.atan2(-dz,dx),travel=calm?1:Math.min(1,z.t*4);
+        light(3,z.x+dx*.5,.86,z.z+dz*.5,Math.hypot(dx,dz),.54,ang,calm?0:z.t,a,true);
+        light(5,z.x+dx*travel,.88,z.z+dz*travel,.45,.32,0,z.t,a);
       }
     }
     for (const b of blasts) {
       if (b.t>=1) continue;
-      const t=b.t, d=2*b.r*(1-(1-t)**3);
-      sprite(b.id,b.x,b.id===POP?.5:.08,b.z,b.id===POP?.6*(1+t):d,0,1-t*t,b.id!==POP);
+      const t=b.t, d=2.17*b.r*(calm?1:1-(1-t)**3);
+      const edge=b.id===FROST?7:b.id===BUBBLE?1:9;
+      const span=b.r*2.16;
+      light(edge,b.x,.076,b.z,span,span,0,t,1-t*t,true);
+      if(!calm)light(edge,b.x,.13,b.z,d,d,0,t,.77*(1-t),true);
     }
     for (const b of bills) {
       if (b.dying||!(b.hold>0&&b.holdBorn===b.born)) continue;
-      if (b.holdKind==='frost') sprite(FLAKE,b.x,1.15*b.size,b.z,.32,time*2,Math.min(1,b.hold*3));
+      if (b.holdKind==='frost') light(6,b.x,.52*b.size,b.z,.75*b.size,.94*b.size,0,0,.41*Math.min(1,b.hold*3));
+    }
+    if(!calm)for(const p of contacts){
+      if(p.end<=time)continue;
+      const f=(p.end-time)/.19;
+      const type=p.id===FLAKE?7:p.id===BUBBLE?6:p.id===AWAY?8:p.id===ZAP?3:5;
+      light(type,p.x,.82+.23*(1-f),p.z,.66,.53,p.a,1-f,.86*f);
     }
     tile.needsUpdate=true;
     mesh.visible=mesh.count>0;
     if (mesh.visible) mesh.instanceMatrix.needsUpdate=true;
   }
-  return {tick,draw,reset,absorb};
+  return {tick,draw,reset,absorb,contact};
 };

@@ -44,7 +44,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     b.size=stats.size/OFFICE.bill.size;
     b.radius=body.billRadius*b.size;
     b.px=b.x; b.pz=b.z; b.phase=Math.random();
-    b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;
+    b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;b.burnUntil=0;
     b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop;
     b.stagger=0; b.lunge=0;
     b.ghost=b.typing=b.ringing=false;
@@ -223,6 +223,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   return {save,restore,repopulate,router,
     attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, setSides(s){sides=s;}, get sides(){return sides;}, get start(){return start;}, get endAge(){return endAge;},
    get ledger(){return ledger;},get endAge(){return endAge;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
+    get swarmActive(){return swarms.active;},
     get seconds(){return seconds;},get paid(){return paid;},
     scoreParts(){return {time:(age-start)*1000,defeats:points,coins:5*(ledger.total+ledger.tapered),perks:hero.score||0,retirement:age>=endAge?25000:0};},
     get score(){return Math.round((age-start)*1000+points+5*(ledger.total+ledger.tapered)+(hero.score||0)+(age>=endAge?25000:0));},

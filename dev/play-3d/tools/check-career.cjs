@@ -10,6 +10,7 @@ function load(env,dir,files){
   }
 }
 load(source,'../../../src/data',['achievements','meta','pickups','hustle','modes','start-area']);
+load(game,'../../../src/data',['upgrades','loadout']);
 load(game,'..',['achievements','data','midlife','benefits','career','cards','office-layout']);
 const {OFFICE,openCareer,createDeck,retirementAge,createLedger}=game;
 const equal=(a,b)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)));
@@ -145,6 +146,16 @@ office.finish({...stub(),age:80});
 equal(office.meta.played,{desktop:1,phone:1,tablet:1,controller:1});
 assert.equal(office.meta.achievements.unlocked.replyAll,1234);
 assert.equal(notifications.length,18);
+office.begin();
+const evolutions=game.UPGRADES.filter(c=>c.isEvolution);
+assert.equal(evolutions.length,13);
+for(const c of evolutions.slice(0,-1))office.achieve('evolve',{name:c.name});
+assert.equal(office.unlocked('allEvos'),false);
+office.achieve('evolve',{name:evolutions.at(-1).name});
+assert.equal(notifications.length,25);
+assert.equal(Object.keys(openCareer(params).meta.achievements.life.evos).length,13);
+office.achieve('evolve',{name:evolutions[0].name});
+assert.equal(notifications.length,25);
 equal(Object.keys(office.meta.achievements.unlocked).sort(),vm.runInContext('[...WIRED_ACHIEVEMENTS].filter(id=>!ACHIEVEMENTS_3D_ONLY.includes(id)).sort()',game));
 // Getting Your Steps In: steps bank at the end of a shift and unlock the jog mid-shift.
 {
@@ -175,4 +186,4 @@ for(const query of ['diag=1','meter=1','dev=1','dev=1&payoff=1','save=fresh&spee
   equal(blocked.meta.achievements.unlocked,{});
   equal(blocked.meta.played,{});
 }
-console.log('Achievement data, tests, 19 wired IDs, shift resets, device history, rewards and exclusions passed.');
+console.log('Achievement data, tests, 26 wired IDs, shift resets, device history, rewards and exclusions passed.');

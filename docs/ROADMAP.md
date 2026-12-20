@@ -647,3 +647,95 @@ Performance Review has his new model. Your New Boss is next in the bullpen.
 ## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
 
 Your New Boss is staged in the bullpen. Next, refine Holiday Party in the break room and test on a physical phone.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+- [x] Add a new combat mix to the 3D Office, with a classic switch for comparison.
+- [ ] Listen on a physical phone and check that the damage cue is clear during crowded waves.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+- [x] Start new 3D shifts with Office Band, honor saved music choices and give each Office enemy and boss a part.
+- [ ] Check the band and combat balance on a real phone at the next audio milestone.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+- [x] Add musical attack warnings for the six 3D bosses, a shield break response, weapon rank feedback and a crowd arrangement for Office Band.
+- [ ] Listen through a physical phone speaker at the next milestone. Check that the warning, shield break and HP loss are distinguishable.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career credit and two six-weapon audio tests. On a phone, compare the Quarterly All-Hands warning against Cold Brew and Polar Vortex at the same speaker volume. Check the pace of earned evolutions in a full shift before changing balance.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+- [x] Compare three original Office Band arrangements without leaving either six-weapon test.
+- [ ] Pick a favorite after listening in the All-Hands fight. Check the low end on physical phone speakers.
+
+## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
+
+- [x] Compare the heavier Quarterly Apocalypse with a city-pop arrangement in a live six-weapon run.
+- [ ] Decide whether After Hours belongs in regular Office Band settings after listening in combat.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+- [x] Use Quarterly Apocalypse at the peak of combat. Give each of the other three tracks a place in a regular shift.
+- [x] Replace the repeated grunt and reduce ringing over the music.
+- [ ] Listen for the first Spam Likely warning when several phones rush at once.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+- [x] Give all 13 evolved weapons their own impact and expose each one in a playable six-weapon test.
+- [x] Clarify the coffee trajectory, area edges and chain paths in 3D.
+- [x] Check how much the densest enemies obscure hit locations in the moving crowd.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+- [x] Give each of the 13 weapons a distinct hit response and finishing effect in the 3D office.
+- [x] Compare individual effects against a moving crowd with the same weapon buttons and sounds.
+- [ ] Check busy waves on a physical phone, especially when several enemies break apart together.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+- [x] Give every 3D office boss its own visual and musical finish, including the Gold Watch clock-out.
+- [x] Make the six finales playable in one short local rehearsal.
+- [ ] Check thermal load and frame pacing on a real phone with several weapons and a boss defeat together.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+- [x] Let boss impacts rearrange the office, using Workshop chairs, mugs and printed forms from the loaded room.
+- [x] Add dust, coffee spills and landing sounds. Keep debris walkable and honour reduced motion.
+- [x] Check both detail tiers, a normal reward and an accelerated furniture repair in a local browser.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+- [x] Integrate the four approved Workshop props and both mug finishes with the 3D boss finales.
+- [x] Match the desk, glass, casters and ceramic to directional audio, contact particles and lighting.
+- [x] Compare the six-weapon rehearsal with build 458. Check both detail tiers and reduced motion.
+- [ ] Measure frame times on physical phones during real swarm combat.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+- [x] Open paths through individual desks and visitor chairs during regular combat. Resume damage and wait for a clear footprint before repair.
+- [x] Distinguish how 13 evolutions break furniture. Compare six at once or isolate desk effects during the same fight.
+- [ ] Check sustained performance on a physical phone when a desk breaks during a swarm.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+- [x] Give desks the same sustained damage requirement in regular play and the six-weapon test. Keep the quick chair break.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+- [x] Show progressive damage and trigger nearby copiers from a desk short.
+- [x] Let spilled coffee, sparking sockets and rolling chairs affect regular enemies. Keep debris visible until the repair.
+- [x] Compare all four effects with the same six weapons, desk strength and Office Band mix in one local run.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+- [x] Add knockbacks, collisions, heavy attackers and three weapon interactions to the 3D office.
+- [x] Reward long chains with a short camera and music accent. Give golden coffee a distinct reveal and pickup sound.
+- [x] Offer a live six-weapon comparison with the same desk durability and band arrangement on both sides.
+
+## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
+
+- [x] Integrate the Office combat release with the new boss staging and verify both entrances, the six-weapon comparison and the Pages file list.

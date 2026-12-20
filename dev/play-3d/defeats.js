@@ -1,9 +1,9 @@
-// Bill's mix from dev/defeats. Keep four draws, including simultaneous payoffs.
-window.createDefeats = function(room) {
+// Original four-pool effects for the classic look, combat fragments and boss stamps.
+window.createDefeats = function(room,prefs) {
   const {scene, P, col}=room;
   // Grown look is the default (Dec 15, Rami). ?react=old shows the previous look.
   const reactions=room.reactions=new URLSearchParams(location.search).get('react')!=='old'
-    ? createGrownReactions(room) : null;
+    ? createGrownReactions(room,prefs) : null;
   const T = THREE, BILL_H = OFFICE.body.bill, mix = OFFICE.mix;
   const uTime = {value:0};
   let now = 0;
@@ -68,19 +68,11 @@ window.createDefeats = function(room) {
       else { p += vec3(aVel.x, 0.0, aVel.z) * tl; p.y = 0.01 + seed * 0.004; float d = (t - tl) / max(0.01, life - tl);
         sc *= vec3(2.2, 0.15, 2.2) * (1.0 - d * d); }
     #elif MODE == 2
-      #ifdef PAPER_WAD
-      float hold=1.-smoothstep(.34,.66,floor(t*12.)/12.);
-      float roll=min(1.,floor(t*12.)/3.);
-      p.xz+=vec2(.22,.22)*roll;
-      R=rotY(seed+roll)*rotZ(.35-roll*1.4);
-      sc*=hold*vec3(1.12,.90,1.);
-      p.y=.012+sc.y*.88;
-      #else
       // dust puff: bursts out, slows down, rises a little, swells then shrinks
       float k = 7.0, e = (1.0 - exp(-k * t)) / k;
       p += aVel * e + vec3(0.0, 0.35 * t, 0.0);
       sc *= pow(sin(3.14159 * min(u * 1.1, 1.0)), 0.6) * (0.7 + 0.6 * u);
-      #endif
+
     #else
       vUv=vec2((uv.x+(phone?1.:0.))*.5,.75+uv.y*.25);
       if(leave) vUv.y-=.75;
@@ -142,8 +134,8 @@ window.createDefeats = function(room) {
   // write one piece into the next slot (oldest gets recycled)
   function emit(pool, x, y, z, vx, vy, vz, start, life, size, seed, c) {
     // Discard only the drawing. Keep the random sequence for tears and loot.
-    if (reactions && seed>=0 && (pool===pools.paper || pool===pools.puff ||
-        (pool===pools.stamp && seed>=1))) return;
+    if (reactions && seed>=0 && (pool===pools.paper || pool===pools.puff || pool===pools.tears ||
+        (pool===pools.stamp && (seed>=1 || size<2)))) return;
     if (reactions) pool.visibleUntil=Math.max(pool.visibleUntil||0,start+life);
     const i = pool.head; pool.head = (i + 1) % pool.size; if (pool.head === 0) pool.wrapped = true;
     pool.a.aOrigin.setXYZ(i, x, y, z); pool.a.aVel.setXYZ(i, vx, vy, vz);
@@ -223,15 +215,15 @@ window.createDefeats = function(room) {
     const t = new T.CanvasTexture(c); t.anisotropy = 4; return t;
   }
 
-  // ---------------------------------------------------------------- sound (made on the fly, no files)
+  // ---------------------------------------------------------------- sound and combat mixer
   // Group simultaneous hits into one chord and one short rising run.
   // Keep the voice count bounded even when 50 gems reach Artie together.
   let ac, noise, lastPop=-10, lastGem=-10, streak=0, note=0;
   // Step 7. Muting the bus also silences already scheduled rings.
-  let muted=false,bus;
+  let muted=false,bus,combat;
   function sound(on) {
     muted=!on;
-    if (!on) hush();
+    if (!on) {hush();combat?.reset();}
     if (on) audioInit();
     if (bus) bus.gain.value=on?1:0;
   }
@@ -242,6 +234,7 @@ window.createDefeats = function(room) {
     if (!ac) {
       ac = new AC();
       bus=ac.createGain(); bus.connect(ac.destination);
+      combat=createCombatAudio(ac,bus,prefs);
       noise = ac.createBuffer(1, Math.ceil(ac.sampleRate*.09), ac.sampleRate);
       const d=noise.getChannelData(0);
       for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
@@ -253,7 +246,7 @@ window.createDefeats = function(room) {
     gain.gain.setValueAtTime(0,t);
     gain.gain.linearRampToValueAtTime(peak,t+.003);
     gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    node.connect(gain).connect(bus);
+    node.connect(gain).connect(combat.room);
     node.start(t);node.stop(t+duration);
   }
   function tone(t,from,to,volume,duration,type='sine') {
@@ -263,7 +256,9 @@ window.createDefeats = function(room) {
     osc.frequency.exponentialRampToValueAtTime(to,t+duration*.65);
     voice(osc,t,volume,duration);
   }
-  // A short, interruptible double trill. Bound simultaneous calls even in a wall event.
+  // Spam Likely warns immediately. One clear double ring per group, with
+  // quieter taps for the other phones so a wall never becomes a steady trill.
+  let lastRing=-Infinity;
   const calls=new Map();
   function ring(b,on) {
     if (!ac) return;
@@ -275,12 +270,18 @@ window.createDefeats = function(room) {
     if (!on || calls.size>=OFFICE.phoneMotion.ringVoices) return;
     const osc=ac.createOscillator(), gain=ac.createGain();
     osc.type='triangle';
-    const duration=OFFICE.spamCall.ringPauseMs/1000;
-    for (let i=0;i<12;i++) {
-      const start=t+duration*i/12;
-      osc.frequency.setValueAtTime(i%2?1046:784,start);
-      gain.gain.setValueAtTime(i===5?0:.045,start);
+    const lead=t-lastRing>=.82;
+    if(lead)lastRing=t;
+    const duration=lead?.24:.09;
+    for(let i=0;i<(lead?2:1);i++){
+      const at=t+i*.125;
+      const midi=Beat.note(i?0:3)+12;
+      osc.frequency.setValueAtTime(440*2**((midi-69)/12),at);
+      gain.gain.setValueAtTime(0,at);
+      gain.gain.linearRampToValueAtTime(lead?(i?.032:.047):.011,at+.005);
+      gain.gain.exponentialRampToValueAtTime(.0001,at+.089);
     }
+    gain.gain.setValueAtTime(0,t+duration);
     osc.connect(gain).connect(bus);
     calls.set(b,osc);
     osc.onended=()=>{if(calls.get(b)===osc) calls.delete(b);gain.disconnect();};
@@ -290,7 +291,7 @@ window.createDefeats = function(room) {
   // Pops and gems wait for the music's next sixteenth note (never more than ~130 ms); no music, no wait.
   const onBeat=(name,t)=>window.Beat?Beat.when(name,t):t;
   function pop(count) {
-    if (!ac) return;
+    if (!ac || combat.tear(count)) return;
     const now0=ac.currentTime, t=onBeat('pop',now0);
     if (t==null) return; // that note already has enough pops on it
     streak=now0-lastPop<mix.streak ? Math.min(6,streak+1) : 0;
@@ -330,25 +331,23 @@ window.createDefeats = function(room) {
     const pools = {
       paper: makePool(scrap, 512, 0),
       tears: makePool(drop, 192, 1),
-      puff: makePool(reactions?reactions.wadGeometry():new T.IcosahedronGeometry(1, 0), 192, 2),
+      puff: makePool(new T.IcosahedronGeometry(1, 0), 192, 2),
       stamp: makePool(new T.PlaneGeometry(1.1, 0.55 * 2), 64, 3, { map: stampTexture() }),
     };
     pools.stamp.mesh.material.uniforms.uMap.value.needsUpdate = true;
-    if (reactions) pools.puff.mesh.material.defines.PAPER_WAD=1;
   // ---------------------------------------------------------------- defeats
   const C = { paper: col(P.paper), cream: col(P.cream), sage: col(P.sage), slateLight: col(P.slateLight), russet: col(P.russet), water: col(P.water), stampInk: col(0xe56a53) };
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   const sugar={white:col(0xffffff),teal:col(0x3e7775),dough:col(0xd3b78d),crust:col(0xa88b70)};
-  function defeat(b) {
+  function defeat(b,kind) {
+    b.finisher=kind||null;
     if (b.kind==='spamCall') ring(b,false);
     b.dying=true; b.t=0;
     b.x=b.px; b.z=b.pz;
   }
   function finish(b,count) {
-    if (reactions && reactions.finish(b)) {
-      emit(pools.puff,b.x,0,b.z,0,0,0,now+.25-b.t,.66,.14*b.size,-1-Math.abs(b.face),C.cream);
-    }
+    reactions?.finish(b,count);
     if (b.kind==='snackAttack') {
       const pieces=count>10?8:16;
       emit(pools.stamp,b.x,0,b.z,0,0,0,now,1.6,1.54,2+Math.random(),sugar.white);
@@ -491,7 +490,7 @@ window.createDefeats = function(room) {
       .then(b=>{clips[url]=b;go(b);}).catch(()=>{});
     return true;
   }
-  const api={get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
+  const api={get combat(){return combat;},get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
     get voice(){return {from:clipFrom,until:clipUntil};},   // step 5: when a Dad Joke is being spoken, so the music can dip
     leave,pickup,promote,sound,ring, fragment, bossBurst, audioInit, pop, ding, defeat, finish, clip, hush, whoomp, tick(dt) {
     uTime.value = now += dt;

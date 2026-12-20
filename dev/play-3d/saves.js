@@ -8,7 +8,7 @@ const SHIFT_WEAPONS=['dadJoke','wordNo','remote','spreadsheet','podcast'];
 // Dec 15: the loadout weapons. Optional, so a shift saved before them still resumes.
 const SHIFT_MORE=('regen regenAt foodMult cardigan shieldAt armor dodge crit benefits casserole phones chair replyAll ooo sticky thermo casMs casRadius casDamage phonesMs phonesPopRadius '+
   'phonesPopDamage chairMs chairSpeed chairDamage replyMs replyChains replyDamage oooRadius oooSlow stickyEveryMs '+
-  'stickyCount stickyMs stickyDamage thermoMs thermoRadius thermoFreezeMs thermoDamage').split(' ');
+  'stickyCount stickyMs stickyDamage thermoMs thermoRadius thermoFreezeMs thermoDamage boundariesPulse').split(' ');
 function validShift(s){
   const numbers=(obj,keys)=>keys.every(k=>Number.isFinite(obj?.[k]));
   const age=n=>Number.isInteger(n)&&n>=40&&n<=110;

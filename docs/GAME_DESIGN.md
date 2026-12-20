@@ -890,3 +890,103 @@ At reception the evaluator stamps two forms, checks the player and re-inks the s
 ## 2026-12-19 · Quick Sync · 2.55.30 build 448 (Codex)
 
 Your New Boss waits in the bullpen on a swivel chair, squeezing an energy drink. At the age 48 encounter he crushes the can, lets go and kicks the chair back before the dash. The staged actor takes no combat slot. Away from the chair the usual encounter takes over.
+
+## 2026-12-19 · Paper Cuts · 2.55.30 build 448 (Codex)
+
+The new 3D mix gives Coffee a splash, impacts a tap and groups of defeated enemies a paper tear. Gems climb the current scale. Coins have a separate chime. Losing health briefly quiets the room and triggers an immediate thud. The vocal reaction rests for 2.6 seconds between takes. Sound controls everything. Combat audio selects the new or classic mix.
+
+## 2026-12-19 · Battle of the Office Bands · 2.55.31 build 449 (Codex)
+
+Each live enemy type adds a short rhythm to the 120 BPM Office Band. The last of its kind plays a sign-off. Only one arrival or exit accent plays per sixteenth and a mass clear has a quarter of a second to finish its accents. A boss softens the backing groove and takes over the melody for a two-bar loop. Defeat gets a short ending. At retirement the rhythm section fades and the Gold Watch rings alone. The title keeps its song. Settings still offers Songs, and saved music choices win.
+
+## 2026-12-19 · Listen for the Stamp · 2.55.32 build 450 (Codex)
+
+Attack warnings follow the same windups as the floor marks. The conga rhythm follows the Holiday Party shield. When it breaks, a rising phrase signals the opening. Boss warnings and weapon phrases work with Songs too.
+
+Each of the 13 weapons plays two notes on unlock or rank-up. The last rank of an upgrade track plays five notes with harmony, marks the HUD icon and adds weight to subsequent contacts. Coffee has three separate tracks. This is audiovisual feedback on existing 3D ranks. Separate 2D evolution cards and their stat changes are still outside the 3D deck.
+
+Office Band adds offbeat percussion at eight enemies, then kick and paper accents at 20. After a drop of at least eight and 45% of the crowd, or any drop of 20, within one second, the backing falls to 24% for three beats. Boss cues keep priority.
+
+## 2026-12-19 · The Six-Piece Band · 2.55.33 build 451 (Codex)
+
+Each weapon takes two upgrades after unlock and one rank of its partner passive. Any two Coffee upgrades count. A ready evolution gets priority on the next promotion or bonus. Players can still pick something else. The evolution occupies the same slot, and remaining regular upgrades stay available. Pause and open Weapon evolutions to see what's missing.
+
+Office Band plays a seven-note solo for an evolution. Evolved hits share a short cooldown so one volley leaves room for a warning or a joke. Lifetime progress across shifts counts toward Fully Evolved Adult. The listening presets alone refill health at zero.
+
+## 2026-12-19 · Office Band Takes Requests · 2.55.34 build 452 (Codex)
+
+Office Band has a choice of four rhythm sections. Original builds from office sounds as the player ages. Mandatory Fun pairs a syncopated bassline with clipped chords. Quarterly Apocalypse adds distorted power chords and organ. Existential Coffee Break has a half-time opening, electric piano and stereo synths.
+
+The three new choices share 120 BPM and A minor. Only the backing changes, with a brief fade at the next bar. The player's choices, live enemy cues, retirement ending, warnings and weapon solos carry on. The soundchecks preload all three. A regular shift loads an arrangement only when selected.
+
+## 2026-12-19 · After Hours · 2.55.35 build 453 (Codex)
+
+After Hours starts the optional two-song rehearsal. Bass pickups, short electric piano chords and a horn melody carry the verse. The band rests on the last beat of bar eight, then guitar and organ enter together. The combat sounds can fill that gap. The usual three-song test keeps its numbering.
+
+## 2026-12-19 · The Band Follows the Fight · 2.55.36 build 454 (Codex)
+
+Auto starts with Mandatory Fun. After eight active seconds, shifts at age 50 or above use After Hours. A boss or a tracked swarm takes priority with Quarterly Apocalypse. When clear, the first 16 active seconds after a boss win belong to Existential Coffee Break. Song changes start on the next bar with a one-beat blend, shortened to a sixteenth for danger. Enemy leads and weapon music stay live.
+
+HP loss plays an immediate knock with low end. Consecutive impacts use less volume and dip the room less. XP plays short in-key piano notes, coins keep their recorded sound and grouped calls lead with one double ring.
+
+## 2026-12-19 · Every Hit Has a Sound · 2.55.37 build 455 (Codex)
+
+Each evolved weapon has its own short impact. Boss warnings, voices and upgrade phrases have priority. The same weapon rests at least 640 ms between accents. A second slot lets an infrequent contact get through during heavy fire. Clicks on evolved weapon icons in a soundcheck briefly dip the room and play the same sound without causing damage.
+
+The cup flashes at launch. Coffee drops track the simulation every frame. Directional splashes and short stains mark contact. Chained emails travel along a visible link between the targets. Pulse attacks use thin area boundaries. Healthy Boundaries keeps red ink on the stamp with teal on the friendly perimeter.
+
+## 2026-12-20 · Shred the Evidence · 2.55.38 build 456 (Codex)
+
+A hit briefly changes the enemy's posture. The last weapon to deal damage determines its finish. Coffee flattens a target into a splash, Pivot Table pulls it apart in rows, Executive Swivel throws pieces in the direction of the hit and Polar Vortex scatters ice. Ground marks clear quickly so later attacks and loot stay legible. Bosses keep their own finale and add a weapon burst at its end.
+
+The first seven ordinary defeats per effects update can release full textured panels. Extra defeats use a smaller spray. Reduced motion keeps a slight lean, a brief mark and three small fragments. Gameplay still releases enemies and drops loot on the original clock.
+
+## 2026-12-20 · The Last Slide · 2.55.39 build 457 (Codex)
+
+Office bosses have a windup, an impact and a musical payoff. The Review gets stamped, the new manager's phones scatter, the party throws ribbons, the Reorg breaks its reporting lines and the quarterly slide topples. The killing weapon adds a second material effect at impact. The Gold Watch stops at five, releases its gears and rings out. Survive until retirement to earn that win.
+
+During the hit the music drops to at most 34% gain and keeps its beat. The regular fights retain their damage, rewards and 3.2-second defeat window. The Watch uses its own clock. Reduced motion keeps a small scattering of fragments and skips the large props and bright core.
+
+## 2026-12-20 · Take a Seat · 2.55.40 build 458 (Codex)
+
+Bosses call one last meeting. Extra swivel chairs roll into the room with a stack of forms and a mug on each seat. They draw together during the windup. The pressure wave throws them apart, spills coffee and lifts paperwork from nearby desks. Heavy frames kick up dust, ceramic rings and forms drift down last. Artie and the swarm can walk through the loose wreckage.
+
+Up to three exposed breakables within 4.8 metres can break. They open real routes and use the normal 90-second repair timer with an occupancy check. The blast grants no extra loot. Gates, fixed desks and walls remain in place. Reduced motion keeps the floor scuff and route changes while omitting flying furniture, its contact sounds and extra dust.
+
+## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
+
+The boss calls one last meeting. When the floor is clear, a separate 4:59 workstation drops into the windup. The oak splits shortly after impact, exposing the drawer. The monitor throws a blue flash, then its screen, case, cord and circuit board part company. The caster assembly snaps near the top of the chair's arc. Both colours of ceramic shatter on landing, with one spill each.
+
+All fragments have independent pivots, gravity and damping. Wheels coast longer than the heavy slabs. Loose pieces check walls and the floor but remain walkable and do no damage. Permanent desks, errands and gates keep their original behaviour. Nearby breakables still use the existing repair rules. Reduced motion omits the new flying props, light and impact sounds.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+All 13 evolved weapons can hit 19 ordinary desks and four visitor chairs. A desk takes three points of damage and a chair takes one. Big pulses from Pun Storm, Polar Vortex and Do Not Disturb, plus Executive Swivel, deal two. Damage uses the attack footprint, including the links between Reply-All targets. One break briefly makes room for a different weapon. Shots keep their normal enemy hits and pierce.
+
+The shortcut works in both directions. Debris is cosmetic. Keep the story workstations and errand props in service. New furniture gives no loot and repairs after 90 seconds, once the player and enemies clear its footprint. Save damaged and missing furniture with the rest of the shift. Existing smashable props retain their own rewards and clips.
+
+In the local floor comparison, desks take two points, have a nine-second repair timer and can be restored on demand. Choosing a starred weapon isolates its furniture hits and resets vacant desks. Other weapons still hit enemies. Choose it again to mix them all.
+
+## 2026-12-20 · Built to Last · 2.55.43 build 461 (Codex)
+
+This supersedes build 460's desk durability. Both regular shifts and the floor comparison use 16 HP and a 0.4-second hit window per desk. Heavy hits still do two damage. The drawer rattles at eight HP and wood snaps at four. Only the floor test shows remaining HP, keeps the nine-second repair and offers Restore desks. Regular shifts keep the 90-second repair. Visitor chairs still take one hit.
+
+## 2026-12-20 · Chain Reactions · 2.55.44 build 462 (Codex)
+
+Desks keep 16 HP and the 0.4-second damage window. At 12 HP the screen faults, at eight a drawer drops, and at four the frame buckles. Damage is visible again after resuming. The falling desk trips an intact copier within 4.35 metres on its row. After 0.55 seconds the copier throws paper and hits up to 24 ordinary enemies within 3.75 metres for five damage. The four row-end copiers never roll loot. Existing breakable printers also trigger a blast when smashed during combat.
+
+Coffee slows regular enemies to 47% speed in the spill. A rolling chair can hit up to four targets once each for three damage and knockback. Shorted electronics zap a nearby target for two damage. Walls and closed gates block the chain. These effects spare the player and bosses. Active hazards expire on reload. Saved openings and spent copiers keep their repair clocks. Walkable rubble lasts until repair.
+
+In the local floor test, Chain reactions switches all four features together and restores free desks without resetting combat. Repairs take 24 seconds with effects on, nine with them off. Regular shifts keep 90 seconds. Errands are hidden by default only for the floor comparison.
+
+## 2026-12-20 · Office Combos · 2.55.45 build 463 (Codex)
+
+Ordinary enemies can transfer momentum twice. Walls stop them and body hits still respect the 16 HP desk and its 0.4-second contact window. Large enemies can shoulder through a weakening desk. Bosses, conga lines and ghosts stay out of the chain.
+
+Cold Brew leaves spills. Reply-All or a live socket can send three pulses through one spill. Chairs consume frost for seven bonus damage and a small splash. Potluck lights loose forms, with 0.3 seconds between pages. Eight points of nearby action with gaps under 1.2 seconds invite a drum fill. A brief slowdown and a directional kick have a nine-second cooldown. Boss fights suppress the big accent and reduced motion keeps full speed.
+
+Golden Coffee first drops on a random desk among the first six distinct desks broken, then every sixth new desk. Repairs cannot pay again. The mug lasts 18 seconds after appearing, heals up to two HP and pulls in gems and coins within 5.6 metres. The six-weapon comparison guarantees a mug on the first desk. Its switch restores available desks and keeps the earlier power strips, sockets and chairs running.
+
+## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
+
+The regular Office shift keeps the staged boss introductions. The optional six-weapon finale test brings the bosses to the player. The combo comparison requires fresh data and disabled stats. The homepage still launches the 2D game.
