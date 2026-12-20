@@ -65,12 +65,21 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     const hot=p.hot>clock,ink=hot?gold:blue;
     if(!p.spill){
       put(pool,p.x,.042,p.z,p.r,1,p.r,0x40b4ec);
-      for(let i=0;i<36;i++){
-        const a=i*2.4,r=p.r*Math.sqrt((i+.5)/36),k=(i*.31+t*1.75)%1;
+      const rain=prefs.motion?0:p.emergency?(room.phone?7:14):36;
+      for(let i=0;i<rain;i++){
+        const a=i*2.4,r=p.r*Math.sqrt((i+.5)/rain),k=(i*.31+t*1.75)%1;
         put(book,p.x+r*cos(a),.12+1.46*(1-k),p.z+r*sin(a),.023,.13,.023,0x98e4ff,0,a,.23);
       }
     }
     ring(p,p.r,ink);
+    if(p.emergency&&bright){
+      const glow=hot?0xffda68:p.spark?0xff5532:0x5aeaff;
+      ring(p,p.r*.9,glow,.067);
+      for(let j=0;j<4;j++){
+        const a=j*pi/2+t*.95;
+        put(bright,p.x+cos(a)*p.r,.092,p.z+sin(a)*p.r,.097,.048,.38,glow,0,-a);
+      }
+    }
     if(hot)for(let i=0;i<10;i++){
       const a=i*2.4+Math.floor(t*10),r=p.r*(.35+i*.059);
       put(book,p.x+r*cos(a),.1,p.z+r*sin(a),.31,.04,.064,gold,0,a,.25);
@@ -220,6 +229,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     }
   }
   const living=room.living&&livingOfficeArt({room,hero,prefs,book,chip,bright,pool,put,ring,near});
+  const fallout=room.fallout&&createFalloutArt({room,put,book,chip,bright,ring,near,prefs});
   const specials=room.specials&&createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs});
   const staff=room.personality&&createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put,ring});
   function draw(now,m,p,label,message,gamepad){
@@ -231,8 +241,10 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     const head=room.living?.fight;
     if(!!head!==document.body.classList.contains('department-fight'))document.body.classList.toggle('department-fight',!!head);
     if(head){
-      write(card.children[0],head.def.name+' · '+Math.ceil(head.left)+'s');
-      write(card.children[1],(head.second?'Phase 2 · ':head.risk?'Double · ':'')+Math.ceil(head.b.hp)+' HP');
+      write(card.children[0],(room.rush?(head.index+1)+'/4 · ':'')+head.def.name+' · '+Math.ceil(head.left)+'s');
+      const surge=pools.some(p=>p.emergency&&p.hot>now);
+      const status=surge?'Live water':head.second?'Phase 2':head.risk?'Double':'';
+      write(card.children[1],(status?status+' · ':'')+Math.ceil(head.b.hp)+' HP');
       card.children[2].style.transform='scaleX('+Math.max(0,head.b.hp/head.max)+')';
     }
     card.hidden=!m&&!head;
@@ -255,7 +267,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     for(const q of stations)if(near(q))machine(q,t);
     for(const q of pools)if(near(q))water(q,t);
     for(const q of waves)if(near(q))surge(q,t);
-    specials?.draw(chosen);living?.draw(room.living,t);staff?.draw();
+    fallout?.draw();specials?.draw(chosen);living?.draw(room.living,t);staff?.draw();
     if(room.paths)departmentArt(room.paths,t);
     if(room.director)emergency(room.director,t);
     for(const mesh of batches){

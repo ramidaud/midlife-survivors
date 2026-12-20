@@ -39,7 +39,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   // Additional weapons draw their own contact shapes and share a base sound until evolved.
   function hit(b,kind,damage,dx,dz,look=kind) {
     if (b.isBoss && b.offscreen) return;
-    if(room.living)damage*=room.living.damageMult;
+    if(room.living)damage*=room.living.damageMult*(1+.08*(room.fallout?.files||0));
     if (h.crit && Math.random()<h.crit) damage*=2;
     if (room.reactions) room.reactions.hit(b,dx,dz,kind);
     if(kind!==look)more.contact(kind,b.x,b.z,dx,dz);

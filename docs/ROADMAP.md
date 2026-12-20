@@ -795,3 +795,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Give each legendary weapon a signature move and light up the firing slot.
 - [x] Smooth touch input, budget phone debris and exercise repeated retries.
 - [ ] Verify long shifts, interruptions and repeated boss fights in Safari on a physical iPhone.
+
+## 2026-12-20 · Department Rush · 2.55.55 build 473 (Codex)
+
+- [x] Hide cash, espresso and gold files in destructible furniture.
+- [x] Link the four department heads in one continuous six-weapon rehearsal with perks.
+- [x] Add emergency lights, sprinklers and a spreading electrical charge to department fights.
+- [x] Tie directional impact, slow motion and a musical finish to big takedowns.
+- [ ] Repeat consecutive full rushes in Safari on a physical iPhone.

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.54",
-  displayVersion: "V. 2.55.54",
+  version: "2.55.55",
+  displayVersion: "V. 2.55.55",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 472,
+  build: 473,
   changelog: [
+    {
+      ver: "V. 2.55.55", date: "Dec 20, 2026", title: "Department Rush", where: "3D office",
+      teaser: "Four bosses, six weapons and one very expensive power failure.",
+      highlights: ["Carry perks from IT to the executive suite in a six-weapon rehearsal.", "Smash office furniture for espresso, petty cash and gold files.", "Draw enemies into the sprinklers and hear the band build to the finish."]
+    },
     {
       ver: "V. 2.55.54", date: "Dec 20, 2026", title: "Hostile Workplace", where: "3D office",
       teaser: "IT has a surge rack. Accounting has a shredder. Pick your fight.",

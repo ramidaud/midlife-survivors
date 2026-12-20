@@ -250,6 +250,22 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       // adds a part. Leave space for the voice, warnings and solo breaks.
       const drive=live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!quiet?
         effects.chaos?.momentum:0;
+      // The drummer doubles the subdivision as the health bar empties.
+      // Resolve on the live band clock, leaving warning cues in the clear.
+      if(live&&!retired&&!warning&&!cur.mix.warning&&!quiet&&effects.fallout){
+        const head=effects.living?.fight,kit=buf.band;
+        const hp=head?head.b.hp/head.max:1;
+        if(!solo&&hp<.44&&n%(hp<.12?1:hp<.28?2:4)===0){
+          hit(c,cur.groove,kit.snare,when,1.03+(.44-hp)*.56,.47-.67*hp,.13);
+        }
+        if(effects.fallout.finale){
+          if(cur.resolveAt==null)cur.resolveAt=n;
+          const beat=n-cur.resolveAt;
+          if(beat===0||beat===4)hit(c,cur.groove,kit.kick,when,1.16,.66,.22);
+          if(beat<6)hit(c,cur.groove,kit.chime,when,
+            rate(B.roots.chime,[57,64,69,72,76,81][beat]),.55,.41);
+        }else cur.resolveAt=null;
+      }
       if(drive){
         const s=n%16,kit=buf.band;
         if(s%4===2)hit(c,cur.groove,kit.hats,when,1.24,.34,.1);

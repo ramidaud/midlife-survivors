@@ -21,7 +21,8 @@ function officeLoadError(what){
   const overtimeTest=soundcheck==='overtime'&&!showcase;
   const personalityTest=soundcheck==='personality'&&!showcase;
   const livingTest=(soundcheck==='living'||personalityTest)&&!showcase;
-  const wing=Math.max(0,OFFICE_HEADS.findIndex(h=>h.id===params.get('wing')));
+  const rush=personalityTest&&params.get('rush')==='1';
+  const wing=rush?0:Math.max(0,OFFICE_HEADS.findIndex(h=>h.id===params.get('wing')));
   const execTest=personalityTest&&OFFICE_HEADS[wing].id==='exec';
   const pathsTest=(soundcheck==='paths'||livingTest)&&!showcase;
   const chaosTest=soundcheck==='chaos'&&!showcase;
@@ -119,7 +120,7 @@ function officeLoadError(what){
     location.href=url;
   };
   const room=createOffice(stage,quality);
-  room.executiveTest=execTest;
+  room.executiveTest=execTest;room.rush=rush;
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   look.setTilt(prefs.tilt);
   const {scene,camera,renderer,bounds}=room;
@@ -337,7 +338,8 @@ function officeLoadError(what){
     }else{
       const kick=room.combos?.kick;
       const shake=prefs.motion?0:1-.63*action;
-      look.follow(cx+(kick?.x||0)*shake,y,cz+(kick?.z||0)*shake,sin,cos);
+      const hit=room.fallout?.kick;
+      look.follow(cx+((kick?.x||0)+(hit?.x||0))*shake,y,cz+((kick?.z||0)+(hit?.z||0))*shake,sin,cos);
     }
     room.updateSkyParallax(cx,cz,prefs.motion);
     room.follow(hero.x,hero.z);
@@ -629,6 +631,7 @@ function officeLoadError(what){
     if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
   if(room.legendary)room.specials=createOfficeSpecials({room,hero,bills,run,demo:personalityTest});
+  if(room.personality)room.fallout=effects.fallout=createOfficeFallout({room,hero,run,prefs,power});
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
     off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
@@ -960,6 +963,21 @@ function officeLoadError(what){
     effects.tick(dt);bits.tick(dt);
     if(done)showChoices(true);
   }
+  // Change floors without creating another run or touching career data.
+  function changeFloor(next){
+    release();keys.clear();
+    while(bills.length){const b=bills.pop();effects.ring(b,false);reserve.push(b);}
+    while(gems.length)spareGems.push(gems.pop());
+    looseGems=0;
+    for(const p of hero.pings)p.left=0;
+    hero.messageHit=false;
+    weapons.reset();room.chaos.travel();room.personality.arrive();
+    room.executiveTest=next===3;
+    const {x,z}=next===3?{x:49.65,z:-22.35}:OFFICE_HEADS[next];
+    Object.assign(hero,{x,z,walking:false,pushing:false,mercy:1.5,face:0});
+    crowd.refresh(true);rig.tick(hero,0,false);aim(10);
+    room.living.advance();
+  }
   function simulate(dt,activeSeconds,moveDt=dt) {
     if(room.personality?.closing){signOff(dt);return;}
     if (preview) {
@@ -981,6 +999,8 @@ function officeLoadError(what){
       if (celebration<=0) {ui.push(1);showChoices(false);}
       return;
     }
+    const lift=room.living?.transfer;
+    if(lift&&room.living.clock>=lift.at)changeFloor(lift.next);
     elapsed+=dt;
     if(studio==='party')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.rehearsal?.state);
     else if(studio==='bullpen')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.bullpen?.state);
@@ -1032,6 +1052,7 @@ function officeLoadError(what){
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
   function retry() {
+    room.executiveTest=execTest;
     clockingOut=false;openingWave=swarmVisit;
     while (bills.length) {const b=bills.pop();effects.ring(b,false);reserve.push(b);}
     while (gems.length) spareGems.push(gems.pop());

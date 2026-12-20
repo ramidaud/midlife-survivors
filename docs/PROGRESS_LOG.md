@@ -3430,3 +3430,11 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Added 13 distinct automatic specials. Six cycle quickly in the Executive rehearsal.
 - Reduced touch jitter and burst debris. Fixed a phone overlap between announcements and the action button.
 - Passed 30 Node suites and tested regular retirement, four departments, a moving stereo recording and five consecutive portrait Chrome fights. Build 472 is local.
+
+## 2026-12-20 · Department Rush · 2.55.55 build 473 (Codex)
+
+- Built a timed rehearsal with four escalating contracts and no career writes.
+- Added one reward roll per furniture location, magnetic pickups, temporary protection and up to three damage bonuses.
+- Linked the emergency lights to sprinkler lines. Overlapping water conducts in steps within line of sight.
+- Added directional recoil, a low-health drum build and a six-note finish to Office Band.
+- Passed 31 Node suites. Cleared all four bosses in standard desktop and higher difficulty portrait Chrome runs. Recorded game audio in stereo. Local build 473.

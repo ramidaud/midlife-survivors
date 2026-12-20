@@ -202,6 +202,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
     p.open=true;p.back=run.seconds+BREAKABLES.regrowMs/1000;sync(p,true);
     if(shock)return;
+    room.fallout?.salvage(p);
     if(p.id==='water_cooler')room.incidents?.cooler(p);
     if(p.id==='printer')room.furniture?.printer(p);
     effects.pop(2);

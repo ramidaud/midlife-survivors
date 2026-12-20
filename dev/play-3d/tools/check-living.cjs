@@ -72,4 +72,29 @@ for(const i of [0,1,2,3])for(const risk of [0,1]){
   live.reset(structuredClone(live.save()));live.begin();live.tick(.4);
   assert.equal(hero.rerolls,1);
 }
+// A rush has one contract, four distinct payouts and no early results.
+for(const risk of [0,1]){
+  const {room,run,live,hero}=scenario(0,true),wins=[];
+  room.rush=true;
+  room.personality={scare(){},win:h=>wins.push(h.id)};
+  assert.ok(!live.start(-1));assert.ok(live.start(risk));
+  let hp=0;
+  for(let i=0;i<4;i++){
+    const f=live.fight;
+    assert.equal(f.index,i);assert.ok(f.max>hp);hp=f.max;
+    assert.equal(f.left,risk?30:55);
+    live.reward(f.b);live.reward(f.b);
+    assert.equal(live.cleared,i+1);
+    if(i===3)break;
+    live.advance();assert.equal(live.fight,null);assert.ok(live.active);
+    live.tick(2.16);live.advance();
+  }
+  assert.deepEqual(wins,['it','hr','accounts','exec']);
+  assert.equal(live.transfer,null);assert.ok(!live.active);
+  assert.equal(run.ledger.total,risk?80:40);assert.equal(hero.maxHp,15);
+  assert.equal(live.damageMult,1.15*1.12);
+  live.reset();live.begin();assert.equal(live.cleared,0);assert.equal(live.pending.id,'it');
+  let lost=false;room.personality.expired=()=>lost=true;
+  live.start(risk);live.tick(56);assert.ok(lost&&live.failed);assert.equal(live.transfer,null);
+}
 console.log('Living office passed. Four attack patterns, both contracts, expiration, save recovery, boss interruption, chain and hidden room.');

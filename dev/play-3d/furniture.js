@@ -209,6 +209,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   }
   function contact(kind,x,z,r,fromX=x,fromZ=z){
     if(!ready(kind))return;
+    room.fallout?.contact(x,z,r,fromX,fromZ);
     room.incidents?.contact(x,z,r,fromX,fromZ);room.living?.contact(x,z,r,fromX,fromZ);
     const area=fromX===x&&fromZ===z;
     let best=null,d2=Infinity;
@@ -272,7 +273,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       return;
     }
     f.back=run.seconds+(floorTest?(events?.enabled?24:9):BREAKABLES.regrowMs/1000);
-    sync(p,true);burst(p,kind);
+    sync(p,true);burst(p,kind);room.fallout?.salvage(p);
   }
   function maxHp(f){return f.kind==='chair'?1:deskHp;}
   function rebuild(){
