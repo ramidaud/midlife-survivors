@@ -19,7 +19,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     crowd.refreshArea(p.x-p.w/2,p.z-p.d/2,p.x+p.w/2,p.z+p.d/2);
   }
   function reset(data){
-    retire();
+    disband();retire();
     time=blackout=until=0;mode='';leader=null;
     crew.clear();wet.length=bursts.length=0;
     next=data?.next??(drill?4.15:32);nextTeam=drill?4.35:14;
@@ -151,6 +151,37 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     world.sound('signal',b.x,b.z,.86);
     return true;
   }
+  // A chief holds two clerks in a short line. Breaking the line denies
+  // cover. Interrupting the chief cancels both orders before they charge.
+  let formation=null;
+  function disband(b){
+    if(!formation||b&&formation.chief!==b)return;
+    for(const member of formation.guards){
+      if(crew.get(member)?.squad===formation)crew.delete(member);
+    }
+    formation=null;
+  }
+  function covered(b){
+    const f=formation;
+    return !!(f&&f.chief===b&&b.born===f.born&&f.guards.some(g=>{
+      const q=crew.get(g);
+      return q?.squad===f&&q.role==='guard'&&active(g)&&!held(g)&&
+        Math.hypot(g.x-b.x,g.z-b.z)<1.55&&world.visible(b.x,b.z,g.x,g.z);
+    }));
+  }
+  function form(b,left,right){
+    if(formation||!left||!right||held(left)||held(right)||crew.has(b)||crew.has(left)||crew.has(right)||
+       held(b)||distance(b)<1.8||distance(b)>5.5||bossFight()||run.hold||
+       room.director?.warning||run.doors.speaking)return false;
+    if(!world.visible(b.x,b.z,hero.x,hero.z))return false;
+    const d=distance(b),dx=(hero.x-b.x)/d,dz=(hero.z-b.z)/d;
+    formation={chief:b,born:b.born,guards:[left,right],end:time+3.2};
+    for(const [i,g] of formation.guards.entries()){
+      const q=assign(g,'guard',i?1:-1);
+      Object.assign(q,{squad:formation,forwardX:dx,forwardZ:dz,end:time+1.04+i*.35});
+    }
+    return true;
+  }
   function team(){
     let runner=null,left=null,right=null,best=Infinity;
     for(const b of bills){
@@ -182,10 +213,29 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     if(!q)return;
     q.role='rest';q.dash=false;q.end=time+.62;q.speed=0;
   }
+  const brace={dx:0,dz:0,speed:0};
   function steer(b,dt){
     if(b.lead==='department')return room.living?.steer(b);
+    if(formation?.chief===b&&covered(b))return brace;
     const q=crew.get(b);
     if(!q||q.born!==b.born)return;
+    if(q.role==='guard'){
+      const lead=q.squad.chief;
+      if(held(b)||b.elite||b.lead||b.flee>room.personality.clock||!active(lead)||lead.born!==q.squad.born){
+        crew.delete(b);return;
+      }
+      if(time>=q.end){
+        crew.delete(b);
+        if(!wind(b))return;
+        const charge=crew.get(b);charge.squad=q.squad;
+        return charge;
+      }
+      const x=lead.x+.63*q.forwardX-q.side*.56*q.forwardZ;
+      const z=lead.z+.63*q.forwardZ+q.side*.56*q.forwardX;
+      if(!room.free(x,z,b.radius)||!world.visible(b.x,b.z,x,z)){crew.delete(b);return;}
+      q.dx=(x-b.x)*4;q.dz=(z-b.z)*4;q.speed=b.speed*1.68;
+      return q;
+    }
     if(q.role==='side'){
       const d=distance(b);
       if(time>=q.end||d<1.55){crew.delete(b);return;}
@@ -291,6 +341,11 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
   function tick(dt){
     time+=dt;blackout=Math.max(0,blackout-dt);scenery();
     if(time>until)mode='';
+    if(formation){
+      const {chief,born,end}=formation;
+      if(!active(chief)||chief.born!==born||held(chief)||chief.elite||chief.lead||
+         bossFight()||time>=end||distance(chief)>7)disband();
+    }
     if(bossFight()){
       crew.clear();retire();next=Math.max(next,time+7);nextTeam=time+4;return;
     }
@@ -311,7 +366,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     art??=officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray});
     art.draw(time,blackout,leader);
   }
-  return {connect(w){world=w;},tick,steer,stop,reward,reset,save,contact,cooler,overlay,
+  return {connect(w){world=w;},tick,steer,stop,form,covered,disband,guarding:b=>crew.get(b)?.role==='guard',get formation(){return formation;},reward,reset,save,contact,cooler,overlay,
     seal(p){
       const inside=a=>Math.abs(a.x-p.x)<p.w/2+.65&&Math.abs(a.z-p.z)<p.d/2+.65;
       if(!props.includes(p)||inside(hero)||bills.some(inside))return;

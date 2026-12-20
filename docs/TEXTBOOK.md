@@ -2995,3 +2995,16 @@ The artwork can be shared even when five chairs turn and hit enemies independent
 | 0:15 | Roast Battle → Hostile Takeover | Snare and rising chimes |
 
 The band uses vertical layering. Each weapon pair adds an instrument on the next beat subdivision while the backing track keeps playing. You can hear how close you are to the payoff without looking away from the Chair. The times refer to the local comparison recording. Actual hits depend on having a target in sight.
+
+## 2026-12-20 · Hostile Workplace · 2.55.54 build 472 (Codex)
+
+### Timing a department trap
+
+An attack telegraph shows where a hit will land before it happens. The clerks drop their shields and mark their lanes in sequence, giving you time to step aside. Triggering the blinds during the formation breaks it up before the charge.
+
+| Department | Control | Effect |
+| --- | --- | --- |
+| Executive | Drop blinds | Break the shield line and knock enemies back |
+| IT | Surge rack | Arc electricity through nearby enemies |
+| HR | Call meeting | Freeze nearby staff for 2.5 seconds |
+| Accounting | Shred files | Damage the crowd and scatter paperwork |

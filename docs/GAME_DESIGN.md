@@ -1046,3 +1046,18 @@ Legendary equipment opens beside the player as attacks fire, with three simultan
 The Executive six-weapon rehearsal starts in the corner office. Standard and Double or Nothing share the real combat rules with 506 base rehearsal HP for the Chair and a faster fusion rotation. The moving stamps lead up to a simultaneous hit across the marked lanes. Step clear of the whole cross before it turns gold.
 
 With all six evolutions equipped, chain three different pairs with less than ten seconds of play between each. A repeat starts a new chain. The third deals 14 bonus damage to valid visible targets within 4.4 metres and tries one ordinary evolved chair contact. Office Band adds syncopated hats, kick and buzz, then a short snare and chime phrase. The backing track stays on its bar clock. Reduced motion suppresses the new camera zoom, moving city and flying pay slips.
+
+## 2026-12-20 · Hostile Workplace · 2.55.54 build 472 (Codex)
+
+Two clerks can cover one chief starting at age 44 or in rehearsal. Cover reduces direct weapon damage to 40% rounded up. The guards lower their shields 0.35 seconds apart, signal their lanes and commit to them. Break cover by taking out the guards, interrupt the chief, or dodge sideways.
+
+| Department | Control | Effect |
+| --- | --- | --- |
+| Executive | Drop blinds | Break the shield line and knock enemies back |
+| IT | Surge rack | Arc electricity through nearby enemies |
+| HR | Call meeting | Freeze nearby staff for 2.5 seconds |
+| Accounting | Shred files | Damage the crowd and scatter paperwork |
+
+Tap the highlighted control or press E within 2.8 metres. Machines strike after 0.54 seconds, affect enemies in sight within 4.35 metres and recharge after 22 seconds in regular play or 9 in rehearsal. Executive also has a vault control outside the corner office.
+
+Every chosen legendary mutation adds an automatic special. One eligible weapon takes a turn every 5.6 seconds in a normal shift or every 1.62 seconds in the rehearsal. Targets must be visible and in range. Open the pause kit for each special's name and effect. The active slot highlights during the move. Boss contracts use extra health only in rehearsal to leave room for the full rotation.

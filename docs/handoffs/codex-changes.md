@@ -1390,3 +1390,11 @@ Local branch codex/executive-makeover, based on e7bf527d. No deployment. Use dev
 The independent 3D page loads delivery.js and executive.js. The 2D page and loader only advance their build markers. Dressing uses existing kit footprints and a shared skyline. Chaos persists pair flags and the next deadline, with no transient wave replay. The phone fallback drops tilt and caps the drawing buffer at 520k pixels after four consecutive slow samples. A context loss keeps its tighter limit.
 
 29 suites passed. Checked the moving desktop fight with stereo sound, touch-sized Chrome at 390 × 844 and 3× scale, five simultaneous chairs, all six weapon triggers, all three band layers, Retry, a temporary HTTP 503, forced slow frames, a WebGL outage and a forced test renderer exit with contract recovery. Hardware Safari stability and long-run balance still need testing.
+
+## 2026-12-20 · Hostile Workplace · 2.55.54 build 472 (Codex)
+
+Local codex/hostile-workplace based on published 014657c3. Play dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&wing=exec&v=472 and pick Double or Nothing. Tap Drop blinds or use E. The contract links to the other departments. The clip is stored outside Git and studio.
+
+The 3D entry loads specials.js and specials-art.js. Weapons use their normal hit rules, the machine controls share the existing action input and the art reuses instanced batches. Chaos saves the rotation, clock and machine cooldowns. No pending strikes, formations or GPU data persist. Touch release, blur and orientation changes clear the stick. Phone limits expensive fragments under load. The 2D entry only advances build markers.
+
+30 Node suites passed, including all 13 specials and the two charge lanes. Desktop Chrome ran the six weapon rehearsal and the ordinary accelerated retirement test. Phone-sized Chrome exercised all four machines and checked button placement. Five consecutive Executive fights in one tab had running audio and zero WebGL context losses. Renderer counts stabilized at 84 geometries, 67 textures and 88 programs over the last three fights. These counters do not measure total device memory. Physical iPhone and full-length shift testing remain open.

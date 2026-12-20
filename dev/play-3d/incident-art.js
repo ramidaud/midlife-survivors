@@ -121,7 +121,7 @@ function officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray}){
     if(blackout>0){c.globalAlpha=Math.min(1,blackout);c.fillStyle=litEdge;c.fillRect(0,0,w,h);c.globalAlpha=1;}
     let lines=0,danger=0;
     for(const [b,q] of crew){
-      if(b.dying||q.dash||q.role==='side'||q.role==='rest')continue;
+      if(b.dying||q.dash||q.role==='side'||q.role==='guard'||q.role==='rest')continue;
       const f=Math.min(1,(time-q.at)/(q.end-q.at));
       if(q.role==='fan'){
         for(const path of q.paths)lane(b,path.x,path.z,path.length,f,.22,hot);

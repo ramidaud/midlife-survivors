@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.53",
-  displayVersion: "V. 2.55.53",
+  version: "2.55.54",
+  displayVersion: "V. 2.55.54",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 471,
+  build: 472,
   changelog: [
+    {
+      ver: "V. 2.55.54", date: "Dec 20, 2026", title: "Hostile Workplace", where: "3D office",
+      teaser: "IT has a surge rack. Accounting has a shredder. Pick your fight.",
+      highlights: ["Break the audit line before the clerks charge.", "Turn four department machines against the crowd.", "Watch your legendary gear unleash a signature move."]
+    },
     {
       ver: "V. 2.55.53", date: "Dec 20, 2026", title: "Executive Makeover", where: "3D office",
       teaser: "The Chair has a corner office. You have six weapons.",

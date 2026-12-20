@@ -52,6 +52,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if (b.guard) damage=Math.max(1,Math.round(damage*b.guard)); // step 13: the Holiday Party's conga line soaks 3/4
     if (b.unbeatable) {if (b.wind) b.wind(damage,dx,dz); return;} // step 13: the Gold Watch can't be beaten; hits wind it back
     damage+=room.combos?.hit(b,kind,dx,dz)||0;
+    if(b.role==='chief'&&room.incidents?.covered?.(b))damage=Math.max(1,Math.ceil(damage*.4));
     if(b.elite)damage=room.chaos.mitigate(b,damage,kind);
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
     if (kind==='no' && b.hp>0 && !b.isBoss) {
@@ -220,5 +221,11 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     remote=h.remote ? .22 : 0; podcast=h.podcast ? .48 : 0;
     more.reset(); if (jokes) jokes.reset();
   }
+  const names={wordNo:'no',dadJoke:'joke',spreadsheet:'cell',podcast:'pod'};
+  const looks={casserole:'no',phones:'no',chair:'remote',replyAll:'no',ooo:'no',sticky:'no',thermo:'no'};
+  room.specials?.arm((b,key,amount,dx,dz)=>{
+    const kind=names[key]||key;
+    hit(b,kind,amount,dx,dz,looks[kind]||kind);
+  });
   return {tick,reset,absorb:more.absorb,draw:()=>{fx.draw(pool);more.draw();fx.end();}};
 };

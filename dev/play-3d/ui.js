@@ -126,7 +126,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     $('#remix').hidden=!legendary?.demo||!equipped.length;
     const choices=equipped.map(k=>{
       const i=(legendary.mods[k]-1)*2,row=legendary.catalog[k];
-      return '<li><span><b>'+row[i]+'</b> · '+row[i+1]+'</span></li>';
+      const special=room.specials&&OFFICE_SPECIALS[k];
+      return '<li><span><b>'+row[i]+'</b> · '+row[i+1]+
+        (special?'<br><b>'+special[0]+'</b> · '+special[1]:'')+'</span></li>';
     }).join('');
     $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'')+
       (choices?'<details><summary>Legendary mutations</summary><ul>'+choices+'</ul></details>':'')+
@@ -463,7 +465,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     $('#contractpick [data-risk="1"] small').textContent=quote(20)+' coins · 35% tougher · '+h.bonus+' this shift';
     const tour=$('#tour');tour.hidden=!room.living.demo;
     if(!tour.hidden)tour.innerHTML=OFFICE_HEADS.filter(x=>x!==h).map(x=>
-      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=471">'+x.dept+'</a>').join('');
+      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=472">'+x.dept+'</a>').join('');
     show('contractpick');
   }
   function department(){
