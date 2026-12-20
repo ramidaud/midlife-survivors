@@ -138,6 +138,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     world.sound(p.rack?'shatter':'topple',p.x,p.z);
     if(!prefs.motion)power.pulse(p.x,p.z,2,.34,p.rack?'blue':'orange',.75);
     if(p.rack){
+      room.personality?.scare(p,4);
       for(const b of bills)if(world.usable(b)&&dist(b,p)<2.6&&clear(p,b))world.strike(b,5,p.x,p.z,2);
       if(chain)for(const q of racks)if(!q.open&&dist(q,p)<2.55)q.drop=clock+.24;
     }
@@ -181,6 +182,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     }
     const before=run.ledger.total;
     run.ledger.collect(risk?20:10,run.age);
+    room.personality?.win(def,run.ledger.total-before,risk);
     note('+'+(run.ledger.total-before)+' coins · '+(risk?def.perk:def.name+' down'),3.6);
     if(index===0||index===3)for(const g of room.gates)if(g.toDistrict==='closet')room.openGate(g.id);
     const gate=room.gates.find(g=>g.breach&&!g.open&&g.id.includes(['executive','conference','wellness','executive'][index]));

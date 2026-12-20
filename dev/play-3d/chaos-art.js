@@ -207,6 +207,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     }
   }
   const living=room.living&&livingOfficeArt({room,hero,prefs,book,chip,bright,pool,put,ring,near});
+  const staff=room.personality&&createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put,ring});
   function draw(now,m,p,label,message,gamepad){
     clock=now;job=m;chosen=p;
     const t=prefs.motion?0:now;
@@ -222,7 +223,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     }
     card.hidden=!m&&!head;
     button.hidden=!p;
-    if(p)write(button,(gamepad?'A  ·  ':document.body.classList.contains('touch')?'':'E  ·  ')+label);
+    if(p)write(button,(gamepad?(room.psPad?'×  ·  ':'A  ·  '):document.body.classList.contains('touch')?'':'E  ·  ')+label);
     toast.hidden=!message||!!room.director?.alert;
     if(message)write(toast,message);
     if(m&&near(m))objective(m,t);
@@ -240,7 +241,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     for(const q of stations)if(near(q))machine(q,t);
     for(const q of pools)if(near(q))water(q,t);
     for(const q of waves)if(near(q))surge(q,t);
-    living?.draw(room.living,t);
+    living?.draw(room.living,t);staff?.draw();
     if(room.paths)departmentArt(room.paths,t);
     if(room.director)emergency(room.director,t);
     for(const mesh of batches){

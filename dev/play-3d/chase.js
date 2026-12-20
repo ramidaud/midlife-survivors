@@ -191,7 +191,7 @@ window.createInternRun=async function({staff,scene,camera,room,hero,run,bosses,e
   }
   function say(text){run.router.story(runner.person.name.toUpperCase(),text,run.seconds);}
   function end(result){
-    const r=runner.person;release();state='idle';root.visible=false;hero.internTagOn=false;
+    const before=hero.hp,r=runner.person;release();state='idle';root.visible=false;hero.internTagOn=false;
     if(result==='caught'){
       hero.hp=Math.min(hero.maxHp,hero.hp+Math.max(C.healMin,Math.floor(hero.maxHp*C.healFrac)));
       hits=C.shieldHits;until=run.seconds+C.shieldMs/1000;
@@ -200,7 +200,8 @@ window.createInternRun=async function({staff,scene,camera,room,hero,run,bosses,e
       const kind=pick(bag),t=C.treats[kind];
       toss(kind);
       effects.ding();achieve&&achieve('internCaught',{});
-      run.router.story(t.name+' · '+r.name.toUpperCase(),'"'+pick(r.lines)+'" Shield up! Grab the treat.',run.seconds);
+      if(room.personality)room.personality.caught(r.name,hero.hp-before,hits,t.name);
+      else run.router.story(t.name+' · '+r.name.toUpperCase(),'"'+pick(r.lines)+'" Shield up! Grab the treat.',run.seconds);
     }else if(result==='boss'){
       run.router.story(r.name.toUpperCase(),pick(INTERNS.fleeLines),run.seconds);
     }else run.router.story(r.name.toUpperCase(),pick(C.escapeLines),run.seconds);
@@ -241,6 +242,7 @@ window.createInternRun=async function({staff,scene,camera,room,hero,run,bosses,e
     const q=ndc(p.x,p.z),offScreen=Math.abs(q.x)>.92||Math.abs(q.y)>.92;
     if(dist>C.slowAfterPx/px||offScreen){speed*=C.slowMult;if(!taunted){taunted=true;say(pick(C.tauntLines));}}else taunted=false;
     pulse+=dt;ring.scale.setScalar(1+Math.sin(pulse*7)*.12);ring.material.opacity=.7+Math.sin(pulse*7)*.25;
+    if(room.personality&&!offScreen&&dist<2.8&&run.seconds-startedAt<6)speed*=1.16;
     flee(dt,speed);
     runner.mixer.update(dt*speed*.48);
   }

@@ -300,7 +300,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   const review=off?null:reviewStage({room,hero,getQuality,effects,crowd});
   const timepiece=off?null:watchStage({room,hero,getQuality,effects});
   const conference=off?null:conferenceStage({room,hero,load,params});
-  const rehearsal=off?null:partyStage({room,hero,loader,getQuality,load,crowd,effects});
+  const rehearsal=off&&params.get('soundcheck')!=='personality'?null:partyStage({room,hero,loader,getQuality,load,crowd,effects});
   const bullpen=off?null:bullpenStage({room,hero,loader,getQuality,load,crowd,effects});
   const planning=off?null:planningRoom({room,hero,load,params});
   const stages={performanceReview:review,newBoss:bullpen,holidayParty:rehearsal,
@@ -532,6 +532,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   // Called by play.js when the boss's slot is recycled (its defeat finished).
   function finish(b) {
     if (!boss || boss.b!==b) return;
+    if(!showcase)room.personality?.notice('BOSS CLEARED  /  '+boss.D.name,'Gift card earned. Your upgrades are ready.','reward',5,3.5);
     beaten.push(boss.kind);room.director?.end();
     if (!showcase&&boss.D.attack.drop) loot.spawn(boss.D.attack.drop,b.x+.7,b.z-.7);
     if(showcase)b.bonusPaid=true;

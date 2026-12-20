@@ -2971,3 +2971,15 @@ On a simulated 390 × 844 phone screen at 3× density, the game can fill the sam
 | Shadow map | 2048 × 2048 | 1024 × 1024 |
 
 Multiply width by height. The main frame uses about 44% fewer pixels and the shadow map uses 75% fewer. A crash can also come from other sources, so test whether a shift survives interruption independently of measuring graphics work.
+
+## 2026-12-20 · The Personality Pass · 2.55.52 build 470 (Codex)
+
+### One seat, five trajectories
+
+| Part of the volley | Count |
+| --- | --- |
+| Shared seat model per quality setting | 1 |
+| Active Motor Pool projectiles | Up to 5 per volley |
+| Extra chair draw batches | 1 |
+
+The artwork can be shared even when five chairs turn and hit enemies independently. The regular combat loop handles hits and damage. Only the drawing step uses the shared batch.

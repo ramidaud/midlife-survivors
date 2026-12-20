@@ -43,10 +43,35 @@ window.fistPump = function(root) {
     bone.quaternion.copy(pq.invert().multiply(wq));
     bone.updateMatrixWorld(true);
   }
-  return w => {
-    if (w <= .001) return;
+  const thigh=find(/RightUpLeg$/),shin=find(/RightLeg$/),foot=find(/RightFoot$/);
+  const elbow=find(/LeftForeArm$/),wrist=find(/LeftHand$/),front=new T.Vector3();
+  return (w,who,face,slam=0) => {
+    if (w <= .001 && !slam) return;
+    front.set(Math.sin(face),0,Math.cos(face));
+    if(slam){
+      aim(arm,fore,dir.copy(front).setY(-.29).normalize(),slam);
+      aim(fore,hand,dir.copy(front).setY(.22).normalize(),slam);
+      return;
+    }
     arm.getWorldPosition(a); left.getWorldPosition(b);
     out.subVectors(a, b); out.y = 0; out.normalize(); // the hero's right-hand side
+    if(who==='officeWorker'&&thigh&&shin&&foot){
+      // Knee leads, heel follows through, then fold back down to the clip.
+      aim(thigh,shin,dir.copy(front).addScaledVector(out,.28).setY(.36).normalize(),Math.min(1,w*1.3));
+      aim(shin,foot,dir.copy(front).addScaledVector(out,.19).normalize(),w*w);
+    }
+    if(elbow&&wrist&&who!=='officeWorker'){
+      const v=who==='photographer'?.9:who==='gradStudent'?.08:-.33;
+      aim(left,elbow,dir.copy(out).negate().setY(v).normalize(),w);
+      aim(elbow,wrist,dir.copy(out).negate().setY(v*2).normalize(),w);
+      if(who==='gradStudent'){
+        aim(arm,fore,out,w);aim(fore,hand,out,w);return;
+      }
+      if(who==='coldWarCowboy'){
+        aim(arm,fore,dir.copy(front).setY(.4).normalize(),w);
+        aim(fore,hand,dir.copy(front).setY(.03).normalize(),w);return;
+      }
+    }
     aim(arm, fore, dir.set(0, 1, 0).multiplyScalar(.93).addScaledVector(out, .3).normalize(), w);
     aim(fore, hand, dir.set(0, 1, 0).multiplyScalar(.97).addScaledVector(out, .1).normalize(), w);
   };
@@ -76,10 +101,10 @@ window.createHeroRig = function(scene) {
     tick(hero, dt, celebrating, cameraLift=1) {
       const out = inner.tick(hero, dt, celebrating, cameraLift);
       if(!celebrating&&!hero.showOff&&!/^Show|Level/.test(inner.pose))this.plant();
-      if (fist.jump > 0 || fist.pump > 0) {
+      if (fist.jump > 0 || fist.pump > 0 || hero.slam>0) {
         if (!fits.has(inner.root)) fits.set(inner.root, fistPump(inner.root));
         inner.root.position.y += fist.jump;
-        fits.get(inner.root)(fist.pump);
+        fits.get(inner.root)(fist.pump,hero.who,hero.face,hero.slam||0);
         inner.after?.(hero); // the mug follows the raised hand
       }
       return out;
@@ -194,7 +219,7 @@ window.createMeshyHero = function(game, mugSource, slug) {
   };
   actions.Hurt.setLoop(T.LoopOnce, 1);
   actions['Level-up'].setLoop(T.LoopOnce, 1);
-  for (const [name, speed] of [['Jog', 1], ['Sprint', 1.22]]) {
+  for (const [name, speed] of [['Jog', 1.12], ['Sprint', 1.38]]) {
     const c = clip('Running').clone(); c.name = name;
     actions[name] = mixer.clipAction(c); actions[name].timeScale = speed;
   }
@@ -242,8 +267,8 @@ window.createMeshyHero = function(game, mugSource, slug) {
     root.rotation.y = hero.face;
     // Errands and wall pounding: lean into the work on a beat until hero task clips exist.
     taskTime = hero.task ? taskTime + dt : 0;
-    const lean = !hero.task || hero.walking ? 0 : hero.task === 'pound' ?
-      .06 + .2 * Math.max(0, Math.sin(taskTime * 3.2 * 2 * Math.PI)) ** 2 :
+    const lean = hero.slam>0 ? .31*hero.slam : !hero.task || hero.walking ? (current==='Sprint'?.16:current==='Jog'?.065:0) : hero.task === 'pound' ?
+      -.09 * Math.sin(taskTime * 1.6 * Math.PI) ** 2 :
       .1 + .05 * Math.sin(taskTime * 1.6 * 2 * Math.PI);
     tilt += (lean - tilt) * Math.min(1, dt * 18);
     root.rotation.x = tilt;

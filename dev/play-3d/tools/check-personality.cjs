@@ -1,0 +1,43 @@
+// Exercise the actual crowd, message priorities and save boundary with a small HUD.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const cues=[],strip={dataset:{},children:[{},{},{}],firstElementChild:{style:{setProperty(){}}}};
+global.window=global;
+global.PLAY={music:{accent:id=>cues.push(id)}};
+global.document={querySelector:id=>id==='#dispatch'?strip:{querySelector:()=>({})}};
+global.OFFICE={bosses:{performanceReview:{name:'Review'}}};
+vm.runInThisContext(fs.readFileSync(require.resolve('../personality.js'),'utf8'));
+const mods=Object.fromEntries(Object.keys(SHIFT_TOOLS).map(k=>[k,1]));
+const hero={x:0,z:0,who:'officeWorker'},run={age:45,seconds:1,paid:0};
+const room={free:()=>true,living:{},director:{},legendary:{mods,owned:()=>Object.keys(mods)}};
+const bills=Array.from({length:3},(_,i)=>({x:2,z:i*.5,kind:'bill',hp:4,radius:.22,size:1,speed:80,flee:0,call:0,order:0}));
+const make=(demo,motion=false)=>createPersonality({hero,room,run,bills,prefs:{motion},demo});
+const p=make(false);
+for(const b of bills)p.hire(b);
+const [a,b,c]=bills;
+assert.ok(a.hp>4&&a.size>1&&b.size<1);
+p.tick(.1);assert.equal(c.flank,-b.flank);
+assert.ok(p.steer(b,1,0).dz<0&&p.steer(c,1,0).dz>0);
+p.paid(a,'joke');a.dying=true;
+assert.equal(p.save().scares,2);
+assert.equal(p.steer(b,1,0).dz,1);
+p.tick(1.6);assert.ok(!p.steer(b,1,0));
+p.incoming('performanceReview');assert.equal(strip.dataset.type,'boss');
+p.caught('TJ',1,3,'Lunch');p.notice('IT','Unimportant');
+assert.equal(strip.dataset.type,'reward');assert.match(strip.children[2].textContent,/3 shield hits/);
+for(const key of Object.keys(mods)){p.fire(key);assert.equal(p.bits[0].key,key);p.tick(.7);}
+for(const key of Object.keys(mods))p.fire(key);
+assert.equal(p.bits.length,3);
+const snapshot=JSON.parse(JSON.stringify(p.save()));
+p.reset(snapshot);assert.equal(p.bits.length,0);
+assert.match(p.report()[1],/Pun Storm/);assert.equal(p.save().catches,1);
+p.win({name:'Test',bonus:'Power'},10,true);p.tick(2);assert.equal(p.closing,false);
+for(const calm of [false,true]){
+  const r=make(true,calm);
+  r.paid({isBoss:true,kind:'performanceReview',x:0,z:0},'coffee');
+  assert.equal(r.scale(.3)<1,!calm);
+  r.win({name:'Test'},10,false);r.tick(2);assert.ok(r.closing);
+  assert.ok(!r.close(.3));assert.ok(r.close(3.1));
+  r.reset();assert.ok(!r.closing);assert.equal(r.save().boss,0);
+}
+assert.equal(cues.filter(id=>id==='retire').length,2);
+console.log('Staff tactics, 13 gear triggers, checkpoint report, rewards and finale passed.');

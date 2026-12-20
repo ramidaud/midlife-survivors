@@ -72,9 +72,9 @@ function titleMenu(app, stage, prefs) {
       <p class="note-tag">${esc(shortVer(n.ver))} · ${esc((n.date||'').replace(/, \d{4}$/,'').toUpperCase())}${n.where?' · '+esc(n.where.toUpperCase()):''}</p>
       <p class="note-head">${esc(n.teaser||'')}</p>
       <ul>${(n.highlights||[]).map(h=>'<li>'+esc(h)+'</li>').join('')}</ul></div>`).join('')],
-    restart:()=>['HR','Start over?',`<p>Your shift at ${Math.floor(saved.run.age)} will be lost.</p>
-      <div class="actions"><button class="btn secondary" id="replace-shift">START OVER</button>
-      <button class="btn primary" id="keep-shift">KEEP IT</button></div>`],
+    restart:()=>['HR','Choose a shift',`<p>Starting a new run replaces your save at age ${Math.floor(saved.run.age)}.</p>
+      <div class="actions"><button class="btn secondary" id="replace-shift">Start New Run</button>
+      <button class="btn primary" id="keep-shift">Continue Last Game</button></div>`],
     preview:()=>['HR','Still on the way in','This employee is still badging in. Check your connection, then try again.']
   };
   function open(id,from){
@@ -151,12 +151,12 @@ function titleMenu(app, stage, prefs) {
     else if(b.dataset.sheet)open(b.dataset.sheet,b);
     else if(b.dataset.replay){close();stage.replay(b.dataset.replay);} // Floor 40 rotation
     else if(b.id==='replay'){close();stage.replay();}
-    else if(b.id==='continue'&&saved){
+    else if((b.id==='continue'||b.id==='keep-shift')&&saved){
+      if(b.id==='keep-shift')close();
       // Resume with the hero who worked the shift (older saves: The 9-to-5er).
       const who=Math.max(0,HEROES_3D.findIndex(h=>h.id===saved.hero.who));
       pick(who-employee).then(ok=>ok?stage.punch(saved):open('preview',b));
     }
-    else if(b.id==='keep-shift')close();
     else if(b.id==='replace-shift'){close();stage.punch();}
     else if(b.matches('.arrow'))pick(b.matches('.prev')?-1:1);
     else if(b===punch)!stage.ready(employee)?open('preview',b):saved?open('restart',b):stage.punch();

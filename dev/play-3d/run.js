@@ -34,6 +34,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   }
   function init(b,kind) {
     if (room.reactions) room.reactions.reset(b);
+    b.role='';b.call=b.flag=b.order=b.flee=b.press=0;
     b.kind=kind; b.reboot=0; b.isBoss=false; b.offscreen=false;
     const stats=OFFICE[kind], years=age-40;
     b.fee=kind==='lateFee';
@@ -105,6 +106,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       }
       if (b.x<bounds.x0 || b.x>bounds.x1 || b.z<bounds.z0 || b.z>bounds.z1 || !crowd.reachable(b,radius)) continue;
       spawn(b,kind);
+      if(!visible)room.personality?.hire(b);
       b.face=Math.atan2(hero.x-b.x,hero.z-b.z);
       bills.push(b); return b;
     }
@@ -249,7 +251,8 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       if (b.kind==='snackAttack') slowUntil=seconds+OFFICE.snackAttack.slowDurationMs/1000;
       return (b.attackDamage??OFFICE[b.kind].damage)+Math.round(curve(I.hitDamageByAge)); // step 13: a boss attack names its own damage
     },
-    pay(b){
+    pay(b,kind){
+      room.personality?.paid(b,kind);
       if(b.elite)room.chaos?.paid(b);
       if(b.lead==='department')room.living?.reward(b);
       else if(b.lead)room.incidents?.reward(b);

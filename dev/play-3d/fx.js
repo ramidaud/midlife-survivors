@@ -231,8 +231,8 @@ window.createWeaponFX=function(room,rig,h,effects) {
         cell(p.x,y,p.z,.16*Math.sin(t*5+i),.24*Math.cos(t*6+i),size,size);
         sprite(chip,p.x-p.dz*.24,y,p.z+p.dx*.24,.13,3*t,.63);
       } else if (k==='remote') {
-        const size=h.smartTv?1.04:.85;
-        remote(p.x,y,p.z,14*t,.37*Math.sin(8*t),size,size);
+        const size=h.smartTv?1.34:1.04;
+        remote(p.x,y,p.z,calm?0:(p.back?-1:1)*t*7,.22*Math.sin(8*t),size,size);
         const d=p.back?1:-1;
         if(!calm)light(4,p.x+d*p.dx*.48,y,p.z+d*p.dz*.48,1.13,.36,a+(p.back?Math.PI:0),t,.94,false,1);
       } else if (k==='pod') {

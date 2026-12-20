@@ -7,12 +7,13 @@
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
-    ['office','field','support','combos','drill','chaos','overtime','paths','living'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+    ['office','field','support','combos','drill','chaos','overtime','paths','living','personality'].includes(params.get('soundcheck'))&&params.get('soundcheck');
   const showcase=soundcheck&&params.get('finales')==='1';
   const comboTest=soundcheck==='combos'&&!showcase;
   const drill=soundcheck==='drill'&&!showcase;
   const overtimeTest=soundcheck==='overtime'&&!showcase;
-  const livingTest=soundcheck==='living'&&!showcase;
+  const personalityTest=soundcheck==='personality'&&!showcase;
+  const livingTest=(soundcheck==='living'||personalityTest)&&!showcase;
   const wing=Math.max(0,OFFICE_HEADS.findIndex(h=>h.id===params.get('wing')));
   const pathsTest=(soundcheck==='paths'||livingTest)&&!showcase;
   const chaosTest=soundcheck==='chaos'&&!showcase;
@@ -592,6 +593,7 @@
   const scriptedStart=['give','gift','loot','power','drink','boss'].some(key=>params.has(key));
   if(room.director&&(pathsTest||(!soundcheck&&!scriptedStart))){
     room.living=effects.living=createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bosses,demo:livingTest,wing});
+    if(!soundcheck||personalityTest)room.personality=effects.personality=createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo:personalityTest});
     if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
@@ -627,6 +629,7 @@
   // r128 sizes lazy color buffers from the current draw count, initially zero.
   stones.instanceColor=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(T.DynamicDrawUsage);
   const dummy=new T.Object3D();
+  const amber=room.col(0xffab40),violet=room.col(0xd995ff);
   const glint=new T.Color(4,4,4),blue=room.col(gem.color);
   // Share the gem draw. Use white material so instance colors can also produce gold.
   const gold=room.col(OFFICE.coin.color);
@@ -647,8 +650,8 @@
       dummy.position.set(g.x,(g.lift||0)+.21+.035*Math.sin(elapsed*5+i)+jump*.48,g.z);
       dummy.rotation.set(0,elapsed*2+i,0);
       if(g.coin)dummy.scale.set(1.3,1.3,.42);else dummy.scale.set(1,1.4,1);
-      dummy.scale.multiplyScalar(1+.65*jump);
-      stones.setColorAt(visible,g.age<mix.flash ? glint : g.coin ? gold : blue);
+      dummy.scale.multiplyScalar((1+.65*jump)*(g.coin?1:g.value>=gem.xp*5?1.6:g.value>=gem.xp*3?1.32:1));
+      stones.setColorAt(visible,g.age<mix.flash ? glint : g.coin ? gold : g.value>=gem.xp*5?amber:g.value>=gem.xp*3?violet:blue);
       dummy.updateMatrix();stones.setMatrixAt(visible++,dummy.matrix);
     }
     stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
@@ -688,7 +691,8 @@
       if(b.kind==='spamCall')extras.disconnected(b);
       if (b.isBoss) bosses.finish(b); else effects.finish(b,popped);
       if(!test&&!preview)hero.kills.push(hero.clock); // show-off kill count
-      drop(b,dt,0,0);
+      const value=room.personality?(b.isBoss||b.lead||b.elite?5:b.role==='chief'?3:1):1;
+      drop(b,dt,0,0,gem.xp*value);
       if(!test&&!preview){
         loot.drop(b);
         if(b.kind==='officeGossip'){
@@ -777,6 +781,7 @@
   const walls=room.gates.filter(g=>g.breach);
   let pounding=false, poundBeat=0;
   function breaches(dt) {
+    hero.slam=Math.max(0,(hero.slam||0)-dt*4.6);
     pounding=false;
     for (const g of walls) {
       if (!g.open) {
@@ -788,11 +793,12 @@
             if((wx-hero.x)*hero.pushX+(wz-hero.z)*hero.pushZ<=0)continue;
             hero.face=Math.atan2(wx-hero.x,wz-hero.z);
             if(hero.task!=='pound')poundBeat=.6; // Task-Pound lands its knock 40% into a 0.625 s loop
-            hero.task='pound'; pounding=true; hero.poundGap=Math.hypot(dx,dz); // artie.js stands him a fist from the face
+            hero.walking=false;hero.task='pound'; pounding=true; hero.poundGap=Math.hypot(dx,dz); // artie.js stands him a fist from the face
             if((poundBeat+=dt/.625)>=1){
               // Each knock lands as one hit (same damage per second as the old steady shove),
               // so the panel jolts on the beat instead of buzzing.
               poundBeat-=1;
+              hero.slam=1;
               g._knockSide=Math.sign(g.z-hero.z)||1;
               room.damageBreach(g,OFFICE_BREACHES.shove*.625);
               for(let i=0;i<6;i++)bits.emit('dust',wx+(Math.random()-.5)*.3,.9+Math.random()*.5,wz+(Math.random()-.5)*.3,
@@ -912,7 +918,17 @@
     });
   }
   let clockingOut=false;
+  function signOff(dt){
+    const p=room.personality;
+    if(!p){showChoices(true);return;}
+    if(!p.scene){weapons.reset();hero.walking=false;hero.task=null;hero.face=-Math.PI/4;rig.play('Level-up');}
+    const done=p.close(dt);
+    ui.push(Math.min(1,p.elapsed/1.5));rig.tick(hero,dt,true);
+    effects.tick(dt);bits.tick(dt);
+    if(done)showChoices(true);
+  }
   function simulate(dt,activeSeconds,moveDt=dt) {
+    if(room.personality?.closing){signOff(dt);return;}
     if (preview) {
       elapsed+=dt;
       if (trialTime>=0) {
@@ -947,12 +963,12 @@
       // the hands stop so the victory tableau has no frozen projectiles.
       if(!clockingOut){clockingOut=true;weapons.reset();}
       effects.tick(dt);
-      if(!bosses.clockOut(dt))showChoices(true);
+      if(!bosses.clockOut(dt))signOff(dt);
       return;
     }
     loot.tick(activeSeconds);
     if(!ui.running)return;
-    cart?.tick(dt);interns.tick(dt);lounge.tick(dt);tickTreat(hero,dt);extras.tick(dt);crowd.chase(dt); bosses.tick(dt); effects.encore.tick(); combat(dt);
+    cart?.tick(dt);interns.tick(dt);lounge.tick(dt);tickTreat(hero,dt);extras.tick(dt);room.personality?.tick(dt);crowd.chase(dt); bosses.tick(dt); effects.encore.tick(); combat(dt);
     // In the mixed stress test replace dashes that leave the camera, so
     // offscreen phones cannot quietly thin out the benchmark.
     if (stressPhones) {
@@ -974,11 +990,11 @@
   }
   function draw() {
     window.PLAY?.rehearsal?.frame();
-    crowd.draw(D.titleCast||bills);drawLoot();bits.draw();power.setAura(ui.running&&!preview&&!D.titleCamera&&celebration<=0);power.draw(); // Step 8
+    crowd.draw(D.titleCast||(room.personality?.scene?[]:bills));drawLoot();bits.draw();power.setAura(ui.running&&!preview&&!D.titleCamera&&celebration<=0);power.draw(); // Step 8
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}
     if(!title.drawPortrait())look.render(D.blank?empty:scene,hero,D); // Diorama
-    room.incidents?.overlay(ui.running&&!D.titleCamera&&!D.blank);
+    room.incidents?.overlay(ui.running&&!room.personality?.scene&&!D.titleCamera&&!D.blank);
     if(soundcheck)room.reactions?.drawPreview();
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.
@@ -1107,7 +1123,7 @@
       if(active)tickCoworkers?.(dt,hero);
       // Power-up slow motion runs the whole world's clock slower for a moment.
       if (active) {
-        const pace=power.scale()*bosses.scale();
+        const pace=power.scale()*bosses.scale()*(room.personality?.scale(dt)??1);
         const k=pace*(room.combos?.frame(dt,pace)??1);
         power.tick(dt,hero);
         simulate(dt*k,ms/1000*k,dt*pace);

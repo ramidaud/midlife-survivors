@@ -1,0 +1,176 @@
+// Short-lived reactions live on the existing crowd slots. Only shift totals
+// cross a checkpoint. No renderer or audio objects go into the save.
+const SHIFT_TOOLS={
+  coffee:['Cold Brew',0x66e4ff],chair:['Executive Swivel',0xffb650],replyAll:['Company-Wide Memo',0x84ffbc],
+  casserole:['Potluck',0xff7751],thermo:['Polar Vortex',0xa5caff],dadJoke:['Pun Storm',0xff96cb],
+  remote:['Smart TV',0xff8065],podcast:['Binge Mode',0xbda4ff],spreadsheet:['Pivot Table',0x86e7c4],
+  wordNo:['Boundaries',0xff6e64],phones:['Do Not Disturb',0xac96ff],ooo:['Out of Office',0x61eac0],sticky:['Post-it Wall',0xffdc69]
+};
+const toolKey=k=>({joke:'dadJoke',no:'wordNo',cell:'spreadsheet',pod:'podcast'})[k]||k;
+function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
+  const strip=document.querySelector('#dispatch'),film=document.querySelector('#signoff');
+  const bits=[],unit={},mods=room.legendary.mods;
+  const tone=id=>window.PLAY?.music?.accent?.(id);
+  const employee=()=>({officeWorker:'Artie',photographer:'Coach',gradStudent:'Grad Student',coldWarCowboy:'Ben'})[hero.who]||'Employee';
+  let target=null,stats,until,priority,slow,finish,showAt,pack,shout,scene,clock,quiet;
+  function reset(data){
+    stats={hits:{},boss:0,catches:0,scares:0,heavy:0,lastBoss:'',mail:0,...data};
+    bits.length=0;until=priority=slow=finish=pack=clock=0;
+    shout=quiet=-10;scene=false;showAt=Infinity;target=null;
+    strip.hidden=film.hidden=true;
+  }
+  reset();
+  function notice(label,line,kind='mail',rank=1,length=2.55){
+    if(clock<until&&rank<priority)return;
+    until=clock+length;priority=rank;strip.dataset.type=kind;
+    strip.children[1].textContent=label;strip.children[2].textContent=line;
+    strip.hidden=false;
+    if(kind!=='win')tone(kind==='boss'?'pa':kind);
+  }
+  // Heavy auditors anchor pairs of quick clerks. New-hire softness still applies.
+  function hire(b,role){
+    if(b.kind!=='bill'||b.isBoss||b.lead||b.elite)return;
+    if(!role&&hero.newHire&&run.age<OFFICE.bill.newHire.billHpUntilAge)return;
+    const r=role||(++pack%7===1?'chief':pack%7<4&&pack%7>1?'clerk':'');
+    b.role=r;
+    if(!r)return;
+    const heavy=r==='chief',size=heavy?1.32:.84;
+    if(!room.free(b.x,b.z,b.radius*size)){b.role='';return;}
+    b.size*=size;b.radius*=size;b.speed=b.stride=b.speed*(heavy?.79:1.09);
+    b.hp=heavy?Math.ceil(b.hp*1.7)+1:Math.max(1,Math.round(b.hp*.85));
+  }
+  function scare(p,r){
+    if(clock-shout<.46)return;
+    let n=0;
+    for(const b of bills){
+      if(b.isBoss||b.dying||b.lead||b.elite||b.kind!=='bill'||b===p||b.role==='chief')continue;
+      const x=b.x-p.x,z=b.z-p.z,d=Math.hypot(x,z);
+      if(d>r||d<.02)continue;
+      b.flee=clock+.58;b.panicX=x/d;b.panicZ=z/d;
+      if(++n===9)break;
+    }
+    if(n){stats.scares+=n;shout=clock;tone('panic');}
+  }
+  function steer(b,dx,dz){
+    if(b.isBoss||b.lead||b.elite||b.kind!=='bill')return;
+    if(b.flee>clock){
+      unit.dx=b.panicX;unit.dz=b.panicZ;unit.speed=b.speed*1.62;return unit;
+    }
+    if(room.director.warning&&b.press){unit.dx=dx;unit.dz=dz;unit.speed=b.speed*b.press;return unit;}
+    if(b.order>clock){
+      // Two clerks split to either side, then close at the same time.
+      const k=b.order-clock>.57?b.flank*.93:0;
+      unit.dx=dx-dz*k;unit.dz=dz+dx*k;unit.speed=b.speed*(k?.95:1.32);return unit;
+    }
+  }
+  function muster(b){
+    let count=0;
+    for(const other of bills){
+      if(other.role!=='clerk'||other.dying||other.lead||other.elite||other.isBoss||
+         other.order>clock||other.flee>clock||Math.hypot(other.x-b.x,other.z-b.z)>3.6)continue;
+      other.flank=count?1:-1;other.order=clock+1.35;
+      if(++count===2)break;
+    }
+    b.call=clock+3.8;
+    if(count){b.flag=clock+.56;if(clock-quiet>3){tone('order');quiet=clock;}}
+  }
+  function fire(key){
+    key=toolKey(key);
+    if(!mods[key]||!SHIFT_TOOLS[key]||scene)return;
+    const old=bits.find(p=>p.key===key);
+    if(old||bits.length>=3)return;
+    const slot=[-1,1,0].find(i=>!bits.some(p=>p.slot===i));
+    bits.push({key,at:clock,slot,mode:mods[key],ink:SHIFT_TOOLS[key][1]});
+  }
+  function paid(b,kind){
+    const k=toolKey(kind);
+    if(k&&SHIFT_TOOLS[k])stats.hits[k]=(stats.hits[k]||0)+1;
+    if(b.role==='chief'&&!b.lead&&!b.isBoss){stats.heavy++;scare(b,3.7);}
+    if(b.isBoss||b.lead==='department'){
+      const name=b.isBoss?OFFICE.bosses[b.kind]?.name:room.living.fight?.def.name;
+      stats.boss++;stats.lastBoss=name||'Management';
+      scare(b,6);slow=prefs.motion?0:.74;tone('win');
+      if(b.isBoss)notice('MANAGEMENT UPDATE',stats.lastBoss+' clocked out.','win',4,2.6);
+    }
+  }
+  function win(def,amount,risk){
+    notice(def.name+'  /  Cleared','+'+amount+' coins'+(risk?'   ·   '+def.bonus:'   ·   Shortcut unlocked'),'win',5,3.4);
+    if(demo)showAt=clock+1.85;
+  }
+  function caught(name,hp,hits,treat){
+    stats.catches++;
+    notice(name+'  /  Caught',(hp?'+'+hp+' HP   ·   ':'')+hits+' shield hits   ·   Grab '+treat,'reward',4,3.8);
+  }
+  // Stage positions are the waiting actors. Once a boss enters, the normal
+  // boss marker follows its actual location instead.
+  const stages={performanceReview:[4.9,-6.92],newBoss:[25.05,-5.2],holidayParty:[-21.7,2.17],
+    theReorg:[6.8,-25.10],allHands:[49.7,24.37],goldWatch:[49.66,-25.08]};
+  function incoming(kind){
+    target=stages[kind];
+    if(!target)return;
+    notice('UP NEXT  /  '+OFFICE.bosses[kind].name,'Follow the arrow toward the entrance.','boss',3,3);
+  }
+  function direct(){
+    if(!target||strip.dataset.type!=='boss'||strip.hidden)return;
+    if(!room.director.warning){strip.hidden=true;target=null;return;}
+    const x=target[0]-hero.x,z=target[1]-hero.z;
+    strip.firstElementChild.style.setProperty('--heading',Math.atan2((z-x)*.64,x+z)+'rad');
+    if(Math.hypot(x,z)<2)return;
+    for(const b of bills){
+      if(b.isBoss||b.dying||b.elite||b.lead||b.kind!=='bill')continue;
+      // The front eases off and the rear advances. Collision and escape lanes remain intact.
+      b.press=(b.x-hero.x)*x+(b.z-hero.z)*z>0?.78:1.16;
+    }
+  }
+  function tick(dt){
+    direct();
+    clock+=dt;
+    if(clock>=until)strip.hidden=true;
+    for(let i=bits.length-1;i>=0;i--)if(clock-bits[i].at>.62)bits.splice(i,1);
+    const f=room.living.fight;
+    if(f&&!f.staffed){
+      f.staffed=true;
+      const lines=['The password is still “password”.','This meeting could have been a trap.','Your receipts have been weaponized.','Please remain disposable.'];
+      notice('PA  /  '+f.def.dept,lines[f.index],'pa',2);
+      if(demo){
+        for(let i=0;i<6;i++){
+          const a=i*.58+1.6,b=spawnBill(true,'bill',hero.x+Math.cos(a)*3.34,hero.z+Math.sin(a)*3.34,.16);
+          if(b){hire(b,i%3?'clerk':'chief');b.hp+=i%3?7:20;}
+        }
+      }
+    }
+    for(const b of bills)if(b.role==='chief'&&!b.lead&&!b.elite&&!b.isBoss&&!b.dying&&b.call<=clock&&
+      Math.abs(b.x-hero.x)+Math.abs(b.z-hero.z)<9)muster(b);
+    if(f?.second&&!f.sent){
+      f.sent=true;
+      notice('REPLY ALL  /  '+f.def.dept,['Please stop unplugging the building.','The circle of trust is expanding.','Triplicate means three.','Your position has been eliminated.'][f.index],'mail',2);
+    }
+    if(!f&&clock>until&&!room.director.alert&&!run.hold&&run.seconds>15+stats.mail*36){
+      const mail=[['FACILITIES','The sprinklers work. So does electricity.'],['IT','Please return the mouse. It has a family.'],['PAYROLL','Overtime now counts as a hobby.'],['HR','The exit interview is mandatory. So is the exit.']];
+      if(stats.mail<mail.length){const [label,line]=mail[stats.mail++];notice('INBOX  /  '+label,line);}
+    }
+  }
+  function report(){
+    const k=Object.keys(stats.hits).sort((a,b)=>stats.hits[b]-stats.hits[a])[0];
+    const title=stats.boss?'Management material':stats.catches?'Intern wrangler':stats.heavy?'Debt collector':'On the payroll';
+    const top=k?(room.legendary.owned().includes(k)?SHIFT_TOOLS[k][0]:k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()))+' · '+stats.hits[k]+(stats.hits[k]===1?' finish':' finishes'):'Bills paid · '+run.paid;
+    return [employee()+'  /  '+title,top,
+      [stats.lastBoss&&stats.lastBoss+' down',stats.catches&&stats.catches+(stats.catches===1?' catch':' catches'),stats.scares&&stats.scares+(stats.scares===1?' panic reaction':' panic reactions')].filter(Boolean).join('   ·   ')||'Reached age '+Math.floor(run.age)];
+  }
+  function close(dt){
+    if(!scene){
+      scene=true;strip.hidden=true;bits.length=0;
+      const [,b]=report();
+      film.querySelector('small').textContent=demo?'RETIREMENT PREVIEW':'LAST DAY  /  AGE '+Math.floor(run.age);
+      film.querySelector('strong').textContent=employee()+' clocked out.';
+      film.querySelector('span').textContent=b;
+      film.hidden=false;tone('retire');
+    }
+    finish+=dt;
+    return finish>3.35;
+  }
+  return {demo,incoming,hire,steer,paid,scare,fire,win,caught,tick,notice,reset,close,report,bits,
+    save:()=>({...stats,hits:{...stats.hits}}),get clock(){return clock;},
+    get closing(){return scene||clock>=showAt;},get scene(){return scene;},get elapsed(){return finish;},
+    scale(dt){slow=Math.max(0,slow-dt);return slow?1-.72*Math.sin(Math.PI*slow/.74):1;}};
+}

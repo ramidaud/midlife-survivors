@@ -3407,3 +3407,11 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Reduced phone pixel counts, texture costs and decoded audio. Added graphics recovery and bounded checkpoint delays on slow frames.
 - Passed 27 Node suites and all four six-weapon encounters in Chrome. Tested a forced graphics interruption and an abrupt renderer crash separately. The reported iPhone exit remains undiagnosed.
 - Added docs/3D-GAMEPLAY-RECAP.md and recorded a stereo IT preview in the studio folder. Build 469 is local.
+
+## 2026-12-20 · The Personality Pass · 2.55.52 build 470 (Codex)
+
+- Added auditors and flanking clerks, short panic reactions and higher-value gems. Six equipped legendary weapons unfold when fired. Rolling Office Chair borrows the Holiday Party model.
+- Added PA and inbox messages, stronger intern catch feedback, boss approach direction, musical win cues, retirement confetti and a report that survives regular checkpoints.
+- Changed PTO poses, running, the wall strike, wooden barriers, calendar movement, remote visibility, controller prompts and the Continue dialog.
+- Verified all four rehearsals across Chrome desktop and phone profiles. Ran 28 Node suites, simulated controller inputs, graphics loss, browser renderer crash and an accelerated retirement.
+- Local build 470 only. The public release remains 469. No change to the 2D gameplay.

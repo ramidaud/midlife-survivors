@@ -62,7 +62,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       }
     }
     if (b.hp<=0) {
-      run.pay(b); effects.defeat(b,kind); b.kx=dx*2.2; b.kz=dz*2.2;
+      run.pay(b,kind); effects.defeat(b,kind); b.kx=dx*2.2; b.kz=dz*2.2;
     } else if (b.lead==='department')return;
     else if (kind==='joke' && !b.isBoss) {
       b.stagger=h.punStorm?.32:.24; b.staggerBorn=b.born;
@@ -86,7 +86,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     return null;
   }
   function pulse(kind,radius,damage) {
-    fx.fire(kind,radius);
+    room.personality?.fire(kind);fx.fire(kind,radius);
     room.furniture?.contact(kind,h.x,h.z,radius);
     for (const g of walls) {
       const dx=Math.max(Math.abs(h.x-g.x)-g.w/2,0), dz=Math.max(Math.abs(h.z-g.z)-g.d/2,0);
@@ -110,23 +110,23 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
         launch('coffee',aim-spread);launch('coffee',aim+spread);
         if(mods.coffee===1){launch('coffee',aim-.44);launch('coffee',aim+.44);}
       }
-      fx.fire('coffee',0,aim); effects.combat?.shot();
+      room.personality?.fire('coffee');fx.fire('coffee',0,aim); effects.combat?.shot();
       brew=Math.max(-dt,brew)+Math.round(h.interval*h.cd)/1000;
     }
     if (h.remote && (remote-=dt)<=0) {
       const count=h.remoteCount+(mods.remote===1?2:0);
       for (let i=0;i<count;i++) launch('remote',aim+(i-(count-1)/2)*.35);
-      fx.fire('remote'); remote+=h.remoteMs*h.cd/1000;
+      room.personality?.fire('remote');fx.fire('remote'); remote+=h.remoteMs*h.cd/1000;
     }
     if (h.podcast && (podcast-=dt)<=0) {
       launch('pod',heading);
       if(h.bingeMode){launch('pod',heading-.3);launch('pod',heading+.3);}
       if(mods.podcast===1)launch('pod',heading+Math.PI);
-      fx.fire('pod'); podcast+=h.podMs*h.cd/1000;
+      room.personality?.fire('pod');fx.fire('pod'); podcast+=h.podMs*h.cd/1000;
     }
     const total=h.sheetCount*(mods.spreadsheet===1?2:1);
     if (h.spreadsheet && cells<total) {
-      fx.fire('cell');
+      room.personality?.fire('cell');fx.fire('cell');
       while(cells<total){
         const cell=launch('cell',0);
         if(!cell)break;

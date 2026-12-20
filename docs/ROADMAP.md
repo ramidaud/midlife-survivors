@@ -773,3 +773,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Local 3D playtest with variable partitions, a moving records room, four department heads, optional timed contracts and cascading office destruction.
 - [x] Lower phone graphics and audio costs and recover interrupted regular shifts.
 - [ ] Verify stability on physical iPhones through a full shift, repeated restarts, backgrounding and boss fights. Capture device details and any diagnostic reports if the browser closes again.
+
+## 2026-12-20 · The Personality Pass · 2.55.52 build 470 (Codex)
+
+- [x] Local Personality Pass. Coordinated Bills, legendary equipment, office messages and a retirement sequence with a personal report.
+- [x] Added character-specific PTO poses, construction barriers, clearer continuation choices and controller-aware contract prompts.
+- [ ] Test full-length shift balance, level 70 fusions, physical controllers and iPhone stability before drawing conclusions about the new tuning.

@@ -94,7 +94,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     for(let i=blasts.length-1;i>=0;i--){
       const p=blasts[i];
       if(time<p.end)continue;
-      blasts.splice(i,1);
+      blasts.splice(i,1);room.personality?.scare(p,p.r+1.7);
       if(!blocked()&&distance(p)<p.r&&clear(p,hero))pending={kind:'bill',attackDamage:1,x:p.x,z:p.z};
       area(p,p.r,b=>world.strike(b,10,p.x,p.z,4));
       wave('blast',p,p.r,.42);ping('copier',p);pulse(p,p.r,'orange');
@@ -156,7 +156,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     }else if(p.id){
       p.ready=time+(demo?10:23);
       if(p.id==='fan'){p.end=time+3.6;ping('turbine',p);}
-      else{flood(p.x,p.z,3.14,7);ping('water',p);}
+      else{room.personality?.notice('FACILITIES  /  Sprinklers','Stand by the pool. Use the action again to electrify it.','pa',3,4);flood(p.x,p.z,3.14,7);ping('water',p);}
     }else charge(p);
     pulse(p,1.5,'teal');
   }
@@ -206,7 +206,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     for(const b of bills)if(world.usable(b)&&distance(b)<d&&clear(hero,b)){target=b;d=distance(b);}
     if(!target)return;
     const [,,id,name]=recipe;
-    pair=(index+1)%fusions.length;nextFusion=time+(demo?3.65:7.5);
+    pair=(index+1)%fusions.length;nextFusion=time+(demo?3.65:hero.level>=70?4.5:7.5);
     note(name);ping(id,hero);
     if(id==='thunderbrew'){
       const seen=new Set();
