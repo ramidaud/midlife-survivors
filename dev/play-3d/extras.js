@@ -250,9 +250,10 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
   }
   function save(){
-    return {found,seen:[...seen],tripped,props:props.map(p=>[p.hp,p.back||0])};
+    return {found,seen:[...seen],tripped,furniture:room.furniture?.save(),props:props.map(p=>[p.hp,p.back||0])};
   }
   function restore(s){
+    room.furniture?.restore(s?.furniture);
     found=!!s?.found;mini.hidden=!found;poster.visible=!found&&!off;
     seen.clear();for(const id of s?.seen||[])seen.add(id);
     tripped=!!s?.tripped;note.visible=!tripped&&!off;
@@ -273,6 +274,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
       m.visible=m.end>run.seconds;
       if(m.visible)m.material.opacity=Math.min(1,(m.end-run.seconds)*2);
     }
+    room.furniture?.tick(dt);
     discover();server(dt);breakables();coworkers(dt);
   }
   reader.visible=progress.visible=cord.visible=!off;

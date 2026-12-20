@@ -3332,3 +3332,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Added a temporary 4:59 workstation to the finale when space permits. The left slab stays on its pedestal. Chairs separate in flight and mugs break on landing.
 - Timed light, chips, dust and stereo contacts around the boss and band mix. Adjusted the screen trajectory to clear the desk and reduced overlapping sound peaks.
 - Played all six finales on desktop and in phone emulation, and checked reduced motion, repairs and gift delivery in a regular fight. All 19 scripts passed.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+- Split the desk rows into individual obstacles. Evolved attacks can clear 19 desks and four visitor chairs for both the player and the swarm.
+- Gave all 13 evolutions their own motion, lighting, debris and sound combinations. Reused the approved Last Meeting models and printed forms.
+- Added a six-weapon comparison in the Bullpen. Select a weapon to isolate its furniture hits or bring the desks back without restarting.
+- Ran 20 offline checks, desktop and touch viewport runs, a reduced-motion pass and a boss finale. Recorded the live mix in studio/office-play-review/Bullpen - Six Weapons.mp4. Local only.

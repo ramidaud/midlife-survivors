@@ -1120,3 +1120,7 @@ A convincing impact has more than one clock. A heavy chair tumbles and rattles o
 ## 2026-12-20 · Last Meeting · 2.55.41 build 459 (Codex)
 
 A rigid piece can use one bone as its pivot. We assign every vertex in that piece to the same bone so the shape stays solid when it spins. Four chairs can then share one draw for their colour even though their wheels, arms and seats follow different paths. The engine still draws a separate shadow pass on High.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+A collision footprint is the patch of floor a desk blocks. When a desk breaks, the game hides its model and tells the swarm which patch of floor just opened. The pieces can keep tumbling while you run through the gap. Before the desk comes back, the game checks that nobody is standing there.

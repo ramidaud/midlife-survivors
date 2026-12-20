@@ -709,3 +709,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Match the desk, glass, casters and ceramic to directional audio, contact particles and lighting.
 - [x] Compare the six-weapon rehearsal with build 458. Check both detail tiers and reduced motion.
 - [ ] Measure frame times on physical phones during real swarm combat.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+- [x] Open paths through individual desks and visitor chairs during regular combat. Resume damage and wait for a clear footprint before repair.
+- [x] Distinguish how 13 evolutions break furniture. Compare six at once or isolate desk effects during the same fight.
+- [ ] Check sustained performance on a physical phone when a desk breaks during a swarm.

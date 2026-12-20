@@ -2858,3 +2858,18 @@ Try the local six-boss rehearsal with sound on. Watch the two sides of the Perfo
 The blast starts the desk sequence. A mug waits for actual floor contact to trigger its sound. Stereo position follows the projected point of contact on screen. This keeps the sound in place even as the camera follows the boss.
 
 Compare the Performance Review in the local Last Meeting video. The first shot is build 458 and the second is build 459. In the six-weapon test, scratch the bonus, select EVOLVE and cash in.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+### One workstation, six ways to take it apart
+
+| Weapon | What moves | What to listen for |
+| --- | --- | --- |
+| Cold Brew Concentrate | Low fan of debris | Ceramic crack |
+| Unhinged Pun Storm | High launch and rebound | Second knock |
+| Smart TV | Sideways kick and pullback | Electrical short |
+| Pivot Table | Two sideways lanes | Double snap |
+| Binge Mode | Rolling wave | Sliding drawer |
+| Company-Wide Memo | Monitor first, desk follows | Stuttering zap |
+
+The weapon gives each piece its starting speed, spin and delay. Gravity, drag and nearby obstacles take over from there. A floor impact triggers the landing sound at the piece’s screen position. Try Pivot Table and Unhinged Pun Storm at the same desk to compare the low sideways split with the high rebound.

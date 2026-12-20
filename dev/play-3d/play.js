@@ -9,6 +9,11 @@
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
     ['office','field','support'].includes(params.get('soundcheck'))&&params.get('soundcheck');
   const showcase=soundcheck&&params.get('finales')==='1';
+  const floorTest=soundcheck&&!showcase&&params.get('floor')==='1';
+  if(floorTest){
+    params.set('bosses','0');
+    if(!params.has('age'))params.set('age','53');
+  }
   if(showcase){
     params.set('age','40');params.set('zoom','close');
     document.body.classList.add('finales');
@@ -42,6 +47,7 @@
     }
   }
   const start=campusStart(params);
+  if(floorTest&&!params.has('spot'))Object.assign(start,{x:42.15,z:-6.6,face:0});
   const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review'].includes(params.get('studio')) ? params.get('studio') : null;
   if(studio==='review')Object.assign(start,{x:3.65,z:-4.45});
   if(studio==='watch')Object.assign(start,{x:48.64,z:-23.35});
@@ -507,6 +513,8 @@
   // Dec 15: Dad Joke bubbles with the hero's own recorded voice (jokes.js).
   const jokes=createJokes(hero,run,effects);
   room.breakables=room.plan.solids.filter(s=>s.views);
+  room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,
+    off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
   // Errands (Dec 15): TO-DOs you stand still to finish. Bits are the paper, drops and dust tasks throw.
   const bits=createTaskBits(room);

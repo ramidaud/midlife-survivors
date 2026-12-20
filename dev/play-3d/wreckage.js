@@ -59,7 +59,7 @@ function meetingBatch(T,room,scene,id,copies,quality){
   }};
 }
 
-function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trace,clearRay}){
+function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trace,clearRay,field=false}){
   const T=THREE,S=Math.SQRT1_2,cache={},bodies=[],dummy=new T.Object3D(),screen=new T.Vector3();
   const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
   const jitter=i=>{const x=Math.sin(i*16.53+sequence*21.83)*8737.1;return x-Math.floor(x);};
@@ -67,16 +67,20 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
   let pool=null,sequence=0,table=null,brokeAt=-1,arcAt=-1,style=0;
   // Keep the light count stable. Toggling scene lights at the moment of a
   // hit makes Three recompile every lit material during the busiest frame.
-  const light=new T.PointLight(0xffdf9d,0,3.8,2);
-  light.name='Impact light';room.scene.add(light);
+  const light=room.impactLight??=new T.PointLight(0xffdf9d,0,3.8,2);
+  if(!light.parent){light.name='Impact light';room.scene.add(light);}
+  let reaction=null;
+  const sources=room.fragmentSources??={};
   function warm(){
     if(prefs.motion||!loader||!room.looseKit)return;
     const q=getQuality();
     if(cache[q])return;
     const bank=cache[q]={};
     for(const [id,key] of Object.entries(ids)){
-      loader.loadAsync('models/wreck-'+key+'-'+q+'.glb').then(({scene})=>{
-        const copies=id==='chair'?(q==='high'?4:3):id==='teal'||id==='cream'?2:1;
+      const path='models/wreck-'+key+'-'+q+'.glb';
+      const source=sources[path]??=loader.loadAsync(path);
+      source.then(({scene})=>{
+        const copies=field?1:id==='chair'?(q==='high'?4:3):id==='teal'||id==='cream'?2:1;
         const batch=meetingBatch(T,room,scene,id,copies,q);
         bank[id]=batch;group.add(batch.mesh);
       }).catch(e=>console.warn('Using intact '+key+' for this session',e));
@@ -85,10 +89,10 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
   function clear(){
     if(pool)for(const batch of Object.values(pool))batch.reset();
     if(table)group.remove(table.model);
-    bodies.length=0;table=pool=null;brokeAt=arcAt=-1;light.intensity=0;
+    bodies.length=0;table=pool=reaction=null;brokeAt=arcAt=-1;
+    if(!field)light.intensity=0;
   }
-  // Stage a mobile workstation on free floor. Fixed campus desks remain in
-  // their district batches with their original collision and quest state.
+  // Boss finales stage a separate workstation. Evolved weapons use the map.
   function atDesk(x,z){
     if(!table)return false;
     const dx=x-table.x,dz=z-table.z;
@@ -127,7 +131,7 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
   }
   function sound(kind,seed,x,z){
     const pan=clamp(screen.set(x,.5,z).project(room.camera).x,-.8,.8);
-    effects.combat?.wreck(kind,seed,pan);
+    effects.combat?.wreck(kind,seed,pan,field?.82:1);
   }
   function scatter(kind,x,y,z,yaw,size,vx,vz,vy){
     const slot=pool?.[kind]?.take();
@@ -137,13 +141,13 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
     for(const p of slot){
       const {name,home,extent,bone}=p;
       const seed=jitter(bodies.length+17),q=jitter(bodies.length+54);
-      const pinned=name==='pedestal'||name==='left-slab'||name==='spill';
+      const pinned=(!field&&(name==='pedestal'||name==='left-slab'))||name==='spill';
       const heavy=name==='right-slab'||name==='face'||name==='tilted-seat'||name==='vent-shell';
       const wheel=name.includes('wheel')||name.includes('caster')||name==='broken-star';
       const dx=home.x*cs+home.z*sn,dz=home.z*cs-home.x*sn;
       const a=Math.atan2(dz,dx)+(seed-.5)*.94;
       const speed=(name==='mug'?.35:heavy?.76:wheel?2.1:desk?1.68:crt?1.28:1.15)*(.58+.72*q);
-      const h=home.y*size+.018;
+      const h=(field&&name==='left-slab'?extent.y:home.y)*size+.018;
       const spread=pinned?1:desk?.76:crt?.31:.22;
       const xx=x+dx*size*spread,zz=z+dz*size*spread;
       const o={p,seed,pinned,heavy,wheel,h,size,age:0,ground:pinned,bounce:0,
@@ -161,6 +165,7 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
       if(name==='logic-board'){o.vx-=.94;o.vz+=.94;}
       if(name==='right-slab'){o.vy=2.85;o.spin*=.36;}
       if(name==='spill'){o.size*=1.35;o.y=.027;}
+      if(reaction&&!pinned)reaction.launch(o,seed,q,dx,dz);
       bone.position.set(o.x,o.y,o.z);bone.rotation.set(0,yaw,0);bone.scale.setScalar(o.size);
       bodies.push(o);
     }
@@ -178,7 +183,9 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
   }
   function advance(o,dt,clock){
     if(o.pinned||o.age>3.45)return;
+    if(o.wait>0){o.wait-=dt;return;}
     o.age+=dt;
+    if(reaction&&!o.ground)reaction.flight(o,dt);
     const {bone,name,extent}=o.p;
     const drag=Math.exp(-dt*(o.ground?(o.wheel?2.8:6.4):.7));
     o.vx*=drag;o.vz*=drag;
@@ -190,7 +197,7 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
       o.spin*=drag;
       o.pitch*=Math.exp(-16*dt);o.roll*=Math.exp(-16*dt);
     }else{
-      o.vy-=dt*16.3;o.y+=o.vy*dt;
+      o.vy-=dt*(o.gravity??16.3);o.y+=o.vy*dt;
       o.pitch+=dt*o.turn;o.roll+=dt*o.turn*(o.seed-.5);
     }
     // Project the rotating box onto the floor normal. At rest the exact
@@ -208,7 +215,7 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
         if(name==='right-slab'||name==='pulled-drawer')cue='drawer';
         if(name==='face'||name==='vent-shell')cue='glass';
         if(name==='rim')cue='tinkle';
-        if(cue){
+        if(cue&&(!field||reaction.cues.includes(cue))){
           sound(cue,o.seed,o.x,o.z);
           trace.burst(o.x,.06,o.z,o.vx,o.vz,clock,cue==='glass'?4:cue==='drawer'?3:cue==='wheel'?1:5);
         }
@@ -219,7 +226,7 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
         o.pitch-=Math.round(o.pitch/(2*Math.PI))*2*Math.PI;
         o.roll-=Math.round(o.roll/(2*Math.PI))*2*Math.PI;
       }else{
-        o.vy*=-(o.wheel?.45:o.heavy?.22:.34);o.turn*=-.42;
+        o.vy*=-(o.elasticity??(o.wheel?.45:o.heavy?.22:.34));o.turn*=-.42;
         o.vx*=.72;o.vz*=.72;o.spin*=-.56;
       }
     }
@@ -262,7 +269,7 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
     for(const o of bodies){
       const {bone,extent,name}=o.p;
       for(let j=0;j<steps;j++)advance(o,dt/steps,clock);
-      const scale=o.size*(1-clamp((t-5.65)/.76,0,1));
+      const scale=o.size*(1-clamp((t-(field?2.05:5.65))/.76,0,1));
       bone.scale.setScalar(Math.max(.0001,scale));
       if(name==='spill'||scale<=0||Math.max(extent.x,extent.z)*scale<.08)continue;
       const w=Math.max(extent.x,extent.z)*scale*3.14;
@@ -271,5 +278,19 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
       shade.setMatrixAt(shade.count++,dummy.matrix);
     }
   }
-  return {warm,stage,atDesk,hit,breakLoose,tick,clear};
+  function fracture(prop,move,n){
+    sequence=n;reaction=move;pool=cache[getQuality()];
+    const {x,z,ry,kind}=prop;
+    if(kind==='desk'){
+      scatter('desk',x,.64,z,0,1.12,0,0,0);
+      scatter('monitor',x-.1,1.2,z,0,1.13,0,0,0);
+      const mug=n%2?'cream':'teal';
+      scatter(mug,x+.65,.97,z+.05,.31,1.64,0,0,0);
+      room.reactions?.spill(x+.65,.97,z+.05,move.dx,move.dz,false);
+    }
+    if(kind==='desk'||kind==='chair'){
+      scatter('chair',x,.48,z+(kind==='desk'?.54:0),kind==='desk'?Math.PI:ry,1.08,0,0,0);
+    }
+  }
+  return {warm,stage,atDesk,hit,breakLoose,tick,clear,fracture};
 }

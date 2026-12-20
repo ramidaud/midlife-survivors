@@ -954,3 +954,11 @@ Up to three exposed breakables within 4.8 metres can break. They open real route
 The boss calls one last meeting. When the floor is clear, a separate 4:59 workstation drops into the windup. The oak splits shortly after impact, exposing the drawer. The monitor throws a blue flash, then its screen, case, cord and circuit board part company. The caster assembly snaps near the top of the chair's arc. Both colours of ceramic shatter on landing, with one spill each.
 
 All fragments have independent pivots, gravity and damping. Wheels coast longer than the heavy slabs. Loose pieces check walls and the floor but remain walkable and do no damage. Permanent desks, errands and gates keep their original behaviour. Nearby breakables still use the existing repair rules. Reduced motion omits the new flying props, light and impact sounds.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+All 13 evolved weapons can hit 19 ordinary desks and four visitor chairs. A desk takes three points of damage and a chair takes one. Big pulses from Pun Storm, Polar Vortex and Do Not Disturb, plus Executive Swivel, deal two. Damage uses the attack footprint, including the links between Reply-All targets. One break briefly makes room for a different weapon. Shots keep their normal enemy hits and pierce.
+
+The shortcut works in both directions. Debris is cosmetic. Keep the story workstations and errand props in service. New furniture gives no loot and repairs after 90 seconds, once the player and enemies clear its footprint. Save damaged and missing furniture with the rest of the shift. Existing smashable props retain their own rewards and clips.
+
+In the local floor comparison, desks take two points, have a nine-second repair timer and can be restored on demand. Choosing a starred weapon isolates its furniture hits and resets vacant desks. Other weapons still hit enemies. Choose it again to mix them all.

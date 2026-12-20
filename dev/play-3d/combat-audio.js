@@ -199,7 +199,7 @@ window.createCombatAudio = function(ac, output, prefs) {
   // chairs landing together should sound like one heavy, rattling impact.
   const debris={};
   const levels={air:.27,wheel:.31,ceramic:.24,snap:.24,timber:.31,short:.27,drawer:.34,glass:.26,tinkle:.135};
-  function wreck(kind,seed=.5,pan=0){
+  function wreck(kind,seed=.5,pan=0,scale=1){
     if(!enabled())return false;
     const now=ac.currentTime,key='wreck-'+kind;
     if(now<(next[key]??0))return false;
@@ -249,7 +249,38 @@ window.createCombatAudio = function(ac, output, prefs) {
         return Math.tanh(ring*(exp(-15*t)+.5*exp(-38*Math.abs(t-.075)))+.6*n*exp(-102*t));
       });
     }
-    play(debris[kind],output,now,levels[kind],.91+.18*seed,pan);
+    play(debris[kind],output,now,levels[kind]*scale,.91+.18*seed,pan);
+    return true;
+  }
+  // Flavour the actual material break with its evolved weapon. Hold this
+  // transient on the collision frame even if another beat is already booked.
+  function furniture(key,material,seed,pan){
+    if(!enabled()||!impacts[key])return false;
+    const t=ac.currentTime;
+    if(t<(next.furniture??0))return false;
+    next.furniture=t+.08;
+    // Make space for the leading edge. Leave the stronger damage and
+    // preview envelopes alone, and don't pump the band during a volley.
+    if(t-lastHurt>.24&&t>previewUntil&&t>=(next.deskDip??0)){
+      const g=room.gain;
+      g.setValueAtTime(g.value,t);
+      g.linearRampToValueAtTime(.63,t+.014);
+      g.setValueAtTime(.63,t+.12);
+      g.linearRampToValueAtTime(1,t+.34);
+      next.deskDip=t+.56;
+    }
+    play(impacts[key],output,t,.37,.76+.28*seed,pan);
+    wreck(material,seed,pan,1.14);
+    // A low joint failure gives the desk weight beneath glass and paper.
+    // Stagger the rattle to follow the travelling wave or electrical chain.
+    if(material!=='wheel'){
+      const delay=key==='thermo'?.24:key==='podcast'?.15:key==='sticky'?.22:.024;
+      play(knocks[Math.floor(seed*3)%3],output,t+delay,.29,.48+.18*seed,pan);
+      if(key==='replyAll'||key==='spreadsheet'||key==='dadJoke'){
+        const gap=key==='replyAll'?.067:key==='spreadsheet'?.1:.39;
+        play(debris[material],output,t+gap,.16,key==='dadJoke'?.69:1.31,-pan*.6);
+      }
+    }
     return true;
   }
   function reset() {
@@ -260,7 +291,7 @@ window.createCombatAudio = function(ac, output, prefs) {
     for (const key in next) {delete next[key];delete last[key];}
     lastHurt=previousGem=-Infinity;previewUntil=highlightUntil=0;
   }
-  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,wreck,
+  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,wreck,furniture,
     get highlighting(){return enabled()&&ac.currentTime<highlightUntil;}};
 };
 

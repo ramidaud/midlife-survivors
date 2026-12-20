@@ -202,7 +202,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       o.age+=dt; if (o.age>=o.life) {o.on=false;continue;}
       const r=h.casRadius/px;
       if ((h.x-o.x)**2+(h.z-o.z)**2<=r*r) inBowl=true;
-      if ((o.tick-=dt)<=0) {o.tick+=L.casserole.tick/1000; near(o.x,o.z,r,(b,dx,dz)=>hit(b,'casserole',h.casDamage,dx*.2,dz*.2,'no'));}
+      if ((o.tick-=dt)<=0) {o.tick+=L.casserole.tick/1000; room.furniture?.contact('casserole',o.x,o.z,r); near(o.x,o.z,r,(b,dx,dz)=>hit(b,'casserole',h.casDamage,dx*.2,dz*.2,'no'));}
     }
     if (inBowl && h.hp<(h.maxHp||OFFICE.player.hp)) {
       if ((heal+=dt)>=L.casserole.healEvery/(h.potluck?2000:1000)) {heal=0;h.hp=Math.min(h.maxHp||OFFICE.player.hp,h.hp+Math.round(L.casserole.heal*(h.foodMult||1)));effects.ding();}
@@ -225,6 +225,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if (!c.on) continue;
       c.age+=dt; if (c.age>=L.chair.life/1000) {c.on=false;continue;}
       const step=h.chairSpeed/px*dt;
+      room.furniture?.contact('chair',c.x+c.dx*step,c.z+c.dz*step,L.chair.radius*1.3/px);
       if (!room.free(c.x+c.dx*step,c.z+c.dz*step,.12)) {c.on=false;continue;}
       c.x+=c.dx*step;c.z+=c.dz*step;
       near(c.x,c.z,L.chair.radius*(h.swivel?1.3:1)/px,b=>{
@@ -257,6 +258,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
         for(let k=0;cur&&k<h.replyChains+(h.memo?1:0);k++){
           seen.add(cur);zap(fx,fz,cur.x,cur.z,k*.06);
           const dx=cur.x-fx,dz=cur.z-fz,d=Math.hypot(dx,dz)||1;
+          room.furniture?.contact('replyAll',cur.x,cur.z,.29,fx,fz);
           hit(cur,'replyAll',h.replyDamage,dx/d,dz/d,'cell');
           fx=cur.x;fz=cur.z;
           cur=closest(fx,fz,jump);
@@ -267,6 +269,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     // Out-of-Office: the slow field follows Artie
     const burn=h.sabbatical&&(away-=dt)<=0;
     if(burn)away+=1;
+    if (h.ooo&&burn)room.furniture?.contact('ooo',h.x,h.z,h.oooRadius/px);
     if (h.ooo) near(h.x,h.z,h.oooRadius/px,(b,dx,dz)=>{
       // A slow field makes contact only on entry, never once per frame.
       if(burn)hit(b,'ooo',1,0,0,'no');
@@ -301,6 +304,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       } else if ((n.armed-=dt)<=0) {
         const r=popR*(h.postItWall?1.4:1);
         n.on=false; blast(POP,r,n.x,n.z);
+        room.furniture?.contact('sticky',n.x,n.z,r);
         near(n.x,n.z,r,(b,dx,dz)=>hit(b,'sticky',h.stickyDamage,dx,dz,'no'));
       }
     }
@@ -308,7 +312,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     // Thermostat Wars
     if (h.thermo && (thermo-=dt)<=0) {
       thermo+=h.thermoMs*h.cd/1000;
-      const r=h.thermoRadius/px; blast(FROST,r);
+      const r=h.thermoRadius/px; blast(FROST,r);room.furniture?.contact('thermo',h.x,h.z,r);
       near(h.x,h.z,r,(b,dx,dz)=>{hold(b,h.thermoFreezeMs/1000,'frost');hit(b,'thermo',h.thermoDamage,dx*.1,dz*.1,'no');});
     }
   }
@@ -319,7 +323,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     else {spentShield=false;h.phonesReady=false;phonesWait=h.phonesMs*h.cd/1000;}
     const r=h.phonesPopRadius/px; blast(BUBBLE,r);
     // A ranged attack may pop the shield with no enemy inside its blast.
-    if(h.dnd)effects.encore?.impact('phones',h.x,h.z);
+    if(h.dnd){effects.encore?.impact('phones',h.x,h.z);room.furniture?.contact('phones',h.x,h.z,r);}
     near(h.x,h.z,r,(b,dx,dz)=>hit(b,'phones',h.phonesPopDamage,dx,dz,'no'));
     return true;
   }

@@ -46,6 +46,7 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
   for(const disabled of ['combat','sound']){
     prefs[disabled]=false;
     mix.hurt();mix.impact('remote');mix.shot();
+    assert.equal(mix.furniture('coffee','ceramic',.5,0),false);
     assert.equal(mix.tear(1),false);assert.equal(mix.collect(true),false);
     assert.equal(started.length,n+2);
     prefs[disabled]=true;
@@ -66,6 +67,16 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
     assert.equal(mix.weapon(key,ctx.currentTime+.03),false);
   }
   assert.equal(signatures.size,13);
+  for(const key of Object.keys(voices)){
+    ctx.currentTime+=.7;
+    const first=started.length;
+    assert.ok(mix.furniture(key,'snap',.35,-.4));
+    assert.equal(started[first].t,ctx.currentTime);
+    assert.ok(started.length>=first+3,'weapon, material and joint');
+    assert.equal(mix.furniture(key,'snap',.35,-.4),false);
+  }
+  mix.reset();
+  assert.ok(mix.furniture('coffee','ceramic',.8,.5));
   const cues=new Set();
   for(const kind of ['performanceReview','newBoss','holidayParty','theReorg','allHands','goldWatch']){
     for(let beat=0;beat<3;beat++){

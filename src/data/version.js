@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.41",
-  displayVersion: "V. 2.55.41",
+  version: "2.55.42",
+  displayVersion: "V. 2.55.42",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 459,
+  build: 460,
   changelog: [
+    {
+      ver: "V. 2.55.42", date: "Dec 20, 2026", title: "Open Floor Plan", where: "3D office",
+      teaser: "Someone approved a little more elbow room.",
+      highlights: ["Evolved weapons break desks and visitor chairs during combat. Pivot Table slices sideways and Unhinged Pun Storm sends the whole setup bouncing. Watch your back. The swarm can use your new shortcut too."]
+    },
     {
       ver: "V. 2.55.41", date: "Dec 20, 2026", title: "Last Meeting", where: "3D office",
       teaser: "Even the furniture clocks out.",

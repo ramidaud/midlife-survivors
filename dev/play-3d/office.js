@@ -940,6 +940,43 @@ window.createOffice = function(stage, quality) {
   };
   edgeMat.customProgramCacheKey = () => 'edge-tall-fade-real';
 
+  // Keep merged Phone geometry, desktop stories, decals and bridging strips
+  // in the same draw calls. Collapse just the affected span on break and
+  // restore its exact positions on repair, including the shadow geometry.
+  function spanTracker(arrays){
+    const spans=[];
+    function begin(...owners){
+      owners=owners.filter(Boolean);
+      if(!owners.length)return ()=>{};
+      const starts=arrays.map(a=>a.length);
+      return ()=>arrays.forEach((a,i)=>{
+        if(a.length>starts[i])spans.push({i,owners,start:starts[i],end:a.length});
+      });
+    }
+    function bind(i,geo){
+      const attr=geo.attributes.position;
+      for(const span of spans){
+        if(span.i!==i)continue;
+        const {owners,start,end}=span;
+        let saved;
+        function update(){
+          if(owners.some(p=>p.open)){
+            if(saved)return;
+            saved=attr.array.slice(start,end);
+            attr.array.fill(0,start,end);
+          }else{
+            if(!saved)return;
+            attr.array.set(saved,start);saved=null;
+          }
+          attr.needsUpdate=true;
+        }
+        for(const p of owners)p.fixture.draw.push(update);
+        update();
+      }
+    }
+    return {begin,bind};
+  }
+
   function makeMerger(paintMat) {
     const paintBounds = [];
     const paintedP = [], paintedN = [], paintedUV = [], paintedT = [], paintedKit = [], paintedMotion = [];
@@ -948,6 +985,7 @@ window.createOffice = function(stage, quality) {
     const waterP = [], waterN = [];
     const glassP = [], glassN = [];
     const edgePos = [], edgeTall = [];
+    const spans=spanTracker([paintedP,opaqueP,walkP,edgePos]);
     const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
 
     function creaseAt(vy, ny) {
@@ -1095,6 +1133,7 @@ window.createOffice = function(stage, quality) {
         geo.setAttribute('aKit', new T.Uint8BufferAttribute(paintedKit, 1));
         geo.setAttribute('aMotion', new T.Uint8BufferAttribute(paintedMotion, 1));
         const mesh = new T.Mesh(geo, paintMat);
+        spans.bind(0,geo);
         mesh.name = 'painted-office';
         mesh.userData.bounds = paintBounds;
         mesh.castShadow = mesh.receiveShadow = true;
@@ -1110,6 +1149,7 @@ window.createOffice = function(stage, quality) {
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(opaqueA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(opaqueM, 1));
         geo.setAttribute('aTall', new T.Float32BufferAttribute(opaqueT, 1));
+        spans.bind(1,geo);
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -1125,6 +1165,7 @@ window.createOffice = function(stage, quality) {
         geo.setAttribute('aCrease', new T.Float32BufferAttribute(walkA, 1));
         geo.setAttribute('aMotion', new T.Float32BufferAttribute(walkM, 1));
         geo.setAttribute('aTall', new T.Float32BufferAttribute(walkT, 1));
+        spans.bind(2,geo);
         const mesh = new T.Mesh(geo, solidRoomMat);
         mesh.castShadow = false;
         mesh.receiveShadow = true;
@@ -1155,6 +1196,7 @@ window.createOffice = function(stage, quality) {
       if (edgePos.length) {
         const eGeo = new T.BufferGeometry();
         eGeo.setAttribute('position', new T.Float32BufferAttribute(edgePos, 3));
+        spans.bind(3,eGeo);
         eGeo.setAttribute('aTall', new T.Float32BufferAttribute(edgeTall, 1));
         const lines = new T.LineSegments(eGeo, edgeMat);
         lines.castShadow = false;
@@ -1165,7 +1207,7 @@ window.createOffice = function(stage, quality) {
       return { group, calls, tris: Math.round(tris) };
     }
 
-    return { addGeo, addBox, addLocalBox, addObject, finalize };
+    return { addGeo, addBox, addLocalBox, addObject, finalize, begin:spans.begin };
   }
 
   // ---------------------------------------------------------------- shared sticker atlas (2048x2048)
@@ -1282,6 +1324,7 @@ window.createOffice = function(stage, quality) {
 
   function makeDecalBuilder(atlasMap = ATLAS, size = 2048) {
     const pos = [], nor = [], uv = [];
+    const spans=spanTracker([pos]);
     const mat4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1);
     const tv = new T.Vector3(), tn = new T.Vector3(), nm = new T.Matrix3();
     const euler = new T.Euler(0, 0, 0, 'YXZ');
@@ -1319,7 +1362,9 @@ window.createOffice = function(stage, quality) {
       const sx = lx * S, sy = ly * S, sz = (lz - 0.245) * SZ;
       const wx = desk.x + sx * c + sz * s;
       const wz = desk.z - sx * s + sz * c;
+      const done=spans.begin(desk.obstacle);
       addSticker(key, w * S, (lrx ? h * SZ : h * S), wx, sy, wz, lrx, desk.ry + lry, lrz);
+      done();
     }
 
     function toMesh(mat) {
@@ -1327,6 +1372,7 @@ window.createOffice = function(stage, quality) {
       geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
       geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
       geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      spans.bind(0,geo);
       const mesh = new T.Mesh(geo, mat);
       mesh.castShadow = false;
       mesh.receiveShadow = false;
@@ -2385,6 +2431,7 @@ window.createOffice = function(stage, quality) {
         }
         const reception=p.key==='reception_counter'&&p.x===4.9&&p.z===-6.22;
         const batch=p.smash||reception?makeMerger(painted.material):merge;
+        const finishProp=batch.begin(p.obstacle);
         let tile = painted.nodes.get(paintedKey(p));
         // Clear the telephone, pens, writing mat and loose accessories under the presentation case.
         if(tile && p.key==='executive_desk' && urlParams.get('bosses')!=='0'){
@@ -2419,6 +2466,7 @@ window.createOffice = function(stage, quality) {
           addProceduralProp(batch, p, m);
         }
         }
+        finishProp();
         if(reception){
           const old=batch.finalize().group;
           (scene.userData.reception ||= []).push(old);
@@ -2434,15 +2482,22 @@ window.createOffice = function(stage, quality) {
 
       // 5. Bullpen desk bridges & 1.2x desks (Phone merged light desk, High full 28k desk)
       for (const [bx, bz] of c.bridges) {
+        const endBridge=merge.begin(...c.desks.filter(d=>Math.abs(d.z-bz)<.01&&Math.abs(d.x-bx)<1.21).map(d=>d.obstacle));
         merge.addBox(0.24, 0.888, 0.84, bx, 0, bz - 0.23, 'mat_slate_light');
         merge.addBox(0.25, 0.048, 0.86, bx, 0.888, bz - 0.23, 'mat_oak');
+        endBridge();
       }
       for (const d of c.desks) {
+        const finishDesk=merge.begin(d.obstacle);
         const style = d.style.split('_')[0];
         if (high) {
           const copy = desk.scene.clone(true);
           copy.scale.set(1.2, 1.488, 1.06);
           copy.position.set(d.x, 0, d.z + 0.016);
+          if(d.obstacle){
+            const show=()=>{copy.visible=!d.obstacle.open;};
+            d.obstacle.fixture.draw.push(show);show();
+          }
           chunk.add(copy);
         } else {
           const m = transform(d.x, 0, d.z - 0.245 * 1.06, 0, 1.2, 1.2, 1.06);
@@ -2467,6 +2522,7 @@ window.createOffice = function(stage, quality) {
         if (cable || props.walk_cables) {
           merge.addObject(cable || props.walk_cables, transform(d.x, 0, d.z + 0.06, ((d.x * 7 + d.z * 3) % 2) * 0.18, 1.15), { walkthrough: true, painted: !!cable });
         }
+        finishDesk();
       }
 
       const merged = merge.finalize().group;
@@ -2678,15 +2734,7 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality,loader}){
   const trace=officeImpactDust(T,group,room.P,getQuality);
   const dummy=new T.Object3D(),scratch=new T.Vector3();
   let kit=null,items=[],seats=[],clock=0,when=-1,number=0,active=false;
-  const floorShade=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
-    transparent:true,depthWrite:false,
-    vertexShader:`varying vec2 v;
-      void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec2 v;
-      void main(){gl_FragColor=vec4(.062,.047,.12,.48*exp(-4.4*dot(v,v)));}`
-  }),80);
-  floorShade.count=0;floorShade.visible=false;floorShade.renderOrder=4;floorShade.frustumCulled=false;
-  group.add(floorShade);
+  const floorShade=officeContactShadows(T,group);
   function prepare(){
     if(kit===room.looseKit)return;
     kit=room.looseKit;
@@ -2845,7 +2893,7 @@ function createOfficeWreckage({room,hero,effects,prefs,getQuality,loader}){
       if(clearRay(b.x,b.z,p.x,p.z,.02,foot))sources.push({p,foot,dist});
     }
     for(const chunk of room.plan.chunks){
-      for(const p of chunk.desks)tray(p);
+      for(const p of chunk.desks)if(!p.obstacle?.open)tray(p);
       for(const p of chunk.props)if(['printer','reception_counter','conference_table','cabinet'].includes(p.key))tray(p);
     }
     sources.sort((p,q)=>p.dist-q.dist);
@@ -2971,14 +3019,14 @@ function officeImpactDust(T,group,P,getQuality){
   geo.setAttribute('origin',origin);geo.setAttribute('flow',flow);
   const grit=new T.Mesh(geo,new T.ShaderMaterial({
     transparent:true,depthWrite:false,
-    uniforms:{now,paper:{value:new T.Color(P.paper)},oak:{value:new T.Color(P.oak)},sage:{value:new T.Color(P.sage)}},
+    uniforms:{tint:{value:new T.Color(1,1,1)},now,paper:{value:new T.Color(P.paper)},oak:{value:new T.Color(P.oak)},sage:{value:new T.Color(P.sage)}},
     vertexShader:`
       attribute vec4 origin,flow;
       attribute float surface;
       uniform float now;
       varying vec2 v;
       varying vec3 tone;
-      uniform vec3 paper,oak,sage;
+      uniform vec3 paper,oak,sage,tint;
       varying float alpha,dust;
       void main(){
         v=uv*2.-1.;
@@ -3009,6 +3057,7 @@ function officeImpactDust(T,group,P,getQuality){
         if(surface==4.)tone=mix(vec3(.08,.59,1.),vec3(.94,1.,1.),seed);
         if(surface==5.)tone=mix(vec3(.32,.63,.59),paper,step(.28,k));
         if(surface==6.)tone=mix(vec3(.39,.44,.52),paper,step(.71,k));
+        tone*=tint;
         alpha=(1.-smoothstep(.24,1.,u))*smoothstep(0.,.06,u);
         gl_Position=projectionMatrix*eye;
       }`,
@@ -3064,5 +3113,18 @@ function officeImpactDust(T,group,P,getQuality){
     now.value=t;
     if(t>until){grit.visible=false;geo.instanceCount=0;}
   }
-  return {tick,clear,burst,mark};
+  return {tick,clear,burst,mark,tint:grit.material.uniforms.tint.value};
+}
+
+function officeContactShadows(T,group){
+  const floorShade=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    vertexShader:`varying vec2 v;
+      void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 v;
+      void main(){gl_FragColor=vec4(.062,.047,.12,.48*exp(-4.4*dot(v,v)));}`
+  }),80);
+  floorShade.count=0;floorShade.visible=false;floorShade.renderOrder=4;floorShade.frustumCulled=false;
+  group.add(floorShade);
+  return floorShade;
 }

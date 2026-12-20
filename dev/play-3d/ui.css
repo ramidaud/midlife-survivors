@@ -571,3 +571,16 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
   #hud #bossbar.finishing ~ #alarm:not([hidden]){bottom:calc(var(--sb) + var(--ms-space-3))}
   #hud:has(#bossbar.finishing) #setlist.live-set{visibility:hidden}
 }
+
+/* Local six-weapon comparison. Reserve the same width as the weapon row. */
+#floor-mix:not([hidden]){display:grid;gap:var(--ms-space-1);margin-top:var(--ms-space-2);font:var(--ms-body-s)/1.2 var(--ms-font-read);color:var(--ms-text)}
+#floor-mix b{color:var(--ms-accent)}
+#floor-mix output{font-variant-numeric:tabular-nums}
+#hud .slots:has([aria-pressed=true]) [aria-pressed=false]{opacity:.62}
+#hud .slots button.slot[aria-pressed=true],#hud .slots button.slot[aria-pressed=true] small{background:var(--ms-ok)}
+#hud .slots button.slot[aria-pressed=true]{border-color:var(--ms-ok);box-shadow:0 0 0 var(--ms-border-w) var(--ms-ok)}
+#hud #restore-desks{background:var(--ms-raised);border:var(--ms-border-w) solid var(--ms-border);border-radius:var(--ms-radius-s);min-height:var(--ms-touch);padding:var(--ms-space-1);font-size:var(--ms-body-s)}
+@media(max-height:499px){
+ .age-block:has(#floor-mix:not([hidden])){display:grid}
+ #floor-mix output{display:none}
+}

@@ -1296,3 +1296,11 @@ Rami approved all four Workshop candidates and both finishes. Branch codex/offic
 Added the approved pieces GLBs under dev/play-3d/models as wreck-<name>-<tier>.glb. Sources and rebuild instructions remain in studio/3d/Workshop/assets/last-meeting. wreckage.js builds one rigid skeletal batch per finish, with the existing Workshop pivots. The temporary desk needs clear floor. Fixed map desks stay intact. Failure to load an individual set keeps the intact-prop fallback. No score, damage or reward changes.
 
 All 19 scripts passed, including GLB pivot, naming, budget and sound checks. All six finales triggered the new cues on desktop and in a phone-sized touch viewport. A reduced-motion run delivered the gift and the accelerated vending machine repair restored its collision. Physical device performance remains unmeasured. Local only.
+
+## 2026-12-20 · Open Floor Plan · 2.55.42 build 460 (Codex)
+
+Local branch codex/office-weapon-damage follows 81ba9218. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=office&set=auto&floor=1&v=460, scratch the bonus, choose EVOLVE and cash it in. Tap a starred weapon to isolate its furniture damage. Tap again for all six. Restore desks leaves occupied spaces open. Swap office for field or support for the rest of the evolutions. The existing finales=1 demo stays separate.
+
+The new 3D-only furniture.js shares the approved Workshop fragments, atlas, particles and point light with boss wreckage. campus.js splits each row at the existing seams. office.js hides and restores the right merged triangles, bridges, decals and High clones. extras.js persists damage by workstation location. The collider and crowd map change together. Existing errand protections, ordinary weapon hits and the 2D game stay intact.
+
+20 offline checks passed, including check-furniture.cjs. Local Chrome played all six solo breaks with sound. The recorded 18.5-second stereo clip is in studio/office-play-review/Bullpen - Six Weapons.mp4. Verified collision, reset and restore in regular play. Checked Phone rendering, touch controls, field and support loadouts, reduced motion and a boss desk break at phone size. Physical phone timing still needs a device. Nothing published.

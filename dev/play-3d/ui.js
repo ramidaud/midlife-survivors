@@ -116,6 +116,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     const active=owned.map(args=>slot(...args)).join('');
     const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');
     $('.slots').innerHTML=soundcheck?owned.map(args=>slot(...args,true)).join(''):active;
+    room.furniture?.labels();
     const recipes=owned.map(([k,name,path])=>{
       const info=deck?.recipe(k);
       return info?'<li>'+icon(path)+'<span><b>'+name+'</b> · '+info+'</span></li>':'';
@@ -421,9 +422,11 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
     }
+    if(state==='run'&&b.id==='restore-desks')return room.furniture.rebuild();
     if(soundcheck&&state==='run'&&b.dataset.weapon){
       const key=b.dataset.weapon;
       if(deck?.evolved(key)){
+        if(room.furniture?.focus(key))return;
         effects.combat?.weapon(key,0,true);
         const output=$('#audition');
         output.querySelector('span').textContent=deck.evolved(key);
