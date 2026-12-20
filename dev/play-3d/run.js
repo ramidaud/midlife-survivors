@@ -240,7 +240,10 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     },
     reset(){
       router.reset();elapsedOffset=0;nextBirthday=41;hold=null;sides=null;if(bosses)bosses.reset();
-      age=start=40; ledger=createLedger(start,hero); seconds=paid=next=wave=slowUntil=points=yearPaid=0; year=-1;
+      // Keep the rehearsal's opening wave consistent across retries.
+      if(!room.rush)start=40;
+      age=start;ledger=createLedger(start,hero);seconds=paid=next=wave=slowUntil=points=yearPaid=0;year=-1;
+      updateWave();
       doors=createDoorStories(room,crowd,hero,start,test,diag,router);
       swarms=createSwarms(room,hero,router,achieve);
       nextEvent=curve(I.eventEveryMsByAge)/1000;

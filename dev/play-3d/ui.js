@@ -398,6 +398,12 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
       report.className='shift-report';report.tabIndex=0;
       report.append(name,top,document.createElement('br'),line);
       $('#earned-lines').prepend(report);
+      if(room.rush){
+        const tally=document.createElement('span');
+        const [ice,brew,heat]=room.combos.links;
+        tally.textContent='Ice ×'+ice+'   ·   Espresso ×'+brew+'   ·   Pressure ×'+heat+'   ·   Routes '+room.living.routes+'/4';
+        report.append(document.createElement('br'),tally);
+      }
       if(room.personality.demo){
         $('.joke').textContent='Rehearsal only. Your regular shift is safe.';
         $('#results .kicker').textContent=room.rush?'DEPARTMENT RUSH  /  '+room.living.cleared+' OF 4':'SIX WEAPONS  /  REHEARSAL';
@@ -465,13 +471,13 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     $('#contractpick [data-risk="1"] small').textContent=quote(20)+' coins · 35% tougher · '+h.bonus+' this shift';
     const tour=$('#tour');tour.hidden=!room.living.demo;
     if(!tour.hidden)tour.innerHTML=OFFICE_HEADS.filter(x=>x!==h).map(x=>
-      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=473">'+x.dept+'</a>').join('');
+      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=474">'+x.dept+'</a>').join('');
     if(room.personality?.demo){
-      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=473';
+      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=474';
       if(room.rush){
         $('#contractpick .kicker').textContent='Six weapons  /  Boss rush';
         $('#contract-name').textContent='Department Rush';
-        $('#brief').textContent='IT → HR → Accounting → Executive. Carry each perk forward. Smash filing cabinets for loot.';
+        $('#brief').textContent='Four bosses transform at half health. Chain weapon hits to smash through the dividers. Keep every perk.';
         $('#contractpick .primary small').textContent='Per boss · Earn a perk every round';
         $('#contractpick [data-risk="1"] small').textContent='Per boss · 35% tougher · Double pay';
         $('#contractpick [data-risk="-1"]').hidden=true;

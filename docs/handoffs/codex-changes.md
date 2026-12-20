@@ -1406,3 +1406,9 @@ Local codex/department-rush on dc1c38dc. Open dev/play-3d/?nostats=1&save=fresh&
 Fallout logic and art use the existing chaos clock, instanced geometry and audio bus. Saved shifts carry furniture roll history, pickup positions, gold files and the department sprinkler flag. Live arcs, camera movement and attack effects stay out of the save. Changes to 2D are limited to shared version markers and release notes. Recording and QA files stay outside Git and studio.
 
 31 Node suites passed. Desktop Standard and 390 x 844 touch Chrome Double or nothing completed with all six weapons and no WebGL context loss. Retry returned to IT with six weapons, zero perks and no gold files. Checked accelerated retirement and restored a saved Accounting fight after a forced tab crash in isolated Chrome. Physical iPhone testing is still open.
+
+## 2026-12-20 · Aftershock · 2.55.56 build 474 (Codex)
+
+Local codex/aftershock from published 577d1d88. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&rush=1&v=474 and pick Standard. Press E or tap the department machine. The clip is outside Git and studio. The 2D homepage only advances its build number and release notes.
+
+31 Node suites passed, including half-health attacks, HR safe centre, rush route collisions, chain limits, saves and retry age. Desktop Standard reached 4/4 with 35 chain activations. In an isolated phone-sized Chrome window, graphics and sound were deliberately interrupted during HR. The initial test exposed stale WebGL handles. After cleanup changes, two consecutive runs completed with the one induced loss and no graphics errors. Ordinary retirement and saved Accounting contract recovery passed. Physical iPhone verification is still open.

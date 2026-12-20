@@ -584,8 +584,8 @@ function makeBreaks(room,prefs,style,pose){
     const seq=++sequence,angle=seq*2.39996;
     const dx=b.hitX||b.hitZ?b.hitX:Math.sin(angle),dz=b.hitX||b.hitZ?b.hitZ:Math.cos(angle);
     const body=sets.get(b.kind)||sets.get('bill');
-    const quiet=prefs.motion,lean=room.phone&&room.lightPhone;
-    const small=++frameCount>(lean?2:room.phone?4:7);
+    const tier=room.particleTier||0,quiet=prefs.motion,lean=room.phone&&(room.lightPhone||tier>0);
+    const small=++frameCount>(tier===2?1:lean?2:room.phone?4:7);
     const wet=id===1||id===7;
     if(!boss&&!quiet&&!small&&body){
       // Carry the final lean, squish, yaw and recoil into every cut piece.
@@ -597,7 +597,7 @@ function makeBreaks(room,prefs,style,pose){
     }
     if(!small||wet)put(marks,x,.028+.0003*(seq%12),z,wet?1.18:.57,dx,dz,(wet?1.68:1.31)*size,id===9?Math.atan2(dz,dx):angle%6.28,c,s,0,0,0);
     if(!quiet&&!small)put(flare,x,.62*size,z,id===10||id===4?.24:.154,dx,dz,(id===10?2.45:1.75)*size,angle%6.28,c,s,0,0,0);
-    const total=quiet?3:small?(lean?1:4):boss?28:lean?6:count>8?7:id===13||wet?15:10;
+    const total=quiet?3:tier===2?(boss?14:small?1:4):small?(lean?1:4):boss?28:lean?6:count>8?7:id===13||wet?15:10;
     for(let i=0;i<total;i++){
       const k=seq*17+i,a=k*2.39996,r=.5+.5*Math.sin(k*83.3),q=.5+.5*Math.cos(k*37.7);
       const speed=(quiet?.55:1)*(1.2+r*1.9)*s[7];

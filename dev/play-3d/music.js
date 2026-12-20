@@ -165,6 +165,22 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(.5,when+.01);g.gain.exponentialRampToValueAtTime(.0001,when+len);
     o.start(when);o.stop(when+len+.02);
   }
+  // Four two-beat answers, played with the current band's own samples.
+  const riffs=[
+    [[0,69],[1,81],[3,76],[6,81]],
+    [[0,72],[2,76],[4,79],[6,76]],
+    [[0,81],[2,76],[3,72],[5,69],[7,64]],
+    [[0,57],[3,64],[4,69],[6,72]]
+  ];
+  function phaseBand(c,out,head,n,when,kit,B){
+    const id=head.index,s=n%8;
+    for(const [step,pitch] of riffs[id])if(step===s){
+      hit(c,out,kit.chime,when,rate(B.roots.chime,pitch),id===1?.49:.38,id===1?.38:.19);
+      if(id===0)hit(c,out,kit.buzz,when,step?1.61:1.22,.31,.1);
+      if(id===2)hit(c,out,kit.hats,when,1.21+step*.08,.43,.09);
+      if(id===3)hit(c,out,kit.kick,when,step?1.3:1.04,.59,.24);
+    }
+  }
   function bandNote(c,out,n,when){
     const B=M.band,S=buf.band,s=n%16,bar=Math.floor(n/16),age=run.age||40,st=60/B.bpm/4;
     if(s===0||s===8||(s===10&&bar%2))hit(c,out,S.kick,when,1.6,.9,.22);
@@ -255,6 +271,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       if(live&&!retired&&!warning&&!cur.mix.warning&&!quiet&&effects.fallout){
         const head=effects.living?.fight,kit=buf.band;
         const hp=head?head.b.hp/head.max:1;
+        if(head?.second&&!solo)phaseBand(c,cur.groove,head,n,when,kit,B);
         if(!solo&&hp<.44&&n%(hp<.12?1:hp<.28?2:4)===0){
           hit(c,cur.groove,kit.snare,when,1.03+(.44-hp)*.56,.47-.67*hp,.13);
         }

@@ -155,7 +155,7 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
       Math.abs(b.x-hero.x)+Math.abs(b.z-hero.z)<9)muster(b);
     if(f?.second&&!f.sent){
       f.sent=true;
-      notice('REPLY ALL  /  '+f.def.dept,['Please stop unplugging the building.','The circle of trust is expanding.','Triplicate means three.','Your position has been eliminated.'][f.index],'mail',2);
+      notice(f.def.dept+'  /  '+f.phase[0],f.phase[1],'pa',4,2.15);
     }
     if(!f&&clock>until&&!room.director.alert&&!run.hold&&run.seconds>15+stats.mail*36){
       const mail=[['FACILITIES','The sprinklers work. So does electricity.'],['IT','Please return the mouse. It has a family.'],['PAYROLL','Overtime now counts as a hobby.'],['HR','The exit interview is mandatory. So is the exit.']];

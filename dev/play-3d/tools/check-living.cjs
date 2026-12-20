@@ -5,11 +5,11 @@ for(const file of ['./data','./office-layout','../../src/data/breakables','./ext
   require('../'+file);
 }
 for(const name of ['living','furniture'])vm.runInThisContext(fs.readFileSync(require.resolve('../'+name+'.js'),'utf8'));
-function scenario(i,demo=false){
+function scenario(i,demo=false,rush=false){
   const plan=planCampus(OFFICE_LAYOUT,80);
-  planLivingOffice(plan);
+  planLivingOffice(plan,rush);
   const h=OFFICE_HEADS[i],hero={x:h.x,z:h.z,hp:7,maxHp:12,level:8,rerolls:0};
-  const room={plan,incidents:{},chaos:{},extras:{trip(){}},gates:plan.gates,
+  const room={plan,rush,incidents:{},chaos:{},extras:{trip(){}},gates:plan.gates,
     openGate(id){plan.gates.find(g=>g.id===id).open=true;},free(){return true;}};
   const crowd={reachable:()=>true,refreshArea(){}},bosses={},bills=[];
   const run={age:45,doors:{},ledger:{total:0,collect(n){this.total+=n;}}};
@@ -96,5 +96,35 @@ for(const risk of [0,1]){
   live.reset();live.begin();assert.equal(live.cleared,0);assert.equal(live.pending.id,'it');
   let lost=false;room.personality.expired=()=>lost=true;
   live.start(risk);live.tick(56);assert.ok(lost&&live.failed);assert.equal(live.transfer,null);
+}
+// Rush dividers belong to the route grid. The half-health attack has
+// a full warning, a unique shape and enough time to cross the new opening.
+for(const i of [0,1,2,3]){
+  const {live,room,hero}=scenario(i,true,true);
+  const pair=live.panels.filter(p=>p.bay===i);
+  assert.equal(pair.length,2);
+  for(const p of pair){
+    assert.ok(!p.open&&room.plan.solids.includes(p));
+    assert.ok(!room.plan.solids.concat(room.gates).some(q=>q.bay==null&&
+      Math.abs(p.x-q.x)<(p.w+q.w)/2&&Math.abs(p.z-q.z)<(p.d+q.d)/2));
+  }
+  live.start(0);live.tick(.67);
+  live.fight.b.hp=live.fight.max*.5;live.tick(.01);
+  assert.equal(live.hazards.length,0);
+  live.tick(.22);assert.ok(pair[0].open&&!pair[1].open);
+  live.tick(.4);assert.ok(pair.every(p=>p.open));assert.equal(live.routes,1);
+  assert.equal(live.hazards.length,[3,1,4,8][i]);
+  assert.ok(live.hazards.every(h=>h.at-h.start>=1&&h.at>live.clock));
+  if(i===1){
+    assert.ok(live.hazards[0].inner>.8);
+    live.tick(1.08);assert.ok(!live.damage,'HR has a safe centre');
+    live.tick(1.29);hero.x+=1.38;live.tick(1.08);assert.ok(live.damage);
+  }else assert.ok(live.hazards.at(-1).at>live.hazards[0].at);
+}
+{
+  const {live}=scenario(0,true,true),glass=live.panels.find(p=>p.glass);
+  for(let i=0;i<4;i++){live.rupture(glass.x+.5,glass.z,.6);live.tick(.33);}
+  assert.ok(glass.open);live.tick(.47);assert.equal(live.routes,1);
+  live.reset();live.begin();assert.equal(live.routes,0);assert.ok(!glass.open);
 }
 console.log('Living office passed. Four attack patterns, both contracts, expiration, save recovery, boss interruption, chain and hidden room.');

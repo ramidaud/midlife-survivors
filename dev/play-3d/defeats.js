@@ -239,7 +239,7 @@ window.createDefeats = function(room,prefs) {
       const d=noise.getChannelData(0);
       for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
     }
-    if (ac.state==='suspended') ac.resume();
+    if (ac.state==='suspended'||ac.state==='interrupted') ac.resume().catch(()=>{});
   }
   function voice(node,t,peak,duration) {
     const gain=ac.createGain();

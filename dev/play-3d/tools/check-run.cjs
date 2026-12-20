@@ -72,6 +72,13 @@ assert.equal(jump.run.tick(112.5,noop),true);
 assert.deepEqual(jump.floods,[6]);
 assert.equal(game('age=80').run.age,65);
 assert.equal(game('age=-5').run.age,40);
+{
+  const rehearsal=game('age=44');
+  rehearsal.room.rush=true;rehearsal.run.reset();
+  assert.equal(rehearsal.run.age,44);
+  rehearsal.room.rush=false;rehearsal.run.reset();
+  assert.equal(rehearsal.run.age,40);
+}
 const events=OFFICE.events;
 for (const event of events) {
   OFFICE.events=[event];

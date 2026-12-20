@@ -65,7 +65,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     const hot=p.hot>clock,ink=hot?gold:blue;
     if(!p.spill){
       put(pool,p.x,.042,p.z,p.r,1,p.r,0x40b4ec);
-      const rain=prefs.motion?0:p.emergency?(room.phone?7:14):36;
+      const rain=prefs.motion?0:room.particleTier===2?3:room.particleTier?5:p.emergency?(room.phone?7:14):36;
       for(let i=0;i<rain;i++){
         const a=i*2.4,r=p.r*Math.sqrt((i+.5)/rain),k=(i*.31+t*1.75)%1;
         put(book,p.x+r*cos(a),.12+1.46*(1-k),p.z+r*sin(a),.023,.13,.023,0x98e4ff,0,a,.23);
@@ -80,7 +80,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
         put(bright,p.x+cos(a)*p.r,.092,p.z+sin(a)*p.r,.097,.048,.38,glow,0,-a);
       }
     }
-    if(hot)for(let i=0;i<10;i++){
+    if(hot)for(let i=0;i<(room.particleTier?5:10);i++){
       const a=i*2.4+Math.floor(t*10),r=p.r*(.35+i*.059);
       put(book,p.x+r*cos(a),.1,p.z+r*sin(a),.31,.04,.064,gold,0,a,.25);
     }
@@ -90,7 +90,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     if(id==='takeover'){
       const r=p.r*(1-(1-f)**3);
       ring(p,r,gold,.15);ring(p,r*.91,cream,.11);
-      if(!prefs.motion)for(let i=0;i<(room.phone?24:54);i++){
+      if(!prefs.motion)for(let i=0;i<(room.particleTier?12:room.phone?24:54);i++){
         const a=i*2.4+f*.43,d=r*(.48+.54*(i%8)/7);
         const h=.12+Math.max(0,f*(4.5+i%7)-10*f*f),size=Math.min(1,(1-f)*5);
         put(i%3?book:bright,x+d*cos(a),h,z+d*sin(a),.22*size,.034*size,.13*size,
@@ -228,7 +228,9 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       else put(bright,x,.16+h*.6,z,.072*h,.034*h,b.i?.18:.45,ink,u*4,pi/2-a);
     }
   }
-  const living=room.living&&livingOfficeArt({room,hero,prefs,book,chip,bright,pool,put,ring,near});
+  const glass=room.rush&&batch(new T.BoxGeometry(1,1,1),4,
+    new T.MeshBasicMaterial({transparent:true,opacity:.29,depthWrite:false}));
+  const living=room.living&&livingOfficeArt({room,hero,prefs,book,chip,bright,pool,glass,put,ring,near});
   const fallout=room.fallout&&createFalloutArt({room,put,book,chip,bright,ring,near,prefs});
   const specials=room.specials&&createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs});
   const staff=room.personality&&createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put,ring});
@@ -243,7 +245,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     if(head){
       write(card.children[0],(room.rush?(head.index+1)+'/4 · ':'')+head.def.name+' · '+Math.ceil(head.left)+'s');
       const surge=pools.some(p=>p.emergency&&p.hot>now);
-      const status=surge?'Live water':head.second?'Phase 2':head.risk?'Double':'';
+      const status=head.second?head.phase[0]:surge?'Live water':head.risk?'Double':'';
       write(card.children[1],(status?status+' · ':'')+Math.ceil(head.b.hp)+' HP');
       card.children[2].style.transform='scaleX('+Math.max(0,head.b.hp/head.max)+')';
     }
@@ -264,10 +266,12 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       }else if(id==='virus'&&at<Infinity)ring(b,3*Math.max(.1,1-(at-now)),ink);
       else if(id==='explosive')put(chip,b.x,1.38,b.z,.22,.22,.22,ink,0,t*4);
     }
+    // Reserve the first instances for collision shapes and the boss silhouette.
+    living?.draw(room.living,t);
     for(const q of stations)if(near(q))machine(q,t);
     for(const q of pools)if(near(q))water(q,t);
     for(const q of waves)if(near(q))surge(q,t);
-    fallout?.draw();specials?.draw(chosen);living?.draw(room.living,t);staff?.draw();
+    fallout?.draw();specials?.draw(chosen);staff?.draw();
     if(room.paths)departmentArt(room.paths,t);
     if(room.director)emergency(room.director,t);
     for(const mesh of batches){

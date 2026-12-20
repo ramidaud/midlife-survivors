@@ -7,7 +7,13 @@ const OFFICE_HEADS=[
   {id:'exec',district:'executive',dept:'Executive',name:'The Chair',perk:'Fast track',bonus:'+15% movement speed',x:36,z:-19,ink:0xffbd53,tip:'Dodge the diagonal cross.'}
 ];
 const FILE_ROOMS=[{x:48,z:-4},{x:4,z:17},{x:40,z:-25}];
-function planLivingOffice(plan){
+const OFFICE_PHASES=[
+  ['Split circuit','Cross the gap after the first beam.','voltage'],
+  ['Open enrollment','Step into the eye of the ring.','ceremony'],
+  ['Rolling audit','Step sideways off the stamp line.','cash'],
+  ['Hostile merger','Dodge the cross, then switch lanes.','lockdown']
+];
+function planLivingOffice(plan,rush=false){
   const panels=[];
   // Minimum 1.85 m clearance at these sites. No age doors or tasks move.
   for(const [x,z] of [[1,-2],[-4,2],[7,-2],[30,-2],[27,3],[33,-2],[7,-22],[0,-20],[38,17],[49,18],[39,-20],[37,-21]]){
@@ -18,6 +24,12 @@ function planLivingOffice(plan){
   for(const [site,{x,z}] of FILE_ROOMS.entries())for(const side of [-1,1]){
     panels.push({site,x:x+side*1.09,z,w:.22,d:2.18,tag:'wall',open:true,panel:true});
     panels.push({site,x,z:z+side*1.09,w:2.18,d:.22,tag:'wall',open:true,panel:true});
+  }
+  // Two joined breakaway dividers in the rehearsal. They use real
+  // collision and routing, and never change a normal checkpoint's mask.
+  if(rush)for(const [bay,[x,z,side]] of [[4.4,-23.7,-1],[40,19,1],[34,-5,-1],[49.65,-22.35,-1]].entries()){
+    panels.push({x:x+side*2.52,z:z+.94,w:.2,d:2.16,glass:true,bay,tag:'wall',open:true,panel:true},
+      {x:x+side*1.33,z:z+1.93,w:2.18,d:.18,bay,tag:'wall',open:true,panel:true});
   }
   plan.solids.push(...panels);
   plan.panels=panels;
@@ -43,7 +55,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       FILE_ROOMS[data.site]&&Array.isArray(data.done)&&Array.isArray(data.wins)&&
       (!data.resume||OFFICE_HEADS[data.resume.index])?data:null;
     for(const p of props){
-      p.ready=0;p.hp=p.rack?4:3;p.drop=0;
+      p.ready=0;p.hp=p.rack?4:p.bay!=null?(p.glass?7:9):3;p.drop=0;
       if(p.open!==!!p.panel){p.open=!!p.panel;refresh(p);}
     }
   }
@@ -55,6 +67,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       mask.push(left,!left);
     }
     for(const [i,p] of panels.entries())if(p.site!=null)mask[i]=p.site===site;
+    for(const [i,p] of panels.entries())if(p.bay!=null)mask[i]=true;
     state=restore||{mask,site,opened:false,done:[],wins:[],vault:Math.floor(Math.random()*3),found:false};
     restore=null;
     for(const [i,p] of props.entries()){
@@ -119,9 +132,9 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       const b=spawnBill(true,'bill',p.x,p.z,0);
       if(!b)return;
       const evolved=room.legendary?.owned().length||0;
-      const health=max??Math.round((room.rush?[245,325,410,535][index]:room.executiveTest?548:room.specials&&demo?492:demo?365:12+hero.level*3+b.hp*2+evolved*35)*(risk?1.35:1));
+      const health=max??Math.round((room.rush?[325,420,540,675][index]:room.executiveTest?548:room.specials&&demo?492:demo?365:12+hero.level*3+b.hp*2+evolved*35)*(risk?1.35:1));
       Object.assign(b,{lead:'department',size:1.85,radius:.36,guard:.72,hp:hp??health,attackDamage:1});
-      fight={index,sprayed,def:OFFICE_HEADS[index],b,max:health,risk,left:left??(risk?30:55),next:clock+.65,round:0,at:clock};
+      fight={index,sprayed,phase:OFFICE_PHASES[index],def:OFFICE_HEADS[index],b,max:health,risk,left:left??(risk?30:55),next:clock+.65,round:0,at:clock};
       pending=null;
       room.extras.trip(.8);world.sound('lockdown',b.x,b.z,.86);
       note(fight.def.tip,1.7);
@@ -135,8 +148,19 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   function drop(p,chain=true){
     if(p.open)return;
     p.open=true;p.hp=0;p.drop=0;refresh(p);
-    debris(p,p.rack?'rack':'panel');
-    world.sound(p.rack?'shatter':'topple',p.x,p.z);
+    debris(p,p.rack?'rack':p.glass?'glass':'panel');
+    const effect=bursts[bursts.length-1];
+    effect.wide=p.w>p.d;
+    if(p.bay!=null){
+      const mate=panels.find(q=>q.bay===p.bay&&!q.open);
+      if(mate)mate.drop=clock+.38;
+      else{
+        state.routes=(state.routes||0)+1;
+        world.sound('release',p.x,p.z,.6);
+      }
+    }
+    if(p.panel)room.combos?.paper?.(p.x,p.z);
+    world.sound(p.rack?'shatter':p.glass?'pane':'topple',p.x,p.z);
     if(!prefs.motion)power.pulse(p.x,p.z,2,.34,p.rack?'blue':'orange',.75);
     if(p.rack){
       room.personality?.scare(p,4);
@@ -147,13 +171,27 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   function hit(p,n){
     if(p.open||p.ready>clock)return;
     p.ready=clock+.32;p.hp-=n;
-    if(p.hp<=0)drop(p);else world.sound('clack',p.x,p.z,.58);
+    if(p.hp<=0)drop(p);
+    else world.sound(p.glass&&p.hp<=3?'pane':'clack',p.x,p.z,.58);
   }
   function contact(x,z,r,fromX,fromZ){
     for(const p of props){
       if(p.open||dist(p)>8||!floorIntersection(p,x,z,fromX,fromZ,r))continue;
       const d=dist(p)||1,k=Math.min(1,(p.panel?1.15:.5)/d);
       if(world.visible(hero.x,hero.z,p.x+(hero.x-p.x)*k,p.z+(hero.z-p.z)*k))hit(p,1);
+    }
+  }
+  // Clamp the hit point to the near edge. A second wall can never
+  // transmit the blast through the one being tested.
+  function rupture(x,z,r){
+    if(!state)return;
+    for(const p of panels){
+      if(p.open||p.drop)continue;
+      const dx=x-p.x,dz=z-p.z;
+      const a=p.x+Math.max(-p.w/2,Math.min(p.w/2,dx));
+      const b=p.z+Math.max(-p.d/2,Math.min(p.d/2,dz));
+      if(Math.hypot(a-x,b-z)>r||!world.visible(x,z,a+.03*(x-a),b+.03*(z-b)))continue;
+      hit(p,2);
     }
   }
   function collapse(p,index){
@@ -193,23 +231,34 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   }
   function attack(){
     const f=fight,{b,index,risk}=f;
-    const fast=b.hp<=f.max*.5,delay=(fast?.96:1.26)-(risk?.13:0);
+    const fast=f.second,delay=(fast?1.06:1.26)-(risk?.13:0);
     const a=Math.atan2(hero.z-b.z,hero.x-b.x);
-    function mark(x,z,w,d,angle=0,round=false){
-      hazards.push({x,z,w,d,angle,round,at:clock+delay,start:clock,fired:false});
+    function mark(x,z,w,d,angle=0,round=false,lag=0,inner=0){
+      hazards.push({x,z,w,d,angle,round,inner,at:clock+delay+lag,start:clock+lag,fired:false});
     }
     if(index===0||index===3){
-      const rail=theta=>{
+      const rail=(theta,lag=0)=>{
         let r=0;
         while(r<6&&room.free(b.x+Math.cos(theta)*(r+.2),b.z+Math.sin(theta)*(r+.2),.05))r+=.2;
-        if(r>.1)mark(b.x+Math.cos(theta)*r/2,b.z+Math.sin(theta)*r/2,r,.93,theta);
+        if(r>.1)mark(b.x+Math.cos(theta)*r/2,b.z+Math.sin(theta)*r/2,r,fast?.78:.93,theta,false,lag);
       };
-      if(index===0){rail(a);if(fast){rail(a+.62);rail(a-.62);}}
-      else for(let i=0;i<4;i++)rail(a+i*Math.PI/2);
+      if(index===0){
+        rail(a);
+        if(fast){rail(a+.81,.47);rail(a-.81,.47);}
+      }else{
+        for(let i=0;i<4;i++)rail(a+i*Math.PI/2);
+        if(fast)for(let i=0;i<4;i++)rail(a+Math.PI/4+i*Math.PI/2,.82);
+      }
     }else if(index===1){
-      mark(hero.x,hero.z,fast?1.92:1.55,0,0,true);
+      if(fast)mark(hero.x,hero.z,2.48,0,0,true,0,.88);
+      else mark(hero.x,hero.z,1.55,0,0,true);
+    }else if(fast){
+      for(let j=0;j<4;j++){
+        const d=(j-1)*1.31;
+        mark(hero.x+d*Math.cos(a),hero.z+d*Math.sin(a),1.03,0,0,true,j*.24);
+      }
     }else{
-      for(const j of [-1,0,1])mark(hero.x-j*Math.sin(a)*1.94,hero.z+j*Math.cos(a)*1.94,fast?1.04:.85,0,0,true);
+      for(const j of [-1,0,1])mark(hero.x-j*Math.sin(a)*1.94,hero.z+j*Math.cos(a)*1.94,.85,0,0,true);
     }
     f.next=clock+delay+(fast?1.24:1.9);f.round++;
     world.sound('signal',b.x,b.z,.72);
@@ -218,6 +267,12 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     const f=fight;
     if(!f)return;
     if(!f.second&&f.b.hp<=f.max*.5){
+      hazards.length=0;
+      f.changed=clock;f.next=clock+.51;
+      // The transformation tears open any remaining side passage.
+      const pane=room.rush&&panels.find(p=>p.bay===f.index&&!p.open);
+      if(pane&&!pane.drop)pane.drop=clock+.19;
+      world.sound(f.phase[2],f.b.x,f.b.z,.8);
       if(f.index===3){
         debris(f.b,'severance');world.sound('cash',f.b.x,f.b.z,.57);
       }
@@ -234,9 +289,10 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       if(h.at>clock||h.fired)continue;
       h.fired=true;
       const x=hero.x-h.x,z=hero.z-h.z,c=Math.cos(h.angle),s=Math.sin(h.angle);
-      const inside=h.round?Math.hypot(x,z)<h.w:Math.abs(x*c+z*s)<h.w/2&&Math.abs(z*c-x*s)<h.d/2;
+      const inside=h.round?Math.hypot(x,z)<h.w&&Math.hypot(x,z)>=h.inner:Math.abs(x*c+z*s)<h.w/2&&Math.abs(z*c-x*s)<h.d/2;
       if(inside&&clear(f.b,hero))damage={kind:'bill',attackDamage:f.risk?2:1,reason:f.def.name};
-      if(f.index!==3||h===hazards[0])
+      if(f.second)rupture(h.x,h.z,h.round?h.w:1.45);
+      if(!hazards.some(q=>q!==h&&q.fired&&q.at===h.at))
         world.sound(['voltage','stamp','cash','stamp'][f.index],h.x,h.z);
       if(!prefs.motion&&h.round)power.pulse(h.x,h.z,h.w,.21,'orange',.78);
     }
@@ -278,7 +334,8 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       world.sound('promotion',hero.x,hero.z);
     }
   }
-  return {connect(w){world=w;},reset,begin,save,tick,contact,request,start,spot,steer,
+  return {connect(w){world=w;},reset,begin,save,tick,contact,rupture,request,start,spot,steer,
+    get routes(){return state?.routes||0;},
     reward(b){if(fight?.b===b)resolve(true);},collapse,
     get pending(){return offer==null?null:OFFICE_HEADS[offer];},
     advance(){

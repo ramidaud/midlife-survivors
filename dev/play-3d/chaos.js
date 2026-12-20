@@ -325,13 +325,13 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     if(!visible||!time){art?.hide();return;}
     art??=officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,quote:id=>run.ledger.quote(prizes[id],run.age)});
     const p=nearby();
-    art.draw(time,blocked()?null:mission,p,p&&(p.label||actions[p.id]||'Electrify water'),room.living?.message||(time<until?toast:''),gamepad);
+    art.draw(time,blocked()?null:mission,p,p&&(p.label||actions[p.id]||'Electrify water'),room.living?.message||(time<until?toast:room.combos?.chainName||''),gamepad);
   }
   return {connect(w){world=w;room.specials?.connect(w);room.fallout?.connect(w);},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,
     overlay(...args){art?.overlay(...args);},get damage(){return pending;},
     travel(){
       pools.length=blasts.length=waves.length=0;
-      pending=null;until=0;room.incidents?.disband();room.fallout.travel();
+      pending=null;until=0;room.incidents?.disband();room.combos?.travel();room.fallout.travel();
     },
     get pools(){return pools;},
     wet(p){return pools.some(q=>time<q.end&&distance(p,q)<q.r&&clear(p,q));},

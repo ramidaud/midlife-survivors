@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.55",
-  displayVersion: "V. 2.55.55",
+  version: "2.55.56",
+  displayVersion: "V. 2.55.56",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 473,
+  build: 474,
   changelog: [
+    {
+      ver: "V. 2.55.56", date: "Dec 20, 2026", title: "Aftershock", where: "3D office",
+      teaser: "The managers have a second form. The office has an escape route.",
+      highlights: ["Dodge new boss attacks as the band changes at half health.", "Turn ice, coffee and hot lunches into chain reactions.", "Break a path through glass and cubicles with lighter effects on phones."]
+    },
     {
       ver: "V. 2.55.55", date: "Dec 20, 2026", title: "Department Rush", where: "3D office",
       teaser: "Four bosses, six weapons and one very expensive power failure.",

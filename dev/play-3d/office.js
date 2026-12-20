@@ -1,6 +1,6 @@
 // Real 93.2 x 62.8 m 3D office campus (eight districts, six animated age-gated doors, Supply Closet).
 // Chunked by district so Phone stays under ~30 room draw calls everywhere on campus.
-window.createOffice = function(stage, quality) {
+window.createOffice = function(stage, quality, rush) {
   'use strict';
   const T = THREE;
   const urlParams = new URLSearchParams(location.search);
@@ -115,7 +115,7 @@ window.createOffice = function(stage, quality) {
   };
 
   const plan = planCampus(OFFICE_LAYOUT, OFFICE.pixels);
-  if(typeof planLivingOffice==='function')planLivingOffice(plan);
+  if(typeof planLivingOffice==='function')planLivingOffice(plan,rush);
   const bounds = {
     x0: plan.bounds.x0 + 0.35,
     x1: plan.bounds.x1 - 0.35,
