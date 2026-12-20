@@ -7,14 +7,15 @@
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
-    ['office','field','support','combos'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+    ['office','field','support','combos','drill'].includes(params.get('soundcheck'))&&params.get('soundcheck');
   const showcase=soundcheck&&params.get('finales')==='1';
   const comboTest=soundcheck==='combos'&&!showcase;
+  const drill=soundcheck==='drill'&&!showcase;
   const floorTest=comboTest||soundcheck&&!showcase&&params.get('floor')==='1';
-  if(floorTest){
+  if(floorTest||drill){
     if(!params.has('errands'))params.set('errands','0');
     params.set('bosses','0');
-    if(!params.has('age'))params.set('age','53');
+    if(!params.has('age'))params.set('age',drill?'50.5':'53');
   }
   if(showcase){
     params.set('age','40');params.set('zoom','close');
@@ -22,7 +23,7 @@
   }
   if(soundcheck){
     const office=soundcheck==='office';
-    params.set('give',comboTest?
+    params.set('give',comboTest||drill?
       'darkRoast:2,extraShot:2,chair:3,thermo:3,casserole:3,replyAll:3,dadJoke:3,comfyShoes,multivitamin,mealPrep,bifocals,readingGlasses,goodSleep,evoSwivel,evoPolarVortex,evoPotluck,evoMemo,evoPunStorm':
       soundcheck==='support'?
       'darkRoast:2,extraShot:2,wordNo:3,ooo:3,remote:3,replyAll:3,sticky:3,lumbar,comfyShoes,bifocals,fitnessTracker,goodSleep,readingGlasses,evoColdBrew,evoBoundaries,evoSmartTv,evoMemo,evoPostItWall':
@@ -51,6 +52,7 @@
     }
   }
   const start=campusStart(params);
+  if(drill&&!params.has('spot'))Object.assign(start,{x:27.48,z:4.97,face:0});
   if(floorTest&&!params.has('spot'))Object.assign(start,{x:42.15,z:-6.6,face:0});
   const studio=params.get('nostats')==='1' && params.get('save')==='fresh' && ['reorg','hands','watch','review','bullpen','party'].includes(params.get('studio')) ? params.get('studio') : null;
   if(studio==='party')Object.assign(start,{x:-21.32,z:7.17});
@@ -532,6 +534,10 @@
     room.combos=effects.combos=createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,
       comboTest,getQuality:()=>quality,bossFight:()=>!!bosses.active});
   }
+  if(room.combos&&!studio&&(!soundcheck||drill)){
+    room.incidents=createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,drill,
+      spawnBill,loot,bossFight:()=>!!bosses.active});
+  }
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
     off:!!(showcase||test||preview||params.get('diag')==='1'),getQuality:()=>quality,getDeck:()=>deck});
   const weapons=createWeapons(room,rig,hero,bills,reserve,run,effects,jokes);
@@ -913,6 +919,7 @@
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}
     if(!title.drawPortrait())look.render(D.blank?empty:scene,hero,D); // Diorama
+    room.incidents?.overlay(ui.running&&!D.titleCamera&&!D.blank);
     if(soundcheck)room.reactions?.drawPreview();
   }
   // Step 7. Reset mutable run state without creating a second renderer or scene.

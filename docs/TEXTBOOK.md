@@ -2909,3 +2909,15 @@ A reward needs a moment of its own. Compare the order of the sights and sounds.
 | You collect it | Gems and coins fly in | Rising notes |
 
 The short gap makes the reward easier to spot even when six weapons are firing.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+A telegraph gives you a decision before an attack lands. The line shows the intended path and stops at solid cover.
+
+| Warning | Your move |
+| --- | --- |
+| One red lane | Step sideways, then attack during recovery |
+| Three red lanes | Slip between the shots |
+| Power cut | Move past rebooting phones |
+
+The warning and the charge share a direction. Moving after the warning appears takes you off the attacker's line.

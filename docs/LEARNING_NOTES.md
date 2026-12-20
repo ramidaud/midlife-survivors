@@ -1144,3 +1144,7 @@ Timing can make a reward easier to spot. The first gold mug bounced behind a fal
 ## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
 
 A release can combine several rounds of testing. The two boss updates already had public version numbers that overlapped with local builds. One new release entry keeps the public history clear and leaves the individual experiments in the progress log.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+A telegraph is a warning that shows what an enemy is about to do. It gives the player a chance to act. A charge feels fair when the enemy locks its aim before you dodge and needs a moment to recover if it misses.

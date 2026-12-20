@@ -990,3 +990,11 @@ Golden Coffee first drops on a random desk among the first six distinct desks br
 ## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
 
 The regular Office shift keeps the staged boss introductions. The optional six-weapon finale test brings the bosses to the player. The combo comparison requires fresh data and disabled stats. The homepage still launches the 2D game.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+Small groups of Bills can peel off to either side of an attacker. A red lane locks before the charge. A missed charge leaves the attacker stationary for 0.62 seconds. Gold warnings mark Spam Likely and Group Chat. Jokes and phone stamps yield to danger cues. A chair, frost or shove can interrupt attacks.
+
+The manager's glass takes five hits, archive shelves take seven and a shoulder push deals two. A broken pane opens the floor to both sides. Repairs wait for empty space. Water slows nearby ordinary enemies to 42% speed for 4.4 seconds. The lobby errand cooler is protected.
+
+Regular shifts can get their first incident at 32 seconds. The next waits 38 to 57 seconds, with room-specific odds and breaks during bosses, door announcements and swarms. Collections charges and drops a Fanny Pack. The Auditor fans three shots and drops PTO. These pickups use the existing floor limit. Both mini-bosses can fall back into the crowd after 17 seconds. The local drill starts with six weapons after the bonus and stages Collections, a power cut and the Auditor in order.

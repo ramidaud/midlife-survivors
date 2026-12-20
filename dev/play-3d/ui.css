@@ -372,6 +372,7 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
   border:var(--ms-border-w-strong) solid var(--ms-bg);border-radius:var(--ms-radius-m);box-shadow:var(--ms-shadow-card)}
 #joke::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);
   border:var(--ms-space-2) solid transparent;border-top-color:var(--ms-bg)}
+body.incoming #joke{visibility:hidden}
 #joke.pop{animation:joke-in var(--ms-base) var(--ms-ease-reward)}
 @keyframes joke-in{from{transform:translateX(-50%) scale(.6);opacity:0}}
 /* Step 13: the boss health bar under the HUD (a Chip: plate, paper edge, name in Silkscreen). */

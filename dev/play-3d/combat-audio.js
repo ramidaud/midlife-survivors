@@ -254,7 +254,7 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   // The quick charge leads the copier's radial hit by half a second.
   // Cache one short mono source per incident, then place it in the stereo field.
-  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21};
+  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26};
   function incident(kind,seed=.5,pan=0,scale=1){
     if(!enabled()||!incidentLevels[kind])return false;
     const t=ac.currentTime,key='incident-'+kind;
@@ -267,6 +267,29 @@ window.createCombatAudio = function(ac, output, prefs) {
         const noise=state/2147483648-1,p=2*PI*s;
         lo+=.29*(noise-lo);
         let v=0;
+        if(kind==='signal'){
+          const a=s<.19?s:s-.19;
+          v=sin(2*PI*(s<.19?588:784)*a)*exp(-16*a)+.15*lo*exp(-9*s);
+        }
+        if(kind==='arrival')v=(sin((146-44*s)*p)+.53*sin(220*p)+lo*.46)*exp(-6*s);
+        if(kind==='outage')v=(sin(p*(290-277*s))*.67+.42*sin(p*61)+lo)*exp(-3*s);
+        if(kind==='water'){
+          v=1.4*lo*exp(-5*s)+.45*(noise-lo)*exp(-10*s);
+          for(let i=0;i<6;i++){
+            const a=s-i*.071;
+            if(a>=0)v+=.65*sin(2*PI*a*(301+i*61+811*a))*exp(-30*a);
+          }
+        }
+        if(kind==='topple'){
+          for(const a of [s,s-.12,s-.23,s-.28])if(a>=0)v+=(sin(a*2*PI*(144-175*a))+lo)*exp(-24*a);
+        }
+        if(kind==='pane'){
+          v=noise*exp(-27*s);
+          for(let i=0;i<12;i++){
+            const a=s-i*.023;
+            if(a>0)v+=.45*sin(a*2*PI*(2303+i*378))*exp(-26*a);
+          }
+        }
         if(kind==='ice'){
           v=(noise-lo)*1.32*exp(-24*s);
           for(let i=0;i<8;i++){

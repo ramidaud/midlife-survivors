@@ -3369,3 +3369,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Integrated the combat, music, evolution, boss and furniture work with the live bullpen and Holiday Party staging from main.
 - Preserved the public patch history and grouped the local builds into one release entry. Matched the homepage, loader and version at 464.
 - All 22 Node checks passed. Chrome played both staged entrances, all 18 finale cues, and the six-weapon comparison at 1280 × 800 and 390 × 844 with stats off.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+- Added short coordinated charges and flanks with committed aim, high contrast warnings, a player marker and six stereo cues.
+- Gave the manager's glass and two archive shelves independent damage, collision, repair and saves. Broken coolers spray water and slow enemies. The lobby errand cooler stays intact.
+- Added Collections, the Auditor and rotating incidents including power cuts, a mail rush, donuts and crossfire. A six-weapon drill stages both mini-bosses in the Bullpen.
+- All 23 script checks passed. Verified movement, pause, a scheduled incident, reduced motion, restored glass collision and both mini-bosses in Chrome. Recorded a 31-second stereo preview. Phone size used emulation.

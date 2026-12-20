@@ -134,13 +134,15 @@ window.createCrowd = function(room, models, hero, bills, effects) {
               dx+=ex*push; dz+=ez*push;
             }
           }
+      const tactic=room.incidents?.steer(b,dt);
+      if(tactic){dx=tactic.dx;dz=tactic.dz;}
       // The telegraphed line is locked even when the crowd pushes sideways.
       if (phone && b.charge) {dx=b.vx; dz=b.vz;}
       // Dec 15: Sticky Notes and Thermostat Wars hold a Bill in place; Out-of-Office slows it (weapons-more.js).
       const held=b.hold>0 && b.holdBorn===b.born, slowed=b.slowT>0 && b.slowBorn===b.born;
       if (held) b.hold-=dt;
       if (slowed) b.slowT-=dt;
-      const scale=held ? 0 : dt*b.stride/pixels/Math.max(1,Math.sqrt(dx*dx+dz*dz))*(slowed?b.slow:1);
+      const scale=held ? 0 : dt*(tactic?.speed??b.stride)/pixels/Math.max(1,Math.sqrt(dx*dx+dz*dz))*(slowed?b.slow:1);
       // Step 4: stagger through the normal gait and collision path.
       const launched=room.combos?.move(b,dt);
       if(b.dying)continue;
@@ -150,6 +152,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
       } else if(!launched) {
         const ox=b.x,oz=b.z;
         move(b,b.radius,dx*scale,dz*scale);
+        if(tactic?.dash&&scale>0&&(b.x-ox)**2+(b.z-oz)**2<scale*scale*.8)room.incidents.stop(b);
         if(b.size>=1.16&&scale>0)room.combos?.bulldoze(b);
         if ((b.charge || b.kind==='mathWorksheet') && scale>0 &&
             ((b.x-ox)**2+(b.z-oz)**2<scale*scale*.12 || b.life>6500 && b.charge)) {
@@ -161,6 +164,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
       b.px+=mx; b.pz+=mz;
       const hx=hero.x-b.px,hz=hero.z-b.pz;
       if (phone && (b.charge || b.ringing)) b.face=Math.PI/2-b.angle;
+      else if(tactic?.dash)b.face=Math.atan2(dx,dz);
       else if (hx*hx+hz*hz>BILL_R*BILL_R) {
         // Shortest turn without three extra trig evaluations per enemy.
         const diff=Math.atan2(hx,hz)-b.face, limit=nav.turn*dt;

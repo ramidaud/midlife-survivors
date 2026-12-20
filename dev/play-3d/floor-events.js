@@ -196,7 +196,8 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
     for(const b of blasts)art.blast(b);
     art.end();
   }
-  room.combos?.connect({hazards,hazard,visible,arc,usable,strike,sound,fixtures,active:()=>on});
+  const world={hazards,hazard,visible,arc,usable,strike,sound,fixtures,active:()=>on};
+  room.combos?.connect(world);room.incidents?.connect(world);
   return {reset,tick,save,desk,printer,damage,get enabled(){return on;},
     toggle(){on=!on;}};
 }

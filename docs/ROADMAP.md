@@ -739,3 +739,10 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 ## 2026-12-20 · Office Combos integration · 2.55.46 build 464 (Codex)
 
 - [x] Integrate the Office combat release with the new boss staging and verify both entrances, the six-weapon comparison and the Pages file list.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+- [x] Give small groups flanking routes and a charge with a fixed aim.
+- [x] Break glass, topple shelves, burst water coolers and trip the lights.
+- [x] Highlight readable attack paths, incoming shots and player position in crowds.
+- [x] Mix room-specific surprises and two mini-bosses into ordinary shifts. Add a repeatable six-weapon drill.

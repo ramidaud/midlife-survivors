@@ -2399,7 +2399,57 @@ window.createOffice = function(stage, quality) {
       }
 
       // 2. Real merged walls + glass walls
-      c.walls.forEach((w,i) => addWallToMerger(merge,w,tileOf(c),i));
+      // Use the regular wall materials, with individual pivots for panes
+      // and shelving. Both graphics tiers read the same collision state.
+      function independent(p,build){
+        const own=makeMerger(painted.material);
+        build(own);
+        const part=own.finalize().group;
+        part.position.set(p.x,0,p.z);
+        if(p.fragile==='shelf')part.rotation.y=Math.PI;
+        else{
+          // A little impact star runs across the actual plane. Keep its
+          // position in the local frame so quality swaps restore the crack.
+          const longX=p.w>p.d,points=[];
+          function point(u,v){points.push(longX?u:0,1.12+v,longX?0:u);}
+          for(let i=0;i<8;i++){
+            const a=i*.785,r=.32+.26*Math.cos(i*5)**2;
+            point(0,0);point(.16*Math.cos(a),.16*Math.sin(a));
+            point(.16*Math.cos(a),.16*Math.sin(a));point(r*Math.cos(a+.21),r*Math.sin(a+.21));
+          }
+          const g=new T.BufferGeometry();
+          g.setAttribute('position',new T.Float32BufferAttribute(points,3));
+          const cracks=part.userData.cracks=new T.LineSegments(g,new T.LineBasicMaterial({color:0xffffff}));
+          cracks.visible=p.hp<5;part.add(cracks);
+        }
+        part.visible=!p.open;
+        chunk.add(part);p.parts.push(part);
+      }
+      c.walls.forEach((w,i)=>{
+        if(w.pane)independent(w.pane,m=>addWallToMerger(m,{...w,x:0,z:0},tileOf(c),i));
+        else addWallToMerger(merge,w,tileOf(c),i);
+      });
+      for(const p of c.archives||[])independent(p,m=>{
+        const box=(w,h,d,x,y,z,mat)=>m.addBox(w,h,d,x,y,z,mat,{outline:false});
+        box(1.52,1.63,.06,0,.08,.212,'mat_navy');
+        for(const x of [-.74,.74])box(.08,1.74,.5,x,0,0,'mat_teal');
+        const covers=['mat_sage','mat_russet','mat_teal','mat_slate_light','mat_cream'];
+        for(let i=0;i<4;i++){
+          const y=.08+.53*i;
+          box(1.56,.064,.53,0,y,0,i===3?'mat_oak':'mat_slate');
+          if(i===3)break;
+          for(let j=0;j<8;j++){
+            if(j===6&&i===1)continue;
+            const x=-.6+j*.17,h=.31+.037*((j+i*2)%4),z=-.025*(j%3);
+            box(.152,h,.35,x,y+.064,z,covers[(j*3+i)%5]);
+            box(.104,.083,.012,x,y+.15,z-.18,'mat_paper');
+            box(.048,.02,.014,x,y+.167,z-.188,'mat_navy');
+          }
+        }
+        // A file someone left on top.
+        box(.53,.068,.33,.29,1.735,0,'mat_paper');
+        box(.55,.026,.34,.32,1.804,0,'mat_russet');
+      });
       if (decor) for (const [key,x,z,yaw=0,y=0,scale=1] of dressing[c.id] || []) {
         if (glowSrc[key]) {
           const prop = glowSrc[key].clone(true);

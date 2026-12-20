@@ -209,6 +209,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   }
   function contact(kind,x,z,r,fromX=x,fromZ=z){
     if(!ready(kind))return;
+    room.incidents?.contact(x,z,r,fromX,fromZ);
     const area=fromX===x&&fromZ===z;
     let best=null,d2=Infinity;
     function consider(p){

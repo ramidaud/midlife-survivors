@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.46",
-  displayVersion: "V. 2.55.46",
+  version: "2.55.47",
+  displayVersion: "V. 2.55.47",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 464,
+  build: 465,
   changelog: [
+    {
+      ver: "V. 2.55.47", date: "Dec 20, 2026", title: "Office Drill", where: "3D office",
+      teaser: "Collections is coming. Step out of the red lane.",
+      highlights: ["Watch for flankers, locked charges and the Auditor’s three-way shot.", "Smash the manager’s glass, topple archive shelves and burst water coolers to slow a crowd.", "Room events bring power cuts, dueling inboxes and surprise donut deliveries."]
+    },
     {
       ver: "V. 2.55.46", date: "Dec 20, 2026", title: "Office Combos", where: "3D office",
       teaser: "A rolling chair, a frozen bill and a very expensive cup of coffee.",

@@ -1336,3 +1336,9 @@ combos.js shares the floor events clock, damage path and barrier checks. combo-a
 Release branch codex/office-combos-release incorporates origin/main at 7761ec2b and the complete Office Combos work through a4167d54. Use /dev/play-3d/?v=464 for the ordinary game. For the six-weapon comparison use /dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=combos&set=auto&floor=1&v=464. Keep the regular 2D homepage.
 
 Verified the Pages include list for all 93 local script references and all changed runtime files. All 22 Node checks passed. Both boss entrances and six finales ran in Chrome, with 18 cues triggered. Six-weapon samples measured median JS time of 2.3 ms with 100 desktop and 76 phone-size median draw calls. Phone checks were emulated. Check the Deploy site workflow and live version after merging.
+
+## 2026-12-20 · Office Drill · 2.55.47 build 465 (Codex)
+
+Local branch codex/office-incidents based on live a8657469. Open dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=drill&set=auto&v=465. Scratch the bonus, evolve Cold Brew and cash in. Recorded clip in studio/office-play-review/Office Drill - Six Weapons.mp4. Existing soundchecks keep their comparison controls. The ordinary office runs a slower randomized schedule.
+
+incidents.js handles the crew, fragile props, water, the two leads and room schedule. incident-art.js uses four bounded instance batches and a projected warning canvas. The new shelf uses the office material palette. The additional cooler comes after previous saved prop indices. Glass and shelf health save separately by position. The regular run resumed after pause and triggered an event at 32 seconds. Both desktop and phone-size Chrome played both encounters. A phone-size sample measured 2.6 ms median JS and 90 median draw calls. All 23 Node checks passed. Physical phone performance and long-run balance remain unverified. No merge or publication.
