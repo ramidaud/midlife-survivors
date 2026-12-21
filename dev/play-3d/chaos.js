@@ -233,6 +233,35 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
       if(room.free(q.x,q.z,.09)&&clear(cloud,q))Object.assign(cloud,q);
     }
   }
+  // A boss can stamp the actual hardware or the foot pedal. Use the
+  // same latch as a player step without moving or animating the player.
+  function tripBoss(actor,h,marked){
+    if(!world?.active()||run.hold||run.doors.speaking||room.finale?.escape||room.personality?.scene)return;
+    const s=room.specials;
+    if(s)for(const p of s.traps){
+      if(p.ready>s.time||p.landed===false||!clear(actor,p))continue;
+      const unit={x:p.x+.59,z:p.z-.59};
+      if(!marked(h,p.x,p.z,.36)&&!(marked(h,unit.x,unit.z,.49)&&clear(actor,unit)))continue;
+      if(!s.backfire(p))continue;
+      p.pressed=time-.16;land(p);
+      world.arc(p.x,.21,p.z,actor.x,.92,actor.z,.28);
+      return ['Rack overload','Meeting adjourned','Audit shredded','Blinds slammed'][p.id];
+    }
+    for(const p of pools){
+      if(p.hot<=time||p.end<=time||p.spent===p.hot||!marked(h,p.x,p.z,p.r)||!clear(actor,p))continue;
+      p.spent=p.hot;
+      world.arc(p.x,.1,p.z,actor.x,1,actor.z,.32);
+      ping('zap',p);
+      let count=0;
+      for(const b of bills){
+        if(b.lead||b.isBoss||!world.usable(b)||distance(p,b)>p.r+.85||!clear(p,b))continue;
+        world.arc(p.x,.08,p.z,b.x,.67,b.z,.21);
+        world.strike(b,4,p.x,p.z,2.4);
+        if(++count===4)break;
+      }
+      return 'Power surge';
+    }
+  }
   function detonate(blast,p,clock){
     if(clock<p.ready||p.p?.open||p.p?.trip||p.landed===false||distance(blast,p)>blast.r||!clear(blast,p))return;
     if(p.id==='copier'){world.overload(p.p);return;}
@@ -513,7 +542,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     const p=e?(e.route&&!e.done?{label:e.auto?'Steer manually':'Follow signs'}:null):nearby();
     art.draw(time,blocked()?null:mission,p,p?.label,room.living?.message||(time<until?toast:room.combos?.chainName||''),gamepad);
   }
-  return {connect(w){world=w;room.specials?.connect(w);room.fallout?.connect(w);},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,spill,wind,
+  return {connect(w){world=w;room.specials?.connect(w);room.fallout?.connect(w);},reset,save,tick,draw,use,tripBoss,recipes,paid,mitigate,conduct,flood,spill,wind,
     takeRiff(){const id=riff&&time<riff.end?riff.id:null;riff=null;return id;},
     overlay(...args){art?.overlay(...args);},get damage(){return pending;},
     travel(){

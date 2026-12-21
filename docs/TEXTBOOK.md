@@ -3176,3 +3176,12 @@ The boss locks in a patch of floor. Walk away before impact and a Bill following
 | Draw the attack through a crowd or desk. | When the boss buckles and the card says “Open +25%”, keep weapons in range. |
 | Break props and knock Bills into one another in quick succession. | The bass player takes a short solo at ×4 when the music has space. |
 | Stay through the pay stub. | A smaller dodge time means a closer call. The weapon line counts direct credit and the property total includes the boss’s handiwork. |
+
+## Make the boss press the button | Dec 21, 2026 (Codex)
+
+| In the office | What happens |
+| --- | --- |
+| Pick Standard in Accounting and wait in the centre stamp. | Listen for the descending call and watch the outside stamp near the shredder. |
+| Step straight up just before impact. | A perfect dodge starts a short counterattack from your old position. Each equipped weapon gets a turn. |
+| Lead the strike onto the switch or the machine. | Look for “Audit shredded” and listen for the horn answering the Controller. |
+| Lure a later stamp onto a charged spill. | Up to four nearby enemies take the discharge. A fresh charge is required to do it again. |

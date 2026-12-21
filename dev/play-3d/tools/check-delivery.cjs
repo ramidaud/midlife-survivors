@@ -18,5 +18,16 @@ const {officeRead,officeLoader}=vm.runInNewContext(fs.readFileSync(require.resol
   }
   const model=officeLoader({name:'scene',async loadAsync(path,f){return this.name+f(path);}});
   assert.equal(await model.loadAsync('a',s=>' '+s),'scene a');
+  let active=0,peak=0;
+  const mobile=officeLoader({async loadAsync(id){
+    peak=Math.max(peak,++active);
+    await new Promise(setImmediate);active--;
+    if(id==='bad')throw {status:404};
+    return id;
+  }},3);
+  const models=await Promise.allSettled(['a','b','bad','c','d','e','f'].map(id=>mobile.loadAsync(id)));
+  assert.equal(peak,3);assert.equal(active,0);
+  assert.equal(models[2].status,'rejected');
+  assert.equal(models.at(-1).value,'f','failed downloads release the next slot');
   console.log('Transient failures retried twice, permanent failures surfaced and loader binding preserved.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

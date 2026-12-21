@@ -23,6 +23,7 @@ function createOfficeFinale({room,hero,prefs,crowd,power}){
     if(cooldown>0)return;
     dodges++;cooldown=.8;slow=prefs.motion?0:.3;boost=2.5+perks[2];
     const count=room.personality.bait?.(origin);
+    room.specials?.counter?.(origin);
     room.cinema?.dodge(origin);
     room.personality.notice(count?'PERFECT DODGE  /  DECOY':'PERFECT DODGE','+'+(35+25*perks[2])+'% damage  /  '+boost+'s','dodge',6,1.3);
   }

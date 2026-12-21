@@ -217,6 +217,11 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     g.gain.exponentialRampToValueAtTime(.0001,at+len);
     o.connect(filter).connect(g).connect(out);o.start(at);o.stop(at+len+.01);
   }
+  // The wind-up and the counter share a contour. Four department
+  // instruments, answered by the horn in the same minor pentatonic key.
+  const calls=[[57,64,0,69],[72,0,67,64],[81,76,72,0],[52,57,0,48]];
+  const replies=[[69,76,81,0,88,81,76],[64,67,72,0,76,79,72],
+    [72,76,81,0,79,0,88],[60,0,69,72,76,0,69]];
   const breaks={dodge:[76,79,81,0,88,84,81],chain:[110,0,164.81,196,220,0,110]};
   const brassLine={2:[64,2],5:[67,3],11:[70,3],16:[69,6],26:[64,3]};
   // One brief answer, below boss warnings and the existing fusion phrase.
@@ -321,17 +326,37 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       // so a warning, voice or missed beat can cut the solo short.
       const free=live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!(effects.voice?.until>now);
       const safe=free&&!quiet&&!effects.muted&&!effects.fallout?.finale&&!effects.living?.hazards?.some(h=>!h.fired&&h.at-effects.living.clock<.38);
-      if(!safe||n!==cur.nextNote)cur.breakKey=null;
+      const head=effects.living?.fight,call=head?.call;
+      const elapsed=effects.living?.clock;
+      if(!safe||n!==cur.nextNote||cur.duel&&cur.duel!==call)cur.breakKey=null;
+      // A hazard's last 380 ms are reserved for warnings. Never replay
+      // a missed call after a pause, an interrupted tab or a late frame.
+      if(safe&&call&&call!==cur.lastCall&&elapsed-call.at<.48){
+        cur.lastCall=call;cur.duel=call;cur.breakKey='call';cur.breakAt=n;
+      }
       if(safe&&!cur.breakKey&&n%2===0){
-        cur.breakKey=effects.personality?.takeSolo?.();
+        const win=call&&call!==cur.lastWin&&elapsed-call.answer<1.35;
+        const answer=effects.personality?.takeSolo?.();
+        if(win&&(answer==='dodge'||!call.dodged)){
+          cur.lastWin=call;cur.duel=call;cur.breakKey='reply';
+        }else{cur.duel=null;cur.breakKey=answer;}
         cur.breakAt=n;
       }
       if(cur.breakKey){
-        const i=n-cur.breakAt,notes=breaks[cur.breakKey],pitch=notes[i];
+        const i=n-cur.breakAt;
+        const notes=cur.breakKey==='call'?calls[head.index]:cur.breakKey==='reply'?replies[head.index]:breaks[cur.breakKey];
+        const pitch=notes[i];
         solo=true;
         if(pitch){
           const length=st*(i===6?2.45:notes[i+1]?1.17:1.83);
-          if(cur.breakKey==='chain')upright(c,cur.reward,pitch,when,length);
+          if(cur.breakKey==='call'){
+            if(head.index===3)upright(c,cur.reward,440*2**((pitch-69)/12),when,length);
+            else if(head.index===1&&c.createBiquadFilter)brass(c,cur.reward,pitch,when,length);
+            else{
+              hit(c,cur.reward,buf.band.chime,when,rate(B.roots.chime,pitch),.52,length);
+              hit(c,cur.reward,head.index===0?buf.band.buzz:buf.band.hats,when,head.index===0?1.35:1.08,.26,.083);
+            }
+          }else if(cur.breakKey==='chain')upright(c,cur.reward,pitch,when,length);
           else if(c.createBiquadFilter)brass(c,cur.reward,pitch,when,length);
           else hit(c,cur.lead,buf.band.chime,when,rate(B.roots.chime,pitch),.62,length);
         }
@@ -414,7 +439,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       // The drummer doubles the subdivision as the health bar empties.
       // Resolve on the live band clock, leaving warning cues in the clear.
       if(live&&!retired&&!warning&&!cur.mix.warning&&!quiet&&effects.fallout){
-        const head=effects.living?.fight,kit=buf.band;
+        const kit=buf.band;
         const exit=effects.finale?.escape;
         if(exit?.route&&!exit.done){
           const s=n%16,urgent=exit.remaining<10;
@@ -521,5 +546,5 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       o.start(t);o.stop(t+len+.015);
     }
   }
-  return {tick,sting,accent,get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};
+  return {tick,sting,accent,get duel(){return cur?.breakKey;},get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};
 };

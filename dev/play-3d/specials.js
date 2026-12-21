@@ -36,7 +36,7 @@ const OFFICE_FINISH={
   toner:      [1.34,0,4,'stamp',63,52],
   sticky:     [1.21,0,3,'pane',76,72]
 };
-function createOfficeSpecials({room,hero,bills,run,effects,demo}){
+function createOfficeSpecials({room,hero,bills,run,effects,demo,getDeck}){
   const order=Object.keys(OFFICE_SPECIALS),traps=[];
   const stations=[
     ['Surge rack','IT','Backup power arcs across the aisle.','current',0x61ddff],
@@ -59,10 +59,64 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
   let time=0,next=0,cursor=0,world,hit,current,winding,preparedFor;
   const visible=(a,b)=>world.visible(a.x,a.z,b.x,b.z);
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-  const strips=[];
+  const strips=[],returns=[];
+  let volley;
+  // Fire in loadout order from the dodge echo. One return per weapon,
+  // no recursive specials, and never a catch-up burst on a slow frame.
+  function counter({x,z}){
+    if(!world?.active()||room.finale?.escape)return;
+    const levels=getDeck?.()?.loadout().levels||room.legendary.mods;
+    const keys=Object.keys(levels).filter(k=>levels[k]&&order.includes(k)).slice(0,6);
+    volley=keys.length?{keys,x,z,next:time+.055,index:0}:null;
+  }
+  function answer(){
+    if(!volley||time<volley.next)return;
+    const origin=volley,key=origin.keys[origin.index++];
+    origin.next=time+.142;
+    if(origin.index>=origin.keys.length)volley=null;
+    const {x,z}=origin,head=room.living?.fight;
+    let b,best=5.2;
+    for(const q of bills){
+      if(!world.usable(q)||q.lead||q.isBoss)continue;
+      const d=distance(origin,q);
+      if(d<best&&visible(origin,q)){b=q;best=d;}
+    }
+    // Alternate crowd control and punishment of an exposed head.
+    if(head&&!head.last&&world.usable(head.b)&&distance(origin,head.b)<6&&visible(origin,head.b)&&
+       (!b||origin.index%2===0&&room.living.exposed?.(head.b)))b=head.b;
+    if(!b)return;
+    const [,,sound,ink,power]=OFFICE_SPECIALS[key];
+    const d=distance(origin,b)||1,dx=(b.x-x)/d,dz=(b.z-z)/d;
+    const evolved=room.legendary.mods[key];
+    const q={key,x,z,tx:b.x,tz:b.z,at:time,ink,dx,dz};
+    if(returns.length===3)returns.shift();
+    returns.push(q);
+    let force=0;
+    switch(key){
+      case 'chair':force=5;break;
+      case 'phones':force=3.5;break;
+      case 'wordNo':force=2.8;break;
+      case 'dadJoke':force=1.75;break;
+      case 'remote':force=-3;break;
+      case 'cooler':force=-4.5;break;
+      case 'toner':freeze(b,.54,'paper');break;
+      case 'sticky':freeze(b,.86,'paper');break;
+      case 'thermo':freeze(b,.72,'frost');break;
+      case 'ooo':freeze(b,.35,'frost');break;
+      case 'coffee':room.chaos?.spill?.(b.x,b.z);break;
+      case 'replyAll':room.chaos?.conduct?.(x,z,b.x,b.z);break;
+      case 'casserole':room.combos?.heat?.(b.x,b.z,1);break;
+      case 'spreadsheet':force=1.45;break;
+      case 'podcast':force=2.1;break;
+    }
+    const n=Math.max(1,Math.round(power*(evolved?.58:.32)));
+    room.reactions?.hit(b,dx,dz,key);
+    world.strike(b,b.lead?Math.max(1,Math.round(n*b.guard))*(room.living.exposed?.(b)?1.25:1):n,x,z,b.lead?0:force,key);
+    world.sound(sound,q.tx,q.tz,.34);
+  }
   function travel(){
     current=winding=null;preparedFor=-1;
-    strips.length=0;
+    strips.length=returns.length=0;volley=null;
     for(const p of traps){p.stack=null;p.fired=true;p.start=-10;}
   }
   function reset(s){
@@ -75,10 +129,15 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
     if(world?.active())return traps.find(p=>p.ready<=time&&distance(hero,p)<2.8&&visible(hero,p));
   }
   function use(p,source=hero){
-    if(!world?.active()||!traps.includes(p)||p.ready>time||distance(source,p)>(source===hero?.8:source.r)||!visible(source,p))return false;
+    if(distance(source,p)>(source===hero?.8:source.r)||!world||!visible(source,p))return false;
+    return engage(p,false);
+  }
+  function engage(p,backfire){
+    if(!world?.active()||!traps.includes(p)||p.ready>time)return false;
+    p.backfire=backfire;
     p.ready=time+(demo?9:22);p.start=time;p.fired=false;
     if(p.id===2)p.stack=room.combos?.feed?.(p);
-    room.personality?.notice(p.dept+'  /  '+p.label,p.line,'pa',3,2.5);
+    if(!backfire)room.personality?.notice(p.dept+'  /  '+p.label,p.line,'pa',3,2.5);
     world.sound('charge',p.x,p.z,.29);
     return true;
   }
@@ -237,8 +296,11 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
   }
   function tick(dt){
     time+=dt;
+    while(returns.length&&time-returns[0].at>.32)returns.shift();
     if(current&&time-current.at>1.03)current=null;
     if(!world?.active()||run.hold||run.doors.speaking)return;
+    if(room.personality?.closing)volley=null;
+    else answer();
     if(current&&!current.finish&&time-current.at>=.46&&!room.personality?.closing)finish(current);
     if(strips.length)fly(dt);
     for(const p of traps){
@@ -287,7 +349,7 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
       launch(key,target);return;
     }
   }
-  return {reset,tick,nearby,use,traps,strips,travel,connect(w){world=w;},arm(fn){hit=fn;},
+  return {reset,tick,nearby,use,backfire:p=>engage(p,true),traps,strips,travel,counter,returns,connect(w){world=w;},arm(fn){hit=fn;},
     save:()=>({time,next,cursor,ready:traps.map(p=>p.ready)}),
     get cooldown(){return demo?9:22;},get time(){return time;},get current(){return current;},get winding(){return winding;}};
 }

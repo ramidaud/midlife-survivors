@@ -36,7 +36,7 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
       put(lit?bright:book,p.x+(u-v)*S,h,p.z+(u+v)*S,w,d,l,c,0,-PI/4+a);
     }
     if(selected)ring(p,.74,ink,.14);
-    if(active)ring(p,prefs.motion?4.35:.57+3.78*Math.min(1,age/.54),ink,.135);
+    if(active&&!p.backfire)ring(p,prefs.motion?4.35:.57+3.78*Math.min(1,age/.54),ink,.135);
     trim.pad(p,p.label==='Seal vault'?6:p.id,ink,active,p.ready<=s.time,selected,t,1-(p.ready-s.time)/s.cooldown);
     if(!active)return;
     // The mechanism stays beside the step. Keep the hero's boots in view.
@@ -227,6 +227,49 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
       }
     }
   }
+  // A travelling streak and a weapon-shaped tip, drawn in the existing
+  // batches. Reduced motion keeps just the contact mark at the target.
+  function riposte(q){
+    const {key,dx,dz}=q,t=Math.min(1,(s.time-q.at)/.32);
+    const u=prefs.motion?1:1-(1-t)**3;
+    const x=q.x+(q.tx-q.x)*u,z=q.z+(q.tz-q.z)*u;
+    const y=.6+sin(PI*u)*.51,ink=prefs.noir?0xff2642:q.ink;
+    const k=Math.min(1,(1-t)*3),a=-Math.atan2(dz,dx);
+    if(!prefs.motion){
+      const tail=Math.min(.84,Math.hypot(x-q.x,z-q.z))*.5*k;
+      put(bright,x-dx*tail,y,z-dz*tail,2*tail,.034,.064,ink,0,a);
+    }
+    // Borrow the same enamel pieces as the attacks and the desk kit.
+    const spin=prefs.motion?0:t;
+    if(key==='chair'&&trim.model('chair',x,y,z,.61*k,.17,a+spin*4.5,.16))return;
+    if(key==='replyAll'&&room.workshopArt.put('letter',x,y,z,.63*k,-.62,-PI/4,spin*2))return;
+    if(key==='coffee'&&room.workshopArt.put('drop',x,y,z,.49*k,-.71,-PI/4,spin*3))return;
+    if(key==='remote'&&room.workshopArt.put('remote',x,y,z,.61*k,-.59,-PI/4,-spin))return;
+    if(key==='spreadsheet'&&room.workshopArt.put('key',x,y,z,.49*k,-.86,-PI/4,spin))return;
+    if(key==='casserole'&&trim.model('top_lunch',x,y,z,.78*k,.18,a+spin*2))return;
+    if(key==='replyAll'||key==='sticky'||key==='spreadsheet'){
+      put(book,x,y,z,.41*k,.042,.29*k,cream,0,a);
+      put(bright,x,y+.036,z,.13*k,.025,.13*k,ink,0,a+.79);
+    }else if(key==='chair'){
+      put(book,x,y,z,.36*k,.078,.39*k,navy,0,a);
+      put(bright,x-.16*dx,y+.14,z-.16*dz,.072*k,.32*k,.38*k,ink,0,a);
+    }else if(key==='thermo'||key==='ooo'){
+      for(let i=0;i<3;i++)put(bright,x,y,z,.59*k,.047,.057,ink,0,a+i*PI/3);
+    }else{
+      if(key==='cooler'||key==='toner'){
+        const oil=key==='toner',radius=(oil?u:1-u)*.37+.095;
+        for(let i=0;i<3;i++){
+          const v=i*tau/3+spin*3;
+          put(trim.dome,x+radius*cos(v),y+.14*sin(v),z+radius*sin(v),.17*k,.21*k,.17*k,oil&&i?navy:ink);
+        }
+        return;
+      }
+      const size=.15;
+      put(chip,x,y,z,size*k,size*k,size*k,ink,0,a);
+      if(!room.lightPhone)for(const side of [-1,1])
+        put(bright,x+side*.14*dz,y,z-side*.14*dx,.24*k,.04,.065,ink,0,a+side*.42);
+    }
+  }
   function draw(selected){
     if(room.personality?.scene){hide();return;}
     const q=s.current;
@@ -246,6 +289,7 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
       put(book,f.x,.54,f.z,.52,.052,.14,cream,0,-f.angle);
       put(bright,f.x-.31*f.dx,.54,f.z-.31*f.dz,.34,.035,.049,0x70f5bf,0,-f.angle);
     }
+    for(const shot of s.returns)riposte(shot);
     if(q?.finish)finish(q);
     else if(q)attack(q);
   }

@@ -13,9 +13,18 @@ async function officeRead(url,read,wait=ms=>new Promise(r=>setTimeout(r,ms))){
     }
   }
 }
-function officeLoader(loader){
+function officeLoader(loader,limit=Infinity){
   const load=loader.loadAsync.bind(loader);
-  loader.loadAsync=(url,onProgress)=>officeRead(url,path=>load(path,onProgress));
+  // Bound simultaneous GLB downloads and decodes. Hand the slot directly
+  // to the next caller so large crowds cannot starve the active hero.
+  const queue=[];
+  let running=0;
+  loader.loadAsync=async(url,onProgress)=>{
+    if(running>=limit)await new Promise(resolve=>queue.push(resolve));
+    else running++;
+    try{return await officeRead(url,path=>load(path,onProgress));}
+    finally{if(queue.length)queue.shift()();else running--;}
+  };
   return loader;
 }
 function officeFetch(url){

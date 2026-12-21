@@ -163,3 +163,16 @@ reset();wall=true;const dry=game.spill(10,9);
 game.conduct(10,9,10,9);step(.7);assert.equal(dry.hot,0);
 for(let i=0;i<7;i++)game.flood(1,1,1,2);
 assert.ok(!game.spill(12,12));assert.ok(game.pools.includes(dry));
+reset();wall=false;
+game.connect({usable:b=>b.hp>0,visible:()=>!wall,active:()=>true,
+  strike:(b,n)=>hits.push([b,n]),arc(){},sound(){}});
+game.flood(14,10,1,4);
+const actor={x:13,z:10};
+assert.equal(game.tripBoss(actor,{},()=>true),undefined);
+game.conduct(14,10,14,10);wall=true;
+assert.equal(game.tripBoss(actor,{},()=>true),undefined);
+wall=false;
+for(let i=0;i<8;i++)spawnBill(true,'bill',14,10);
+assert.equal(game.tripBoss(actor,{},()=>true),'Power surge');
+assert.equal(hits.length,4);
+assert.equal(game.tripBoss(actor,{},()=>true),undefined,'one discharge per charge');

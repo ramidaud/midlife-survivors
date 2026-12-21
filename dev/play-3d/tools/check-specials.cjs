@@ -68,6 +68,16 @@ control.tick(.5);assert.equal(trigger,startHits+1);assert.equal(spec.strips.leng
 spec.reset();assert.ok(spec.use(shred,{...shred,r:2}));
 spec.tick(.55);clear=false;spec.tick(.5);
 assert.equal(trigger,startHits+1);assert.equal(spec.strips.length,0);
+// A boss can touch the casing without touching the foot switch.
+clear=true;spec.reset();
+const casing=(h,x,z,r)=>Math.hypot(h.x-x,h.z-z)<r;
+const stamp={x:shred.x+.59,z:shred.z-.59};
+clear=false;assert.equal(control.tripBoss(hero,stamp,casing),undefined);
+clear=true;assert.equal(control.tripBoss(hero,stamp,casing),'Audit shredded');
+assert.equal(hero.press,null);assert.ok(shred.backfire);
+assert.equal(control.tripBoss(hero,stamp,casing),undefined,'one shared pedal cooldown');
+assert.ok(!spec.use(shred,{...shred,r:2}));
+spec.travel();assert.equal(spec.strips.length,0);
 console.log('All 15 weapon moves, visible targets, five machine locations, warmup and checkpoint isolation passed.');
 
 // Sample each mount before release, at recoil and during the fold.
@@ -124,16 +134,41 @@ for(const block of ['wall','travel','restore','leave']){
   spec.tick(.55);assert.equal(trigger,before,block);
 }
 
+// Test all counter keys independently of the mutation scheduler.
+const credits=[],targets=[{x:2,z:1,hp:10}];
+let kit;
+const counters=make({room,hero,bills:targets,run,getDeck:()=>({loadout:()=>({levels:kit})})});
+counters.connect({active:()=>true,visible:()=>clear,usable:b=>b.hp>0,sound(){},
+  strike(b,n,x,z,force,k){assert.ok(n>0);credits.push(k);}});
+for(const key of Object.keys(moves)){
+  counters.reset();kit={[key]:1,unrelated:7};
+  counters.counter(hero);counters.tick(.1);
+  assert.equal(credits.at(-1),key);
+  assert.equal(counters.returns.length,1);
+}
+kit=Object.fromEntries(Object.keys(moves).map(k=>[k,1]));
+counters.reset();credits.length=0;counters.counter(hero);
+counters.tick(.6);assert.equal(credits.length,1,'no burst after a long frame');
+for(let i=0;i<9;i++){counters.tick(.15);assert.ok(counters.returns.length<=3);}
+assert.equal(credits.length,6);
+counters.counter(hero);clear=false;counters.tick(.1);clear=true;
+counters.travel();counters.tick(.4);assert.equal(credits.length,6);
+counters.counter(hero);counters.reset(counters.save());counters.tick(.2);
+assert.equal(credits.length,6,'no delayed damage on restore');
 // All fifteen finishes use existing batches, also in reduced motion.
 const tag={style:{}};
 const artFinish=vm.runInNewContext(fs.readFileSync(require.resolve('../specials-art'),'utf8')+'\ncreateSpecialArt',
   {document:{querySelector:s=>s==='#ultimate'?tag:null}});
 for(const phone of [false,true])for(const motion of [false,true]){
-  const specials={traps:[],strips:[],time:.7};
-  const render=artFinish({trim:{},hero,bills:[],put:record,prefs:{motion},
+  const specials={traps:[],strips:[],returns:[],time:.7};
+  const render=artFinish({trim:{model:record},hero,bills:[],put:record,prefs:{motion},
     room:{phone,particleTier:phone?2:0,specials,workshopArt:{put:record}}});
   for(const [key,[,,,ink]] of Object.entries(moves)){
     transforms.length=0;
+    specials.current=null;
+    specials.returns=[{key,ink,x:1,z:0,tx:2,tz:0,dx:1,dz:0,at:.55}];
+    render.draw();assert.ok(transforms.length>0&&transforms.length<=5,key);
+    specials.returns=[];transforms.length=0;
     specials.current={key,ink,a:.4,finish:{at:.46,x:2,z:-2,r:1.55}};
     render.draw();
     assert.ok(transforms.length>0&&transforms.length<=(phone||motion?6:16),key);
