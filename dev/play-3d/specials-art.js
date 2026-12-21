@@ -109,7 +109,7 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
     const t=prefs.motion?.48:Math.min(1,(s.time-q.at)/.86);
     if(t>=1)return;
     const k=Math.min(1,(1-t)*4),f=1-(1-t)**3;
-    const n=room.phone?(room.lightPhone?7:12):21;
+    const n=room.particleTier===2?6:room.lightPhone?7:room.particleTier?9:room.phone?12:21;
     const center={x:q.tx,z:q.tz};
     function ray(theta,color,r,offset=0){
       const d=r*f;

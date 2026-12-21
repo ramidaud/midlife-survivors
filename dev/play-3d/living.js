@@ -115,15 +115,30 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   const step={dx:0,dz:0,speed:0};
   function steer(b){
     if(!fight||fight.b!==b)return;
+    const f=fight;
+    if(f.last||hazards.some(h=>!h.fired)){
+      step.dx=step.dz=step.speed=0;return step;
+    }
     const d=dist(b);
-    if(d>3.15||!clear(b,hero))return;
+    if(d>3.65||!clear(b,hero))return;
     const x=(hero.x-b.x)/(d||1),z=(hero.z-b.z)/(d||1);
-    const {index,round}=fight;
-    const range=[2.15,2.45,1.95,1.91][index],sign=round%2?1:-1;
-    const drift=[0,.68,sign*.92,sign*(fight.second?.95:.63)][index];
-    const approach=Math.min(1,Math.max(-1,(d-range)*1.6));
+    const {index,round}=f;
+    const range=[2.15,2.45,1.95,1.91][index];
+    // Probe once per decision, never per crowd member. Choose the
+    // open shoulder when a straight sidestep would run into a cubicle.
+    if(clock>=f.decide){
+      const across=x*f.vz-z*f.vx;
+      const sign=Math.abs(across)>.68?Math.sign(across):round%2?1:-1;
+      let side=index===1?-sign:sign;
+      const free=s=>room.free(b.x-z*s*.57,b.z+x*s*.57,b.radius);
+      if(!free(side))side=free(-side)?-side:0;
+      f.side=side;f.decide=clock+.42;
+    }
+    const rush=x*f.vx+z*f.vz;
+    const drift=f.side*[.36,.72,.94,f.second?.96:.62][index];
+    const approach=Math.min(1,Math.max(-1,(d-range)*1.52+Math.max(-.5,Math.min(.5,rush*.22))));
     step.dx=x*approach-z*drift;step.dz=z*approach+x*drift;
-    step.speed=hazards.some(h=>!h.fired)?0:[90,104,98,135][index];
+    step.speed=[90,104,98,135][index];
     return step;
   }
   function summon(){
@@ -137,7 +152,8 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       const evolved=room.legendary?.owned().length||0;
       const health=max??Math.round((room.rush?[325,420,540,675][index]:room.executiveTest?548:room.specials&&demo?492:demo?365:12+hero.level*3+b.hp*2+evolved*35)*(risk?1.35:1));
       Object.assign(b,{lead:'department',size:1.85,radius:.36,guard:.72,hp:hp??health,attackDamage:1});
-      fight={index,sprayed,phase:OFFICE_PHASES[index],def:OFFICE_HEADS[index],b,max:health,risk,left:left??(risk?30:55),next:clock+.65,round:0,at:clock};
+      fight={index,sprayed,phase:OFFICE_PHASES[index],def:OFFICE_HEADS[index],b,max:health,risk,left:left??(risk?30:55),next:clock+.65,round:0,at:clock,
+        hx:hero.x,hz:hero.z,vx:0,vz:0,decide:clock,side:0};
       pending=null;
       room.extras.trip(.8);world.sound('lockdown',b.x,b.z,.86);
       note(fight.def.tip,1.7);
@@ -265,7 +281,15 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   function attack(last=false){
     const f=fight,{b,index,risk}=f;
     const fast=f.second,delay=last?1.32:(fast?1.06:1.26)-(risk?.13:0);
-    const a=Math.atan2(hero.z-b.z,hero.x-b.x);
+    // Lock the aim before showing the warning. A moving player can bait
+    // a lead shot and reverse. Never lead an opener, last call or blind shot.
+    const read=!last&&f.round>0&&Math.hypot(f.vx,f.vz)>.85&&clear(b,hero);
+    const lead=read?Math.min(.22,.56/Math.hypot(f.vx,f.vz)):0;
+    let x=hero.x+lead*f.vx,z=hero.z+lead*f.vz;
+    if(lead&&(!room.free(x,z,.21)||!world.visible(b.x,b.z,x,z))){x=hero.x;z=hero.z;}
+    f.aimX=x;f.aimZ=z;
+    const a=Math.atan2(z-b.z,x-b.x);
+    const alternate=!last&&f.round%2===1;
     function mark(x,z,w,d,angle=0,round=false,lag=0,inner=0){
       hazards.push({x,z,w,d,angle,round,inner,at:clock+delay+lag,start:clock+lag,fired:false});
     }
@@ -280,27 +304,33 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
         for(let i=0;i<count;i++)rail(a+(index===0?(i-2)*.42:i*Math.PI/4));
       }else if(index===0){
         rail(a);
-        if(fast){rail(a+.81,.47);rail(a-.81,.47);}
+        if(fast){
+          const spread=alternate?.61:.81;
+          rail(a+spread,.47);rail(a-spread,.47);
+        }
       }else{
-        for(let i=0;i<4;i++)rail(a+i*Math.PI/2);
-        if(fast)for(let i=0;i<4;i++)rail(a+Math.PI/4+i*Math.PI/2,.82);
+        const cross=a+(alternate?Math.PI/4:0);
+        for(let i=0;i<4;i++)rail(cross+i*Math.PI/2);
+        if(fast)for(let i=0;i<4;i++)rail(cross+Math.PI/4+i*Math.PI/2,.82);
       }
     }else if(index===1){
       if(last){
         mark(hero.x,hero.z,1.25,0,0,true);
         mark(hero.x,hero.z,3.8,0,0,true,0,2.45);
-      }else if(fast)mark(hero.x,hero.z,2.48,0,0,true,0,.88);
-      else mark(hero.x,hero.z,1.55,0,0,true);
+      }else if(fast)mark(x,z,2.48,0,0,true,0,alternate?1.06:.88);
+      else mark(x,z,1.55,0,0,true);
     }else if(last){
       mark(hero.x,hero.z,1.1,0,0,true);
       for(const i of [-1,1])for(const j of [-1,1])mark(hero.x+i*1.4,hero.z+j*1.4,1,0,0,true,.28);
     }else if(fast){
+      const heading=!alternate?a:read?Math.atan2(f.vz,f.vx):a+Math.PI/2;
       for(let j=0;j<4;j++){
         const d=(j-1)*1.31;
-        mark(hero.x+d*Math.cos(a),hero.z+d*Math.sin(a),1.03,0,0,true,j*.24);
+        mark(x+d*Math.cos(heading),z+d*Math.sin(heading),1.03,0,0,true,j*.24);
       }
     }else{
-      for(const j of [-1,0,1])mark(hero.x-j*Math.sin(a)*1.94,hero.z+j*Math.cos(a)*1.94,.85,0,0,true);
+      const line=a+(alternate?f.side*.56:0);
+      for(const j of [-1,0,1])mark(x-j*Math.sin(line)*1.94,z+j*Math.cos(line)*1.94,.85,0,0,true);
     }
     f.next=clock+delay+(fast?1.24:1.9);f.round++;
     world.sound('signal',b.x,b.z,.72);
@@ -308,6 +338,12 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   function combat(dt){
     const f=fight;
     if(!f)return;
+    const mx=hero.x-f.hx,mz=hero.z-f.hz;
+    f.hx=hero.x;f.hz=hero.z;
+    if(dt>0&&mx*mx+mz*mz<.85){
+      const k=1-Math.exp(-dt/.17);
+      f.vx+=(mx/dt-f.vx)*k;f.vz+=(mz/dt-f.vz)*k;
+    }else f.vx=f.vz=0;
     if(!f.second&&f.b.hp<=f.max*.5){
       hazards.length=0;
       f.changed=clock;f.next=clock+.51;

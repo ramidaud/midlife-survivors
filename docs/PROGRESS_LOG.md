@@ -3536,3 +3536,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Made office hardware and desktop clutter react to local impacts. The band builds in three stages and drops back after a boss.
 - Passed 35 Node suites and exercised High and phone-sized Chrome, including touch, Reduce Motion, adaptive resolution and a full four-boss rush with forced graphics and audio interruption.
 - Local playtest only. The 12.3-second gameplay clip and screenshots live outside Git. Physical iPhone Safari remains unverified.
+
+## 2026-12-21 · Front and Centre · 2.55.69 build 487 (Codex)
+
+- Added camera-relative foreground fading, a soft edge on the player and a clearer coffee spray.
+- Matched the evolved specials to new motion and cached mono effects. Reduced the mechanical layer near urgent boss strikes.
+- Changed the four department bosses to reposition and anticipate movement while locking warnings in place.
+- Added staged effect recovery and limited phone resolution recovery. All 35 Node suites passed. Simulated phone tests covered touch, reduced motion, slowdown and a four-boss escape with an audio and graphics interruption.
+- Submitted for the 3D playtest. Physical iPhone Safari remains unverified.

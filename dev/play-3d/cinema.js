@@ -337,3 +337,34 @@ function officeEcho(T,group,rig,room,prefs,rhythm){
   }
   return {capture,draw};
 }
+
+// A one-second window, independent of simulation speed. Trim the cheap
+// detail first and only resize between fights on the way back up.
+function officeDetailBudget(room){
+  let strong=0,weak=0,clear=0,reductions=0;
+  function pause(){strong=weak=clear=0;}
+  function sample(fps,late,phone,busy,losses){
+    const rough=late>=4,healthy=!late&&fps>=(phone?43:52);
+    weak=rough||fps<(phone?28:45)?weak+1:0;
+    strong=healthy?strong+1:0;
+    clear=healthy&&!busy?clear+1:0;
+    if(rough||fps<24||phone&&weak>=3)room.particleTier=2;
+    else if(fps<(phone?35:45)||busy&&late>=2)
+      room.particleTier=Math.max(1,room.particleTier);
+    else if(strong>=5){
+      room.particleTier=Math.max(losses?1:0,room.particleTier-1);
+      strong=0;
+    }
+    if(!phone)return weak>=10?'phone':null;
+    if(weak>=3&&!room.lightPhone){
+      reductions++;
+      return 'reduce';
+    }
+    // A second dip or a graphics reset keeps the safe canvas for this visit.
+    if(room.lightPhone&&!losses&&reductions===1&&clear>=12&&!room.particleTier){
+      pause();return 'restore';
+    }
+    return null;
+  }
+  return {sample,pause};
+}

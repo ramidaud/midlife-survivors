@@ -32,8 +32,9 @@ function captureDoors(room) {
 // Use the body skin once more, drawing only grazing angles behind opaque geometry.
 function crowdOutline(root,crowd,renderer) {
   const T=THREE;
-  let body;
-  root.traverse(o=>{
+  const suit=root.getObjectByName('Suit');
+  let body=suit?.isSkinnedMesh?suit:null;
+  if(!body)root.traverse(o=>{
     if (o.isSkinnedMesh && o.material.side===T.DoubleSide &&
         (!body || o.geometry.attributes.position.count>body.geometry.attributes.position.count)) body=o;
   });
@@ -76,7 +77,12 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   const rims=new WeakMap();
   let outline;
   function fitOutline(root){
-    if(!rims.has(root))rims.set(root,crowdOutline(root,crowd,room.renderer));
+    if(!rims.has(root)){
+      root.traverse(o=>{
+        if(o.isMesh&&['Suit','Face','Hands'].includes(o.name))o.material.userData.playerLight=room.clearView;
+      });
+      rims.set(root,crowdOutline(root,crowd,room.renderer));
+    }
     outline=rims.get(root);
     if(outline){
       outline.visible=!marker.hidden;

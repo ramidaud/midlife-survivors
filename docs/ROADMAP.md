@@ -891,3 +891,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Connect lamps, CRTs, paper and office machinery to local impacts.
 - [x] Build the score through sustained destruction and leave space after a boss.
 - [ ] Check dodge visibility, speaker balance and sustained play on a warm iPhone in Safari.
+
+## Front and Centre | Build 487, Dec 21, 2026 (Codex)
+
+- [x] Soften foreground clutter around the hero and preserve hazard shapes.
+- [x] Give 15 evolved specials anticipation, recoil, return motion and launch audio.
+- [x] Give four department heads movement reads, side steps and committed attack patterns.
+- [x] Scale decorative work with frame time and test resolution recovery.
+- [ ] Run a warm-device Safari session on a physical iPhone, including switching apps during Boss Rush.

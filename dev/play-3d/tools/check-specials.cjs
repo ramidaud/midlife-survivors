@@ -18,7 +18,10 @@ const foe={x:2,z:0,born:3,hp:80};
 bills.push(foe);spec.reset();spec.tick(3);assert.equal(hits.length,0);
 for(const key of Object.keys(moves)){
   room.legendary.reset({[key]:1});hits.length=0;spec.reset();
+  spec.tick(.91);assert.equal(spec.winding.key,key);assert.equal(spec.current,null);
+  assert.equal(hits.length,0);
   clear=false;spec.tick(2);assert.equal(hits.length,0);
+  assert.equal(spec.winding,null,'lost the target during anticipation');
   clear=true;spec.tick(.5);assert.deepEqual(hits,[key]);
   const saved=JSON.parse(JSON.stringify(spec.save()));spec.reset(saved);
   assert.equal(spec.current,null);spec.tick(.2);assert.equal(hits.length,1);
@@ -66,3 +69,27 @@ spec.reset();assert.ok(spec.use(shred,{...shred,r:2}));
 spec.tick(.55);clear=false;spec.tick(.5);
 assert.equal(trigger,startHits+1);assert.equal(spec.strips.length,0);
 console.log('All 15 weapon moves, visible targets, five machine locations, warmup and checkpoint isolation passed.');
+
+// Sample each mount before release, at recoil and during the fold.
+const art=vm.runInNewContext(fs.readFileSync(require.resolve('../staff-art'),'utf8')+'\ncreateStaffArt');
+const transforms=[],prefs={motion:false},specials={};
+function record(mesh,...args){
+  assert.ok(args.every(Number.isFinite));transforms.push(args);
+  return true;
+}
+const draw=art({trim:{model:record},hero,prefs,bills:[],put:record,
+  room:{specials,personality:{bits:[]},workshopArt:{put:record,prop:record}}}).draw;
+function sample(key,time){
+  transforms.length=0;
+  specials.time=time;
+  specials.winding=specials.current=null;
+  specials[time<0?'winding':'current']={key,ink:moves[key][3],at:0};
+  draw();return JSON.stringify(transforms);
+}
+for(const key of Object.keys(moves)){
+  prefs.motion=false;
+  const poses=[-.1,0,.085,.78,.99].map(time=>sample(key,time));
+  assert.ok(!poses.includes('[]')&&new Set(poses).size===poses.length,key);
+  prefs.motion=true;
+  assert.equal(sample(key,-.1),'[]');assert.equal(sample(key,0),sample(key,.88),key);
+}

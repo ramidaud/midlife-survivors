@@ -145,7 +145,7 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
   function drawBits() {
     for(let i=0;i<bits.length;i++){
       const b=bits[i],t=b.id===drop?time-b.start:stepT(time-b.start);
-      if(t>=.42||(room.crossfire&&(i%2||t>.27)))continue;
+      if(t>=.42||(room.particleTier===2&&i%3)||((room.crossfire||room.particleTier)&&(i%2||t>.27)))continue;
       const size=(b.id===corner?.23:b.id===drop?.24:.14)*Q.bit*(1-t);
       if(b.id===drop){room.combatLight.light(5,b.x+t*b.vx,.76+t*(2.3-9*t),b.z+t*b.vz,size,size,0,t,.87*(1-t*2));continue;}
       sprite(b.id,b.x+t*b.vx,.76+t*(2.3-9*t),b.z+t*b.vz,size,b.angle+7*t,

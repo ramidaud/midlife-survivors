@@ -173,7 +173,8 @@ function createDepartmentCast(room,loader,hero,prefs,quality,minor=false){
     const hit=!calm&&b?.flash>0?.05:0;
     const size=[.92,.89,.88,1.02][i]*(1+.055*phase);
     mesh.position.set(x,0,z);
-    mesh.rotation.y=-PI/4+turn+(f&&!calm?.22*Math.tanh((hero.x-x+hero.z-z)*.59):0);
+    const aim=wind&&f?f.aimX-x+f.aimZ-z:hero.x-x+hero.z-z;
+    mesh.rotation.y=-PI/4+turn+(f&&!calm?.29*Math.tanh(aim*.59):0);
     mesh.scale.setScalar(size);
     const bob=calm?0:.036*idle+.052*Math.abs(s)-.12*wind+.07*impact;
     // Tilt the faces up towards the overhead camera without tipping the feet.

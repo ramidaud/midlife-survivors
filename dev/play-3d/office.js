@@ -839,12 +839,35 @@ window.createOffice = function(stage, quality, rush) {
       }
     }`;
 
+  // Keep the dither on foreground surfaces only. Do this after skinning
+  // and instancing so a rolling chair uses its rendered position. Work
+  // in view metres, independent of resolution, camera framing and zoom.
+  const clearView={value:0};
+  const revealKeys=new Set(['hardware','loose-office','high-desk-28k','meeting-desk',
+    'workshop-enamel','miniature-enamel','fracture','department-cast']);
+  function reveal(sh,tall){
+    sh.uniforms.uClearView=clearView;
+    sh.uniforms.uHeroPos=uHeroPos;
+    sh.vertexShader='uniform vec3 uHeroPos; varying vec3 vCover;\n'+sh.vertexShader.replace(
+      '#include <project_vertex>', '#include <project_vertex>\nvCover=mvPosition.xyz-(viewMatrix*vec4(uHeroPos,1.)).xyz;');
+    sh.fragmentShader='uniform float uClearView; varying vec3 vCover;\n'+sh.fragmentShader.replace(
+      '#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      if(uClearView>0. && vCover.z>.075 && vCover.z<5.5 ${tall?'&& vTall<.5 && vWPos.y>.15':''}){
+        vec2 p=vec2(vCover.x*1.53,(vCover.y-.13)*1.07);
+        float r=dot(p,p);
+        if(r<1.){
+          float grain=fract(dot(floor(gl_FragCoord.xy),vec2(.7548777,.5698403)));
+          if(grain>mix(.14,1.,smoothstep(.19,1.,r)))discard;
+        }
+      }`);
+  }
   function patchCleanFinish(mat, opts = {}) {
     const prev = mat.onBeforeCompile;
     const tag = 'clean-real-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.tallFade ? 't' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
     mat.onBeforeCompile = sh => {
       if (prev) prev(sh);
       finishRoom(sh, opts);
+      if(opts.tallFade||revealKeys.has(opts.key))reveal(sh,opts.tallFade);
       sh.uniforms.uFinish = uFinish;
       if (opts.motion) sh.uniforms.uLoopTime = uLoopTime;
       if (opts.tallFade) sh.uniforms.uHeroPos = uHeroPos;
@@ -2781,7 +2804,7 @@ window.createOffice = function(stage, quality, rush) {
     get looseKit(){return qualityGroups[quality]?.userData.looseKit;},
     get officeLights(){return [sun,hemi,ambient];},
     plan, gates, openGate, damageBreach, follow, scene, camera, renderer, tick, load, setQuality,
-    free, move, bounds, updateSkyParallax, toonSteps, patchCleanFinish, yaw, col, P,
+    clearView, heroFocus:uHeroPos, free, move, bounds, updateSkyParallax, toonSteps, patchCleanFinish, yaw, col, P,
     lamps, setLampsEnabled,fitTexture,get phone(){return quality==='phone';},
   };
 };
