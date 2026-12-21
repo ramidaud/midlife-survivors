@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.58",
-  displayVersion: "V. 2.55.58",
+  version: "2.55.59",
+  displayVersion: "V. 2.55.59",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 476,
+  build: 477,
   changelog: [
+    {
+      ver: "V. 2.55.59", date: "Dec 20, 2026", title: "Office Hardware", where: "3D office",
+      teaser: "Look for the engraved switches beneath your feet.",
+      highlights: ["Find seven floor controls by their symbols and metal rims.", "Spot clerks, bosses and armored enemies by their fitted gear.", "Read incoming chat and audit shots before they land."]
+    },
     {
       ver: "V. 2.55.58", date: "Dec 20, 2026", title: "Clear Sight", where: "3D office",
       teaser: "Find your feet, read the charge and get moving.",

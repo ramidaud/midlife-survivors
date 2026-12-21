@@ -1,6 +1,7 @@
 // Step 4. Three outlined solid batches plus one shared sprite sheet.
 // All geometry, texture, hit records and transform scratch live for the run.
 window.createWeaponFX=function(room,rig,h,effects) {
+  const pitch=Math.sin(OFFICE.view.elevation*Math.PI/180);
   const T=THREE, {scene,camera,col,toonSteps}=room, tau=Math.PI*2;
   // Dec 16: the hero model can change on the title, so find the cup socket on the current one.
   let mugRoot=null, mugAt=null; const hand=new T.Vector3();
@@ -73,8 +74,14 @@ window.createWeaponFX=function(room,rig,h,effects) {
       ctx.lineTo(65,-87);ctx.quadraticCurveTo(108,-87,108,-42);
       ctx.lineTo(108,24);ctx.quadraticCurveTo(108,66,66,66);
       ctx.lineTo(1,66);ctx.lineTo(-52,104);ctx.lineTo(-49,66);ctx.closePath();
-      stroke(dark,23);fill('#ff583e');stroke(paper,7);
-      for(const x of [-56,0,56]){ctx.beginPath();ctx.arc(x,-9,17,0,tau);fill(paper);}
+      const enamel=ctx.createLinearGradient(0,-87,0,68);
+      enamel.addColorStop(0,'#ff9260');enamel.addColorStop(.37,'#e75539');enamel.addColorStop(1,'#a52c30');
+      stroke(dark,23);fill(enamel);stroke(paper,7);
+      ctx.beginPath();ctx.moveTo(-81,-49);ctx.quadraticCurveTo(-77,-67,-57,-67);ctx.lineTo(-15,-67);stroke('#ffd6a3',9);
+      for(const x of [-56,0,56]){
+        ctx.beginPath();ctx.arc(x,-2,18,0,tau);fill('#892536');
+        ctx.beginPath();ctx.arc(x,-10,16,0,tau);fill(paper);
+      }
     } else if (i<6) {
       if(i===joke)ctx.setLineDash([14,15]);
       ctx.beginPath(); ctx.arc(0,0,110,0,tau); stroke(dark,15); stroke(palette[i],9);
@@ -212,7 +219,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
     const calm=document.body.classList.contains('calm');
     if(!calm&&time-fired<.095){
       const t=(time-fired)/.095,dx=Math.sin(direction),dz=Math.cos(direction);
-      const a=Math.atan2((dx-dz)*.643,dx+dz);
+      const a=Math.atan2((dx-dz)*pitch,dx+dz);
       light(5,hand.x+dx*.15,hand.y+.04,hand.z+dz*.15,.99,.73,a,t,1-t);
     }
     for (let i=0;i<pool.length;i++) {
@@ -229,9 +236,10 @@ window.createWeaponFX=function(room,rig,h,effects) {
     const office=room.living;
     // The four stamps reach the outer ends of the marked lanes on the hit frame.
     if(office?.fight?.index===3)for(const lane of office.hazards){
+      if(office.clock<lane.start)continue;
       const t=calm?.68:Math.min(1,(office.clock-lane.start)/(lane.at-lane.start));
       const r=lane.w*(t-.5);
-      sprite(chip,lane.x+Math.cos(lane.angle)*r,.64,lane.z+Math.sin(lane.angle)*r,
+      sprite(grown?word:chip,lane.x+Math.cos(lane.angle)*r,.64,lane.z+Math.sin(lane.angle)*r,
         lane.fired?.68:.55,calm?0:.21*Math.sin(9*t));
     }
     for(const p of h.bossPapers||[]){
@@ -241,13 +249,20 @@ window.createWeaponFX=function(room,rig,h,effects) {
     // Group Chat shares the existing atlas and sprite draw.
     for (let i=0;i<h.pings.length;i++) {
       const p=h.pings[i];
-      if (p.left>0) sprite(grown?tv:chip,p.x,.82,p.z,.50);
+      if(p.left<=0)continue;
+      const a=Math.atan2((p.dx-p.dz)*pitch,p.dx+p.dz);
+      if(!calm){
+        const d=.19/(Math.hypot(p.dx,p.dz)||1);
+        light(4,p.x-p.dx*d,.81,p.z-p.dz*d,.59,.19,a,0,.7,false,1);
+      }
+      sprite(grown&&!p.audit?tv:chip,p.x,.82,p.z,p.audit?.58:.52,
+        calm?0:p.audit?.24*Math.sin(p.left*10):.12*Math.sin(a));
     }
     blast(big[0]); blast(big[1]);
     for (let i=0;i<shots.length;i++) {
       const p=shots[i],k=p.kind;
       if (!k || (grown && (k==='coffee'||k==='cell'))) continue;
-      const a=Math.atan2((p.dx-p.dz)*.643,p.dx+p.dz), t=p.age;
+      const a=Math.atan2((p.dx-p.dz)*pitch,p.dx+p.dz), t=p.age;
       let y=.78+.032*Math.sin(t*12+i);
       // Drops start at the cup rim and settle to flight height in 0.15 s.
       if (p.y0 && t<.15) y+=(p.y0-.78)*(1-t/.15)**2;
@@ -372,7 +387,7 @@ function createOfficeLightFX(room){
     pos.setXYZ(i,x,pos.getY(i)*k,pos.getZ(i)*k);
   }
   geo.computeVertexNormals();
-  const liquid=new T.ShaderMaterial({vertexShader:`
+  const liquid=new T.ShaderMaterial({uniforms:{chilled:{value:0}},vertexShader:`
     varying vec3 n;
     void main(){
       mat3 m=mat3(instanceMatrix);
@@ -381,12 +396,16 @@ function createOfficeLightFX(room){
       gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
     }`,fragmentShader:`
     varying vec3 n;
+    uniform float chilled;
     void main(){
       vec3 N=normalize(n);
-      float rim=pow(1.-max(N.z,0.),2.);
+      float rim=pow(1.-clamp(N.z,0.,1.),2.);
       float light=smoothstep(-.73,.95,N.y-.23*N.x);
       vec3 c=mix(vec3(.22,.057,.02),vec3(.98,.51,.095),light);
       c+=rim*vec3(.74,.46,.07);
+      // Cold Brew keeps an espresso centre inside a frosty turquoise lip.
+      c=mix(c,mix(vec3(.055,.24,.3),vec3(.55,1.,.93),light),
+            chilled*smoothstep(.055,.35,rim));
       float glint=pow(max(0.,dot(N,normalize(vec3(-.24,.66,.82)))),32.);
       glint+=.89*pow(max(0.,dot(N,normalize(vec3(.55,-.22,.8)))),45.);
       gl_FragColor=vec4(c+glint*vec3(1.1,1.02,.88),1.);
@@ -396,6 +415,7 @@ function createOfficeLightFX(room){
   drops.instanceMatrix.setUsage(T.DynamicDrawUsage);room.scene.add(drops);
   const dir=new T.Vector3(),xAxis=new T.Vector3(1,0,0),q=new T.Quaternion();
   function coffee(p,hero,calm){
+    liquid.uniforms.chilled.value=hero.coldBrew?1:0;
     const range=hero.range/OFFICE.pixels,dist=p.dist/OFFICE.pixels;
     const origin=(p.y0||.83)-.78,scale=hero.coldBrew?1.12:1;
     for(let j=0;j<(calm?1:3);j++){
@@ -410,7 +430,7 @@ function createOfficeLightFX(room){
       drops.setMatrixAt(drops.count++,m);
       if(!calm&&!j){
         const len=Math.min(d,.83);
-        light(4,x-p.dx*len*.5,y-dy*len*.5,z-p.dz*len*.5,len,.26,Math.atan2((p.dx-p.dz)*.643+dy,p.dx+p.dz),0,.72);
+        light(4,x-p.dx*len*.5,y-dy*len*.5,z-p.dz*len*.5,len,.26,Math.atan2((p.dx-p.dz)*Math.sin(OFFICE.view.elevation*Math.PI/180)+dy,p.dx+p.dz),0,.72);
       }
     }
   }

@@ -1424,3 +1424,11 @@ All 32 suites passed. Standard cleared 4/4 with one perfect dodge and 14.8s left
 See [the four-day Claude handoff](3D-Office-Dec-17-20-2026.md) for the release map and both playtests. Local codex/clear-sight includes 5174aa20. Last confirmed publication was 179dac23. No push or studio changes.
 
 Ran 32 suites. Desktop and portrait Chrome verified movement, the Wellness cutaway, the first boss's actual direction, the stronger marker and six equipped evolutions. Representative median simulation times were 0.4 ms for Fresh Start and 0.7 ms for the rush. Draw calls were 51 and 71 on desktop and 50 and 62 on the phone profile. These samples do not measure physical iPhone performance.
+
+## 2026-12-20 · Office Hardware · 2.55.59 build 477 (Codex)
+
+The status in the Dec 17–20 handoff has advanced. PR #213 published The Great Escape and Clear Sight together at 86be345c. Fresh and rush links loaded the deployed 476 files with sound and the expected starter and six-weapon kits. The homepage still opens the 2D game.
+
+Local codex/office-finishes holds the 477 art pass. Compare dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=477 with the same URL plus &soundcheck=personality&set=auto&rush=1. Press E at the lightning medallion. office-trim.js adds the shared geometry and control atlas. Public build 476 does not include this art. No studio files changed.
+
+Desktop and portrait Chrome checks covered ordinary movement, boss charge alignment and rush starts. Sampled medians in the rush were 74 and 63 draw calls with about 0.6 ms of simulation work. The touch-sized test completed after forced context loss. Physical Safari stability remains unverified.

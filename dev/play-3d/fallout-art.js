@@ -1,6 +1,6 @@
 // Reuse the office's instanced boxes, chips and rings. No pickup textures,
 // render targets or additional lights are allocated on phones.
-function createFalloutArt({room,put,book,chip,bright,ring,near,prefs}){
+function createFalloutArt({trim,room,put,book,chip,bright,ring,near,prefs}){
   const state=room.fallout,navy=0x25344b,paper=0xffefcc,gold=0xffbc49;
   function draw(){
     const t=prefs.motion?0:state.time,p=state.cabinet;
@@ -43,11 +43,14 @@ function createFalloutArt({room,put,book,chip,bright,ring,near,prefs}){
         put(bright,x,y,z+.09,.6,.31,.075,0xffa515,-.13);
         put(chip,x,y+.43,z,.105,.175,.105,paper,0,t*3);
       }else{
-        put(book,x+.2,y,z,.22,.23,.08,ink);
-        put(book,x,y,z,.33,.38,.32,0xb9422d);
-        put(bright,x,y+.18,z,.37,.05,.36,paper);
-        put(book,x,y+.21,z,.29,.02,.28,0x542517);
-        put(bright,x,y,z+.17,.13,.13,.025,paper,0,0,.785);
+        put(trim.rim,x,y,z,.39,.42,.39,0xb9422d);
+        put(trim.rim,x,y+.19,z,.414,.049,.414,paper);
+        put(trim.rim,x,y+.211,z,.335,.019,.335,0x542517);
+        put(trim.dome,x-.14,y,z+.14,.136,.144,.038,paper,0,-Math.PI/4);
+        for(let i=0;i<9;i++){
+          const a=i*Math.PI/8;
+          put(trim.dome,x+.16+.1*Math.sin(a),y+.115*Math.cos(a),z+.16+.1*Math.sin(a),.076,.078,.076,ink);
+        }
       }
       for(let j=0;j<(file?6:3);j++){
         const a=t*2+j*2.4;

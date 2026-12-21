@@ -1,6 +1,6 @@
 // Use the established instanced office batches even for the big attacks.
 // Floor cues stay below the crowd. Safety markings draw over this layer.
-function createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs}){
+function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs}){
   const s=room.specials,tag=document.querySelector('#ultimate');
   const {sin,cos,PI}=Math,tau=2*PI,S=Math.SQRT1_2;
   const navy=0x1d2541,gold=0xf5bc59,cream=0xffedcc;
@@ -37,12 +37,8 @@ function createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs}){
     }
     if(selected)ring(p,.74,ink,.14);
     if(active)ring(p,prefs.motion?4.35:.57+3.78*Math.min(1,age/.54),ink,.135);
-    part(0,.058,0,1.04,.092,.88,navy);
-    for(const j of [-1,1]){
-      part(.46*j,.12,0,.09,.08,.84,ink);
-      part(0,.12,j*.38,.94,.07,.052,gold);
-      part(.41*j,.16,.28,.065,.035,.041,cream,true);
-    }
+    trim.pad(p,p.label==='Seal vault'?6:p.id,ink,active,p.ready<=s.time,selected,t);
+    if(!active)return;
     if(p.id===0){
       // A rack rises from the grate. LED banks ripple down its face.
       for(let i=0;i<4;i++){
@@ -83,13 +79,7 @@ function createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs}){
     ring(b,.68,0x66d8ff,.12);
     for(const g of squad.guards){
       if(!room.incidents.guarding(g))continue;
-      const a=Math.atan2(hero.x-g.x,hero.z-g.z),x=g.px+.24*sin(a),z=g.pz+.24*cos(a);
-      put(book,x,.52,z,.73,.81,.096,navy,0,a);
-      put(bright,x+.064*sin(a),.5,z+.064*cos(a),.596,.64,.038,0x28788a,0,a);
-      for(const j of [-1,1]){
-        put(bright,x+.09*sin(a),.51+j*.28,z+.09*cos(a),.62,.049,.05,0x7dffff,0,a);
-        put(bright,x+j*.09*cos(a)+.09*sin(a),.53,z-j*.09*sin(a)+.09*cos(a),.068,.27,.05,cream,0,a);
-      }
+      trim.shield(g,Math.atan2(hero.x-g.x,hero.z-g.z),0x64ffcf,true);
     }
   }
   function attack(q){
@@ -108,14 +98,28 @@ function createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs}){
       for(const j of [-1,1])ray(a,ink,5.45,j*(key==='coffee'?.19:.57));
       for(let i=0;i<n;i++){
         const u=(r+i/n)%1,d=5.45*u,v=.31*sin(12*u+8*t),h=.49+.21*cos(12*u+8*t);
-        put(key==='coffee'?chip:book,x+d*cos(a)-v*sin(a),h,z+d*sin(a)+v*cos(a),
-          .16*k,.125*k,.11*k,i%2?ink:cream,t*8,-a,i);
+        const px=x+d*cos(a)-v*sin(a),pz=z+d*sin(a)+v*cos(a);
+        if(key==='coffee'){
+          put(trim.dome,px,h,pz,.28*k,.115*k,.11*k,i%3?0xcf6025:cream,0,-a);
+          put(trim.dome,px+.031*cos(a),h+.048*k,pz+.031*sin(a),.12*k,.038*k,.045*k,ink,0,-a);
+        }else if(rewind){
+          for(const j of [-1,1])put(bright,px,h+.055*j,pz,.16*k,.047*k,.055*k,ink,0,-a,j*.74);
+        }else if(key==='sticky'){
+          put(book,px,h,pz,.196*k,.182*k,.018*k,0xffce58,t*4,-PI/4,.25);
+          put(bright,px,h+.06,pz,.205*k,.043*k,.039*k,cream,t*4,-PI/4,.25);
+        }else{
+          put(trim.rim,px,h,pz,.219*k,.045*k,.219*k,ink,PI/2,-PI/4);
+          put(bright,px-.025,h,pz+.025,.158*k,.043*k,.035*k,cream,0,-PI/4);
+        }
       }
     }else if(key==='replyAll'){
       for(const p of q.spots){
         ring(p,.64*f,ink);
-        put(book,p.x,1.03+t*.83,p.z,.46*k,.31*k,.07*k,cream,0,-PI/4);
-        put(bright,p.x-.04,1.03+t*.83,p.z+.04,.16*k,.16*k,.04*k,ink,0,-PI/4,.78);
+        const y=1.03+t*.83;
+        put(book,p.x,y,p.z,.56*k,.39*k,.07*k,navy,0,-PI/4);
+        put(bright,p.x-.04,y,p.z+.04,.51*k,.33*k,.048*k,cream,0,-PI/4);
+        for(const j of [-1,1])put(book,p.x-.071+j*.087*k,y+.047*k,p.z+.071+j*.087*k,.31*k,.037*k,.034*k,0x285060,0,-PI/4,j*.49);
+        put(trim.dome,p.x-.097,y-.029*k,p.z+.097,.115*k,.115*k,.054*k,0xc84137,0,-PI/4);
       }
     }else if(key==='casserole'){
       for(const p of q.spots){

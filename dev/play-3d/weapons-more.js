@@ -165,7 +165,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     nextPrint[kind]=time+.065;
     const p=contacts[printAt++%contacts.length];
     p.id=prints[kind];p.x=x;p.z=z;p.end=time+.19;
-    p.a=p.id===SKID?Math.atan2((dx-dz)*.643,dx+dz):0;
+    p.a=p.id===SKID?Math.atan2((dx-dz)*Math.sin(OFFICE.view.elevation*Math.PI/180),dx+dz):0;
   }
   function reset(){
     for(const p of contacts)p.end=0;

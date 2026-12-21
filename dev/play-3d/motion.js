@@ -11,7 +11,7 @@ window.createOfficeMotion=function(room,h) {
     const p=pings[cursor];
     cursor=(cursor+1)%pings.length;
     const a=b.aimPing??Math.atan2(h.z-b.z,h.x-b.x);
-    p.x=b.x;p.z=b.z;p.left=G.pingLifeMs/1000;
+    p.audit=false;p.x=b.x;p.z=b.z;p.left=G.pingLifeMs/1000;
     p.dx=Math.cos(a)*G.pingSpeed/pixels;p.dz=Math.sin(a)*G.pingSpeed/pixels;
     return true;
   }

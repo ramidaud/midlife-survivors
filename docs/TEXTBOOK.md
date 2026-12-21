@@ -3057,3 +3057,15 @@ A camera can hide a route that is perfectly clear on the map. The game now measu
 | --- | --- |
 | Fresh Start | Can you tell where to walk and when the jog begins? |
 | Six-weapon rush | Can you still find Artie and read a boss warning at the same time? |
+
+## 2026-12-20 · Office Hardware · 2.55.59 build 477 (Codex)
+
+### Reading a floor switch at a glance
+
+A player needs to recognize a machine and know whether it will work before stepping onto it. Each control has a symbol for its job and a second cue for its state. The hourglass makes a cooldown readable even if two colors look alike.
+
+| Floor control | What it means |
+| --- | --- |
+| Lit symbol | Ready |
+| Moving lights | Active |
+| Grey hourglass | Cooling down |

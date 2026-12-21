@@ -212,7 +212,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     for(const path of q.paths){
       const p=hero.pings.find(p=>p.left<=0);
       if(!p)break;
-      Object.assign(p,{x:b.x,z:b.z,left:path.length/2.85,dx:path.x*2.85,dz:path.z*2.85});
+      Object.assign(p,{audit:true,x:b.x,z:b.z,left:path.length/2.85,dx:path.x*2.85,dz:path.z*2.85});
     }
     world.sound('roll',b.x,b.z);
   }

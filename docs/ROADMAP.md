@@ -827,3 +827,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Align the three shared charge warnings with their actual attacks.
 - [x] Speed up the first shift and make jogging available to everyone.
 - [ ] Ask Derek to retry navigation, hero visibility and movement on a fresh shift.
+
+## 2026-12-20 · Office Hardware · 2.55.59 build 477 (Codex)
+
+- [x] Publish The Great Escape and Clear Sight together in build 476.
+- [x] Replace rectangular headgear, shields and plate stacks with curved fittings.
+- [x] Give the seven floor controls their own markings and visible cooldowns.
+- [x] Differentiate audit and group chat shots, special attacks and Cold Brew.
+- [ ] Review the 477 preview and compare against build 476 on a physical iPhone after release.

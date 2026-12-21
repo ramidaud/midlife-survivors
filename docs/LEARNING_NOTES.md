@@ -1192,3 +1192,7 @@ A dodge window is the short stretch of time when a move earns a reward. Here the
 ## 2026-12-20 · Clear Sight · 2.55.58 build 476 (Codex)
 
 A camera can hide a route that is perfectly clear on the map. The game now measures how close a wall looks to Artie from the camera's point of view. Only the part in front of him fades, and the base stays visible so you know where you can walk.
+
+## 2026-12-20 · Office Hardware · 2.55.59 build 477 (Codex)
+
+A player needs to recognize a machine and know whether it will work before stepping onto it. Each control has a symbol for its job and a second cue for its state. The hourglass makes a cooldown readable even if two colors look alike.

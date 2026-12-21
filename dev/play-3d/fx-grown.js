@@ -197,7 +197,7 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
         const flap=Math.sin(12*t+i*2.4),size=Q.page*(hero.pivotTable?1.35:1)*(t?1:.8),half=(Q.pages-1)>>1;
         if(!calm&&hero.pivotTable){
           const r=hero.sheetRadius/OFFICE.pixels;
-          room.combatLight.light(4,p.x+p.dz*.13*r,.78,p.z-p.dx*.13*r,.61,.21,Math.atan2((-p.dz-p.dx)*.643,-p.dz+p.dx),t,.86,false,2);
+          room.combatLight.light(4,p.x+p.dz*.13*r,.78,p.z-p.dx*.13*r,.61,.21,Math.atan2((-p.dz-p.dx)*Math.sin(OFFICE.view.elevation*Math.PI/180),-p.dz+p.dx),t,.86,false,2);
         }
         for(let j=-half;j<=half;j++){
           const offset=j*(.079+.032*flap);

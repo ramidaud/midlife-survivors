@@ -1097,3 +1097,7 @@ The rush pauses after the first three wins. Overtime adds 15% weapon damage. Qui
 The camera looks down at 50 degrees. A shared camera-space cutaway fades tall artwork and its outline while leaving collision edges visible. The mint foot ring brightens and adds a pointer during boss fights or when four enemies are within 2.4 m. It settles once fewer than two remain and the boss fight is over.
 
 Walking uses a 1.15 multiplier on the existing speed stat, including resumed saves. Clean movement for 1.25 seconds starts the 8% jog. A hit or a pause in movement longer than 0.35 seconds breaks the jog. Getting Your Steps In keeps its three-coin reward. The Performance Review, Your New Boss and Holiday Party charge lanes now scroll toward their targets at 1.2 repeats per second unless motion is reduced.
+
+## 2026-12-20 · Office Hardware · 2.55.59 build 477 (Codex)
+
+The fan, sprinklers, surge rack, meeting, shredder, blinds and vault share a metal rim. Engraved symbols identify their jobs. An active control depresses, then shows an hourglass until its existing timer ends. Reduced motion holds decorative lights still. Clerks wear teal visors, chiefs wear brown hats, shield bearers carry round shields and armor bands disappear with the original plate count. Group chat attacks carry three dots. Audit attacks carry stamped paperwork.

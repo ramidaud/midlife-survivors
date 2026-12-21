@@ -1,5 +1,5 @@
 // No additional GPU batches. Reuse the room's toon pieces, LEDs and floor rings.
-function livingOfficeArt({room,hero,prefs,book,chip,bright,pool,glass,put,ring,near}){
+function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,ring,near}){
   const navy=0x202846,paper=0xffebc6,teal=0x2a777b,mint=0x80ffcd,gold=0xffae45;
   const {sin,cos,PI}=Math;
   function panel(p){
@@ -75,11 +75,13 @@ function livingOfficeArt({room,hero,prefs,book,chip,bright,pool,glass,put,ring,n
   function suit(f,t){
     const b=f.b,ink=f.def.ink,y=1.72+.038*sin(t*4),x=b.px,z=b.pz,a=-PI/4;
     const face=(u,h,d,w,v,l,color,lit=false,tilt=0)=>put(lit?bright:book,x+(u-d)*.707,y+h,z+(u+d)*.707,w,v,l,color,0,a,tilt);
+    const shell=(m,u,h,d,w,v,l,color,tilt=0)=>put(m,x+(u-d)*.707,y+h,z+(u+d)*.707,w,v,l,color,0,a,tilt);
+    const {rim,dome}=trim;
     ring(b,.68,ink);
-    face(0,-.57,.04,.89,.24,.66,navy);
+    shell(rim,0,-.57,.04,.89,.19,.66,navy);
     for(const j of [-1,1]){
-      face(.49*j,-.55,0,.28,.21,.67,ink,false,-.14*j);
-      face(.49*j,-.62,0,.3,.055,.68,navy);
+      shell(dome,.49*j,-.55,0,.35,.26,.64,ink,-.14*j);
+      shell(rim,.49*j,-.62,0,.31,.063,.59,navy);
     }
     if(f.second){
       transform(f,face,t);
@@ -87,36 +89,50 @@ function livingOfficeArt({room,hero,prefs,book,chip,bright,pool,glass,put,ring,n
       for(const j of [-1,1])face(j*.55,.24+blink,.32,.085,.32,.09,0xff7449,true,-j*.31);
     }
     if(f.index===0){
-      // Server cabinet helmet, drive slots and ear cups.
-      face(0,.14,0,1.12,.69,.74,navy);
-      for(let j=0;j<3;j++){
-        face(0,-.055+.18*j,.38,.95,.13,.055,teal);
-        face(-.12,-.055+.18*j,.42,.49,.044,.024,ink,true);
-        face(.34,-.055+.18*j,.42,.071,.072,.024,j===1?gold:mint,true);
+      // A domed network helmet with a smoked visor and twin receivers.
+      shell(dome,0,.05,0,1.18,.96,.96,navy);
+      shell(rim,0,.15,0,1.21,.116,.99,teal);
+      shell(dome,0,.035,.36,1.06,.48,.47,0x163853);
+      for(const j of [-1,1]){
+        shell(dome,j*.575,-.11,0,.24,.53,.48,teal);
+        shell(dome,j*.58,-.12,.15,.16,.27,.22,ink);
+        face(j*.206,.027,.582,.24,.058,.048,ink,true,-j*.16);
+        face(j*.49,.47,-.08,.052,.55,.051,navy,false,-j*.16);
+        shell(dome,j*.53,.735,-.08,.128,.128,.128,j<0?0xff6132:mint);
       }
-      for(const j of [-1,1])face(.61*j,-.28,0,.21,.55,.52,ink);
     }else if(f.index===1){
-      // Pink headset and a stack of obligatory forms.
-      for(let i=0;i<4;i++)face(0,.02+.093*i,0,1.13,.085,.76,i%2?ink:paper,false,sin(i)*.055);
-      for(const j of [-1,1])face(.56*j,-.36,0,.27,.54,.44,ink);
-      face(.4,-.57,.44,.49,.083,.08,navy);face(.14,-.58,.46,.18,.16,.16,ink);
+      // Rose headset with a curved band and boom microphone.
+      for(let j=0;j<9;j++){
+        const q=PI*j/8;
+        shell(dome,.59*cos(q),.53*sin(q)-.04,0,.145,.31,.24,navy,q);
+      }
+      for(const j of [-1,1]){
+        shell(dome,j*.59,-.18,0,.34,.61,.61,ink);
+        shell(dome,j*.63,-.15,.19,.23,.33,.32,paper);
+      }
+      face(.41,-.42,.39,.55,.063,.08,navy,false,.36);
+      shell(dome,.137,-.51,.43,.25,.16,.18,navy);
     }else if(f.index===2){
-      face(0,.13,0,.92,.73,.6,navy);face(0,.31,.32,.74,.17,.05,ink,true);
-      for(let i=0;i<8;i++)face((i%4-1.5)*.19,.1-Math.floor(i/4)*.17,.33,.13,.11,.06,i===7?gold:paper);
-      face(0,-.17,.18,1.25,.065,.87,teal);
+      // Stacked coin cap and tinted accountant's eyeshade.
+      shell(dome,0,.02,0,.94,.64,.69,teal);
+      shell(rim,0,-.06,.24,1.17,.088,.91,0x33b785);
+      for(let i=0;i<3;i++){
+        shell(rim,.05*i,.239+.088*i,0,.62,.113,.47,i===1?0xba652c:gold);
+      }
+      for(let j=-1;j<=1;j++)face(j*.165,.13,.338,.093,.056,.032,ink,true);
     }else{
       // High-backed leather, a scalloped brass crest and the same three
       // bars as the desk plaque. The visor turns red after the first phase.
-      face(0,.19,-.06,1.06,.57,.74,0x593430);
-      face(0,.16,.321,.95,.39,.035,0x914130);
-      face(0,.42,.33,1.09,.064,.08,gold);
+      shell(dome,0,.16,-.06,1.13,.82,.82,0x593430);
+      shell(rim,0,.16,0,1.11,.25,.86,0x914130);
+      shell(rim,0,.39,0,1.02,.093,.81,gold);
       for(const j of [-1,0,1]){
         face(j*.34,.46,0,.21,.21,.24,gold,false,.78);
         face(j*.117,.20,.36,.078,j?.14:.23,.04,gold,true);
       }
-      face(0,-.01,.35,1.17,.09,.32,navy);
+      shell(rim,0,-.01,.29,1.17,.08,.55,navy);
       for(const j of [-1,1]){
-        face(.21*j,-.14,.43,.38,.22,.11,navy,false,.09*j);
+        shell(dome,.21*j,-.14,.43,.41,.28,.14,navy,.09*j);
         face(.21*j,-.14,.5,.29,.071,.034,f.second?0xff3926:gold,true,.09*j);
       }
       const tie=f.second?0xff482d:0xc62b3f;
