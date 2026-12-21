@@ -81,7 +81,14 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
         put(book,p.x+r*cos(a),.12+1.46*(1-k),p.z+r*sin(a),.023,.13,.023,0x98e4ff,0,a,.23);
       }
     }
-    if(hot||p.spark)ring(p,p.r,ink);
+    if(p.brew){
+      // Blown crema and a broken gold edge sit on the existing coffee decal.
+      const color=hot?0xffcf62:p.spark?0x8cfaff:0xffdea4;
+      for(let j=0;j<4;j++){
+        const a=j*1.61+.52,r=.69+.13*(j%2);
+        put(trim.rim,p.x+cos(a)*r,.062,p.z+sin(a)*r,.13,.04,.085,color,0,-a);
+      }
+    }else if(hot||p.spark)ring(p,p.r,ink);
     if(p.emergency&&bright){
       const glow=hot?0xffda68:p.spark?0xff5532:0x5aeaff;
 

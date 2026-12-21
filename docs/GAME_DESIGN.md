@@ -1177,3 +1177,13 @@ Artie keeps a soft edge in shadow. Furniture and equipment between the camera an
 All 15 evolved specials can prepare up to 210 ms early. Release rechecks the target, range and sight line. Only a real launch plays a short mechanical accent. Reduce Motion holds the equipment steady. The six-weapon rehearsal cycles every 1.62 seconds when targets are available.
 
 The four department heads probe for free space between attacks. After the opener, a moving player can draw a shot up to 0.56 m ahead. IT varies the fan, HR changes the safe centre, Accounting can stamp along a stride and Executive rotates the cross. Once a warning appears, the boss holds position until the last marked strike fires. Last Call keeps its familiar pattern.
+
+## Turn the Tables | 3D office, Dec 21, 2026 (Codex)
+
+A marked boss strike checks the same shape for the player and for Bills. Overlapping marks can hit a Bill once per attack. Moving charges check their path between frames. Up to ten ordinary enemies and one fixture can be hit per attack. Desks use their existing damage and impact cooldown.
+
+Pressure Jet and a fallen desk mug can leave conductive coffee. A connected electrical source charges a spill and it can short a visible copier or nearby fixture once. The spill shares the eight-pool budget. The floor graphic uses the existing coffee decal.
+
+Every evolved special leaves a follow-up at the original target position after 0.46 seconds. Check current occupants at impact. Allow up to five regular targets and guarded damage to an eligible department head. Skip story bosses and Last Call. Each weapon has its own movement, pitch pair and contact effect. Critical warnings, voice and solos have priority.
+
+The six-weapon rehearsal outside Boss Rush now schedules specials 1.32 seconds apart when targets are in range. Its Accounting opener uses the normal spawn pool to place up to two Bills near the outer marks. Other demos retain 1.62 seconds. Regular shifts retain 5.6 seconds.

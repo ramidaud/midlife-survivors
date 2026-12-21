@@ -164,13 +164,51 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     const p={x,z,r,spill,at:time,end:time+life,hot:0,next:0};
     pools.push(p);return p;
   }
+  // Keep coffee in the same eight-pool budget as rain and cooler water.
+  // A new spill never evicts a puddle or restarts an existing short.
+  function spill(x,z,desk=false){
+    if(pools.length>=8||pools.some(q=>q.brew&&Math.hypot(x-q.x,z-q.z)<.92))return;
+    if(!desk&&!room.free(x,z,.08))return;
+    const p=flood(x,z,1.1,desk?5.6:4.7,true);
+    p.brew=true;
+    if(!desk){
+      world.hazard?.('coffee',x,z,4.7);
+      ping('spill',p,.55);
+    }
+    const source=pools.find(q=>q.hot>time&&q.end>time&&distance(p,q)<q.r+p.r&&clear(p,q));
+    if(source){
+      p.spark=time+.31;
+      world.arc(source.x,.16,source.z,x,.12,z,.31);
+    }
+    return p;
+  }
+  function short(p){
+    // Spend the charge once, on a visible copier or the nearest fixture.
+    let target,best=2.55;
+    for(const q of stations)if(q.id==='copier'&&!q.p.open&&!q.p.trip&&distance(p,q)<best&&clear(p,q)){
+      target=q;best=distance(p,q);
+    }
+    if(target)world.overload(target.p);
+    else{
+      for(const q of world.fixtures||[]){
+        if(q.open||Math.abs(q.x-p.x)>best||Math.abs(q.z-p.z)>best)continue;
+        const d=distance(p,q);
+        if(d<best&&clear(p,q)){target=q;best=d;}
+      }
+      if(target)room.furniture?.slam(target,'remote',target.x-p.x,target.z-p.z,p.x,p.z);
+    }
+    if(target)world.arc(p.x,.13,p.z,target.x,.87,target.z,.32);
+    ping('zap',p,.72);
+    room.cinema?.rhythm.strike(p.x,p.z,1.25);
+  }
   function charge(p){
-    if(p.hot>time)return;
+    if(p.hot>time||time>=p.end)return;
     p.spark=0;p.hot=time+2.4;ping('current',p);pulse(p,p.r,'blue');
     // The front advances once across touching pools, never back into dry
     // ground or through walls. Each pool can be recharged independently.
     if(p.spread)return;
     p.spread=true;
+    if(p.brew)p.trip=time+.24;
     for(const q of pools){
       if(q===p||q.hot>time||q.spark||time>=q.end||distance(p,q)>p.r+q.r||!clear(p,q))continue;
       q.spark=time+.38;
@@ -297,6 +335,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
       const p=pools[i];
       if(time>=p.end){pools.splice(i,1);continue;}
       if(p.spark&&time>=p.spark)charge(p);
+      if(p.trip&&time>=p.trip){p.trip=0;short(p);}
       const zap=p.hot>time&&time>=p.next;
       if(zap)p.next=time+.47;
       area(p,p.r,b=>{
@@ -474,7 +513,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     const p=e?(e.route&&!e.done?{label:e.auto?'Steer manually':'Follow signs'}:null):nearby();
     art.draw(time,blocked()?null:mission,p,p?.label,room.living?.message||(time<until?toast:room.combos?.chainName||''),gamepad);
   }
-  return {connect(w){world=w;room.specials?.connect(w);room.fallout?.connect(w);},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,wind,
+  return {connect(w){world=w;room.specials?.connect(w);room.fallout?.connect(w);},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,spill,wind,
     takeRiff(){const id=riff&&time<riff.end?riff.id:null;riff=null;return id;},
     overlay(...args){art?.overlay(...args);},get damage(){return pending;},
     travel(){

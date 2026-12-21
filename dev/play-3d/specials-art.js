@@ -175,6 +175,58 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
       }
     }
   }
+  // Reuse the enamel, paper and lighting batches. Take over from the
+  // launch at impact instead of stacking a second full-screen effect.
+  function finish(q){
+    const {key,ink}=q,{x,z,r,at}=q.finish;
+    const t=prefs.motion?.45:Math.min(1,(s.time-at)/.54);
+    if(t>=1)return;
+    const f=1-(1-t)**3,lift=sin(PI*t),k=Math.min(1,4*(1-t));
+    const n=prefs.motion||room.particleTier===2?3:room.phone||room.particleTier?5:8;
+    for(let i=0;i<n;i++){
+      const a=q.a+i*tau/n,u=cos(a),v=sin(a),d=r*(.21+.74*f);
+      const h=.13+lift*(i%2?.55:.94),px=x+d*u,pz=z+d*v;
+      if(key==='coffee'){
+        // Break a crown of crema into droplets.
+        room.workshopArt.put('drop',px,h,pz,.34*k,-.81,-PI/4,a+2.8*t,0,i%2?0xffe4bb:cream);
+        put(trim.dome,px,.09+lift*.27,pz,.13*k,.47*lift,.13*k,cream,0,-a,.51);
+      }else if(key==='chair'){
+        const b=a+f*3.8;
+        put(trim.rim,x+d*cos(b),.21+.21*lift,z+d*sin(b),.28*k,.14*k,.28*k,navy,PI/2,-b,t*7);
+        put(bright,x+d*cos(b-.19),.14,z+d*sin(b-.19),.064*k,.058*k,.48*k,gold,0,-b);
+      }else if(key==='replyAll'){
+        const b=a+t*2,radius=r*(.91-.81*t);
+        room.workshopArt.put('letter',x+radius*cos(b),.22+t*1.21,z+radius*sin(b),.46*k,-.71,-PI/4,b);
+      }else if(key==='thermo'){
+        const ice=(i%2?.87:1.38)*lift;
+        put(chip,px,.15+ice*.5,pz,.23*k,ice+.03,.22*k,i%2?ink:cream,0,-a,-.4);
+      }else if(key==='cooler'){
+        const b=a-3*f,radius=r*(1-f*.86);
+        put(trim.dome,x+radius*cos(b),.12+lift*.94,z+radius*sin(b),.29*k,.37*k,.29*k,ink,0,-b,.32);
+      }else if(key==='toner'){
+        const blot=r*(.56+.42*f)*(i%2?1:.68);
+        put(trim.dome,x+blot*u,.07,z+blot*v,.53*k,.075,.39*k,navy,0,a);
+        put(trim.dome,px,.15+lift*.43,pz,.17*k,.21*k,.17*k,ink,0,-a,-.62);
+      }else if(key==='sticky'||key==='spreadsheet'||key==='ooo'){
+        const row=key==='spreadsheet',away=key==='ooo';
+        const b=row?i*PI/2:away?a-3*t:a;
+        const dist=row?d*(i<4?1:.54):away?r*(1-t):d;
+        put(book,x+dist*cos(b),away?h+t:.18+lift*.43,z+dist*sin(b),.37*k,.038,.3*k,
+          i%2?ink:cream,away?t*6:lift, -b,row?0:t*3);
+      }else if(key==='wordNo'||key==='remote'){
+        const back=key==='remote',b=q.a+(i/(n-1)-.5)*1.84;
+        const radius=back?r*(1-t):d;
+        put(bright,x+cos(b)*radius,.22+.25*lift,z+sin(b)*radius,.39*k,.11*k,.11*k,back?ink:0xff6245,0,-b,back?-.62:.5);
+      }else if(key==='casserole'){
+        put(trim.dome,px,h,pz,.22*k,.44*k,.22*k,i%2?gold:ink,0,-a,.44);
+      }else{
+        const mic=key==='dadJoke',split=key==='podcast';
+        const b=mic?q.a+(i/(n-1)-.5)*1.7:split?q.a+(i%2?1:-1)*(.26+i*.075):a;
+        put(trim.rim,x+d*cos(b),mic?1.23-f:.22+.18*lift,z+d*sin(b),
+          .11*k,(split?.75:.42)*k,.11*k,i%2?ink:cream,0,-b,mic?PI*f:.17);
+      }
+    }
+  }
   function draw(selected){
     if(room.personality?.scene){hide();return;}
     const q=s.current;
@@ -194,7 +246,8 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
       put(book,f.x,.54,f.z,.52,.052,.14,cream,0,-f.angle);
       put(bright,f.x-.31*f.dx,.54,f.z-.31*f.dz,.34,.035,.049,0x70f5bf,0,-f.angle);
     }
-    if(q)attack(q);
+    if(q?.finish)finish(q);
+    else if(q)attack(q);
   }
   return {draw,hide};
 }

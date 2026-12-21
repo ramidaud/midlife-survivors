@@ -341,11 +341,14 @@ function officeEcho(T,group,rig,room,prefs,rhythm){
 // A one-second window, independent of simulation speed. Trim the cheap
 // detail first and only resize between fights on the way back up.
 function officeDetailBudget(room){
-  let strong=0,weak=0,clear=0,reductions=0;
-  function pause(){strong=weak=clear=0;}
+  let strong=0,weak=0,clear=0,pressure=0,reductions=0;
+  function pause(){strong=weak=clear=pressure=0;}
   function sample(fps,late,phone,busy,losses){
     const rough=late>=4,healthy=!late&&fps>=(phone?43:52);
     weak=rough||fps<(phone?28:45)?weak+1:0;
+    // Catch gradual slowdown during a long fight, even at a steady
+    // 30 fps. Short pauses and a single late frame cannot trip this.
+    pressure=phone&&busy&&fps<36?pressure+1:Math.max(0,pressure-2);
     strong=healthy?strong+1:0;
     clear=healthy&&!busy?clear+1:0;
     if(rough||fps<24||phone&&weak>=3)room.particleTier=2;
@@ -356,8 +359,8 @@ function officeDetailBudget(room){
       strong=0;
     }
     if(!phone)return weak>=10?'phone':null;
-    if(weak>=3&&!room.lightPhone){
-      reductions++;
+    if((weak>=3||pressure>=14)&&!room.lightPhone){
+      reductions++;pressure=0;
       return 'reduce';
     }
     // A second dip or a graphics reset keeps the safe canvas for this visit.

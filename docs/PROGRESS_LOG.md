@@ -3544,3 +3544,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Changed the four department bosses to reposition and anticipate movement while locking warnings in place.
 - Added staged effect recovery and limited phone resolution recovery. All 35 Node suites passed. Simulated phone tests covered touch, reduced motion, slowdown and a four-boss escape with an audio and graphics interruption.
 - Submitted for the 3D playtest. Physical iPhone Safari remains unverified.
+
+## 2026-12-21 · Turn the Tables · 2.55.70 build 488 (Codex)
+
+- Added boss friendly fire and once-per-attack limits. Made coffee conduct electricity to a nearby fixture.
+- Added 15 follow-up moves with distinct Office Band responses. Tuned the six-weapon rehearsal to reach Ink Stamp sooner and added two flanking Bills to the Accounting opener.
+- Changed device graphics accounting to use weak references. Added a sustained slowdown check and a leaner start after an interrupted phone fight.
+- Passed 36 Node checks and local High and phone-sized Chrome tests. Captured all six finishers and friendly fire with live audio. Physical iPhone Safari remains unverified.
+- Local preview only. Kept the 2D homepage and public build 487 in place.

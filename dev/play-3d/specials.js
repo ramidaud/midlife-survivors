@@ -17,6 +17,25 @@ const OFFICE_SPECIALS={
   toner:      ['Ink Stamp','Pin the crowd in a blot','stamp',0xaa91de,6],
   sticky:     ['Legal Hold','Pin the nearest file','pane',0xffdf69,10]
 };
+// The last beat lands on the floor at the first impact. Radius, force,
+// damage, sound and the band's two-note answer. Never follow a pooled Bill.
+const OFFICE_FINISH={
+  coffee:     [1.12,2.7,3,'spill',69,76],
+  chair:      [1.68,5.2,2,'roll',52,45],
+  replyAll:   [1.42,1.8,3,'mail',79,88],
+  thermo:     [1.55,2.1,4,'shatter',88,93],
+  casserole:  [1.53,2.8,3,'fire',60,67],
+  dadJoke:    [1.38,3.8,2,'clack',62,57],
+  remote:     [1.62,-3,2,'static',81,69],
+  spreadsheet:[1.27,2.5,4,'cash',72,79],
+  podcast:    [1.44,3.5,3,'rush',67,76],
+  phones:     [1.82,4.1,2,'release',64,52],
+  wordNo:     [1.14,4.8,3,'stamp',57,45],
+  ooo:        [1.66,0,2,'water',74,81],
+  cooler:     [1.72,-3.1,2,'water',64,72],
+  toner:      [1.34,0,4,'stamp',63,52],
+  sticky:     [1.21,0,3,'pane',76,72]
+};
 function createOfficeSpecials({room,hero,bills,run,effects,demo}){
   const order=Object.keys(OFFICE_SPECIALS),traps=[];
   const stations=[
@@ -42,7 +61,7 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const strips=[];
   function travel(){
-    winding=null;preparedFor=-1;
+    current=winding=null;preparedFor=-1;
     strips.length=0;
     for(const p of traps){p.stack=null;p.fired=true;p.start=-10;}
   }
@@ -132,6 +151,7 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
     }
     const accent=effects?.combat?.mechanism?.(key,!!(room.director?.warning||room.living?.hazards?.some(h=>!h.fired&&h.at-room.living.clock<.5)));
     world.sound(sound,x,z,accent?.54:.78);
+    if(key==='coffee')room.chaos?.spill?.(tx,tz);
     if(key==='cooler'){
       room.chaos?.flood(tx,tz,1.85,3);
       room.chaos?.conduct(tx,tz,tx,tz);
@@ -187,10 +207,38 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
     if(['coffee','chair','casserole','thermo'].includes(key))
       room.furniture?.contact(key,tx,tz,key==='coffee'?.33:1.6,x,z);
   }
+  function finish(q){
+    const [r,force,n,sound,first,last]=OFFICE_FINISH[q.key];
+    const p=q.finish={x:q.tx,z:q.tz,r,at:time,first,last,count:0};
+    const key=q.key;
+    // Recheck occupants. A department head takes guarded damage without
+    // displacement. Last Call and scripted story bosses keep their rules.
+    const fight=room.living?.fight;
+    if(fight&&!fight.last&&world.usable(fight.b)&&distance(p,fight.b)<=r&&visible(p,fight.b)){
+      const b=fight.b;
+      world.strike(b,Math.max(1,Math.round(n*b.guard)),p.x,p.z,0);
+      p.boss=true;
+    }
+    for(const b of bills){
+      if(b.lead||b.isBoss||!world.usable(b)||distance(p,b)>r||!visible(p,b))continue;
+      if(key==='sticky'||key==='toner')freeze(b,.68,'paper');
+      if(key==='ooo')freeze(b,.51,'frost');
+      const side=key==='chair';
+      const x=side?b.x+(b.z-p.z):p.x,z=side?b.z-(b.x-p.x):p.z;
+      world.strike(b,n,x,z,force);
+      if(++p.count===5)break;
+    }
+    if(key==='coffee'||key==='cooler'||key==='replyAll')room.chaos?.conduct?.(p.x,p.z,p.x,p.z);
+    if(key==='chair'||key==='thermo')room.furniture?.contact(key,p.x,p.z,r);
+    if(key==='casserole')room.combos?.heat?.(p.x,p.z,r);
+    const urgent=room.director?.warning||room.living?.hazards?.some(h=>!h.fired&&h.at-room.living.clock<.42);
+    world.sound(sound,p.x,p.z,urgent?.23:.67);
+  }
   function tick(dt){
     time+=dt;
     if(current&&time-current.at>1.03)current=null;
     if(!world?.active()||run.hold||run.doors.speaking)return;
+    if(current&&!current.finish&&time-current.at>=.46&&!room.personality?.closing)finish(current);
     if(strips.length)fly(dt);
     for(const p of traps){
       if(p.fired)continue;
@@ -232,7 +280,9 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
       if(!target)continue;
       if(charge){winding={key,ink:OFFICE_SPECIALS[key][3],at:next};return;}
       cursor=(index+1)%order.length;
-      next=time+(demo?1.62:5.6);
+      // Shorter gaps let the six-weapon demo reach Ink Stamp before
+      // a good dodge ends the duel. Normal shifts and Rush keep pace.
+      next=time+(!demo?5.6:room.afterdark&&!room.rush?1.32:1.62);
       launch(key,target);return;
     }
   }

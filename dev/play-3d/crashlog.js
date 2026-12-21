@@ -10,13 +10,28 @@
   };
 
   // Estimated bytes held by the graphics card and by decoded sound. Safari has no memory meter.
-  const gpu = { texture: new Map(), buffer: new Map(), target: new Map() };
+  // Diagnostic accounting must not keep a WebGL resource alive. Subtract
+  // explicit deletions and forget estimates when the context is discarded.
+  function counter(){
+    let sizes=new WeakMap(),total=0;
+    return {
+      set(key,size){total+=size-(sizes.get(key)||0);sizes.set(key,size);},
+      delete(key){total-=sizes.get(key)||0;sizes.delete(key);},
+      clear(){sizes=new WeakMap();total=0;},
+      get bytes(){return total;}
+    };
+  }
+  const gpu = { texture: counter(), buffer: counter(), target: counter() };
   let sounds = 0;
-  const sum = map => { let n = 0; for (const v of map.values()) n += v; return n; };
+  const sum = map => map.bytes;
   const mb = n => Math.round(n / 1048576);
 
   function watchGraphics(proto) {
-    const bound = {};
+    let bound = {};
+    document.addEventListener('webglcontextlost',()=>{
+      bound={};
+      for(const tally of Object.values(gpu))tally.clear();
+    },true);
     const wrap = (name, after) => {
       const real = proto[name];
       if (!real) return;
@@ -110,7 +125,8 @@
     };
     if (info) Object.assign(now, { textures: info.memory.textures, shapes: info.memory.geometries, shaders: info.programs?.length });
     if (P) Object.assign(now, {
-      quality: P.quality(), age: Math.round(P.age), shiftSecs: Math.round(P.seconds), bills: P.bills, lost: P.contextLosses,
+      pixels: P.renderer.domElement.width*P.renderer.domElement.height, detail: P.room.particleTier,
+      compact: !!P.room.lightPhone, quality: P.quality(), age: Math.round(P.age), shiftSecs: Math.round(P.seconds), bills: P.bills, lost: P.contextLosses,
     });
     visit.now = now;
     visit.peak.gpu = Math.max(visit.peak.gpu, now.textureMB + now.meshMB + now.targetMB);
@@ -182,5 +198,5 @@
   if (crashed) visit.events.push('0s the visit before this one ended unexpectedly');
   save();
 
-  window.FLIGHT = { report, note, sample: () => { sample(); return visit.now; }, crashed };
+  window.FLIGHT = { report, note, interruptedPlay: crashed && last.now?.quality==='phone' && last.now.shiftSecs>=5, sample: () => { sample(); return visit.now; }, crashed };
 })();

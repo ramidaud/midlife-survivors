@@ -1553,3 +1553,15 @@ Branch `codex/combat-polish` in `combat-polish.nosync` from live build 486. Subm
 - Phone trims detail under pressure. After three weak seconds it can lower resolution. Five healthy seconds recover one detail step. Twelve consecutive quiet, healthy seconds can restore the canvas once. A graphics loss prevents that increase.
 - All 35 Node suites passed. Final desktop High and phone-sized Chrome samples recorded median draw calls of 422 and 354 with 2.9 ms median JS work in each. Scene activity varies. A slowdown test reduced 638,568 pixels to 478,930. The simulated touch rush cleared four bosses and escaped with 18.6 seconds left after an induced WebGL loss and audio suspension during HR.
 - Test Safari on a physical iPhone before claiming device stability. Check thermal load, app switching and whether warnings still carry on the phone speaker.
+
+## 2026-12-21 · Turn the Tables · 2.55.70 build 488 (Codex)
+
+Local preview on `codex/turn-the-tables` in `turn-the-tables.nosync`, from published 487. Shared version stamps only outside the 3D route and documentation. No GLB, studio or save schema changes.
+
+[Six weapons](http://127.0.0.1:14890/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=488) · [Noir](http://127.0.0.1:14890/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=488) · [Boss Rush](http://127.0.0.1:14890/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=488)
+
+- The Controller's opener in the six-weapon demo calls up to two regular Bills onto the flanks. Dodge the mark and watch for Friendly fire. Department attacks share the player footprint. Charging bosses sweep their path. Each attack caps hits at ten Bills and a single fixture.
+- Pressure Jet and broken desk mugs can conduct a charge into nearby equipment once. Keep the shared pool cap, wall checks and existing desk contact window. Fifteen specials recheck a fixed landing point after 460 ms and use existing art batches and band samples. Six-weapon duels rotate every 1.32 seconds. Rush and regular timing are unchanged.
+- The device log uses weak graphics references. A phone fight interrupted in the foreground after five seconds of play starts the next phone visit on the 480k canvas. Background eviction and forced quality are excluded. Sustained pressure during a fight can also lower resolution. This measures frame time, not temperature.
+- Passed all 36 Node suites. Median High and phone-sized Chrome draw calls were 422 and 346. Captured all six finishers, electrical propagation and friendly fire. Touch, reduced motion, fresh starts, forced slowdown and both restart paths passed. The second four-boss escape finished with 18.6 seconds left after forced HR graphics loss and audio suspension. Canvas pixels fell from 638,568 to 398,970 after restoration.
+- Preview and screenshots are in `Playtest 488.nosync` next to the checkout. Physical iPhone heat, speaker balance and Safari app switching still need verification.

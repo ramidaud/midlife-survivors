@@ -16,6 +16,7 @@ function scenario(i,demo=false,rush=false){
   function spawnBill(v,kind,x,z){
     const b={kind,x,z,px:x,pz:z,born:0,hp:4};bills.push(b);return b;
   }
+  room.addBill=(x,z)=>spawnBill(true,"bill",x,z);
   const live=createLivingOffice({room,hero,bills,run,crowd,spawnBill,bosses,prefs:{motion:true},power:{pulse(){assert.fail()}},demo,wing:i});
   live.connect({usable:()=>false,sound(){},visible:()=>true});
   live.reset();live.begin();
@@ -205,4 +206,28 @@ for(let i=0;i<4;i++){
   const checkpoint=structuredClone(live.save());
   hero.x+=3;live.reset(checkpoint);live.begin();
   assert.ok(wall.open,'shortcut survives reload');
+}
+
+// A stamp has one footprint for player and staff. Overlap and dashes
+// never pay twice, cross cover or hit the boss. A desk takes one dent.
+{
+  const {live,room,hero}=scenario(2,true);
+  const hits=[],dents=[];
+  let open=true;
+  const p={x:hero.x,z:hero.z,w:.5,d:.5};
+  room.furniture={slam(q){dents.push(q);return true;}};
+  live.connect({usable:b=>!b.lead,visible:()=>open,active:()=>true,
+    fixtures:[p],sound(){},strike:b=>hits.push(b)});
+  live.start(0);live.tick(.68);
+  const b=live.fight.b,victim=room.addBill(hero.x,hero.z);
+  room.addBill(hero.x+4,hero.z+3);
+  hero.x-=3;live.tick(1.32);
+  assert.deepEqual(hits,[victim]);assert.deepEqual(dents,[p]);
+  const dash={dx:1,dz:0},attacker={x:p.x+.25,z:p.z};
+  open=false;live.ram(attacker,dash,p.x-.12,p.z);
+  assert.equal(hits.length,1);assert.equal(dents.length,1);
+  open=true;
+  for(let i=0;i<5;i++)live.ram(attacker,dash,p.x-.12,p.z);
+  assert.deepEqual(hits,[victim,victim]);assert.equal(dents.length,2);
+  assert.ok(!hits.includes(b));
 }

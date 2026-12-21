@@ -93,3 +93,50 @@ for(const key of Object.keys(moves)){
   prefs.motion=true;
   assert.equal(sample(key,-.1),'[]');assert.equal(sample(key,0),sample(key,.88),key);
 }
+
+// Finishers use a floor point and live occupants. No delayed reward on
+// loading a checkpoint or leaving the department during the wind-down.
+bills.length=0;hero.x=hero.z=0;clear=true;
+const occupants=Array.from({length:8},(_,i)=>({x:1+i*.03,z:0,hp:10,born:i}));
+bills.push(...occupants);
+const closed=new Set();
+for(const key of Object.keys(moves)){
+  room.legendary.reset({[key]:1});spec.reset();
+  for(const b of occupants){b.x=1;b.z=0;}
+  spec.tick(1.08);
+  const before=trigger;
+  spec.tick(.45);assert.equal(trigger,before);
+  spec.tick(.03);
+  const finish=spec.current.finish;
+  assert.equal(finish.count,5,key);
+  assert.equal(trigger,before+5);
+  closed.add(finish.first+'/'+finish.last);
+  spec.tick(.19);assert.equal(trigger,before+5);
+}
+assert.equal(closed.size,15);
+for(const block of ['wall','travel','restore','leave']){
+  clear=true;spec.reset();bills[0].x=1;spec.tick(1.09);
+  const before=trigger;
+  if(block==='travel')spec.travel();
+  if(block==='restore')spec.reset(spec.save());
+  if(block==='wall')clear=false;
+  if(block==='leave')for(const b of occupants)b.x=12;
+  spec.tick(.55);assert.equal(trigger,before,block);
+}
+
+// All fifteen finishes use existing batches, also in reduced motion.
+const tag={style:{}};
+const artFinish=vm.runInNewContext(fs.readFileSync(require.resolve('../specials-art'),'utf8')+'\ncreateSpecialArt',
+  {document:{querySelector:s=>s==='#ultimate'?tag:null}});
+for(const phone of [false,true])for(const motion of [false,true]){
+  const specials={traps:[],strips:[],time:.7};
+  const render=artFinish({trim:{},hero,bills:[],put:record,prefs:{motion},
+    room:{phone,particleTier:phone?2:0,specials,workshopArt:{put:record}}});
+  for(const [key,[,,,ink]] of Object.entries(moves)){
+    transforms.length=0;
+    specials.current={key,ink,a:.4,finish:{at:.46,x:2,z:-2,r:1.55}};
+    render.draw();
+    assert.ok(transforms.length>0&&transforms.length<=(phone||motion?6:16),key);
+  }
+}
+console.log('Checked follow-ups, occupied floor, wall cover, travel and all finisher poses.');

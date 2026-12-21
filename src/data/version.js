@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.69",
-  displayVersion: "V. 2.55.69",
+  version: "2.55.70",
+  displayVersion: "V. 2.55.70",
   lastUpdated: "Dec 21, 2026",
   codename: "Version Two",
-  build: 487,
+  build: 488,
   changelog: [
+    {
+      ver: "V. 2.55.70", date: "Dec 21, 2026", title: "Turn the Tables", where: "3D office",
+      teaser: "Lead the Controller's stamp straight into the Bills.",
+      highlights: ["Boss strikes can hit staff and furniture.", "Spilled coffee carries a charge to a nearby chair, desk or copier.", "Evolved specials land a finishing hit that the band answers.", "Long fights can ease the workload on phones. Interrupted phone runs can reopen at a lower resolution."]
+    },
     {
       ver: "V. 2.55.69", date: "Dec 21, 2026", title: "Front and Centre", where: "3D office",
       teaser: "Bait the Controller into stamping an empty aisle.",

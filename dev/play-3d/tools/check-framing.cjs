@@ -107,3 +107,10 @@ for(const lost of [0,1]){
     for(let i=0;i<30;i++)assert.equal(second(55),null);
   }
 }
+{
+  const room={particleTier:0,lightPhone:false};
+  const budget=vm.runInNewContext(fs.readFileSync(require.resolve('../cinema'),'utf8')+'\nofficeDetailBudget')(room);
+  for(let i=0;i<30;i++)assert.equal(budget.sample(31,0,true,false,0),null);
+  for(let i=0;i<13;i++)assert.equal(budget.sample(31,0,true,true,0),null);
+  assert.equal(budget.sample(31,0,true,true,0),'reduce');
+}
