@@ -278,6 +278,50 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     const gate=room.gates.find(g=>g.breach&&!g.open&&g.id.includes(['executive','conference','wellness','executive'][index]));
     if(gate)room.damageBreach(gate,gate.hp);
   }
+  // One hit list per attack, including when rails cross or a dash spans
+  // several frames. Keep party escorts, other bosses and covered Bills safe.
+  function marked(h,x,z){
+    const u=x-h.x,v=z-h.z;
+    if(h.round){
+      const r=u*u+v*v;
+      return r<h.w*h.w&&r>=h.inner*h.inner;
+    }
+    return Math.abs(u*h.c+v*h.s)<h.w/2&&Math.abs(v*h.c-u*h.s)<h.d/2;
+  }
+  function backfire(actor,h,move,kind){
+    if(!world?.active?.())return;
+    const seen=move.collateral??=new Set();
+    let n=0;
+    for(const b of bills){
+      if(seen.size>=10)break;
+      if(b===actor||b.lead||seen.has(b)||!world.usable(b)||!marked(h,b.x,b.z)||!clear(actor,b))continue;
+      seen.add(b);n++;
+      const dx=b.x-actor.x,dz=b.z-actor.z,d=Math.hypot(dx,dz)||1;
+      room.reactions?.hit(b,dx/d,dz/d,kind);
+      room.cinema?.impact(b,kind,dx/d,dz/d);
+      world.strike(b,6,actor.x,actor.z,4.8);
+    }
+    if(n&&!move.replied){
+      move.replied=true;
+      world.sound('clack',h.x,h.z,.84);
+      room.cinema?.rhythm.strike(h.x,h.z,1.15);
+      if(!room.finale?.escape)note('Friendly fire',.76);
+    }
+    if(move.dented)return;
+    for(const p of world.fixtures||[]){
+      if(p.open||Math.abs(p.x-h.x)>6||Math.abs(p.z-h.z)>6)continue;
+      const x=Math.max(p.x-p.w/2,Math.min(p.x+p.w/2,h.x));
+      const z=Math.max(p.z-p.d/2,Math.min(p.z+p.d/2,h.z));
+      if(!marked(h,x,z)||!world.visible(actor.x,actor.z,x,z))continue;
+      if(room.furniture?.slam(p,kind,p.x-actor.x,p.z-actor.z,actor.x,actor.z)){
+        move.dented=true;break;
+      }
+    }
+  }
+  function ram(b,a,x,z){
+    const d=Math.hypot(b.x-x,b.z-z);
+    backfire(b,{x:(x+b.x)/2,z:(z+b.z)/2,w:d+1.06,d:1.06,c:a.dx,s:a.dz},a,'chair');
+  }
   function attack(last=false){
     const f=fight,{b,index,risk}=f;
     const fast=f.second,delay=last?1.32:(fast?1.06:1.26)-(risk?.13:0);
@@ -290,8 +334,9 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     f.aimX=x;f.aimZ=z;
     const a=Math.atan2(z-b.z,x-b.x);
     const alternate=!last&&f.round%2===1;
+    f.collateral=null;f.dented=f.replied=false;
     function mark(x,z,w,d,angle=0,round=false,lag=0,inner=0){
-      hazards.push({x,z,w,d,angle,round,inner,at:clock+delay+lag,start:clock+lag,fired:false});
+      hazards.push({x,z,w,d,angle,c:Math.cos(angle),s:Math.sin(angle),round,inner,at:clock+delay+lag,start:clock+lag,fired:false});
     }
     if(index===0||index===3){
       const rail=(theta,lag=0)=>{
@@ -374,11 +419,20 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       room.personality.notice('LAST CALL  /  '+f.def.dept,
         ['Slip between the beams','Move into the clear ring','Run straight past the stamps','Dodge the eight spokes'][f.index],'pa',5,1.35);
     }else if(!f.last&&clock>=f.next)attack();
+    // In the six-weapon Accounting rehearsal, send two real Bills down
+    // the flanks of the opening stamp. They use the normal spawn reserve.
+    if(room.afterdark&&demo&&!room.rush&&f.index===2&&f.round===1&&!f.flanked&&
+        hazards[0]&&hazards[0].at-clock<.45&&hazards[0].at>clock){
+      f.flanked=true;
+      for(const h of [hazards[0],hazards[2]]){
+        if(!h||dist(h)<1.65||!crowd.reachable(h,.32)||!clear(f.b,h))continue;
+        spawnBill(true,'bill',h.x,h.z,0);
+      }
+    }
     let escaped=null;
     for(const h of hazards){
       if(h.fired||clock<h.start)continue;
-      const x=hero.x-h.x,z=hero.z-h.z,c=Math.cos(h.angle),s=Math.sin(h.angle);
-      const inside=h.round?Math.hypot(x,z)<h.w&&Math.hypot(x,z)>=h.inner:Math.abs(x*c+z*s)<h.w/2&&Math.abs(z*c-x*s)<h.d/2;
+      const inside=marked(h,hero.x,hero.z);
       if(h.at>clock){
         if(inside&&h.at-clock<=room.finale?.window&&clear(f.b,hero)){
           h.near??={x:hero.x,z:hero.z};
@@ -388,6 +442,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       h.fired=true;
       if(!inside&&h.near&&Math.hypot(hero.x-h.near.x,hero.z-h.near.z)>.08)escaped=h.near;
       if(inside&&clear(f.b,hero))damage={kind:'bill',attackDamage:f.risk?2:1,reason:f.def.name};
+      backfire(f.b,h,f,['remote','phones','cell','chair'][f.index]);
       if(f.second)rupture(h.x,h.z,h.round?h.w:1.45);
       if(!hazards.some(q=>q!==h&&q.fired&&q.at===h.at))
         world.sound(['voltage','stamp','cash','stamp'][f.index],h.x,h.z);
@@ -435,7 +490,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       world.sound('promotion',hero.x,hero.z);
     }
   }
-  return {connect(w){world=w;room.finale?.connect(w);},reset,begin,save,tick,contact,slam,rupture,request,start,spot,steer,
+  return {connect(w){world=w;room.finale?.connect(w);},reset,begin,save,tick,contact,slam,ram,rupture,request,start,spot,steer,
     get departure(){return departure&&clock-departure.at<1.25?departure:null;},
     get routes(){return state?.routes||0;},
     reward(b){if(fight?.b===b)resolve(true);},collapse,

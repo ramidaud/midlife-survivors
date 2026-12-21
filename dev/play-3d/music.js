@@ -351,6 +351,16 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       }
       const offset=n-cur.answerAt;
       const strike=n-cur.mountAt;
+      // Hand the accent to the band on its next sixteenth. Skip occupied
+      // notes and discard the phrase when this particular move ends.
+      const tail=special?.finish;
+      if(tail&&tail!==cur.lastTail){cur.lastTail=tail;cur.tailAt=n;}
+      const endBeat=n-cur.tailAt;
+      if(tail&&(endBeat===0||endBeat===2)&&space&&!quiet&&!(offset>=0&&offset<3)&&
+          !effects.living?.hazards?.some(h=>!h.fired&&h.at-effects.living.clock<.38)){
+        const note=endBeat===0?tail.first:tail.last;
+        hit(c,cur.lead,buf.band.chime,when,rate(B.roots.chime,note),endBeat?.49:.36,.2);
+      }
       if(cur.motif&&special&&strike>=0&&strike<3&&!(offset>=0&&offset<3)&&
           live&&!retired&&!warning&&!cur.mix.warning&&!quiet&&!solo&&!(effects.voice?.until>now)){
         const kit=buf.band;

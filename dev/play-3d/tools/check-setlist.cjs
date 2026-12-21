@@ -192,7 +192,16 @@ async function advance(seconds){
     notes.length=0;specials.current={key};await advance(1);
     assert.deepEqual(notes,expected,key+' plays once per special');
   }
-  document.hidden=true;notes.length=0;specials.current={key:'coffee'};await advance(1);
+  const finishes=require('node:vm').runInNewContext(fs.readFileSync(require.resolve('../specials'),'utf8')+'\nOFFICE_FINISH');
+  const phrases=new Set();
+  for(const [key,[,,,,first,last]] of Object.entries(finishes)){
+    specials.current={key};await advance(.52);
+    notes.length=0;specials.current.finish={first,last};await advance(.6);
+    assert.deepEqual(notes,[first,last],key+' ends on its own two notes');
+    phrases.add(notes.join('/'));
+  }
+  assert.equal(phrases.size,15);
+  document.hidden=true;notes.length=0;specials.current={key:'coffee',finish:{first:69,last:76}};await advance(1);
   assert.deepEqual(notes,[],'no reveal in background');
   console.log('Six Office Band responses and silent background passed.');
   console.log('Three tracks, After Hours comparison, bar changes, queue replacement, original, fallback and Songs passed.');

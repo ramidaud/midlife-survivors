@@ -255,8 +255,11 @@ function officeLoadError(what){
     camera.top=h*unit/2;camera.bottom=-camera.top;
     look.project();
   }
-  let lightPhone=false;
-  room.particleTier=0;
+  // Only a lost foreground phone run starts lean. A normal background
+  // discard or a forced quality comparison must not change the next run.
+  let lightPhone=!!(quality==='phone'&&!params.has('q')&&window.FLIGHT?.interruptedPlay);
+  room.lightPhone=D.lightPhone=lightPhone;
+  room.particleTier=lightPhone?1:0;
   function resize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if (!w || !h) return;

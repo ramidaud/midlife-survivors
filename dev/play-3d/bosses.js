@@ -403,6 +403,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
       if (a.t>=a.dur) {
         if(A.style==='charge' && !b.offscreen)volley();
         a.state='attack'; a.t=0; a.sx=b.x; a.sz=b.z;
+        a.collateral=null;a.dented=a.replied=false;
         play(rig,A.style==='charge' ? 'Charge' : 'Dash',.06);
       }
     } else if (a.state==='attack') {
@@ -410,6 +411,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
       const spd=(A.style==='charge' ? A.chargeSpeed : A.dashSpeed*B.dashBoost*(boss.phase2?A.phase2.dashSpeedMult:1))*Sc.speed/pixels;
       const step=spd*dt, ox=b.x, oz=b.z;
       room.move(b,.3,a.dx*step,a.dz*step);
+      room.living?.ram?.(b,a,ox,oz);
       room.director?.movingBoss(b);
       b.face=Math.atan2(a.dx,a.dz);
       const went=Math.hypot(b.x-a.sx,b.z-a.sz);

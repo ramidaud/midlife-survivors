@@ -135,6 +135,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
     const {x,z}=f;
     // The falling mug splashes into the aisle, where feet actually land.
     hazard('coffee',x+.38,z+.35,5.6);
+    room.chaos?.spill?.(x+.38,z+.35,true);
     hazard('socket',x-.33,z-.16,3.6);
     sound('spill',x,z);
     const chair=hazard('chair',x,z+.26,1.72);
@@ -212,6 +213,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
           }
         }
       }else if(now>=h.next){
+        room.chaos?.conduct?.(h.x,h.z,h.x,h.z);
         const target=closest(h.x,h.z,2.85);
         h.next=now+.78;
         if(target){

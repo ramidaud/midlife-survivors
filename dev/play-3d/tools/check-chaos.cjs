@@ -145,3 +145,21 @@ for(const blocked of [false,true]){
   step(6);assert.equal(game.pools.length,0);
 }
 console.log('Office Chaos passed. Machinery, walls, elites, fusion, mission clocks, restore and payouts.');
+
+// Puddle propagation uses game time. A spill only trips its neighbour
+// once, respects cover, and cannot evict the eighth ordinary pool.
+reset();wall=false;
+const chair={x:11.3,z:9,fixture:{}},slams=[];
+room.furniture={slam:p=>slams.push(p)};
+game.connect({usable:()=>false,visible:()=>!wall,active:()=>true,fixtures:[chair],
+  hazard(){},sound(){},arc(){}});
+const brew=game.spill(10,9);
+assert.ok(brew);assert.ok(!game.spill(10.1,9.2));
+game.flood(8.3,9,.83,6);game.conduct(8.3,9,8.3,9);
+assert.ok(brew.spark);step(.4);assert.ok(brew.hot);assert.equal(slams.length,0);
+step(.27);assert.deepEqual(slams,[chair]);
+step(2.61);game.conduct(10,9,10,9);step(.4);assert.equal(slams.length,1);
+reset();wall=true;const dry=game.spill(10,9);
+game.conduct(10,9,10,9);step(.7);assert.equal(dry.hot,0);
+for(let i=0;i<7;i++)game.flood(1,1,1,2);
+assert.ok(!game.spill(12,12));assert.ok(game.pools.includes(dry));

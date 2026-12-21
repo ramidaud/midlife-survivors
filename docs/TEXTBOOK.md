@@ -3156,3 +3156,14 @@ The simulation decides what was hit. The room responds after a delay based on di
 | Leave a busy fight | Fine effects return in stages when performance recovers. |
 
 A boss can estimate the next step from recent movement. When it paints a warning, the game stores that location. Both the drawing and the hit test use it, so a well-timed change of direction works even during a frame drop.
+
+## Baiting a boss | Dec 21, 2026 (Codex)
+
+| Try this | Watch or listen for |
+| --- | --- |
+| Step out of the Controller’s first stamp | The two flanking Bills can take the hit. |
+| Follow the coffee on the floor | A gold spark can jump to a chair, desk or copier. |
+| Listen just after each special | The hit lands again and the band answers with two notes when the mix is clear. |
+| Play a long Boss Rush | The phone can reduce fine detail and resolution while keeping warnings visible. |
+
+The boss locks in a patch of floor. Walk away before impact and a Bill following you can take the hit. Overlapping stamps share a list of targets already hit by that attack.

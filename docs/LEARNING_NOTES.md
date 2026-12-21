@@ -1240,3 +1240,7 @@ Thirty hits can arrive in one frame. Playing a new musical note for each hit wou
 A coffee shot can be a metre away on the floor and still cover the hero's face in an isometric view. Use the camera axes to compare positions on screen. Grow the spray as it clears the hero and use depth to soften foreground objects. Keep the simulation in room coordinates so hits and warning positions stay predictable.
 
 The phone can shed decorative detail faster than it adds it back. Requiring a quiet interval before increasing resolution avoids a costly canvas resize during a fight. A second dip or a graphics reset keeps the safer canvas for the session.
+
+## One attack can have many shapes | Dec 21, 2026 (Codex)
+
+A boss can paint several stamps at once. If two stamps overlap, counting each contact would damage the same Bill twice. The attack remembers which Bills it has already hit until the next wind-up. A moving charge uses the same rule as it crosses the office over several frames. This keeps a faster phone from dealing more hits just because it drew more frames.

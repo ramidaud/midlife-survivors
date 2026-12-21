@@ -899,3 +899,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Give four department heads movement reads, side steps and committed attack patterns.
 - [x] Scale decorative work with frame time and test resolution recovery.
 - [ ] Run a warm-device Safari session on a physical iPhone, including switching apps during Boss Rush.
+
+## Turn the Tables | Build 488, Dec 21, 2026 (Codex)
+
+- [x] Add friendly fire to department warnings and charging bosses.
+- [x] Connect coffee, charged water, desk sockets and nearby fixtures.
+- [x] Give the 15 evolved specials finishing moves with musical responses.
+- [x] Limit phone rendering under sustained pressure, avoid retaining WebGL objects in diagnostics and test interrupted visits.
+- [ ] On a physical iPhone, check long-session heat, Safari app switching, speaker balance and the visibility of the outer stamps.
