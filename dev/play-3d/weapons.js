@@ -63,6 +63,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       }
     }
     if (b.hp<=0) {
+      if(room.finale?.hold(b))return;
       run.pay(b,kind); effects.defeat(b,kind); b.kx=dx*2.2; b.kz=dz*2.2;
     } else if (b.lead==='department')return;
     else if (kind==='joke' && !b.isBoss) {

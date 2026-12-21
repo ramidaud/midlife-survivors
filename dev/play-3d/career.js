@@ -12,14 +12,14 @@ const WIRED_ACHIEVEMENTS=new Set([
   'middleManagement','retired','vested','taxSeason','shopRat',
   'coldBrewed','punStorm','boundaries','smartTv','pivot','binge','allEvos'
 ]);
-// 3D-only achievements (not in the 2D list). Rami, Dec 14: the jog is earned.
-// Rami picked 10,000 steps across shifts (card, Dec 14). STEPS_FOR_JOG is the one number to tune.
-const STEPS_FOR_JOG=10000, METERS_PER_STEP=.75;
+// The 3D walking milestone still pays coins. All employees can jog.
+// Rami picked 10,000 steps across shifts (card, Dec 14). STEP_MILESTONE is the one number to tune.
+const STEP_MILESTONE=10000, METERS_PER_STEP=.75;
 window.ACHIEVEMENTS_3D_ONLY=['gettingYourStepsIn'];
 ACHIEVEMENTS.push({id:'gettingYourStepsIn',name:'Getting Your Steps In',
-  desc:'Walk '+STEPS_FOR_JOG.toLocaleString('en-US')+' steps across your shifts. Unlocks the jog.',reward:3,on:'steps',
-  test:(d,run,life)=>(life.steps||0)>=STEPS_FOR_JOG,
-  endLine:'Unlocks the jog. Walk clean for 4 seconds and Artie picks up the pace.'});
+  desc:'Walk '+STEP_MILESTONE.toLocaleString('en-US')+' steps across your shifts.',reward:3,on:'steps',
+  test:(d,run,life)=>(life.steps||0)>=STEP_MILESTONE,
+  endLine:'You earned a coffee break.'});
 WIRED_ACHIEVEMENTS.add('gettingYourStepsIn');
 function achievementDescription(def){
   return def.id==='retired'?'Reach your Retirement Party in Midlife. Full Life is coming to 3D.':def.desc;
@@ -170,12 +170,12 @@ function openCareer(params) {
     },
     unlocked(id){return !!current.achievements.unlocked[id];},
     // Lifetime steps (3D only). Banked at the end of a shift, or as soon as
-    // the total reaches the jog threshold so the jog unlocks mid-shift.
+    // the total reaches the milestone so the achievement can fire mid-shift.
     walk(meters){
       if(!enabled||!shift)return;
       shift.steps+=meters/METERS_PER_STEP;
       const {life,unlocked}=current.achievements;
-      if(!unlocked.gettingYourStepsIn&&(life.steps||0)+shift.steps>=STEPS_FOR_JOG){
+      if(!unlocked.gettingYourStepsIn&&(life.steps||0)+shift.steps>=STEP_MILESTONE){
         bankSteps(latest());persist();
         achieve('steps');
       }

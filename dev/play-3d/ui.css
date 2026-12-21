@@ -186,6 +186,15 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 
 #hint{position:absolute;bottom:calc(var(--sb) + var(--ms-space-5));align-self:center;max-width:90%;padding:var(--ms-space-2);background:var(--ms-plate);font-size:var(--ms-body-s);border-radius:var(--ms-radius-m);text-align:center}
 #marker{position:absolute;top:0;left:0;pointer-events:none;z-index:var(--ms-z-status)}
+/* Projected foot ring. Keep its centre clear for telegraphs and pickups. */
+#marker::before,#marker::after{position:absolute;content:"";pointer-events:none}
+#marker::before{box-sizing:border-box;width:var(--locator);height:calc(var(--locator) * .766);
+  transform:translate(-50%,-50%);border-radius:50%;border:2px solid #87ffe1;
+  box-shadow:0 0 0 1.5px #102234,inset 0 0 0 1px #102234,0 0 8px #4fffd467}
+#marker.surrounded::before{border:3px solid #bdffeb;
+  box-shadow:0 0 0 2px #102234,inset 0 0 0 1px #102234,0 0 12px 2px #44efc8a8}
+#marker.surrounded::after{bottom:var(--head);left:-11px;width:22px;height:15px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 15'%3E%3Cpath d='M1.5 1.5 11 4.5 20.5 1.5 11 13Z' fill='%2382ffda' stroke='%23102234' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #stick{left:0;top:0}#stick i{left:50%;top:50%}
 #stick,#stick i{position:absolute;pointer-events:none;border-radius:50%;width:calc(2 * var(--ms-touch));height:calc(2 * var(--ms-touch));transform:translate(-50%,-50%);background:var(--ms-scrim)}
 #stick i{width:var(--ms-touch);height:var(--ms-touch);background:var(--ms-paper)}
@@ -713,21 +722,21 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
   border:2px solid var(--ms-accent);min-height:var(--ms-touch);padding:6px 10px;
   font:700 15px var(--ms-font-read);border-radius:9px;pointer-events:auto}
 #hud:has(#todo:not([hidden])) #contract{top:calc(var(--st) + 14rem)}
-#contractpick{justify-content:center;background:var(--ms-scrim);z-index:var(--ms-z-sheet)}
-#contractpick .sheet{margin-block:0;max-height:100%;overflow:auto;text-align:center;width:min(100%,30rem)}
-#contractpick h2{color:var(--ms-paper);font-size:clamp(20px,5vw,28px)}
-#contractpick p{margin:0 auto 12px}
-#contractpick .row{padding:14px 16px;border:2px solid var(--ms-border);margin-bottom:10px;background:var(--ms-bg)}
-#contractpick .row b{color:var(--ms-ok);font-size:18px}
-#contractpick .row small{font-size:15px}
-#contractpick [data-risk="1"] b{color:var(--ms-accent)}
-#contractpick .row:is(:hover,:focus-visible){background:var(--ms-raised);border-color:var(--ms-paper)}
+:is(#contractpick,#rushpick){justify-content:center;background:var(--ms-scrim);z-index:var(--ms-z-sheet)}
+:is(#contractpick,#rushpick) .sheet{margin-block:0;max-height:100%;overflow:auto;text-align:center;width:min(100%,30rem)}
+:is(#contractpick,#rushpick) h2{color:var(--ms-paper);font-size:clamp(20px,5vw,28px)}
+:is(#contractpick,#rushpick) p{margin:0 auto 12px}
+:is(#contractpick,#rushpick) .row{padding:14px 16px;border:2px solid var(--ms-border);margin-bottom:10px;background:var(--ms-bg)}
+:is(#contractpick,#rushpick) .row b{color:var(--ms-ok);font-size:18px}
+:is(#contractpick,#rushpick) .row small{font-size:15px}
+:is(#contractpick,#rushpick) [data-risk="1"] b{color:var(--ms-accent)}
+:is(#contractpick,#rushpick) .row:is(:hover,:focus-visible){background:var(--ms-raised);border-color:var(--ms-paper)}
 #tour{border-top:1px solid var(--ms-border);display:flex;justify-content:space-evenly;align-items:center;gap:10px}
 #tour a{color:var(--ms-paper);font:700 15px var(--ms-font-read);padding:14px 3px}
 @media(max-height:499px){
  #hud #contract,#hud:has(#todo:not([hidden])) #contract{top:auto;bottom:calc(var(--sb) + 80px);font-size:13px}
- #contractpick .sheet{padding:10px}
- #contractpick .row{padding:8px 10px}
+ :is(#contractpick,#rushpick) .sheet{padding:10px}
+ :is(#contractpick,#rushpick) .row{padding:8px 10px}
 }
 
 /* Dispatches stay clear of the hero and of the tap targets. */
@@ -769,3 +778,10 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 @media(max-height:490px){
   .touch #hud:has(#operate:not([hidden])) #dispatch{max-width:44%}
 }
+
+#rushpick [data-bonus="1"] b{color:#82dcff}
+#rushpick [data-bonus="2"] b{color:var(--ms-accent)}
+#rushpick .row::before{content:counter(choice);counter-increment:choice;font-weight:800;color:var(--ms-paper);padding-right:10px}
+#rushpick .sheet{counter-reset:choice}
+#dispatch[data-type=dodge]{--stamp:#77efc4!important}
+#dispatch[data-type=evacuate]{--stamp:#ffb348!important}

@@ -256,14 +256,14 @@
         else if (Math.random()<.6) partyLine();
       }
     } else if (a.state==='telegraph') {
-      if (a.move==='hug') showLane(b,a,Math.min(1,a.t/a.dur));
+      if (a.move==='hug') showLane(b,a,Math.min(1,a.t/a.dur),dt);
       if (a.t>=a.dur) {
         if (a.move==='hug') {a.state='attack'; a.t=0; a.sx=b.x; a.sz=b.z; play(rig,'Running',.06);}
         else {a.state='recover'; a.t=0;}
       }
     } else if (a.state==='attack') { // Group Hug: a short lunge down the lane
       const H=P2.groupHug, step=H.chargeSpeed*Sc.speed/pixels*dt, ox=b.x, oz=b.z;
-      showLane(b,a,1);
+      showLane(b,a,1,dt);
       room.move(b,.3,a.dx*step,a.dz*step);
       b.face=Math.atan2(a.dx,a.dz);
       const stuck=a.t>.06 && Math.hypot(b.x-ox,b.z-oz)<step*.35;

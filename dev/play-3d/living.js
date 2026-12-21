@@ -48,7 +48,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     crowd.refreshArea(p.x-p.w/2,p.z-p.d/2,p.x+p.w/2,p.z+p.d/2);
   }
   function reset(data){
-    clock=until=0;failed=false;transfer=fight=damage=null;notice='';
+    room.finale?.reset();clock=until=0;failed=false;transfer=fight=damage=null;notice='';
     lights.length=hazards.length=bursts.length=0;
     state=null;pending=offer=null;
     restore=data&&Array.isArray(data.mask)&&data.mask.length===panels.length&&
@@ -215,7 +215,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       b.hp=Math.min(b.hp,OFFICE.bill.hp);b.born=run.seconds;
       note('Contract expired · Bonus lost');return;
     }
-    collapse(b,index);
+    collapse(b,index);room.finale?.burst(b,index);
     if(risk||room.rush){
       state.wins.push(index);
       if(index===1){hero.maxHp+=3;hero.hp+=3;}
@@ -224,14 +224,15 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     run.ledger.collect(risk?20:10,run.age);
     if(room.rush&&index<3)transfer={next:index+1,risk,at:clock+2.15};
     room.personality?.win(def,run.ledger.total-before,risk||room.rush);
+    if(room.rush&&index===3)room.finale?.evacuate();
     note('+'+(run.ledger.total-before)+' coins · '+(risk||room.rush?def.perk:def.name+' down'),3.6);
     if(index===0||index===3)for(const g of room.gates)if(g.toDistrict==='closet')room.openGate(g.id);
     const gate=room.gates.find(g=>g.breach&&!g.open&&g.id.includes(['executive','conference','wellness','executive'][index]));
     if(gate)room.damageBreach(gate,gate.hp);
   }
-  function attack(){
+  function attack(last=false){
     const f=fight,{b,index,risk}=f;
-    const fast=f.second,delay=(fast?1.06:1.26)-(risk?.13:0);
+    const fast=f.second,delay=last?1.32:(fast?1.06:1.26)-(risk?.13:0);
     const a=Math.atan2(hero.z-b.z,hero.x-b.x);
     function mark(x,z,w,d,angle=0,round=false,lag=0,inner=0){
       hazards.push({x,z,w,d,angle,round,inner,at:clock+delay+lag,start:clock+lag,fired:false});
@@ -242,7 +243,10 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
         while(r<6&&room.free(b.x+Math.cos(theta)*(r+.2),b.z+Math.sin(theta)*(r+.2),.05))r+=.2;
         if(r>.1)mark(b.x+Math.cos(theta)*r/2,b.z+Math.sin(theta)*r/2,r,fast?.78:.93,theta,false,lag);
       };
-      if(index===0){
+      if(last){
+        const count=index===0?5:8;
+        for(let i=0;i<count;i++)rail(a+(index===0?(i-2)*.42:i*Math.PI/4));
+      }else if(index===0){
         rail(a);
         if(fast){rail(a+.81,.47);rail(a-.81,.47);}
       }else{
@@ -250,8 +254,14 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
         if(fast)for(let i=0;i<4;i++)rail(a+Math.PI/4+i*Math.PI/2,.82);
       }
     }else if(index===1){
-      if(fast)mark(hero.x,hero.z,2.48,0,0,true,0,.88);
+      if(last){
+        mark(hero.x,hero.z,1.25,0,0,true);
+        mark(hero.x,hero.z,3.8,0,0,true,0,2.45);
+      }else if(fast)mark(hero.x,hero.z,2.48,0,0,true,0,.88);
       else mark(hero.x,hero.z,1.55,0,0,true);
+    }else if(last){
+      mark(hero.x,hero.z,1.1,0,0,true);
+      for(const i of [-1,1])for(const j of [-1,1])mark(hero.x+i*1.4,hero.z+j*1.4,1,0,0,true,.28);
     }else if(fast){
       for(let j=0;j<4;j++){
         const d=(j-1)*1.31;
@@ -284,23 +294,42 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     }
     f.left-=dt;
     if(f.left<=0||dist(f.b)>14)return resolve(false);
-    if(clock>=f.next)attack();
+    if(!f.last&&room.finale&&f.b.hp<=f.max*.14){
+      hazards.length=0;attack(true);
+      f.last=clock;f.detonate=clock+1.54+(f.index===2?.28:0);
+      f.left=Math.max(f.left,f.detonate-clock+.1);
+      world.sound(['charge','ceremony','clack','lockdown'][f.index],f.b.x,f.b.z,.8);
+      room.personality.notice('LAST CALL  /  '+f.def.dept,
+        ['Slip between the beams','Move into the clear ring','Run straight past the stamps','Dodge the eight spokes'][f.index],'pa',5,1.35);
+    }else if(!f.last&&clock>=f.next)attack();
+    let escaped=false;
     for(const h of hazards){
-      if(h.at>clock||h.fired)continue;
-      h.fired=true;
+      if(h.fired||clock<h.start)continue;
       const x=hero.x-h.x,z=hero.z-h.z,c=Math.cos(h.angle),s=Math.sin(h.angle);
       const inside=h.round?Math.hypot(x,z)<h.w&&Math.hypot(x,z)>=h.inner:Math.abs(x*c+z*s)<h.w/2&&Math.abs(z*c-x*s)<h.d/2;
+      if(h.at>clock){
+        if(inside&&h.at-clock<=room.finale?.window&&clear(f.b,hero)){
+          h.near??={x:hero.x,z:hero.z};
+        }
+        continue;
+      }
+      h.fired=true;
+      if(!inside&&h.near&&Math.hypot(hero.x-h.near.x,hero.z-h.near.z)>.08)escaped=true;
       if(inside&&clear(f.b,hero))damage={kind:'bill',attackDamage:f.risk?2:1,reason:f.def.name};
       if(f.second)rupture(h.x,h.z,h.round?h.w:1.45);
       if(!hazards.some(q=>q!==h&&q.fired&&q.at===h.at))
         world.sound(['voltage','stamp','cash','stamp'][f.index],h.x,h.z);
       if(!prefs.motion&&h.round)power.pulse(h.x,h.z,h.w,.21,'orange',.78);
     }
+    if(escaped&&!damage)room.finale.dodge();
     while(hazards.length&&hazards[0].at<clock-.24)hazards.shift();
+    if(f.last&&clock>=f.detonate){
+      f.spent=true;f.b.hp=1;world.strike(f.b,2,hero.x,hero.z,0);
+    }
   }
   function tick(dt){
     if(!state)return;
-    clock+=dt;damage=null;
+    clock+=dt;damage=null;room.finale?.tick(dt);
     if(pending&&!busy())summon();
     if(fight&&bosses.active){
       const {b,index,risk,max,left}=fight;
@@ -334,7 +363,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       world.sound('promotion',hero.x,hero.z);
     }
   }
-  return {connect(w){world=w;},reset,begin,save,tick,contact,rupture,request,start,spot,steer,
+  return {connect(w){world=w;room.finale?.connect(w);},reset,begin,save,tick,contact,rupture,request,start,spot,steer,
     get routes(){return state?.routes||0;},
     reward(b){if(fight?.b===b)resolve(true);},collapse,
     get pending(){return offer==null?null:OFFICE_HEADS[offer];},
@@ -344,9 +373,9 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     },
     get transfer(){return transfer;},get failed(){return failed;},
     get cleared(){return state?.wins.length||0;},
-    get active(){return !!fight||!!transfer;},get fight(){return fight;},get damage(){return damage;},
-    get speed(){return state?.wins.includes(3)?1.15:1;},get xp(){return state?.wins.includes(2)?1.25:1;},
-    get damageMult(){return (state?.wins.includes(0)?1.15:1)*(room.rush&&state?.wins.includes(2)?1.12:1);},
+    get active(){return !!fight||!!transfer||!!room.finale?.escape;},get fight(){return fight;},get damage(){return damage;},
+    get speed(){return (state?.wins.includes(3)?1.15:1)*(room.finale?.speed||1);},get xp(){return state?.wins.includes(2)?1.25:1;},
+    get damageMult(){return (room.finale?.damage||1)*(state?.wins.includes(0)?1.15:1)*(room.rush&&state?.wins.includes(2)?1.12:1);},
     get clock(){return clock;},get message(){return until>clock?notice:'';},
     get records(){return state&&!state.opened?FILE_ROOMS[state.site]:null;},
     get vault(){return state&&!state.found&&room.gates.some(g=>g.toDistrict==='closet'&&g.open);},

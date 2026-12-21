@@ -2,12 +2,22 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.56",
-  displayVersion: "V. 2.55.56",
+  version: "2.55.58",
+  displayVersion: "V. 2.55.58",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 474,
+  build: 476,
   changelog: [
+    {
+      ver: "V. 2.55.58", date: "Dec 20, 2026", title: "Clear Sight", where: "3D office",
+      teaser: "Find your feet, read the charge and get moving.",
+      highlights: ["See more of the office as foreground walls fade away.", "Follow the mint ring through a crowd and read charge arrows moving with the boss.", "Walk 15% faster and break into a jog on your first shift."]
+    },
+    {
+      ver: "V. 2.55.57", date: "Dec 20, 2026", title: "The Great Escape", where: "3D office",
+      teaser: "Dodge at the last second and catch the last lift out.",
+      highlights: ["Slip past a final boss attack for a burst of damage.", "Stack three perks in the six-weapon rush.", "Race through a collapsing office to a live band finale."]
+    },
     {
       ver: "V. 2.55.56", date: "Dec 20, 2026", title: "Aftershock", where: "3D office",
       teaser: "The managers have a second form. The office has an escape route.",

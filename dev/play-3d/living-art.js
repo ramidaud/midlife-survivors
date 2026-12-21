@@ -130,7 +130,55 @@ function livingOfficeArt({room,hero,prefs,book,chip,bright,pool,glass,put,ring,n
       }
     }
   }
+  function lastCall(l){
+    const b=room.finale?.blast;
+    if(!b||prefs.motion)return;
+    const t=(l.clock-b.at)/1.25,u=1-(1-t)**3,fade=Math.min(1,(1-t)*4);
+    const ink=[0x68eaff,paper,gold,0xff9355][b.index];
+    if(t<.57)ring(b,.46+u*3.35,ink,.115);
+    const count=room.particleTier>=1?12:20;
+    for(let i=0;i<count;i++){
+      const phase=2*PI*i/count,a=phase+(b.index===1?u*4:0);
+      const r=.26+u*(1.35+.42*(i%4)),x=b.x+r*cos(a),z=b.z+r*sin(a);
+      const y=Math.max(.1,.8+(6+i%3)*t-10*t*t);
+      if(b.index===0){
+        put(bright,x,y,z,.66*fade,.07,.11,ink,0,-a,t*4);
+        put(book,x,y+.12,z,.34*fade,.15,.35,navy,t*3,-a,t*8);
+      }else if(b.index===1){
+        put(book,x,y+.56*sin(phase*3),z,.48*fade,.042,.62*fade,i%4?paper:0xff97aa,phase+t*4,-a,t*5);
+      }else if(b.index===2){
+        put(chip,x,y,z,.26*fade,.24*fade,.075*fade,gold,phase+t*11,-a,t*9);
+        if(i%2===0)put(bright,x,y+.24,z,.055,.29*fade,.055,paper);
+      }else{
+        const h=(i%2?1.18:2.4)*sin(PI*t);
+        put(bright,x,.15+h/2,z,.11*fade,h,.11,i%2?ink:gold);
+        put(chip,x,.24+h,z,.2*fade,.3*fade,.2*fade,paper,0,a,t*5);
+      }
+    }
+  }
+  function signs(l){
+    const e=room.finale?.escape;
+    if(!e?.route||e.done)return;
+    const {path,end}=e.route;
+    if(near(end)){ring(end,.88,gold,.12);ring(end,.73,mint,.13);}
+    let p=hero,step=.92,travel=0;
+    for(const q of path){
+      const a=Math.atan2(q.z-p.z,q.x-p.x),d=Math.hypot(q.x-p.x,q.z-p.z);
+      while(step<d){
+        if(travel+step>10)return;
+        const x=p.x+step*cos(a),z=p.z+step*sin(a);
+        const ink=prefs.motion||sin((travel+step)*1.7-l.clock*7)<.45?mint:paper;
+        for(const side of [-1,1]){
+          const angle=a+side*.68;
+          put(bright,x-.24*cos(angle),.105,z-.24*sin(angle),.56,.05,.155,ink,0,-angle);
+        }
+        step+=1.14;
+      }
+      step-=d;travel+=d;p=q;
+    }
+  }
   function draw(l,t){
+    lastCall(l);signs(l);
     if(l.fight)suit(l.fight,t);
     for(const p of l.panels)panel(p);
     if(l.records&&near(l.records)){
@@ -199,6 +247,15 @@ function livingOfficeArt({room,hero,prefs,book,chip,bright,pool,glass,put,ring,n
     }
   }
   function overlay(l,c,project){
+    // A turn marker stays visible when a high cubicle hides the floor.
+    const e=room.finale?.escape,q=e?.route?.path[0];
+    if(q&&!e.done){
+      const [x,y]=project(hero.x,hero.z,.55),[a,b]=project(q.x,q.z,.55);
+      c.save();c.translate(x,y);c.rotate(Math.atan2(b-y,a-x));
+      c.beginPath();c.moveTo(64,0);c.lineTo(42,-13);c.lineTo(48,0);c.lineTo(42,13);c.closePath();
+      c.strokeStyle='#10162b';c.lineWidth=5;c.lineJoin='round';c.stroke();
+      c.fillStyle=e.remaining<10?'#ffc65a':'#80ffcd';c.fill();c.restore();
+    }
     if(!l.fight)return;
     c.save();
     for(const h of l.hazards){

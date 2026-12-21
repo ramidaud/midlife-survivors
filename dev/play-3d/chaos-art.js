@@ -246,10 +246,16 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       write(card.children[0],(room.rush?(head.index+1)+'/4 · ':'')+head.def.name+' · '+Math.ceil(head.left)+'s');
       const surge=pools.some(p=>p.emergency&&p.hot>now);
       const status=head.second?head.phase[0]:surge?'Live water':head.risk?'Double':'';
-      write(card.children[1],(status?status+' · ':'')+Math.ceil(head.b.hp)+' HP');
+      write(card.children[1],head.last?'Last call':(status?status+' · ':'')+Math.ceil(head.b.hp)+' HP');
       card.children[2].style.transform='scaleX('+Math.max(0,head.b.hp/head.max)+')';
     }
-    card.hidden=!m&&!head;
+    const escape=room.finale?.escape;
+    if(escape?.route){
+      write(card.children[0],'Lobby lift  ·  '+Math.ceil(escape.remaining)+'s');
+      write(card.children[1],escape.done?(escape.won?'Safe':'Closed'):escape.metres?Math.ceil(escape.metres)+' m':'Find aisle');
+      card.children[2].style.transform='scaleX('+escape.remaining/30+')';
+    }
+    card.hidden=!m&&!head&&!escape?.route;
     button.hidden=!p;
     if(p)write(button,(gamepad?(room.psPad?'×  ·  ':'A  ·  '):document.body.classList.contains('touch')?'':'E  ·  ')+label);
     toast.hidden=!message||!!room.director?.alert;

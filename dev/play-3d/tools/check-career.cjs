@@ -159,9 +159,13 @@ assert.equal(Object.keys(openCareer(params).meta.achievements.life.evos).length,
 office.achieve('evolve',{name:evolutions[0].name});
 assert.equal(notifications.length,25);
 equal(Object.keys(office.meta.achievements.unlocked).sort(),vm.runInContext('[...WIRED_ACHIEVEMENTS].filter(id=>!ACHIEVEMENTS_3D_ONLY.includes(id)).sort()',game));
-// Getting Your Steps In: steps bank at the end of a shift and unlock the jog mid-shift.
+// Getting Your Steps In: steps bank at the end of a shift and earn the achievement mid-shift.
 {
   office.begin();
+  const milestone=game.ACHIEVEMENTS.find(a=>a.id==='gettingYourStepsIn');
+  assert.doesNotMatch(milestone.desc+' '+milestone.endLine,/unlock.*jog/i);
+  assert.equal(OFFICE.player.speed*OFFICE.player.walkMult,264.5);
+  assert.equal(OFFICE.player.jogAfter,1.25);
   office.walk(1500);                       // 2,000 steps
   assert.equal(office.unlocked('gettingYourStepsIn'),false);
   office.finish(stub());

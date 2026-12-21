@@ -169,6 +169,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   }
   const actions={copier:'Overload copier',rain:'Sprinklers',fan:'Start fan'};
   function use(){
+    if(room.finale?.escape)return room.finale.follow();
     const p=nearby();
     if(!p)return;
     if(p.label)return room.specials.use(p);
@@ -324,7 +325,8 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   function draw(visible,gamepad){
     if(!visible||!time){art?.hide();return;}
     art??=officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,quote:id=>run.ledger.quote(prizes[id],run.age)});
-    const p=nearby();
+    const e=room.finale?.escape;
+    const p=e?(e.route&&!e.done?{label:e.auto?'Steer manually':'Follow signs'}:null):nearby();
     art.draw(time,blocked()?null:mission,p,p&&(p.label||actions[p.id]||'Electrify water'),room.living?.message||(time<until?toast:room.combos?.chainName||''),gamepad);
   }
   return {connect(w){world=w;room.specials?.connect(w);room.fallout?.connect(w);},reset,save,tick,draw,use,recipes,paid,mitigate,conduct,flood,

@@ -270,6 +270,14 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       // Resolve on the live band clock, leaving warning cues in the clear.
       if(live&&!retired&&!warning&&!cur.mix.warning&&!quiet&&effects.fallout){
         const head=effects.living?.fight,kit=buf.band;
+        const exit=effects.finale?.escape;
+        if(exit?.route&&!exit.done){
+          const s=n%16,urgent=exit.remaining<10;
+          if(s%4===0||urgent&&s%4===2)hit(c,cur.groove,kit.kick,when,1.1,.58,.2);
+          if(s%2||urgent)hit(c,cur.groove,kit.hats,when,1.42,.24,.075);
+          if(s%2===0)hit(c,cur.groove,kit.chime,when,
+            rate(B.roots.chime,[57,64,69,72,76,72,69,64][s>>1]+(urgent?12:0)),.36,.16);
+        }
         const hp=head?head.b.hp/head.max:1;
         if(head?.second&&!solo)phaseBand(c,cur.groove,head,n,when,kit,B);
         if(!solo&&hp<.44&&n%(hp<.12?1:hp<.28?2:4)===0){
@@ -328,22 +336,36 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     const c=ctx();
     if(!c||effects.muted||document.hidden||c.state!=='running')return;
     const big=id==='retire',win=id==='win',bpm=M.band.bpm;
-    const melody={order:[55,62],panic:[80,74,68],pa:[76,71],mail:[72,79,76],
+    const melody={dodge:[57,64,69,76],evacuate:[76,69,76,69],order:[55,62],panic:[80,74,68],pa:[76,71],mail:[72,79,76],
       reward:[72,76,79,84],win:[45,57,64,69,72,76],retire:[45,52,60,64,67,69,72,76,81]}[id];
     if(!melody)return;
     const at=big||win?Math.min(c.currentTime+.115,Beat.next(c.currentTime+.012,32)):c.currentTime+.014;
     if(win||big)duckUntil=at+(big?2.95:.88);
+    if(id==='dodge')duckUntil=Math.max(duckUntil,at+.38);
     const step=big?30/bpm:win?15/bpm:id==='panic'?.055:.092;
     for(const [i,n] of melody.entries()){
       const o=c.createOscillator(),g=c.createGain(),t=at+step*i;
       const len=big?1.22:win?.48:.225,hz=440*2**((n-69)/12);
       o.type=big||id==='mail'?'sine':'triangle';
       o.frequency.setValueAtTime(hz,t);
+      if(id==='dodge'){
+        o.type='sawtooth';
+        o.frequency.setValueAtTime(hz*.89,t);
+        o.frequency.exponentialRampToValueAtTime(hz,t+.045);
+      }
       if(id==='panic')o.frequency.exponentialRampToValueAtTime(hz*.64,t+len);
       const level=big?.145:win?.17:id==='panic'||id==='order'?.048:.091;
       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.012);
       g.gain.exponentialRampToValueAtTime(.0001,t+len);
-      o.connect(g).connect(effects.bus||c.destination);o.start(t);o.stop(t+len+.015);
+      o.connect(g);
+      if(id==='dodge'){
+        // The pick starts bright and closes down as the string rings.
+        const filter=c.createBiquadFilter();
+        filter.frequency.setValueAtTime(4300,t);
+        filter.frequency.exponentialRampToValueAtTime(740,t+len);
+        g.connect(filter).connect(effects.bus||c.destination);
+      }else g.connect(effects.bus||c.destination);
+      o.start(t);o.stop(t+len+.015);
     }
   }
   return {tick,sting,accent,get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};

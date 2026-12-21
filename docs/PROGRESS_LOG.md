@@ -3445,3 +3445,17 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Linked three weapon pairs to delayed hits. Added destructible corners in the rush and counted opened routes at clock-out.
 - Tuned phone effects and character memory. A forced graphics interruption exposed stale buffers. Released them during context loss and retested two complete runs. Fixed the rush retry age.
 - Passed 31 Node suites and checked ordinary retirement, saved contract recovery, touch input and a stereo capture. Local build 474.
+
+## 2026-12-20 · The Great Escape · 2.55.57 build 475 (Codex)
+
+- Added Perfect Dodge and Last Call to department encounters. The final attack commits once even under a lethal burst.
+- Added three perk breaks and a 30-second run to the lobby in the six-weapon rush. The band adds drums and a rising and falling chime figure.
+- A phone-sized test finished with 22 seconds left using steering assistance. Removed the extra sprint multiplier and added a direction marker visible over walls. The next touch run finished with 16 seconds left.
+- Passed 32 automated suites plus a forced graphics and audio interruption in HR, an interrupted career save and an accelerated retirement. Recorded a 90-second local stereo playthrough.
+
+## 2026-12-20 · Clear Sight · 2.55.58 build 476 (Codex)
+
+- Derek reported unclear navigation, a hard-to-find hero, reversed first-boss arrows and slow starting movement. Raised the camera to 50 degrees and aligned the wall fade with the live view.
+- Added a mint ring, stronger silhouette and a pointer during boss fights or crowding. Flipped charge texture coordinates and made their scrolling frame-rate independent. Reduced motion holds them still.
+- Walking is 15% faster. Jogging adds 8% after 1.25 seconds of clean movement. The 10,000-step milestone still pays three coins.
+- Tested fresh starts, charges, a Wellness wall and six-weapon starts in desktop and phone-sized Chrome. Completed Double or Nothing after an induced graphics and audio interruption on the phone profile with 18.6 seconds left using Follow signs. 32 automated suites passed. See docs/handoffs/3D-Office-Dec-17-20-2026.md.

@@ -128,3 +128,33 @@ for(const i of [0,1,2,3]){
   live.reset();live.begin();assert.equal(live.routes,0);assert.ok(!glass.open);
 }
 console.log('Living office passed. Four attack patterns, both contracts, expiration, save recovery, boss interruption, chain and hidden room.');
+// Lethal hits must commit exactly one finisher, even on a one-shot kill.
+vm.runInThisContext(fs.readFileSync(require.resolve('../finale.js'),'utf8'));
+for(let i=0;i<4;i++){
+  const {room,hero,live,run}=scenario(i,true);
+  room.living=live;room.personality={notice(){},win(){},scare(){}};
+  const game=room.finale=createOfficeFinale({room,hero,prefs:{motion:true}});
+  let paid=0;
+  live.connect({visible:()=>true,sound(){},usable:()=>false,
+    strike(b){assert.ok(!game.hold(b));paid++;live.reward(b);}});
+  live.start(1);
+  const b=live.fight.b;
+  b.hp=-100;assert.ok(game.hold(b));assert.equal(b.hp,1);
+  live.tick(.01);assert.equal(live.hazards.length,[5,2,5,8][i]);
+  assert.ok(live.fight.last);
+  for(let k=0;k<60;k++)live.tick(1/30);
+  assert.equal(game.dodges,0);
+  assert.equal(game.blast.index,i);
+  assert.equal(paid,1);assert.equal(run.ledger.total,20);
+}
+{
+  const {room,hero,live}=scenario(0,true);
+  room.living=live;room.personality={notice(){}};
+  const game=room.finale=createOfficeFinale({room,hero,prefs:{motion:false},power:{pulse(){}}});
+  live.start(0);live.tick(.66);live.tick(1);
+  const h=live.hazards[0];assert.ok(h.near);
+  hero.x-=Math.sin(h.angle);hero.z+=Math.cos(h.angle);
+  live.tick(.27);
+  assert.equal(game.dodges,1);assert.equal(live.damage,null);
+  assert.ok(game.scale(.02)<1);assert.equal(live.damageMult,1.35);
+}

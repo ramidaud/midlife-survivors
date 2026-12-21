@@ -106,7 +106,7 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     if(room.rush)notice(def.dept+' cleared  /  '+(next?'Next up · '+OFFICE_HEADS[next].dept:'4 of 4'),
       def.perk+'   ·   '+(next===3?'+12% damage':def.bonus),'win',5,2.7);
     else notice(def.name+'  /  Cleared','+'+amount+' coins'+(risk?'   ·   '+def.bonus:'   ·   Shortcut unlocked'),'win',5,3.4);
-    if(demo&&!next)showAt=clock+1.85;
+    if(demo&&!next&&!room.rush)showAt=clock+1.85;
   }
   function caught(name,hp,hits,treat){
     stats.catches++;
@@ -166,6 +166,9 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     const k=Object.keys(stats.hits).sort((a,b)=>stats.hits[b]-stats.hits[a])[0];
     const title=stats.boss?'Management material':stats.catches?'Intern wrangler':stats.heavy?'Debt collector':'On the payroll';
     const top=k?(room.legendary.owned().includes(k)?SHIFT_TOOLS[k][0]:k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()))+' · '+stats.hits[k]+(stats.hits[k]===1?' finish':' finishes'):'Bills paid · '+run.paid;
+    const e=room.finale?.escape;
+    if(e?.done)return [e.won?'Escaped with '+e.remaining.toFixed(1)+'s left':'Missed the lift',top,
+      '4/4 bosses   ·   '+room.finale.dodges+(room.finale.dodges===1?' perfect dodge':' perfect dodges')+'   ·   '+room.fallout.files+(room.fallout.files===1?' gold file':' gold files')];
     if(room.rush)return [room.living.cleared===4?'All departments cleared':'Rush interrupted',top,
       room.living.cleared+'/4 bosses   ·   '+room.fallout.count+(room.fallout.count===1?' pickup':' pickups')+'   ·   '+room.fallout.files+(room.fallout.files===1?' gold file':' gold files')];
     return [employee()+'  /  '+title,top,
@@ -178,13 +181,17 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
       film.querySelector('small').textContent=room.rush?'DEPARTMENT RUSH  /  '+room.living.cleared+' OF 4':demo?'RETIREMENT PREVIEW':'LAST DAY  /  AGE '+Math.floor(run.age);
       film.querySelector('strong').textContent=room.rush?title:employee()+' clocked out.';
       film.querySelector('span').textContent=b;
-      film.hidden=false;tone('retire');
+      film.hidden=false;tone(room.finale?.escape?.won===false?'panic':'retire');
     }
     finish+=dt;
     return finish>3.35;
   }
   return {demo,incoming,hire,steer,paid,scare,fire,win,caught,tick,notice,reset,close,report,bits,
     arrive(){strip.hidden=true;priority=until=0;target=null;bits.length=0;},
+    escaped(ok){
+      notice(ok?'GOING DOWN':'TIME’S UP',ok?'Everyone out!':'The lift has left',ok?'win':'panic',6,1.25);
+      showAt=clock+1.25;
+    },
     expired(def){notice(def.name+'  /  Contract lost','Rush ended. Try again.','boss',5,2);showAt=clock+1.85;},
     save:()=>({...stats,hits:{...stats.hits}}),get clock(){return clock;},
     get closing(){return scene||clock>=showAt;},get scene(){return scene;},get elapsed(){return finish;},
