@@ -1556,9 +1556,9 @@ Branch `codex/combat-polish` in `combat-polish.nosync` from live build 486. Subm
 
 ## 2026-12-21 · Turn the Tables · 2.55.70 build 488 (Codex)
 
-Local preview on `codex/turn-the-tables` in `turn-the-tables.nosync`, from published 487. Shared version stamps only outside the 3D route and documentation. No GLB, studio or save schema changes.
+Approved for release from `codex/turn-the-tables` in `turn-the-tables.nosync`, from published 487. Shared version stamps only outside the 3D route and documentation. No GLB, studio or save schema changes.
 
-[Six weapons](http://127.0.0.1:14890/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=488) · [Noir](http://127.0.0.1:14890/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=488) · [Boss Rush](http://127.0.0.1:14890/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=488)
+[Six weapons](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=488) · [Noir](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=488) · [Boss Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=488)
 
 - The Controller's opener in the six-weapon demo calls up to two regular Bills onto the flanks. Dodge the mark and watch for Friendly fire. Department attacks share the player footprint. Charging bosses sweep their path. Each attack caps hits at ten Bills and a single fixture.
 - Pressure Jet and broken desk mugs can conduct a charge into nearby equipment once. Keep the shared pool cap, wall checks and existing desk contact window. Fifteen specials recheck a fixed landing point after 460 ms and use existing art batches and band samples. Six-weapon duels rotate every 1.32 seconds. Rush and regular timing are unchanged.

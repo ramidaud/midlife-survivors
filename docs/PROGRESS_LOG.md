@@ -3551,4 +3551,4 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added 15 follow-up moves with distinct Office Band responses. Tuned the six-weapon rehearsal to reach Ink Stamp sooner and added two flanking Bills to the Accounting opener.
 - Changed device graphics accounting to use weak references. Added a sustained slowdown check and a leaner start after an interrupted phone fight.
 - Passed 36 Node checks and local High and phone-sized Chrome tests. Captured all six finishers and friendly fire with live audio. Physical iPhone Safari remains unverified.
-- Local preview only. Kept the 2D homepage and public build 487 in place.
+- Rami approved merging and publishing build 488 for iPhone testing. The 2D homepage stays in place.
