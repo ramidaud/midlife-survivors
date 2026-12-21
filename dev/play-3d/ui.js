@@ -117,7 +117,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     ['replyAll','Reply-All Storm','M2 5h20v14H2z M2 5l10 8 10-8'],
     ['ooo','Out-of-Office Reply','M3 13l18-7-5 14-4-6z M12 14l9-8'],
     ['sticky','Sticky Notes','M4 4h16v11l-5 5H4z M15 20v-5h5 M8 9h8'],
-    ['thermo','Thermostat Wars','M12 2v20 M3 7l18 10 M3 17l18-10 M9 4l3 3 3-3 M9 20l3-3 3 3']
+    ['thermo','Thermostat Wars','M12 2v20 M3 7l18 10 M3 17l18-10 M9 4l3 3 3-3 M9 20l3-3 3 3'],
+    ['cooler','Water Cooler Talk','M8 2h8l1 6H7z M6 8h12v14H6z M10 13h4 M14 18h4v3h-4'],
+    ['toner','Toner Cartridge','M7 3h10v4H7z M5 7h14v14H5z M9 12h6 M9 16h6 M12 12v4']
   ];
   const passiveIcons={
     comfyShoes:'M3 6h6l1 6 10 3 1 4H3z M4 16h16',

@@ -3481,6 +3481,13 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - A rush and repeated resumes in phone-sized Chrome showed no memory that kept growing. The cause of the iPhone exits is still unknown.
 - All 32 suites passed. A forced page crash showed up in the log as "ended unexpectedly". Physical iPhone is untested.
 
+## 2026-12-21 · Kevin's two weapons in 3D (Claude)
+
+- **Water Cooler Talk** (Kevin's Discord idea, Dec 4): a cooler drops just ahead of Artie with its own HP. Bills wander over to gossip, slow down and get soaked. When its HP or timer runs out it gushes for 3 damage. Built to pair with the chair, remote and podcast.
+- **Toner Cartridge** (Kevin's second idea): a cartridge lands on the nearest Bill and bursts into a black cloud. Bills inside are shoved around it and slowed, and they leave black footprints for a few seconds.
+- Both are level-up cards with one upgrade each, save and resume, and show in the weapon bar. They are not yet in any hero's favorites.
+- Headless checks at phone and laptop sizes showed both weapons and no console errors. Physical iPhone is untested. Build number not bumped yet.
+
 ## 2026-12-20 · Meet the Department Heads · 2.55.62 build 480 (Codex)
 
 - Built original CRT, rotary phone, adding machine and upholstered executive chair characters in Blender. High and Phone use the same eight moving parts.

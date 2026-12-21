@@ -242,7 +242,7 @@ function applyBenefits(s,m){
   s.cd*=.92**espresso;
   s.magnet=Math.round(s.magnet*(1+(r.taxWriteOff||0)*.25));
   for(const stat of ['damage','jokeDamage','noDamage','remoteDamage','sheetDamage','podDamage',
-    'casDamage','phonesPopDamage','chairDamage','replyDamage','stickyDamage','thermoDamage'])
+    'casDamage','phonesPopDamage','chairDamage','replyDamage','stickyDamage','thermoDamage','coolDamage','tonerDamage'])
     s[stat]+=r.pensionPlan||0;
   s.xpMult=1+(r.continuingEd||0)*.08;
   s.xpFrac=0;

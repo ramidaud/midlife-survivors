@@ -14,7 +14,9 @@ window.createDeck=function(hero,params,meta) {
     replyMs:L.replyAll.every,replyChains:L.replyAll.chains,replyDamage:L.replyAll.damage,
     oooRadius:L.ooo.radius,oooSlow:L.ooo.slow,
     stickyEveryMs:L.sticky.every,stickyCount:L.sticky.count,stickyMs:L.sticky.stick,stickyDamage:L.sticky.damage,
-    thermoMs:L.thermo.every,thermoRadius:L.thermo.radius,thermoFreezeMs:L.thermo.freeze,thermoDamage:L.thermo.damage});
+    thermoMs:L.thermo.every,thermoRadius:L.thermo.radius,thermoFreezeMs:L.thermo.freeze,thermoDamage:L.thermo.damage,
+    coolMs:L.cooler.every,coolRadius:L.cooler.radius,coolDamage:L.cooler.damage,coolLife:L.cooler.life/1000,coolGush:L.cooler.gushDamage,coolHp:L.cooler.hp,
+    tonerMs:L.toner.every,tonerRadius:L.toner.radius,tonerDamage:L.toner.damage,tonerLife:L.toner.life/1000});
   if(meta)applyBenefits(s,meta);
   const pool=[], ranks=Object.create(null), weapons=Object.create(null);
   function card(id,name,text,max,needs,apply) {
@@ -82,6 +84,14 @@ window.createDeck=function(hero,params,meta) {
   unlock('thermo','unlockThermo','Thermostat Wars','Someone cranked the AC. A cold snap freezes everything near you.');
   card('crankAc','Crank It to 62','The cold snap is 15% wider, freezes 20% longer, and comes 8% sooner.',4,'thermo',()=>{
     s.thermoRadius=mult(s.thermoRadius,1.15); s.thermoFreezeMs=mult(s.thermoFreezeMs,1.2); s.thermoMs=mult(s.thermoMs,.92,3000);
+  });
+  unlock('cooler','unlockCooler','Water Cooler Talk','Plants a water cooler. Bills wander over to gossip, slow down and get soaked. It gushes when the break is over.');
+  card('bigJug','Bigger Jug','The gossip circle is 15% wider and lasts 15% longer. It has more HP, +1 damage, and a new cooler 8% sooner.',4,'cooler',()=>{
+    s.coolRadius=mult(s.coolRadius,1.15); s.coolLife*=1.15; s.coolHp+=6; s.coolDamage++; s.coolGush++; s.coolMs=mult(s.coolMs,.92,3000);
+  });
+  unlock('toner','unlockToner','Toner Cartridge','Lobs a cartridge that bursts into a black cloud. Bills inside stumble around it, slow down, and leave little black footprints everywhere.');
+  card('extraCapacity','High-Yield Cartridge','The cloud is 15% wider and lingers 15% longer. +1 damage, and you lob one 8% sooner.',4,'toner',()=>{
+    s.tonerRadius=mult(s.tonerRadius,1.15); s.tonerLife*=1.15; s.tonerDamage++; s.tonerMs=mult(s.tonerMs,.92,2500);
   });
   const late=new Set(pool.slice(pool.findIndex(c=>c.id==='unlockCasserole')).map(c=>c.id));
   card('comfyShoes','Comfortable Shoes','Move 14% faster with arch support.',3,null,()=>s.speed=round(s.speed*1.14));
@@ -238,7 +248,7 @@ window.createDeck=function(hero,params,meta) {
       if(fresh.length>=3)choices.splice(0,choices.length,...fresh);
     }
     // Good first pick: a damage weapon, not a shield, slow or healing one.
-    const starter=c=>isUnlock(c) && !['wordNo','phones','ooo','thermo','casserole'].some(k=>c===weapons[k]);
+    const starter=c=>isUnlock(c) && !['wordNo','phones','ooo','thermo','casserole','cooler','toner'].some(k=>c===weapons[k]);
     const first=!Object.keys(weapons).some(key=>s[key]) && choices.some(starter);
     picks.length=0;
     buttons.forEach((button,i)=>{
