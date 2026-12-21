@@ -4,6 +4,8 @@ Rami wants a polished first shift, readable combat at full power and a stable iP
 
 ## Where to pick up
 
+**Local build 479** replaces the department hats with four articulated bosses. See the [preview, model approval and test notes](codex-changes.md#2026-12-20--meet-the-department-heads--25561-build-479-codex). The public playtests below remain on the previous art pass.
+
 | State | Revision | Scope |
 | --- | --- | --- |
 | Previous release | 2.55.58, build 476, `86be345c`, PR #213 | The Great Escape and Clear Sight |

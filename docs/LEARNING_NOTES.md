@@ -1204,3 +1204,7 @@ A familiar object can tell the player what a switch does. The IT switch raises a
 ## 2026-12-20 · Flight recorder
 
 When a phone kills a page, the game gets no warning and no error. So it writes a short note to itself every few seconds, like a diary, and a "goodbye" line when it closes properly. A diary with no goodbye means something ended it.
+
+## 2026-12-20 · Meet the Department Heads · 2.55.62 build 480 (Codex)
+
+An attack windup is the movement that tells you a hit is coming. The Firewall pulls its plugs back while the floor warning fills. Both follow the same clock, so a slower frame rate cannot move the punch ahead of the warning. The floor markings still show exactly where you can take damage.
