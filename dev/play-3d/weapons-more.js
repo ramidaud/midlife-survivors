@@ -9,12 +9,13 @@
 //   Out-of-Office     an "Away" field: Bills inside move at about half speed
 //   Sticky Notes      notes on the floor hold a Bill, then pop
 //   Thermostat Wars   a cold snap freezes everything nearby
+//   Water Cooler Talk (Kevin's idea, Dec 21) a cooler on the floor pulls Bills in to gossip, slows and soaks them, then gushes
 window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   const T=THREE, {scene,camera}=room, tau=Math.PI*2, px=OFFICE.pixels;
   // ---------------------------------------------------------------- the painted sheet
-  const SAUCE=0,BOWL=1,BUBBLE=2,CHAIR=3,MAIL=4,AWAY=5,NOTE=6,FLAKE=7,FROST=8,POP=9,STEAM=10,ZAP=11,NOTE2=12,EDGE=13,SKID=14;
+  const SAUCE=0,BOWL=1,BUBBLE=2,CHAIR=3,MAIL=4,AWAY=5,NOTE=6,FLAKE=7,FROST=8,POP=9,STEAM=10,ZAP=11,NOTE2=12,EDGE=13,SKID=14,COOLER=15,GRENADE=16,CLOUD=17,PRINT=18;
   const sheet=document.createElement('canvas'), g=sheet.getContext('2d');
-  sheet.width=sheet.height=1024;
+  sheet.width=1024;sheet.height=2048; // 4 across, 8 down (16 wasn't enough)
   const ink='#10142a', paper='#fff0cf', orange='#ef9347', russet='#b5543c', teal='#3e7775',
     mint='#88bfaf', sage='#83a89a', lilac='#bfa8cf', slate='#526078', butter='#f2d27a', ice='#cfe6ee';
   function stroke(c,w){g.strokeStyle=c;g.lineWidth=w;g.stroke();}
@@ -100,6 +101,33 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       for(const y of [-42,42]){
         g.beginPath();g.moveTo(-106,y);g.lineTo(93,y);stroke(ink,19);stroke(paper,8);
       }
+    },
+    ()=>{ // COOLER: a bottled water cooler with a paper-cup stack
+      g.lineJoin=g.lineCap='round';
+      g.beginPath();g.roundRect(-58,-4,116,128,18);stroke(ink,16);fill(paper);
+      g.beginPath();g.roundRect(-58,-4,116,40,14);fill(slate);
+      g.beginPath();g.roundRect(-44,52,88,22,8);stroke(ink,8);fill(ice);
+      g.beginPath();g.arc(-22,92,9,0,tau);fill(russet);g.beginPath();g.arc(22,92,9,0,tau);fill(teal);
+      g.beginPath();g.moveTo(-50,-4);g.lineTo(-44,-84);g.quadraticCurveTo(0,-122,44,-84);g.lineTo(50,-4);
+      g.closePath();stroke(ink,16);fill('rgba(136,191,175,.82)');
+      g.beginPath();g.moveTo(-40,-46);g.quadraticCurveTo(0,-58,40,-46);stroke(paper,7);
+      g.beginPath();g.arc(-20,-70,8,0,tau);fill(paper);g.beginPath();g.arc(8,-24,6,0,tau);fill(paper);
+    },
+    ()=>{ // GRENADE: a toner cartridge
+      g.lineJoin=g.lineCap='round';
+      g.beginPath();g.roundRect(-70,-44,140,88,16);stroke(ink,16);fill(slate);
+      g.beginPath();g.roundRect(-70,-44,140,28,14);fill('#3a4466');
+      g.beginPath();g.rect(-30,-4,60,26);fill(paper);g.beginPath();g.arc(0,9,7,0,tau);fill(ink);
+      g.beginPath();g.moveTo(70,-10);g.lineTo(100,-10);stroke(ink,12);
+    },
+    ()=>{ // CLOUD: black toner dust on the floor
+      for(let i=0;i<9;i++){const a=i*tau/9;g.beginPath();g.arc(Math.cos(a)*62,Math.sin(a)*62,44+i%3*8,0,tau);fill('rgba(16,20,42,.30)');}
+      circle(70);fill('rgba(16,20,42,.40)');
+      g.setLineDash([14,12]);circle(116);stroke('rgba(16,20,42,.55)',7);g.setLineDash([]);
+    },
+    ()=>{ // PRINT: a small black footprint
+      g.beginPath();g.ellipse(0,18,22,38,0,0,tau);fill('rgba(16,20,42,.82)');
+      for(let i=0;i<4;i++){g.beginPath();g.arc(-21+i*14,-30-(i%3?0:5),8,0,tau);fill('rgba(16,20,42,.82)');}
     }
   ];
   paint.forEach((p,i)=>{g.save();g.translate(128+256*(i%4),128+256*Math.floor(i/4));p();g.restore();});
@@ -110,7 +138,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   const mesh=new T.InstancedMesh(plane,new T.ShaderMaterial({
     uniforms:{atlas:{value:texture}},transparent:true,depthWrite:false,
     vertexShader:`attribute vec3 tile; varying vec3 st;
-      void main(){ st=vec3((tile.xy+0.02+uv*0.96)*0.25,tile.z);
+      void main(){ st=vec3((tile.xy+0.02+uv*0.96)*vec2(0.25,0.125),tile.z);
         gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }`,
     fragmentShader:`uniform sampler2D atlas; varying vec3 st;
       void main(){ vec4 c=texture2D(atlas,st.xy); gl_FragColor=vec4(c.rgb,c.a*st.z); }`
@@ -122,7 +150,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   function sprite(id,x,y,z,size,a=0,alpha=1,floor=false,height=size) {
     const i=mesh.count;
     if (i>=capacity || alpha<=0) return;
-    tile.setXYZ(i,id%4,3-Math.floor(id/4),alpha);
+    tile.setXYZ(i,id%4,7-Math.floor(id/4),alpha);
     if (floor) mat.makeRotationX(-Math.PI/2); else mat.makeRotationFromQuaternion(camera.quaternion);
     if (a) mat.multiply(rot.makeRotationZ(a));
     mat.scale(scl.set(size,height,1)); mat.setPosition(x,y,z);
@@ -149,14 +177,19 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   const zaps=Array.from({length:48},()=>({x:0,z:0,x2:0,z2:0,t:1}));
   const notes=Array.from({length:OFFICE.loadout.sticky.max+10},()=>({on:false,x:0,z:0,age:0,armed:-1,a:0}));
   const blasts=Array.from({length:4},()=>({id:FROST,x:0,z:0,r:0,t:1}));
+  const coolers=Array.from({length:6},()=>({on:false,x:0,z:0,age:0,tick:0,life:1,r:1,hp:1}));
+  const carts=Array.from({length:6},()=>({on:false,x:0,z:0,tx:0,tz:0,t:0}));
+  const clouds=Array.from({length:6},()=>({on:false,x:0,z:0,age:0,tick:0,life:1,r:1}));
+  const feet=Array.from({length:110},()=>({x:0,z:0,a:0,t:-99,side:1}));
+  let footAt=0;
   const L=OFFICE.loadout, popR=L.sticky.popRadius/px, noteLife=L.sticky.life/1000, jump=L.replyAll.jump/px;
   const mods=room.legendary?.mods||{};
   let away=0,spentShield=false;
-  let cas=0, chair=0, reply=0, sticky=0, thermo=0, phonesWait=0, heal=0, zapAt=0, blastAt=0, time=0;
+  let cas=0, chair=0, reply=0, sticky=0, thermo=0, cool=0, toner=0, phonesWait=0, heal=0, zapAt=0, blastAt=0, time=0;
   function blast(id,r,x=h.x,z=h.z){const b=blasts[blastAt++%blasts.length];b.id=id;b.x=x;b.z=z;b.r=r;b.t=0;}
   function zap(x,z,x2,z2,delay){const p=zaps[zapAt++%zaps.length];p.x=x;p.z=z;p.x2=x2;p.z2=z2;p.t=-delay;}
   // One brief material response per target group. Keep these in the same atlas.
-  const prints={casserole:STEAM,phones:BUBBLE,chair:SKID,replyAll:ZAP,ooo:AWAY,sticky:NOTE,thermo:FLAKE};
+  const prints={casserole:STEAM,phones:BUBBLE,chair:SKID,replyAll:ZAP,ooo:AWAY,sticky:NOTE,thermo:FLAKE,cooler:BUBBLE,toner:STEAM};
   const contacts=Array.from({length:28},()=>({end:0}));
   const nextPrint={};
   let printAt=0;
@@ -170,9 +203,10 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   function reset(){
     for(const p of contacts)p.end=0;
     for(const k in nextPrint)nextPrint[k]=0;
-    for (const list of [bowls,chairs,notes]) for (const o of list) o.on=false;
+    for (const list of [bowls,chairs,notes,coolers,carts,clouds]) for (const o of list) o.on=false;
+    for (const f of feet) f.t=-99;
     for (const z of zaps) z.t=1; for (const b of blasts) b.t=1;
-    cas=1.6; chair=.9; reply=.6; sticky=.4; thermo=2.4; phonesWait=0; heal=0; time=0;
+    cas=1.6; chair=.9; reply=.6; sticky=.4; thermo=2.4; cool=1.8; toner=3.2; phonesWait=0; heal=0; time=0;
     away=0;spentShield=false;h.phonesReady=!!h.phones;
   }
   reset();
@@ -334,11 +368,101 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       }
     }
 
+    coolerTick(dt);
+    target_=target;tonerTick(dt);
+
     // Thermostat Wars
     if (h.thermo && (thermo-=dt)<=0) {
       room.personality?.fire('thermo');thermo+=h.thermoMs*h.cd/1000;
       const r=h.thermoRadius*(mods.thermo===1?1.46:1)/px; blast(FROST,r);room.furniture?.contact('thermo',h.x,h.z,r);
       near(h.x,h.z,r,(b,dx,dz)=>{hold(b,h.thermoFreezeMs/(mods.thermo===2?500:1000),'frost');hit(b,'thermo',h.thermoDamage,dx*.1,dz*.1,'no');});
+    }
+  }
+  let target_=null;
+  // Water Cooler Talk: cooler tick is split out so tick() stays readable.
+  function coolerTick(dt){
+    if (h.cooler && (cool-=dt)<=0) {
+      room.personality?.fire('cooler');cool+=h.coolMs*h.cd/1000;
+      // Drop it a little ahead of Artie so Bills gather in front, not on his toes.
+      const a=h.face??0, ahead=1.1;
+      let x=h.x+Math.sin(a)*ahead, z=h.z+Math.cos(a)*ahead;
+      if(!room.free(x,z,.3)){x=h.x;z=h.z;}
+      const n=coolers.find(o=>!o.on)||coolers.reduce((m,o)=>o.age>m.age?o:m);
+      n.on=true;n.x=x;n.z=z;n.age=0;n.tick=L.cooler.tick/1000;n.life=h.coolLife;n.r=h.coolRadius/px;n.hp=h.coolHp;
+    }
+    for (const o of coolers) {
+      if (!o.on) continue;
+      o.age+=dt;
+      // Bills crowding the jug chew on it. It tanks until its HP runs out, then gushes.
+      let chewing=0;
+      for(let i=0;i<bills.length;i++){const b=bills[i];if(!alive(b))continue;const dx=b.x-o.x,dz=b.z-o.z;if(dx*dx+dz*dz<.55)chewing++;}
+      o.hp-=Math.min(chewing,8)*L.cooler.chew*dt;
+      if (o.age>=o.life||o.hp<=0) { // the break is over: gush
+        o.on=false;
+        const r=o.r*L.cooler.gush;
+        blast(POP,r,o.x,o.z);room.furniture?.contact('cooler',o.x,o.z,r);
+        near(o.x,o.z,r,(b,dx,dz)=>hit(b,'cooler',h.coolGush,dx*.4,dz*.4,'no'));
+        continue;
+      }
+      const soak=(o.tick-=dt)<=0; if(soak)o.tick+=L.cooler.tick/1000;
+      near(o.x,o.z,o.r,(b,dx,dz)=>{
+        // Gossip: drift toward the cooler (bosses don't wander off) and slow down.
+        if(!boss(b)){
+          const d=Math.hypot(b.x-o.x,b.z-o.z);
+          if(d>.45){const s=L.cooler.pull/px*dt;room.move(b,b.radius,-dx*s,-dz*s);}
+        }
+        if(!(b.slowT>0&&b.slowBorn===b.born&&b.slow<L.cooler.slow)){b.slow=L.cooler.slow;b.slowT=.25;b.slowBorn=b.born;}
+        if(soak)hit(b,'cooler',h.coolDamage,dx*.05,dz*.05,'no');
+      });
+    }
+  }
+  // Toner Cartridge: lob, burst into a black cloud, Bills inside stumble around and leave footprints.
+  function tonerTick(dt){
+    const T_=L.toner;
+    if (h.toner && target_ && (toner-=dt)<=0) {
+      room.personality?.fire('toner');toner+=h.tonerMs*h.cd/1000;
+      const c=carts.find(o=>!o.on);
+      if(c){
+        const dx=target_.x-h.x,dz=target_.z-h.z,d=Math.hypot(dx,dz)||1,reach=Math.min(d,T_.throwRange/px);
+        let tx=h.x+dx/d*reach,tz=h.z+dz/d*reach;
+        if(!room.free(tx,tz,.2)){tx=h.x+dx/d*reach*.5;tz=h.z+dz/d*reach*.5;}
+        c.on=true;c.x=h.x;c.z=h.z;c.tx=tx;c.tz=tz;c.t=0;
+      }
+    }
+    for (const c of carts) {
+      if (!c.on) continue;
+      c.t+=dt/T_.fly;
+      if (c.t<1) continue;
+      c.on=false;
+      const o=clouds.find(k=>!k.on)||clouds.reduce((m,k)=>k.age>m.age?k:m);
+      o.on=true;o.x=c.tx;o.z=c.tz;o.age=0;o.tick=0;o.life=h.tonerLife;o.r=h.tonerRadius/px;
+      blast(POP,o.r*.8,o.x,o.z);room.furniture?.contact('toner',o.x,o.z,o.r);
+    }
+    for (const o of clouds) {
+      if (!o.on) continue;
+      o.age+=dt; if (o.age>=o.life) {o.on=false;continue;}
+      const soak=(o.tick-=dt)<=0; if(soak)o.tick+=T_.tick/1000;
+      near(o.x,o.z,o.r,(b,dx,dz)=>{
+        // Disoriented: shoved outward and sideways, so the crowd goes around the cloud, not through it.
+        if(!boss(b)){
+          const s=T_.push/px*dt,wob=Math.sin(time*5+b.x*3+b.z*2);
+          room.move(b,b.radius,dx*s-dz*s*wob*.9,dz*s+dx*s*wob*.9);
+        }
+        if(!(b.slowT>0&&b.slowBorn===b.born&&b.slow<T_.slow)){b.slow=T_.slow;b.slowT=.3;b.slowBorn=b.born;}
+        b.tonerUntil=time+1.8;b.tonerBorn=b.born;
+        if(soak)hit(b,'toner',h.tonerDamage,dx*.05,dz*.05,'no');
+      });
+    }
+    // Black footprints: a Bill that has toner on its shoes marks the floor every few steps.
+    for (let i=0;i<bills.length;i++){
+      const b=bills[i];
+      if(b.dying||!(b.tonerUntil>time&&b.tonerBorn===b.born))continue;
+      if(b.footBorn!==b.born){b.footBorn=b.born;b.fx=b.x;b.fz=b.z;}
+      const dx=b.x-b.fx,dz=b.z-b.fz;
+      if(dx*dx+dz*dz<.1)continue;
+      const f=feet[footAt++%feet.length];
+      f.x=b.x;f.z=b.z;f.a=Math.atan2(dx,dz);f.t=time;f.side*=-1;
+      b.fx=b.x;b.fz=b.z;
     }
   }
   // Headphones: called by play.js before a hit lands. True means the bubble ate it.
@@ -411,9 +535,34 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       sprite(STEAM,o.x+.08*Math.sin(time*3+o.z),.6+s*.5,o.z,.3+s*.25,0,(1-s)*.7*fade);
     }
     if(lunch?.count){lunch.visible=true;lunch.instanceMatrix.needsUpdate=true;}
+    for (const o of coolers) {
+      if (!o.on) continue;
+      const f=Math.min(1,o.age*6), fade=Math.min(1,(o.life-o.age)*3), d=2.16*o.r;
+      light(8,o.x,.042,o.z,d,d,0,o.age,.8*fade,true);
+      sprite(COOLER,o.x,.68*f,o.z,1.4*f,0,fade);
+      const hpBar=Math.max(0,o.hp/h.coolHp); // a little paper-cup tally of its HP
+      for(let k=0;k<Math.ceil(hpBar*5);k++)sprite(BUBBLE,o.x-.2+k*.1,1.5,o.z,.09,0,.8*fade);
+      const s=(time*1.1+o.x)%1; // a drip of gossip rising from the jug
+      sprite(BUBBLE,o.x+.1*Math.sin(time*4+o.z),.9+s*.5,o.z,.12+.1*s,0,(1-s)*.6*fade);
+    }
     if(h.ooo){
       const d=2.16*h.oooRadius*(mods.ooo===1?1.46:1)/px;
       light(8,h.x,.04,h.z,d,d,0,time,.83,true);
+    }
+    for (const f of feet) {
+      const age=time-f.t,life=L.toner.printLife;
+      if(age<0||age>life)continue;
+      sprite(PRINT,f.x+f.side*.06*Math.cos(f.a),.03,f.z-f.side*.06*Math.sin(f.a),.2,-f.a,Math.min(1,(life-age)*.7)*.8,true);
+    }
+    for (const o of clouds) {
+      if (!o.on) continue;
+      const f=Math.min(1,o.age*5),fade=Math.min(1,(o.life-o.age)*2),d=2.16*o.r;
+      sprite(CLOUD,o.x,.045,o.z,d*f,o.age*.25,.9*fade,true);
+    }
+    for (const c of carts) {
+      if (!c.on) continue;
+      const t=Math.min(1,c.t);
+      sprite(GRENADE,c.x+(c.tx-c.x)*t,.3+1.1*Math.sin(Math.PI*t),c.z+(c.tz-c.z)*t,.38,t*9,1);
     }
     for (const n of notes) {
       if (!n.on) continue;
