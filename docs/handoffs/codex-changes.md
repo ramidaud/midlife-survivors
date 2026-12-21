@@ -1520,9 +1520,9 @@ Branch `codex/clear-lanes` starts at published build 483 (PR 219). Rami approved
 
 ## 2026-12-21 · In Focus · 2.55.67 build 485 (Codex)
 
-Local branch `codex/in-focus` from build 484 (PR 220). No publication, new GLBs or studio changes. The 2D entry point only updates its version and cache references.
+Branch `codex/in-focus` from build 484 (PR 220). Rami approved a one-time GitHub merge of build 485 for public iPhone testing. No new GLBs or studio changes. The 2D entry point only updates its version and cache references.
 
-[Colour](http://127.0.0.1:14887/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=485) · [Noir](http://127.0.0.1:14887/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=485) · [Rush](http://127.0.0.1:14887/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=1&v=485)
+[Colour](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=485) · [Noir](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=485) · [Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=1&v=485)
 
 - Start Standard in Accounting. Move up and right onto the pedal. Listen for two roller bursts, then move across the room to change the sound direction. Watch the folding divider and glass. The quiet HUD retains health, danger zones, pause and clickable weapon previews. N toggles Noir.
 - The camera uses the existing nearby crowd pass, a smaller range on Phone, and no extra render targets. The Reduce Motion test kept the new camera offset at zero. The shooter and area attack paths pass actual motion and blast centres to the existing fracture bodies.

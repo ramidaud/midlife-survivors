@@ -3527,4 +3527,4 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added stereo footsteps, fan and roller cues, spatial warning calls and distance falloff. The listener stays with the player.
 - Linked fracture direction and spin to projectile motion, impact point, nearby solids, water and fans. Kept desk durability and existing debris budgets.
 - All 35 Node checks passed. Desktop and phone-sized Chrome covered the six-weapon rehearsal, fresh starts, touch, reduced motion, adaptive resolution and interruption recovery.
-- Local preview only. Check speaker balance, warm-device stability and camera comfort on iPhone Safari before treating device performance as verified.
+- Rami approved publishing build 485 via GitHub. Check speaker balance, warm-device stability and camera comfort on iPhone Safari before treating device performance as verified.
