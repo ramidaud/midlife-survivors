@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.60",
-  displayVersion: "V. 2.55.60",
+  version: "2.55.61",
+  displayVersion: "V. 2.55.61",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 478,
+  build: 479,
   changelog: [
+    {
+      ver: "V. 2.55.61", date: "Dec 20, 2026", title: "Flight Recorder", where: "3D office",
+      teaser: "The office now keeps notes on itself.",
+      highlights: ["Copy a short device log if the 3D game closes on your phone.", "Give phones more room by loading long songs smaller."]
+    },
     {
       ver: "V. 2.55.60", date: "Dec 20, 2026", title: "The Night Shift", where: "3D office",
       teaser: "Someone left their birthday cake behind.",

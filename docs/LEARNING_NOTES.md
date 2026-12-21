@@ -1200,3 +1200,7 @@ A player needs to recognize a machine and know whether it will work before stepp
 ## 2026-12-20 · The Night Shift · 2.55.60 build 478 (Codex)
 
 A familiar object can tell the player what a switch does. The IT switch raises a little version of the server rack already standing against the wall. Both share the same model, paint and light response. The switch still needs its own clear signal for when it can be used again.
+
+## 2026-12-20 · Flight recorder
+
+When a phone kills a page, the game gets no warning and no error. So it writes a short note to itself every few seconds, like a diary, and a "goodbye" line when it closes properly. A diary with no goodbye means something ended it.

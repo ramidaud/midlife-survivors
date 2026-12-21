@@ -15,6 +15,14 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   for(const n of (useBand()?['title']:['title','calm']))bytes[n]=read(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   let master=null,cur=null,duckUntil=0,lastSting={};
   const ctx=()=>{const c=effects.ac;return c&&c.state==='running'?c:null;};
+  // A three-minute song is about 63 MB once decoded. Phones decode the long ones at 32 kHz
+  // (about 42 MB) to leave Safari more room. Short band loops and effects stay full rate.
+  let small=null;
+  function decoder(c,def){
+    const Offline=globalThis.OfflineAudioContext;
+    if(!mobile()||!Offline||!(def.loopBars>32))return c;
+    try{return small||(small=new Offline(2,1,32000));}catch(e){return c;}
+  }
   // Office Band (step 6): its five samples count as one "track" that is ready once all of them are decoded.
   function loadBand(){
     const c=ctx(),B=M.band;
@@ -44,7 +52,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     delete bytes[name];
     loading[name]=got
       .then(a=>{if(!a)throw new Error('missing');return a;})
-      .then(a=>new Promise((res,rej)=>c.decodeAudioData(a,res,rej)))
+      .then(a=>new Promise((res,rej)=>decoder(c,def).decodeAudioData(a,res,rej)))
       .then(b=>{buf[name]=b;}).catch(()=>{failed[name]=true;}).finally(()=>{delete loading[name];});
   }
   function seg(c,name,when,fade,offset){
