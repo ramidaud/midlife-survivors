@@ -181,6 +181,7 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
           const r=hero.sheetRadius/OFFICE.pixels;
           room.combatLight.light(4,p.x+p.dz*.13*r,.78,p.z-p.dx*.13*r,.61,.21,Math.atan2((-p.dz-p.dx)*Math.sin(OFFICE.view.elevation*Math.PI/180),-p.dz+p.dx),t,.86,false,2);
         }
+        if(room.workshopArt.put('key',p.x,.8,p.z,size*.92,-.84,-.785,calm?0:.22*flap))continue;
         if(printed&&pages.count<pages.instanceMatrix.count){
           pose.position.set(p.x,.8+(calm?0:.04*flap),p.z);
           pose.rotation.set(calm?0:.31*flap,Math.atan2(p.dx,p.dz),calm?0:.24*Math.cos(t*14+i),'YXZ');

@@ -1,8 +1,9 @@
 // Step 7. The office owns simulation. This layer owns navigation and presentation.
 function shiftPreferences(params,meta) {
   const prefs={sound:true,combat:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
-    lefty:false,stick:'zone',tilt:true,music:'band',arrangement:'auto'};
+    noir:false,lefty:false,stick:'zone',tilt:true,music:'band',arrangement:'auto'};
   Object.assign(prefs,meta.settings3d);
+  if(params.has('noir'))prefs.noir=params.get('noir')==='1';
   if (params.has('tilt')) prefs.tilt=params.get('tilt')!=='0';
   if (params.get('diag')==='1' && !params.has('tilt')) prefs.tilt=true;
   return prefs;
@@ -180,7 +181,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   const pad={x:0,y:0};
   const info={
     shift:['The Office','The 9-to-5er · Ages 40 to {age}\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
-    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself. Tap the nearby machine button, press E or use gamepad A. Pair two matching evolutions to fire a bonus attack. Pause for recipes.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
+    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself. Step on a lit pedal to fire a machine. Let the lights refill, then step back on. Bump a copier to overload it. Pair two matching evolutions to fire a bonus attack. Pause for recipes.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
   };
   function shop(focus){
     const m=career.latest(),list=$('#benefits');
@@ -629,6 +630,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     if(b.dataset.toggle){
       const k=b.dataset.toggle;prefs[k]=!prefs[k];
       if(k==='sound')effects.sound(prefs.sound);
+      if(k==='noir'){look.setNoir(prefs.noir);dirty=true;}
       if(k==='tilt'){look.setTilt(prefs.tilt);dirty=true;}
       save(k);
     } else if(b.closest('.seg')){
@@ -708,6 +710,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       if(k.startsWith('arrow')||['w','a','s','d','i','j','k','l'].includes(k)){keys.add(k);e.preventDefault();}
       if(k==='q'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)room.living?.request();
       if(k==='e'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)room.chaos?.use();
+      if(k==='n'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+        prefs.noir=!prefs.noir;look.setNoir(prefs.noir);save('noir');dirty=true;
+      }
       if(k==='c'&&!e.repeat)toggleCamera();
       if(!autoTest&&!setlist.hidden&&/^[1-9]$/.test(k)&&ids[Number(k)-1]&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)selectSong(ids[Number(k)-1]);
       if(k==='f'&&!compare.hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)flipMix();

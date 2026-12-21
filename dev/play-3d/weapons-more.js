@@ -407,7 +407,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       const soak=(o.tick-=dt)<=0; if(soak)o.tick+=L.cooler.tick/1000;
       near(o.x,o.z,o.r,(b,dx,dz)=>{
         // Gossip: drift toward the cooler (bosses don't wander off) and slow down.
-        if(!boss(b)){
+        if(!boss(b)&&b.lead!=='department'){
           const d=Math.hypot(b.x-o.x,b.z-o.z);
           if(d>.45){const s=L.cooler.pull/px*dt;room.move(b,b.radius,-dx*s,-dz*s);}
         }
@@ -444,7 +444,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       const soak=(o.tick-=dt)<=0; if(soak)o.tick+=T_.tick/1000;
       near(o.x,o.z,o.r,(b,dx,dz)=>{
         // Disoriented: shoved outward and sideways, so the crowd goes around the cloud, not through it.
-        if(!boss(b)){
+        if(!boss(b)&&b.lead!=='department'){
           const s=T_.push/px*dt,wob=Math.sin(time*5+b.x*3+b.z*2);
           room.move(b,b.radius,dx*s-dz*s*wob*.9,dz*s+dx*s*wob*.9);
         }

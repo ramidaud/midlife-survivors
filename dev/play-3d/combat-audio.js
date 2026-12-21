@@ -254,7 +254,7 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   // The quick charge leads the copier's radial hit by half a second.
   // Cache one short mono source per incident, then place it in the stereo field.
-  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
+  const incidents={},incidentLevels={pedal:.34,static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
   function incident(kind,seed=.5,pan=0,scale=1){
     if(!enabled()||!incidentLevels[kind])return false;
     const t=ac.currentTime,key='incident-'+kind;
@@ -267,6 +267,15 @@ window.createCombatAudio = function(ac, output, prefs) {
         const noise=state/2147483648-1,p=2*PI*s;
         lo+=.29*(noise-lo);
         let v=0;
+        if(kind==='pedal'){
+          // Heel thump, brass pawl and the lighter spring return.
+          v=(sin(p*77+4*(1-exp(-55*s)))+lo*1.6)*exp(-31*s);
+          for(const d of [.012,.184]){
+            const a=s-d;
+            if(a>=0)v+=(d<.1?1:.51)*((noise-lo)*exp(-96*a)+
+              (.53*sin(p*817)+.26*sin(p*1447))*exp(-46*a));
+          }
+        }
         if(kind==='stamp'){
           for(const a of [s,s-.075])if(a>=0)v=(lo*1.7+sin(a*2*PI*(174-380*a)))*exp(-29*a);
         }

@@ -1456,3 +1456,29 @@ The game reuses a combat slot for pathing, hit tests, saves and payment. departm
 32 offline suites passed. Checked four direct starts, ordinary onboarding, Performance Review and the rush on desktop or phone-sized Chrome. All four actors reached first phase, second phase, Last Call and breakup during a phone-sized Double or Nothing run. Forced WebGL loss in HR, resumed audio and used Follow signs to reach the lift with 18.7 seconds left. Physical iPhone Safari and stability remain unverified.
 
 **[done]** Rami approved the models on Dec 21. Published as 2.55.62 build 480, with the eight GLBs in `dev/play-3d/models/department/`.
+
+## 2026-12-21 · Office Noir · 2.55.63 build 481 (Codex)
+
+Local review branch `codex/office-noir` in `office-noir.nosync`, based on the merged [PR #217](https://github.com/ramidaud/midlife-survivors/pull/217) at `976e1654`. No push or live release. The earlier pressure-plates branch is already incorporated in this pass. Keep the 2D homepage.
+
+[Kevin’s six weapons](http://127.0.0.1:14883/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&give=cooler,toner,remote,podcast,chair&age=45&bosses=0&errands=0&v=481) · [Noir boss rush](http://127.0.0.1:14883/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=481&soundcheck=personality&set=auto&rush=1&noir=1) · [Accounting pedal](http://127.0.0.1:14883/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=481&soundcheck=personality&set=auto&wing=accounts) · [Auditor and Collections](http://127.0.0.1:14883/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=481&soundcheck=paths&set=auto&show=workshop) · [Fresh start](http://127.0.0.1:14883/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=481)
+
+Run `python3 -m http.server 14883 --bind 127.0.0.1` from the checkout if the server is down. Each link opts out of stats and starts fresh. Use N while playing, or Pause > Settings > Noir. Select a contract in the rush and choose a perk between departments. The workshop link schedules the two leaders after you pick a path. Their timing and extra health apply to this rehearsal only.
+
+### Review of Kevin’s weapons
+
+The Dec 4 ideas are both present. The unchanged merge can be compared in [the isolated review](http://127.0.0.1:14882/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&give=cooler,toner,remote,podcast,chair&age=45&bosses=0&errands=0&v=217). Coffee, Water Cooler Talk, Toner Cartridge, Universal Remote, Podcast and Chair occupy the six slots. The basic cooler deploys 1.1 m ahead in open space, has 12 HP and lasts up to six seconds. Toner flies for half a second, then leaves a 4.5 second cloud and tracks. Both have an unlock and a four-rank upgrade, with no evolution recipe yet.
+
+- Reproduced a displacement bug using the actual weapon loop. The old boss predicate missed `lead === 'department'` in `living.js`. The same 1.6 m test offset fell to 0.608 m for a Bill and a Department Head. A legacy boss kept its position. In this checkout both new weapon forces skip Department Heads while retaining damage and slow. The crowd can still move through normal steering. Verified both forces separately.
+- The original 2D comparison failed at `coolMs`. Extended the reference deck for the 3D tracks while preserving shared-card comparisons and the six-slot limit.
+- Design questions for Claude. The lure pulls and slows Bills while they still chase the player. It does not intercept player damage. The splash does not create a conductive floor pool. The range check ignores intervening walls. Decide whether cover should block the effect. The cooler and cartridge still use Claude’s painted effects atlas. They were outside the requested 16-prop sheet.
+
+### Cast, hardware and controls
+
+The four Tripo heads have eight weighted joints each, three editable clips, a gameplay-driven pose and a split mesh for defeat. High uses up to 34,000 triangles and Phone uses up to 10,500. Audit and Collections have their own ledger and lockbox rigs. The 16 hardware props share one GLB and atlas. Individual rigid parts handle the treadle, rollers, feed, rotor, valve and spark. Source scene and build recipes live in `studio/3d/Workshop/assets/miniature-cast-481/` on G-DRIVE PROJECT. Review exports and image prompts are in `Playtest 481.nosync/` beside the checkouts. No new Tripo submissions.
+
+Eight utility stations now have separate positions with seven metres of clearance from each other and the five department treadles. Copiers still trigger on contact with their casing. Cabinets keep clear of switches. A single contact starts the foot plant, with a brass clack at 0.16 s and departmental payoff at 0.54 s. Steering, contact position and camera stay under player control. Reduce motion suppresses the hero pose. Stepping away re-arms the latch after cooldown. Old utility timers reset once when upgrading from the earlier positional layout.
+
+Local Chrome covered 390 by 844 touch and 1280 by 800 desktop. Both incident leaders appeared. Both new weapons emitted the expected sprites including footprints. The Noir switch worked by keyboard and Settings with tilt enabled and disabled. Touch alone fired Accounting once per pass in both motion modes. A Double rush cleared the four phases for each boss, recovered the simulated GL context and audio, and escaped with 18.6 seconds remaining. Physical iPhone stability and audio balance remain unverified. Check the inked threats, moving feet and repeated context restores on hardware before release.
+
+All 33 Node suites passed on the combined branch. For the heel-to-knee weight shift, see the [forward lunge reference at 32 to 34 seconds](https://commons.wikimedia.org/wiki/File:Strength_Training_Circuit-_Forward_Lunge.webm).

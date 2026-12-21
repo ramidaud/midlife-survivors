@@ -1120,3 +1120,7 @@ The department heads now read by body shape and attack posture. Each uses the ex
 | The Mediator | Paging horns lift before the call, then the bells spring apart. |
 | The Controller | Rubber stamps slam down and the receipt strips fly free. |
 | The Chair | The seat swivels above the wheels and spins off its casters. |
+
+## 2026-12-21 · Office Noir (Codex)
+
+The treadle is the target. The adjacent machine shows what it does. Crossing it lifts the nearest knee and plants the shoe, with no input lock. Each departmental effect resolves after 0.54 seconds. The gauge refills, and a new contact is needed after cooldown. Copiers use their own casings. N or the Noir switch changes the scene grade during a shift.

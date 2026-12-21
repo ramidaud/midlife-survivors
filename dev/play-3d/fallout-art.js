@@ -42,15 +42,9 @@ function createFalloutArt({trim,shade,room,put,book,chip,bright,ring,near,prefs}
       shade(x,z,1.13,1);
       ring(q,.42,ink,.083);
       const turn=-.78+.21*Math.sin(t*2.6+x);
-      if(cash&&trim.model('form',x,y,z,1.72,0,turn,0,0x8fd6a0)){
-        for(const j of [-1,1])trim.model('form',x,y+j*.054,z,1.68,.04*j,turn+j*.08,0,0x90d6a0);
-        put(book,x,y,z,.099,.159,.529,0xf1cc87,0,turn);
-      }else if(file&&trim.model('top_paperwork',x,y-.22,z,1.36,0,turn)){
-        put(trim.rim,x,y+.267,z,.166,.044,.166,gold);
-        put(trim.dome,x,y+.286,z,.085,.026,.085,paper);
-      }else if(!file&&!cash&&trim.model('cream',x,y,z,3.94,0,turn)){
-        put(trim.rim,x,y+.202,z,.325,.024,.325,0x502b25);
-        if(!prefs.motion)for(let j=0;j<2;j++){
+      if(room.workshopArt.put(cash?'cash':file?'file':'mug',x,y,z,cash||file?.68:.53,
+          file||cash?-.72:-.16,turn)){
+        if(!file&&!cash&&!prefs.motion)for(let j=0;j<2;j++){
           const a=(t*1.3+j*.5)%1;
           put(trim.dome,x+.07*Math.sin(5*a+j*3),y+.27+a*.29,z,.061*(1-a),.127*(1-a),.055*(1-a),paper,0,0,.33);
         }

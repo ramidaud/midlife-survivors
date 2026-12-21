@@ -283,7 +283,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     const b=arrive('bill',3.8,-.75);
     if(!b||!room.free(b.x,b.z,.33))return false;
     b.lead=id;b.size=1.48;b.radius=.33;b.guard=.67;
-    b.hp=drill?64:Math.round(10+hero.level*1.45+b.hp);
+    b.hp=room.workshop?168:drill?64:Math.round(10+hero.level*1.45+b.hp);
     leader={b,born:b.born,max:b.hp,expires:time+17,again:time+.22};
     alarm(id==='audit'?'The Auditor':'Collections',id==='audit'?'Slip between the three marked shots.':'Sidestep the line, then hit back.');
     world.sound('arrival',b.x,b.z);
@@ -366,6 +366,13 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
         leader.again=time+(wind(b)?3.55:.2);
       }
     }
+    if(room.workshop&&round<2){
+      if(!leader&&time>(round?8:1.2)&&!run.hold&&!run.doors.speaking&&!room.living?.active){
+        const id=round?'collect':'audit';
+        if(promote(id)){round++;mode=id;until=time+4;next=time+24;}
+      }
+      return;
+    }
     if(time>=next&&!room.living?.active&&!room.director?.busy&&!room.director?.calm&&!room.chaos?.busy&&!leader&&!run.hold&&!run.doors.speaking&&(drill||!run.swarmActive))incident();
     if(time>=nextTeam&&!room.living?.active&&!room.director?.warning&&!room.director?.calm&&!run.hold)nextTeam=time+(team()?(drill?3.7:6.4):.66);
   }
@@ -381,5 +388,9 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
       p.open=false;p.hp=hp(p);p.ready=time+3.5;pose(p);
     },
     breach(p){if(props.includes(p)&&!p.open){p.hp=0;breakProp(p);}},
-    get event(){return mode;},get count(){return round;},get leader(){return leader?.b;}};
+    get event(){return mode;},get count(){return round;},get leader(){return leader?.b;},get clock(){return time;},
+    get winding(){
+      const q=leader&&crew.get(leader.b);
+      return q&&(q.role==='fan'||q.role==='wind')?Math.min(1,(time-q.at)/(q.end-q.at)):0;
+    }};
 }

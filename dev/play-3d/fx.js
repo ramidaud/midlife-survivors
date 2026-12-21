@@ -179,7 +179,9 @@ window.createWeaponFX=function(room,rig,h,effects) {
   function hit(kind,x,z,dx,dz) {
     const id=ids[kind];
     if (grown && grown.hit(kind,x,z,dx,dz)) return;
-    emit(id,x,.78,z,.62,.17);
+    if(id===tv){
+      for(let j=0;j<3;j++)emit(star,x+.13*(j-1),.79+.12*(j%2),z,.23,.13+j*.025);
+    }else emit(id,x,.78,z,.62,.17);
     if (id===joke || id===no || id===pod) return;
     const speed=id===coffee?.86:2.3;
     for (let i=0;i<3;i++) {
@@ -255,8 +257,9 @@ window.createWeaponFX=function(room,rig,h,effects) {
         const d=.19/(Math.hypot(p.dx,p.dz)||1);
         light(4,p.x-p.dx*d,.81,p.z-p.dz*d,.59,.19,a,0,.7,false,1);
       }
-      sprite(grown&&!p.audit?tv:chip,p.x,.82,p.z,p.audit?.58:.52,
-        calm?0:p.audit?.24*Math.sin(p.left*10):.12*Math.sin(a));
+      const spin=calm?0:p.audit?.24*Math.sin(p.left*10):.12*Math.sin(a);
+      if(!room.workshopArt.put(p.audit?'letter':'chat',p.x,.82,p.z,.54,-.76,-.785,spin))
+        sprite(grown&&!p.audit?tv:chip,p.x,.82,p.z,.52,spin);
     }
     blast(big[0]); blast(big[1]);
     for (let i=0;i<shots.length;i++) {
@@ -272,7 +275,9 @@ window.createWeaponFX=function(room,rig,h,effects) {
         sprite(star,p.x-p.dz*.24,y,p.z+p.dx*.24,.13,3*t,.63);
       } else if (k==='remote') {
         const size=h.smartTv?1.34:1.04;
-        remote(p.x,y,p.z,calm?0:(p.back?-1:1)*t*7,.22*Math.sin(8*t),size,size);
+        const spin=calm?0:(p.back?-1:1)*t*7;
+        if(!room.workshopArt.put('remote',p.x,y,p.z,.56*size,-.72,-.785,spin))
+          remote(p.x,y,p.z,spin,0,size,size);
         const d=p.back?1:-1;
         if(!calm)light(4,p.x+d*p.dx*.48,y,p.z+d*p.dz*.48,1.13,.36,a+(p.back?Math.PI:0),t,.94,false,1);
       } else if (k==='pod') {
@@ -427,7 +432,9 @@ function createOfficeLightFX(room){
       const radius=scale*(j===0?.128:j===1?.067:.04);
       q.setFromUnitVectors(xAxis,dir.set(p.dx,dy,p.dz).normalize());
       m.compose(dir.set(x,y,z),q,size.set(radius*(j?1.35:1.74),radius,radius));
-      drops.setMatrixAt(drops.count++,m);
+      const roll=Math.atan2((p.dx-p.dz)*.68+dy,p.dx+p.dz)+Math.PI/2;
+      if(j||!room.workshopArt.put('drop',x,y,z,3.45*radius,-.76,-.785,roll))
+        drops.setMatrixAt(drops.count++,m);
       if(!calm&&!j&&(!room.crossfire||dist>1.5)){
         const len=Math.min(d,.83);
         light(4,x-p.dx*len*.5,y-dy*len*.5,z-p.dz*len*.5,len,room.crossfire?.16:.26,Math.atan2((p.dx-p.dz)*Math.sin(OFFICE.view.elevation*Math.PI/180)+dy,p.dx+p.dz),0,.72);

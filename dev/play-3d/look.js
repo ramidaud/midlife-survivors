@@ -44,7 +44,7 @@ window.createRunLook=function(room,params) {
   const softer=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType,depthBuffer:false});
   const wideUniforms={sharp:{value:soft.texture},stepUV:{value:new T.Vector2()}};
   const focus=new T.Vector3(), screen=new T.Camera(), quad=new T.PlaneGeometry(2,2);
-  const uniforms={sharp:{value:sharp},soft:{value:soft.texture},
+  const uniforms={inkMode:{value:false},sharp:{value:sharp},soft:{value:soft.texture},
     stepUV:{value:new T.Vector2()},center:{value:.5},strength:{value:OFFICE.tiltStrength},
     gradeLift:{value:new T.Vector3(...(G?G.gradeLift:[0,0,0]))},
     gradeContrast:{value:G?G.gradeContrast:0},
@@ -81,7 +81,28 @@ window.createRunLook=function(room,params) {
       s+=texture2D(sharp,v+b).rgb+texture2D(sharp,v-b).rgb;
       gl_FragColor=vec4(s/6.,1.);
     }`,wideUniforms);
-  const composite=pass(G ? `
+  // Work in display RGB after the office lighting. Hold the bright centre of
+  // a warning stroke, including against dark carpet. Static grain never flashes.
+  const print=`
+    uniform bool inkMode;
+    vec3 noir(vec3 c){
+      if(!inkMode)return c;
+      float y=dot(c,vec3(.275,.61,.115));
+      float l=mix(y,smoothstep(.095,.93,y),.68);
+      float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
+      float paper=mix(l,floor(l*11.+.5)/11.,.28)+grain*.033;
+      vec3 bw=mix(vec3(.022,.021,.026),vec3(.995,.989,.976),paper);
+      float red=smoothstep(.13,.35,c.r-max(c.g,c.b))*smoothstep(.36,.71,c.r)
+          *(1.-smoothstep(.40,.70,c.g));
+      vec3 vermilion=vec3(.37+.68*c.r,.018+.12*y,.043+.115*y);
+      return mix(bw,vermilion,red);
+    }
+  `;
+  const plain=pass(print+`
+    uniform sampler2D sharp;
+    void main(){gl_FragColor=vec4(noir(texture2D(sharp,v).rgb),1.);}
+  `);
+  const composite=pass(print+(G ? `
     uniform sampler2D sharp,soft,softer;
     uniform float center,strength,gradeContrast,pop;
     uniform vec3 gradeLift,vignette,band;
@@ -100,23 +121,24 @@ window.createRunLook=function(room,params) {
       float vig=smoothstep(vignette.x,vignette.y,length(d));
       c*=1.-vig*vignette.z;
       c=gradeLift+c*(1.-gradeLift);
-      gl_FragColor=vec4(c,1.);
+      gl_FragColor=vec4(noir(c),1.);
     }` : `
     uniform sampler2D sharp,soft;
     uniform float center,strength;
     void main(){
       float edge=v.y<center ? center : 1.-center;
       float amount=strength*smoothstep(.145,max(.28,edge),abs(v.y-center));
-      gl_FragColor=vec4(mix(texture2D(sharp,v).rgb,texture2D(soft,v).rgb,amount),1.);
-    }`);
+      gl_FragColor=vec4(noir(mix(texture2D(sharp,v).rgb,texture2D(soft,v).rgb,amount)),1.);
+    }`));
   function render(scene,hero,D,camera=D.titleCamera||room.camera) {
     uniforms.strength.value=OFFICE.tiltStrength*(D.titleTilt??1)*(D.titleCamera?1:1-.79*(D.focusAction||0));
     D.tilt=enabled&&!D.noTilt&&!(room.phone&&D.lightPhone);
-    if (!D.tilt || D.titleTilt===0 || D.blank) return r.render(scene,camera);
+    const simple=!D.tilt||D.titleTilt===0;
+    if (D.blank||unavailable||(simple&&!uniforms.inkMode.value))return r.render(scene,camera);
     const {width:w,height:h}=r.domElement;
     sharp.image.width=w; sharp.image.height=h;
-    soft.setSize(Math.ceil(w/2),Math.ceil(h/2));
-    if (G) softer.setSize(Math.ceil(w/4),Math.ceil(h/4));
+    if(!simple)soft.setSize(Math.ceil(w/2),Math.ceil(h/2));
+    if (G&&!simple) softer.setSize(Math.ceil(w/4),Math.ceil(h/4));
     const radius=Math.max(1.4,h*.00165);
     uniforms.stepUV.value.set(radius/w,radius/h);
     focus.set(hero.x,OFFICE.body.hero*.44,hero.z).project(camera);
@@ -130,12 +152,13 @@ window.createRunLook=function(room,params) {
       const gl=r.getContext();
       if (gl.getError()!==gl.NO_ERROR) {
         console.warn('Tilt disabled: RGB canvas copy unavailable.');
-        D.tilt=enabled=false;
+        D.tilt=enabled=false;unavailable=true;
         return;
       }
     }
     // Keep the scene counters in the meter across both fullscreen draws.
     r.info.autoReset=false;
+    if(simple){r.render(plain,screen);r.info.autoReset=true;return;}
     r.setRenderTarget(soft);
     r.render(blur,screen);
     if (G) {
@@ -148,5 +171,11 @@ window.createRunLook=function(room,params) {
     r.render(composite,screen);
     r.info.autoReset=true;
   }
-  return {project,follow,render,setTilt(on){enabled=on;checked=false;}};
+  let unavailable=false;
+  function setNoir(on){
+    uniforms.inkMode.value=!!on;
+    document.body.classList.toggle('noir',!!on);
+  }
+  r.domElement.addEventListener('webglcontextrestored',()=>{checked=unavailable=false;});
+  return {project,follow,render,setNoir,setTilt(on){enabled=on;checked=unavailable=false;}};
 };

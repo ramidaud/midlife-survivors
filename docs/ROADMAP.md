@@ -849,3 +849,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Replace the four department costume overlays with articulated character models in the local rehearsal.
 - [x] Verify four windups, transformations and breakups in a continuous rush.
 - [ ] Review both model tiers with Rami, package approved exports and test on iPhone.
+
+## 2026-12-21 · Office Noir review (Codex)
+
+- [x] Test the Tripo heads, two incident leaders, treadles and the 16-prop set in the local 3D playtest.
+- [x] Test Noir in motion and check both new weapon forces against the department rigs.
+- [ ] Check physical iPhone stability, switch readability, audio and dark-floor hazards with a full loadout.
