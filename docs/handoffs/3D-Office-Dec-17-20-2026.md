@@ -6,13 +6,17 @@ Rami wants a polished first shift, readable combat at full power and a stable iP
 
 | State | Revision | Scope |
 | --- | --- | --- |
-| Last confirmed published | 2.55.58, build 476, `86be345c`, PR #213 | The Great Escape and Clear Sight |
-| Local | 2.55.59, build 477, `7e01f996` | Office Hardware |
-| Local preview, includes 477 | 2.55.60, build 478, `e7ac6f33` | The Night Shift |
+| Previous release | 2.55.58, build 476, `86be345c`, PR #213 | The Great Escape and Clear Sight |
+| Included in PR #214 | 2.55.59, build 477, `7e01f996` | Office Hardware |
+| [PR #214](https://github.com/ramidaud/midlife-survivors/pull/214), includes 477 | 2.55.60, build 478, `e7ac6f33` | The Night Shift |
 
-**Review build 478 first.** Rami wants the gameplay graphics to feel like the painted 3D office. Check the floor controls, characters and pickups in [both playtests](#test-on-ramis-mac) before adding more effects. Physical iPhone reliability is still open.
+**Build 478 on iPhone**
 
-The local branch is `codex/miniature-shift` in `~/Desktop/10 Midlife Survivors/office-audio.nosync`. From any checkout sharing the local refs, use `git diff 86be345c..e7ac6f33` to review the two art passes together. Build 478 depends on 477. Integrate the branch once and check upstream first. The art passes remain unpublished. The 2D homepage stays in place. Shared files only carry release metadata and cache updates. No new GLBs, studio edits, audio changes or save migrations were needed for these two passes.
+Open [Fresh Start](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=478) and [Six-Weapon Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&rush=1&v=478) in Safari. Both tests use a fresh save and disable stats.
+
+**Art review.** Rami wants the gameplay graphics to feel like the painted 3D office. Check the floor controls, characters and pickups in [both playtests](#test-on-ramis-mac) before adding more effects. Physical iPhone reliability is still open.
+
+The local branch is `codex/miniature-shift` in `~/Desktop/10 Midlife Survivors/office-audio.nosync`. From any checkout sharing the local refs, use `git diff 86be345c..e7ac6f33` to review the two art passes together. Build 478 depends on 477. PR #214 packages both passes for release. After the squash merge, use the PR as the release reference and avoid cherry-picking the individual commits. The 2D homepage stays in place. Shared files only carry release metadata and cache updates. No new GLBs, studio edits, audio changes or save migrations were needed for these two passes.
 
 ## What changed over four days
 
@@ -42,7 +46,7 @@ The local branch is `codex/miniature-shift` in `~/Desktop/10 Midlife Survivors/o
 
 **476 | Clear Sight.** Derek reported that he could not tell where he could walk, lost his character in crowds, saw the first boss's arrows pointing backwards and found the starting pace slow. The camera rose from 40° to 50° with slightly wider framing. Wall faces and outlines now use the active camera to fade around the hero while preserving low collision edges. A mint foot ring, stronger silhouette and overhead indicator track the hero in crowds and boss fights. Shared charge arrows point and scroll with the locked attack vector in Performance Review, Your New Boss and Holiday Party. Walking is 15% faster. A clean 1.25 seconds of movement grants the 8% jog from shift one. The 10,000-step achievement retains its coin reward. The speed change applies after saved stats so resuming cannot compound it.
 
-## Local art passes awaiting review
+## Builds 477 and 478 in PR #214
 
 **477 | Office Hardware.** Rami noticed box shapes around enemies and on their heads, rough projectiles and basic event triggers. This pass differentiated incoming chat and audit shots, Cold Brew, shields and armor. The first floor controls and headgear were revised again in 478.
 

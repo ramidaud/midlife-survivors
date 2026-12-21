@@ -1437,7 +1437,7 @@ Desktop and portrait Chrome checks covered ordinary movement, boss charge alignm
 
 See the [updated four-day Claude handoff](3D-Office-Dec-17-20-2026.md) for the release map, both build 478 playtests, screenshots and device checks. PR #213 published 475 and 476 together at `86be345c`. Review `7e01f996` and `e7ac6f33` together. All 32 checks passed. The touch-sized Chrome rush recovered in HR and finished with 18.6 seconds left using Follow signs. A physical iPhone run is still pending.
 
-Local codex/miniature-shift builds on the unpublished 477 preview. The 2D homepage retains its original game. Only shared release metadata changed outside dev/play-3d and docs. No studio changes. No push or deployment.
+[PR #214](https://github.com/ramidaud/midlife-survivors/pull/214) packages both 477 and 478. Test [Fresh Start](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=478) and [Six-Weapon Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&rush=1&v=478) on a physical iPhone after deployment. The 2D homepage retains its original game. Only shared release metadata changed outside dev/play-3d and docs. No studio changes.
 
 The officeLooseKit in office.js borrows both existing paint atlases. office-trim.js batches dynamic props by model. Keep the atlas contract in tools/check-office-paint.cjs in sync when re-exporting the kits. Reduced motion bypasses the new acting layer in heroes.js. No save migration or audio changes.
 
