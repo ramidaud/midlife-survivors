@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.59",
-  displayVersion: "V. 2.55.59",
+  version: "2.55.60",
+  displayVersion: "V. 2.55.60",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 477,
+  build: 478,
   changelog: [
+    {
+      ver: "V. 2.55.60", date: "Dec 20, 2026", title: "The Night Shift", where: "3D office",
+      teaser: "Someone left their birthday cake behind.",
+      highlights: ["Spot the signs of overtime in each department, from loose server cables to abandoned files.", "Find coffee, gold files and coins by their 3D silhouettes.", "Watch your hero lean into turns and flinch on impact.", "See through six-weapon volleys with fewer overlapping effects."]
+    },
     {
       ver: "V. 2.55.59", date: "Dec 20, 2026", title: "Office Hardware", where: "3D office",
       teaser: "Look for the engraved switches beneath your feet.",

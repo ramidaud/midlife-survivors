@@ -77,6 +77,12 @@ for (const tier of ['phone', 'high']) {
 function checkKit(kit, tier, reference, expected) {
   const phone = tier === 'phone';
   const {doc, bytes, offset} = read('office-kit-' + kit + '-' + tier);
+  // Dynamic models reference a specific atlas, even when their static
+  // copies still render fine after moving between the two office kits.
+  const borrowed=kit===1?['chair','kitchen_counter','top_paperwork','top_lunch','files',
+    'cake_slice','lost_found','paper_drift','roadmap_whiteboard','walk_cables','top_tidy','tower_pc']:
+    kit===2?['server_rack','award_trophy']:[];
+  for(const name of borrowed)assert(doc.nodes.some(n=>n.name===name),tier+' kit '+kit+' needs '+name);
   assert.equal(doc.materials.length, 1);
   assert.equal(doc.images.length, 1);
   assert.equal(doc.images[0].mimeType, 'image/jpeg');

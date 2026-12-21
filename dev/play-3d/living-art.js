@@ -1,4 +1,4 @@
-// No additional GPU batches. Reuse the room's toon pieces, LEDs and floor rings.
+// Reuse painted Workshop props, LEDs and the room's floor rings.
 function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,ring,near}){
   const navy=0x202846,paper=0xffebc6,teal=0x2a777b,mint=0x80ffcd,gold=0xffae45;
   const {sin,cos,PI}=Math;
@@ -16,6 +16,20 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
       for(let j=-3;j<=3;j++)part(j*.275,.79,0,.19,.064,.09,p.hp<=3?gold:mint);
       for(let i=0;i<2;i++)put(bright,x+.045,1.21,z+.59-i*.17,.027,.49,.038,0xa6faff,0,a,-.61);
       if(p.hp<=3)for(let j=0;j<5;j++)put(bright,x+.06,.82,z,.027,1.02,.022,paper,0,a,j*.62);
+      return;
+    }
+    // Match the existing panel footprint. The three clips on the upper
+    // rail still come off as weapons break through. Clear the whole vignette
+    // with its owner, including whatever the last presenter left behind.
+    if(trim.model('roadmap_whiteboard',x,0,z,1.55,0,wide?0:-PI/2,0,0xffffff,.72,.83)){
+      trim.shade(x,z,wide?3.1:.86,wide?.86:3.1);
+      const hp=p.bay!=null?Math.ceil(p.hp/3):p.hp;
+      for(let i=0;i<hp;i++)part(-.27+i*.26,1.452,0,.16,.075,.151,
+        p.hp<3?0xff6247:p.site!=null?mint:gold);
+      if(p.bay!=null){
+        const id=['walk_cables','cake_slice','top_paperwork','top_tidy'][p.bay];
+        trim.model(id,x-.28,.014,z+.19,p.bay===0?1:1.21,0,-.19);
+      }
       return;
     }
     part(0,.72,0,2.14,1.32,.14,teal);
@@ -199,12 +213,17 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
     for(const p of l.panels)panel(p);
     if(l.records&&near(l.records)){
       const {x,z}=l.records;
-      put(book,x,.32,z,.75,.63,.57,navy);
-      for(const j of [-1,1]){
-        put(book,x,.34+j*.145,z+.28,.69,.24,.064,teal);
-        put(bright,x,.34+j*.145,z+.32,.26,.067,.035,paper);
+      if(trim.model('files',x,0,z,1.07,0,-.38)){
+        trim.shade(x,z,1.36,1.19);
+        trim.model('form',x,.875,z,1.47,0,.19);
+      }else{
+        put(book,x,.32,z,.75,.63,.57,navy);
+        for(const j of [-1,1]){
+          put(book,x,.34+j*.145,z+.28,.69,.24,.064,teal);
+          put(bright,x,.34+j*.145,z+.32,.26,.067,.035,paper);
+        }
+        put(book,x,.69,z,.56,.08,.39,gold,0,.19);
       }
-      put(book,x,.69,z,.56,.08,.39,gold,0,.19);
       put(chip,x,.96+.1*sin(t*2.6),z,.11,.19,.11,mint);
     }
     if(l.vault&&near({x:21.6,z:-18.8})){

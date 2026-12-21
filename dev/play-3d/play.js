@@ -199,7 +199,7 @@ function officeLoadError(what){
   const hero={...start,hp:player.hp,speed:player.speed,interval:coffee.every,damage:coffee.damage,
     who:'officeWorker',walking:false,clean:0,still:0,jogging:false,unhit:0,showGap:0,showOff:false,kills:[],clock:0,xp:0,level:1,need:level.first,mercy:0};
   const bills=[], gems=[];
-  const rig=createHeroRig(scene); rig.use(game,heroSlug3D(HEROES_3D[heroPick],params));
+  const rig=createHeroRig(scene,prefs); rig.use(game,heroSlug3D(HEROES_3D[heroPick],params));
   hero.who=HEROES_3D[heroPick].id;
   const effects=createDefeats(room,prefs), crowd=createCrowd(room,models,hero,bills,effects);
   if (!prefs.sound) effects.sound(false);
@@ -668,39 +668,84 @@ function officeLoadError(what){
         run.pay(b);effects.defeat(b);b.kx=(d?dx/d:1)*3;b.kz=(d?dz/d:0)*3;
       }
     }});
-  const stones=new T.InstancedMesh(new T.OctahedronGeometry(gem.size/pixels),
+  // A cut crown with a shallow table and a dark girdle. The same stone
+  // and light response are used at all XP tiers, including the magnet arc.
+  const cut=new T.LatheGeometry([[0,-1],[1,-.09],[1,.08],[.57,.65],[0,.65]]
+    .map(([r,h])=>new T.Vector2(r,h)),6).toNonIndexed();
+  cut.computeVertexNormals();cut.scale(gem.size/pixels,gem.size/pixels,gem.size/pixels);
+  const stones=new T.InstancedMesh(cut,
     new T.MeshToonMaterial({gradientMap:room.toonSteps}),capacity);
   stones.frustumCulled=false;stones.count=0;
   scene.add(stones);
   // r128 sizes lazy color buffers from the current draw count, initially zero.
   stones.instanceColor=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(T.DynamicDrawUsage);
+  // A rolled edge, recessed field and raised dollar stamp in one draw.
+  const blank=new T.LatheGeometry([[0,-.13],[.89,-.13],[1,-.08],[1,.08],[.92,.17],[.77,.17],[.7,.09],[0,.09]]
+    .map(([r,h])=>new T.Vector2(r,h)),14).toNonIndexed();
+  const brass=Array.from(blank.attributes.position.array),inks=[];
+  const stampColor=new T.Color();
+  for(let i=0;i<brass.length;i+=9){
+    const r=Math.hypot(brass[i],brass[i+2]);
+    stampColor.copy(room.col(r<.73?0xb66b2c:brass[i+1]>.11?0xffdc84:0xd89545));
+    for(let j=0;j<3;j++)inks.push(stampColor.r,stampColor.g,stampColor.b);
+  }
+  const die=new T.BoxGeometry(1,1,1).toNonIndexed().attributes.position;
+  function strike(x,z,w,d){
+    for(let i=0;i<die.count;i++){
+      brass.push(x+w*die.getX(i),.13+.075*die.getY(i),z+d*die.getZ(i));
+      inks.push(1,.79,.36);
+    }
+  }
+  strike(0,0,.095,1.24);
+  for(const j of [-1,0,1])strike(0,j*.35,.67,.14);
+  for(const j of [-1,1])strike(.275*j,.174*j,.13,.27);
+  const mint=new T.BufferGeometry();
+  mint.setAttribute('position',new T.Float32BufferAttribute(brass,3));
+  mint.setAttribute('color',new T.Float32BufferAttribute(inks,3));mint.computeVertexNormals();
+  const tokens=new T.InstancedMesh(mint,new T.MeshToonMaterial({gradientMap:room.toonSteps,
+    vertexColors:true,emissive:0x210e02}),capacity);
+  tokens.name='Payday';tokens.count=0;tokens.frustumCulled=false;scene.add(tokens);
+  tokens.instanceMatrix.setUsage(T.DynamicDrawUsage);
   const dummy=new T.Object3D();
   const amber=room.col(0xffab40),violet=room.col(0xd995ff);
   const glint=new T.Color(4,4,4),blue=room.col(gem.color);
-  // Share the gem draw. Use white material so instance colors can also produce gold.
-  const gold=room.col(OFFICE.coin.color);
   stones.material.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .55;');
   };
   function drawLoot() {
     lootArt.draw(quality,loot,hero);
-    // Grown look: coins are drawn by fx-grown, XP gems stay 3D here (Dec 15, Rami).
-    const grown=!!room.grownFX;
-    if (grown) room.grownFX.loot(gems);
+    // Keep a single source of truth for collection, bounce and flight.
+    tokens.count=0;
     let visible=0;
     for (let i=0;i<gems.length;i++) {
       const g=gems[i];
-      if (g.age<0 || (grown && g.coin)) continue;
+      if (g.age<0) continue;
       const jump=Math.sin(Math.PI*Math.min(1,g.age/mix.jump));
       dummy.position.set(g.x,(g.lift||0)+.21+.035*Math.sin(elapsed*5+i)+jump*.48,g.z);
-      dummy.rotation.set(0,elapsed*2+i,0);
-      if(g.coin)dummy.scale.set(1.3,1.3,.42);else dummy.scale.set(1,1.4,1);
-      dummy.scale.multiplyScalar((1+.65*jump)*(g.coin?1:g.value>=gem.xp*5?1.6:g.value>=gem.xp*3?1.32:1));
-      stones.setColorAt(visible,g.age<mix.flash ? glint : g.coin ? gold : g.value>=gem.xp*5?amber:g.value>=gem.xp*3?violet:blue);
+      if(g.coin){
+        dummy.rotation.set(prefs.motion?.42:.45+.28*Math.sin(4*elapsed+i),-.785,
+          prefs.motion?0:.32*Math.sin(3*elapsed+i),'YXZ');
+        dummy.scale.setScalar(.137*(1+.32*jump));dummy.updateMatrix();
+        tokens.setMatrixAt(tokens.count++,dummy.matrix);
+        continue;
+      }
+      dummy.rotation.set(0,prefs.motion?i:elapsed*2+i,0);
+      dummy.scale.set(1,1.4,1);
+      dummy.scale.multiplyScalar((1+.65*jump)*(g.value>=gem.xp*5?1.6:g.value>=gem.xp*3?1.32:1));
+      stones.setColorAt(visible,g.age<mix.flash ? glint : g.value>=gem.xp*5?amber:g.value>=gem.xp*3?violet:blue);
       dummy.updateMatrix();stones.setMatrixAt(visible++,dummy.matrix);
     }
+    tokens.visible=tokens.count>0;
+    if(tokens.visible)tokens.instanceMatrix.needsUpdate=true;
     stones.count=visible; stones.instanceColor.needsUpdate=true; stones.instanceMatrix.needsUpdate=true;
+    // Hysteresis keeps the visual budget stable at the edge of a pack.
+    // Never suppress enemy tells, attack footprints, or simulation events.
+    let close=0;
+    for(const b of bills){
+      if(!b.dying&&(b.x-hero.x)**2+(b.z-hero.z)**2<16&&++close===7)break;
+    }
+    room.crossfire=close>=(room.crossfire?4:7)||(room.personality?.bits.length||0)>=2;
     weapons.draw();room.combos?.draw();room.chaos?.draw(ui.running&&!D.titleCamera&&!D.blank,ui.gamepad);
   }
   // Step 6: pass the current view center to the shared formation placer.
@@ -779,7 +824,9 @@ function officeLoadError(what){
     const before=hero.hp;
     if (!test) hero.hp=Math.max(0,hero.hp-Math.max(1,run.damage(b)-(hero.armor||0)));
     hero.mercy=player.mercy/1000;
-    if (hero.hp<before) effects.combat?.hurt();
+    if (hero.hp<before) {
+      effects.combat?.hurt();rig.flinch(hero,b.source||b);
+    }
     lab?.damage(b,hero,bosses.boss,camera,before);
     extras.interrupt();
     hero.clean=0;hero.jogging=false;hero.unhit=0;hero.showOff=false;style.hit();
@@ -882,6 +929,7 @@ function officeLoadError(what){
       if (!g.flight && d>Math.max(step,player.size/(2*pixels))) {g.x+=dx*step/d;g.z+=dz*step/d;continue;}
       room.combos?.collect();
       if (!effects.combat?.collect(!!g.coin)) effects.ding();
+      if(g.coin||g.value>=gem.xp*3)rig.collect();
       if(g.coin)run.ledger.collect(g.coin,run.age);
       else if (!test && !preview){
         room.paths?.gem();

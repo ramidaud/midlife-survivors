@@ -8,7 +8,7 @@ function createStaffArt({trim,room,hero,bills,prefs,near,book,chip,bright,put}){
     const swing=prefs.motion?1:Math.min(1,a*4,(1-a)*5),open=Math.sin(swing*1.57);
     const u=ultimate?-.96:q.slot*(.62+.36*open),v=ultimate?-.18:q.slot?.18:1.04;
     const x=hero.x+(u-v)*S,z=hero.z+(u+v)*S,y=ultimate?1.68:q.slot?1.35+.13*open:.81;
-    const k=(ultimate?1.44:1)*(room.phone?.81:1)*(.26+.74*open),ink=q.ink,rim=q.mode===2?gold:cream;
+    const k=(ultimate?1.08:.84)*(room.phone?.81:1)*(.26+.74*open),ink=q.ink,rim=q.mode===2?gold:cream;
     function part(u,h,v,w,d,l,c,roll=0,lit=false){
       put(lit?bright:book,x+(u-v)*S*k,y+h*k,z+(u+v)*S*k,w*k,d*k,l*k,c,0,-PI/4,roll);
     }
@@ -17,6 +17,14 @@ function createStaffArt({trim,room,hero,bills,prefs,near,book,chip,bright,put}){
     }
     const glow=(u,h,v,w,d,l,color=ink,r=0)=>part(u,h,v,w,d,l,color,r,true);
     const tilt=(1-open)*1.35;
+    // Share the launch model with the physical items in the office.
+    const prop={chair:'chair',coffee:'cream',replyAll:'form',spreadsheet:'form',
+      casserole:'top_lunch',sticky:'paper_drift'}[q.key];
+    if(prop){
+      const s=k*(prop==='cream'?3.5:prop==='chair'?.68:prop==='form'?1.88:1.36);
+      const h=prop==='top_lunch'?y-.12*s:y;
+      if(trim.model(prop,x,h,z,s,prop==='form'?.75:0,-.74+tilt*.36,.09*tilt))return;
+    }
     if(ultimate)for(const j of [-1,1]){
       const r=j*(.1+.56*open);
       part(.49*j*open,.02,-.25,.22,.73,.15,navy,r);
@@ -104,7 +112,6 @@ function createStaffArt({trim,room,hero,bills,prefs,near,book,chip,bright,put}){
     for(const b of bills){
       if(b.dying||b.elite||b.lead||b.isBoss||!near(b))continue;
       const {x,z}=b,y=b.size*OFFICE.body.bill;
-      if(b.role==='chief'||b.role==='clerk')trim.badge(b,b.role,p.clock);
       if(b.flee>p.clock||b.flag>p.clock||b.order>p.clock){
         const h=y+(b.role==='chief'?.55:.33),ink=b.flee>p.clock?cream:red;
         put(bright,x,h,z,.067,.189,.067,ink,.15);
@@ -113,7 +120,9 @@ function createStaffArt({trim,room,hero,bills,prefs,near,book,chip,bright,put}){
     }
     const special=room.specials?.current;
     if(special)mount(special,true);
-    for(const q of p.bits)if(!special||q.slot===1&&q.key!==special.key)mount(q);
+    // One silhouette at a time. Leave a clear view of the hero during
+    // volleys. Real projectiles and the toolbar still signal every shot.
+    else if(p.bits.length===1&&!room.crossfire&&p.bits[0].slot)mount(p.bits[0]);
   }
   return {draw};
 }

@@ -3466,3 +3466,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Built a local art pass on top of that release. Modelled rounded gear and medallions with three shared instanced draws and one 512 by 256 control sheet. Normalized the gear colors against the office lighting.
 - Added separate flight cues for group chat and audit shots. Improved special weapon props, the Cold Brew edge, coffee pickups and floor stations. Kept original hit rules, activation distances and timers.
 - All 32 suites passed. Checked both quality levels, a fan cycle and both shot types. The portrait rush cleared four departments, restored graphics and audio during HR and reached the lift with 18.6 seconds left on assisted steering.
+
+## 2026-12-20 · The Night Shift · 2.55.60 build 478 (Codex)
+
+- Built local 478 on codex/miniature-shift. Reused the shipped Phone and High kits for breakaway boards, salvage, forms, working lunches and event machinery. No new models to download.
+- Aligned switches with the floor. Moved departmental warning text into the boss readout. Put clerk and chief ink directly on moving bills.
+- Added upper body motion on the four studio heroes. Scaled back secondary effects in crowded fights. No change to enemy damage or movement speeds.
+- Passed all 32 offline checks. Tested fresh, charge and rush on desktop and mobile-sized Chrome with stats disabled. Checked switch cooldown, all four rigs and a full touch rush with graphics and audio recovery. Physical Safari is unverified.

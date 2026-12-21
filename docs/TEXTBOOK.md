@@ -3069,3 +3069,14 @@ A player needs to recognize a machine and know whether it will work before stepp
 | Lit symbol | Ready |
 | Moving lights | Active |
 | Grey hourglass | Cooling down |
+
+## 2026-12-20 · The Night Shift · 2.55.60 build 478 (Codex)
+
+### Recognizing a switch by its surroundings
+
+A familiar object can tell the player what a switch does. The IT switch raises a little version of the server rack already standing against the wall. Both share the same model, paint and light response. The switch still needs its own clear signal for when it can be used again.
+
+| Playtest | What to look for |
+| --- | --- |
+| Fresh Start | Floor switches follow the tiles. Artie leans into turns. |
+| Six-Weapon Rush | The surge switch raises a miniature of the server rack beside it. |

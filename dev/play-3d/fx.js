@@ -418,7 +418,7 @@ function createOfficeLightFX(room){
     liquid.uniforms.chilled.value=hero.coldBrew?1:0;
     const range=hero.range/OFFICE.pixels,dist=p.dist/OFFICE.pixels;
     const origin=(p.y0||.83)-.78,scale=hero.coldBrew?1.12:1;
-    for(let j=0;j<(calm?1:3);j++){
+    for(let j=0;j<(calm?1:room.crossfire?2:3);j++){
       const d=dist-[0,.28,.49][j];
       if(d<0)break;
       const t=Math.min(1,d/range),y=.78+origin*(1-t)**4+1.27*t*(1-t);
@@ -428,9 +428,9 @@ function createOfficeLightFX(room){
       q.setFromUnitVectors(xAxis,dir.set(p.dx,dy,p.dz).normalize());
       m.compose(dir.set(x,y,z),q,size.set(radius*(j?1.35:1.74),radius,radius));
       drops.setMatrixAt(drops.count++,m);
-      if(!calm&&!j){
+      if(!calm&&!j&&(!room.crossfire||dist>1.5)){
         const len=Math.min(d,.83);
-        light(4,x-p.dx*len*.5,y-dy*len*.5,z-p.dz*len*.5,len,.26,Math.atan2((p.dx-p.dz)*Math.sin(OFFICE.view.elevation*Math.PI/180)+dy,p.dx+p.dz),0,.72);
+        light(4,x-p.dx*len*.5,y-dy*len*.5,z-p.dz*len*.5,len,room.crossfire?.16:.26,Math.atan2((p.dx-p.dz)*Math.sin(OFFICE.view.elevation*Math.PI/180)+dy,p.dx+p.dz),0,.72);
       }
     }
   }

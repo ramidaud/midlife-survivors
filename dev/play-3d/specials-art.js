@@ -39,7 +39,17 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
     if(active)ring(p,prefs.motion?4.35:.57+3.78*Math.min(1,age/.54),ink,.135);
     trim.pad(p,p.label==='Seal vault'?6:p.id,ink,active,p.ready<=s.time,selected,t);
     if(!active)return;
+    // Hardware emerges from beneath the pedal. Keep the machinery
+    // stationary during reduced motion and preserve the radius cue.
+    const up=prefs.motion?.74:Math.max(0,Math.min(1,age*5,(1.42-age)*4));
     if(p.id===0){
+      if(trim.model('server_rack',p.x,.16-1.32*(1-up),p.z,.55,0,0)){
+        if(up>.15)for(let i=0;i<3;i++){
+          put(trim.dome,p.x+.126,.28+1.32*(up-1)+i*.162,p.z+.219,
+            .057,.046,.036,i===Math.floor(t*6)%3?cream:ink);
+        }
+        return;
+      }
       // A rack rises from the grate. LED banks ripple down its face.
       for(let i=0;i<4;i++){
         const h=.176+i*(.075+.15*lift);
@@ -48,21 +58,26 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
         part(.21,h,.28,.072,.038,.04,sin(t*4+i)>0?cream:ink,true);
       }
     }else if(p.id===1){
-      part(0,.15,0,.71,.11,.54,cream);
-      part(0,.23,0,.41,.09,.41,ink,true,PI/4);
+      if(!trim.model('top_paperwork',p.x,.158-.43*(1-up),p.z,1.27,0,.18)){
+        part(0,.15,0,.71,.11,.54,cream);
+        part(0,.23,0,.41,.09,.41,ink,true,PI/4);
+      }
       for(let i=0;i<6;i++){
         const a=i*PI/3+t*.6;
         put(chip,p.x+.32*cos(a),.28+lift*.43,p.z+.32*sin(a),.087,.09,.087,ink);
       }
     }else if(p.id===2){
       for(let i=-3;i<=3;i++)part(.106*i,.173,0,.065,.085,.49,i%2?cream:ink);
-      part(0,.236,-.18,.47,.023,.285,cream);
+      if(!trim.model('form',p.x,.221+.17*up,p.z,1.85,1.1,0))
+        part(0,.236,-.18,.47,.023,.285,cream);
       for(let i=0;i<6;i++)part((i-2.5)*.081,.219,.15,.05,.02,.12+.22*(.5+.5*sin(t*4+i)),ink);
     }else{
       if(active&&p.x>45&&!prefs.motion)blinds(age);
       for(let i=-2;i<=2;i++)part(0,.155+lift*(i+3)*.23,i*.116,.77,.079,.093,i%2?gold:0x91443a);
-      part(0,.21+lift*.82,0,.27,.06,.27,ink,true,PI/4);
-      part(0,.243+lift*.82,0,.138,.018,.138,navy,false,PI/4);
+      if(!trim.model('award_trophy',p.x,.2+lift*.82,p.z,1.52,0,-PI/4)){
+        part(0,.21+lift*.82,0,.27,.06,.27,ink,true,PI/4);
+        part(0,.243+lift*.82,0,.138,.018,.138,navy,false,PI/4);
+      }
       if(active&&!prefs.motion&&age>.54){
         const f=(age-.54)/.88;
         for(let i=0;i<12;i++){

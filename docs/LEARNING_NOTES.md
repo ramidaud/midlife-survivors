@@ -1196,3 +1196,7 @@ A camera can hide a route that is perfectly clear on the map. The game now measu
 ## 2026-12-20 · Office Hardware · 2.55.59 build 477 (Codex)
 
 A player needs to recognize a machine and know whether it will work before stepping onto it. Each control has a symbol for its job and a second cue for its state. The hourglass makes a cooldown readable even if two colors look alike.
+
+## 2026-12-20 · The Night Shift · 2.55.60 build 478 (Codex)
+
+A familiar object can tell the player what a switch does. The IT switch raises a little version of the server rack already standing against the wall. Both share the same model, paint and light response. The switch still needs its own clear signal for when it can be used again.

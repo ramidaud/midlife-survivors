@@ -1432,3 +1432,11 @@ The status in the Dec 17–20 handoff has advanced. PR #213 published The Great 
 Local codex/office-finishes holds the 477 art pass. Compare dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=477 with the same URL plus &soundcheck=personality&set=auto&rush=1. Press E at the lightning medallion. office-trim.js adds the shared geometry and control atlas. Public build 476 does not include this art. No studio files changed.
 
 Desktop and portrait Chrome checks covered ordinary movement, boss charge alignment and rush starts. Sampled medians in the rush were 74 and 63 draw calls with about 0.6 ms of simulation work. The touch-sized test completed after forced context loss. Physical Safari stability remains unverified.
+
+## 2026-12-20 · The Night Shift · 2.55.60 build 478 (Codex)
+
+Local codex/miniature-shift builds on the unpublished 477 preview. The 2D homepage retains its original game. Only shared release metadata changed outside dev/play-3d and docs. No studio changes. No push or deployment.
+
+The officeLooseKit in office.js borrows both existing paint atlases. office-trim.js batches dynamic props by model. Keep the atlas contract in tools/check-office-paint.cjs in sync when re-exporting the kits. Reduced motion bypasses the new acting layer in heroes.js. No save migration or audio changes.
+
+Try dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=478 and add &soundcheck=personality&set=auto&rush=1 for the six-weapon rehearsal. Choose Standard and activate Surge rack. Look for the matching server model, labelled floor switches and breakable painted boards. In a sampled Chrome run median draws were 82 on High and 73 on Phone. These figures describe the sampled scene. Check device thermals, memory and tab stability on physical Safari before drawing conclusions about iPhone performance.

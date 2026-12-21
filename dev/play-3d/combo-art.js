@@ -49,7 +49,7 @@ function officeComboArt(room,kit,q,prefs){
     const calm=prefs.motion;
     if(!calm)for(const b of bursts){
       const t=time-b.start,u=t/.58,k=1-u,shatter=b.kind==='ice';
-      const n=shatter?(high?22:room.particleTier===2?5:room.particleTier?8:13):room.particleTier?4:8;
+      const n=room.crossfire?(shatter?6:4):shatter?(high?22:room.particleTier===2?5:room.particleTier?8:13):room.particleTier?4:8;
       for(let i=0;i<n;i++){
         const a=i*2.4+b.seed,r=.4+.6*Math.sin(i*1.95+a)**2;
         const d=(shatter?1.48:.78)*r*(1-k*k);

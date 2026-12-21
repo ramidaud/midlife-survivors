@@ -835,3 +835,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Give the seven floor controls their own markings and visible cooldowns.
 - [x] Differentiate audit and group chat shots, special attacks and Cold Brew.
 - [ ] Review the 477 preview and compare against build 476 on a physical iPhone after release.
+
+## 2026-12-20 · The Night Shift · 2.55.60 build 478 (Codex)
+
+- [x] Give departments small scenes using the painted Workshop library.
+- [x] Give pickups and breakaway dividers the same materials as nearby props.
+- [x] Thin overlapping volley effects while keeping hazard boundaries and warnings visible.
+- [x] Layer turns, hit reactions and pickup nods onto four heroes.
+- [ ] Compare the 478 previews on the Mac and review physical iPhone performance after release.

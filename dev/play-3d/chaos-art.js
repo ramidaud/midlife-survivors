@@ -19,12 +19,20 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.39}));
   const tide=batch(new T.RingGeometry(.975,1,36).rotateX(-pi/2),84,
     new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.82}));
-  const trim=createOfficeTrim({room,batch,put,lit,prefs});
+  room.patchCleanFinish(lit,{key:'hardware',rim:true});
+  const contacts=officeContactShadows(T,group);
+  function shade(x,z,w,d){
+    if(contacts.count>=contacts.instanceMatrix.count)return;
+    pose.position.set(x,.023,z);pose.scale.set(w,d,1);
+    pose.rotation.set(-pi/2,0,0);pose.updateMatrix();
+    contacts.setMatrixAt(contacts.count++,pose.matrix);
+  }
+  const trim=createOfficeTrim({room,batch,put,lit,prefs,shade});
   function put(m,x,y,z,w,h,d,ink,rx=0,ry=0,rz=0){
     if(m.count>=m.instanceMatrix.count)return;
-    pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.set(rx,ry,rz,m===trim.rim||m===trim.dome?'YXZ':'XYZ');pose.updateMatrix();
+    pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.set(rx,ry,rz,m===trim.rim||m===trim.dome||m.userData.workshop?'YXZ':'XYZ');pose.updateMatrix();
     color.setHex(ink);
-    if(m===book||m===trim.rim||m===trim.dome)color.convertSRGBToLinear();
+    if(m===book||m===trim.rim||m===trim.dome||m.userData.workshop)color.convertSRGBToLinear();
     m.setColorAt(m.count,color);m.setMatrixAt(m.count++,pose.matrix);
   }
   const button=document.querySelector('#operate'),card=document.querySelector('#assignment'),toast=document.querySelector('#fusion');
@@ -107,7 +115,10 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     const {x,z,id}=m;
     ring(m,m.r,mint,.11);
     ring(m,m.r*.88,cream,.09);
-    if(id<=1){
+    if(id===0&&trim.model('lost_found',x,.035,z,1.48,0,-.42)){
+      shade(x,z,2.1,1.75);
+      trim.model('paper_drift',x-.39,.038,z+.34,1.24,0,.35);
+    }else if(id<=1){
       const vault=id===1;
       put(book,x,.39,z,.9,.68,.72,vault?navy:0xbc7341);
       put(book,x,.77,z,.98,.13,.78,vault?0x6b8494:gold);
@@ -223,13 +234,14 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
   const glass=room.rush&&batch(new T.BoxGeometry(1,1,1),4,
     new T.MeshBasicMaterial({transparent:true,opacity:.29,depthWrite:false}));
   const living=room.living&&livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,ring,near});
-  const fallout=room.fallout&&createFalloutArt({trim,room,put,book,chip,bright,ring,near,prefs});
+  const fallout=room.fallout&&createFalloutArt({trim,shade,room,put,book,chip,bright,ring,near,prefs});
   const specials=room.specials&&createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs});
   const staff=room.personality&&createStaffArt({trim,room,hero,bills,prefs,near,book,chip,bright,put,ring});
   function draw(now,m,p,label,message,gamepad){
     clock=now;job=m;chosen=p;
     const t=prefs.motion?0:now;
     group.visible=true;
+    contacts.count=0;
     for(const mesh of batches)mesh.count=0;
     if(m)missionCard(m);
     const head=room.living?.fight;
@@ -250,6 +262,9 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     card.hidden=!m&&!head&&!escape?.route;
     button.hidden=!p;
     if(p)write(button,(gamepad?(room.psPad?'×  ·  ':'A  ·  '):document.body.classList.contains('touch')?'':'E  ·  ')+label);
+    // Keep the warning on the boss readout and the charge lane clear.
+    const parent=head?card:card.parentNode;
+    if(toast.parentNode!==parent)parent.appendChild(toast);
     toast.hidden=!message||!!room.director?.alert;
     if(message)write(toast,message);
     if(m&&near(m))objective(m,t);
@@ -272,6 +287,8 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     fallout?.draw();specials?.draw(chosen);staff?.draw();
     if(room.paths)departmentArt(room.paths,t);
     if(room.director)emergency(room.director,t);
+    contacts.visible=contacts.count>0;
+    if(contacts.visible)contacts.instanceMatrix.needsUpdate=true;
     for(const mesh of batches){
       mesh.visible=mesh.count>0;
       if(mesh.visible)mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;

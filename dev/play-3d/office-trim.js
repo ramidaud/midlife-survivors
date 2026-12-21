@@ -1,13 +1,43 @@
-// Fitted accessories share three instanced draws. All hardware uses the
-// same local axes as an employee, with its face pointing along local +Z.
-function createOfficeTrim({room,batch,put,lit,prefs}){
+// Office hardware. The moving parts share the lighting of the furniture.
+function createOfficeTrim({room,batch,put,lit,prefs,shade}){
   const T=THREE,{cos,sin,PI}=Math,navy=0x17203a,brass=0xffbb54,cream=0xffedc8;
   const segments=room.phone?10:16;
   const profile=[[0,-.5],[.43,-.5],[.5,-.29],[.5,.27],[.43,.5],[0,.5]];
   const rim=batch(new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),segments),320,lit);
   const dome=batch(new T.SphereGeometry(.5,segments,6),200,lit);
   rim.name='Spun metal';dome.name='Enamel';
-  // Circular controls with seven engraved pictograms in one small atlas.
+  // Share the actual Workshop buffers. Batch only what appears, bind
+  // lazily, and rebind both geometry and texture on a tier change.
+  const models=new Map();
+  function model(id,x,y,z,k,rx=0,ry=0,rz=0,tint=0xffffff,height=k,depth=k){
+    const kit=room.looseKit,geo=kit?.props?.[id];
+    if(!geo)return false;
+    const map=kit.maps[id]||kit.map;
+    let m=models.get(id);
+    if(!m){
+      const mat=new T.MeshToonMaterial({map,gradientMap:room.toonSteps,side:T.DoubleSide});
+      room.patchCleanFinish(mat,{key:'loose-office'});
+      m=batch(geo,40,mat);m.name='Workshop '+id;m.receiveShadow=true;
+      m.userData.workshop=true;models.set(id,m);
+    }
+    if(m.count>=m.instanceMatrix.count)return false;
+    m.geometry=geo;m.material.map=map;
+    put(m,x,y,z,k,height,depth,tint,rx,ry,rz);
+    return true;
+  }
+  // Chamfered maintenance hatch. The cast lip, gasket, pressed enamel
+  // switch and grille blades are independently lit from the room.
+  const path=new T.Shape();
+  path.moveTo(-.37,-.46);
+  for(const [x,y] of [[.37,-.46],[.46,-.37],[.46,.37],[.37,.46],[-.37,.46],[-.46,.37],[-.46,-.37]])path.lineTo(x,y);
+  path.closePath();
+  const cast=new T.ExtrudeGeometry(path,{depth:.12,bevelSize:.04,bevelThickness:.04,bevelSegments:1});
+  cast.center().rotateX(-PI/2).scale(1,5,1);
+  const finish=new T.MeshToonMaterial({gradientMap:room.toonSteps});
+  room.patchCleanFinish(finish,{key:'maintenance'});
+  const plate=batch(cast,180,finish);
+  plate.userData.workshop=true;plate.name='Service hatches';plate.receiveShadow=true;
+  // Small screen-printed instructions with chipped paint and a stripe of safety tape.
   const sheet=document.createElement('canvas'),c=sheet.getContext('2d'),tau=PI*2;
   sheet.width=512;sheet.height=256;
   function disc(x,y,r,color){
@@ -21,13 +51,11 @@ function createOfficeTrim({room,batch,put,lit,prefs}){
   for(let id=0;id<8;id++){
     c.save();c.translate(64+128*(id%4),id<4?64:192);
     c.lineJoin=c.lineCap='round';
-    const enamel=c.createLinearGradient(0,-58,0,58);
-    enamel.addColorStop(0,'#516585');enamel.addColorStop(.49,'#263853');enamel.addColorStop(1,'#131c33');
-    disc(0,0,63,'#09182b');disc(0,0,59,enamel);
-    for(let i=0;i<24;i++){
-      const a=i*PI/12;
-      stroke([50*cos(a),50*sin(a),54*cos(a),54*sin(a)],i%3?2:4,i%3?'#899db4':'#ffe5aa');
-    }
+    c.fillStyle='#293745';c.fillRect(-64,-64,128,128);
+    c.fillStyle='#39505c';c.fillRect(-60,-60,120,112);
+    c.fillStyle='#293746';c.fillRect(-56,-56,112,104);
+    for(let j=-60;j<52;j+=23)stroke([j,62,j+10,52],8,'#efbb6a');
+    c.translate(0,-4);c.scale(1.14,1.14);
     const paper='#fff4ce',hot='#ffb34e';
     if(id===0){
       c.beginPath();c.moveTo(7,-40);c.lineTo(-29,5);c.lineTo(-4,5);c.lineTo(-11,40);
@@ -59,55 +87,57 @@ function createOfficeTrim({room,batch,put,lit,prefs}){
       stroke([-22,-23,22,-23,-22,23,22,23,-22,-23],6);
     }
     c.restore();
+    c.fillStyle='#c9b79452';
+    for(let j=0;j<90;j++)c.fillRect(128*(id%4)+(j*37)%127,128*(id>>2)+((j*j+id*37)%127),j%7?1:4,1);
   }
   const faceGeo=new T.PlaneGeometry(1,1).rotateX(-PI/2);
   const icons=new T.InstancedBufferAttribute(new Float32Array(64),1).setUsage(T.DynamicDrawUsage);
   faceGeo.setAttribute('icon',icons);
-  const faceMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(sheet),alphaTest:.5});
+  const faceMat=new T.MeshToonMaterial({map:new T.CanvasTexture(sheet),gradientMap:room.toonSteps});
   faceMat.onBeforeCompile=s=>{
     s.vertexShader='attribute float icon;\n'+s.vertexShader.replace('#include <uv_vertex>',
       '#include <uv_vertex>\nvUv=(vec2(mod(icon,4.),1.-floor(icon/4.))+.015+uv*.97)/vec2(4.,2.);');
   };
+  faceMat.map.encoding=T.sRGBEncoding;
+  room.patchCleanFinish(faceMat,{key:'pedal-print'});
   const face=batch(faceGeo,64,faceMat);
-  face.name='Control medallions';
+  face.name='Service labels';
   function pad(p,id,color,on,ready,selected,t){
-    const {x,z}=p,enabled=on||ready,ink=enabled?color:0x68788b;
-    const y=on?.107:.14;
-    put(rim,x,.044,z,1.34,.09,1.34,navy);
-    put(rim,x,.084,z,1.26,.062,1.26,enabled?0x94837a:0x526077);
-    put(rim,x,y,z,1.12,.074,1.12,ink);
-    for(let i=0;i<8;i++){
-      const a=(i+.5)*PI/4;
-      put(dome,x+cos(a)*.594,.118,z+sin(a)*.594,.056,.034,.056,i%2?navy:cream);
+    const {x,z}=p,enabled=on||ready,ink=enabled?color:0x616979;
+    const y=on?.115:.168;
+    shade(x,z,2.05,1.66);
+    function piece(m,u,h,v,w,d,l,c,r=0){
+      put(m,x+u,h,z+v,w,d,l,c,0,r);
     }
+    // Dark contact lip, slate cast body, inset bed. A lamp and a
+    // spring-loaded pedal remain legible without a spinning pointer.
+    piece(plate,0,.029,0,1.22,.057,.97,0x171c31);
+    piece(plate,0,.066,0,1.16,.067,.91,0x526477);
+    piece(plate,0,.099,0,1.047,.024,.81,0x242e43);
+    for(const j of [-1,1]){
+      for(const v of [-.339,.339])piece(rim,j*.51,.112,v,.065,.021,.065,0xc0b49a);
+      piece(plate,.356,.124,j*.268,.195,.044,.063,j===1?ink:0x6b7580);
+    }
+    piece(plate,-.142,y,0,.674,.092,.674,enabled?0x9f9583:0x495564);
     if(face.count<icons.count){
       icons.setX(face.count,enabled?id:7);icons.needsUpdate=true;
-      const spin=id===4&&enabled&&!prefs.motion?t*(on?9:.68):0;
-      put(face,x,y+.041,z,.945,1,.945,enabled?0xffffff:0x99a5b4,0,-PI/4-spin);
+      piece(face,-.142,y+.048,0,.562,1,.562,enabled?0xffffff:0x90a1a7);
     }
-    if(on||selected){
-      const a=prefs.motion?0:t*2;
-      for(let j=0;j<4;j++){
-        const q=a+j*PI/2;
-        put(dome,x+.62*cos(q),.14,z+.62*sin(q),.083,.082,.19,cream,0,-q);
+    const light=on||selected?cream:ink;
+    if(id===4||id===5){
+      // Exposed impeller and a brass sprinkler valve set into the service slot.
+      piece(rim,.341,.144,0,.339,.07,.339,navy);
+      const fan=id===4,spin=prefs.motion||!enabled?0:fan?t*(on?10:.92):on?PI/4:0;
+      for(let j=0;j<(fan?5:4);j++){
+        const r=spin+j*tau/(fan?5:4);
+        piece(dome,.341+.091*cos(r),.184,.091*sin(r),.142,.045,fan?.079:.049,
+          fan?0xa6b4b0:0xc78849,-r+(fan?.4:0));
       }
-    }
-  }
-  function badge(b,role,t){
-    const x=b.px,z=b.pz,k=b.size*.84,y=OFFICE.body.bill*b.size-.062;
-    const chief=role==='chief',tilt=prefs.motion?0:chief?-.09:.085*sin(t*7+x);
-    // A felt crown with a pinched top, or a green accountant visor.
-    if(chief){
-      put(rim,x,y,z,.84*k,.071*k,.59*k,navy,0,-PI/4,tilt);
-      put(rim,x,y+.145*k,z,.57*k,.24*k,.45*k,0x763b2a,0,-PI/4,tilt);
-      put(dome,x,y+.269*k,z,.33*k,.021*k,.13*k,0x4d2c29,0,-PI/4,tilt);
-      put(rim,x,y+.06*k,z,.63*k,.072*k,.505*k,brass,0,-PI/4,tilt);
-      put(dome,x-.18*k,y+.09*k,z+.18*k,.12*k,.13*k,.08*k,cream,0,-PI/4);
+      piece(rim,.341,.2,0,.117,on?.123:.058,.117,light);
     }else{
-      put(rim,x,y-.028*k,z,.71*k,.107*k,.46*k,0x153f4d,0,-PI/4,tilt);
-      put(dome,x-.128*k,y,z+.128*k,.73*k,.072*k,.47*k,0x29847a,0,-PI/4,tilt);
-      put(rim,x,y+.015*k,z,.7*k,.035*k,.45*k,0xa4ffde,0,-PI/4,tilt);
+      for(let i=-2;i<=2;i++)piece(plate,.346,.144,i*.084,.229,.055,.044,i===-2?light:0x52627a);
     }
+    piece(plate,-.144,.114,.371,.412,.033,.046,light);
   }
   function shield(b,a,ink,guard=false){
     const r=guard?.29:.4,x=b.px+sin(a)*r,z=b.pz+cos(a)*r,y=guard?.51:.68,k=guard?.83:1;
@@ -125,5 +155,5 @@ function createOfficeTrim({room,batch,put,lit,prefs}){
       put(dome,b.px+.32*sin(a),y+.03,b.pz+.32*cos(a),.11,.095,.055,cream,0,a);
     }
   }
-  return {rim,dome,pad,badge,armor,shield};
+  return {rim,dome,pad,model,shade,armor,shield};
 }
