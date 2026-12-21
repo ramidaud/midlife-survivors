@@ -3511,4 +3511,4 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Connected explosive Bills, toner drift, cooler spills and loose paper to existing hardware, collision checks and cooldowns.
 - Added four fusion attacks, an expanded pause guide and a six-weapon Accounting test. Any three different eligible pairs can now trigger Hostile Takeover.
 - Added directional combat light, recoil, ink and scorch marks, boss timing, Noir lighting, comic introductions and synthesized band parts.
-- Passed all 33 Node suites and desktop and phone-sized Chrome checks. A Double rush recovered from simulated context and audio loss and escaped with 18.6 seconds left. Local only. Physical iPhone testing remains open.
+- Passed all 33 Node suites and desktop and phone-sized Chrome checks. A Double rush recovered from simulated context and audio loss and escaped with 18.6 seconds left. Rami approved release for physical iPhone testing.
