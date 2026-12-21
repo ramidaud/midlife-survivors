@@ -843,3 +843,9 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Thin overlapping volley effects while keeping hazard boundaries and warnings visible.
 - [x] Layer turns, hit reactions and pickup nods onto four heroes.
 - [ ] Compare the 478 previews on the Mac and review physical iPhone performance after release.
+
+## 2026-12-20 · Meet the Department Heads · 2.55.61 build 479 (Codex)
+
+- [x] Replace the four department costume overlays with articulated character models in the local rehearsal.
+- [x] Verify four windups, transformations and breakups in a continuous rush.
+- [ ] Review both model tiers with Rami, package approved exports and test on iPhone.

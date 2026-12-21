@@ -636,6 +636,8 @@ function officeLoadError(what){
   const scriptedStart=['give','gift','loot','power','drink','boss'].some(key=>params.has(key));
   if(room.director&&(pathsTest||(!soundcheck&&!scriptedStart))){
     room.living=effects.living=createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bosses,demo:livingTest,wing});
+    room.departmentCast=createDepartmentCast(room,loader,hero,prefs,()=>quality);
+    if(livingTest)await room.departmentCast.prepare(wing);
     if(!soundcheck||personalityTest)room.personality=effects.personality=createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo:personalityTest});
     if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
@@ -780,7 +782,8 @@ function officeLoadError(what){
       const b=bills[i];
       if (!b.dying || b.t<b.popAt) continue;
       if(b.kind==='spamCall')extras.disconnected(b);
-      if (b.isBoss) bosses.finish(b); else effects.finish(b,popped);
+      if (b.isBoss) bosses.finish(b);
+      else if(!room.departmentCast?.replaces(b))effects.finish(b,popped);
       if(!test&&!preview)hero.kills.push(hero.clock); // show-off kill count
       const value=room.personality?(b.isBoss||b.lead||b.elite?5:b.role==='chief'?3:1):1;
       drop(b,dt,0,0,gem.xp*value);
@@ -1101,6 +1104,7 @@ function officeLoadError(what){
   }
   function draw() {
     window.PLAY?.rehearsal?.frame();
+    room.departmentCast?.draw();
     crowd.draw(D.titleCast||(room.personality?.scene?[]:bills));drawLoot();bits.draw();power.setAura(ui.running&&!preview&&!D.titleCamera&&celebration<=0);power.draw(); // Step 8
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}

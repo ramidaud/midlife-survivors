@@ -3080,3 +3080,16 @@ A familiar object can tell the player what a switch does. The IT switch raises a
 | --- | --- |
 | Fresh Start | Floor switches follow the tiles. Artie leans into turns. |
 | Six-Weapon Rush | The surge switch raises a miniature of the server rack beside it. |
+
+## 2026-12-20 · Meet the Department Heads · 2.55.61 build 479 (Codex)
+
+### Reading an attack windup
+
+An attack windup is the movement that tells you a hit is coming. The Firewall pulls its plugs back while the floor warning fills. Both follow the same clock, so a slower frame rate cannot move the punch ahead of the warning. The floor markings still show exactly where you can take damage.
+
+| Boss | What to watch |
+| --- | --- |
+| The Firewall | Plug fists pull back before the beam, then the CRT implodes on defeat. |
+| The Mediator | Paging horns lift before the call, then the bells spring apart. |
+| The Controller | Rubber stamps slam down and the receipt strips fly free. |
+| The Chair | The seat swivels above the wheels and spins off its casters. |
