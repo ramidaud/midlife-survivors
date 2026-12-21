@@ -90,7 +90,8 @@ function createOfficeCinema(room,hero,prefs,run){
     if(death)stamp=t;else last=t;
     const [ink,force]=profiles[key]||[0xffe2a3,.023];
     const angle=Math.atan2(dz||0,dx||0);
-    if(bursts.length>=(room.phone?10:22))bursts.shift();
+    const limit=room.phone?(room.particleTier===2?4:room.particleTier?6:9):22;
+    while(bursts.length>=limit)bursts.shift();
     bursts.push({x:b.x,z:b.z,t,angle,ink,death,major,key,force:major?.11:death?0:force});
   }
   function draw(active,boss){
@@ -126,7 +127,7 @@ function createOfficeCinema(room,hero,prefs,run){
       if(p.death){
         const s=size*Math.min(1,(life-age)*2.6);
         put(marks,x,.031,z,s*1.45,s,1,prefs.noir?0x09080b:0x372535,angle+p.t);
-        if(!calm&&age<.94&&room.particleTier!==2){
+        if(!calm&&age<.94&&room.particleTier!==2&&(!room.phone||i>=bursts.length-3)){
           const w=size*(.34+age)*(1-age);
           put(smoke,x+age*dx*.32,.44+age,z+age*dz*.32,w,w*1.8,1,0x292231,0,true);
         }

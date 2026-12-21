@@ -3117,3 +3117,9 @@ A high shelf adjusts frequencies above a chosen point. The 3D music uses a gradu
 | A warning or solo interrupts | The band skips competing notes and keeps time |
 
 An action can land between beats. Playing its impact right away keeps the hit responsive. Scheduling the reply on the band's clock makes the attack feel part of the song. The Noir upright bass and muted brass are synthesized with Web Audio. The recorded Songs mode keeps its own mix.
+
+## Give each signal a place | 3D office · Dec 21, 2026
+
+Try standing in the middle of Accounting's three stamps. Look at the light line traveling around the red edge. That line tells you when to leave. The red edge tells you how far to move. The short crescent stays with your feet even when the stamp stays behind.
+
+The band follows the same idea. A snapped hinge makes a sound at the moment it breaks. The band's three notes start on its musical clock. An urgent warning can interrupt the notes without delaying the hit.

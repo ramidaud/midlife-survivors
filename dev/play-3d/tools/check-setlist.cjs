@@ -7,6 +7,7 @@ for(const file of ['../../../src/data/music','../../../src/beat','../enemy-band'
 
 const timers=new Map(),requested=[],started=[],accents=[];
 let fill=false;
+const specials={},notes=[];
 const chaos={momentum:0},parts=new Set();
 global.setInterval=(fn,ms)=>timers.set(ms,fn);
 global.fetch=async url=>{
@@ -18,7 +19,7 @@ global.fetch=async url=>{
 const param=()=>({value:1,setValueAtTime(x){this.value=x;},exponentialRampToValueAtTime(){},
   linearRampToValueAtTime(){},setTargetAtTime(x){this.value=x;},cancelScheduledValues(){}});
 const node=()=>({connect(n){return n;},gain:param(),frequency:param(),playbackRate:param(),
-  start(t){parts.add(this.playbackRate.value);if(this.playbackRate.value===1.7)accents.push(t);if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
+  start(t){if(this.buffer?.file?.endsWith('sfx-phone-chime.mp3'))notes.push(Math.round(12*Math.log2(this.playbackRate.value)+69));parts.add(this.playbackRate.value);if(this.playbackRate.value===1.7)accents.push(t);if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
 let shelf,mutes=0;
 const ac={createBiquadFilter:()=>{
   const filter=node();
@@ -34,7 +35,7 @@ const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
 const ui={screen:'run',setlistStatus(...args){status=args;}};
 const run={age:59.86,seconds:0},bosses={active:null,lastDefeat:-Infinity};
-const start=soundcheck=>createMusic3D({effects:{ac,chaos,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
+const start=soundcheck=>createMusic3D({effects:{ac,chaos,specials,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
 async function advance(seconds){
   const end=ac.currentTime+seconds;
   for(;ac.currentTime<end;ac.currentTime+=.025){
@@ -176,5 +177,15 @@ async function advance(seconds){
   assert.ok(!requested.includes(songs.afterHours.file)&&!requested.includes(songs.coffee.file));
   bosses.active='allHands';await advance(2.5);assert.equal(phone.arrangement,'rock');
   bosses.active=null;bosses.lastDefeat=run.seconds;await advance(2.5);assert.equal(phone.arrangement,'coffee');
+  for(const [key,expected] of Object.entries({
+    coffee:[57,64,69],chair:[57,60,57],replyAll:[76,79,81],
+    thermo:[88,83,81],cooler:[64,60,67],toner:[69,63,60]
+  })){
+    notes.length=0;specials.current={key};await advance(1);
+    assert.deepEqual(notes,expected,key+' plays once per special');
+  }
+  document.hidden=true;notes.length=0;specials.current={key:'coffee'};await advance(1);
+  assert.deepEqual(notes,[],'no reveal in background');
+  console.log('Six Office Band responses and silent background passed.');
   console.log('Three tracks, After Hours comparison, bar changes, queue replacement, original, fallback and Songs passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

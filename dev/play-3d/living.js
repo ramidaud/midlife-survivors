@@ -18,7 +18,9 @@ function planLivingOffice(plan,rush=false){
   // Minimum 1.85 m clearance at these sites. No age doors or tasks move.
   for(const [x,z] of [[1,-2],[-4,2],[7,-2],[30,-2],[27,3],[33,-2],[7,-22],[0,-20],[38,17],[49,18],[39,-20],[37,-21]]){
     const w=panels.length%2?2.18:.22,d=w===.22?2.18:.22;
-    panels.push({x,z,w,d,tag:'wall',open:true,panel:true});
+    // Preserve saved mask indices and the surveyed collision footprints.
+    const glass=panels.length%4===2;
+    panels.push({x,z,w,d,glass,cubicle:!glass,tag:'wall',open:true,panel:true});
   }
   // A hidden records room occupies one of three surveyed clearings.
   for(const [site,{x,z}] of FILE_ROOMS.entries())for(const side of [-1,1]){
@@ -29,7 +31,7 @@ function planLivingOffice(plan,rush=false){
   // collision and routing, and never change a normal checkpoint's mask.
   if(rush)for(const [bay,[x,z,side]] of [[4.4,-23.7,-1],[40,19,1],[34,-5,-1],[49.65,-22.35,-1]].entries()){
     panels.push({x:x+side*2.52,z:z+.94,w:.2,d:2.16,glass:true,bay,tag:'wall',open:true,panel:true},
-      {x:x+side*1.33,z:z+1.93,w:2.18,d:.18,bay,tag:'wall',open:true,panel:true});
+      {x:x+side*1.33,z:z+1.93,w:2.18,d:.18,bay,cubicle:true,tag:'wall',open:true,panel:true});
   }
   plan.solids.push(...panels);
   plan.panels=panels;
@@ -55,6 +57,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       FILE_ROOMS[data.site]&&Array.isArray(data.done)&&Array.isArray(data.wins)&&
       (!data.resume||OFFICE_HEADS[data.resume.index])?data:null;
     for(const p of props){
+      p.crack=0;p.chilled=0;p.tilt=0;
       p.ready=0;p.hp=p.rack?4:p.bay!=null?(p.glass?7:9):3;p.drop=0;
       if(p.open!==!!p.panel){p.open=!!p.panel;refresh(p);}
     }
@@ -151,6 +154,8 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     debris(p,p.rack?'rack':p.glass?'glass':'panel');
     const effect=bursts[bursts.length-1];
     effect.wide=p.w>p.d;
+    effect.cubicle=p.cubicle;effect.sign=p.tilt||1;
+    if(p.cubicle||p.glass)room.incidents?.reactToGap?.(p);
     if(p.bay!=null){
       const mate=panels.find(q=>q.bay===p.bay&&!q.open);
       if(mate)mate.drop=clock+.38;
@@ -160,7 +165,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       }
     }
     if(p.panel)room.combos?.paper?.(p.x,p.z);
-    world.sound(p.rack?'shatter':p.glass?'pane':'topple',p.x,p.z);
+    world.sound(p.rack?'shatter':p.glass?'laminate':p.cubicle?'hinge':'topple',p.x,p.z);
     if(!prefs.motion)power.pulse(p.x,p.z,2,.34,p.rack?'blue':'orange',.75);
     if(p.rack){
       room.personality?.scare(p,4);
@@ -168,17 +173,26 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       if(chain)for(const q of racks)if(!q.open&&dist(q,p)<2.55)q.drop=clock+.24;
     }
   }
-  function hit(p,n){
+  function hit(p,n,kind){
     if(p.open||p.ready>clock)return;
+    if(p.glass||p.cubicle){
+      p.tilt=(p.w>p.d?p.z-hero.z:p.x-hero.x)>=0?1:-1;
+      p.crack=clock+.23;
+      if(kind==='thermo')p.chilled=clock+2.8;
+      else if(p.chilled>clock){
+        n+=2;p.chilled=0;world.sound('ice',p.x,p.z,.55);
+      }
+      if(kind==='chair'&&p.cubicle||kind==='replyAll'&&p.glass)n++;
+    }
     p.ready=clock+.32;p.hp-=n;
     if(p.hp<=0)drop(p);
     else world.sound(p.glass&&p.hp<=3?'pane':'clack',p.x,p.z,.58);
   }
-  function contact(x,z,r,fromX,fromZ){
+  function contact(x,z,r,fromX,fromZ,kind){
     for(const p of props){
       if(p.open||dist(p)>8||!floorIntersection(p,x,z,fromX,fromZ,r))continue;
       const d=dist(p)||1,k=Math.min(1,(p.panel?1.15:.5)/d);
-      if(world.visible(hero.x,hero.z,p.x+(hero.x-p.x)*k,p.z+(hero.z-p.z)*k))hit(p,1);
+      if(world.visible(hero.x,hero.z,p.x+(hero.x-p.x)*k,p.z+(hero.z-p.z)*k))hit(p,1,kind);
     }
   }
   // Clamp the hit point to the near edge. A second wall can never
@@ -281,7 +295,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       hazards.length=0;
       f.changed=clock;f.next=clock+.51;
       // The transformation tears open any remaining side passage.
-      const pane=room.rush&&panels.find(p=>p.bay===f.index&&!p.open);
+      const pane=(room.rush||room.afterdark)&&panels.find(p=>p.bay===f.index&&!p.open);
       if(pane&&!pane.drop)pane.drop=clock+.19;
       world.sound(f.phase[2],f.b.x,f.b.z,.8);
       if(f.index===3){

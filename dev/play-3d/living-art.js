@@ -2,12 +2,41 @@
 function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,ring,near}){
   const navy=0x202846,paper=0xffebc6,teal=0x2a777b,mint=0x80ffcd,gold=0xffae45;
   const {sin,cos,PI}=Math;
+  // A fabric divider pivots as one assembly. The clips, pinned invoice
+  // and brass rail stay attached until its feet hit the carpet.
+  function partition(p,angle,k,ice=false,hit=false){
+    const wide=p.wide??(p.w>p.d),s=sin(angle),c=cos(angle),side=p.sign||p.tilt||1;
+    function piece(u,h,v,w,d,l,color){
+      const reach=side*(s*h+c*v);
+      put(book,p.x+(wide?u:reach),.045+(c*h-s*v)*k,p.z+(wide?reach:u),
+          (wide?w:l)*k,d*k,(wide?l:w)*k,color,wide?side*angle:0,0,wide?0:-side*angle);
+    }
+    const face=ice?0x79c7ce:hit?0x488a8c:0x357577;
+    trim.shade(p.x,p.z,wide?2.62:.63,wide?.63:2.62);
+    piece(0,.682,0,2.12,1.29,.13,navy);
+    piece(0,.76,0,1.99,1.02,.156,face);
+    piece(0,1.356,0,2.18,.087,.20,ice?0xcdffff:0xe4ba77);
+    piece(0,.21,0,2.1,.05,.176,0xb2834c);
+    for(const j of [-1,1]){
+      piece(j*.89,.053,0,.16,.094,.42,navy);
+      piece(j*1.027,.77,0,.055,1.13,.18,0x225158);
+      piece(.43,.86,j*.087,.38,.47,.019,paper);
+      piece(.43,1.075,j*.11,.087,.061,.038,0xad3726);
+      if(!room.particleTier)for(let i=0;i<3;i++)piece(.398,.94-i*.08,j*.101,.24-i*.035,.021,.013,teal);
+      piece(-.51,.98,j*.088,.23,.24,.018,gold);
+    }
+  }
   function panel(p){
     if(p.open||!near(p))return;
     const {x,z}=p,wide=p.w>p.d,a=wide?0:PI/2;
     const part=(u,y,v,w,h,d,ink)=>put(book,x+(wide?u:v),y,z+(wide?v:-u),w,h,d,ink,0,a);
+    const ice=p.chilled>room.living.clock,hit=p.crack>room.living.clock;
+    if(p.cubicle){
+      partition(p,0,1,ice,hit);
+      return;
+    }
     if(p.glass){
-      put(glass,x,.82,z,2.1,1.59,.08,0x86eaff,0,a);
+      put(glass,x,.82,z,2.1,1.59,.08,ice?0xbaffff:0x86eaff,0,a);
       for(const j of [-1,1]){
         part(j*1.03,.82,0,.074,1.64,.14,navy);
         part(j*.97,.8,0,.064,.14,.15,gold);
@@ -15,7 +44,15 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
       }
       for(let j=-3;j<=3;j++)part(j*.275,.79,0,.19,.064,.09,p.hp<=3?gold:mint);
       for(let i=0;i<2;i++)put(bright,x+.045,1.21,z+.59-i*.17,.027,.49,.038,0xa6faff,0,a,-.61);
-      if(p.hp<=3)for(let j=0;j<5;j++)put(bright,x+.06,.82,z,.027,1.02,.022,paper,0,a,j*.62);
+      // Hairline fractures fork from the strike, in the plane of the glass.
+      const cracks=(p.bay==null?3:7)-p.hp;
+      for(let j=0;j<Math.min(6,cracks*2);j++){
+        const t=j*2.4,d=.18+.06*(j%3),u=cos(t)*d,v=sin(t)*d;
+        const shard=(s,h,r,len)=>put(bright,x+(wide?s:.058),h,z+(wide?.058:-s),
+          len,.018,.015,hit?gold:paper,wide?0:r,a,wide?r:0);
+        shard(u,.87+v,t,d*2);
+        shard(2*u+.085*cos(t+.61),.87+2*v+.085*sin(t+.61),t+.61,.17);
+      }
       return;
     }
     // Match the existing panel footprint. The three clips on the upper
@@ -74,26 +111,26 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
     const e=room.finale?.escape;
     if(!e?.route||e.done)return;
     const {path,end}=e.route;
-    if(near(end)){ring(end,.88,gold,.12);ring(end,.73,mint,.13);}
-    let p=hero,step=.92,travel=0;
+    if(near(end))ring(end,.82,mint,.12);
+    let p=hero,step=1.62,travel=0;
     for(const q of path){
       const a=Math.atan2(q.z-p.z,q.x-p.x),d=Math.hypot(q.x-p.x,q.z-p.z);
       while(step<d){
-        if(travel+step>10)return;
+        if(travel+step>7)return;
         const x=p.x+step*cos(a),z=p.z+step*sin(a);
         const ink=prefs.motion||sin((travel+step)*1.7-l.clock*7)<.45?mint:paper;
         for(const side of [-1,1]){
           const angle=a+side*.68;
-          put(bright,x-.24*cos(angle),.105,z-.24*sin(angle),.56,.05,.155,ink,0,-angle);
+          put(bright,x-.145*cos(angle),.105,z-.145*sin(angle),.33,.028,.082,ink,0,-angle);
         }
-        step+=1.14;
+        step+=1.88;
       }
       step-=d;travel+=d;p=q;
     }
   }
   function draw(l,t){
     lastCall(l);signs(l);
-    if(l.fight)ring(l.fight.b,.68,l.fight.def.ink);
+
     for(const p of l.panels)panel(p);
     if(l.records&&near(l.records)){
       const {x,z}=l.records;
@@ -129,7 +166,10 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
       if(age<0||!near(b))continue;
       if(b.type==='glass'||b.type==='panel'){
         const pane=b.type==='glass',k=Math.min(1,(1.25-age)*4);
-        if(!pane){
+        if(b.cubicle){
+          const a=Math.min(1,age*age*4.8)*PI/2;
+          partition(b,a-(age>.46?.14*Math.abs(sin((age-.46)*21))*Math.max(0,1-(age-.46)*4):0),k);
+        }else if(!pane){
           const a=Math.min(1,age*age*4.8)*PI/2;
           const y=.08+.65*cos(a),v=.65*sin(a),wide=b.wide;
           put(book,b.x+(wide?0:v),y,b.z+(wide?v:0),wide?2.14*k:.12,1.3*k,wide?.12:2.14*k,
@@ -170,39 +210,20 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
     const e=room.finale?.escape,q=e?.route?.path[0];
     if(q&&!e.done){
       const [x,y]=project(hero.x,hero.z,.55),[a,b]=project(q.x,q.z,.55);
-      c.save();c.translate(x,y);c.rotate(Math.atan2(b-y,a-x));
-      c.beginPath();c.moveTo(64,0);c.lineTo(42,-13);c.lineTo(48,0);c.lineTo(42,13);c.closePath();
-      c.strokeStyle='#10162b';c.lineWidth=5;c.lineJoin='round';c.stroke();
-      c.fillStyle=e.remaining<10?'#ffc65a':'#80ffcd';c.fill();c.restore();
+      const angle=Math.atan2(b-y,a-x);
+      floorInk.tip(c,x+42*cos(angle),y+42*sin(angle),angle,8,e.remaining<10?'#ffc65a':'#80ffcd');
     }
     if(!l.fight)return;
     c.save();
     for(const h of l.hazards){
       if(l.clock<h.start)continue;
       const a=cos(h.angle),b=sin(h.angle),progress=Math.min(1,(l.clock-h.start)/(h.at-h.start));
-      function shape(u){
-        c.beginPath();
-        if(h.round)for(let j=0;j<=36;j++){
-          const angle=j*PI/18;
-          c.lineTo(...project(h.x+h.w*cos(angle)*u,h.z+h.w*sin(angle)*u,.11));
-        }
-        else for(const [dx,dz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-          const x=h.w*dx*.5,z=h.d*dz*.5*u;
-          c.lineTo(...project(h.x+x*a-z*b,h.z+x*b+z*a,.11));
-        }
-        c.closePath();
-        if(h.inner){
-          for(let j=36;j>=0;j--){
-            const angle=j*PI/18;
-            const point=project(h.x+h.inner*cos(angle),h.z+h.inner*sin(angle),.11);
-            if(j===36)c.moveTo(...point);else c.lineTo(...point);
-          }
-          c.closePath();
-        }
+      if(h.round){
+        const distance=Math.hypot(hero.x-h.x,hero.z-h.z);
+        floorInk.circle(c,project,h.x,h.z,h.w,h.inner,progress,h.fired,distance<h.w&&distance>=h.inner);
+      }else{
+        floorInk.lane(c,project,h.x-h.w*a/2,h.z-h.w*b/2,a,b,h.w,h.d/2,progress,'#ff574e',h.fired,prefs.motion);
       }
-      shape(1);c.fillStyle=h.fired?'#ffc553a0':'#ff36262e';c.fill();
-      c.lineWidth=5;c.strokeStyle='#2e1834';c.stroke();c.lineWidth=2.5;c.strokeStyle='#ff6554';c.stroke();
-      shape(h.inner?1-progress*(1-h.inner/h.w):progress);c.strokeStyle=h.inner?'#80ffcd':'#ffe8c3';c.lineWidth=1.5;c.stroke();
     }
     c.restore();
   }

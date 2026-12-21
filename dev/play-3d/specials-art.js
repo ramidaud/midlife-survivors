@@ -101,7 +101,7 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
     ring(b,.68,0x66d8ff,.12);
     for(const g of squad.guards){
       if(!room.incidents.guarding(g))continue;
-      trim.shield(g,Math.atan2(hero.x-g.x,hero.z-g.z),0x64ffcf,true);
+      trim.shield(g,room.incidents.facing(g)??Math.atan2(hero.x-g.x,hero.z-g.z),0x64ffcf,true);
     }
   }
   function attack(q){
@@ -135,7 +135,7 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
         }
       }
     }else if(key==='cooler'||key==='toner'){
-      ring(center,1.85*f,ink);
+      if(key==='toner')ring(center,1.85*f,ink);
       for(let i=0;i<n;i++){
         const a=i*2.4+f*2,r=1.85*(key==='cooler'?1-f:f);
         put(chip,q.tx+r*cos(a),.16+sin(PI*t)*(.36+.09*(i%5)),q.tz+r*sin(a),
@@ -143,8 +143,8 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
       }
     }else if(key==='replyAll'){
       for(const p of q.spots){
-        ring(p,.64*f,ink);
-        const y=1.03+t*.83;
+        const y=1.03+t*.61;
+        if(room.workshopArt.put('letter',p.x,y,p.z,.41*k,-.68,-PI/4,.26*t))continue;
         put(book,p.x,y,p.z,.56*k,.39*k,.07*k,navy,0,-PI/4);
         put(bright,p.x-.04,y,p.z+.04,.51*k,.33*k,.048*k,cream,0,-PI/4);
         for(const j of [-1,1])put(book,p.x-.071+j*.087*k,y+.047*k,p.z+.071+j*.087*k,.31*k,.037*k,.034*k,0x285060,0,-PI/4,j*.49);
@@ -166,7 +166,7 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
       const cone=key==='dadJoke',ice=key==='thermo',spin=key==='chair';
       const r=(cone?5.5:ice?2.3:circle?2.75:spin?3.2:3.75)*f;
       if(!cone)ring(o,r,ink,.16);
-      if(spin)ring(q,r*.79,gold,.13);
+
       for(let i=0;i<n;i++){
         const v=cone?a+(i/(n-1)-.5)*2.12:i*tau/n+(spin?4*t:0);
         const h=ice?.84:spin?.27:.39;

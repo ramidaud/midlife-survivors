@@ -322,9 +322,9 @@ function createOfficeLightFX(room){
         // Wavefront with a fine continuous edge, a soft inside and moving ticks.
         if(id>0.5)tint=vec3(.13,.96,.8);
         float d=abs(r-.926);
-        float tick=smoothstep(.69,.96,cos(a*48.+t*2.));
-        line=exp(-d*136.)+.72*tick*exp(-abs(r-.89)*81.);
-        haze=.42*exp(-d*22.)+.26*exp(-abs(r-.86+t*.6)*48.);
+        float scallop=smoothstep(.53,.75,cos(a*6.));
+        line=exp(-d*111.)*(.14+.55*scallop);
+        haze=.17*exp(-d*20.);
       }else if(id<2.5){
         // Violet compression front. The gaps between lobes stay clear.
         tint=vec3(.65,.35,1.);
@@ -358,14 +358,11 @@ function createOfficeLightFX(room){
         haze=rim*(.04+.47*pow(min(1.,r),6.))+.53*exp(-length(v-vec2(-.4,.67))*7.);
       }else{
         tint=id<7.5?vec3(.26,.74,1.):id<8.5?vec3(.74,.42,1.):vec3(1.,.6,.21);
-        float tick=sin(a*24.+.34*sin(a*13.));
+        // Friendly ranges read as six short enamel inlays, with a soft wash.
         float d=abs(r-.925);
-        line=exp(-d*105.);
-        if(id<7.5){
-          float f=abs(tick+.33*cos(r*47.));
-          line+=.63*exp(-f*11.)*smoothstep(.43,.92,r)*(1.-smoothstep(.91,.99,r));
-        }else line*=.35+.65*smoothstep(-.35,.1,tick);
-        haze=.6*exp(-d*16.)+.12*(1.-smoothstep(.62,.91,r));
+        float segment=smoothstep(.49,.72,cos(a*6.));
+        line=exp(-d*102.)*(.11+.61*segment);
+        haze=.18*exp(-d*16.)+.043*(1.-smoothstep(.62,.91,r));
       }
       float alpha=fx.z*min(1.,line+haze);
       if(alpha<.01)discard;

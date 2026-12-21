@@ -16,9 +16,9 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
   const chip=batch(new T.OctahedronGeometry(1),216,lit);
   const book=batch(new T.BoxGeometry(1,1,1),260,lit);
   const pool=batch(new T.CircleGeometry(1,24).rotateX(-pi/2),72,
-    new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.39}));
-  const tide=batch(new T.RingGeometry(.975,1,36).rotateX(-pi/2),84,
-    new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.82}));
+    new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.28,alphaMap:floorInk.wash(T)}));
+  const tide=batch(new T.RingGeometry(.984,1,48).rotateX(-pi/2),84,
+    new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.52}));
   room.patchCleanFinish(lit,{key:'hardware',rim:true});
   const contacts=officeContactShadows(T,group);
   function shade(x,z,w,d){
@@ -75,16 +75,16 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     const hot=p.hot>clock,ink=hot?gold:blue;
     if(!p.spill){
       put(pool,p.x,.042,p.z,p.r,1,p.r,0x40b4ec);
-      const rain=prefs.motion?0:room.particleTier===2?3:room.particleTier?5:p.emergency?(room.phone?7:14):36;
+      const rain=prefs.motion?0:room.particleTier===2?3:room.particleTier?5:p.emergency?(room.phone?7:14):room.phone?10:22;
       for(let i=0;i<rain;i++){
         const a=i*2.4,r=p.r*Math.sqrt((i+.5)/rain),k=(i*.31+t*1.75)%1;
         put(book,p.x+r*cos(a),.12+1.46*(1-k),p.z+r*sin(a),.023,.13,.023,0x98e4ff,0,a,.23);
       }
     }
-    ring(p,p.r,ink);
+    if(hot||p.spark)ring(p,p.r,ink);
     if(p.emergency&&bright){
       const glow=hot?0xffda68:p.spark?0xff5532:0x5aeaff;
-      ring(p,p.r*.9,glow,.067);
+
       for(let j=0;j<4;j++){
         const a=j*pi/2+t*.95;
         put(bright,p.x+cos(a)*p.r,.092,p.z+sin(a)*p.r,.097,.048,.38,glow,0,-a);
@@ -104,7 +104,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       const split=Math.max(0,(f-.59)/.41),k=Math.min(1,f*5);
       const r=p.r*(water?1-(1-f)**3:k);
       if(!water&&!frost)put(pool,x,.072,z,r,1,r,0x231430);
-      ring(p,r,ink,.11);
+      if(!water)ring(p,r,ink,.11);
       for(let i=0;i<n;i++){
         const a=i*2*pi/n+(swirl?f*8:water?f:.09*sin(i));
         const h=(i*.618)%1;
@@ -126,7 +126,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     }
     if(id==='takeover'){
       const r=p.r*(1-(1-f)**3);
-      ring(p,r,gold,.15);ring(p,r*.91,cream,.11);
+      ring(p,r,gold,.15);
       if(!prefs.motion)for(let i=0;i<(room.particleTier?12:room.phone?24:54);i++){
         const a=i*2.4+f*.43,d=r*(.48+.54*(i%8)/7);
         const h=.12+Math.max(0,f*(4.5+i%7)-10*f*f),size=Math.min(1,(1-f)*5);
@@ -151,7 +151,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
   function objective(m,t){
     const {x,z,id}=m;
     ring(m,m.r,mint,.11);
-    ring(m,m.r*.88,cream,.09);
+
     if(id===0&&trim.model('lost_found',x,.035,z,1.48,0,-.42)){
       shade(x,z,2.1,1.75);
       trim.model('paper_drift',x-.39,.038,z+.34,1.24,0,.35);
@@ -268,7 +268,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       else put(bright,x,.16+h*.6,z,.072*h,.034*h,b.i?.18:.45,ink,u*4,pi/2-a);
     }
   }
-  const glass=room.rush&&batch(new T.BoxGeometry(1,1,1),4,
+  const glass=batch(new T.BoxGeometry(1,1,1),8,
     new T.MeshBasicMaterial({transparent:true,opacity:.29,depthWrite:false}));
   const living=room.living&&livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,ring,near});
   const fallout=room.fallout&&createFalloutArt({trim,shade,room,put,book,chip,bright,ring,near,prefs});
@@ -305,7 +305,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     toast.hidden=!message||!!room.director?.alert;
     if(message)write(toast,message);
     if(m&&near(m))objective(m,t);
-    for(const q of blasts){ring(q,q.r,red,.14);ring(q,q.r*(q.end-now)/1.18,cream,.15);}
+
     for(const b of bills){
       if(!b.elite||b.dying||!near(b))continue;
       const {id,ink,plates,at}=b.elite;
@@ -377,17 +377,8 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     // Keep the danger boundary legible through paper, ice and large crowds.
     for(const q of blasts){
       if(!near(q))continue;
-      c.beginPath();
-      for(let i=0;i<=32;i++){
-        const a=i*tau/32;
-        c.lineTo(...project(q.x+q.r*cos(a),q.z+q.r*sin(a),.08));
-      }
-      c.closePath();c.lineWidth=5;c.strokeStyle=dark;c.stroke();
-      c.lineWidth=2.6;c.strokeStyle='#ff6251';c.stroke();
-      c.fillStyle='#ff403322';c.fill();
-      const [x,y]=project(q.x,q.z,.4);
-      c.fillStyle=dark;c.beginPath();c.arc(x,y,12,0,tau);c.fill();
-      c.fillStyle='#ff8979';c.fillText('!',x,y);
+      const inside=Math.hypot(hero.x-q.x,hero.z-q.z)<q.r;
+      floorInk.circle(c,project,q.x,q.z,q.r,0,1-(q.end-clock)/1.18,false,inside);
     }
     living?.overlay(room.living,c,project);
     const mail=room.paths?.delivery,goal=job||mail;
@@ -396,15 +387,8 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       const [x,y]=project(goal.x,goal.z,job?1.4:1.78);
       const dx=x-w/2,dy=y-h/2;
       const f=Math.min(1,(w*.5-23)/Math.abs(dx),(h*.5-62)/Math.abs(dy));
-      if(f>=1){
-        c.beginPath();c.moveTo(x-8,y-11);c.lineTo(x,y-3);c.lineTo(x+8,y-11);
-        c.lineWidth=7;c.strokeStyle=dark;c.stroke();
-        c.lineWidth=3.5;c.strokeStyle=ink;c.stroke();
-      }else{
-        c.translate(w/2+dx*f,h/2+dy*f);c.rotate(Math.atan2(dy,dx));
-        c.beginPath();c.moveTo(13,0);c.lineTo(-9,-10);c.lineTo(-5,0);c.lineTo(-9,10);c.closePath();
-        c.fillStyle=ink;c.fill();c.lineWidth=3;c.strokeStyle=dark;c.stroke();
-      }
+      if(f>=1)floorInk.tip(c,x,y-8,pi/2,5,ink);
+      else floorInk.tip(c,w/2+dx*f,h/2+dy*f,Math.atan2(dy,dx),8,ink);
     }
     c.restore();
   }

@@ -186,15 +186,15 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 
 #hint{position:absolute;bottom:calc(var(--sb) + var(--ms-space-5));align-self:center;max-width:90%;padding:var(--ms-space-2);background:var(--ms-plate);font-size:var(--ms-body-s);border-radius:var(--ms-radius-m);text-align:center}
 #marker{position:absolute;top:0;left:0;pointer-events:none;z-index:var(--ms-z-status)}
-/* Projected foot ring. Keep its centre clear for telegraphs and pickups. */
+/* A low crescent under the shoes leaves attack timing on its own rim. */
 #marker::before,#marker::after{position:absolute;content:"";pointer-events:none}
 #marker::before{box-sizing:border-box;width:var(--locator);height:calc(var(--locator) * .766);
-  transform:translate(-50%,-50%);border-radius:50%;border:2px solid #87ffe1;
-  box-shadow:0 0 0 1.5px #102234,inset 0 0 0 1px #102234,0 0 8px #4fffd467}
-#marker.surrounded::before{border:3px solid #bdffeb;
-  box-shadow:0 0 0 2px #102234,inset 0 0 0 1px #102234,0 0 12px 2px #44efc8a8}
-#marker.surrounded::after{bottom:var(--head);left:-11px;width:22px;height:15px;
-  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 15'%3E%3Cpath d='M1.5 1.5 11 4.5 20.5 1.5 11 13Z' fill='%2382ffda' stroke='%23102234' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+  transform:translate(-50%,-50%);border-radius:50%;border:2px solid #a5ffdf;
+  box-shadow:0 0 0 1.2px #142536,inset 0 0 0 1px #142536;
+  clip-path:inset(48% -3px -3px -3px)}
+#marker.surrounded::before{border-color:#e3fff3}
+#marker.surrounded::after{bottom:var(--head);left:-8px;width:16px;height:11px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 11'%3E%3Cpath d='M1 1 8 3 15 1 8 10Z' fill='%238afbdd' stroke='%23142536' stroke-width='1.65' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #stick{left:0;top:0}#stick i{left:50%;top:50%}
 #stick,#stick i{position:absolute;pointer-events:none;border-radius:50%;width:calc(2 * var(--ms-touch));height:calc(2 * var(--ms-touch));transform:translate(-50%,-50%);background:var(--ms-scrim)}
 #stick i{width:var(--ms-touch);height:var(--ms-touch);background:var(--ms-paper)}
@@ -369,8 +369,11 @@ body:not(.touch) #hud:has(#hint:not([hidden])) #area{margin-bottom:var(--ms-touc
 #todo i{font:var(--ms-label-m) var(--ms-font-label);font-style:normal;color:var(--ms-paper);margin-left:auto;padding-left:var(--ms-space-1);white-space:nowrap}
 #todo.low i{color:var(--ms-danger)}
 #todo.done{border-color:var(--ms-ok)}#todo.done b{color:var(--ms-ok)}
-#boss-arrow,#todo-arrow{position:absolute;left:0;top:0;width:0;height:0;margin:-12px 0 0 -13px;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:24px solid var(--ms-paper);
-  filter:drop-shadow(0 0 1px var(--ms-bg)) drop-shadow(2px 2px 0 var(--ms-scrim));pointer-events:none;z-index:var(--ms-z-status)}
+#boss-arrow,#todo-arrow{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;
+  color:var(--ms-paper);filter:drop-shadow(0 1px 1px #14162c);pointer-events:none;z-index:var(--ms-z-status)}
+#boss-arrow::before,#todo-arrow::before,#boss-arrow::after,#todo-arrow::after{
+  content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 95%,50% 74%,0 95%);background:#14162c}
+#boss-arrow::after,#todo-arrow::after{inset:3px;background:currentColor}
 #taskbar{position:absolute;transform:translate(-50%,-50%);top:calc(var(--diameter) * .32 + var(--ms-space-5));height:var(--ms-space-2);width:calc(var(--ms-touch) + var(--ms-space-3));
   background:var(--ms-bg);border:var(--ms-border-w) solid var(--ms-bg);border-radius:var(--ms-radius-s)}
 #taskbar i{display:block;height:100%;transform-origin:left;background:var(--ms-paper);transform:scaleX(0)}
@@ -417,7 +420,7 @@ body.department-fight #joke,body.incoming #joke{visibility:hidden}
 #payout:has(button){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ms-space-2);max-height:34vh;overflow:auto}
 #payout button{width:100%;min-height:var(--ms-touch);font:700 var(--ms-body-s) var(--ms-font-read)}
 #foil[hidden]{display:none}
-#boss-arrow{border-bottom-color:var(--ms-danger)} #boss-arrow[hidden],#bossbar:not([hidden]) ~ #todo-arrow{display:none}
+#boss-arrow{color:var(--ms-danger)} #boss-arrow[hidden],#bossbar:not([hidden]) ~ #todo-arrow{display:none}
 @media(max-width:599px),(max-height:599px){
   #bossbar:not([hidden]) ~ #area{display:none}
 }

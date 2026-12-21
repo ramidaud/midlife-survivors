@@ -141,11 +141,25 @@ window.createRunLook=function(room,params) {
       float amount=strength*smoothstep(.145,max(.28,edge),abs(v.y-center));
       gl_FragColor=vec4(noir(mix(texture2D(sharp,v).rgb,texture2D(soft,v).rgb,amount)),1.);
     }`));
+  // An inactive phone tab can surrender the colour copy and both blur
+  // targets. Three recreates them from the live canvas on the next draw.
+  function trimTargets(){
+    if(soft.width>1||soft.height>1)soft.setSize(1,1);
+    if(softer.width>1||softer.height>1)softer.setSize(1,1);
+  }
+  function releaseTargets(){
+    trimTargets();
+    sharp.dispose();checked=false;
+  }
+  // A restored renderer must never dispose a previous context's framebuffer.
+  r.domElement.addEventListener('webglcontextlost',releaseTargets);
+  document.addEventListener('visibilitychange',()=>{if(room.phone&&document.hidden)releaseTargets();});
   function render(scene,hero,D,camera=D.titleCamera||room.camera) {
     uniforms.inkPunch.value=room.reduceInk||D.titleCamera?0:Math.max(0,1-(performance.now()-hitAt)/158);
     uniforms.strength.value=OFFICE.tiltStrength*(D.titleTilt??1)*(D.titleCamera?1:1-.79*(D.focusAction||0));
     D.tilt=enabled&&!D.noTilt&&!(room.phone&&D.lightPhone);
     const simple=!D.tilt||D.titleTilt===0;
+    if(room.phone&&D.lightPhone)trimTargets();
     if (D.blank||unavailable||(simple&&!uniforms.inkMode.value))return r.render(scene,camera);
     const {width:w,height:h}=r.domElement;
     sharp.image.width=w; sharp.image.height=h;

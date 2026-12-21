@@ -79,6 +79,18 @@ function createDepartmentCast(room,loader,hero,prefs,quality,minor=false){
   }
   let active=null,previous=null,step=0,lastX=0,lastZ=0,stride=0,priorTime=0;
   const sideNames=['0','2'],tilt=new T.Quaternion(),up=new T.Vector3(1,0,0);
+  function select(current){
+    if(active===current)return;
+    active=current;
+    if(!room.phone)return;
+    // Never remove the on-screen boss while its successor is loading.
+    // Once the new actor is on stage, the last rig can leave GPU memory.
+    for(const [key,item] of cache){
+      if(item===active||!item.model)continue;
+      group.remove(item.model.mesh);
+      releaseBuffers(item.model);cache.delete(key);
+    }
+  }
   function drawLeader(){
     const inc=room.incidents,b=inc.leader;
     if(active?.model)active.model.mesh.visible=false;
@@ -87,7 +99,7 @@ function createDepartmentCast(room,loader,hero,prefs,quality,minor=false){
     const audit=b.lead==='audit',i=audit?4:5,tier=quality();
     prepare(i);
     const current=cache.get(names[i]+'-'+tier);
-    if(current?.model)active=current;
+    if(current?.model)select(current);
     if(!active?.model||active.index!==i)return;
     const {mesh,parts:p,bones}=active.model,x=b.px,z=b.pz,calm=prefs.motion;
     if(previous!==b){step=0;lastX=x;lastZ=z;previous=b;}
@@ -135,7 +147,7 @@ function createDepartmentCast(room,loader,hero,prefs,quality,minor=false){
     const tier=quality();
     prepare(i);
     const current=cache.get(names[i]+'-'+tier);
-    if(current?.model)active=current;
+    if(current?.model)select(current);
     if(!active?.model||active.index!==i)return;
     const {mesh,bones,parts:p}=active.model;
     mesh.visible=true;mesh.castShadow=tier==='high'&&!room.particleTier;
