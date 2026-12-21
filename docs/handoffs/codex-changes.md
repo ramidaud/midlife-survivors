@@ -1508,9 +1508,9 @@ Rami approved a one-time GitHub merge and publication of build 483 from `codex/c
 
 ## 2026-12-21 · Clear Lanes · 2.55.66 build 484 (Codex)
 
-Local branch `codex/clear-lanes` starts at published build 483 (PR 219). Rami asked for a six-weapon preview. No publication, new GLBs, studio changes or 2D gameplay changes. The shared version and cache numbers advance. The preview server is on the Mac.
+Branch `codex/clear-lanes` starts at published build 483 (PR 219). Rami approved a one-time GitHub merge for build 484 and a public iPhone playtest. No new GLBs, studio changes or 2D gameplay changes. Only the shared version and cache numbers advance at the homepage.
 
-[Colour](http://127.0.0.1:14886/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=484) · [Noir](http://127.0.0.1:14886/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=484) · [Rush](http://127.0.0.1:14886/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=1&v=484)
+[Colour](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=484) · [Noir](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=484) · [Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=1&v=484)
 
 - Choose a contract in Accounting. Track the rim around each stamp and the crescent under Artie. Switch with N or Pause > Settings > Noir. Department and rush links keep the After Dark kit, selected grade and explicit hero. Compare with 483 using the screenshots and captured game mix in `Playtest 484.nosync` beside the game checkouts.
 - The shared floor-ink.js projects the shape of each department attack. HR's inner cutout stays clear. One arrow marks each lane. The six special animations borrow the existing prop and effect batches. The band holds back during priority cues.

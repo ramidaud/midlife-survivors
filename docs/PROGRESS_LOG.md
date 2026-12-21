@@ -3519,4 +3519,4 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added folding partitions, cracking glass and distinct break sounds. Bills can react to an opening, take the dry route or lose shield cover to a flank.
 - Added six animated legendary reveals with separate Office Band answers. Both single-department and rush rehearsals use the paired dividers.
 - Reduced phone rendering and retention costs. All 34 Node checks passed. Chrome recovered graphics and audio during a four-boss rush and stepped down under forced slow frames in a separate run.
-- Local playtest only on codex/clear-lanes. Check prolonged play on iPhone Safari before treating stability as verified.
+- Rami approved publishing codex/clear-lanes through GitHub for iPhone testing. Check prolonged play on iPhone Safari before treating stability as verified.
