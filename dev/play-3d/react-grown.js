@@ -71,7 +71,8 @@ window.createGrownReactions=function(room,prefs){
     if(b.lead)tint.setHex(b.lead==='audit'?0xc9a3ff:0xff926e);
     pose(b,mat,tint);
     mesh.setMatrixAt(i,mat);mesh.setColorAt(i,tint);
-    const signal=b.dying?0:b.ghost?1:b.typing?2:b.ringing?3:0;
+    const signal=b.dying?0:b.ghost?1:b.typing?2:b.ringing?3:
+      b.elite||b.lead?0:b.role==='chief'?4:b.role==='clerk'?5:0;
     const attr=mesh.geometry.attributes.aReaction;
     attr.setXYZW(i,b.wear||0,(stylesIndex[b.kind]||0),signal,Math.max(0,1-(clock-b.soaked)/1.2)||0);
     if(!i)attr.needsUpdate=true;
@@ -133,6 +134,19 @@ window.createGrownReactions=function(room,prefs){
       if(signal==1. && p.y>.397)paint=ink;
     }
     #endif
+    // Print role marks into the paper itself. The foil stripe flexes with
+    // the existing walk mesh and leaves the face and silhouette intact.
+    if(signal>=4. && luma>.12){
+      bool chief=signal==4.;
+      vec3 dye=chief?vec3(.62,.145,.053):vec3(.033,.30,.28);
+      paint*=chief?vec3(1.,.82,.64):vec3(.69,1.,.95);
+      float band=p.y+.075*p.x;
+      if(band>.389 || (chief && band>.362 && band<.374)){
+        paint=dye;
+        if(band>.405 && abs(p.x+.066)<.05 && mod(p.x+.12,.034)<.016)
+          paint=chief?vec3(1.,.66,.20):vec3(.79,.91,.74);
+      }
+    }
     `;
   // Phone and donut already carry the final paint in their texture.
   const smudges=`

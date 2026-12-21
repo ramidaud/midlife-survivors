@@ -3057,3 +3057,26 @@ A camera can hide a route that is perfectly clear on the map. The game now measu
 | --- | --- |
 | Fresh Start | Can you tell where to walk and when the jog begins? |
 | Six-weapon rush | Can you still find Artie and read a boss warning at the same time? |
+
+## 2026-12-20 · Office Hardware · 2.55.59 build 477 (Codex)
+
+### Reading a floor switch at a glance
+
+A player needs to recognize a machine and know whether it will work before stepping onto it. Each control has a symbol for its job and a second cue for its state. The hourglass makes a cooldown readable even if two colors look alike.
+
+| Floor control | What it means |
+| --- | --- |
+| Lit symbol | Ready |
+| Moving lights | Active |
+| Grey hourglass | Cooling down |
+
+## 2026-12-20 · The Night Shift · 2.55.60 build 478 (Codex)
+
+### Recognizing a switch by its surroundings
+
+A familiar object can tell the player what a switch does. The IT switch raises a little version of the server rack already standing against the wall. Both share the same model, paint and light response. The switch still needs its own clear signal for when it can be used again.
+
+| Playtest | What to look for |
+| --- | --- |
+| Fresh Start | Floor switches follow the tiles. Artie leans into turns. |
+| Six-Weapon Rush | The surge switch raises a miniature of the server rack beside it. |

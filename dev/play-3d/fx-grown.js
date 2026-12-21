@@ -1,7 +1,7 @@
 // Repaint only unused cells of the original atlas. The bottom right cell
 // holds four smaller prints (16..19). All marks share the weapon sprite draw.
 window.createGrownFX=function(room,hero,effects,c,sprite) {
-  const drop=0,stain=2,page=4,stamp=7,seal=11,pulse=12,receipt=13,coin=14;
+  const drop=0,stain=2,page=4,stamp=7,seal=11,pulse=12;
   const corner=16,speck=17,cut=18,shine=19;
   const ink='#3a4258',slate='#526078',cream='#fff0cf',fold='#d3b78d',
     teal='#3e7775',sage='#83a89a',brown='#874c3b',red='#c45c4b',tau=2*Math.PI;
@@ -85,22 +85,6 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
     c.fillStyle=red;c.font='1000 98px Arial';c.textAlign='center';c.fillText('NO.',0,35,188);
     grain(650);
   });
-  print(receipt,()=>{
-    poly(cream,ink,12,-68,-102,-45,-92,-20,-104,5,-92,28,-102,60,-94,
-      60,19,81,94,55,106,32,96,6,106,-18,95,-49,104,-68,24);
-    rect(-51,-71,92,19,teal);
-    for(let j=0;j<3;j++){rect(-49,-37+j*19,47,8,slate);rect(15,-37+j*19,26,8,ink);}
-    poly(fold,null,0,-62,21,55,15,60,37,-58,49);
-    for(let j=0;j<9;j++)rect(-40+j*11,55,4+j%4,26,ink);
-  });
-  print(coin,()=>{
-    oval(0,9,105,97,brown,ink,10);
-    for(let i=-80;i<=80;i+=16)rect(i,Math.sqrt(10000-i*i)-14,6,17,fold);
-    oval(0,-8,104,97,'#f2d7a1',ink,9);
-    oval(0,-8,82,77,fold,brown,7);
-    c.fillStyle=brown;c.font='bold 103px Arial';c.textAlign='center';c.fillText('25',0,27,119);
-    c.beginPath();c.arc(0,-6,91,3.55,4.94);c.strokeStyle=cream;c.lineWidth=15;c.stroke();
-  });
   print(corner,()=>poly(cream,slate,8,-97,-94,96,-73,52,-30,53,2,12,6,-12,58,-68,98));
   print(speck,()=>{oval(0,0,73,85,ink);oval(76,-75,19,16,ink);});
   print(cut,()=>poly(ink,null,0,-111,26,29,-26,114,-23,13,14));
@@ -111,12 +95,12 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
   // the hit (ink, paper, Bill's PAID stamp) carries the moment. Tune here.
   const Q={stain:.5,stainAlpha:.56,stainLife:1.15,pages:1,page:.3,flap:.12,pageAlpha:.92,
     seal:.62,sealAlpha:.5,cut:.4,cutAlpha:.55,
-    bit:.8,bitAlpha:.95,bits:3,receipt:.25,coin:.21,bounce:.26,shine:.6};
+    bit:.8,bitAlpha:.95,bits:3};
   const stepT=t=>Math.floor(t*12)/12;
   const marks=Array.from({length:48},()=>({id:0,x:0,z:0,r:0,end:0,start:0}));
   const bits=Array.from({length:320},()=>({id:0,x:0,z:0,vx:0,vz:0,start:-1,angle:0}));
   let calm=false;
-  let time=0,mark=0,bit=0,gems=[];
+  let time=0,mark=0,bit=0;
   function leave(id,x,z,r,life) {
     const m=marks[mark++%marks.length];
     m.id=id;m.x=x;m.z=z;m.r=r;m.end=time+life;m.start=time;
@@ -134,7 +118,7 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
     if(kind!=='coffee'&&kind!=='cell'&&kind!=='no')return false;
     if(kind==='coffee'){
       leave(stain,x,z,Q.stain,Q.stainLife);
-      if(!calm)leave(shine,x,z,.59,.115);
+      if(!calm&&!room.crossfire)leave(shine,x,z,.59,.115);
     }
     if(kind==='cell')leave(cut,x,z,Q.cut,.2);
     if(calm)return true;
@@ -161,35 +145,33 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
   function drawBits() {
     for(let i=0;i<bits.length;i++){
       const b=bits[i],t=b.id===drop?time-b.start:stepT(time-b.start);
-      if(t>=.42)continue;
+      if(t>=.42||(room.crossfire&&(i%2||t>.27)))continue;
       const size=(b.id===corner?.23:b.id===drop?.24:.14)*Q.bit*(1-t);
       if(b.id===drop){room.combatLight.light(5,b.x+t*b.vx,.76+t*(2.3-9*t),b.z+t*b.vz,size,size,0,t,.87*(1-t*2));continue;}
       sprite(b.id,b.x+t*b.vx,.76+t*(2.3-9*t),b.z+t*b.vz,size,b.angle+7*t,
         Q.bitAlpha*Math.min(1,4*(.42-t)),false,size*(t?1:.65));
     }
   }
-  function drawLoot() {
-    const {jump,flash}=OFFICE.mix;
-    for(let i=0;i<gems.length;i++){
-      const g=gems[i];
-      // XP stays a real 3D gem (Dec 15, Rami: "the gems just feel better to collect").
-      // Receipts read too much like the spreadsheet villains, so only coins are paper-drawn.
-      if(g.age<0||!g.coin)continue;
-      const t=stepT(g.age);
-      if(g.fxStep!==t||g.age<g.fxAge){
-        g.fxStep=t;g.fxX=g.x;g.fxZ=g.z;
-      }
-      g.fxAge=g.age;
-      const phase=t*4+i,bounce=Math.sin(Math.PI*Math.min(1,t/jump));
-      const y=(g.lift||0)+.16+.02*Math.sin(phase)+bounce*Q.bounce,size=(g.coin?Q.coin:Q.receipt)*(1+.3*bounce);
-      const tilt=g.coin?.67+.26*Math.cos(phase):1;
-      sprite(g.coin?coin:receipt,g.fxX,y,g.fxZ,size,.14*Math.sin(phase),1,false,
-        size*tilt*(t===.25?.83:1));
-      if(t<flash || (g.coin&&Math.sin(phase)>.95))
-        sprite(shine,g.fxX-.04,y+.04,g.fxZ,(t<flash?.16:.09)*Q.shine,.6,.8,false,.035);
+  // Launch the printed sheet from the desk stack, retaining the atlas
+  // version as a fallback when the painted office kit is disabled.
+  const T=THREE,pose=new T.Object3D();
+  let pages=null;
+  function paperwork(){
+    if(pages){pages.count=0;pages.visible=false;}
+    const kit=room.looseKit;
+    if(!kit)return false;
+    if(!pages){
+      const mat=new T.MeshToonMaterial({map:kit.map,gradientMap:room.toonSteps,side:T.DoubleSide});
+      room.patchCleanFinish(mat,{key:'loose-office'});
+      pages=new T.InstancedMesh(kit.parts.form,mat,OFFICE.projectileCap);
+      pages.name='Flying forms';pages.frustumCulled=false;
+      pages.instanceMatrix.setUsage(T.DynamicDrawUsage);room.scene.add(pages);
     }
+    pages.geometry=kit.parts.form;pages.material.map=kit.map;pages.count=0;
+    return true;
   }
   function drawShots(shots) {
+    const printed=paperwork();
     for(let i=0;i<shots.length;i++){
       const p=shots[i],t=p.age;
       if(p.kind!=='coffee'&&p.kind!=='cell')continue;
@@ -197,7 +179,14 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
         const flap=Math.sin(12*t+i*2.4),size=Q.page*(hero.pivotTable?1.35:1)*(t?1:.8),half=(Q.pages-1)>>1;
         if(!calm&&hero.pivotTable){
           const r=hero.sheetRadius/OFFICE.pixels;
-          room.combatLight.light(4,p.x+p.dz*.13*r,.78,p.z-p.dx*.13*r,.61,.21,Math.atan2((-p.dz-p.dx)*.643,-p.dz+p.dx),t,.86,false,2);
+          room.combatLight.light(4,p.x+p.dz*.13*r,.78,p.z-p.dx*.13*r,.61,.21,Math.atan2((-p.dz-p.dx)*Math.sin(OFFICE.view.elevation*Math.PI/180),-p.dz+p.dx),t,.86,false,2);
+        }
+        if(printed&&pages.count<pages.instanceMatrix.count){
+          pose.position.set(p.x,.8+(calm?0:.04*flap),p.z);
+          pose.rotation.set(calm?0:.31*flap,Math.atan2(p.dx,p.dz),calm?0:.24*Math.cos(t*14+i),'YXZ');
+          pose.scale.setScalar(size*3.8);pose.updateMatrix();
+          pages.setMatrixAt(pages.count++,pose.matrix);
+          continue;
         }
         for(let j=-half;j<=half;j++){
           const offset=j*(.079+.032*flap);
@@ -206,10 +195,14 @@ window.createGrownFX=function(room,hero,effects,c,sprite) {
         }
       }else room.combatLight.coffee(p,hero,calm);
     }
+    if(printed){
+      pages.visible=pages.count>0;
+      if(pages.visible)pages.instanceMatrix.needsUpdate=true;
+    }
   }
-  room.grownFX={fragment,loot(list){gems=list;}};
+  room.grownFX={fragment};
   return {fire,hit,tick(dt){time+=dt;},draw(shots){
     calm=document.body.classList.contains('calm');
-    drawMarks();drawLoot();drawShots(shots);if(!calm)drawBits();
+    drawMarks();drawShots(shots);if(!calm)drawBits();
   }};
 };

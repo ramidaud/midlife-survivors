@@ -165,7 +165,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     nextPrint[kind]=time+.065;
     const p=contacts[printAt++%contacts.length];
     p.id=prints[kind];p.x=x;p.z=z;p.end=time+.19;
-    p.a=p.id===SKID?Math.atan2((dx-dz)*.643,dx+dz):0;
+    p.a=p.id===SKID?Math.atan2((dx-dz)*Math.sin(OFFICE.view.elevation*Math.PI/180),dx+dz):0;
   }
   function reset(){
     for(const p of contacts)p.end=0;
@@ -357,7 +357,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   }
   // Reuse the Holiday Party chair's geometry and finish. One instanced draw
   // for a full volley. Keep the painted fallback while a tier is loading.
-  let rolling=null;
+  let rolling=null,lunch=null;
   const pose=new T.Object3D();
   function swivel(calm){
     if(rolling)rolling.visible=false;
@@ -386,15 +386,31 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   function draw(){
     mesh.count=0;
     const {light}=room.combatLight;
+    const kit=room.looseKit;
+    if(lunch){lunch.count=0;lunch.visible=false;}
     for (const o of bowls) {
       if (!o.on) continue;
       const f=Math.min(1,o.age*6), fade=Math.min(1,(o.life-o.age)*2);
       sprite(SAUCE,o.x,.03,o.z,2.08*h.casRadius/px,o.age*.3,.9*fade,true);
       if(h.potluck)light(9,o.x,.044,o.z,2.16*h.casRadius/px,2.16*h.casRadius/px,0,o.age,.76*fade,true);
-      sprite(BOWL,o.x,.32,o.z,.62*f,0,fade);
+      if(kit?.props?.top_lunch){
+        if(!lunch){
+          const mat=new T.MeshToonMaterial({map:kit.map,gradientMap:room.toonSteps,side:T.DoubleSide});
+          room.patchCleanFinish(mat,{key:'loose-office'});
+          lunch=new T.InstancedMesh(kit.props.top_lunch,mat,bowls.length);
+          lunch.frustumCulled=false;lunch.name='Working lunch';lunch.count=0;
+          lunch.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(lunch);
+        }
+        lunch.geometry=kit.props.top_lunch;lunch.material.map=kit.map;
+        pose.position.set(o.x,.048,o.z);
+        pose.rotation.set(0,o.x+o.z,0);
+        pose.scale.setScalar(1.68*Math.min(f,fade));pose.updateMatrix();
+        lunch.setMatrixAt(lunch.count++,pose.matrix);
+      }else sprite(BOWL,o.x,.32,o.z,.62*f,0,fade);
       const s=(time*1.3+o.x)%1;
       sprite(STEAM,o.x+.08*Math.sin(time*3+o.z),.6+s*.5,o.z,.3+s*.25,0,(1-s)*.7*fade);
     }
+    if(lunch?.count){lunch.visible=true;lunch.instanceMatrix.needsUpdate=true;}
     if(h.ooo){
       const d=2.16*h.oooRadius*(mods.ooo===1?1.46:1)/px;
       light(8,h.x,.04,h.z,d,d,0,time,.83,true);
@@ -434,14 +450,14 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       const edge=b.id===FROST?7:b.id===BUBBLE?1:9;
       const span=b.r*2.16;
       light(edge,b.x,.076,b.z,span,span,0,t,1-t*t,true);
-      if(!calm)light(edge,b.x,.13,b.z,d,d,0,t,.77*(1-t),true);
+      if(!calm&&!room.crossfire)light(edge,b.x,.13,b.z,d,d,0,t,.77*(1-t),true);
     }
     for (const b of bills) {
       if (b.dying||!(b.hold>0&&b.holdBorn===b.born)) continue;
       if (b.holdKind==='frost') light(6,b.x,.52*b.size,b.z,.75*b.size,.94*b.size,0,0,.41*Math.min(1,b.hold*3));
     }
     if(!calm)for(const p of contacts){
-      if(p.end<=time)continue;
+      if(p.end<=time||room.crossfire&&(p.x-h.x)**2+(p.z-h.z)**2<1.1)continue;
       const f=(p.end-time)/.19;
       const type=p.id===FLAKE?7:p.id===BUBBLE?6:p.id===AWAY?8:p.id===ZAP?3:5;
       light(type,p.x,.82+.23*(1-f),p.z,.66,.53,p.a,1-f,.86*f);

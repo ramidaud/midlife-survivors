@@ -1,6 +1,6 @@
 // Fold-out equipment shares the existing toon and emissive batches. X is
 // screen right, V faces the camera. Components hinge around the central spine.
-function createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put}){
+function createStaffArt({trim,room,hero,bills,prefs,near,book,chip,bright,put}){
   const p=room.personality,S=Math.SQRT1_2,navy=0x232641,cream=0xffedc7,gold=0xffb64e,red=0xff6647;
   const {cos,sin,PI}=Math;
   function mount(q,ultimate=false){
@@ -8,12 +8,23 @@ function createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put}){
     const swing=prefs.motion?1:Math.min(1,a*4,(1-a)*5),open=Math.sin(swing*1.57);
     const u=ultimate?-.96:q.slot*(.62+.36*open),v=ultimate?-.18:q.slot?.18:1.04;
     const x=hero.x+(u-v)*S,z=hero.z+(u+v)*S,y=ultimate?1.68:q.slot?1.35+.13*open:.81;
-    const k=(ultimate?1.44:1)*(room.phone?.81:1)*(.26+.74*open),ink=q.ink,rim=q.mode===2?gold:cream;
+    const k=(ultimate?1.08:.84)*(room.phone?.81:1)*(.26+.74*open),ink=q.ink,rim=q.mode===2?gold:cream;
     function part(u,h,v,w,d,l,c,roll=0,lit=false){
       put(lit?bright:book,x+(u-v)*S*k,y+h*k,z+(u+v)*S*k,w*k,d*k,l*k,c,0,-PI/4,roll);
     }
+    function sculpt(m,u,h,v,w,d,l,c,r=0){
+      put(m,x+(u-v)*S*k,y+h*k,z+(u+v)*S*k,w*k,d*k,l*k,c,0,-PI/4,r);
+    }
     const glow=(u,h,v,w,d,l,color=ink,r=0)=>part(u,h,v,w,d,l,color,r,true);
     const tilt=(1-open)*1.35;
+    // Share the launch model with the physical items in the office.
+    const prop={chair:'chair',coffee:'cream',replyAll:'form',spreadsheet:'form',
+      casserole:'top_lunch',sticky:'paper_drift'}[q.key];
+    if(prop){
+      const s=k*(prop==='cream'?3.5:prop==='chair'?.68:prop==='form'?1.88:1.36);
+      const h=prop==='top_lunch'?y-.12*s:y;
+      if(trim.model(prop,x,h,z,s,prop==='form'?.75:0,-.74+tilt*.36,.09*tilt))return;
+    }
     if(ultimate)for(const j of [-1,1]){
       const r=j*(.1+.56*open);
       part(.49*j*open,.02,-.25,.22,.73,.15,navy,r);
@@ -21,23 +32,23 @@ function createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put}){
     }
     switch(q.key){
       case 'chair':
-        part(0,.07,-.19,.53,.58,.15,navy);
-        part(0,.09,-.1,.43,.43,.09,ink);
-        part(0,-.14,0,.6,.13,.55,navy);
-        part(0,-.24,0,.095,.25,.09,rim);
+        sculpt(trim.dome,0,.08,-.19,.56,.62,.19,navy);
+        sculpt(trim.dome,0,.09,-.14,.49,.51,.16,ink);
+        sculpt(trim.rim,0,-.14,0,.6,.13,.55,navy);
+        sculpt(trim.rim,0,-.24,0,.095,.25,.09,rim);
         part(0,-.36,0,.59,.07,.09,navy);
         for(const j of [-1,1]){
           part(.31*j,-.02,0,.082,.14,.42,gold,tilt*j);
-          glow(.23*j,-.42,0,.13,.13,.14);
+          sculpt(trim.dome,.23*j,-.42,0,.13,.13,.14,navy);
         }break;
       case 'coffee':
-        part(0,0,0,.55,.56,.38,navy);part(0,-.03,.05,.48,.48,.39,cream);
-        part(0,.26,0,.62,.106,.46,navy);glow(0,.17,.251,.5,.061,.04);
-        part(0,-.08,.26,.176,.194,.05,0xb15c36,.64);
-        for(const j of [-1,1]){
-          part(j*.34*open,0,0,.12,.41,.22,navy,j*tilt);
-          glow(j*.34*open,.04,.123,.07,.24,.04);
-        }break;
+        sculpt(trim.rim,0,0,0,.54,.57,.54,cream);
+        sculpt(trim.rim,0,.23,0,.6,.11,.6,navy);
+        sculpt(trim.rim,0,.29,0,.51,.04,.51,0x6b341c);
+        sculpt(trim.rim,0,-.055,0,.57,.27,.57,0x20837e);
+        sculpt(trim.dome,0,-.05,.282,.14,.2,.072,gold,-.55);
+        for(const j of [-1,1])sculpt(trim.dome,j*.085,.36+.19*open,.06,.065,.19*open,.07,cream,.38*j);
+        break;
       case 'replyAll':
         for(let i=-1;i<=1;i++){
           const r=-i*open*.38;
@@ -55,22 +66,26 @@ function createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put}){
         }
         part(0,0,.09,.26,.26,.09,navy,.78);glow(0,0,.15,.17,.17,.06,ink,.78);break;
       case 'casserole':
-        part(0,-.10,0,.71,.32,.54,navy);part(0,-.085,0,.67,.22,.57,ink);
-        part(0,.019,0,.83,.065,.59,cream);
-        part(0,.116+.24*open,0,.76,.095,.56,navy,.14*open);
-        part(0,.19+.24*open,0,.2,.09,.12,ink);
-        for(let j=-1;j<=1;j++)glow(j*.187,.12,0,.105,.23*open+.01,.11,j?gold:ink,.32*j);
+        sculpt(trim.rim,0,-.11,0,.78,.31,.51,ink);
+        sculpt(trim.rim,0,.01,0,.83,.074,.56,cream);
+        sculpt(trim.dome,0,.09+.19*open,0,.82,.22,.54,navy);
+        sculpt(trim.rim,0,.23+.19*open,0,.18,.08,.12,gold);
+        for(let j=-1;j<=1;j++)sculpt(trim.dome,j*.18,.105,0,.104,.21*open+.01,.11,j?gold:ink,.32*j);
         break;
       case 'dadJoke':case 'podcast':
-        part(0,-.11,0,.15,.56,.16,navy,.24);
-        part(-.06,.17,0,.38,.33,.29,navy,.24);
-        for(let j=-1;j<=1;j++)glow(-.06,j*.075+.18,.16,.29,.029,.04,ink,.24);
+        sculpt(trim.rim,.026,-.12,0,.158,.55,.158,navy,.24);
+        sculpt(trim.dome,-.06,.17,0,.38,.43,.38,0x405373);
+        sculpt(trim.rim,-.06,.17,0,.4,.063,.4,ink,.24);
+        sculpt(trim.rim,.074,-.33,0,.17,.062,.17,gold,.24);
         for(const j of [-1,1])glow(j*.355*open,.17,0,.066,.25,.07,rim,-j*.5);break;
       case 'phones':
-        part(0,.27,0,.62,.09,.15,navy);
+        for(let i=0;i<8;i++){
+          const a=PI*i/7;
+          sculpt(trim.dome,.31*cos(a),.37*sin(a),0,.1,.196,.15,navy,a);
+        }
         for(const j of [-1,1]){
-          part(j*.31,.08,0,.09,.41,.12,navy);
-          part(j*.31,-.068,0,.19,.32,.26,ink,tilt*j);
+          sculpt(trim.dome,j*.31,-.068,0,.23,.36,.3,navy,tilt*j);
+          sculpt(trim.dome,j*.33,-.068,.06,.206,.315,.26,ink,tilt*j);
         }break;
       case 'remote':case 'spreadsheet':case 'sticky':case 'ooo':case 'wordNo':{
         const wide=q.key==='remote'?.34:.67;
@@ -97,16 +112,6 @@ function createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put}){
     for(const b of bills){
       if(b.dying||b.elite||b.lead||b.isBoss||!near(b))continue;
       const {x,z}=b,y=b.size*OFFICE.body.bill;
-      if(b.role==='chief'){
-        put(book,x,y,z,.68,.12,.46,navy,0,-PI/4);
-        put(book,x,y+.102,z,.45,.17,.32,0x824635,0,-PI/4);
-        put(bright,x,y+.068,z,.478,.052,.34,gold,0,-PI/4);
-      }
-      if(b.role==='clerk'){
-        const lean=prefs.motion?0:b.order>p.clock?b.flank*.32:.09*sin(9*p.clock+b.x);
-        put(book,x,y+.035,z,.45,.097,.34,0x126973,0,-PI/4,lean);
-        put(book,x-.099,y,z+.099,.48,.038,.33,0x58c8be,0,-PI/4,lean);
-      }
       if(b.flee>p.clock||b.flag>p.clock||b.order>p.clock){
         const h=y+(b.role==='chief'?.55:.33),ink=b.flee>p.clock?cream:red;
         put(bright,x,h,z,.067,.189,.067,ink,.15);
@@ -115,7 +120,9 @@ function createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put}){
     }
     const special=room.specials?.current;
     if(special)mount(special,true);
-    for(const q of p.bits)if(!special||q.slot===1&&q.key!==special.key)mount(q);
+    // One silhouette at a time. Leave a clear view of the hero during
+    // volleys. Real projectiles and the toolbar still signal every shot.
+    else if(p.bits.length===1&&!room.crossfire&&p.bits[0].slot)mount(p.bits[0]);
   }
   return {draw};
 }

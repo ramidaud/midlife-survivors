@@ -2531,6 +2531,37 @@ window.createOffice = function(stage, quality, rush) {
           addProceduralProp(batch, p, m);
         }
         }
+        // Tiny scenes in the prop's local frame, on the same merge range
+        // as the host. Never give a cable or a dropped page a collision body.
+        function detail(key,u,v,yaw,scale){
+          const model=painted.nodes.get(key);
+          if(!model)return;
+          const at=m.clone().multiply(transform(u,.012,v,yaw,scale));
+          batch.addObject(model,at,{painted:true,walkthrough:true});
+        }
+        if(p.key==='server_rack' && Math.round((p.x+.4)/2.4)%3===2){
+          detail('walk_cables',-.13,.57,.06,1.23);
+          detail('tower_pc',-.56,.17,-.32,1.15);
+        }
+        if(p.key==='table_round'){
+          // A missed birthday in the break room, unclaimed belongings in reception.
+          if(c.id==='breakroom'){
+            detail('cake_slice',.56,.25,-.68,1.12);
+            detail('paper_drift',.67,.58,.38,1);
+          }else if(c.id==='lobby')detail('lost_found',-.55,.14,.36,.91);
+        }
+        if(p.key==='water_cooler'&&c.id==='conference'){
+          detail('paper_drift',-.29,.55,.23,1.36);
+          detail('top_family',.36,.39,-.35,1.16);
+        }
+        if(p.key==='printer'&&c.id==='bullpen'){
+          detail('top_paperwork',-.39,.59,.28,1.05);
+          detail('paper_drift',-.04,.87,-.44,1.4);
+        }
+        if(p.key==='exec_credenza'&&c.id==='executive'){
+          detail('decor_clubs',-.6,.5,.45,1.03);
+          detail('top_paperwork',-.21,.53,-.21,1);
+        }
         finishProp();
         if(reception){
           const old=batch.finalize().group;
@@ -2786,7 +2817,20 @@ function officeLooseKit(T,nodes){
     form:piece(stack,(x,y,z)=>y>.321&&Math.abs(x)<.122&&Math.abs(z)<.151,0,.332,0)
   };
   if(Object.values(parts).some(g=>!g))return null;
-  return {parts,map:chair.material.map};
+  // Dynamic props borrow the same atlas as the desks. Keep the optional
+  // pieces separate from the wreckage pool and its required meshes.
+  const props={...parts};
+  for(const id of ['files','top_paperwork','top_lunch','cake_slice','lost_found','tower_pc','paper_drift',
+    'roadmap_whiteboard','walk_cables','top_tidy']){
+    const node=nodes.get(id);
+    if(node&&node.material.map===chair.material.map)props[id]=node.geometry;
+  }
+  const maps={};
+  for(const id of ['server_rack','award_trophy']){
+    const node=nodes.get(id);
+    if(node){props[id]=node.geometry;maps[id]=node.material.map;}
+  }
+  return {parts,props,maps,map:chair.material.map};
 }
 
 // Loose meeting furniture carries its own momentum. It can slide past Artie,

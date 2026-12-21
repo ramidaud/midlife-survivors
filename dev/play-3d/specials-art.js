@@ -1,6 +1,6 @@
 // Use the established instanced office batches even for the big attacks.
 // Floor cues stay below the crowd. Safety markings draw over this layer.
-function createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs}){
+function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs}){
   const s=room.specials,tag=document.querySelector('#ultimate');
   const {sin,cos,PI}=Math,tau=2*PI,S=Math.SQRT1_2;
   const navy=0x1d2541,gold=0xf5bc59,cream=0xffedcc;
@@ -37,13 +37,19 @@ function createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs}){
     }
     if(selected)ring(p,.74,ink,.14);
     if(active)ring(p,prefs.motion?4.35:.57+3.78*Math.min(1,age/.54),ink,.135);
-    part(0,.058,0,1.04,.092,.88,navy);
-    for(const j of [-1,1]){
-      part(.46*j,.12,0,.09,.08,.84,ink);
-      part(0,.12,j*.38,.94,.07,.052,gold);
-      part(.41*j,.16,.28,.065,.035,.041,cream,true);
-    }
+    trim.pad(p,p.label==='Seal vault'?6:p.id,ink,active,p.ready<=s.time,selected,t);
+    if(!active)return;
+    // Hardware emerges from beneath the pedal. Keep the machinery
+    // stationary during reduced motion and preserve the radius cue.
+    const up=prefs.motion?.74:Math.max(0,Math.min(1,age*5,(1.42-age)*4));
     if(p.id===0){
+      if(trim.model('server_rack',p.x,.16-1.32*(1-up),p.z,.55,0,0)){
+        if(up>.15)for(let i=0;i<3;i++){
+          put(trim.dome,p.x+.126,.28+1.32*(up-1)+i*.162,p.z+.219,
+            .057,.046,.036,i===Math.floor(t*6)%3?cream:ink);
+        }
+        return;
+      }
       // A rack rises from the grate. LED banks ripple down its face.
       for(let i=0;i<4;i++){
         const h=.176+i*(.075+.15*lift);
@@ -52,21 +58,26 @@ function createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs}){
         part(.21,h,.28,.072,.038,.04,sin(t*4+i)>0?cream:ink,true);
       }
     }else if(p.id===1){
-      part(0,.15,0,.71,.11,.54,cream);
-      part(0,.23,0,.41,.09,.41,ink,true,PI/4);
+      if(!trim.model('top_paperwork',p.x,.158-.43*(1-up),p.z,1.27,0,.18)){
+        part(0,.15,0,.71,.11,.54,cream);
+        part(0,.23,0,.41,.09,.41,ink,true,PI/4);
+      }
       for(let i=0;i<6;i++){
         const a=i*PI/3+t*.6;
         put(chip,p.x+.32*cos(a),.28+lift*.43,p.z+.32*sin(a),.087,.09,.087,ink);
       }
     }else if(p.id===2){
       for(let i=-3;i<=3;i++)part(.106*i,.173,0,.065,.085,.49,i%2?cream:ink);
-      part(0,.236,-.18,.47,.023,.285,cream);
+      if(!trim.model('form',p.x,.221+.17*up,p.z,1.85,1.1,0))
+        part(0,.236,-.18,.47,.023,.285,cream);
       for(let i=0;i<6;i++)part((i-2.5)*.081,.219,.15,.05,.02,.12+.22*(.5+.5*sin(t*4+i)),ink);
     }else{
       if(active&&p.x>45&&!prefs.motion)blinds(age);
       for(let i=-2;i<=2;i++)part(0,.155+lift*(i+3)*.23,i*.116,.77,.079,.093,i%2?gold:0x91443a);
-      part(0,.21+lift*.82,0,.27,.06,.27,ink,true,PI/4);
-      part(0,.243+lift*.82,0,.138,.018,.138,navy,false,PI/4);
+      if(!trim.model('award_trophy',p.x,.2+lift*.82,p.z,1.52,0,-PI/4)){
+        part(0,.21+lift*.82,0,.27,.06,.27,ink,true,PI/4);
+        part(0,.243+lift*.82,0,.138,.018,.138,navy,false,PI/4);
+      }
       if(active&&!prefs.motion&&age>.54){
         const f=(age-.54)/.88;
         for(let i=0;i<12;i++){
@@ -83,13 +94,7 @@ function createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs}){
     ring(b,.68,0x66d8ff,.12);
     for(const g of squad.guards){
       if(!room.incidents.guarding(g))continue;
-      const a=Math.atan2(hero.x-g.x,hero.z-g.z),x=g.px+.24*sin(a),z=g.pz+.24*cos(a);
-      put(book,x,.52,z,.73,.81,.096,navy,0,a);
-      put(bright,x+.064*sin(a),.5,z+.064*cos(a),.596,.64,.038,0x28788a,0,a);
-      for(const j of [-1,1]){
-        put(bright,x+.09*sin(a),.51+j*.28,z+.09*cos(a),.62,.049,.05,0x7dffff,0,a);
-        put(bright,x+j*.09*cos(a)+.09*sin(a),.53,z-j*.09*sin(a)+.09*cos(a),.068,.27,.05,cream,0,a);
-      }
+      trim.shield(g,Math.atan2(hero.x-g.x,hero.z-g.z),0x64ffcf,true);
     }
   }
   function attack(q){
@@ -108,14 +113,28 @@ function createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs}){
       for(const j of [-1,1])ray(a,ink,5.45,j*(key==='coffee'?.19:.57));
       for(let i=0;i<n;i++){
         const u=(r+i/n)%1,d=5.45*u,v=.31*sin(12*u+8*t),h=.49+.21*cos(12*u+8*t);
-        put(key==='coffee'?chip:book,x+d*cos(a)-v*sin(a),h,z+d*sin(a)+v*cos(a),
-          .16*k,.125*k,.11*k,i%2?ink:cream,t*8,-a,i);
+        const px=x+d*cos(a)-v*sin(a),pz=z+d*sin(a)+v*cos(a);
+        if(key==='coffee'){
+          put(trim.dome,px,h,pz,.28*k,.115*k,.11*k,i%3?0xcf6025:cream,0,-a);
+          put(trim.dome,px+.031*cos(a),h+.048*k,pz+.031*sin(a),.12*k,.038*k,.045*k,ink,0,-a);
+        }else if(rewind){
+          for(const j of [-1,1])put(bright,px,h+.055*j,pz,.16*k,.047*k,.055*k,ink,0,-a,j*.74);
+        }else if(key==='sticky'){
+          put(book,px,h,pz,.196*k,.182*k,.018*k,0xffce58,t*4,-PI/4,.25);
+          put(bright,px,h+.06,pz,.205*k,.043*k,.039*k,cream,t*4,-PI/4,.25);
+        }else{
+          put(trim.rim,px,h,pz,.219*k,.045*k,.219*k,ink,PI/2,-PI/4);
+          put(bright,px-.025,h,pz+.025,.158*k,.043*k,.035*k,cream,0,-PI/4);
+        }
       }
     }else if(key==='replyAll'){
       for(const p of q.spots){
         ring(p,.64*f,ink);
-        put(book,p.x,1.03+t*.83,p.z,.46*k,.31*k,.07*k,cream,0,-PI/4);
-        put(bright,p.x-.04,1.03+t*.83,p.z+.04,.16*k,.16*k,.04*k,ink,0,-PI/4,.78);
+        const y=1.03+t*.83;
+        put(book,p.x,y,p.z,.56*k,.39*k,.07*k,navy,0,-PI/4);
+        put(bright,p.x-.04,y,p.z+.04,.51*k,.33*k,.048*k,cream,0,-PI/4);
+        for(const j of [-1,1])put(book,p.x-.071+j*.087*k,y+.047*k,p.z+.071+j*.087*k,.31*k,.037*k,.034*k,0x285060,0,-PI/4,j*.49);
+        put(trim.dome,p.x-.097,y-.029*k,p.z+.097,.115*k,.115*k,.054*k,0xc84137,0,-PI/4);
       }
     }else if(key==='casserole'){
       for(const p of q.spots){

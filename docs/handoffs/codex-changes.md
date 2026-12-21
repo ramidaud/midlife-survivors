@@ -1424,3 +1424,21 @@ All 32 suites passed. Standard cleared 4/4 with one perfect dodge and 14.8s left
 See [the four-day Claude handoff](3D-Office-Dec-17-20-2026.md) for the release map and both playtests. Local codex/clear-sight includes 5174aa20. Last confirmed publication was 179dac23. No push or studio changes.
 
 Ran 32 suites. Desktop and portrait Chrome verified movement, the Wellness cutaway, the first boss's actual direction, the stronger marker and six equipped evolutions. Representative median simulation times were 0.4 ms for Fresh Start and 0.7 ms for the rush. Draw calls were 51 and 71 on desktop and 50 and 62 on the phone profile. These samples do not measure physical iPhone performance.
+
+## 2026-12-20 · Office Hardware · 2.55.59 build 477 (Codex)
+
+The status in the Dec 17–20 handoff has advanced. PR #213 published The Great Escape and Clear Sight together at 86be345c. Fresh and rush links loaded the deployed 476 files with sound and the expected starter and six-weapon kits. The homepage still opens the 2D game.
+
+Local codex/office-finishes holds the 477 art pass. Compare dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=477 with the same URL plus &soundcheck=personality&set=auto&rush=1. Press E at the lightning medallion. office-trim.js adds the shared geometry and control atlas. Public build 476 does not include this art. No studio files changed.
+
+Desktop and portrait Chrome checks covered ordinary movement, boss charge alignment and rush starts. Sampled medians in the rush were 74 and 63 draw calls with about 0.6 ms of simulation work. The touch-sized test completed after forced context loss. Physical Safari stability remains unverified.
+
+## 2026-12-20 · The Night Shift · 2.55.60 build 478 (Codex)
+
+See the [updated four-day Claude handoff](3D-Office-Dec-17-20-2026.md) for the release map, both build 478 playtests, screenshots and device checks. PR #213 published 475 and 476 together at `86be345c`. Review `7e01f996` and `e7ac6f33` together. All 32 checks passed. The touch-sized Chrome rush recovered in HR and finished with 18.6 seconds left using Follow signs. A physical iPhone run is still pending.
+
+[PR #214](https://github.com/ramidaud/midlife-survivors/pull/214) packages both 477 and 478. Test [Fresh Start](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=478) and [Six-Weapon Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&rush=1&v=478) on a physical iPhone after deployment. The 2D homepage retains its original game. Only shared release metadata changed outside dev/play-3d and docs. No studio changes.
+
+The officeLooseKit in office.js borrows both existing paint atlases. office-trim.js batches dynamic props by model. Keep the atlas contract in tools/check-office-paint.cjs in sync when re-exporting the kits. Reduced motion bypasses the new acting layer in heroes.js. No save migration or audio changes.
+
+Try dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=478 and add &soundcheck=personality&set=auto&rush=1 for the six-weapon rehearsal. Choose Standard and activate Surge rack. Look for the matching server model, labelled floor switches and breakable painted boards. In a sampled Chrome run median draws were 82 on High and 73 on Phone. These figures describe the sampled scene. Check device thermals, memory and tab stability on physical Safari before drawing conclusions about iPhone performance.

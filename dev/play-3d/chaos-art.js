@@ -19,11 +19,20 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.39}));
   const tide=batch(new T.RingGeometry(.975,1,36).rotateX(-pi/2),84,
     new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.82}));
+  room.patchCleanFinish(lit,{key:'hardware',rim:true});
+  const contacts=officeContactShadows(T,group);
+  function shade(x,z,w,d){
+    if(contacts.count>=contacts.instanceMatrix.count)return;
+    pose.position.set(x,.023,z);pose.scale.set(w,d,1);
+    pose.rotation.set(-pi/2,0,0);pose.updateMatrix();
+    contacts.setMatrixAt(contacts.count++,pose.matrix);
+  }
+  const trim=createOfficeTrim({room,batch,put,lit,prefs,shade});
   function put(m,x,y,z,w,h,d,ink,rx=0,ry=0,rz=0){
     if(m.count>=m.instanceMatrix.count)return;
-    pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.set(rx,ry,rz);pose.updateMatrix();
+    pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.set(rx,ry,rz,m===trim.rim||m===trim.dome||m.userData.workshop?'YXZ':'XYZ');pose.updateMatrix();
     color.setHex(ink);
-    if(m===book)color.convertSRGBToLinear();
+    if(m===book||m===trim.rim||m===trim.dome||m.userData.workshop)color.convertSRGBToLinear();
     m.setColorAt(m.count,color);m.setMatrixAt(m.count++,pose.matrix);
   }
   const button=document.querySelector('#operate'),card=document.querySelector('#assignment'),toast=document.querySelector('#fusion');
@@ -39,26 +48,17 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       if(p.p.trip)ring(p,.94,red);
       return;
     }
-    const ink=!ready&&!on?0x738494:fan?gold:blue;
-    put(book,x,.045,z,1.04,.085,1.04,navy);
-    for(const s of [-1,1]){
-      put(book,x+.46*s,.1,z,.065,.05,.99,ink);
-      put(book,x,.1,z+.46*s,.9,.05,.065,ink);
-    }
-    if(fan){
-      for(let i=0;i<6;i++){
-        const a=i*tau/6+t*(on?9:ready?1:0);
-        put(book,x+.24*cos(a),.124,z+.24*sin(a),.35,.036,.12,cream,.18,.28-a);
-      }
-      put(chip,x,.15,z,.15,.11,.15,gold);
+    trim.pad(p,fan?4:5,fan?gold:blue,on,ready,chosen===p,t);
+    if(fan&&!prefs.motion){
       if(on)for(let i=0;i<24;i++){
         const k=(t*1.24+i*.71)%1,a=i*2.4+k*2,r=.45+k*3.2;
         put(book,x+r*cos(a),.25+sin(pi*k)*1.12,z+r*sin(a),.12,.02,.18,i%2?cream:gold,a,a,k*5);
       }
-    }else{
-      for(let i=-1;i<2;i++)put(book,x,.11,z+i*.24,.72,.065,.095,0x91b7c9);
-      put(book,x,.16,z,.37,.11,.37,ink,0,.785);
-      put(book,x,.22,z,.17,.05,.17,cream,0,.785);
+    }else if(on&&!prefs.motion){
+      for(let i=0;i<8;i++){
+        const a=i*pi*.75,k=(t*1.45+i*.37)%1;
+        put(trim.dome,x+cos(a)*k*.89,.22+1.94*k*(1-k),z+sin(a)*k*.89,.068,.12,.068,i%2?blue:cream);
+      }
     }
   }
   function water(p,t){
@@ -115,7 +115,10 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     const {x,z,id}=m;
     ring(m,m.r,mint,.11);
     ring(m,m.r*.88,cream,.09);
-    if(id<=1){
+    if(id===0&&trim.model('lost_found',x,.035,z,1.48,0,-.42)){
+      shade(x,z,2.1,1.75);
+      trim.model('paper_drift',x-.39,.038,z+.34,1.24,0,.35);
+    }else if(id<=1){
       const vault=id===1;
       put(book,x,.39,z,.9,.68,.72,vault?navy:0xbc7341);
       put(book,x,.77,z,.98,.13,.78,vault?0x6b8494:gold);
@@ -230,14 +233,15 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
   }
   const glass=room.rush&&batch(new T.BoxGeometry(1,1,1),4,
     new T.MeshBasicMaterial({transparent:true,opacity:.29,depthWrite:false}));
-  const living=room.living&&livingOfficeArt({room,hero,prefs,book,chip,bright,pool,glass,put,ring,near});
-  const fallout=room.fallout&&createFalloutArt({room,put,book,chip,bright,ring,near,prefs});
-  const specials=room.specials&&createSpecialArt({room,hero,put,book,chip,bright,ring,near,prefs});
-  const staff=room.personality&&createStaffArt({room,hero,bills,prefs,near,book,chip,bright,put,ring});
+  const living=room.living&&livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,ring,near});
+  const fallout=room.fallout&&createFalloutArt({trim,shade,room,put,book,chip,bright,ring,near,prefs});
+  const specials=room.specials&&createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs});
+  const staff=room.personality&&createStaffArt({trim,room,hero,bills,prefs,near,book,chip,bright,put,ring});
   function draw(now,m,p,label,message,gamepad){
     clock=now;job=m;chosen=p;
     const t=prefs.motion?0:now;
     group.visible=true;
+    contacts.count=0;
     for(const mesh of batches)mesh.count=0;
     if(m)missionCard(m);
     const head=room.living?.fight;
@@ -258,6 +262,9 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     card.hidden=!m&&!head&&!escape?.route;
     button.hidden=!p;
     if(p)write(button,(gamepad?(room.psPad?'×  ·  ':'A  ·  '):document.body.classList.contains('touch')?'':'E  ·  ')+label);
+    // Keep the warning on the boss readout and the charge lane clear.
+    const parent=head?card:card.parentNode;
+    if(toast.parentNode!==parent)parent.appendChild(toast);
     toast.hidden=!message||!!room.director?.alert;
     if(message)write(toast,message);
     if(m&&near(m))objective(m,t);
@@ -266,9 +273,9 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       if(!b.elite||b.dying||!near(b))continue;
       const {id,ink,plates,at}=b.elite;
       if(id==='shield'&&plates){
-        put(book,b.x+.39*sin(b.face),.91,b.z+.39*cos(b.face),.81,1,.09,ink,0,b.face);
+        trim.shield(b,b.face,ink);
       }else if(id==='armor'){
-        for(let i=0;i<plates;i++)put(book,b.x,.61+i*.25,b.z,.88,.18,.61,ink,0,b.face);
+        trim.armor(b,plates,ink);
       }else if(id==='virus'&&at<Infinity)ring(b,3*Math.max(.1,1-(at-now)),ink);
       else if(id==='explosive')put(chip,b.x,1.38,b.z,.22,.22,.22,ink,0,t*4);
     }
@@ -280,6 +287,8 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     fallout?.draw();specials?.draw(chosen);staff?.draw();
     if(room.paths)departmentArt(room.paths,t);
     if(room.director)emergency(room.director,t);
+    contacts.visible=contacts.count>0;
+    if(contacts.visible)contacts.instanceMatrix.needsUpdate=true;
     for(const mesh of batches){
       mesh.visible=mesh.count>0;
       if(mesh.visible)mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;

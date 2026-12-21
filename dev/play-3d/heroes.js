@@ -77,8 +77,48 @@ window.fistPump = function(root) {
   };
 };
 
+// A light additive pass on the animated skeleton. Restore the sampled
+// quaternions before the mixer runs again, even for unkeyed bones.
+function shiftActing(root,slug){
+  const spine=root.getObjectByName('Spine2'),head=root.getObjectByName('Head');
+  if(!spine||!head)return null;
+  const back=spine.quaternion.clone(),look=head.quaternion.clone();
+  const weight=({coach:1.18,ben:.76,'grad-student':1.09})[slug]||1;
+  let applied=false,last=null,bank=0,lean=0,nod=1,flinch=1,side=0;
+  function restore(){
+    if(applied){spine.quaternion.copy(back);head.quaternion.copy(look);applied=false;}
+  }
+  function tick(h,dt,skip){
+    if(skip||!dt){
+      last=null;bank=lean=0;flinch=nod=1;return;
+    }
+    const heading=h.face||0;
+    const turn=last==null?0:Math.atan2(Math.sin(heading-last),Math.cos(heading-last));
+    last=heading;
+    bank=bank*Math.exp(-8*dt)+(h.walking?turn*.18:0);
+    bank=Math.max(-.21,Math.min(.21,bank));
+    lean+=((h.walking?(h.jogging?.066:.037):0)-lean)*(1-Math.exp(-10*dt));
+    nod+=dt;flinch+=dt;
+    const recoil=flinch<.37?Math.sin(flinch*14)*Math.exp(-6*flinch):0;
+    const sip=nod<.31?Math.sin(nod*Math.PI/.31):0;
+    const breath=h.walking?0:.016*Math.sin((h.clock||0)*3.1*weight);
+    back.copy(spine.quaternion);look.copy(head.quaternion);applied=true;
+    spine.rotateZ(weight*bank+.24*side*recoil);
+    spine.rotateX(weight*(lean+breath)-.21*recoil);
+    head.rotateY(bank*1.36);
+    head.rotateZ(-.5*bank);
+    head.rotateX(.095*sip-breath+.11*recoil);
+  }
+  return {tick,restore,collect(){if(nod>.48)nod=0;},
+    hit(h,src){
+      const x=(src?.x??h.x)-h.x,z=(src?.z??h.z)-h.z;
+      side=Math.sign(x*Math.cos(h.face)-z*Math.sin(h.face));flinch=0;
+    }};
+}
+
 // One stable rig object for the whole session. use() swaps the model behind it.
-window.createHeroRig = function(scene) {
+window.createHeroRig = function(scene,prefs) {
+  let acting=null;
   let inner = null, slug = null;
   const swaps = [], fits = new WeakMap(), soles = new WeakMap();
   // PTO Day (Dec 16, Rami): the hero hops with a fist pumped high. powerups.js writes jump (metres) and
@@ -86,6 +126,8 @@ window.createHeroRig = function(scene) {
   const fist = {jump: 0, pump: 0};
   return {
     fist,
+    collect(){acting?.collect();},
+    flinch(h,src){acting?.hit(h,src);},
     get root() { return inner.root; },
     plant(){
       if(!soles.has(inner.root))soles.set(inner.root,shoeContact(inner.root));
@@ -99,7 +141,10 @@ window.createHeroRig = function(scene) {
     get slug() { return slug; },
     play(name) { return inner.play(name); },
     tick(hero, dt, celebrating, cameraLift=1) {
+      acting?.restore();
       const out = inner.tick(hero, dt, celebrating, cameraLift);
+      acting?.tick(hero,dt,prefs?.motion||celebrating||hero.showOff||hero.task||hero.slam>0||
+        fist.jump>0||fist.pump>0||/^Show|Level/.test(inner.pose));
       if(!celebrating&&!hero.showOff&&!/^Show|Level/.test(inner.pose))this.plant();
       if (fist.jump > 0 || fist.pump > 0 || hero.slam>0) {
         if (!fits.has(inner.root)) fits.set(inner.root, fistPump(inner.root));
@@ -112,7 +157,9 @@ window.createHeroRig = function(scene) {
     use(next, nextSlug) {
       if (next === inner) return;
       const old = inner;
+      acting?.restore();
       inner = next; slug = nextSlug || null;
+      acting=slug?shiftActing(next.root,slug):null;
       if (old) {
         next.root.visible = old.root.visible;
         scene.remove(old.root);

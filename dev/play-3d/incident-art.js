@@ -146,8 +146,12 @@ function officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray}){
       if(shot.left<=0)continue;
       const [x,y]=project(shot.x,shot.z,.82);
       if(x<0||x>w||y<0||y>h)continue;
-      c.beginPath();c.arc(x,y,8,0,2*pi);
-      c.strokeStyle=dark;c.lineWidth=5;c.stroke();c.lineWidth=2.5;c.strokeStyle=hot;c.stroke();
+      // Outline the path behind the incoming shot. Keep its face readable.
+      const [tx,ty]=project(shot.x-shot.dx*.12,shot.z-shot.dz*.12,.82);
+      const a=Math.atan2(ty-y,tx-x);
+      const tail=Math.max(10,.29*w*room.camera.zoom/(2*room.camera.right));
+      c.beginPath();c.arc(x,y,tail,a-.72,a+.72);
+      c.strokeStyle=dark;c.lineWidth=4;c.stroke();c.lineWidth=2;c.strokeStyle=hot;c.stroke();
     }
     document.body.classList.toggle('incoming',lines>0);
     // The top and foot marks stay visible through foreground enemies.

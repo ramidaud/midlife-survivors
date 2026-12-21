@@ -3459,3 +3459,17 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Added a mint ring, stronger silhouette and a pointer during boss fights or crowding. Flipped charge texture coordinates and made their scrolling frame-rate independent. Reduced motion holds them still.
 - Walking is 15% faster. Jogging adds 8% after 1.25 seconds of clean movement. The 10,000-step milestone still pays three coins.
 - Tested fresh starts, charges, a Wellness wall and six-weapon starts in desktop and phone-sized Chrome. Completed Double or Nothing after an induced graphics and audio interruption on the phone profile with 18.6 seconds left using Follow signs. 32 automated suites passed. See docs/handoffs/3D-Office-Dec-17-20-2026.md.
+
+## 2026-12-20 · Office Hardware · 2.55.59 build 477 (Codex)
+
+- Published builds 475 and 476 via PR #213, squash 86be345c. Verified the public 2D homepage build plus both 3D starts in a phone-sized Chrome profile.
+- Built a local art pass on top of that release. Modelled rounded gear and medallions with three shared instanced draws and one 512 by 256 control sheet. Normalized the gear colors against the office lighting.
+- Added separate flight cues for group chat and audit shots. Improved special weapon props, the Cold Brew edge, coffee pickups and floor stations. Kept original hit rules, activation distances and timers.
+- All 32 suites passed. Checked both quality levels, a fan cycle and both shot types. The portrait rush cleared four departments, restored graphics and audio during HR and reached the lift with 18.6 seconds left on assisted steering.
+
+## 2026-12-20 · The Night Shift · 2.55.60 build 478 (Codex)
+
+- Built local 478 on codex/miniature-shift. Reused the shipped Phone and High kits for breakaway boards, salvage, forms, working lunches and event machinery. No new models to download.
+- Aligned switches with the floor. Moved departmental warning text into the boss readout. Put clerk and chief ink directly on moving bills.
+- Added upper body motion on the four studio heroes. Scaled back secondary effects in crowded fights. No change to enemy damage or movement speeds.
+- Passed all 32 offline checks. Tested fresh, charge and rush on desktop and mobile-sized Chrome with stats disabled. Checked switch cooldown, all four rigs and a full touch rush with graphics and audio recovery. Physical Safari is unverified.
