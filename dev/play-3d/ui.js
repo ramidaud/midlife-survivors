@@ -504,9 +504,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     $('#contractpick [data-risk="1"] small').textContent=quote(20)+' coins · 35% tougher · '+h.bonus+' this shift';
     const tour=$('#tour');tour.hidden=!room.living.demo;
     if(!tour.hidden)tour.innerHTML=OFFICE_HEADS.filter(x=>x!==h).map(x=>
-      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=478">'+x.dept+'</a>').join('');
+      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=479">'+x.dept+'</a>').join('');
     if(room.personality?.demo){
-      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=478';
+      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=479';
       if(room.rush){
         $('#contractpick .kicker').textContent='Six weapons  /  Boss rush';
         $('#contract-name').textContent='Department Rush';

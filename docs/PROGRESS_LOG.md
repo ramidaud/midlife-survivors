@@ -3487,3 +3487,11 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - **Toner Cartridge** (Kevin's second idea): a cartridge lands on the nearest Bill and bursts into a black cloud. Bills inside are shoved around it and slowed, and they leave black footprints for a few seconds.
 - Both are level-up cards with one upgrade each, save and resume, and show in the weapon bar. They are not yet in any hero's favorites.
 - Headless checks at phone and laptop sizes showed both weapons and no console errors. Physical iPhone is untested. Build number not bumped yet.
+
+## 2026-12-20 · Meet the Department Heads · 2.55.62 build 480 (Codex)
+
+- Built original CRT, rotary phone, adding machine and upholstered executive chair characters in Blender. High and Phone use the same eight moving parts.
+- Connected attack poses to the existing telegraphs and authored a different defeat for each. Preserved the combat slots, payouts and scheduled boss encounters.
+- Fixed a stale GPU buffer cleanup error after simulated graphics loss. The rerun passed all 16 animation states, recovered in HR and escaped with 18.7 seconds left. All 32 suites passed.
+- Kept the preview exports outside Git for review. See docs/handoffs/codex-changes.md for the local server and packaging instructions.
+- Published as build 480 after Rami approved the models. Physical iPhone is untested.

@@ -1109,3 +1109,14 @@ The floor switches sit in shallow maintenance hatches. Each carries an instructi
 A nearby pack of seven enemies within four metres or two overlapping weapon flourishes reduces extra trails, fragments, rings and floating equipment. The effect eases off below four nearby enemies once weapon flourishes subside. Attack timing, area coverage and collision stay the same. Important warning text sits on the department card.
 
 A turn carries through the upper spine and head. A hit deflects the shoulders. Larger gems and coins prompt a nod. Reduced motion, task poses, celebrations and PTO jumps keep the underlying animations.
+
+## 2026-12-20 · Meet the Department Heads · 2.55.61 build 479 (Codex)
+
+The department heads now read by body shape and attack posture. Each uses the existing hazard timer for anticipation, hit and release. The red floor zone remains authoritative. The second phase opens heat sinks, bells, receipts or chair wings. The final breakup stays inside the existing 1.25 second effect. Reduced motion skips the launch, stagger and flying parts.
+
+| Boss | What to watch |
+| --- | --- |
+| The Firewall | Plug fists pull back before the beam, then the CRT implodes on defeat. |
+| The Mediator | Paging horns lift before the call, then the bells spring apart. |
+| The Controller | Rubber stamps slam down and the receipt strips fly free. |
+| The Chair | The seat swivels above the wheels and spins off its casters. |

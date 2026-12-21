@@ -50,7 +50,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   function reset(data){
     room.finale?.reset();clock=until=0;failed=false;transfer=fight=damage=null;notice='';
     lights.length=hazards.length=bursts.length=0;
-    state=null;pending=offer=null;
+    state=null;pending=offer=departure=null;
     restore=data&&Array.isArray(data.mask)&&data.mask.length===panels.length&&
       FILE_ROOMS[data.site]&&Array.isArray(data.done)&&Array.isArray(data.wins)&&
       (!data.resume||OFFICE_HEADS[data.resume.index])?data:null;
@@ -82,7 +82,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     delete state.resume;
     offer=demo?wing:null;
   }
-  let pending=null,offer=null;
+  let pending=null,offer=null,departure=null;
   function save(){
     if(!state)return;
     const resume=fight?{index:fight.index,risk:fight.risk,hp:fight.b.hp,max:fight.max,left:fight.left,sprayed:!!fight.sprayed}:pending;
@@ -215,6 +215,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       b.hp=Math.min(b.hp,OFFICE.bill.hp);b.born=run.seconds;
       note('Contract expired · Bonus lost');return;
     }
+    departure={index,at:clock,x:b.px,z:b.pz};
     collapse(b,index);room.finale?.burst(b,index);
     if(risk||room.rush){
       state.wins.push(index);
@@ -364,6 +365,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     }
   }
   return {connect(w){world=w;room.finale?.connect(w);},reset,begin,save,tick,contact,rupture,request,start,spot,steer,
+    get departure(){return departure&&clock-departure.at<1.25?departure:null;},
     get routes(){return state?.routes||0;},
     reward(b){if(fight?.b===b)resolve(true);},collapse,
     get pending(){return offer==null?null:OFFICE_HEADS[offer];},
