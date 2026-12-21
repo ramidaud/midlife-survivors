@@ -109,7 +109,7 @@ window.createEnemyBand=function(c,out,B,samples,hit){
       }else if(parts[b.kind]){live.add(b.kind);count++;}
     }
     rhythm(n,count);
-    mix.quiet=n<quietUntil&&!retired;
+    mix.quiet=(mix.rest||n<quietUntil)&&!retired;
     if(boss==='holidayParty'&&!shield)live.delete('partyGuest');
     if(boss && (boss!==lead||ending)){
       lead=boss;ending=false;start=n;

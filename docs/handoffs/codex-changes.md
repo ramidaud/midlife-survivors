@@ -1529,3 +1529,15 @@ Branch `codex/in-focus` from build 484 (PR 220). Rami approved a one-time GitHub
 - The mixer reuses short cached mono buffers. A single close flank and one active machine at a time take priority. Direction is anchored to the player, with a fallback for devices without stereo panning. No microphone or additional audio files.
 - All 35 Node suites passed. Chrome at 1280 × 800 and 390 × 844 touch showed 402 and 354 median draws respectively in the Accounting sample and about 2.9 ms of JS per sampled frame on the Mac. Simulated slow frames dropped the Phone canvas from 638,568 to 478,930 pixels with audio running. A four-boss Double rush resumed after forced context loss and suspended audio, then exited with 18.6 seconds left. A separate Standard run verified the closing camera move on the Controller.
 - Screenshots and a 15.7 second game recording are in `Playtest 485.nosync` beside the game checkouts. Physical iOS Safari still needs a sustained playthrough and speaker check.
+
+## 2026-12-21 · Controlled Chaos · 2.55.68 build 486 (Codex)
+
+Local branch `codex/controlled-chaos` from build 485. No live merge, studio work or GLBs. Shared version and cache stamps are the only changes to 2D. The following public links are for use after release.
+
+[Colour](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=486) · [Noir](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=486) · [Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=486)
+
+- In Accounting, choose Standard. When the three stamps are nearly filled, step off the middle one. The silhouette uses named suit, face, hands and polo parts with one shared pose. High Artie's hands have more vertices than his suit. The graduate has a skinned head, the others have rigid faces.
+- Watch Dirty Business knock survivors along the sweep. Two transfers at most, with the existing ten-body cap. A body can hit a single partition through the same damage gate as an attack. The 16 HP desks and save format are unchanged.
+- Six recent impacts drive local spring and CRT reactions. A separate decaying value drives three stages on the Office Band clock and a short bass break. No new audio downloads, render targets or lights. Phone limits desktop reactions to two workstations. The lowest effects tier skips the print and object motion.
+- All 35 Node suites passed. Chrome on the Mac covered High, 390 × 844 touch emulation, Noir, fresh starts, pedals and Reduce Motion. A forced slow run lowered the Phone canvas from 638,568 to 478,930 pixels while audio ran. A Double rush recovered from forced WebGL loss and audio suspension in HR and escaped after all four bosses.
+- See `Playtest 486.nosync` beside the game checkouts for the 12.3-second High recording and phone screenshots. Verify thermal stability, Safari background recovery and the mix on a physical iPhone before making stability claims.

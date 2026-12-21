@@ -8,7 +8,7 @@ for(const file of ['../../../src/data/music','../../../src/beat','../enemy-band'
 const timers=new Map(),requested=[],started=[],accents=[];
 let fill=false;
 const specials={},notes=[];
-const chaos={momentum:0},parts=new Set();
+const rhythm={dodgeAge:5,intensity:0,rest:false},chaos={momentum:0},parts=new Set();
 global.setInterval=(fn,ms)=>timers.set(ms,fn);
 global.fetch=async url=>{
   const file=url.split('?')[0].slice(6);
@@ -35,7 +35,7 @@ const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
 const ui={screen:'run',setlistStatus(...args){status=args;}};
 const run={age:59.86,seconds:0},bosses={active:null,lastDefeat:-Infinity};
-const start=soundcheck=>createMusic3D({effects:{ac,chaos,specials,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
+const start=soundcheck=>createMusic3D({effects:{ac,chaos,rhythm,specials,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
 async function advance(seconds){
   const end=ac.currentTime+seconds;
   for(;ac.currentTime<end;ac.currentTime+=.025){
@@ -166,6 +166,14 @@ async function advance(seconds){
     assert.ok(parts.has(rate),'missing Office Band part '+stage);
     assert.deepEqual(Beat.info(),groove);
   }
+  rhythm.intensity=3;parts.clear();notes.length=0;await advance(2.5);
+  assert.ok(parts.has(1.125)&&notes.includes(79),'peak replaces the momentum ostinato');
+  assert.ok(!parts.has(1.14));
+  rhythm.rest=true;notes.length=0;parts.clear();await advance(2.5);
+  assert.ok(!parts.has(1.125)&&!notes.includes(79),'room for the payoff');
+  rhythm.rest=false;rhythm.intensity=0;notes.length=0;
+  demo.accent('dodge');assert.ok(notes.includes(81));
+  assert.deepEqual(Beat.info(),groove);
   ui.screen='pause';parts.clear();await advance(1);
   assert.ok(!parts.has(1.14)&&!parts.has(1.23)&&!parts.has(1.24));
   ui.screen='run';chaos.momentum=0;

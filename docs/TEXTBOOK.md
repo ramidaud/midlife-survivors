@@ -3134,3 +3134,14 @@ The band follows the same idea. A snapped hinge makes a sound at the moment it b
 | A chair strikes a wet desk | Loose parts spin and slide | Material impacts land at the furniture |
 
 The camera and the listener have separate jobs. Pan the camera across the office with Artie standing still and the fan should stay in the same ear. Move Artie past the fan and the sound should change sides.
+
+## One hit, several clocks | Dec 21, 2026 (Codex)
+
+| Playtest moment | Watch for | Listen for |
+| --- | --- | --- |
+| Dirty Business hits a pack | Bills stumble shoulder to shoulder | A clack, then a heavier thump |
+| Escape a stamp at the last moment | Brief slow motion and a frozen silhouette | A rising phrase answered on the beat |
+| A shock reaches a workstation | Lamps sway, monitors flicker and forms lift | The impact comes from the struck object |
+| The Controller falls | The office settles | The band drops back to bass |
+
+The simulation decides what was hit. The room responds after a delay based on distance. The band checks the recent activity on each sixteenth note, so a pile of simultaneous hits can still sound like a band.

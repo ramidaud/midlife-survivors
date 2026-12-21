@@ -46,6 +46,13 @@ window.createGrownReactions=function(room,prefs){
     const age=clock-b.struck;
     if(frozen)color.multiply(ice);
     else if(clock-b.soaked<.65)color.lerp(stain,.79*(1-(clock-b.soaked)/.65));
+    const tumble=!prefs.motion&&!b.dying&&room.combos?.tumble?.(b);
+    if(tumble){
+      const e=m.elements,x=e[12],y=e[13],z=e[14];
+      m.multiply(turn.makeRotationY(tumble.spin));
+      m.premultiply(turn.makeRotationAxis(axis.set(tumble.dz,0,-tumble.dx),tumble.tip));
+      m.setPosition(x,y+tumble.lift,z);
+    }
     if(!(age<.24||b.dying))return;
     const s=style(b.dying?b.finisher:b.hitKind),id=s[0];
     const f=b.dying?Math.min(1,b.t/b.popAt):Math.min(1,age/.24);

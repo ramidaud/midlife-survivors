@@ -19,10 +19,10 @@ function createOfficeFinale({room,hero,prefs,crowd,power}){
     world.sound('promotion',hero.x,hero.z);
     return true;
   }
-  function dodge(){
+  function dodge(origin){
     if(cooldown>0)return;
-    dodges++;cooldown=.8;slow=prefs.motion?0:.26;boost=2.5+perks[2];
-    if(!prefs.motion)power.pulse(hero.x,hero.z,1.1,.29,'teal',.84);
+    dodges++;cooldown=.8;slow=prefs.motion?0:.3;boost=2.5+perks[2];
+    room.cinema?.dodge(origin);
     room.personality.notice('PERFECT DODGE','+'+(35+25*perks[2])+'% damage  /  '+boost+'s','dodge',6,1.3);
   }
   function evacuate(){
@@ -93,7 +93,11 @@ function createOfficeFinale({room,hero,prefs,crowd,power}){
       blast={x:b.x,z:b.z,index,at:room.living.clock};
       world.sound(['voltage','release','clack','turbine'][index],b.x,b.z,.82);
     },
-    scale(dt){slow=Math.max(0,slow-dt);return 1-.66*slow/.26;},
+    scale(dt){
+      slow=prefs.motion?0:Math.max(0,slow-dt);
+      const u=slow/.3;
+      return 1-.69*u*u*(3-2*u);
+    },
     get damage(){return (1+.15*perks[0])*(boost>0?1.35+.25*perks[2]:1);},
     get speed(){return 1+.12*perks[1];},
     get window(){return .35+.08*perks[1];},

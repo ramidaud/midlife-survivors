@@ -1230,3 +1230,7 @@ A graphics restore test caught a separate problem. Releasing an old framebuffer 
 ## Let the player hear a direction | Dec 21, 2026
 
 A camera can move even when a character stands still. Using the centre of the picture as the listener makes a stationary sound drift across the headphones. For the office, we measure from the character and use the diagonal of the isometric floor to determine left and right. Distance and walls affect volume so a phone speaker still carries a sense of distance.
+
+## Give impacts a rhythm | Dec 21, 2026 (Codex)
+
+Thirty hits can arrive in one frame. Playing a new musical note for each hit would bury the warning sounds. We keep a short memory of nearby destruction and let it fade when things settle down. The band reads that value on its own beat and chooses how much to play, which also bounds the extra audio work on a phone.

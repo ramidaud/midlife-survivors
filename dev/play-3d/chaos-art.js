@@ -190,6 +190,31 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     return batch(g,144,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
   }
   const flame=room.director&&flames();
+  // A CRT loses vertical sync and loose forms lift off the desktop.
+  // Respect both desk meshes and yield the entire screen to a red alert.
+  function aftershock(){
+    const pulse=room.cinema?.rhythm;
+    if(!pulse?.moving||prefs.motion||room.particleTier===2||!desks)return;
+    const high=!room.phone;
+    let left=high?6:2;
+    for(const p of desks){
+      if(!near(p)||p.obstacle?.open||p.obstacle?.fixture?.buckled)continue;
+      const k=pulse.shake(p),lift=Math.abs(k);
+      if(lift<.05)continue;
+      const {x,z}=p;
+      if(!room.director.alert){
+        const mx=x-(high?.25:.12),my=high?1.17:1.236,mz=z-(high?.135:.155);
+        put(bright,mx,my,mz,high?.36:.412,.285,.021,lift>.36?0x101c29:0x19414a);
+        put(bright,mx,my+.115*k,mz+.014,high?.34:.39,.024+.046*lift,.008,0x80ffce);
+      }
+      for(let j=0;j<(high?3:1);j++){
+        const a=k*(1.1+.37*j);
+        put(book,x+.15+j*.12+.42*k,.88+.011*j+lift*(.82+j*.13),z+.23+lift*.3,
+          .244,.012,.31,j===1?0xffce7c:cream,a,.17*j+a,.78*a);
+      }
+      if(!--left)break;
+    }
+  }
   function emergency(d,t){
     for(const p of d.marks){
       if(!near(p))continue;
@@ -327,6 +352,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     fallout?.draw();specials?.draw(chosen);staff?.draw();
     if(room.paths)departmentArt(room.paths,t);
     if(room.director)emergency(room.director,t);
+    aftershock();
     contacts.visible=contacts.count>0;
     if(contacts.visible)contacts.instanceMatrix.needsUpdate=true;
     for(const mesh of batches){

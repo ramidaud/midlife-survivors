@@ -155,13 +155,19 @@ for(let i=0;i<4;i++){
 {
   const {room,hero,live}=scenario(0,true);
   room.living=live;room.personality={notice(){}};
+  let print;
+  room.cinema={dodge(origin){print=origin;}};
   const game=room.finale=createOfficeFinale({room,hero,prefs:{motion:false},power:{pulse(){}}});
   live.start(0);live.tick(.66);live.tick(1);
   const h=live.hazards[0];assert.ok(h.near);
   hero.x-=Math.sin(h.angle);hero.z+=Math.cos(h.angle);
   live.tick(.27);
   assert.equal(game.dodges,1);assert.equal(live.damage,null);
+  assert.equal(print,h.near);
   assert.ok(game.scale(.02)<1);assert.equal(live.damageMult,1.35);
+  game.dodge({x:1,z:0});assert.equal(print,h.near,'cooldown preserves the original pose');
+  assert.equal(game.scale(.3),1);
+  game.tick(2.51);assert.equal(game.damage,1);
 }
 {
   const {live,room,hero}=scenario(2,true,true);
@@ -171,7 +177,8 @@ for(let i=0;i<4;i++){
   const strike=kind=>live.contact(wall.x,wall.z,.09,wall.x,wall.z,kind);
   strike('thermo');assert.ok(wall.chilled>live.clock);
   strike('chair');assert.equal(wall.hp,2,'one contact per damage window');
-  live.tick(.34);strike('chair');assert.equal(wall.chilled,0);
+  live.slam(wall.x,wall.z,.2,'chair',1,0);assert.equal(wall.hp,2,'bodies share the weapon gate');
+  live.tick(.34);live.slam(wall.x,wall.z,.2,'chair',1,0);assert.equal(wall.chilled,0);
   assert.ok(wall.open);assert.equal(opened,1);
   const checkpoint=structuredClone(live.save());
   hero.x+=3;live.reset(checkpoint);live.begin();

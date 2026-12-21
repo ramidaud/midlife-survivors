@@ -307,11 +307,30 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       }else if(live&&effects.director?.second&&n%8===6){
         hit(c,cur.groove,buf.band.snare,when,1.21,.24,.13);
       }
+      const pulse=effects.rhythm;
+      const rest=live&&!retired&&pulse?.rest&&!effects.finale?.escape?.route;
+      cur.mix.rest=!!rest;
       const solo=live&&cur.enemies(n,when,bills,retired,cur.mix);
-      const quiet=live&&cur.mix.quiet;
+      const quiet=live&&(cur.mix.quiet||rest);
+      const space=live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!(effects.voice?.until>now);
+      const build=space&&!quiet&&pulse?.dodgeAge>.48?pulse.intensity:0;
+      // Trade the fusion ostinato for a rising answer from the rhythm
+      // section. At most one extra sample per sixteenth, even at peak.
+      if(build){
+        const kit=buf.band,s=n%16;
+        if(s===3||s===10)hit(c,cur.groove,kit.buzz,s===3?when+.009:when,.75+build*.125,.34,.18);
+        else if(build>=2&&(s===6||s===12||s===14))
+          hit(c,cur.groove,kit.snare,when,.78+(s-6)*.057,.26+build*.06,.14);
+        else if(build===3&&(s===0||s===7||s===11||s===15)){
+          const note=s===0?69:s===7?76:s===11?79:81;
+          hit(c,cur.lead,kit.chime,when,rate(B.roots.chime,note),.47,.26);
+        }
+      }else if(rest&&space&&n%8===0){
+        bass(c,cur.lead,B.bass[n%16]/2,when,st*5,.22);
+      }
       // A low walking answer and a late brushed snare on the same clock
       // as every Office Band arrangement. Leave room for urgent cues.
-      if(cur.ink&&live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!quiet&&
+      if(cur.ink&&build<2&&live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!quiet&&
           !(effects.voice?.until>now)&&!effects.combat?.highlighting){
         const s=n%16,kit=buf.band;
         if(s===0||s===7||s===10||s===14){
@@ -346,7 +365,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       // the arrangement clock or compete with a boss warning or band solo.
       if(live&&effects.combos?.takeFill())cur.fillAt=Math.ceil(n/4)*4;
       const fill=n-cur.fillAt;
-      if(live&&!solo&&!quiet&&!cur.mix.warning&&fill>=0&&fill<=4){
+      if(space&&!quiet&&fill>=0&&fill<=4){
         const kit=buf.band;
         if(fill===0||fill===4)hit(c,cur.groove,kit.kick,when,1.3,.54,.21);
         if(fill===1||fill===3)hit(c,cur.groove,kit.snare,when,1.13+fill*.09,.36,.105);
@@ -354,7 +373,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       }
       // On the same sixteenth-note clock as the backing track, each pair
       // adds a part. Leave space for the voice, warnings and solo breaks.
-      const drive=live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!quiet?
+      const drive=space&&!quiet&&!build&&!(pulse?.dodgeAge<.48)?
         effects.chaos?.momentum:0;
       // The drummer doubles the subdivision as the health bar empties.
       // Resolve on the live band clock, leaving warning cues in the clear.
@@ -395,9 +414,9 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         }
       }
       const backing=cur.active!=='original';
-      const level=retired ? 0 : warning ? .055 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
+      const level=retired ? 0 : warning ? .055 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
       if(level!==cur.level){
-        cur.groove.gain.setTargetAtTime(level,when,.06);
+        cur.groove.gain.setTargetAtTime(level,when,rest?.12:cur.level===.31?.33:.06);
         cur.level=level;
       }
       // At 60, the house melody hands its spot to the boss. At five the clock rings alone.
@@ -426,13 +445,21 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     const c=ctx();
     if(!c||effects.muted||document.hidden||c.state!=='running')return;
     const big=id==='retire',win=id==='win',bpm=M.band.bpm;
-    const melody={dodge:[57,64,69,76],evacuate:[76,69,76,69],order:[55,62],panic:[80,74,68],pa:[76,71],mail:[72,79,76],
+    const melody={dodge:[64,71,76,81],evacuate:[76,69,76,69],order:[55,62],panic:[80,74,68],pa:[76,71],mail:[72,79,76],
       reward:[72,76,79,84],win:[45,57,64,69,72,76],retire:[45,52,60,64,67,69,72,76,81]}[id];
     if(!melody)return;
     const at=big||win?Math.min(c.currentTime+.115,Beat.next(c.currentTime+.012,32)):c.currentTime+.014;
     if(win||big)duckUntil=at+(big?2.95:.88);
     if(id==='dodge')duckUntil=Math.max(duckUntil,at+.38);
-    const step=big?30/bpm:win?15/bpm:id==='panic'?.055:.092;
+    // A picked pickup on escape, then the band lands on the next eighth.
+    const landing=id==='dodge'&&cur?.name==='band'&&buf.band&&
+      !effects.encore?.warning&&!effects.director?.warning&&!(effects.voice?.until>c.currentTime);
+    const step=big?30/bpm:win?15/bpm:id==='panic'?.055:id==='dodge'?.062:.092;
+    if(landing){
+      const down=Beat.next(at+.19,8);
+      hit(c,cur.lead,buf.band.kick,down,1.05,.65,.24);
+      hit(c,cur.lead,buf.band.chime,down,rate(M.band.roots.chime,81),.66,.36);
+    }
     for(const [i,n] of melody.entries()){
       const o=c.createOscillator(),g=c.createGain(),t=at+step*i;
       const len=big?1.22:win?.48:.225,hz=440*2**((n-69)/12);

@@ -196,6 +196,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   function burst(p,kind,impact=floorImpulse(room,p,hero,kind)){
     const [key,color,mode,sound]=floorStyles[kind],f=p.fixture||p;
     const {dx,dz}=impact;
+    room.cinema?.rhythm.strike(f.x,f.z,2);
     const rolling=p.fixture&&events?.desk(f,dx,dz);
     const n=++sequence,seed=(n*.618)%1;
     const pan=Math.max(-.85,Math.min(.85,screen.set(f.x,.55,f.z).project(room.camera).x));
@@ -285,6 +286,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     const before=f.hp;
     f.hp-=body||kind==='chair'||kind==='thermo'||kind==='phones'||kind==='joke'?2:1;
     if(f.hp>0){
+      if(body||before===deskHp)room.cinema?.rhythm.strike(f.x,f.z);
       events?.damage(f,before);
       if(lab&&clock-lastBreak>=1)showWear();
       // A double hit can skip over an exact threshold. Sound each only once.

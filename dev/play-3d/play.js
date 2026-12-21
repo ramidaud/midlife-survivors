@@ -730,7 +730,10 @@ function officeLoadError(what){
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .55;');
   };
-  if(!studio&&!preview&&!test)room.cinema=createOfficeCinema(room,hero,prefs,run);
+  if(!studio&&!preview&&!test){
+    room.cinema=createOfficeCinema(room,hero,prefs,run,rig);
+    effects.rhythm=room.cinema.rhythm;
+  }
   const workshopArt=room.workshopArt=createWorkshopArt(room,loader,()=>quality,prefs);
   function drawLoot() {
     lootArt.draw(quality,loot,hero);
