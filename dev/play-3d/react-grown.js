@@ -49,18 +49,19 @@ window.createGrownReactions=function(room,prefs){
     if(!(age<.24||b.dying))return;
     const s=style(b.dying?b.finisher:b.hitKind),id=s[0];
     const f=b.dying?Math.min(1,b.t/b.popAt):Math.min(1,age/.24);
-    const push=b.dying?.55+.45*f:Math.sin(Math.PI*Math.sqrt(f))*(1-f)*1.5;
+    const buckle=b.dying?Math.sin(Math.PI*Math.min(1,f/.69)):0;
+    const push=b.dying?.42+.64*f:Math.sin(Math.PI*Math.sqrt(f))*(1-f)*1.5;
     const force=prefs.motion?.12:1;
     const phase=push*force;
     const e=m.elements,x=e[12],y=e[13],z=e[14];
     const dx=b.hitX||0,dz=b.hitZ||0;
     const flip=id===4||id===10?Math.cos(f*14):id===6?Math.cos(f*9):1;
-    const compress=s[3]*phase*(id===6?flip:1);
+    const compress=s[3]*phase*(id===6?flip:1)+force*(.24*buckle-(b.dying?.11*f*f:0));
     m.scale(axis.set(1+compress*.46,1-compress,1+compress*.36));
     if(dx||dz)m.premultiply(turn.makeRotationAxis(axis.set(dz,0,-dx),s[2]*phase*flip));
     if(id===9||id===11||id===2)m.premultiply(turn.makeRotationY(phase*(id===9?.78:id===11?-.66:.24)));
     const travel=phase*(id===9?.38:id===3?.16:.055);
-    m.setPosition(x+dx*travel,y+phase*s[4],z+dz*travel);
+    m.setPosition(x+dx*travel,y+phase*s[4]+(b.dying?force*.14*f**3:0),z+dz*travel);
     const light=lights[id],hot=(b.dying?.8:Math.max(0,1-f*3))*(prefs.motion?.25:1);
     color.r+=light.r*hot;color.g+=light.g*hot;color.b+=light.b*hot;
   }

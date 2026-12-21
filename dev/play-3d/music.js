@@ -85,7 +85,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       Beat.set(at,M.band.bpm,M.band.key);
       const desk=c.createGain();
       desk.connect(groove);
-      const band={name,nextAt:Infinity,began:at,step:0,liveStep:0,t0:at,groove,desk,tone,ink:!!prefs.noir,
+      const band={name,nextAt:Infinity,began:at,step:0,liveStep:0,t0:at,groove,desk,lead:g,tone,ink:!!prefs.noir,
         active:'original',mix:{},enemies:createEnemyBand(c,g,M.band,buf.band,hit)};
       band.segs=[{g,s:{stop(t){band.player?.stop(t);}}}];
       return band;
@@ -182,6 +182,34 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(level,when+.01);g.gain.exponentialRampToValueAtTime(.0001,when+len);
     o.start(when);o.stop(when+len+.02);
   }
+  // Finger pluck, resonant body and a short higher partial. A slight
+  // pitch drop at the attack keeps the low string separate from the kick.
+  function upright(c,out,hz,at,len){
+    for(const [multiple,gain,life] of [[1,.3,1],[2,.14,.57],[3,.064,.22]]){
+      const o=c.createOscillator(),g=c.createGain();
+      o.type='sine';o.frequency.setValueAtTime(hz*multiple*1.033,at);
+      o.frequency.exponentialRampToValueAtTime(hz*multiple,at+.04);
+      g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(gain,at+.009);
+      g.gain.exponentialRampToValueAtTime(.0001,at+len*life);
+      o.connect(g).connect(out);o.start(at);o.stop(at+len*life+.01);
+    }
+  }
+  // Cup mute, scooped attack, late lip vibrato. Two bars of air between calls.
+  function brass(c,out,note,at,len){
+    const o=c.createOscillator(),g=c.createGain(),filter=c.createBiquadFilter();
+    const hz=440*2**((note-69)/12);
+    filter.type='bandpass';filter.frequency.value=1180;
+    if(filter.Q)filter.Q.value=1.9;
+    o.type='sawtooth';o.frequency.setValueAtTime(hz*.94,at);
+    o.frequency.exponentialRampToValueAtTime(hz,at+.052);
+    for(let t=.14;t<len;t+=.04)o.frequency.linearRampToValueAtTime(hz*(1+.007*Math.sin(34*t)),at+t);
+    g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.32,at+.055);
+    g.gain.linearRampToValueAtTime(.215,at+len*.65);
+    g.gain.exponentialRampToValueAtTime(.0001,at+len);
+    o.connect(filter).connect(g).connect(out);o.start(at);o.stop(at+len+.01);
+  }
+  const brassLine={2:[64,2],5:[67,3],11:[70,3],16:[69,6],26:[64,3]};
+  const duet={liquidation:[64,69,76],dirty:[69,63,57],brain:[81,76,72],toxic:[57,60,63]};
   // Four two-beat answers, played with the current band's own samples.
   const riffs=[
     [[0,69],[1,81],[3,76],[6,81]],
@@ -280,10 +308,20 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         const s=n%16,kit=buf.band;
         if(s===0||s===7||s===10||s===14){
           const root=B.bass[n%16]/2;
-          bass(c,cur.groove,root*(s===7?1.5:s===14?.944:1),when,st*(s===0?3:1.65),.17);
+          upright(c,cur.groove,root*(s===7?1.5:s===14?.944:1),when,st*(s===0?4:2.35));
         }
+        const call=brassLine[n%64];
+        if(call&&c.createBiquadFilter)brass(c,cur.lead,call[0],when+.013,call[1]*st);
         if(s===4||s===12)hit(c,cur.groove,kit.snare,when+.014,.65,.19,.22);
         if(s===3||s===11||s===15)hit(c,cur.groove,kit.hats,when+.018,.76,.095,.105);
+      }
+      // Quantize each answer, rechecking priority on every note.
+      const answer=live&&effects.chaos?.takeRiff?.();
+      if(answer){cur.phrase=duet[answer];cur.answerAt=n+4;}
+      const offset=n-cur.answerAt;
+      if(cur.phrase&&offset>=0&&offset<3&&live&&!warning&&!retired&&!solo&&!quiet&&
+          !cur.mix.warning&&!(effects.voice?.until>now)){
+        hit(c,cur.lead,buf.band.chime,when,rate(B.roots.chime,cur.phrase[offset]),.64,.25);
       }
       // Answer one big chain with a single beat of live drums. Never move
       // the arrangement clock or compete with a boss warning or band solo.

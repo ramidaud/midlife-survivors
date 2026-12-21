@@ -860,3 +860,10 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 
 - [x] Integrate the six approved miniatures at High and Phone detail. Add two weapon evolutions and the Noir mix.
 - [ ] Play a full rush on an actual iPhone. Check touch activation, audio balance and recovery after backgrounding.
+
+## After Dark | 3D build 483
+
+- [x] Connect fans, toner, powered spills, explosive Bills and loose paperwork to the office machines.
+- [x] Add four automatic fusion attacks and Office Band responses, combat impacts and Noir lighting.
+- [x] Test the six-weapon kit in both grades, touch controls and a four-department rush with recovery.
+- [ ] On physical iPhone Safari, check long-run stability, lift signs, boss warnings and brass audibility during a crowd.

@@ -1216,3 +1216,7 @@ Department Heads carry a department lead flag on an ordinary enemy slot. A test 
 ## One band, two mixes | Dec 21, 2026
 
 Noir changes the sound of the backing instruments while the same song keeps playing. The game routes enemy warnings around the filter so they stay clear. Both mixes follow one clock, keeping the next snare hit in time when the player switches modes.
+
+## Give each piece of paper one job | Dec 21, 2026
+
+A sheet lying on the floor can catch fire or feed a shredder. The rollers remove the actual sheet from the floor as soon as they engage. Otherwise it could burst into flames while flying out of the shredder. Both visuals and damage follow the same decision.

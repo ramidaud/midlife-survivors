@@ -3107,3 +3107,13 @@ The mixer samples the walk first. The interaction layer then aims one knee towar
 | Both mixes | Shared mute and pause settings | Speakers |
 
 A high shelf adjusts frequencies above a chosen point. The 3D music uses a gradual change at 1,750 Hz so switching Noir on and off keeps the track in time.
+
+## A musical answer to an impact | Build 483
+
+| When | What you hear |
+| --- | --- |
+| A new fusion fires | A short sound placed at the event |
+| Four sixteenth notes later | Office Band answers with a three-note phrase if the mix has room |
+| A warning or solo interrupts | The band skips competing notes and keeps time |
+
+An action can land between beats. Playing its impact right away keeps the hit responsive. Scheduling the reply on the band's clock makes the attack feel part of the song. The Noir upright bass and muted brass are synthesized with Web Audio. The recorded Songs mode keeps its own mix.

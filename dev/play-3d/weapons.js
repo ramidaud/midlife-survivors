@@ -42,6 +42,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if(room.living)damage*=room.living.damageMult*(1+.08*(room.fallout?.files||0));
     if (h.crit && Math.random()<h.crit) damage*=2;
     if (room.reactions) room.reactions.hit(b,dx,dz,kind);
+    room.cinema?.impact(b,kind,dx,dz);
     if(kind!==look)more.contact(kind,b.x,b.z,dx,dz);
     else fx.hit(kind,b.x,b.z,dx,dz);
     const peak=effects.encore?.impact(kind,b.x,b.z);

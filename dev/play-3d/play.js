@@ -49,11 +49,14 @@ function officeLoadError(what){
       office?
       'darkRoast:2,extraShot:2,remote:3,spreadsheet:3,podcast:3,dadJoke:3,replyAll:3,goodSleep,readingGlasses,comfyShoes,bifocals,lumbar:2,evoSmartTv,evoPivotTable,evoBingeMode,evoMemo,evoPunStorm':
       'darkRoast:2,extraShot:2,casserole:3,phones:3,chair:3,sticky:3,thermo:3,mealPrep,cardigan,comfyShoes,fitnessTracker,multivitamin,goodSleep,evoDnd,evoSwivel,evoPotluck,evoPostItWall,evoColdBrew');
+    if(params.get('kit')==='afterdark'){
+      params.set('give','darkRoast:2,extraShot:2,cooler:3,toner:3,chair:3,thermo:3,replyAll:3,mealPrep,bifocals,comfyShoes,multivitamin,goodSleep,evoGossip,evoBlackout,evoSwivel,evoPolarVortex,evoMemo,evoColdBrew');
+    }
     if(params.get('kit')==='midnight'){
       params.set('give','darkRoast:2,extraShot:2,cooler:3,toner:3,chair:3,remote:3,replyAll:3,mealPrep,bifocals,comfyShoes,goodSleep,evoGossip,evoBlackout,evoSwivel,evoSmartTv,evoMemo,evoColdBrew');
     }
     if(pathsTest){
-      params.set('give',params.get('give')+',evoColdBrew');
+      if(!params.get('give').includes('evoColdBrew'))params.set('give',params.get('give')+',evoColdBrew');
       params.set('gift','0');
     }
     $('#hpread span').textContent='HP ↻';
@@ -123,7 +126,7 @@ function officeLoadError(what){
     location.href=url;
   };
   const room=createOffice(stage,quality,rush);
-  room.executiveTest=execTest;room.rush=rush;
+  room.executiveTest=execTest;room.rush=rush;room.afterdark=personalityTest&&params.get('kit')==='afterdark';
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   look.setTilt(prefs.tilt);look.setNoir(prefs.noir);
   const {scene,camera,renderer,bounds}=room;
@@ -342,8 +345,8 @@ function officeLoadError(what){
     }else{
       const kick=room.combos?.kick;
       const shake=prefs.motion?0:1-.63*action;
-      const hit=room.fallout?.kick;
-      look.follow(cx+((kick?.x||0)+(hit?.x||0))*shake,y,cz+((kick?.z||0)+(hit?.z||0))*shake,sin,cos);
+      const hit=room.fallout?.kick,recoil=room.cinema?.kick;
+      look.follow(cx+((kick?.x||0)+(hit?.x||0)+(recoil?.x||0))*shake,y,cz+((kick?.z||0)+(hit?.z||0)+(recoil?.z||0))*shake,sin,cos);
     }
     room.updateSkyParallax(cx,cz,prefs.motion);
     room.follow(hero.x,hero.z);
@@ -723,6 +726,7 @@ function officeLoadError(what){
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .55;');
   };
+  if(!studio&&!preview&&!test)room.cinema=createOfficeCinema(room,hero,prefs,run);
   const workshopArt=room.workshopArt=createWorkshopArt(room,loader,()=>quality,prefs);
   function drawLoot() {
     lootArt.draw(quality,loot,hero);
@@ -760,6 +764,7 @@ function officeLoadError(what){
     workshopArt.begin();
     weapons.draw();room.combos?.draw();room.chaos?.draw(ui.running&&!D.titleCamera&&!D.blank,ui.gamepad);
     workshopArt.end();
+    room.cinema?.draw(ui.running&&!D.titleCamera&&!D.blank,bosses.boss);
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
@@ -792,6 +797,7 @@ function officeLoadError(what){
     for (let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
       if (!b.dying || b.t<b.popAt) continue;
+      room.cinema?.pop(b);
       if(b.kind==='spamCall')extras.disconnected(b);
       if (b.isBoss) bosses.finish(b);
       else if(!room.departmentCast?.replaces(b))effects.finish(b,popped);
@@ -1043,7 +1049,7 @@ function officeLoadError(what){
     looseGems=0;
     for(const p of hero.pings)p.left=0;
     hero.messageHit=false;
-    weapons.reset();room.chaos.travel();room.personality.arrive();
+    weapons.reset();room.chaos.travel();room.cinema?.reset();room.personality.arrive();
     room.executiveTest=next===3;
     const {x,z}=next===3?{x:49.65,z:-22.35}:OFFICE_HEADS[next];
     Object.assign(hero,{x,z,walking:false,pushing:false,mercy:1.5,face:0});
@@ -1135,7 +1141,7 @@ function officeLoadError(what){
     Object.assign(hero,fresh);
     for (const p of hero.pings) p.left=0;
     deck=createDeck(hero,params);
-    extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset();lounge.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.combat?.reset(); effects.encore.reset(); effects.tick(10);
+    room.cinema?.reset();extras.reset();loot.reset();power.reset();resetGates();errands.reset();interns.reset();lounge.reset(); crowd.refresh(true); run.reset(); weapons.reset(); effects.combat?.reset(); effects.encore.reset(); effects.tick(10);
     elapsed=celebration=0;rig.tick(hero,0,false);aim(10);
   }
   // Step 8. The title shares the equipped rig and instanced batches.
@@ -1275,7 +1281,7 @@ function officeLoadError(what){
       if(active)tickCoworkers?.(dt,hero);
       // Power-up slow motion runs the whole world's clock slower for a moment.
       if (active) {
-        const pace=power.scale()*bosses.scale()*(room.personality?.scale(dt)??1)*(room.finale?.scale(dt)??1);
+        const pace=power.scale()*Math.min(prefs.motion?1:bosses.scale(),room.personality?.scale(dt)??1,room.finale?.scale(dt)??1);
         const k=pace*(room.combos?.frame(dt,pace)??1);
         power.tick(dt,hero);
         simulate(dt*k,ms/1000*k,dt*pace);

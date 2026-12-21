@@ -265,6 +265,17 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     }
     if(copier)score('Copier',x,z,2);
   }
+  // Reserve the actual sheets as the rollers engage. Burning paper stays
+  // with the fire simulation and cannot be used a second time.
+  function feed(p){
+    const stack=[];
+    for(let i=sheets.length-1;i>=0&&stack.length<5;i--){
+      const s=sheets[i];
+      if(s.fire!==null||Math.hypot(p.x-s.x,p.z-s.z)>4.35||!world.visible(p.x,p.z,s.x,s.z))continue;
+      stack.push(s);sheets.splice(i,1);
+    }
+    return stack;
+  }
   function ignite(s,delay){
     if(s.fire!==null)return;
     s.fire=time+delay;s.next=s.fire;
@@ -413,7 +424,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     }
     art.draw(time,bursts,sheets,mugs,world.hazards,gems);
   }
-  return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,bulldoze,hit,conduct,heat,desk,paper,
+  return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,bulldoze,hit,conduct,heat,desk,paper,feed,
     travel,get links(){return counts;},get chainName(){return time-lastLink<1.17?label:'';},
     trail,collect,tick,draw,reset,save,toggle(){on=!on;},
     takeFill(){const play=fill;fill=0;return play&&active();}};

@@ -136,6 +136,14 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   function icon(path) {
     return '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="'+path+'"/></svg>';
   }
+  // Keep the opened recipe list above the sticky Resume control.
+  $('#kit').addEventListener('toggle',event=>{
+    const list=event.target;
+    if(!list.open)return;
+    const sheet=$('#pause .sheet'),bounds=list.getBoundingClientRect();
+    const overlap=bounds.bottom-$('#pause .actions').getBoundingClientRect().top+12;
+    if(overlap>0)sheet.scrollTop+=Math.max(0,Math.min(overlap,bounds.top-sheet.getBoundingClientRect().top-12));
+  },true);
   function slots(){
     const {levels,passives}=deck?.loadout()||{levels:{coffee:1},passives:[]};
     function slot(k,name,path,listen=false){
@@ -166,7 +174,8 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       (choices?'<details><summary>Legendary mutations</summary><ul>'+choices+'</ul></details>':'')+
       (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'')+
       (room.chaos?'<details><summary>Weapon fusions</summary><ul>'+room.chaos.recipes().map(f=>
-        '<li><span><b>'+(f.active?'★ ':'')+f.name+'</b> · '+f.pair+'</span></li>').join('')+'</ul></details>':'');
+        '<li><span><b>'+(f.active?'★ ':'')+f.name+'</b> · '+f.pair+'<br>'+f.move+'</span></li>').join('')+
+        '<li>Chain three different fusions less than 10 seconds apart to trigger Hostile Takeover.</li></ul></details>':'');
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
   let pull=0,old={},hintUntil=0,padHeld=false;
