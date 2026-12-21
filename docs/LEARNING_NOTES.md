@@ -1244,3 +1244,9 @@ The phone can shed decorative detail faster than it adds it back. Requiring a qu
 ## One attack can have many shapes | Dec 21, 2026 (Codex)
 
 A boss can paint several stamps at once. If two stamps overlap, counting each contact would damage the same Bill twice. The attack remembers which Bills it has already hit until the next wind-up. A moving charge uses the same rule as it crosses the office over several frames. This keeps a faster phone from dealing more hits just because it drew more frames.
+
+## A decoy still works without its ghost | Dec 21, 2026 (Codex)
+
+The phone can turn off the skinned afterimage to keep a busy fight running smoothly. The decoy uses a floor position and a short list of nearby Bills instead. Each entry also records when the Bill spawned, so reusing a crowd slot cannot make a new arrival follow an old ghost. The little shoe prints use existing drawing batches.
+
+A chain solo initially disappeared under weapon impacts because those impacts turn down the whole room. Routing just the earned notes through the muted foreground keeps the rhythm audible. The scheduler checks every note for fresh danger and speech.

@@ -907,3 +907,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Give the 15 evolved specials finishing moves with musical responses.
 - [x] Limit phone rendering under sustained pressure, avoid retaining WebGL objects in diagnostics and test interrupted visits.
 - [ ] On a physical iPhone, check long-session heat, Safari app switching, speaker balance and the visibility of the outer stamps.
+
+## Encore Shift | Build 489, Dec 21, 2026 (Codex)
+
+- [x] Turn the perfect dodge silhouette into a short-lived lure with a reduced-motion cue.
+- [x] Reward boss mistakes with a visible opening for weapon damage.
+- [x] Trade short bass and muted brass solos with the player on the Office Band clock.
+- [x] Put the top weapon, best chain, closest dodge and property damage on the pay stub.
+- [ ] Check the bass line through iPhone speakers, then try a long rush with app switching in mobile Safari.

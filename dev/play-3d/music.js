@@ -85,7 +85,11 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       Beat.set(at,M.band.bpm,M.band.key);
       const desk=c.createGain();
       desk.connect(groove);
-      const band={name,nextAt:Infinity,began:at,step:0,liveStep:0,t0:at,groove,desk,lead:g,tone,ink:!!prefs.noir,
+      // Place earned notes on the same muted foreground as the dodge pick.
+      // The busy room ducks for weapon impacts, which hid the bass on phones.
+      const reward=c.createGain();
+      reward.gain.value=.68;reward.connect(effects.bus||g);
+      const band={name,nextAt:Infinity,began:at,step:0,liveStep:0,t0:at,groove,desk,reward,lead:g,tone,ink:!!prefs.noir,
         active:'original',mix:{},enemies:createEnemyBand(c,g,M.band,buf.band,hit)};
       band.segs=[{g,s:{stop(t){band.player?.stop(t);}}}];
       return band;
@@ -213,6 +217,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     g.gain.exponentialRampToValueAtTime(.0001,at+len);
     o.connect(filter).connect(g).connect(out);o.start(at);o.stop(at+len+.01);
   }
+  const breaks={dodge:[76,79,81,0,88,84,81],chain:[110,0,164.81,196,220,0,110]};
   const brassLine={2:[64,2],5:[67,3],11:[70,3],16:[69,6],26:[64,3]};
   // One brief answer, below boss warnings and the existing fusion phrase.
   const mechanisms={coffee:[57,64,69],chair:[57,60,57],replyAll:[76,79,81],
@@ -310,9 +315,30 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       const pulse=effects.rhythm;
       const rest=live&&!retired&&pulse?.rest&&!effects.finale?.escape?.route;
       cur.mix.rest=!!rest;
-      const solo=live&&cur.enemies(n,when,bills,retired,cur.mix);
+      let solo=live&&cur.enemies(n,when,bills,retired,cur.mix);
       const quiet=live&&(cur.mix.quiet||rest);
-      const space=live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!(effects.voice?.until>now);
+      // One answer on the next eighth. Recheck the mix before each note
+      // so a warning, voice or missed beat can cut the solo short.
+      const free=live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!(effects.voice?.until>now);
+      const safe=free&&!quiet&&!effects.muted&&!effects.fallout?.finale&&!effects.living?.hazards?.some(h=>!h.fired&&h.at-effects.living.clock<.38);
+      if(!safe||n!==cur.nextNote)cur.breakKey=null;
+      if(safe&&!cur.breakKey&&n%2===0){
+        cur.breakKey=effects.personality?.takeSolo?.();
+        cur.breakAt=n;
+      }
+      if(cur.breakKey){
+        const i=n-cur.breakAt,notes=breaks[cur.breakKey],pitch=notes[i];
+        solo=true;
+        if(pitch){
+          const length=st*(i===6?2.45:notes[i+1]?1.17:1.83);
+          if(cur.breakKey==='chain')upright(c,cur.reward,pitch,when,length);
+          else if(c.createBiquadFilter)brass(c,cur.reward,pitch,when,length);
+          else hit(c,cur.lead,buf.band.chime,when,rate(B.roots.chime,pitch),.62,length);
+        }
+        cur.nextNote=n+1;
+        if(i===notes.length-1)cur.breakKey=null;
+      }
+      const space=free&&!solo;
       const build=space&&!quiet&&pulse?.dodgeAge>.48?pulse.intensity:0;
       // Trade the fusion ostinato for a rising answer from the rhythm
       // section. At most one extra sample per sixteenth, even at peak.
@@ -424,7 +450,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         }
       }
       const backing=cur.active!=='original';
-      const level=retired ? 0 : warning ? .055 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
+      const level=retired ? 0 : warning ? .055 : cur.breakKey ? .58 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
       if(level!==cur.level){
         cur.groove.gain.setTargetAtTime(level,when,rest?.12:cur.level===.31?.33:.06);
         cur.level=level;

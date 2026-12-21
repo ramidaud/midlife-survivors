@@ -1187,3 +1187,13 @@ Pressure Jet and a fallen desk mug can leave conductive coffee. A connected elec
 Every evolved special leaves a follow-up at the original target position after 0.46 seconds. Check current occupants at impact. Allow up to five regular targets and guarded damage to an eligible department head. Skip story bosses and Last Call. Each weapon has its own movement, pitch pair and contact effect. Critical warnings, voice and solos have priority.
 
 The six-weapon rehearsal outside Boss Rush now schedules specials 1.32 seconds apart when targets are in range. Its Accounting opener uses the normal spawn pool to place up to two Bills near the outer marks. Other demos retain 1.62 seconds. Regular shifts retain 5.6 seconds.
+
+## Encore Shift | 3D office, Dec 21, 2026 (Codex)
+
+A perfect dodge leaves a decoy at the sampled danger position for 1.45 seconds. At most six ordinary Bills within four metres and in sight can follow. Existing collisions, stuns, panic and special orders still apply. A pair of shoe prints marks the spot when the ghost is hidden. No extra input or enemy spawns.
+
+A department attack or story charge that actually hits staff or dents furniture drops the attacker's guard for 1.35 seconds. Apply ×1.25 to weapon hits and eligible department finishers after the usual guard calculation. Keep the perfect dodge bonus independent. One opening per attack, with no extension from overlapping marks. Last Call and invulnerable bosses keep their rules.
+
+Office Band answers a perfect dodge with muted brass. A local chain of ×4 or more can earn an upright bass response every 3.6 seconds. The next available eighth note starts a short phrase. Warnings and spoken lines take priority. Only one phrase can wait, and it expires. No new samples.
+
+The pay stub ranks weapons by credited finishes plus directly broken props. The property total also includes incidental and boss damage to furniture, breakables, racks and panels. Count actual breaks, not dents, debris or decorative effects. The best chain uses the existing ×20 combo cap. Closest dodge estimates time left from the last frame inside the mark. Save these totals, leaving steering targets, openings and solos behind.

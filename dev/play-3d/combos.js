@@ -50,6 +50,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     if(!close(x,z,6.3))return;
     if(time-last>1.2)chain=0;
     chain=Math.min(20,chain+points);last=time;
+    room.personality?.chain?.(chain);
     if(label)note(label+' · ×'+chain);
     if(chain<8||recover>0||bossFight())return;
     recover=9;fill=1;
@@ -454,5 +455,6 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
   return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,tumble,sweep,bulldoze,hit,conduct,heat,desk,paper,feed,
     travel,get links(){return counts;},get chainName(){return time-lastLink<1.17?label:'';},
     trail,collect,tick,draw,reset,save,toggle(){on=!on;},
+    collateral(x,z,n){if(active())score('Friendly fire',x,z,n);},
     takeFill(){const play=fill;fill=0;return play&&active();}};
 }

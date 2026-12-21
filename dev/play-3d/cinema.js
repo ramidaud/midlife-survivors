@@ -327,7 +327,7 @@ function officeEcho(T,group,rig,room,prefs,rhythm){
   }
   function draw(){
     if(!captured)return;
-    const t=rhythm.dodgeAge/.51;
+    const t=rhythm.dodgeAge/(room.personality?.echo?1.45:.51);
     captured=!prefs.motion&&room.particleTier!==2&&t>=0&&t<1;
     for(const p of parts)p.ghost.visible=captured;
     if(!captured)return;

@@ -13,9 +13,46 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
   const bits=[],unit={},mods=room.legendary.mods;
   const tone=id=>window.PLAY?.music?.accent?.(id);
   const employee=()=>({officeWorker:'Artie',photographer:'Coach',gradStudent:'Grad Student',coldWarCowboy:'Ben'})[hero.who]||'Employee';
+  // One pose, at most six real pursuers, and one pending phrase at a time.
+  // All three are transient, even when a checkpoint restores the scorecard.
+  const followers=new Map();
+  let echo,phrase,nextBreak;
+  function clearStage(){
+    followers.clear();echo=phrase=null;nextBreak=0;
+  }
+  function bait(origin){
+    const {x,z,margin}=origin;
+    if(Number.isFinite(margin)){
+      const ms=Math.max(1,Math.round(margin*1000));
+      stats.closest=Math.min(ms,stats.closest??Infinity);
+    }
+    followers.clear();
+    echo={x,z,until:clock+1.45};
+    phrase={kind:'dodge',ready:clock+.25,until:clock+1.55};
+    for(const b of bills){
+      if(b.dying||b.kind!=='bill'||b.lead||b.elite||b.isBoss||b.role==='chief'||b.charge||b.conga)continue;
+      if((x-b.x)**2+(z-b.z)**2>16||room.chaos?.clearPath(x,z,b)===false)continue;
+      followers.set(b,b.born);
+      if(followers.size===6)break;
+    }
+    return followers.size;
+  }
+  function chain(n){
+    stats.peak=Math.max(n,stats.peak);
+    if(n<4||clock<nextBreak||phrase?.until>clock)return;
+    nextBreak=clock+3.6;
+    phrase={kind:'chain',ready:clock,until:clock+1.45};
+  }
+  function takeSolo(){
+    if(!phrase||clock<phrase.ready)return;
+    const q=phrase;phrase=null;
+    if(clock<q.until)return q.kind;
+  }
   let target=null,stats,until,priority,slow,finish,showAt,pack,shout,scene,clock,quiet;
   function reset(data){
-    stats={hits:{},boss:0,catches:0,scares:0,heavy:0,lastBoss:'',mail:0,...data};
+    clearStage();
+    stats={peak:0,closest:null,wrecks:0,boss:0,catches:0,scares:0,heavy:0,lastBoss:'',mail:0,...data,
+      hits:{...data?.hits},broken:{...data?.broken}};
     bits.length=0;until=priority=slow=finish=pack=clock=0;
     shout=quiet=-10;scene=false;showAt=Infinity;target=null;
     strip.hidden=film.hidden=true;
@@ -56,6 +93,10 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     if(b.isBoss||b.lead||b.elite||b.kind!=='bill')return;
     if(b.flee>clock){
       unit.dx=b.panicX;unit.dz=b.panicZ;unit.speed=b.speed*1.62;return unit;
+    }
+    if(echo&&followers.has(b)&&followers.get(b)===b.born&&!b.charge&&b.role!=='chief'){
+      const x=echo.x-b.x,z=echo.z-b.z,d=Math.hypot(x,z)||1;
+      unit.dx=x/d;unit.dz=z/d;unit.speed=d<.25?0:b.speed*1.35;return unit;
     }
     if(room.director.warning&&b.press){unit.dx=dx;unit.dz=dz;unit.speed=b.speed*b.press;return unit;}
     if(b.order>clock){
@@ -137,6 +178,7 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
   function tick(dt){
     direct();
     clock+=dt;
+    if(echo&&clock>=echo.until){echo=null;followers.clear();}
     if(clock>=until)strip.hidden=true;
     for(let i=bits.length-1;i>=0;i--)if(clock-bits[i].at>.62)bits.splice(i,1);
     const f=room.living.fight;
@@ -169,9 +211,12 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     }
   }
   function report(){
-    const k=Object.keys(stats.hits).sort((a,b)=>stats.hits[b]-stats.hits[a])[0];
+    const score=k=>(stats.hits[k]||0)+(stats.broken[k]||0);
+    const k=Object.keys({...stats.hits,...stats.broken}).sort((a,b)=>score(b)-score(a))[0];
     const title=stats.boss?'Management material':stats.catches?'Intern wrangler':stats.heavy?'Debt collector':'On the payroll';
-    const top=k?(room.legendary.owned().includes(k)?SHIFT_TOOLS[k][0]:k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()))+' · '+stats.hits[k]+(stats.hits[k]===1?' finish':' finishes'):'Bills paid · '+run.paid;
+    const name=k&&(room.legendary.owned().includes(k)?SHIFT_TOOLS[k][0]:k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()));
+    const top=k?'Top weapon · '+[name,stats.hits[k]&&stats.hits[k]+(stats.hits[k]===1?' finish':' finishes'),
+      stats.broken[k]&&stats.broken[k]+(stats.broken[k]===1?' prop':' props')].filter(Boolean).join(' · '):'Bills paid · '+run.paid;
     const e=room.finale?.escape;
     if(e?.done)return [e.won?'Escaped with '+e.remaining.toFixed(1)+'s left':'Missed the lift',top,
       '4/4 bosses   ·   '+room.finale.dodges+(room.finale.dodges===1?' perfect dodge':' perfect dodges')+'   ·   '+room.fallout.files+(room.fallout.files===1?' gold file':' gold files')];
@@ -193,13 +238,22 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     return finish>3.35;
   }
   return {demo,incoming,hire,steer,paid,scare,fire,win,caught,tick,notice,reset,close,report,bits,
-    arrive(){strip.hidden=true;priority=until=0;target=null;bits.length=0;},
+    bait,chain,takeSolo,get echo(){return echo;},
+    wreck(kind){
+      stats.wrecks++;
+      const k=toolKey(kind);
+      if(k&&SHIFT_TOOLS[k])stats.broken[k]=(stats.broken[k]||0)+1;
+    },
+    highlights(){return [['Best chain',stats.peak?'×'+stats.peak:'—'],
+      ['Closest dodge',stats.closest==null?'—':'~'+stats.closest+' ms'],
+      ['Props broken',String(stats.wrecks)]];},
+    arrive(){clearStage();strip.hidden=true;priority=until=0;target=null;bits.length=0;},
     escaped(ok){
       notice(ok?'GOING DOWN':'TIME’S UP',ok?'Everyone out!':'The lift has left',ok?'win':'panic',6,1.25);
       showAt=clock+1.25;
     },
     expired(def){notice(def.name+'  /  Contract lost','Rush ended. Try again.','boss',5,2);showAt=clock+1.85;},
-    save:()=>({...stats,hits:{...stats.hits}}),get clock(){return clock;},
+    save:()=>({...stats,hits:{...stats.hits},broken:{...stats.broken}}),get clock(){return clock;},
     get closing(){return scene||clock>=showAt;},get scene(){return scene;},get elapsed(){return finish;},
     scale(dt){slow=Math.max(0,slow-dt);return slow&&!prefs.motion?.24+.76*(1-slow/.74)**2:1;}};
 }

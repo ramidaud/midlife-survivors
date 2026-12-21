@@ -6,7 +6,8 @@ global.document={hidden:false,getElementById:()=>null};
 for(const file of ['../../../src/data/music','../../../src/beat','../enemy-band','../music'])require(file);
 
 const timers=new Map(),requested=[],started=[],accents=[];
-let fill=false;
+let fill=false,reward;
+const living={clock:0,hazards:[]},personality={takeSolo(){const answer=reward;reward=null;return answer;}};
 const specials={},notes=[];
 const rhythm={dodgeAge:5,intensity:0,rest:false},chaos={momentum:0},parts=new Set();
 global.setInterval=(fn,ms)=>timers.set(ms,fn);
@@ -35,7 +36,7 @@ const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
 const ui={screen:'run',setlistStatus(...args){status=args;}};
 const run={age:59.86,seconds:0},bosses={active:null,lastDefeat:-Infinity};
-const start=soundcheck=>createMusic3D({effects:{ac,chaos,rhythm,specials,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
+const start=soundcheck=>createMusic3D({effects:{ac,chaos,rhythm,specials,personality,living,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
 async function advance(seconds){
   const end=ac.currentTime+seconds;
   for(;ac.currentTime<end;ac.currentTime+=.025){
@@ -201,6 +202,17 @@ async function advance(seconds){
     phrases.add(notes.join('/'));
   }
   assert.equal(phrases.size,15);
+  const before=mutes;
+  living.hazards.push({at:.21});reward='dodge';await advance(.6);
+  assert.equal(reward,'dodge');assert.equal(mutes,before);
+  living.hazards.length=0;await advance(1.4);
+  assert.equal(mutes-before,6,'one brass lick per dodge');
+  reward='chain';await advance(1.4);assert.equal(reward,null);
+  assert.equal(mutes-before,6,'bass does not trigger the brass');
+  reward='dodge';await advance(.3);living.hazards.push({at:.1});
+  const stopped=mutes;await advance(1.4);
+  assert.equal(mutes,stopped,'warnings interrupt the solo');
+  living.hazards.length=0;
   document.hidden=true;notes.length=0;specials.current={key:'coffee',finish:{first:69,last:76}};await advance(1);
   assert.deepEqual(notes,[],'no reveal in background');
   console.log('Six Office Band responses and silent background passed.');

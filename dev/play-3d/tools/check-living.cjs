@@ -187,6 +187,7 @@ for(let i=0;i<4;i++){
   live.tick(.27);
   assert.equal(game.dodges,1);assert.equal(live.damage,null);
   assert.equal(print,h.near);
+  assert.ok(Math.abs(print.margin-.26)<.001);
   assert.ok(game.scale(.02)<1);assert.equal(live.damageMult,1.35);
   game.dodge({x:1,z:0});assert.equal(print,h.near,'cooldown preserves the original pose');
   assert.equal(game.scale(.3),1);
@@ -223,11 +224,24 @@ for(let i=0;i<4;i++){
   room.addBill(hero.x+4,hero.z+3);
   hero.x-=3;live.tick(1.32);
   assert.deepEqual(hits,[victim]);assert.deepEqual(dents,[p]);
+  assert.equal(live.exposed(b),1.35);
+  assert.equal(live.exposed(victim),0);
+  live.tick(1.36);assert.equal(live.exposed(b),0);
   const dash={dx:1,dz:0},attacker={x:p.x+.25,z:p.z};
   open=false;live.ram(attacker,dash,p.x-.12,p.z);
   assert.equal(hits.length,1);assert.equal(dents.length,1);
+  assert.equal(live.exposed(attacker),0);
   open=true;
   for(let i=0;i<5;i++)live.ram(attacker,dash,p.x-.12,p.z);
   assert.deepEqual(hits,[victim,victim]);assert.equal(dents.length,2);
   assert.ok(!hits.includes(b));
+  assert.ok(live.exposed(attacker)>1);
+  attacker.born=12;assert.equal(live.exposed(attacker),0,'recycled slots recover their guard');
+  live.connect({active:()=>true,usable:()=>false,visible:()=>true,fixtures:[p],sound(){}});
+  const move={dx:1,dz:0};
+  live.ram(attacker,move,p.x,p.z);
+  assert.ok(live.exposed(attacker)>1,'a dent alone breaks the guard');
+  live.tick(.38);live.ram(attacker,move,p.x,p.z);
+  assert.ok(live.exposed(attacker)<1,'the same dash cannot extend its opening');
+  live.reset();assert.equal(live.exposed(attacker),0);
 }

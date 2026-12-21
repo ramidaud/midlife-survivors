@@ -216,7 +216,8 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
     const fight=room.living?.fight;
     if(fight&&!fight.last&&world.usable(fight.b)&&distance(p,fight.b)<=r&&visible(p,fight.b)){
       const b=fight.b;
-      world.strike(b,Math.max(1,Math.round(n*b.guard)),p.x,p.z,0);
+      const guarded=Math.max(1,Math.round(n*b.guard));
+      world.strike(b,room.living.exposed?.(b)?guarded*1.25:guarded,p.x,p.z,0,key);
       p.boss=true;
     }
     for(const b of bills){
@@ -225,7 +226,7 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo}){
       if(key==='ooo')freeze(b,.51,'frost');
       const side=key==='chair';
       const x=side?b.x+(b.z-p.z):p.x,z=side?b.z-(b.x-p.x):p.z;
-      world.strike(b,n,x,z,force);
+      world.strike(b,n,x,z,force,key);
       if(++p.count===5)break;
     }
     if(key==='coffee'||key==='cooler'||key==='replyAll')room.chaos?.conduct?.(p.x,p.z,p.x,p.z);

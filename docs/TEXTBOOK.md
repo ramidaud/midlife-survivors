@@ -3167,3 +3167,12 @@ A boss can estimate the next step from recent movement. When it paints a warning
 | Play a long Boss Rush | The phone can reduce fine detail and resolution while keeping warnings visible. |
 
 The boss locks in a patch of floor. Walk away before impact and a Bill following you can take the hit. Overlapping stamps share a list of targets already hit by that attack.
+
+## Leave management holding the bill | Dec 21, 2026 (Codex)
+
+| Try this in Accounting | What to watch or listen for |
+| --- | --- |
+| Wait in the middle stamp and slip out just before it lands. | Bills can turn towards your old position. Listen for the horn. |
+| Draw the attack through a crowd or desk. | When the boss buckles and the card says “Open +25%”, keep weapons in range. |
+| Break props and knock Bills into one another in quick succession. | The bass player takes a short solo at ×4 when the music has space. |
+| Stay through the pay stub. | A smaller dodge time means a closer call. The weapon line counts direct credit and the property total includes the boss’s handiwork. |

@@ -265,7 +265,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     const p=best;
     recent.set(kind,clock+.21);
     if(!p.fixture){
-      room.smash(p,2);
+      room.smash(p,2,false,kind);
       if(p.open)burst(p,kind,floorImpulse(room,p,hero,kind,vx,vz,x,z));
       return;
     }
@@ -309,7 +309,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       return;
     }
     f.back=run.seconds+(floorTest?(events?.enabled?24:9):BREAKABLES.regrowMs/1000);
-    sync(p,true);burst(p,kind,floorImpulse(room,p,hero,kind,vx,vz,x,z));room.fallout?.salvage(p);
+    sync(p,true);room.personality?.wreck?.(body?undefined:kind);burst(p,kind,floorImpulse(room,p,hero,kind,vx,vz,x,z));room.fallout?.salvage(p);
   }
   function maxHp(f){return f.kind==='chair'?1:deskHp;}
   function rebuild(){
