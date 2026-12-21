@@ -3473,3 +3473,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Aligned switches with the floor. Moved departmental warning text into the boss readout. Put clerk and chief ink directly on moving bills.
 - Added upper body motion on the four studio heroes. Scaled back secondary effects in crowded fights. No change to enemy damage or movement speeds.
 - Passed all 32 offline checks. Tested fresh, charge and rush on desktop and mobile-sized Chrome with stats disabled. Checked switch cooldown, all four rigs and a full touch rush with graphics and audio recovery. Physical Safari is unverified.
+
+## 2026-12-20 · iPhone stability (Claude, not published yet)
+
+- Added a flight recorder. It writes memory use and interruptions to the phone every five seconds, so a sudden exit leaves a trail. Open the 3D game with `?log=1` to see it.
+- Phones now decode the long songs at a lower sample rate. The title song drops from about 63 MB to 42 MB.
+- A rush and repeated resumes in phone-sized Chrome showed no memory that kept growing. The cause of the iPhone exits is still unknown.
+- All 32 suites passed. A forced page crash showed up in the log as "ended unexpectedly". Physical iPhone is untested.
