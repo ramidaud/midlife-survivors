@@ -3480,3 +3480,10 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Phones now decode the long songs at a lower sample rate. The title song drops from about 63 MB to 42 MB.
 - A rush and repeated resumes in phone-sized Chrome showed no memory that kept growing. The cause of the iPhone exits is still unknown.
 - All 32 suites passed. A forced page crash showed up in the log as "ended unexpectedly". Physical iPhone is untested.
+
+## 2026-12-20 · Meet the Department Heads · 2.55.61 build 479 (Codex)
+
+- Built original CRT, rotary phone, adding machine and upholstered executive chair characters in Blender. High and Phone use the same eight moving parts.
+- Connected attack poses to the existing telegraphs and authored a different defeat for each. Preserved the combat slots, payouts and scheduled boss encounters.
+- Fixed a stale GPU buffer cleanup error after simulated graphics loss. The rerun passed all 16 animation states, recovered in HR and escaped with 18.7 seconds left. All 32 suites passed.
+- Kept the preview exports outside Git for review. See docs/handoffs/codex-changes.md for the local server and packaging instructions.

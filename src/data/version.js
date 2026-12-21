@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.60",
-  displayVersion: "V. 2.55.60",
+  version: "2.55.61",
+  displayVersion: "V. 2.55.61",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 478,
+  build: 479,
   changelog: [
+    {
+      ver: "V. 2.55.61", date: "Dec 20, 2026", title: "Meet the Department Heads", where: "3D office",
+      teaser: "The phones are ringing and the furniture is in charge.",
+      highlights: ["Face a plug-fisted computer, a rotary phone, an adding machine and a wheeled executive chair.", "Read their windups, watch them transform at half health and see each machine come apart in its own way."]
+    },
     {
       ver: "V. 2.55.60", date: "Dec 20, 2026", title: "The Night Shift", where: "3D office",
       teaser: "Someone left their birthday cake behind.",

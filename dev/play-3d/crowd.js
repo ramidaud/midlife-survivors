@@ -195,7 +195,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
     if (villains) villains.begin();
     for (let i=0;i<cast.length;i++) {
       const b=cast[i];
-      if (b.isBoss) continue; // drawn by bosses.js
+      if (b.isBoss||b.lead==='department'&&room.departmentCast?.replaces(b))continue;
       if (villains && villains.has(b.kind)) {villains.pose(b,hero);continue;}
       const phone=b.kind==='spamCall', snack=b.kind==='snackAttack';
       const slot=snack?k++:phone?m++:n++, target=snack?donutMesh:phone?phoneMesh:billMesh;

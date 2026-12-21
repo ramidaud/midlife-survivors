@@ -1442,3 +1442,15 @@ See the [updated four-day Claude handoff](3D-Office-Dec-17-20-2026.md) for the r
 The officeLooseKit in office.js borrows both existing paint atlases. office-trim.js batches dynamic props by model. Keep the atlas contract in tools/check-office-paint.cjs in sync when re-exporting the kits. Reduced motion bypasses the new acting layer in heroes.js. No save migration or audio changes.
 
 Try dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&v=478 and add &soundcheck=personality&set=auto&rush=1 for the six-weapon rehearsal. Choose Standard and activate Surge rack. Look for the matching server model, labelled floor switches and breakable painted boards. In a sampled Chrome run median draws were 82 on High and 73 on Phone. These figures describe the sampled scene. Check device thermals, memory and tab stability on physical Safari before drawing conclusions about iPhone performance.
+
+## 2026-12-20 · Meet the Department Heads · 2.55.61 build 479 (Codex)
+
+Build 479 is a local preview in the department-cast.nosync worktree on codex/department-cast. It descends from Claude's 7ea1ad94 iPhone work and includes that commit unchanged. Build 478 shipped in PR #214 at 8b21fe36. Check the current upstream before integration.
+
+[Play six-weapon Department Rush on this Mac](http://127.0.0.1:14879/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&rush=1&v=479). To start at a particular boss replace rush=1 with wing=it, wing=hr, wing=accounts or wing=exec. To restart the preview, run `python3 "../Playtest 479.nosync/serve.py"` from the worktree. That local server supplies the eight candidate models from the review folder. The code alone falls back to the Bill if a model is unavailable.
+
+**Before publishing** get Rami's model approval, then copy the eight approved GLBs from `../Playtest 479.nosync/models/` into `dev/play-3d/models/department/` and verify both tiers from a normal static server. The review folder contains the silent Department-Heads.mp4, scale479.png with the full desk, the lineup and gameplay captures. The Blender recipe and editable sources live in studio/3d/Workshop/assets/department-cast-479 on G-DRIVE PROJECT.
+
+The game reuses a combat slot for pathing, hit tests, saves and payment. department-cast.js makes one skinned mesh from eight named pivot groups per model. crowd.js skips the Bill only when the rig is visible. The graphics loss handler releases stale handles before restore. living.js records the defeat position independently of the recycled slot. The scheduled bosses, combat stats and music remain unchanged by this art pass.
+
+32 offline suites passed. Checked four direct starts, ordinary onboarding, Performance Review and the rush on desktop or phone-sized Chrome. All four actors reached first phase, second phase, Last Call and breakup during a phone-sized Double or Nothing run. Forced WebGL loss in HR, resumed audio and used Follow signs to reach the lift with 18.7 seconds left. Physical iPhone Safari and stability remain unverified.
