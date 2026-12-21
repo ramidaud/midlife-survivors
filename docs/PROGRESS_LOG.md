@@ -3512,3 +3512,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added four fusion attacks, an expanded pause guide and a six-weapon Accounting test. Any three different eligible pairs can now trigger Hostile Takeover.
 - Added directional combat light, recoil, ink and scorch marks, boss timing, Noir lighting, comic introductions and synthesized band parts.
 - Passed all 33 Node suites and desktop and phone-sized Chrome checks. A Double rush recovered from simulated context and audio loss and escaped with 18.6 seconds left. Rami approved release for physical iPhone testing.
+
+## 2026-12-21 · Clear Lanes · 2.55.66 build 484 (Codex)
+
+- Reworked attack boundaries, charge direction, the player locator, friendly ranges, pickup rings and spills for dense combat.
+- Added folding partitions, cracking glass and distinct break sounds. Bills can react to an opening, take the dry route or lose shield cover to a flank.
+- Added six animated legendary reveals with separate Office Band answers. Both single-department and rush rehearsals use the paired dividers.
+- Reduced phone rendering and retention costs. All 34 Node checks passed. Chrome recovered graphics and audio during a four-boss rush and stepped down under forced slow frames in a separate run.
+- Rami approved publishing codex/clear-lanes through GitHub for iPhone testing. Check prolonged play on iPhone Safari before treating stability as verified.

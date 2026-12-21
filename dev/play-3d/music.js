@@ -12,7 +12,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   // Browsers keep sound off until the first tap, but the files can download before it,
   // so the title song is ready the moment sound is allowed.
   const useBand=()=>M.band&&!failed.band&&(params?.get('band')==='1'||prefs?.music==='band');
-  for(const n of (useBand()?['title']:['title','calm']))bytes[n]=read(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+  if(!mobile()||params?.get('title')!=='0')for(const n of (useBand()?['title']:['title','calm']))bytes[n]=read(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   let master=null,cur=null,duckUntil=0,lastSting={};
   const ctx=()=>{const c=effects.ac;return c&&c.state==='running'?c:null;};
   // A three-minute song is about 63 MB once decoded. Phones decode the long ones at 32 kHz
@@ -104,6 +104,11 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   }
   function tick(){
     const c=ctx();if(!c)return;
+    if(mobile()&&document.hidden){
+      master?.gain.setTargetAtTime(0,c.currentTime,.04);
+      for(const id of Object.keys(songs))if(id!==cur?.active&&id!==cur?.change?.id)delete buf[id];
+      return;
+    }
     if(!master){master=c.createGain();master.connect(effects.combat?.room||effects.bus||c.destination);}
     const want=desired();
     load('s_levelUp');
@@ -209,6 +214,9 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     o.connect(filter).connect(g).connect(out);o.start(at);o.stop(at+len+.01);
   }
   const brassLine={2:[64,2],5:[67,3],11:[70,3],16:[69,6],26:[64,3]};
+  // One brief answer, below boss warnings and the existing fusion phrase.
+  const mechanisms={coffee:[57,64,69],chair:[57,60,57],replyAll:[76,79,81],
+    thermo:[88,83,81],cooler:[64,60,67],toner:[69,63,60]};
   const duet={liquidation:[64,69,76],dirty:[69,63,57],brain:[81,76,72],toxic:[57,60,63]};
   // Four two-beat answers, played with the current band's own samples.
   const riffs=[
@@ -318,7 +326,18 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       // Quantize each answer, rechecking priority on every note.
       const answer=live&&effects.chaos?.takeRiff?.();
       if(answer){cur.phrase=duet[answer];cur.answerAt=n+4;}
+      const special=effects.specials?.current;
+      if(special&&special!==cur.lastSpecial){
+        cur.lastSpecial=special;cur.motif=mechanisms[special.key];cur.mountAt=n+1;
+      }
       const offset=n-cur.answerAt;
+      const strike=n-cur.mountAt;
+      if(cur.motif&&special&&strike>=0&&strike<3&&!(offset>=0&&offset<3)&&
+          live&&!retired&&!warning&&!cur.mix.warning&&!quiet&&!solo&&!(effects.voice?.until>now)){
+        const kit=buf.band;
+        if(strike===0)hit(c,cur.groove,kit.snare,when,.72,.12,.09);
+        hit(c,cur.lead,kit.chime,when,rate(B.roots.chime,cur.motif[strike]),strike===2?.43:.29,.18);
+      }
       if(cur.phrase&&offset>=0&&offset<3&&live&&!warning&&!retired&&!solo&&!quiet&&
           !cur.mix.warning&&!(effects.voice?.until>now)){
         hit(c,cur.lead,buf.band.chime,when,rate(B.roots.chime,cur.phrase[offset]),.64,.25);

@@ -1,6 +1,7 @@
 // Short-lived reactions live on the existing crowd slots. Only shift totals
 // cross a checkpoint. No renderer or audio objects go into the save.
 const SHIFT_TOOLS={
+  cooler:['Office Gossip',0x59ebd4],toner:['Blackout',0xaa91de],
   coffee:['Cold Brew',0x66e4ff],chair:['Executive Swivel',0xffb650],replyAll:['Company-Wide Memo',0x84ffbc],
   casserole:['Potluck',0xff7751],thermo:['Polar Vortex',0xa5caff],dadJoke:['Pun Storm',0xff96cb],
   remote:['Smart TV',0xff8065],podcast:['Binge Mode',0xbda4ff],spreadsheet:['Pivot Table',0x86e7c4],

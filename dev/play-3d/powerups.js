@@ -170,7 +170,7 @@ window.createPowerFX=function(room,rig,prefs={},params=new URLSearchParams()){
     if(h.hp<lastHP&&!prefs.motion)hitUntil=clock+.14;
     lastHP=h.hp;
     if(f<1)fullSince=clock;
-    add(h.x,h.z,0,1.30,1.30,2,paper,.94);
+    // The single HUD locator stays visible even through foreground geometry.
     if(f<1||clock-fullSince<FULL_HP_SECONDS){
       // Camera-right is (+x,+z). Move the bar toward the camera on the floor.
       const offset=.77*Math.SQRT1_2;
@@ -210,7 +210,7 @@ window.createPowerFX=function(room,rig,prefs={},params=new URLSearchParams()){
     for(const p of pulses){
       if(p.t<0)continue;
       const u=p.t/p.seconds,r=p.radius*(p.linear?u:1-(1-u)**3);
-      add(p.x,p.z,0,r*2,r*2,0,p.color,p.strength*(p.linear?1-u*u:(1-u)**1.5));
+      add(p.x,p.z,0,r*2,r*2,0,p.color,p.strength*(room.crossfire?.27:.53)*(p.linear?1-u*u:(1-u)**1.5));
     }
     for(let i=1;i<trail.length;i++){
       const a=trail[i-1],b=trail[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);

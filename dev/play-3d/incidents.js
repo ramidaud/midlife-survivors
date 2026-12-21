@@ -141,6 +141,24 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     const q={born:b.born,role,side,dx:0,dz:0,speed:0,dash:false,end:time+2.35};
     crew.set(b,q);return q;
   }
+  // The nearest witnesses recoil. Two others can cut through the real gap.
+  function reactToGap(p){
+    if(bossFight()||run.hold||run.doors.speaking||distance(p)>8)return;
+    let runners=0,scatter=0;
+    for(const b of bills){
+      if(crew.has(b)||b.lead||b.elite||b.isBoss||b.kind!=='bill'||b.role==='chief'||!active(b)||held(b))continue;
+      const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);
+      if(d>4.7||d<.05||!world.visible(b.x,b.z,p.x,p.z))continue;
+      if(d<1.48&&scatter<4){
+        const q=assign(b,'recoil');
+        q.dx=dx/d;q.dz=dz/d;q.speed=b.speed*1.48;q.end=time+.32;scatter++;
+      }else if(runners<2&&dx*(hero.x-p.x)+dz*(hero.z-p.z)<0&&room.free(p.x,p.z,b.radius)){
+        const q=assign(b,'cut',runners?1:-1);
+        q.x=p.x;q.z=p.z;q.end=time+1.72;runners++;
+      }
+      if(runners===2&&scatter===4)break;
+    }
+  }
   function wind(b){
     const d=distance(b);
     if(d<1.45||d>5.85||held(b)||b.stagger>0&&b.staggerBorn===b.born)return false;
@@ -173,7 +191,8 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     const f=formation;
     return !!(f&&f.chief===b&&b.born===f.born&&f.guards.some(g=>{
       const q=crew.get(g);
-      return q?.squad===f&&q.role==='guard'&&active(g)&&!held(g)&&
+      return q?.squad===f&&q.role==='guard'&&q.born===g.born&&active(g)&&!held(g)&&
+        (hero.x-b.x)*q.forwardX+(hero.z-b.z)*q.forwardZ>0&&
         Math.hypot(g.x-b.x,g.z-b.z)<1.55&&world.visible(b.x,b.z,g.x,g.z);
     }));
   }
@@ -227,6 +246,17 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     if(formation?.chief===b&&covered(b))return brace;
     const q=crew.get(b);
     if(!q||q.born!==b.born)return;
+    if(q.role==='cut'||q.role==='recoil'){
+      if(time>=q.end||held(b)||b.lead||b.elite){crew.delete(b);return;}
+      if(q.role==='recoil')return q;
+      const dx=q.x-b.x,dz=q.z-b.z,d=Math.hypot(dx,dz);
+      if(d>.35){
+        q.dx=dx/d;q.dz=dz/d;q.speed=b.speed*1.06;
+        if(!room.free(b.x+.28*q.dx,b.z+.28*q.dz,b.radius)){crew.delete(b);return;}
+        return q;
+      }
+      q.role='side';q.end=time+1.03;
+    }
     if(q.role==='guard'){
       const lead=q.squad.chief;
       if(held(b)||b.elite||b.lead||b.flee>room.personality.clock||!active(lead)||lead.born!==q.squad.born){
@@ -238,6 +268,11 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
         const charge=crew.get(b);charge.squad=q.squad;
         return charge;
       }
+      // Rotate until committed. A quick flank can bypass their cover.
+      const heading=Math.atan2(q.forwardZ,q.forwardX);
+      const turn=Math.atan2(hero.z-lead.z,hero.x-lead.x)-heading;
+      const a=heading+Math.max(-dt*2.3,Math.min(dt*2.3,Math.atan2(Math.sin(turn),Math.cos(turn))));
+      q.forwardX=Math.cos(a);q.forwardZ=Math.sin(a);
       const x=lead.x+.63*q.forwardX-q.side*.56*q.forwardZ;
       const z=lead.z+.63*q.forwardZ+q.side*.56*q.forwardX;
       if(!room.free(x,z,b.radius)||!world.visible(b.x,b.z,x,z)){crew.delete(b);return;}
@@ -248,6 +283,20 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
       const d=distance(b);
       if(time>=q.end||d<1.55){crew.delete(b);return;}
       const dx=(hero.x-b.x)/d,dz=(hero.z-b.z)/d;
+      // Compare both approaches three times per second.
+      if(!(q.scan>time)){
+        q.scan=time+.32;
+        const cost=side=>{
+          const x=b.x+.74*(dx-dz*side),z=b.z+.74*(dz+dx*side);
+          if(!room.free(x,z,b.radius)||!world.visible(b.x,b.z,x,z))return 5;
+          let hazard=0;
+          for(const p of room.chaos?.pools||[]){
+            if((p.x-x)**2+(p.z-z)**2<p.r*p.r)hazard=Math.max(hazard,p.hot>room.chaos.clock?3:1);
+          }
+          return hazard;
+        };
+        if(cost(q.side)>cost(-q.side))q.side=-q.side;
+      }
       const side=q.side*(d<3.1?1.28:.83),norm=Math.hypot(1,side);
       q.dx=(dx-side*dz)/norm;q.dz=(dz+side*dx)/norm;
       if(!room.free(b.x+q.dx*.32,b.z+q.dz*.32,b.radius)){crew.delete(b);return;}
@@ -357,7 +406,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     if(bossFight()){
       crew.clear();retire();next=Math.max(next,time+7);nextTeam=time+4;return;
     }
-    for(const [b,q] of crew)if(!active(b)||q.born!==b.born||q.role==='side'&&time>q.end)crew.delete(b);
+    for(const [b,q] of crew)if(!active(b)||q.born!==b.born||(q.role==='side'||q.role==='cut'||q.role==='recoil')&&time>q.end)crew.delete(b);
     if(leader){
       const {b,born}=leader;
       if(b.dying||born!==b.born||!b.lead)leader=null;
@@ -381,7 +430,7 @@ function createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,dr
     art??=officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray});
     art.draw(time,blackout,leader);
   }
-  return {connect(w){world=w;},tick,steer,stop,form,covered,disband,guarding:b=>crew.get(b)?.role==='guard',get formation(){return formation;},reward,reset,save,contact,rupture,cooler,overlay,
+  return {connect(w){world=w;},tick,steer,stop,form,covered,reactToGap,disband,guarding:b=>crew.get(b)?.role==='guard',facing(b){const q=crew.get(b);return q?.role==='guard'?Math.atan2(q.forwardX,q.forwardZ):null;},get formation(){return formation;},reward,reset,save,contact,rupture,cooler,overlay,
     seal(p){
       const inside=a=>Math.abs(a.x-p.x)<p.w/2+.65&&Math.abs(a.z-p.z)<p.d/2+.65;
       if(!props.includes(p)||inside(hero)||bills.some(inside))return;

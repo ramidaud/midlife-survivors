@@ -573,14 +573,14 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     for (const o of coolers) {
       if (!o.on) continue;
       const f=Math.min(1,o.age*6), fade=Math.min(1,(o.life-o.age)*3), d=2.16*o.r;
-      light(8,o.x,.042,o.z,d,d,0,o.age,.8*fade,true);
+      light(8,o.x,.042,o.z,d,d,0,o.age,(room.crossfire?.43:.64)*fade,true);
       if(!room.workshopArt?.prop('cooler',o.x,.04,o.z,1.36*Math.min(f,fade),-.785,h.officeGossip?o.age:0))
         sprite(COOLER,o.x,.68*f,o.z,1.4*f,0,fade);
       const hpBar=Math.max(0,o.hp/h.coolHp); // a little paper-cup tally of its HP
       for(let k=0;k<Math.ceil(hpBar*5);k++)sprite(BUBBLE,o.x-.2+k*.1,1.5,o.z,.09,0,.8*fade);
       const s=calm?.52:((time*1.1+o.x)%1+1)%1; // a drip of gossip rising from the jug
       sprite(BUBBLE,o.x+(calm?0:.1*Math.sin(time*4+o.z)),.9+s*.5,o.z,.12+.1*s,0,(1-s)*.6*fade);
-      if(h.officeGossip&&!calm&&!room.crossfire){
+      if(h.officeGossip&&!calm&&!room.crossfire&&o.age<1){
         const phase=(o.age*.92)%1;
         light(1,o.x,.057,o.z,d*phase,d*phase,0,phase,.54*(1-phase)*fade,true);
       }
@@ -641,8 +641,8 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if(b.id===CLOUD)sprite(CLOUD,b.x,.068,b.z,d,t*.42,.73*(1-t),true);
       const edge=b.id===FROST?7:b.id===BUBBLE?1:9;
       const span=b.r*2.16;
-      light(edge,b.x,.076,b.z,span,span,0,t,1-t*t,true);
-      if(!calm&&!room.crossfire)light(edge,b.x,.13,b.z,d,d,0,t,.77*(1-t),true);
+      light(edge,b.x,.076,b.z,span,span,0,t,(1-t*t)*(room.crossfire?.56:.83),true);
+
     }
     for (const b of bills) {
       if (b.dying||!(b.hold>0&&b.holdBorn===b.born)) continue;

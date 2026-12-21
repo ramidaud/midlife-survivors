@@ -16,9 +16,9 @@ function officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray}){
   const chip=batch(new T.OctahedronGeometry(1),216,lit);
   const book=batch(new T.BoxGeometry(1,1,1),80,lit);
   const pool=batch(new T.CircleGeometry(1,24).rotateX(-pi/2),20,
-    new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.39}));
+    new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.29,alphaMap:floorInk.wash(T)}));
   const tide=batch(new T.RingGeometry(.975,1,36).rotateX(-pi/2),8,
-    new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.82}));
+    new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.48}));
   function put(m,x,y,z,w,h,d,ink,rx=0,ry=0,rz=0){
     if(m.count>=m.instanceMatrix.count)return;
     pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.set(rx,ry,rz);pose.updateMatrix();
@@ -79,20 +79,8 @@ function officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray}){
     if(fill){c.closePath();c.fillStyle=fill;c.fill();}
     if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke();}
   }
-  function stripe(points,ink,width){
-    path(points,dark,width+2.4);path(points,ink,width);
-  }
   function lane(b,dx,dz,length,progress,width,ink){
-    if(length<.28)return;
-    const at=(u,s)=>project(b.x+u*dx-dz*s,b.z+u*dz+dx*s,.09);
-    const outline=[at(0,-width),at(length,-width),at(length,width),at(0,width)];
-    path(outline,'rgba(46,15,22,.78)',3.8,'rgba(184,34,35,.25)');
-    path(outline,ink,1.7,'rgba(255,129,65,.08)');
-    const stop=length*progress;
-    path([outline[0],at(stop,-width),at(stop,width),outline[3]],null,0,'rgba(255,75,44,.28)');
-    for(let u=.72;u<length;u+=.85){
-      stripe([at(u-.22,-width*.62),at(u,0),at(u-.22,width*.62)],u<stop?paper:ink,2.3);
-    }
+    floorInk.lane(c,project,b.x,b.z,dx,dz,length,width,progress,ink,false,prefs.motion);
   }
   function label(lead){
     const {b,max}=lead,[x,y]=project(b.px,b.pz,1.72);
@@ -119,9 +107,9 @@ function officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray}){
     }
     c.clearRect(0,0,w,h);
     if(blackout>0){c.globalAlpha=Math.min(1,blackout);c.fillStyle=litEdge;c.fillRect(0,0,w,h);c.globalAlpha=1;}
-    let lines=0,danger=0;
+    let lines=0;
     for(const [b,q] of crew){
-      if(b.dying||q.dash||q.role==='side'||q.role==='guard'||q.role==='rest')continue;
+      if(b.dying||q.dash||(q.role!=='wind'&&q.role!=='fan'))continue;
       const f=Math.min(1,(time-q.at)/(q.end-q.at));
       if(q.role==='fan'){
         for(const path of q.paths)lane(b,path.x,path.z,path.length,f,.22,hot);
@@ -131,7 +119,6 @@ function officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray}){
     for(const b of bills){
       if(b.isBoss||b.dying||b.ghost||b.reboot>0)continue;
       const d=(b.x-hero.x)**2+(b.z-hero.z)**2;
-      if(d<1.8)danger++;
       if(lines>=1||d>32||!(b.ringing||b.typing))continue;
       const angle=b.ringing?b.angle:b.aimPing??Math.atan2(hero.z-b.z,hero.x-b.x),s=OFFICE.spamCall;
       const f=b.ringing?(b.life-s.ringAfterMs)/s.ringPauseMs:1-(b.nextPing-b.life)/OFFICE.groupChat.typingMs;
@@ -149,20 +136,12 @@ function officeIncidentArt({room,hero,bills,crew,props,bursts,wet,prefs,ray}){
       // Outline the path behind the incoming shot. Keep its face readable.
       const [tx,ty]=project(shot.x-shot.dx*.12,shot.z-shot.dz*.12,.82);
       const a=Math.atan2(ty-y,tx-x);
-      const tail=Math.max(10,.29*w*room.camera.zoom/(2*room.camera.right));
+      const tail=room.phone?7:9;
       c.beginPath();c.arc(x,y,tail,a-.72,a+.72);
-      c.strokeStyle=dark;c.lineWidth=4;c.stroke();c.lineWidth=2;c.strokeStyle=hot;c.stroke();
+      c.strokeStyle=dark;c.lineWidth=2.6;c.stroke();c.lineWidth=1.35;c.strokeStyle=hot;c.stroke();
     }
     document.body.classList.toggle('incoming',lines>0);
-    // The top and foot marks stay visible through foreground enemies.
-    if(danger||lines||blackout){
-      const [x,y]=project(hero.x,hero.z,1.98),[fx,fy]=project(hero.x,hero.z,.06);
-      const ink=hero.mercy>0?'#9ef8e2':danger?gold:paper;
-      path([[x-8,y-7],[x+8,y-7],[x,y+1]],dark,2,ink);
-      const r=Math.max(11,w*.39/room.camera.right/Math.SQRT2);
-      c.beginPath();c.ellipse(fx,fy,r,r*.68,0,.15*pi,.85*pi);
-      c.strokeStyle=dark;c.lineWidth=5;c.stroke();c.lineWidth=2.6;c.strokeStyle=ink;c.stroke();
-    }
+    // The CSS locator already tracks both feet and the head through a crowd.
     room.chaos?.overlay(c,project,w,h);
     if(leader&&!leader.b.dying)label(leader);
   }

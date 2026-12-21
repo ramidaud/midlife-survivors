@@ -23,7 +23,7 @@ function officeComboArt(room,kit,q,prefs){
   const pin=batch('Sparks',new T.OctahedronGeometry(1),ink,high?208:108);
   const form=batch('Hot paper',kit.parts.form,paper,24);
   const cup=batch('Golden coffee',kit.parts.cream,paper,4);
-  const halo=batch('Pickup rim',new T.RingGeometry(.81,1,36).rotateX(-pi/2),ink,36);
+  const halo=batch('Pickup rim',new T.RingGeometry(.93,1,36).rotateX(-pi/2),ink,36);
   // Curve the tip of each faceted flame away from the base. Hotter,
   // shorter lobes fit inside the outer silhouette and sway independently.
   const flame=new T.SphereGeometry(1,7,6),verts=flame.attributes.position;

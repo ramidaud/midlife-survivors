@@ -17,6 +17,71 @@ function createStaffArt({trim,room,hero,bills,prefs,near,book,chip,bright,put}){
     }
     const glow=(u,h,v,w,d,l,color=ink,r=0)=>part(u,h,v,w,d,l,color,r,true);
     const tilt=(1-open)*1.35;
+    // One folding miniature per special, driven by the attack clock.
+    if(ultimate){
+      const t=prefs.motion?.5:a,turn=t*2*PI;
+      const at=(u,h,v)=>[x+(u-v)*S*k,y+h*k,z+(u+v)*S*k];
+      const wing=.15+.32*open;
+      if(q.key==='coffee'){
+        // Three extending espresso nozzles and a ceramic pressure chamber.
+        sculpt(trim.rim,0,-.15,0,.58,.46,.58,0x245658);
+        sculpt(trim.rim,0,.12,0,.65,.09,.65,gold);
+        sculpt(trim.dome,0,.12,0,.54,.41,.54,cream);
+        for(let j=-1;j<=1;j++){
+          const u=j*.27*open,r=j*.51*open;
+          sculpt(trim.rim,u,-.13,.24,.17,.47,.17,navy,r);
+          sculpt(trim.rim,u*1.36,-.32,.25,.19,.095,.19,gold,r);
+          room.workshopArt.put('drop',...at(u*1.5,-.43-.15*sin(PI*t),.27),.21*k,-.6,-PI/4,r,0,0xb3faff);
+        }
+        return;
+      }
+      if(q.key==='chair'){
+        trim.model('chair',x,y-.39*k,z,.72*k,0,-.74+turn,.08*open);
+        for(let j=0;j<4;j++){
+          const r=j*PI/2+turn,u=cos(r)*wing,v=sin(r)*wing;
+          sculpt(trim.rim,u,-.31,v,.22,.115,.22,navy);
+          sculpt(trim.rim,u,-.236,v,.16,.045,.16,gold);
+        }
+        return;
+      }
+      if(q.key==='replyAll'){
+        for(const j of [-1,1,0]){
+          const u=j*.34*open;
+          room.workshopArt.put('letter',...at(u,j?.11:.03,j?-.1:.14),.65*k,-.56,-PI/4,-u*.96,0,j?0x8ae1d6:0xffffff);
+        }
+        return;
+      }
+      if(q.key==='thermo'){
+        sculpt(trim.rim,0,0,0,.57,.19,.57,navy);
+        for(let j=0;j<6;j++){
+          const r=j*PI/3+turn*.5,u=cos(r)*wing*.78,v=sin(r)*wing*.78;
+          sculpt(chip,u,v,.08,.115,.25*open,.115,j%2?ink:cream,r-PI/2);
+        }
+        sculpt(trim.dome,0,0,.17,.35,.35,.32,0x4586b6);
+        sculpt(trim.dome,-.045,.046,.31,.115,.115,.085,cream);
+        return;
+      }
+      if(q.key==='cooler'||q.key==='toner'){
+        const water=q.key==='cooler';
+        room.workshopArt.prop(q.key,x,y-(water?.49:.04)*k,z,k*(water?.91:1.06),-PI/4,water?turn*.16:t);
+        for(const j of [-1,1]){
+          if(water){
+            // Fold out the two brass pressure valves.
+            sculpt(trim.rim,j*wing,-.08,0,.18,.43,.18,navy,j*tilt);
+            sculpt(trim.rim,j*wing,.145,0,.24,.09,.24,gold);
+            sculpt(trim.dome,j*wing,.21,0,.16,.17,.16,ink);
+          }else{
+            // A sprung pair of stamp jaws closes on the downbeat.
+            const h=j*(.12+open*.21);
+            part(0,h,0,.85,.084,.28,navy);
+            part(0,h-j*.066,.04,.74,.047,.21,j>0?gold:ink);
+            sculpt(trim.dome,j*wing,h,.13,.115,.115,.115,gold);
+          }
+        }
+        return;
+      }
+    }
+    if(q.key==='cooler'||q.key==='toner')return;
     // Share the launch model with the physical items in the office.
     const prop={chair:'chair',coffee:'cream',replyAll:'form',spreadsheet:'form',
       casserole:'top_lunch',sticky:'paper_drift'}[q.key];

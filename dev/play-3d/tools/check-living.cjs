@@ -127,7 +127,7 @@ for(const i of [0,1,2,3]){
   }else assert.ok(live.hazards.at(-1).at>live.hazards[0].at);
 }
 {
-  const {live}=scenario(0,true,true),glass=live.panels.find(p=>p.glass);
+  const {live}=scenario(0,true,true),glass=live.panels.find(p=>p.glass&&p.bay===0);
   for(let i=0;i<4;i++){live.rupture(glass.x+.5,glass.z,.6);live.tick(.33);}
   assert.ok(glass.open);live.tick(.47);assert.equal(live.routes,1);
   live.reset();live.begin();assert.equal(live.routes,0);assert.ok(!glass.open);
@@ -162,4 +162,18 @@ for(let i=0;i<4;i++){
   live.tick(.27);
   assert.equal(game.dodges,1);assert.equal(live.damage,null);
   assert.ok(game.scale(.02)<1);assert.equal(live.damageMult,1.35);
+}
+{
+  const {live,room,hero}=scenario(2,true,true);
+  const wall=live.panels.find(p=>p.cubicle&&!p.open);
+  hero.x=wall.x+.55;hero.z=wall.z+.55;
+  let opened=0;room.incidents.reactToGap=p=>{assert.equal(p,wall);opened++;};
+  const strike=kind=>live.contact(wall.x,wall.z,.09,wall.x,wall.z,kind);
+  strike('thermo');assert.ok(wall.chilled>live.clock);
+  strike('chair');assert.equal(wall.hp,2,'one contact per damage window');
+  live.tick(.34);strike('chair');assert.equal(wall.chilled,0);
+  assert.ok(wall.open);assert.equal(opened,1);
+  const checkpoint=structuredClone(live.save());
+  hero.x+=3;live.reset(checkpoint);live.begin();
+  assert.ok(wall.open,'shortcut survives reload');
 }

@@ -204,12 +204,12 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   // ---------------------------------------------------------------- floor warning (walk-through decal)
   // A flat lane on the floor: no outline, no shadow, never blocks (World rules). One draw while it shows.
   const lane=(()=>{
-    const c=document.createElement('canvas'); c.width=64; c.height=128;
+    const c=document.createElement('canvas'); c.width=96;c.height=384;
     const g=c.getContext('2d');
-    g.fillStyle='rgba(196,92,75,.7)'; g.fillRect(0,0,64,128);      // --ms-danger
-    g.fillStyle='#f2d7a1';                                          // --ms-paper chevron
-    g.beginPath(); g.moveTo(8,40); g.lineTo(32,16); g.lineTo(56,40); g.lineTo(56,58); g.lineTo(32,34); g.lineTo(8,58); g.closePath(); g.fill();
-    g.fillRect(0,0,4,128); g.fillRect(60,0,4,128);
+    g.fillStyle='#fa362435';g.fillRect(0,0,96,384);
+    g.strokeStyle='#29192d';g.lineWidth=8;g.strokeRect(1,1,94,382);
+    g.strokeStyle='#ff574e';g.lineWidth=3;g.strokeRect(2,2,92,380);
+    floorInk.tip(g,48,72,-Math.PI/2,15,'#ffe9bd');
     const tex=new T.CanvasTexture(c); tex.wrapS=tex.wrapT=T.RepeatWrapping;
     const geo=new T.PlaneGeometry(1,1); geo.rotateX(-Math.PI/2); geo.translate(0,0,.5); // from the boss forward along +z
     // After rotating the plane, its top edge sits at the boss. Map the
@@ -227,9 +227,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     const m=lane.mesh;
     m.visible=true; m.position.set(b.x,.03,b.z);
     m.rotation.y=Math.atan2(a.dx,a.dz); m.scale.set(a.width,1,a.len);
-    lane.tex.repeat.set(1,a.len/a.width/2);
-    if(!prefs.motion)lane.tex.offset.y=(lane.tex.offset.y-1.2*dt)%1;
-    m.material.opacity=.55+.45*k*(.75+.25*Math.abs(Math.sin(performance.now()/70)));
+    m.material.opacity=.78+.22*k;
   }
 
   // ---------------------------------------------------------------- schedule

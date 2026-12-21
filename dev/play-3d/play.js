@@ -125,8 +125,9 @@ function officeLoadError(what){
     else url.searchParams.set('payoff','1');
     location.href=url;
   };
-  const room=createOffice(stage,quality,rush);
-  room.executiveTest=execTest;room.rush=rush;room.afterdark=personalityTest&&params.get('kit')==='afterdark';
+  const afterdark=personalityTest&&params.get('kit')==='afterdark';
+  const room=createOffice(stage,quality,rush||afterdark);
+  room.executiveTest=execTest;room.rush=rush;room.afterdark=afterdark;
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   look.setTilt(prefs.tilt);look.setNoir(prefs.noir);
   const {scene,camera,renderer,bounds}=room;
@@ -264,7 +265,7 @@ function officeLoadError(what){
     const normal=quality==='phone' ? Math.min(native,OFFICE.phonePixelRatio) : native;
     // Smooth fine hair and glasses in the picker, without increasing the in-run render cost.
     const compact=quality==='phone'||contextLosses>0;
-    const cap=contextLosses?440000:lightPhone?520000:760000;
+    const cap=contextLosses?400000:lightPhone?480000:room.afterdark?640000:710000;
     const ratio=compact?Math.min(D.ratio||normal,contextLosses?1.15:1.5,Math.sqrt(cap/(w*h))):
       D.ratio || (pickerDetail?Math.max(normal,Math.min(2,Math.sqrt(3000000/(w*h)))):normal);
     const canvas=renderer.domElement;
@@ -652,7 +653,7 @@ function officeLoadError(what){
     if(!soundcheck||personalityTest)room.personality=effects.personality=createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo:personalityTest});
     if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
-  if(room.legendary)room.specials=createOfficeSpecials({room,hero,bills,run,demo:personalityTest});
+  if(room.legendary)room.specials=effects.specials=createOfficeSpecials({room,hero,bills,run,demo:personalityTest});
   if(room.personality)room.finale=effects.finale=createOfficeFinale({room,hero,prefs,crowd,power});
   if(room.personality)room.fallout=effects.fallout=createOfficeFallout({room,hero,run,prefs,power});
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
@@ -1230,6 +1231,7 @@ function officeLoadError(what){
   // Auto drop (Dec 15, Rami's OK): if High stays under 45 fps for 10 s of play, switch to Phone once.
   // Older iPhones can't draw High Bills past ~30 on screen. A forced ?q= or a test run keeps its quality.
   const canDrop=!params.has('q') && !test && !preview && params.get('diag')!=='1';
+  let lateFrames=0,lastSample=0;
   let dropFrom=0, dropFrames=0, slowSeconds=0, stable=0, dropped=false;
   function autoDrop(now) {
     const phone=quality==='phone';
@@ -1237,23 +1239,28 @@ function officeLoadError(what){
     if(!canDrop||(!phone&&dropped))return;
     // Pauses reset the sampling window. Long frames during a live fight
     // count toward the fallback, including severe stalls on slow devices.
-    if(!dropFrom){dropFrom=now;dropFrames=slowSeconds=0;return;}
+    if(!dropFrom){lastSample=dropFrom=now;lateFrames=dropFrames=slowSeconds=0;return;}
+    // Respond to clusters of long frames even if the average looks fine.
+    if(phone&&now-lastSample>72)lateFrames++;
+    lastSample=now;
     dropFrames++;
     if (now-dropFrom<1000) return;
     const fps=dropFrames*1000/(now-dropFrom);
-    slowSeconds=fps<(phone?28:45) ? slowSeconds+1 : 0;
+    const struggling=phone&&lateFrames>=4;
+    lateFrames=0;
+    slowSeconds=struggling||fps<(phone?28:45) ? slowSeconds+1 : 0;
     dropFrom=now; dropFrames=0;
     if(phone){
       // Step down immediately under heavy load. Recover one tier at a time
       // after sustained headroom. Never change hit tests or hazard timings.
-      stable=fps>=43?stable+1:0;
-      if(fps<24||slowSeconds>=3)room.particleTier=2;
+      stable=fps>=43&&!struggling?stable+1:0;
+      if(fps<24||struggling||slowSeconds>=3)room.particleTier=2;
       else if(fps<35)room.particleTier=Math.max(1,room.particleTier);
       else if(stable>=5){
         room.particleTier=Math.max(contextLosses?1:0,room.particleTier-1);
         stable=0;
       }
-      if(slowSeconds<4||lightPhone)return;
+      if(slowSeconds<3||lightPhone)return;
       lightPhone=D.lightPhone=room.lightPhone=true;
       resize();return;
     }

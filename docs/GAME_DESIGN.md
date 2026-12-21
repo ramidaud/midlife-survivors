@@ -1143,3 +1143,11 @@ When a cooler breaks, even the base weapon leaves a small conductive pool. Fans 
 | Office Gossip + Blackout | Toxic Workplace | Slow and damage enemies in a conductive pool |
 
 One shared timer rotates through eligible pairs. In a legendary shift three distinct fusions with gaps under ten seconds trigger Hostile Takeover. Repeating a pair starts a new chain. The After Dark rehearsal opens with the new four and uses a 2.6-second cooldown. The ordinary shift keeps its existing pace.
+
+## Clear Lanes | 3D office · Dec 21, 2026
+
+A red edge marks danger. Its light inlay advances toward impact. An open centre on an HR ring stays safe unless another attack covers it. A charge has one tip pointing along its path. Small cream and red pointers guide errands and bosses. The player keeps a short crescent underfoot and gets a mint tab above their head when surrounded. Water, ice and friendly weapon effects sit below warnings.
+
+Break a fabric partition or glass pane to open its actual collision footprint. The chair hits fabric harder and Reply All hits glass harder. Thermo chills either material for 2.8 seconds, giving the next non-Thermo contact two extra damage. A contact window lasts 0.32 seconds. Desk endurance stays unchanged. Up to four nearby Bills recoil and two can use the gap to flank. Flankers prefer a clear, dry path. Guards turn gradually, so crossing behind their facing bypasses their chief's cover.
+
+The After Dark six-weapon rehearsal includes paired dividers even in one department. Each special unfolds one miniature for about a second. Office Band answers with a short phrase when warnings, voices and fusion cues leave room. Automatic targeting, timing and controls stay the same.

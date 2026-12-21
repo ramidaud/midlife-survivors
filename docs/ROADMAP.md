@@ -867,3 +867,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Add four automatic fusion attacks and Office Band responses, combat impacts and Noir lighting.
 - [x] Test the six-weapon kit in both grades, touch controls and a four-department rush with recovery.
 - [ ] On physical iPhone Safari, check long-run stability, lift signs, boss warnings and brass audibility during a crowd.
+
+## Clear Lanes | 3D build 484
+
+- [x] Use lighter warning edges, directional tips, translucent spills and a heel marker that leaves the action visible.
+- [x] Turn cubicles and glass into shortcuts. Give Bills a reaction to each opening and let players flank guards.
+- [x] Animate six legendary specials with Office Band replies in the Accounting rehearsal.
+- [x] Test touch, reduced motion, background return and a four-department rush with graphics and audio interruption.
+- [ ] Check sustained play, speaker balance, heat and tab switching on physical iPhone Safari.

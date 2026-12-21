@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.65",
-  displayVersion: "V. 2.55.65",
+  version: "2.55.66",
+  displayVersion: "V. 2.55.66",
   lastUpdated: "Dec 21, 2026",
   codename: "Version Two",
-  build: 483,
+  build: 484,
   changelog: [
+    {
+      ver: "V. 2.55.66", date: "Dec 21, 2026", title: "Clear Lanes", where: "3D office",
+      teaser: "The shortcut you open works for the Bills, too.",
+      highlights: ["Watch the edge of a red warning to time your dodge.", "Freeze dividers before a heavy hit or flank a shield pair.", "Six legendary specials unfold to the beat of Office Band. Phone settings reduce effects when frames stall."]
+    },
     {
       ver: "V. 2.55.65", date: "Dec 21, 2026", title: "After Dark", where: "3D office",
       teaser: "The shredder takes loose paperwork. The Bills get it back.",

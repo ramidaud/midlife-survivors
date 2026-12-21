@@ -254,7 +254,7 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   // The quick charge leads the copier's radial hit by half a second.
   // Cache one short mono source per incident, then place it in the stereo field.
-  const incidents={},incidentLevels={pedal:.34,static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,liquidation:.32,dirty:.31,brain:.27,toxic:.33,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
+  const incidents={},incidentLevels={hinge:.38,laminate:.34,pedal:.34,static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,liquidation:.32,dirty:.31,brain:.27,toxic:.33,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
   function incident(kind,seed=.5,pan=0,scale=1){
     if(!enabled()||!incidentLevels[kind])return false;
     const t=ac.currentTime,key='incident-'+kind;
@@ -267,6 +267,19 @@ window.createCombatAudio = function(ac, output, prefs) {
         const noise=state/2147483648-1,p=2*PI*s;
         lo+=.29*(noise-lo);
         let v=0;
+        if(kind==='hinge'){
+          // Rail tears free, followed by the padded panel hitting the floor.
+          v=(lo+.39*sin(p*(688-600*s)))*exp(-13*s);
+          const a=s-.437;
+          if(a>=0)v+=(sin(a*2*PI*(103-410*a))+lo*1.45)*exp(-34*a);
+        }
+        if(kind==='laminate'){
+          v=(lo+sin(116*p))*exp(-26*s);
+          for(let j=0;j<8;j++){
+            const a=s-j*j*.006;
+            if(a>=0)v+=(.72*(noise-lo)+.51*sin(p*(1183+351*j)))*exp(-35*a);
+          }
+        }
         if(kind==='pedal'){
           // Heel thump, brass pawl and the lighter spring return.
           v=(sin(p*77+4*(1-exp(-55*s)))+lo*1.6)*exp(-31*s);
