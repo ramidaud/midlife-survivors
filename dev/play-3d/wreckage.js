@@ -187,7 +187,7 @@ function createMeetingFragments({room,group,loader,effects,prefs,getQuality,trac
     o.age+=dt;
     if(reaction&&!o.ground)reaction.flight(o,dt);
     const {bone,name,extent}=o.p;
-    const drag=Math.exp(-dt*(o.ground?(o.wheel?2.8:6.4):.7));
+    const drag=Math.exp(-dt*(o.ground?(o.slick?1.85:o.wheel?2.8:6.4):.7));
     o.vx*=drag;o.vz*=drag;
     const x=o.x+o.vx*dt,z=o.z+o.vz*dt;
     if(room.free(x,o.z,o.r))o.x=x;else o.vx*=-.45;

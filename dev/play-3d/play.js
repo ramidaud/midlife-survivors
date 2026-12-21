@@ -288,11 +288,13 @@ function officeLoadError(what){
     const adaptive=!studio&&!test&&!preview&&!showcase;
     const suite=adaptive?clamp(Math.min((hero.x-42)/5,(-15-hero.z)/5),0,1):0;
     const department=room.living?.fight?.b;
-    const action=adaptive?Math.max(suite,department?1:clamp(((window.PLAY?.bills||0)-22)/32,0,1)):0;
+    const shot=adaptive&&room.cinema?.frame.shot;
+    const action=adaptive?Math.max(suite,department||room.living?.departure?1:clamp((bills.length-22)/32,0,1)):0;
     const framing=prefs.motion?0:action;
-    const goal=1-framing*(camera.right<camera.top?.23:.14);
+    const shift=shot&&!prefs.motion?shot.zoom:0;
+    const goal=clamp(1-framing*(camera.right<camera.top?.23:.14)+shift,.72,1.105);
     if(Math.abs(camera.zoom-goal)>.0001){
-      camera.zoom+=(goal-camera.zoom)*(1-Math.exp(-dt/.38));
+      camera.zoom+=(goal-camera.zoom)*(1-Math.exp(-dt/(shot?.phase==='finish'?.22:.38)));
       look.project();
     }
     D.focusAction=action;
@@ -347,7 +349,8 @@ function officeLoadError(what){
       const kick=room.combos?.kick;
       const shake=prefs.motion?0:1-.63*action;
       const hit=room.fallout?.kick,recoil=room.cinema?.kick;
-      look.follow(cx+((kick?.x||0)+(hit?.x||0)+(recoil?.x||0))*shake,y,cz+((kick?.z||0)+(hit?.z||0)+(recoil?.z||0))*shake,sin,cos);
+      const lead=shot&&!prefs.motion?shot:null;
+      look.follow(cx+(lead?.x||0)+((kick?.x||0)+(hit?.x||0)+(recoil?.x||0))*shake,y,cz+(lead?.z||0)+((kick?.z||0)+(hit?.z||0)+(recoil?.z||0))*shake,sin,cos);
     }
     room.updateSkyParallax(cx,cz,prefs.motion);
     room.follow(hero.x,hero.z);
@@ -759,8 +762,9 @@ function officeLoadError(what){
     // Never suppress enemy tells, attack footprints, or simulation events.
     let close=0;
     for(const b of bills){
-      if(!b.dying&&(b.x-hero.x)**2+(b.z-hero.z)**2<16&&++close===7)break;
+      if(!b.dying&&(b.x-hero.x)**2+(b.z-hero.z)**2<16&&++close===12)break;
     }
+    room.closeBills=close;
     room.crossfire=close>=(room.crossfire?4:7)||(room.personality?.bits.length||0)>=2;
     workshopArt.begin();
     weapons.draw();room.combos?.draw();room.chaos?.draw(ui.running&&!D.titleCamera&&!D.blank,ui.gamepad);
@@ -1086,6 +1090,7 @@ function officeLoadError(what){
     else if(studio==='review')releasing=!!bosses.active||['leaving','battle','fallback'].includes(bosses.review?.state);
     else if(studio==='watch')releasing=['flying','battle'].includes(bosses.timepiece?.state);
     else if(reorgVisit)releasing=['leaving','battle'].includes((studio==='hands'?bosses.conference:bosses.planning)?.state);
+    room.cinema?.frame.step(moveDt,bosses.active?bosses.boss:null,room.closeBills||0);
     aim(moveDt);
     if (openingWave) {openingWave(run,hero,bills,test);openingWave=null;}
     // Step 6: run.tick opens doors and refreshes routes before retirement.

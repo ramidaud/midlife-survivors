@@ -1226,3 +1226,7 @@ A sheet lying on the floor can catch fire or feed a shredder. The rollers remove
 In Accounting, the player, a stamp and an expanding weapon effect can share a centre. Putting a full circle around each made three different messages look alike. The stamp keeps a complete boundary. The player's locator sits under the shoes. The timer advances around the stamp instead of growing through the player. Project the same world points that determine damage, then check both ends of the lane on a rotated camera.
 
 A graphics restore test caught a separate problem. Releasing an old framebuffer after recovery can ask the new context to delete an object it does not own. Release the temporary render targets on loss, keep the scene data and let the renderer recreate its own targets.
+
+## Let the player hear a direction | Dec 21, 2026
+
+A camera can move even when a character stands still. Using the centre of the picture as the listener makes a stationary sound drift across the headphones. For the office, we measure from the character and use the diagonal of the isometric floor to determine left and right. Distance and walls affect volume so a phone speaker still carries a sense of distance.

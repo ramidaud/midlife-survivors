@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 global.window=global;
 for(const file of ['../data','../office-layout','../../../src/data/breakables','../extras-data','../campus'])require(file);
 const api=vm.runInNewContext(fs.readFileSync(require.resolve('../furniture'),'utf8')+
-  '\n({floorStyles,floorMotion,createFloorDamage})',{
+  '\n({floorStyles,floorMotion,floorImpulse,createFloorDamage})',{
   THREE:{Vector3:class {set(x){this.x=x;return this;}project(){return this;}},Object3D:class {}},BREAKABLES
 });
 const plan=planCampus(OFFICE_LAYOUT,OFFICE.pixels);
@@ -92,3 +92,18 @@ evolved='coffee';damage.tick(1);
 damage.contact('coffee',chair.x,chair.z,.05);
 assert.ok(chair.open);
 console.log('Furniture passed. Checked 15 reactions, 23 footprints, base weapons, gates, restore, save and occupancy.');
+// Hit a wet desk from different corners beside an operating fan.
+{
+  const table={x:1,z:2,w:2,d:1};
+  const room={free:(x,z)=>x<2,chaos:{clock:1,pools:[{x:1,z:2,r:1}],stations:[{id:'fan',x:1,z:0,end:3}]}};
+  const a=api.floorImpulse(room,table,hero,'chair',5,0,0,2.4);
+  const b=api.floorImpulse(room,table,hero,'chair',-5,0,2,2.4);
+  assert.equal(a.dx,1);assert.equal(b.dx,-1);
+  assert.equal(a.spin,-b.spin);assert.ok(a.deflect&&!b.deflect);
+  assert.equal(a.windZ,1);assert.ok(a.wet);
+  const o={p:{name:'wheel'},vx:0,vy:0,vz:0,spin:0,turn:0};
+  api.floorMotion('chair',1,0,1,a).launch(o,.5,.3,0,0);
+  assert.ok(o.slick&&o.vx>0&&o.vy>1);
+  const radial=api.floorImpulse(room,table,hero,'cooler',0,0,1,5);
+  assert.equal(radial.dz,-1,'water bursts radiate from the cooler');
+}

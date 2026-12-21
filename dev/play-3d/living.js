@@ -57,7 +57,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       FILE_ROOMS[data.site]&&Array.isArray(data.done)&&Array.isArray(data.wins)&&
       (!data.resume||OFFICE_HEADS[data.resume.index])?data:null;
     for(const p of props){
-      p.crack=0;p.chilled=0;p.tilt=0;
+      p.crack=0;p.chilled=0;p.tilt=0;p.impulse=null;
       p.ready=0;p.hp=p.rack?4:p.bay!=null?(p.glass?7:9):3;p.drop=0;
       if(p.open!==!!p.panel){p.open=!!p.panel;refresh(p);}
     }
@@ -155,10 +155,15 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     const effect=bursts[bursts.length-1];
     effect.wide=p.w>p.d;
     effect.cubicle=p.cubicle;effect.sign=p.tilt||1;
+    effect.impulse=p.impulse;
     if(p.cubicle||p.glass)room.incidents?.reactToGap?.(p);
     if(p.bay!=null){
       const mate=panels.find(q=>q.bay===p.bay&&!q.open);
-      if(mate)mate.drop=clock+.38;
+      if(mate){
+        mate.drop=clock+.38;
+        mate.impulse=floorImpulse(room,mate,hero,p.impulse?.kind,0,0,p.x,p.z);
+        mate.tilt=(mate.w>mate.d?mate.impulse.dz:mate.impulse.dx)>=0?1:-1;
+      }
       else{
         state.routes=(state.routes||0)+1;
         world.sound('release',p.x,p.z,.6);
@@ -173,10 +178,12 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       if(chain)for(const q of racks)if(!q.open&&dist(q,p)<2.55)q.drop=clock+.24;
     }
   }
-  function hit(p,n,kind){
+  function hit(p,n,kind,vx,vz,x,z){
     if(p.open||p.ready>clock)return;
     if(p.glass||p.cubicle){
-      p.tilt=(p.w>p.d?p.z-hero.z:p.x-hero.x)>=0?1:-1;
+      p.impulse=floorImpulse(room,p,hero,kind,vx,vz,x,z);
+      const axis=p.w>p.d?p.impulse.dz:p.impulse.dx;
+      p.tilt=(axis|| (p.w>p.d?p.z-hero.z:p.x-hero.x))>=0?1:-1;
       p.crack=clock+.23;
       if(kind==='thermo')p.chilled=clock+2.8;
       else if(p.chilled>clock){
@@ -188,11 +195,11 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     if(p.hp<=0)drop(p);
     else world.sound(p.glass&&p.hp<=3?'pane':'clack',p.x,p.z,.58);
   }
-  function contact(x,z,r,fromX,fromZ,kind){
+  function contact(x,z,r,fromX,fromZ,kind,vx,vz){
     for(const p of props){
       if(p.open||dist(p)>8||!floorIntersection(p,x,z,fromX,fromZ,r))continue;
       const d=dist(p)||1,k=Math.min(1,(p.panel?1.15:.5)/d);
-      if(world.visible(hero.x,hero.z,p.x+(hero.x-p.x)*k,p.z+(hero.z-p.z)*k))hit(p,1,kind);
+      if(world.visible(hero.x,hero.z,p.x+(hero.x-p.x)*k,p.z+(hero.z-p.z)*k))hit(p,1,kind,vx,vz,x,z);
     }
   }
   // Clamp the hit point to the near edge. A second wall can never
@@ -205,7 +212,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       const a=p.x+Math.max(-p.w/2,Math.min(p.w/2,dx));
       const b=p.z+Math.max(-p.d/2,Math.min(p.d/2,dz));
       if(Math.hypot(a-x,b-z)>r||!world.visible(x,z,a+.03*(x-a),b+.03*(z-b)))continue;
-      hit(p,2);
+      hit(p,2,undefined,0,0,x,z);
     }
   }
   function collapse(p,index){
@@ -296,7 +303,11 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       f.changed=clock;f.next=clock+.51;
       // The transformation tears open any remaining side passage.
       const pane=(room.rush||room.afterdark)&&panels.find(p=>p.bay===f.index&&!p.open);
-      if(pane&&!pane.drop)pane.drop=clock+.19;
+      if(pane&&!pane.drop){
+        pane.drop=clock+.19;
+        pane.impulse=floorImpulse(room,pane,hero,'surge',0,0,f.b.x,f.b.z);
+        pane.tilt=(pane.w>pane.d?pane.impulse.dz:pane.impulse.dx)>=0?1:-1;
+      }
       world.sound(f.phase[2],f.b.x,f.b.z,.8);
       if(f.index===3){
         debris(f.b,'severance');world.sound('cash',f.b.x,f.b.z,.57);

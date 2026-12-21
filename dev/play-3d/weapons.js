@@ -151,7 +151,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     }
   }
   function step(p,dt) {
-    const k=p.kind;
+    const k=p.kind,oldX=p.x,oldZ=p.z;
     let radius,damage,delay;
     p.age+=dt;
     if (k==='cell') {
@@ -183,7 +183,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       hit(b,k,damage,p.back?-p.dx:p.dx,p.back?-p.dz:p.dz);
       if ((k==='coffee' && ++p.hits>=(mods.coffee===2?6:h.coldBrew?3:1))||(k==='pod' && ++p.hits>=h.pierce*(mods.podcast===2?2:1))) {p.kind='';return;}
     }
-    room.furniture?.contact(k,p.x,p.z,radius/pixels);
+    room.furniture?.contact(k,p.x,p.z,radius/pixels,p.x,p.z,p.x-oldX,p.z-oldZ);
     const wall=walls.length && wallAt(p.x,p.z,radius/pixels);
     if (wall && !(p.wallUntil>now)) {
       fx.hit(k,p.x,p.z,-p.dx,-p.dz);

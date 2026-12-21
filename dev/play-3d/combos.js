@@ -98,7 +98,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
       if(!room.free(x,z,b.radius)){
         for(const p of world.fixtures){
           if(p.open||Math.abs(x-p.x)>p.w/2+b.radius||Math.abs(z-p.z)>p.d/2+b.radius)continue;
-          room.furniture.slam(p,s.kind);break;
+          room.furniture.slam(p,s.kind,dx,dz,b.x,b.z);break;
         }
         shove.delete(b);
         burst('impact',b.x,b.z,-dx,-dz);
@@ -135,7 +135,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     for(const p of world.fixtures){
       if(p.open||Math.abs(p.x-b.x)>p.w/2+b.radius+.075||Math.abs(p.z-b.z)>p.d/2+b.radius+.075)continue;
       if((p.x-b.x)*dx+(p.z-b.z)*dz<=0||!world.visible(b.x,b.z,p.x,p.z))continue;
-      if(!room.furniture.slam(p,'chair'))return;
+      if(!room.furniture.slam(p,'chair',dx,dz,b.x,b.z))return;
       nextHeavy=time+.8;
       // When a heavy finishes breaking the obstacle, let its momentum
       // carry it through the opening instead of following the old detour.

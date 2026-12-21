@@ -55,3 +55,23 @@ barriers.push({x:43.4,z:pod.z,w:.12,d:3});
 game.desk(desk.fixture,1,0);step(60);
 assert.ok(!pod.open,'the chain cannot pass through a wall');
 console.log('Passed chain, payoff, walls, slow, charge, chair, electrical damage, save, occupancy, off and reduced motion.');
+// Position is relative to the listener. Walls soften secondary sounds,
+// while warnings retain at least 86 percent of their authored level.
+{
+  let world;const heard=[];
+  const actors=[{x:3,z:1,hp:2,born:4}];
+  const env={phone:true,plan:{solids:[]},incidents:{connect(w){world=w;}},
+    chaos:{clock:1,stations:[{id:'fan',x:1,z:2,end:3}],connect(){}},
+    specials:{time:3,traps:[{id:2,start:2}]}};
+  const walls=[],settings={sound:true,combat:true};
+  env.specials.traps[0].x=4;env.specials.traps[0].z=0;
+  const a=events({...opts,room:env,hero:{x:0,z:0},bills:actors,prefs:settings,fixtures:[],barriers:walls,
+    effects:{combat:{incident:(key,seed,pan,gain)=>heard.push({key,pan,gain})}}});
+  world.sound('signal',-6,-2);world.sound('signal',6,2);world.sound('clack',6,2);
+  walls.push({x:3,z:1,w:.5,d:2});world.sound('clack',6,2);world.sound('signal',6,2);
+  assert.ok(heard[0].pan<0&&heard[0].pan===-heard[1].pan);
+  assert.ok(heard[3].gain<heard[2].gain&&heard[4].gain>=.86);
+  walls.length=0;a.tick(.2);actors[0].x=2;a.tick(.2);env.chaos.stations=[];a.tick(.35);
+  for(const key of ['fan','roller','scuff'])assert.ok(heard.some(s=>s.key===key&&s.pan>0),key);
+  const count=heard.length;settings.sound=false;a.tick(.6);assert.equal(heard.length,count);
+}

@@ -269,7 +269,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if (!c.on) continue;
       c.age+=dt; if (c.age>=L.chair.life/1000) {c.on=false;continue;}
       const step=h.chairSpeed/px*dt;
-      room.furniture?.contact('chair',c.x+c.dx*step,c.z+c.dz*step,L.chair.radius*1.3/px);
+      room.furniture?.contact('chair',c.x+c.dx*step,c.z+c.dz*step,L.chair.radius*1.3/px,c.x,c.z,c.dx,c.dz);
       const blocked=!room.free(c.x+c.dx*step,c.z+c.dz*step,.12);
       if(mods.chair===2&&!c.back&&(blocked||c.age>=L.chair.life/2000)){
         c.back=true;c.dx*=-1;c.dz*=-1;c.hit.fill(-1);

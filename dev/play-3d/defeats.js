@@ -282,9 +282,16 @@ window.createDefeats = function(room,prefs) {
       gain.gain.exponentialRampToValueAtTime(.0001,at+.089);
     }
     gain.gain.setValueAtTime(0,t+duration);
-    osc.connect(gain).connect(bus);
+    // The phone has already locked its attack toward the player. Its
+    // ringtone comes from the opposite end of that exact vector.
+    const side=lead&&prefs.combat&&Number.isFinite(b.angle)&&ac.createStereoPanner?ac.createStereoPanner():null;
+    osc.connect(gain);
+    if(side){
+      side.pan.value=-.82*Math.SQRT1_2*(Math.cos(b.angle)+Math.sin(b.angle));
+      gain.connect(side).connect(bus);
+    }else gain.connect(bus);
     calls.set(b,osc);
-    osc.onended=()=>{if(calls.get(b)===osc) calls.delete(b);gain.disconnect();};
+    osc.onended=()=>{if(calls.get(b)===osc)calls.delete(b);gain.disconnect();side?.disconnect();};
     osc.start(t);osc.stop(t+duration);
   }
   // Beat audio step 4 (Dec 15): sounds ask the shared beat clock (../../src/beat.js) when to play.

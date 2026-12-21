@@ -815,3 +815,36 @@ body.noir.case-open #hud :is(#bossbar,#assignment) b{
   color:#fffaf3;letter-spacing:.015em;text-shadow:2px 2px #ad132b
 }
 body.noir.case-open #hud :is(#bossbar,#assignment) i{background:#ee1e39}
+
+/* Leave a short status strip during a fight. Keep the live weapon buttons,
+   boss instructions, exit, health and pause target available at all times. */
+#screen.combat-focus #hud .age-block{
+  display:grid;grid-template-columns:auto auto;align-items:baseline;
+  column-gap:var(--ms-space-2);padding:6px 9px;border-radius:9px;
+  background:rgba(19,24,48,.83);box-shadow:inset 0 -2px 0 #ffffff18
+}
+#screen.combat-focus .age-block>:is(.clock,.score){display:none}
+#screen.combat-focus .age-block>:not(.age,.hp){grid-column:1/-1}
+#screen.combat-focus .age-block .age{font-size:14px;letter-spacing:.04em}
+#screen.combat-focus .age-block .age .k{font-size:10px;color:var(--ms-paper)}
+#screen.combat-focus .age-block .hp{margin:0;text-align:right;font-size:13px;letter-spacing:.04em}
+#screen.combat-focus .age-block .hp:not(.low) b{color:var(--ms-ok)}
+#screen.combat-focus .slots{margin-top:5px}
+#screen.combat-focus .slots:not(:focus-within):not(:hover) .slot:not(.charged):not([aria-pressed=true]){opacity:.62}
+#screen.combat-focus #hud :is(#setlist.live-set,#hint){opacity:0;pointer-events:none}
+#screen.combat-focus #hud #ultimate{top:calc(var(--st) + 8.8rem)}
+@media (min-height:560px){
+  body.department-fight #screen.combat-focus #hud:has(#setlist.live-set) #assignment{top:calc(var(--st) + 5.6rem)}
+}
+@media (max-height:500px){
+  #screen.combat-focus #hud #ultimate{top:auto}
+}
+@media (prefers-reduced-motion:no-preference){
+  #hud :is(#hint,#setlist.live-set,.slot){transition:opacity .29s ease}
+}
+/* Fade the readouts in their original positions before closing the rail. */
+@media (prefers-reduced-motion:no-preference){
+  body:not(.calm) #screen .age-block>:is(.clock,.score){transition:opacity .22s ease-out}
+  body:not(.calm) #screen.combat-fade .age-block>:is(.clock,.score){opacity:0}
+}
+body.calm #hud :is(#hint,#setlist.live-set,.slot){transition:none}

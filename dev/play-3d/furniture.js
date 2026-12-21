@@ -20,7 +20,31 @@ const floorStyles={
 
 // Launch velocities are in metres per second. Wind, lift, return and
 // spin act independently on each Workshop pivot after the first impulse.
-function floorMotion(kind,dx,dz,n){
+function floorImpulse(room,p,hero,kind,vx=0,vz=0,x=hero.x,z=hero.z){
+  // Area strikes radiate from the blast. Moving weapons supply the actual
+  // direction of travel, including the return leg and ricochets.
+  if(Math.hypot(vx,vz)<.001){vx=p.x-x;vz=p.z-z;}
+  if(Math.hypot(vx,vz)<.001){vx=p.x-hero.x;vz=p.z-hero.z;}
+  const len=Math.hypot(vx,vz),dx=len?vx/len:1,dz=len?vz/len:0;
+  const offset=((x-p.x)*dz-(z-p.z)*dx)/Math.max(.3,.5*Math.hypot(p.w,p.d));
+  const spin=Math.max(-1,Math.min(1,offset));
+  let windX=0,windZ=0,wet=false;
+  for(const t of room.chaos?.stations||[]){
+    if(t.id!=='fan'||!(t.end>room.chaos.clock))continue;
+    const ax=p.x-t.x,az=p.z-t.z,d=Math.hypot(ax,az);
+    if(d>.01&&d<4.8){windX=ax/d;windZ=az/d;break;}
+  }
+  for(const q of room.chaos?.pools||[]){
+    if((p.x-q.x)**2+(p.z-q.z)**2<q.r*q.r){wet=true;break;}
+  }
+  // Probe once on the break frame. Redirect light debris toward the
+  // clearer aisle. The existing per-body collision solver handles contact.
+  const reach=.5*(Math.abs(dx)*p.w+Math.abs(dz)*p.d)+.51;
+  const blocked=room.free&&!room.free(p.x+reach*dx,p.z+reach*dz,.09);
+  const deflect=blocked?(room.free(p.x+reach*dz,p.z-reach*dx,.09)?1:-1):0;
+  return {dx,dz,spin,windX,windZ,wet,deflect,kind};
+}
+function floorMotion(kind,dx,dz,n,impact){
   const sign=n%2?1:-1;
   return {dx,dz,cues:floorStyles[kind][4],
     launch(o,seed,q,x,z){
@@ -55,6 +79,14 @@ function floorMotion(kind,dx,dz,n){
         case 'cooler':kick(1.2,row*1.8,4.6);o.gravity=15;o.spin*=.58;break;
         case 'toner':kick(-2.6,side*3.2,.76);o.spin+=row*12;o.gravity=23;break;
         case 'thermo':o.wait=.24;kick(along*4,side*4,2.1);o.gravity=22;break;
+      }
+      if(impact){
+        const {spin,windX,windZ,wet,deflect}=impact;
+        const push=mass*(1.3*spin+2.25*deflect);
+        o.spin+=spin*7*mass;
+        o.vx+=dz*push+windX*mass;o.vz+=-dx*push+windZ*mass;
+        if(deflect){o.vy+=1.25*mass;o.vx*=.78;o.vz*=.78;}
+        if(wet)o.slick=true;
       }
     },
     flight(o,dt){
@@ -119,11 +151,12 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       const wave=s.kind==='pod',cut=s.kind==='cell',spin=s.kind==='casserole';
       const angle=cut?side*1.57:side*(.3+seed*(wave?.5:2.6))+(spin?4*t:0);
       const reach=(1-Math.exp(-2.3*t))*(.7+seed*1.75);
-      const along=reach*Math.cos(angle),across=reach*Math.sin(angle);
+      const along=reach*Math.cos(angle),across=reach*(Math.sin(angle)+s.impact.deflect*.62);
+      const sail=t*Math.min(1,t*3)*1.85;
       const lift=s.kind==='joke'||spin?4.3:s.kind==='coffee'?1:2.65;
       const y=Math.max(.04,.96+(lift+seed)*t-(2.8+seed*.9)*t*t);
       const flap=Math.min(1,(y-.04)*4)*Math.sin(15*t+i)*.7;
-      paperPivot.position.set(s.x-.53+s.dx*along+s.dz*across,y,s.z+s.dz*along-s.dx*across);
+      paperPivot.position.set(s.x-.53+s.dx*along+s.dz*across+s.impact.windX*sail,y,s.z+s.dz*along-s.dx*across+s.impact.windZ*sail);
       paperPivot.rotation.set(flap,angle+side*Math.min(t,1.4)*2,flap*.5);
       paperPivot.scale.setScalar(1.26*Math.max(.001,Math.min(1,(2.48+seed*.21-age)*2.3)));
       paperPivot.updateMatrix();mesh.setMatrixAt(mesh.count++,paperPivot.matrix);
@@ -160,13 +193,9 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     if(occupied(p,hero,.42)||bills.some(b=>occupied(p,b,b.radius+.1)))return false;
     sync(p,false);return true;
   }
-  function direction(x,z){
-    const dx=x-hero.x,dz=z-hero.z,d=Math.hypot(dx,dz);
-    return d>.001?[dx/d,dz/d]:[1,0];
-  }
-  function burst(p,kind){
+  function burst(p,kind,impact=floorImpulse(room,p,hero,kind)){
     const [key,color,mode,sound]=floorStyles[kind],f=p.fixture||p;
-    const [dx,dz]=direction(f.x,f.z);
+    const {dx,dz}=impact;
     const rolling=p.fixture&&events?.desk(f,dx,dz);
     const n=++sequence,seed=(n*.618)%1;
     const pan=Math.max(-.85,Math.min(.85,screen.set(f.x,.55,f.z).project(room.camera).x));
@@ -190,7 +219,8 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       const stack=f.style==='paperwork'?11:f.style==='tidy'?2:5;
       s.sheets=Math.ceil(stack*(getQuality()==='high'?1:.55));
     }
-    const motion=floorMotion(kind,dx,dz,n);
+    s.impact=impact;
+    const motion=floorMotion(kind,dx,dz,n,impact);
     motion.rolling=rolling;
     s.trace.tint.setHex(color);
     s.trace.burst(f.x,.78,f.z,dx,dz,0,mode);
@@ -211,10 +241,10 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
   function secondary(p,kind){
     if(p.open&&ready(kind))burst(p,kind);
   }
-  function contact(kind,x,z,r,fromX=x,fromZ=z){
+  function contact(kind,x,z,r,fromX=x,fromZ=z,vx=x-fromX,vz=z-fromZ){
     if(!ready(kind))return;
     room.fallout?.contact(x,z,r,fromX,fromZ);
-    room.incidents?.contact(x,z,r,fromX,fromZ);room.living?.contact(x,z,r,fromX,fromZ,kind);
+    room.incidents?.contact(x,z,r,fromX,fromZ);room.living?.contact(x,z,r,fromX,fromZ,kind,vx,vz);
     const area=fromX===x&&fromZ===z;
     let best=null,d2=Infinity;
     function consider(p){
@@ -235,20 +265,20 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     recent.set(kind,clock+.21);
     if(!p.fixture){
       room.smash(p,2);
-      if(p.open)burst(p,kind);
+      if(p.open)burst(p,kind,floorImpulse(room,p,hero,kind,vx,vz,x,z));
       return;
     }
-    damage(p,kind);
+    damage(p,kind,false,vx,vz,x,z);
   }
   // Heavy bodies still have to work through the desk's contact window.
-  function slam(p,kind){
+  function slam(p,kind,vx,vz,x,z){
     if(off||!p.fixture||p.open||p.fixture.hitUntil>clock||clock-lastBreak<.37)return false;
     const key=floorStyles[kind]?.[0];
     if(solo&&key!==solo)return false;
-    damage(p,kind,true);
+    damage(p,kind,true,vx,vz,x,z);
     return true;
   }
-  function damage(p,kind,body=false){
+  function damage(p,kind,body=false,vx,vz,x,z){
     const f=p.fixture;
     if(f.hitUntil>clock)return;
     f.hitUntil=clock+deskHitGap;
@@ -277,7 +307,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
       return;
     }
     f.back=run.seconds+(floorTest?(events?.enabled?24:9):BREAKABLES.regrowMs/1000);
-    sync(p,true);burst(p,kind);room.fallout?.salvage(p);
+    sync(p,true);burst(p,kind,floorImpulse(room,p,hero,kind,vx,vz,x,z));room.fallout?.salvage(p);
   }
   function maxHp(f){return f.kind==='chair'?1:deskHp;}
   function rebuild(){

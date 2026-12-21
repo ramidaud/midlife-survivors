@@ -165,22 +165,29 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
       const age=l.clock-b.at;
       if(age<0||!near(b))continue;
       if(b.type==='glass'||b.type==='panel'){
-        const pane=b.type==='glass',k=Math.min(1,(1.25-age)*4);
+        const pane=b.type==='glass',k=Math.min(1,(1.25-age)*4),force=b.impulse;
+        const cold=force?.kind==='thermo',ram=force?.kind==='chair',ink=force?.kind==='toner';
         if(b.cubicle){
-          const a=Math.min(1,age*age*4.8)*PI/2;
+          const a=Math.min(1,age*age*(ram?8:cold?3.4:4.8))*PI/2;
           partition(b,a-(age>.46?.14*Math.abs(sin((age-.46)*21))*Math.max(0,1-(age-.46)*4):0),k);
         }else if(!pane){
-          const a=Math.min(1,age*age*4.8)*PI/2;
+          const a=Math.min(1,age*age*(ram?8:cold?3.4:4.8))*PI/2;
           const y=.08+.65*cos(a),v=.65*sin(a),wide=b.wide;
           put(book,b.x+(wide?0:v),y,b.z+(wide?v:0),wide?2.14*k:.12,1.3*k,wide?.12:2.14*k,
             teal,wide?a:0,0,wide?0:-a);
         }
         const n=room.phone?room.particleTier===2?6:12:24;
         for(let i=0;i<n;i++){
-          const a=i*2.4,d=age*(.6+(i%6)*.44),y=Math.max(.082,.65+(i%4)*.27+age*(i%5)-7*age*age);
-          const x=b.x+cos(a)*d,z=b.z+sin(a)*d;
-          if(pane)put(chip,x,y,z,.045*k,.23*k,.095*k,i%3?0x6eeaff:paper,a+age*7,age*5,a);
-          else put(book,x,y,z,.21*k,.019,.16*k,i%3?paper:navy,a,age*5,age*7);
+          const t=cold?Math.max(0,age-.03*(i%5)):age;
+          const a=i*2.4,d=t*(.6+(i%6)*.44),lift=ram?.46:cold?1.22:1;
+          const y=Math.max(.082,.65+(i%4)*.27+t*(i%5)*lift-7*t*t);
+          const travel=t*(ram?2.35:ink?-.93:1.25)*(1-.36*t);
+          const side=force?force.deflect*1.65+force.spin*.48:0;
+          const x=b.x+cos(a)*d+(force?travel*(force.dx+side*force.dz+force.windX):0);
+          const z=b.z+sin(a)*d+(force?travel*(force.dz-side*force.dx+force.windZ):0);
+          const tint=ink?0x644187:cold?0xb7faff:pane?0x6eeaff:paper;
+          if(pane)put(chip,x,y,z,.045*k,.23*k,.095*k,i%3?tint:paper,a+t*7,t*5,a);
+          else put(book,x,y,z,.21*k,.019,.16*k,i%3?tint:navy,a,t*5,t*7);
         }
         continue;
       }

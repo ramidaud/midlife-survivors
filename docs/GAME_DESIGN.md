@@ -1151,3 +1151,13 @@ A red edge marks danger. Its light inlay advances toward impact. An open centre 
 Break a fabric partition or glass pane to open its actual collision footprint. The chair hits fabric harder and Reply All hits glass harder. Thermo chills either material for 2.8 seconds, giving the next non-Thermo contact two extra damage. A contact window lasts 0.32 seconds. Desk endurance stays unchanged. Up to four nearby Bills recoil and two can use the gap to flank. Flankers prefer a clear, dry path. Guards turn gradually, so crossing behind their facing bypasses their chief's cover.
 
 The After Dark six-weapon rehearsal includes paired dividers even in one department. Each special unfolds one miniature for about a second. Office Band answers with a short phrase when warnings, voices and fusion cues leave room. Automatic targeting, timing and controls stay the same.
+
+## In Focus | 3D office · Dec 21, 2026
+
+The camera measures pressure within four metres. It widens around the pack, makes a short move toward a nearby arriving boss and follows a finishing impact for up to 1.24 seconds. The presentation offset stays separate from the centre used to spawn Bills. Phone framing is gentler. Reduce Motion switches off this camera movement.
+
+During a boss fight or a cluster of six nearby Bills, the clock and score begin fading after 0.46 seconds and the corner folds down after 0.72 seconds. Health, weapon buttons, the XP strip, warnings and pause remain available. The full readout returns after a 1.15 second lull.
+
+The sound listener stays at the player. One approaching flank gets footsteps, and the nearest active fan or shredder supplies a mechanical rhythm. Walls and distance soften ordinary sounds. Warning signals keep at least 86 percent of their intended gain within hearing range. A leading Spam Likely ring comes from the locked charge direction.
+
+Projectile travel and the point of contact determine the direction and spin of furniture debris. Area attacks radiate from the blast. Desk parts slide farther on water, air currents lift loose sheets and a nearby obstruction can send pieces sideways. A chair folds fabric quickly, frost staggers the release and toner stains the debris. A desk still takes 16 damage with a 0.4 second contact window.
