@@ -1541,3 +1541,15 @@ Local branch `codex/controlled-chaos` from build 485. No live merge, studio work
 - Six recent impacts drive local spring and CRT reactions. A separate decaying value drives three stages on the Office Band clock and a short bass break. No new audio downloads, render targets or lights. Phone limits desktop reactions to two workstations. The lowest effects tier skips the print and object motion.
 - All 35 Node suites passed. Chrome on the Mac covered High, 390 × 844 touch emulation, Noir, fresh starts, pedals and Reduce Motion. A forced slow run lowered the Phone canvas from 638,568 to 478,930 pixels while audio ran. A Double rush recovered from forced WebGL loss and audio suspension in HR and escaped after all four bosses.
 - See `Playtest 486.nosync` beside the game checkouts for the 12.3-second High recording and phone screenshots. Verify thermal stability, Safari background recovery and the mix on a physical iPhone before making stability claims.
+
+## 2026-12-21 · Front and Centre · 2.55.69 build 487 (Codex)
+
+Branch `codex/combat-polish` in `combat-polish.nosync` from live build 486. Local preview only. Shared version and cache stamps are the only changes outside the 3D game and docs. No studio edits, new assets or save schema changes.
+
+[The Controller](http://127.0.0.1:14889/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=487) · [Noir](http://127.0.0.1:14889/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=487) · [Boss Rush](http://127.0.0.1:14889/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=487)
+
+- Foreground fragments, actor lighting and coffee spray use the camera view. Keep warning geometry separate. The four department heads forecast at most 220 ms, then lock position and aim through the marked attack.
+- All 15 specials revalidate on launch and play a single cached accent each. Compare the six sounds in `Playtest 487.nosync` beside the checkouts with the captured High mix.
+- Phone trims detail under pressure. After three weak seconds it can lower resolution. Five healthy seconds recover one detail step. Twelve consecutive quiet, healthy seconds can restore the canvas once. A graphics loss prevents that increase.
+- All 35 Node suites passed. Final desktop High and phone-sized Chrome samples recorded median draw calls of 422 and 354 with 2.9 ms median JS work in each. Scene activity varies. A slowdown test reduced 638,568 pixels to 478,930. The simulated touch rush cleared four bosses and escaped with 18.6 seconds left after an induced WebGL loss and audio suspension during HR.
+- Test Safari on a physical iPhone before claiming device stability. Check thermal load, app switching and whether warnings still carry on the phone speaker.

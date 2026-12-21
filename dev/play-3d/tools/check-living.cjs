@@ -21,6 +21,28 @@ function scenario(i,demo=false,rush=false){
   live.reset();live.begin();
   return {live,run,hero,bosses,room};
 }
+// The opener is fair even at full stride. The second stamp can lead,
+// but turning back after it is painted must never move the hit area.
+for(const blocked of [false,true]){
+  const {live,hero,room}=scenario(2,true);
+  live.start(0);
+  hero.x+=.4;live.tick(.66);
+  const f=live.fight;
+  assert.equal(f.aimX,hero.x);
+  live.tick(1.32);
+  if(blocked)room.free=()=>false;
+  for(let i=0;i<9;i++){hero.x+=.15;live.tick(.05);}
+  assert.ok(live.steer(f.b).speed>0);
+  if(blocked)assert.equal(f.side,0);
+  for(let i=0;i<32&&f.round<2;i++){hero.x+=.09;live.tick(.05);}
+  assert.equal(f.round,2);
+  if(blocked)assert.equal(f.aimX,hero.x);
+  else assert.ok(f.aimX>hero.x&&f.aimX-hero.x<=.561);
+  const paint=live.hazards.map(h=>[h.x,h.z,h.at]);
+  hero.x-=5;live.tick(.09);
+  assert.deepEqual(live.hazards.map(h=>[h.x,h.z,h.at]),paint);
+  assert.equal(live.steer(f.b).speed,0);
+}
 for(const i of [0,1,2,3])for(const risk of [0,1]){
   const {live,run,hero,bosses}=scenario(i);
   assert.equal(live.spot(),i);

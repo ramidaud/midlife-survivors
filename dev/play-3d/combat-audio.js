@@ -486,6 +486,52 @@ window.createCombatAudio = function(ac, output, prefs) {
     }
     return true;
   }
+  // One mono recording per mechanism, created on first use. Each sequence
+  // runs in a single source so a flurry of valves can't crowd out a warning.
+  const mechanisms=Object.create(null);
+  // Resonance, pitch excursion, seconds between clicks, number, friction.
+  const hardware={
+    coffee:[710,184,.055,3,.52],chair:[315,-103,.043,5,.79],
+    replyAll:[935,-360,.045,3,.71],thermo:[1560,0,.075,3,.09],
+    cooler:[330,850,.141,2,.07],toner:[228,-113,.19,2,.74],
+    casserole:[514,-244,.062,3,.31],dadJoke:[176,-82,.115,2,.48],
+    remote:[1080,-883,.039,4,.12],spreadsheet:[745,153,.077,2,.5],
+    podcast:[502,372,.095,2,.08],phones:[689,-282,.046,4,.11],
+    wordNo:[275,-205,.034,2,.7],ooo:[963,654,.116,2,.15],
+    sticky:[1120,-560,.05,2,1.15]
+  };
+  function mechanism(key,warning){
+    if(!enabled()||!Object.hasOwn(hardware,key)||ac.currentTime<(next.gear||0))return false;
+    next.gear=ac.currentTime+.36;
+    if(!mechanisms[key]){
+      const [base,sweep,step,count,grit]=hardware[key];
+      let seed=base,low=0;
+      mechanisms[key]=toneBuffer((count-1)*step+.108,t=>{
+        const i=Math.min(count-1,Math.floor(t/step)),u=t-step*i;
+        seed=(1664525*seed+1013904223)>>>0;
+        const air=seed/2147483648-1;
+        low+=.25*(air-low);
+        const phase=2*PI*(base*(1+.084*i)*u+sweep*(u-(1-exp(-36*u))/36));
+        const p=2*PI*u;
+        let body=(sin(phase)+.27*sin(2.41*phase))*exp(-(grit>.3?55:33)*u);
+        // Give the six rehearsal tools their material sound. Follow the
+        // strokes of the animated assemblies on the same relative clock.
+        if(key==='coffee')body=.59*body+low*2.1*exp(-19*u)+.41*sin(214*p)*exp(-85*u);
+        if(key==='chair')body=(sin(phase)+.63*sin(p*811))*exp(-113*u)+low*1.23*exp(-26*u);
+        if(key==='replyAll')body=.14*body+(.73*air+.86*low)*sin(PI*Math.min(1,u/.038));
+        if(key==='thermo'){
+          const chime=p*base*(1+.25*i);
+          body=(.6*sin(chime)+.19*sin(chime*2.69))*exp(-26*u);
+        }
+        if(key==='toner')body+=.65*sin(418*p)*exp(-68*u)+1.6*low*exp(-35*u)
+          +(.48*sin(p*1190)+air)*exp(-165*Math.abs(u-.022));
+        const edge=Math.min(1,u*850,(i===count-1?1:step-u)*500);
+        return edge*(.88-.11*i)*Math.tanh(body+grit*(air-low)*exp(-58*u));
+      });
+    }
+    play(mechanisms[key],room,ac.currentTime,warning?.12:.255,1,-.16);
+    return true;
+  }
   function reset() {
     const t=ac.currentTime;
     for (const src of playing) src.stop(t);
@@ -494,7 +540,7 @@ window.createCombatAudio = function(ac, output, prefs) {
     for (const key in next) {delete next[key];delete last[key];}
     lastHurt=previousGem=-Infinity;previewUntil=highlightUntil=0;
   }
-  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,wreck,furniture,incident,cascade,
+  return {room,hurt,shot,weapon,impact,stamp,tear,collect,reset,bossCue,wreck,furniture,incident,cascade,mechanism,
     get highlighting(){return enabled()&&ac.currentTime<highlightUntil;}};
 };
 

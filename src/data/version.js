@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.68",
-  displayVersion: "V. 2.55.68",
+  version: "2.55.69",
+  displayVersion: "V. 2.55.69",
   lastUpdated: "Dec 21, 2026",
   codename: "Version Two",
-  build: 486,
+  build: 487,
   changelog: [
+    {
+      ver: "V. 2.55.69", date: "Dec 21, 2026", title: "Front and Centre", where: "3D office",
+      teaser: "Bait the Controller into stamping an empty aisle.",
+      highlights: ["Foreground clutter softens around your hero.", "Hear the valves, rollers and stamp jaws as evolved specials wind up and fire.", "Department heads read your stride, then commit when the warning appears.", "Combat trims small effects under load and brings them back as frame times recover."]
+    },
     {
       ver: "V. 2.55.68", date: "Dec 21, 2026", title: "Controlled Chaos", where: "3D office",
       teaser: "Slip out of a stamp and leave your silhouette behind.",

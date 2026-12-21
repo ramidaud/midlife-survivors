@@ -1234,3 +1234,9 @@ A camera can move even when a character stands still. Using the centre of the pi
 ## Give impacts a rhythm | Dec 21, 2026 (Codex)
 
 Thirty hits can arrive in one frame. Playing a new musical note for each hit would bury the warning sounds. We keep a short memory of nearby destruction and let it fade when things settle down. The band reads that value on its own beat and chooses how much to play, which also bounds the extra audio work on a phone.
+
+## Check visibility in the camera view | Dec 21, 2026 (Codex)
+
+A coffee shot can be a metre away on the floor and still cover the hero's face in an isometric view. Use the camera axes to compare positions on screen. Grow the spray as it clears the hero and use depth to soften foreground objects. Keep the simulation in room coordinates so hits and warning positions stay predictable.
+
+The phone can shed decorative detail faster than it adds it back. Requiring a quiet interval before increasing resolution avoids a costly canvas resize during a fight. A second dip or a graphics reset keeps the safer canvas for the session.

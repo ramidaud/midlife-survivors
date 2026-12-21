@@ -17,7 +17,7 @@ const OFFICE_SPECIALS={
   toner:      ['Ink Stamp','Pin the crowd in a blot','stamp',0xaa91de,6],
   sticky:     ['Legal Hold','Pin the nearest file','pane',0xffdf69,10]
 };
-function createOfficeSpecials({room,hero,bills,run,demo}){
+function createOfficeSpecials({room,hero,bills,run,effects,demo}){
   const order=Object.keys(OFFICE_SPECIALS),traps=[];
   const stations=[
     ['Surge rack','IT','Backup power arcs across the aisle.','current',0x61ddff],
@@ -37,11 +37,12 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
         line:outer?'Severance payments are on hold.':line,sound,ink});break;
     }
   }
-  let time=0,next=0,cursor=0,world,hit,current;
+  let time=0,next=0,cursor=0,world,hit,current,winding,preparedFor;
   const visible=(a,b)=>world.visible(a.x,a.z,b.x,b.z);
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const strips=[];
   function travel(){
+    winding=null;preparedFor=-1;
     strips.length=0;
     for(const p of traps){p.stack=null;p.fired=true;p.start=-10;}
   }
@@ -129,7 +130,8 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
       const point={x:tx-dz*j*1.45,z:tz+dx*j*1.45};
       if(!j||room.free(point.x,point.z,.1)&&visible(hero,point))q.spots.push(point);
     }
-    world.sound(sound,x,z,.78);
+    const accent=effects?.combat?.mechanism?.(key,!!(room.director?.warning||room.living?.hazards?.some(h=>!h.fired&&h.at-room.living.clock<.5)));
+    world.sound(sound,x,z,accent?.54:.78);
     if(key==='cooler'){
       room.chaos?.flood(tx,tz,1.85,3);
       room.chaos?.conduct(tx,tz,tx,tz);
@@ -209,8 +211,16 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
       }
       if(age>=.54)trip(p);
     }
-    if(time<next||!hit||room.personality?.closing)return;
-    next=time+.25;
+    if(!hit||room.personality?.closing){winding=null;return;}
+    // Recheck on release. A charge is only a pose, never a stored target
+    // or a promise to fire through cover if the target leaves the lane.
+    const charge=time<next;
+    if(charge){
+      if(next-time>.21||preparedFor===next||current)return;
+      preparedFor=next;
+    }else{
+      winding=null;next=time+.25;
+    }
     for(let i=0;i<order.length;i++){
       const index=(cursor+i)%order.length,key=order[index];
       if(!room.legendary.mods[key])continue;
@@ -220,6 +230,7 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
         if(d<best&&visible(hero,b)){target=b;best=d;}
       }
       if(!target)continue;
+      if(charge){winding={key,ink:OFFICE_SPECIALS[key][3],at:next};return;}
       cursor=(index+1)%order.length;
       next=time+(demo?1.62:5.6);
       launch(key,target);return;
@@ -227,5 +238,5 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
   }
   return {reset,tick,nearby,use,traps,strips,travel,connect(w){world=w;},arm(fn){hit=fn;},
     save:()=>({time,next,cursor,ready:traps.map(p=>p.ready)}),
-    get cooldown(){return demo?9:22;},get time(){return time;},get current(){return current;}};
+    get cooldown(){return demo?9:22;},get time(){return time;},get current(){return current;},get winding(){return winding;}};
 }

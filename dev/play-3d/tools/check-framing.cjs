@@ -88,3 +88,22 @@ console.log('Passed camera framing, HUD hold and reduced motion on high and phon
     rig.swap();assert.equal(parts.size,0);
   }
 }
+
+// A recovery must not resize in a fight or oscillate on a struggling phone.
+for(const lost of [0,1]){
+  const room={particleTier:0,lightPhone:false};
+  const budget=vm.runInNewContext(fs.readFileSync(require.resolve('../cinema'),'utf8')+'\nofficeDetailBudget')(room);
+  const second=(fps,busy=false)=>budget.sample(fps,0,true,busy,lost);
+  second(19);second(19);budget.pause();assert.equal(second(22),null);
+  second(22);assert.equal(second(22),'reduce');room.lightPhone=true;
+  assert.equal(room.particleTier,2);
+  for(let i=0;i<15;i++)assert.equal(second(55,true),null);
+  assert.equal(room.particleTier,lost);
+  for(let i=0;i<11;i++)assert.equal(second(55),null);
+  assert.equal(second(55),lost?null:'restore');
+  if(!lost){
+    room.lightPhone=false;
+    second(21);second(21);assert.equal(second(21),'reduce');room.lightPhone=true;
+    for(let i=0;i<30;i++)assert.equal(second(55),null);
+  }
+}

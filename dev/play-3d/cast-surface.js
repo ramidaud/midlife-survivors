@@ -130,9 +130,17 @@ function applyCastSurface(mesh,slug,face){
    `;
   } else if(mug&&slug==='artie') pigment='diffuseColor.rgb=diffuseColor.rgb*vec3(1.,1.06,1.37)+vec3(.0,.012,.027);';
   shader.vertexShader=attrs+vary+'\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+send);
-  shader.fragmentShader=vary+'\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+pigment)
+  // The active employee gets a soft mint edge in the unlit aisles.
+  // Use the existing normal and material pass, including on Phone.
+  const edge=suit||head||hand;
+  if(edge)shader.uniforms.uPlayerLight=mat.userData.playerLight??{value:0};
+  shader.fragmentShader=(edge?'uniform float uPlayerLight;':'')+vary+'\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+pigment)
    .replace('#include <encodings_fragment>',`
     vec3 l=gl_FragColor.rgb;
+    ${edge?`
+    float rimLight=1.-smoothstep(.09,.65,abs(normal.z));
+    l+=uPlayerLight*(vec3(.014,.012,.009)+.19*diffuseColor.rgb+
+        vec3(.21,.49,.44)*rimLight*(.64+.34*normal.y));`:''}
     l=mix(l,l/(1.+.27*max(l-.48,vec3(0.))),.84);
     gl_FragColor=LinearTosRGB(vec4(l,gl_FragColor.a));`);
  };

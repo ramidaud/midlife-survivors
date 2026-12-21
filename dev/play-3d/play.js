@@ -656,7 +656,7 @@ function officeLoadError(what){
     if(!soundcheck||personalityTest)room.personality=effects.personality=createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo:personalityTest});
     if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
-  if(room.legendary)room.specials=effects.specials=createOfficeSpecials({room,hero,bills,run,demo:personalityTest});
+  if(room.legendary)room.specials=effects.specials=createOfficeSpecials({room,hero,bills,run,effects,demo:personalityTest});
   if(room.personality)room.finale=effects.finale=createOfficeFinale({room,hero,prefs,crowd,power});
   if(room.personality)room.fallout=effects.fallout=createOfficeFallout({room,hero,run,prefs,power});
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
@@ -769,6 +769,7 @@ function officeLoadError(what){
     }
     room.closeBills=close;
     room.crossfire=close>=(room.crossfire?4:7)||(room.personality?.bits.length||0)>=2;
+    room.clearView.value=room.cinema&&!D.titleCamera&&!D.blank&&!room.personality?.scene?1:0;
     workshopArt.begin();
     weapons.draw();room.combos?.draw();room.chaos?.draw(ui.running&&!D.titleCamera&&!D.blank,ui.gamepad);
     workshopArt.end();
@@ -1230,7 +1231,7 @@ function officeLoadError(what){
   }
   playing=true;curtain.hidden=true;last=since=performance.now();
   function refocus(){
-    last=since=performance.now();frames=work=dropFrom=dropFrames=slowSeconds=stable=0;
+    last=since=performance.now();frames=work=dropFrom=dropFrames=0;
     keys.clear();release();
     if(!document.hidden&&!lost){resize();ui.invalidate();}
   }
@@ -1239,41 +1240,26 @@ function officeLoadError(what){
   // Auto drop (Dec 15, Rami's OK): if High stays under 45 fps for 10 s of play, switch to Phone once.
   // Older iPhones can't draw High Bills past ~30 on screen. A forced ?q= or a test run keeps its quality.
   const canDrop=!params.has('q') && !test && !preview && params.get('diag')!=='1';
-  let lateFrames=0,lastSample=0;
-  let dropFrom=0, dropFrames=0, slowSeconds=0, stable=0, dropped=false;
+  const budget=officeDetailBudget(room);
+  let lateFrames=0,lastSample=0,dropFrom=0,dropFrames=0,dropped=false;
   function autoDrop(now) {
     const phone=quality==='phone';
-    if(!phone)room.particleTier=0;
-    if(!canDrop||(!phone&&dropped))return;
-    // Pauses reset the sampling window. Long frames during a live fight
-    // count toward the fallback, including severe stalls on slow devices.
-    if(!dropFrom){lastSample=dropFrom=now;lateFrames=dropFrames=slowSeconds=0;return;}
-    // Respond to clusters of long frames even if the average looks fine.
-    if(phone&&now-lastSample>72)lateFrames++;
-    lastSample=now;
-    dropFrames++;
-    if (now-dropFrom<1000) return;
-    const fps=dropFrames*1000/(now-dropFrom);
-    const struggling=phone&&lateFrames>=4;
-    lateFrames=0;
-    slowSeconds=struggling||fps<(phone?28:45) ? slowSeconds+1 : 0;
-    dropFrom=now; dropFrames=0;
-    if(phone){
-      // Step down immediately under heavy load. Recover one tier at a time
-      // after sustained headroom. Never change hit tests or hazard timings.
-      stable=fps>=43&&!struggling?stable+1:0;
-      if(fps<24||struggling||slowSeconds>=3)room.particleTier=2;
-      else if(fps<35)room.particleTier=Math.max(1,room.particleTier);
-      else if(stable>=5){
-        room.particleTier=Math.max(contextLosses?1:0,room.particleTier-1);
-        stable=0;
-      }
-      if(slowSeconds<3||lightPhone)return;
-      lightPhone=D.lightPhone=room.lightPhone=true;
+    if(!canDrop)return;
+    if(!dropFrom){
+      budget.pause();lastSample=dropFrom=now;lateFrames=dropFrames=0;return;
+    }
+    if(now-lastSample>72)lateFrames++;
+    lastSample=now;dropFrames++;
+    if(now-dropFrom<1000)return;
+    const busy=!!(room.closeBills>=4||room.living?.fight||bosses.active||room.director?.alert||run.swarmActive);
+    const change=budget.sample(dropFrames*1000/(now-dropFrom),lateFrames,phone,busy,contextLosses);
+    dropFrom=now;dropFrames=lateFrames=0;
+    if(!change||dropped&&change==='phone')return;
+    if(change!=='phone'){
+      lightPhone=D.lightPhone=room.lightPhone=change==='reduce';
       resize();return;
     }
-    if (slowSeconds<10) return;
-    dropFrom=slowSeconds=0;
+    dropFrom=0;
     dropped=true;
     ui.quality('phone').then(()=>run.router.story('PHONE QUALITY','Switched for smoother play. Settings can change it back.',run.seconds));
   }
@@ -1313,7 +1299,7 @@ function officeLoadError(what){
       ui.hud();
       if(active)saves.frame(ms,t2-t0);
       if (active) {perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level,pickups:loot.count});autoDrop(now);}
-      else {perf.pause(now);dropFrom=dropFrames=slowSeconds=stable=0;}
+      else {perf.pause(now);dropFrom=dropFrames=0;}
       if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;

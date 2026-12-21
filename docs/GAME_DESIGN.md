@@ -1169,3 +1169,11 @@ Dirty Business pushes survivors along the chair sweep. A Bill can transfer momen
 A perfect dodge records the danger position and leaves a mint silhouette there, red in Noir. Its pose comes from the departing hero. The slowdown eases out over 0.30 seconds. The base timing window stays at 0.35 seconds and the reward stays at +35% damage for 2.5 seconds. Reduce Motion skips the slowdown, camera push, print and object motion.
 
 Nearby impacts shake the spring lamps, disturb monitors and lift loose forms. Moving hardware yields to the actual pedal animation. Repeated destruction brings in three levels of percussion and chimes. A boss finish leaves a short space for bass after the victory cue. Escape music takes priority.
+
+## Front and Centre | 3D office, Dec 21, 2026 (Codex)
+
+Artie keeps a soft edge in shadow. Furniture and equipment between the camera and the player thin out in a small area around the body. Coffee spray opens up as it clears the player on screen. Floor warnings retain their full shape.
+
+All 15 evolved specials can prepare up to 210 ms early. Release rechecks the target, range and sight line. Only a real launch plays a short mechanical accent. Reduce Motion holds the equipment steady. The six-weapon rehearsal cycles every 1.62 seconds when targets are available.
+
+The four department heads probe for free space between attacks. After the opener, a moving player can draw a shot up to 0.56 m ahead. IT varies the fan, HR changes the safe centre, Accounting can stamp along a stride and Executive rotates the cross. Once a warning appears, the boss holds position until the last marked strike fires. Last Call keeps its familiar pattern.

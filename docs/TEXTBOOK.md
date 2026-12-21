@@ -3145,3 +3145,14 @@ The camera and the listener have separate jobs. Pan the camera across the office
 | The Controller falls | The office settles | The band drops back to bass |
 
 The simulation decides what was hit. The room responds after a delay based on distance. The band checks the recent activity on each sixteenth note, so a pile of simultaneous hits can still sound like a band.
+
+## Reading a busy fight | Dec 21, 2026 (Codex)
+
+| Try this | Watch or listen for |
+| --- | --- |
+| Run behind a desk | The part covering Artie softens. The danger marks stay visible. |
+| Watch the six specials | Steam, rattling casters, paper, ice, a glug and a double stamp follow the moving parts. |
+| Reverse when the Controller marks the floor | The stamp stays where the warning appeared. |
+| Leave a busy fight | Fine effects return in stages when performance recovers. |
+
+A boss can estimate the next step from recent movement. When it paints a warning, the game stores that location. Both the drawing and the hit test use it, so a well-timed change of direction works even during a frame drop.

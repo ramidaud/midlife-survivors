@@ -134,5 +134,20 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
   assert.equal(mix.wreck('ceramic'),false);
   assert.equal(mix.bossCue('newBoss',1),false);
   assert.equal(mix.weapon('coffee',0,true),false);
+  assert.equal(mix.mechanism('chair'),false);
+  prefs.sound=true;
+  const gearSounds=new Set();
+  for(const key of ['coffee','chair','replyAll','thermo','cooler','toner','ooo','dadJoke',
+    'spreadsheet','podcast','phones','wordNo','casserole','remote','sticky']){
+    ctx.currentTime++;
+    const n=started.length;
+    assert.equal(mix.mechanism(key),true);assert.equal(mix.mechanism(key),false);
+    assert.equal(started.length,n+1);
+    const wave=started.at(-1).file.getChannelData(0);
+    assert.ok(wave.length<ctx.sampleRate*.31&&wave.every(v=>Number.isFinite(v)&&Math.abs(v)<1));
+    gearSounds.add(Buffer.from(wave.buffer).toString("base64"));
+  }
+  assert.equal(gearSounds.size,15);
+  document.hidden=true;ctx.currentTime++;assert.equal(mix.mechanism('chair'),false);
   console.log('Combat audio passed: timing, crowd caps, mute, classic, damage priority and reset.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

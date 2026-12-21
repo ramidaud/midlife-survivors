@@ -374,6 +374,13 @@ function createOfficeLightFX(room){
   const m=new T.Matrix4(),rot=new T.Matrix4(),size=new T.Vector3();
   function light(type,x,y,z,w,h,angle,t,opacity,floor=false,tone=0){
     if(opacity<=0||mesh.count===max)return;
+    if(!floor&&type>=4&&room.clearView.value){
+      const e=room.camera.matrixWorldInverse.elements,hero=room.heroFocus.value;
+      const dx=x-hero.x,dy=y-hero.y,dz=z-hero.z;
+      const u=e[0]*dx+e[4]*dy+e[8]*dz,v=e[1]*dx+e[5]*dy+e[9]*dz;
+      if(e[2]*dx+e[6]*dy+e[10]*dz>0)opacity*=.18+.82*Math.min(1,u*u*1.8+v*v);
+      if(room.particleTier===2&&type===4)return;
+    }
     if(floor)m.makeRotationX(-Math.PI/2);
     else m.makeRotationFromQuaternion(room.camera.quaternion);
     if(angle)m.multiply(rot.makeRotationZ(angle));
@@ -420,19 +427,26 @@ function createOfficeLightFX(room){
     liquid.uniforms.chilled.value=hero.coldBrew?1:0;
     const range=hero.range/OFFICE.pixels,dist=p.dist/OFFICE.pixels;
     const origin=(p.y0||.83)-.78,scale=hero.coldBrew?1.12:1;
-    for(let j=0;j<(calm?1:room.crossfire?2:3);j++){
+    for(let j=0;j<(calm||room.particleTier===2?1:room.crossfire||room.particleTier?2:3);j++){
       const d=dist-[0,.28,.49][j];
       if(d<0)break;
       const t=Math.min(1,d/range),y=.78+origin*(1-t)**4+1.27*t*(1-t);
       const dy=(-4*origin*(1-t)**3+1.27*(1-2*t))/range;
       const x=p.x-p.dx*(dist-d),z=p.z-p.dz*(dist-d);
-      const radius=scale*(j===0?.128:j===1?.067:.04);
+      // Let the spray grow as it clears the hand, so a point-blank fan
+      // leaves the face readable. Collision and range use the original shot.
+      const e=room.camera.matrixWorldInverse.elements;
+      const dx=x-hero.x,dz=z-hero.z,dh=y-1.19;
+      const u=e[0]*dx+e[4]*dh+e[8]*dz,v=e[1]*dx+e[5]*dh+e[9]*dz;
+      const grow=Math.min(1,.18+u*u*1.32+v*v*.84);
+      if(j&&grow<.94)continue;
+      const radius=scale*(j===0?.128:j===1?.067:.04)*grow;
       q.setFromUnitVectors(xAxis,dir.set(p.dx,dy,p.dz).normalize());
       m.compose(dir.set(x,y,z),q,size.set(radius*(j?1.35:1.74),radius,radius));
       const roll=Math.atan2((p.dx-p.dz)*.68+dy,p.dx+p.dz)+Math.PI/2;
       if(j||!room.workshopArt.put('drop',x,y,z,3.45*radius,-.76,-.785,roll))
         drops.setMatrixAt(drops.count++,m);
-      if(!calm&&!j&&(!room.crossfire||dist>1.5)){
+      if(!calm&&room.particleTier!==2&&!j&&(!room.crossfire||dist>1.5)){
         const len=Math.min(d,.83);
         light(4,x-p.dx*len*.5,y-dy*len*.5,z-p.dz*len*.5,len,room.crossfire?.16:.26,Math.atan2((p.dx-p.dz)*Math.sin(OFFICE.view.elevation*Math.PI/180)+dy,p.dx+p.dz),0,.72);
       }
