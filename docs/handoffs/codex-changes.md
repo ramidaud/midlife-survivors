@@ -1568,9 +1568,9 @@ Approved for release from `codex/turn-the-tables` in `turn-the-tables.nosync`, f
 
 ## Dec 21, 2026 · Encore Shift · 2.55.71 build 489 (Codex)
 
-Local preview on `codex/encore-shift` in `encore-shift.nosync` from published 488. No push or deployment. The 2D homepage keeps the same gameplay. Shared build stamps and changelog updated. No new GLBs or studio work.
+Rami approved merging and publishing build 489 from `codex/encore-shift` in `encore-shift.nosync` on top of published 488. The 2D homepage keeps the same gameplay. Shared build stamps and changelog updated. No new GLBs or studio work.
 
-[Six weapons](http://127.0.0.1:14891/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=489) · [Noir](http://127.0.0.1:14891/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=489) · [Rush](http://127.0.0.1:14891/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=489)
+[Six weapons](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=489) · [Noir](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=489) · [Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=489)
 
 - Pick Standard in Accounting. Step up out of the centre stamp at the last moment. Up to six nearby Bills follow the decoy for 1.45 seconds, even at minimum graphics. Landing a boss attack on staff or furniture gives a 1.35 second opening for +25% weapon damage. Last Call remains protected.
 - The band gives the dodge a brass answer and ×4 chains upright bass. The shared beat scheduler checks speech, hazard timing and visibility. Reward notes pass through the foreground mute bus. No new samples or persistent music tracks.

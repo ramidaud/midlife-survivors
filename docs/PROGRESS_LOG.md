@@ -3558,4 +3558,4 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added a six-Bill decoy to perfect dodges and a 1.35 second boss opening after staff or furniture hits.
 - Scored short Office Band replies for chains and dodges. Added the shift highlights and tightened the phone pay stub.
 - Passed all 36 Node suites. Tested High and phone-sized Chrome, including timed touch dodges with and without reduced motion and a full Noir Rush with forced WebGL loss and suspended audio.
-- Saved a 14 second stereo gameplay capture. Local preview only. Physical iPhone Safari still needs testing.
+- Saved a 14 second stereo gameplay capture. Rami approved merging and publishing build 489 for iPhone testing. Physical iPhone Safari still needs testing.
