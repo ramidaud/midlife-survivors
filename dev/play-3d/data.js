@@ -33,7 +33,7 @@ window.OFFICE = {
   },
   pixels: 80, // whole-game-3d.md, pixels per metre
   player: {speed:230, hp:12, mercy:550, size:32,
-    jogAfter:4, jogSpeed:1.08, jogGrace:.35,
+    walkMult:1.15, jogAfter:1.25, jogSpeed:1.08, jogGrace:.35,
     showStill:3, showClean:6, showKills:5, showGap:10}, // show-offs (Rami, Dec 15): still 3 s, no hit 6 s, 5 kills in those 6 s, 10 s apart.
     // docs/plans/artie-moves.md: seconds walking clean, speed, stop grace // player.js PLAYER speed, maxHp, hurtCooldownMs, size
   // Dec 16: hero play styles (docs/plans/hero-play-styles.md, Rami's OK Dec 15). Body, one habit, favorite weapons.
@@ -120,7 +120,7 @@ window.OFFICE = {
   // Slice-only rendering, steering and test settings (no 2D equivalents).
   tiltStrength: .86, // 0 to 1, maximum edge softness on both tiers
   phonePixelRatio: 2, // office-sample resize cap, High uses native resolution
-  view: {close:7.2, wide:11.0, elevation:40, follow:.13, stick:44, deadZone:.25},
+  view: {close:7.9, wide:11.6, elevation:50, follow:.13, stick:44, deadZone:.25},
   // Light and lens pass (?look=grown). One table so every mood dial lives together.
   lookGrown: {
     // Round 2 (Dec 15, Rami: "crank the numbers further for more mood"). Every

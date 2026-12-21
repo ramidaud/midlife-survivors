@@ -485,7 +485,8 @@ function officeLoadError(what){
     const habit=style.move(dt,pushing?(x-y)/wl:0,pushing?(x+y)/wl:0); // Breakaway momentum, Clocked In steady hands
     if (pushing) {
       const jog=hero.drink>0?OFFICE.loot.drink.speed:hero.jogging?player.jogSpeed:1; // Artie moves: 8% faster while jogging
-      const stride=hero.speed*(room.living?.speed||1)*(room.paths?.speed||1)*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
+      // Apply the movement boost after saved stats, so resumes never stack it.
+      const stride=hero.speed*player.walkMult*(room.living?.speed||1)*(room.paths?.speed||1)*habit*jog*(hero.treat?.speed||1)*run.slow*(hero.bossSlow||1)/pixels*dt*S/Math.max(1,length); // Step 6: Donut slow; step 13: mistletoe
       const step=auto?Math.min(stride,auto.distance*S):stride;
       room.move(hero,body.heroRadius,(x-y)*step,(x+y)*step);
     }
@@ -503,8 +504,7 @@ function officeLoadError(what){
     // (bumping a desk, a thumb slip) doesn't count as stopping.
     if (hero.walking) {hero.clean+=dt;hero.still=0;}
     else if ((hero.still+=dt)>player.jogGrace) hero.clean=0;
-    // The jog is earned: Getting Your Steps In (Rami, Dec 14). ?dev=1 bypasses.
-    hero.jogging=hero.clean>=player.jogAfter&&(jogFree||career.unlocked('gettingYourStepsIn'));
+    hero.jogging=hero.clean>=player.jogAfter;
     // Show-offs: firing on all cylinders while standing still earns a silly move.
     hero.clock+=dt;hero.unhit+=dt;hero.showGap+=dt;
     while(hero.kills.length&&hero.kills[0]<hero.clock-player.showClean)hero.kills.shift();
@@ -563,7 +563,6 @@ function officeLoadError(what){
       return Math.abs((dx+dz)*S)<=camera.right*.92&&Math.abs(y)<=camera.top*.92;
     }});
   const saves=createShiftSave({params,hero,run,career,loot,getDeck:()=>deck});
-  const jogFree=params.get('dev')==='1';
   function punchIn(saved){
     career.begin();
     const m=career.latest();
@@ -1084,7 +1083,7 @@ function officeLoadError(what){
   if(studio==='bullpen')bosses.bullpen?.preload();
   await title.load(quality); // Nearby coworkers stream on approach in extras.tick.
   T.Cache.clear();T.Cache.enabled=false;
-  ui=createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,
+  ui=createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
     extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9

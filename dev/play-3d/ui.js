@@ -41,10 +41,10 @@ function crowdOutline(root,crowd,renderer) {
     transparent:true,depthWrite:false,depthFunc:T.GreaterDepth,skinning:true,morphTargets:!!body.morphTargetInfluences});
   ink.onBeforeCompile=s=>{
     s.vertexShader='varying float rim;\n'+s.vertexShader.replace('#ifdef USE_ENVMAP','#if 1')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normal*.016;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normal*.022;')
       .replace('#include <project_vertex>','#include <project_vertex>\nrim=abs(normalize(normalMatrix*objectNormal).z);');
     s.fragmentShader='varying float rim;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',
-      '#include <clipping_planes_fragment>\nif(rim>.48)discard;');
+      '#include <clipping_planes_fragment>\nif(rim>.57)discard;');
   };
   // Where available, stencil isolates crowd pixels from the rig's own depth.
   if(renderer.getContext().getContextAttributes().stencil){
@@ -65,13 +65,42 @@ function crowdOutline(root,crowd,renderer) {
   return outline;
 }
 
-function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
+function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
                          extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),age=$('#age'),clock=$('#clock'),
     score=$('#score'),xp=$('#xpfill'),xpLevel=$('#xp-level'),hint=$('#hint'),hpText=$('#hp'),hpMax=$('#hpmax'),hpRead=$('#hpread');
   const {camera}=room,point=new THREE.Vector3(),diag=params.get('diag')==='1';
-  const outline=crowdOutline(rig.root,crowd,room.renderer);
+  // Retain one rim per cached employee, including quality and title swaps.
+  const rims=new WeakMap();
+  let outline;
+  function fitOutline(root){
+    if(!rims.has(root))rims.set(root,crowdOutline(root,crowd,room.renderer));
+    outline=rims.get(root);
+    if(outline){
+      outline.visible=!marker.hidden;
+      outline.material.color.setHex(0x65ffda);
+    }
+  }
+  fitOutline(rig.root);
+  rig.onSwap((old,next)=>fitOutline(next.root));
+  let surrounded=false;
+  function locateHero(){
+    let count=0;
+    for(const b of bills){
+      if(b.dying||b.offscreen)continue;
+      const dx=b.x-hero.x,dz=b.z-hero.z;
+      if(dx*dx+dz*dz<5.76&&++count===4)break;
+    }
+    // Different entry and exit thresholds avoid flickering at the boundary.
+    // The six-weapon barrage can obscure the player even with only one boss.
+    const busy=!!room.living?.fight||!!window.PLAY?.bosses.active||count>=(surrounded?2:4);
+    if(busy!==surrounded){
+      surrounded=busy;
+      marker.classList.toggle('surrounded',busy);
+    }
+    if(outline)outline.material.opacity=busy?1:.76;
+  }
   const cards=all('#cards button'),pick=$('#pick'),skip=$('#skip'),end=$('#endshift');
   const formatter=new Intl.NumberFormat('en-US');
   const weapons=[
@@ -473,9 +502,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     $('#contractpick [data-risk="1"] small').textContent=quote(20)+' coins · 35% tougher · '+h.bonus+' this shift';
     const tour=$('#tour');tour.hidden=!room.living.demo;
     if(!tour.hidden)tour.innerHTML=OFFICE_HEADS.filter(x=>x!==h).map(x=>
-      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=475">'+x.dept+'</a>').join('');
+      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=476">'+x.dept+'</a>').join('');
     if(room.personality?.demo){
-      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=475';
+      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=476';
       if(room.rush){
         $('#contractpick .kicker').textContent='Six weapons  /  Boss rush';
         $('#contract-name').textContent='Department Rush';
@@ -830,8 +859,14 @@ function createShiftUI({soundcheck,title,room,rig,crowd,run,hero,look,prefs,qual
     point.set(hero.x,0,hero.z).project(camera);
     const x=Math.round((point.x+1)*innerWidth/2),y=Math.round((1-point.y)*innerHeight/2);
     if(x!==old.x||y!==old.y){marker.style.transform='translate('+x+'px,'+y+'px)';old.x=x;old.y=y;}
+    locateHero();
     const diameter=Math.round(innerWidth*.49*camera.zoom/camera.right);
-    if(diameter!==old.diameter){marker.style.setProperty('--diameter',diameter+'px');old.diameter=diameter;}
+    if(diameter!==old.diameter){
+      marker.style.setProperty('--diameter',diameter+'px');
+      marker.style.setProperty('--locator',Math.max(38,Math.round(diameter*1.15))+'px');
+      marker.style.setProperty('--head',Math.round(diameter*1.23+10)+'px');
+      old.diameter=diameter;
+    }
   }
   const gift=createGiftSheet({hero,show,run,effects,prefs,slots,saves});
   return {gift,start(){

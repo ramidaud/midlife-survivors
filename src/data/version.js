@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.57",
-  displayVersion: "V. 2.55.57",
+  version: "2.55.58",
+  displayVersion: "V. 2.55.58",
   lastUpdated: "Dec 20, 2026",
   codename: "Version Two",
-  build: 475,
+  build: 476,
   changelog: [
+    {
+      ver: "V. 2.55.58", date: "Dec 20, 2026", title: "Clear Sight", where: "3D office",
+      teaser: "Find your feet, read the charge and get moving.",
+      highlights: ["See more of the office as foreground walls fade away.", "Follow the mint ring through a crowd and read charge arrows moving with the boss.", "Walk 15% faster and break into a jog on your first shift."]
+    },
     {
       ver: "V. 2.55.57", date: "Dec 20, 2026", title: "The Great Escape", where: "3D office",
       teaser: "Dodge at the last second and catch the last lift out.",

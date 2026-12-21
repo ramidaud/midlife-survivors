@@ -186,6 +186,15 @@ button:focus-visible,.nav button:focus{outline:var(--ms-border-w-strong) solid v
 
 #hint{position:absolute;bottom:calc(var(--sb) + var(--ms-space-5));align-self:center;max-width:90%;padding:var(--ms-space-2);background:var(--ms-plate);font-size:var(--ms-body-s);border-radius:var(--ms-radius-m);text-align:center}
 #marker{position:absolute;top:0;left:0;pointer-events:none;z-index:var(--ms-z-status)}
+/* Projected foot ring. Keep its centre clear for telegraphs and pickups. */
+#marker::before,#marker::after{position:absolute;content:"";pointer-events:none}
+#marker::before{box-sizing:border-box;width:var(--locator);height:calc(var(--locator) * .766);
+  transform:translate(-50%,-50%);border-radius:50%;border:2px solid #87ffe1;
+  box-shadow:0 0 0 1.5px #102234,inset 0 0 0 1px #102234,0 0 8px #4fffd467}
+#marker.surrounded::before{border:3px solid #bdffeb;
+  box-shadow:0 0 0 2px #102234,inset 0 0 0 1px #102234,0 0 12px 2px #44efc8a8}
+#marker.surrounded::after{bottom:var(--head);left:-11px;width:22px;height:15px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 15'%3E%3Cpath d='M1.5 1.5 11 4.5 20.5 1.5 11 13Z' fill='%2382ffda' stroke='%23102234' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #stick{left:0;top:0}#stick i{left:50%;top:50%}
 #stick,#stick i{position:absolute;pointer-events:none;border-radius:50%;width:calc(2 * var(--ms-touch));height:calc(2 * var(--ms-touch));transform:translate(-50%,-50%);background:var(--ms-scrim)}
 #stick i{width:var(--ms-touch);height:var(--ms-touch);background:var(--ms-paper)}

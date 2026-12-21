@@ -819,3 +819,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Offer three stackable perks between fights in Department Rush.
 - [x] Run a timed evacuation to the lobby with a band finale and optional steering.
 - [ ] Time the manual route on an actual iPhone and check for browser exits.
+
+## 2026-12-20 · Clear Sight · 2.55.58 build 476 (Codex)
+
+- [x] Raise the camera, widen the view and fade tall foreground geometry around the player.
+- [x] Add a foot ring, crowd and boss highlighting and a stronger silhouette.
+- [x] Align the three shared charge warnings with their actual attacks.
+- [x] Speed up the first shift and make jogging available to everyone.
+- [ ] Ask Derek to retry navigation, hero visibility and movement on a fresh shift.

@@ -1418,3 +1418,9 @@ Local codex/aftershock from published 577d1d88. Open dev/play-3d/?nostats=1&save
 Local branch codex/great-escape from published 179dac23. Start dev/play-3d/?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&rush=1&v=475 and choose Standard. The MP4 sits outside the repo. Only version and build metadata changed in the 2D entry.
 
 All 32 suites passed. Standard cleared 4/4 with one perfect dodge and 14.8s left. Double on touch cleared 4/4 with 16s left after a forced WebGL loss and suspended audio during HR. Tested retry, timeout, keyboard and touch assist, accelerated retirement and recovery of an Accounting contract after tab interruption. Browser emulation cannot establish physical iPhone stability. The recorded opening brief predates the final instruction text.
+
+## 2026-12-20 · Clear Sight · 2.55.58 build 476 (Codex)
+
+See [the four-day Claude handoff](3D-Office-Dec-17-20-2026.md) for the release map and both playtests. Local codex/clear-sight includes 5174aa20. Last confirmed publication was 179dac23. No push or studio changes.
+
+Ran 32 suites. Desktop and portrait Chrome verified movement, the Wellness cutaway, the first boss's actual direction, the stronger marker and six equipped evolutions. Representative median simulation times were 0.4 ms for Fresh Start and 0.7 ms for the rush. Draw calls were 51 and 71 on desktop and 50 and 62 on the phone profile. These samples do not measure physical iPhone performance.

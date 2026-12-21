@@ -815,6 +815,30 @@ window.createOffice = function(stage, quality, rush) {
     mat_crt:         col(P.crt),
   };
 
+  // Use the same camera-space opening for wall faces and outlines.
+  // The low curb stays intact so the collision boundary remains legible.
+  const fadeHeader = `uniform vec3 uHeroPos;\nvarying float vTall;\nvarying vec3 vWPos;\n
+        float msBayer4(vec2 p) {
+          vec2 m = mod(floor(p), 4.0);
+          float x = m.x, y = m.y;
+          float b = (y < 0.5) ? (x < 0.5 ? 0.0 : x < 1.5 ? 8.0 : x < 2.5 ? 2.0 : 10.0)
+                  : (y < 1.5) ? (x < 0.5 ? 12.0 : x < 1.5 ? 4.0 : x < 2.5 ? 14.0 : 6.0)
+                  : (y < 2.5) ? (x < 0.5 ? 3.0 : x < 1.5 ? 11.0 : x < 2.5 ? 1.0 : 9.0)
+                              : (x < 0.5 ? 15.0 : x < 1.5 ? 7.0 : x < 2.5 ? 13.0 : 5.0);
+          return (b + 0.5) / 16.0;
+        }\n`;
+  const fadeBody = `
+    if (vTall > 0.5 && vWPos.y > 0.15) {
+      vec3 toEye = mat3(viewMatrix) * (vWPos - uHeroPos);
+      if (toEye.z > 0.03 && toEye.z < 6.5) {
+        float radius = length(toEye.xy / vec2(1.56, 1.37));
+        if (radius < 1.0) {
+          float keep = mix(0.06, 1.0, smoothstep(0.48, 1.0, radius));
+          if (msBayer4(gl_FragCoord.xy) > keep) discard;
+        }
+      }
+    }`;
+
   function patchCleanFinish(mat, opts = {}) {
     const prev = mat.onBeforeCompile;
     const tag = 'clean-real-' + (opts.crease ? 'c' : '') + (opts.motion ? 'm' : '') + (opts.tallFade ? 't' : '') + (opts.rim ? 'r' : '') + (opts.key || 'std');
@@ -859,30 +883,8 @@ window.createOffice = function(stage, quality, rush) {
         fDecl += 'uniform float uLoopTime;\nvarying float vMotion;\n';
       }
       if (opts.tallFade) {
-        fDecl += `uniform vec3 uHeroPos;\nvarying float vTall;\nvarying vec3 vWPos;\n
-        float msBayer4(vec2 p) {
-          vec2 m = mod(floor(p), 4.0);
-          float x = m.x, y = m.y;
-          float b = (y < 0.5) ? (x < 0.5 ? 0.0 : x < 1.5 ? 8.0 : x < 2.5 ? 2.0 : 10.0)
-                  : (y < 1.5) ? (x < 0.5 ? 12.0 : x < 1.5 ? 4.0 : x < 2.5 ? 14.0 : 6.0)
-                  : (y < 2.5) ? (x < 0.5 ? 3.0 : x < 1.5 ? 11.0 : x < 2.5 ? 1.0 : 9.0)
-                              : (x < 0.5 ? 15.0 : x < 1.5 ? 7.0 : x < 2.5 ? 13.0 : 5.0);
-          return (b + 0.5) / 16.0;
-        }\n`;
-        fColor += `\nif (vTall > 0.5 && vWPos.y > 0.15) {
-          vec3 msD = vWPos - uHeroPos;
-          vec3 msV = vec3(-0.5792, 0.5736, 0.5792);
-          float msAlong = dot(msD, msV);
-          if (msAlong > 0.05 && msAlong < 6.5) {
-            float msSX = abs(dot(msD, vec3(0.7071, 0.0, 0.7071)));
-            float msSY = abs(dot(msD, vec3(0.4056, 0.8192, -0.4056)));
-            float msDist = length(vec2(msSX / 1.15, msSY / 1.40));
-            if (msDist < 1.0) {
-              float msKeep = mix(0.28, 1.0, smoothstep(0.62, 1.0, msDist));
-              if (msBayer4(gl_FragCoord.xy) > msKeep) discard;
-            }
-          }
-        }`;
+        fDecl += fadeHeader;
+        fColor += fadeBody;
       }
       sh.fragmentShader = fDecl + (fColor
         ? sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + fColor)
@@ -921,32 +923,8 @@ window.createOffice = function(stage, quality, rush) {
     sh.uniforms.uHeroPos = uHeroPos;
     sh.vertexShader = 'attribute float aTall;\nvarying float vTall;\nvarying vec3 vWPos;\n' +
       sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTall = aTall;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = `uniform vec3 uHeroPos;\nvarying float vTall;\nvarying vec3 vWPos;\n
-    float msBayer4(vec2 p) {
-      vec2 m = mod(floor(p), 4.0);
-      float x = m.x, y = m.y;
-      float b = (y < 0.5) ? (x < 0.5 ? 0.0 : x < 1.5 ? 8.0 : x < 2.5 ? 2.0 : 10.0)
-              : (y < 1.5) ? (x < 0.5 ? 12.0 : x < 1.5 ? 4.0 : x < 2.5 ? 14.0 : 6.0)
-              : (y < 2.5) ? (x < 0.5 ? 3.0 : x < 1.5 ? 11.0 : x < 2.5 ? 1.0 : 9.0)
-                          : (x < 0.5 ? 15.0 : x < 1.5 ? 7.0 : x < 2.5 ? 13.0 : 5.0);
-      return (b + 0.5) / 16.0;
-    }\n` + sh.fragmentShader.replace(
-      '#include <color_fragment>',
-      `#include <color_fragment>
-      if (vTall > 0.5 && vWPos.y > 0.15) {
-        vec3 msD = vWPos - uHeroPos;
-        float msAlong = dot(msD, vec3(-0.5792, 0.5736, 0.5792));
-        if (msAlong > 0.05 && msAlong < 6.5) {
-          float msSX = abs(dot(msD, vec3(0.7071, 0.0, 0.7071)));
-          float msSY = abs(dot(msD, vec3(0.4056, 0.8192, -0.4056)));
-          float msDist = length(vec2(msSX / 1.15, msSY / 1.40));
-          if (msDist < 1.0) {
-            float msKeep = mix(0.28, 1.0, smoothstep(0.62, 1.0, msDist));
-            if (msBayer4(gl_FragCoord.xy) > msKeep) discard;
-          }
-        }
-      }`
-    );
+    sh.fragmentShader = fadeHeader + sh.fragmentShader.replace(
+      '#include <color_fragment>', '#include <color_fragment>' + fadeBody);
   };
   edgeMat.customProgramCacheKey = () => 'edge-tall-fade-real';
 

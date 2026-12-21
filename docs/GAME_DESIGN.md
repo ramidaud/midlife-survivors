@@ -1091,3 +1091,9 @@ Phone effects step down as frame rates fall and recover in stages. Attack patter
 During a department attack, leave a marked area in the final 350 ms for 2.5 seconds of +35% weapon damage. A simultaneous hit cancels credit. Reduced motion skips the time stretch. Last Call begins at 14% health and the boss falls after its attack. IT fans out cyan circuitry, HR spins paper, Accounting scatters gold and Executive raises a crown of lights.
 
 The rush pauses after the first three wins. Overtime adds 15% weapon damage. Quick feet adds 12% speed and 80 ms of dodge leeway. Counteroffer adds 25 percentage points and a second to the dodge reward. Choices stack for the rush only. The last victory opens the gates and starts an evacuation after the destruction sequence. Follow signs steers along the collision-tested route. Moving cancels assistance. The countdown uses active game time.
+
+## 2026-12-20 · Clear Sight · 2.55.58 build 476 (Codex)
+
+The camera looks down at 50 degrees. A shared camera-space cutaway fades tall artwork and its outline while leaving collision edges visible. The mint foot ring brightens and adds a pointer during boss fights or when four enemies are within 2.4 m. It settles once fewer than two remain and the boss fight is over.
+
+Walking uses a 1.15 multiplier on the existing speed stat, including resumed saves. Clean movement for 1.25 seconds starts the 8% jog. A hit or a pause in movement longer than 0.35 seconds breaks the jog. Getting Your Steps In keeps its three-coin reward. The Performance Review, Your New Boss and Holiday Party charge lanes now scroll toward their targets at 1.2 repeats per second unless motion is reduced.

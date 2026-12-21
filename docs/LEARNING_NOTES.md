@@ -1188,3 +1188,7 @@ A chain reaction lets one hit set up the next. Shattering one frozen enemy can f
 ## 2026-12-20 · The Great Escape · 2.55.57 build 475 (Codex)
 
 A dodge window is the short stretch of time when a move earns a reward. Here the game remembers if you were inside a warning zone during its final 0.35 seconds. Move clear before it fires and the guitar bend tells you the damage bonus has started. Quick feet adds 0.08 seconds to that window each time you pick it.
+
+## 2026-12-20 · Clear Sight · 2.55.58 build 476 (Codex)
+
+A camera can hide a route that is perfectly clear on the map. The game now measures how close a wall looks to Artie from the camera's point of view. Only the part in front of him fades, and the base stays visible so you know where you can walk.

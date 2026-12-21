@@ -3046,3 +3046,14 @@ A dodge window is the short stretch of time when a move earns a reward. Here the
 | Last Call | Dodge five beams, two rings, five stamps and eight spokes across the four fights. |
 | Perk breaks | Pick Overtime, Quick feet or Counteroffer with 1, 2 or 3. Repeat a pick to stack it. |
 | The Great Escape | Follow the green arrows to the lift in 30 seconds. Press E or tap Follow signs for steering help. |
+
+## 2026-12-20 · Clear Sight · 2.55.58 build 476 (Codex)
+
+### Seeing through the foreground
+
+A camera can hide a route that is perfectly clear on the map. The game now measures how close a wall looks to Artie from the camera's point of view. Only the part in front of him fades, and the base stays visible so you know where you can walk.
+
+| Playtest | What to look for |
+| --- | --- |
+| Fresh Start | Can you tell where to walk and when the jog begins? |
+| Six-weapon rush | Can you still find Artie and read a boss warning at the same time? |

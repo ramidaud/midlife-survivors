@@ -212,17 +212,23 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     g.fillRect(0,0,4,128); g.fillRect(60,0,4,128);
     const tex=new T.CanvasTexture(c); tex.wrapS=tex.wrapT=T.RepeatWrapping;
     const geo=new T.PlaneGeometry(1,1); geo.rotateX(-Math.PI/2); geo.translate(0,0,.5); // from the boss forward along +z
+    // After rotating the plane, its top edge sits at the boss. Map the
+    // texture tip (high V) to the far end of the locked attack vector.
+    const uv=geo.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i));
     const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:.6}));
+    mesh.name='Charge warning';
     mesh.renderOrder=2; mesh.visible=false; mesh.frustumCulled=false;
     room.scene.add(mesh);
     return {mesh,tex};
   })();
   function hideLane() {lane.mesh.visible=false;}
-  function showLane(b,a,k) {
+  function showLane(b,a,k,dt) {
     const m=lane.mesh;
     m.visible=true; m.position.set(b.x,.03,b.z);
     m.rotation.y=Math.atan2(a.dx,a.dz); m.scale.set(a.width,1,a.len);
-    lane.tex.repeat.set(1,a.len/a.width/2); lane.tex.offset.y-=.02; // chevrons slide away from the boss
+    lane.tex.repeat.set(1,a.len/a.width/2);
+    if(!prefs.motion)lane.tex.offset.y=(lane.tex.offset.y-1.2*dt)%1;
     m.material.opacity=.55+.45*k*(.75+.25*Math.abs(Math.sin(performance.now()/70)));
   }
 
@@ -395,14 +401,14 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
         startTelegraph(true);
       }
     } else if (a.state==='telegraph') {
-      showLane(b,a,Math.min(1,a.t/a.dur));
+      showLane(b,a,Math.min(1,a.t/a.dur),dt);
       if (a.t>=a.dur) {
         if(A.style==='charge' && !b.offscreen)volley();
         a.state='attack'; a.t=0; a.sx=b.x; a.sz=b.z;
         play(rig,A.style==='charge' ? 'Charge' : 'Dash',.06);
       }
     } else if (a.state==='attack') {
-      showLane(b,a,1);
+      showLane(b,a,1,dt);
       const spd=(A.style==='charge' ? A.chargeSpeed : A.dashSpeed*B.dashBoost*(boss.phase2?A.phase2.dashSpeedMult:1))*Sc.speed/pixels;
       const step=spd*dt, ox=b.x, oz=b.z;
       room.move(b,.3,a.dx*step,a.dz*step);
