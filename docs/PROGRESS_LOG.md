@@ -3474,7 +3474,7 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Added upper body motion on the four studio heroes. Scaled back secondary effects in crowded fights. No change to enemy damage or movement speeds.
 - Passed all 32 offline checks. Tested fresh, charge and rush on desktop and mobile-sized Chrome with stats disabled. Checked switch cooldown, all four rigs and a full touch rush with graphics and audio recovery. Physical Safari is unverified.
 
-## 2026-12-20 · iPhone stability (Claude, not published yet)
+## 2026-12-20 · iPhone stability (Claude, build 479)
 
 - Added a flight recorder. It writes memory use and interruptions to the phone every five seconds, so a sudden exit leaves a trail. Open the 3D game with `?log=1` to see it.
 - Phones now decode the long songs at a lower sample rate. The title song drops from about 63 MB to 42 MB.
