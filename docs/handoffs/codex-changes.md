@@ -1544,9 +1544,9 @@ Local branch `codex/controlled-chaos` from build 485. No live merge, studio work
 
 ## 2026-12-21 · Front and Centre · 2.55.69 build 487 (Codex)
 
-Branch `codex/combat-polish` in `combat-polish.nosync` from live build 486. Local preview only. Shared version and cache stamps are the only changes outside the 3D game and docs. No studio edits, new assets or save schema changes.
+Branch `codex/combat-polish` in `combat-polish.nosync` from live build 486. Submitted for the 3D playtest. Shared version and cache stamps are the only changes outside the 3D game and docs. No studio edits, new assets or save schema changes.
 
-[The Controller](http://127.0.0.1:14889/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=487) · [Noir](http://127.0.0.1:14889/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=487) · [Boss Rush](http://127.0.0.1:14889/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=487)
+[The Controller](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=487) · [Noir](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=487) · [Boss Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=487)
 
 - Foreground fragments, actor lighting and coffee spray use the camera view. Keep warning geometry separate. The four department heads forecast at most 220 ms, then lock position and aim through the marked attack.
 - All 15 specials revalidate on launch and play a single cached accent each. Compare the six sounds in `Playtest 487.nosync` beside the checkouts with the captured High mix.

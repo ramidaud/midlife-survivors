@@ -3543,4 +3543,4 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Matched the evolved specials to new motion and cached mono effects. Reduced the mechanical layer near urgent boss strikes.
 - Changed the four department bosses to reposition and anticipate movement while locking warnings in place.
 - Added staged effect recovery and limited phone resolution recovery. All 35 Node suites passed. Simulated phone tests covered touch, reduced motion, slowdown and a four-boss escape with an audio and graphics interruption.
-- Local preview only. Physical iPhone Safari remains unverified.
+- Submitted for the 3D playtest. Physical iPhone Safari remains unverified.
