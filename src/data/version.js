@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.67",
-  displayVersion: "V. 2.55.67",
+  version: "2.55.68",
+  displayVersion: "V. 2.55.68",
   lastUpdated: "Dec 21, 2026",
   codename: "Version Two",
-  build: 485,
+  build: 486,
   changelog: [
+    {
+      ver: "V. 2.55.68", date: "Dec 21, 2026", title: "Controlled Chaos", where: "3D office",
+      teaser: "Slip out of a stamp and leave your silhouette behind.",
+      highlights: ["Chair sweeps can send Bills tumbling into each other, desks and partitions.", "A perfect dodge freezes your pose and cues a musical answer.", "Lamps sway, CRTs flicker and paperwork lifts as the Office Band builds to a peak, then eases off after a boss."]
+    },
     {
       ver: "V. 2.55.67", date: "Dec 21, 2026", title: "In Focus", where: "3D office",
       teaser: "Hear a flank coming and watch a chair send the office flying.",

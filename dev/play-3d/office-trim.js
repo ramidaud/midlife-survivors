@@ -57,18 +57,21 @@ function createOfficeTrim({room,batch,put,lit,prefs,shade}){
     }
     put(plate,X,.068,Z,1,.124,.674,0x334449,0,angle);
     for(const j of [-1,1])put(rim,X+j*.27-.171,.152,Z+j*.27+.171,.088,.071,.088,light);
+    // Vibration moves the exposed hardware but never the treadle, its
+    // hit area, the cooldown lamps or the live mechanical animation.
+    const shake=on||prefs.motion||room.particleTier===2?0:room.cinema?.rhythm.shake(p)||0;
     const spin=prefs.motion||!lit?0:on?age:0;
     if(id===2){
-      if(!art.prop('shred',X,.13,Z,1.09,angle,spin*7))
+      if(!art.prop('shred',X,.13,Z,1.09,angle,spin*7+.41*shake))
         art.put('shred',X,.536,Z,.87,-.12,angle,0,spin*8);
     }else if(id===4){
       // Wind up on contact and coast to a stop through an integer number of turns.
       const phase=Math.max(0,Math.min(1,(age-.16)/4.16));
       const turns=prefs.motion||p.pressed<0?0:phase*phase*(3-2*phase)*PI*16;
-      if(!art.prop('fan',X,.13,Z,1.24,angle,turns))
+      if(!art.prop('fan',X,.13,Z,1.24,angle,turns+.46*shake))
         art.put('fan',X,.624,Z,1,-.26,angle,0,lit?t*.89+spin*13:0);
     }else if(id===5){
-      if(!art.prop('valve',X,.13,Z,1.08,angle,Math.min(1,spin*2)*PI)){
+      if(!art.prop('valve',X,.13,Z,1.08,angle,Math.min(1,spin*2)*PI+.26*shake)){
         put(rim,X,.264,Z,.53,.366,.53,0x296061);
         art.put('valve',X,.443,Z,.83,-1.08,angle,0,Math.min(1,spin*4)*PI);
       }
@@ -77,7 +80,7 @@ function createOfficeTrim({room,batch,put,lit,prefs,shade}){
       art.put('key',X-.119,.31,Z+.119,.416,-.86,angle);
     }else if(id===1){
       art.put('file',X,.382,Z,.75,-.22,angle);
-      art.put('letter',X-.116,.34,Z+.116,.59,-.38,angle);
+      art.put('letter',X-.116,.34+.12*Math.abs(shake),Z+.116,.59,-.38+.34*shake,angle);
     }else if(id===6){
       put(plate,X,.397,Z,.81,.59,.48,0x315150,0,angle);
       art.put('valve',X-.175,.41,Z+.175,.43,0,angle,0,spin*3);

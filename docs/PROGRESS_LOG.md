@@ -3528,3 +3528,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Linked fracture direction and spin to projectile motion, impact point, nearby solids, water and fans. Kept desk durability and existing debris budgets.
 - All 35 Node checks passed. Desktop and phone-sized Chrome covered the six-weapon rehearsal, fresh starts, touch, reduced motion, adaptive resolution and interruption recovery.
 - Rami approved publishing build 485 via GitHub. Check speaker balance, warm-device stability and camera comfort on iPhone Safari before treating device performance as verified.
+
+## 2026-12-21 · Controlled Chaos · 2.55.68 build 486 (Codex)
+
+- Linked Dirty Business to bounded knockback, shoulder transfers, partition damage and visible recovery poses. Preserved desk toughness.
+- Added a single pose impression, camera tuck and musical response to perfect dodges. Verified the named mesh parts of all four Studio heroes on both tiers.
+- Made office hardware and desktop clutter react to local impacts. The band builds in three stages and drops back after a boss.
+- Passed 35 Node suites and exercised High and phone-sized Chrome, including touch, Reduce Motion, adaptive resolution and a full four-boss rush with forced graphics and audio interruption.
+- Local playtest only. The 12.3-second gameplay clip and screenshots live outside Git. Physical iPhone Safari remains unverified.

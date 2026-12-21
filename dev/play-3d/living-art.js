@@ -11,6 +11,20 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
       put(book,p.x+(wide?u:reach),.045+(c*h-s*v)*k,p.z+(wide?reach:u),
           (wide?w:l)*k,d*k,(wide?l:w)*k,color,wide?side*angle:0,0,wide?0:-side*angle);
     }
+    // A sprung reading lamp clips to the far end of the divider.
+    // Its hinge rides the rail, even as the partition falls.
+    const jolt=angle||prefs.motion?0:room.cinema?.rhythm.shake(p)||0;
+    const tilt=.56*jolt,arm=.41*k;
+    const u=-.76,base=1.42*k;
+    const x=p.x+(wide?u*k:side*s*base),z=p.z+(wide?side*s*base:u*k);
+    const ax=wide?side*angle:tilt,az=wide?tilt:-side*angle;
+    const dx=wide?-sin(tilt):side*s*cos(tilt),dy=c*cos(tilt),dz=wide?side*s*cos(tilt):sin(tilt);
+    piece(u,1.405,0,.24,.17,.25,navy);
+    put(trim.rim,x+dx*arm*.45,.045+c*base+dy*arm*.45,z+dz*arm*.45,.055*k,.9*arm,.055*k,0xc2944a,ax,0,az);
+    const lx=x+dx*arm,ly=.045+c*base+dy*arm,lz=z+dz*arm;
+    put(trim.dome,lx,ly,lz,.45*k,.34*k,.45*k,0x186366,ax,0,az);
+    put(trim.rim,lx-dx*.054*k,ly-dy*.054*k,lz-dz*.054*k,.46*k,.065*k,.46*k,0xffca6b,ax,0,az);
+    put(trim.dome,lx-dx*.122*k,ly-dy*.122*k,lz-dz*.122*k,.32*k,.14*k,.32*k,0xffedbf,ax,0,az);
     const face=ice?0x79c7ce:hit?0x488a8c:0x357577;
     trim.shade(p.x,p.z,wide?2.62:.63,wide?.63:2.62);
     piece(0,.682,0,2.12,1.29,.13,navy);
@@ -23,7 +37,12 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
       piece(.43,.86,j*.087,.38,.47,.019,paper);
       piece(.43,1.075,j*.11,.087,.061,.038,0xad3726);
       if(!room.particleTier)for(let i=0;i<3;i++)piece(.398,.94-i*.08,j*.101,.24-i*.035,.021,.013,teal);
-      piece(-.51,.98,j*.088,.23,.24,.018,gold);
+      // The note stays pinned along its top edge and lifts at the foot.
+      const flap=1.17*Math.abs(jolt),reach=side*(s*1.1+c*j*.087);
+      const bend=side*(angle-j*flap),offset=reach-.12*sin(bend);
+      put(book,p.x+(wide?-.51:offset)*k,.045+(1.1*c-s*j*.087-.12*cos(bend))*k,
+        p.z+(wide?offset:-.51)*k,(wide?.23:.018)*k,.24*k,(wide?.018:.23)*k,gold,
+        wide?bend:0,0,wide?0:-bend);
     }
   }
   function panel(p){

@@ -78,28 +78,37 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
   // A finite impulse, with up to two transfers through a pack. No
   // secondary pushes to bosses, ghosts or a newly recycled enemy slot.
   function launch(b,kind,x,z,speed,depth=0){
-    if(b.lead==='department'||shove.size>=10||!world.usable(b)||shove.has(b))return false;
+    if(b.lead==='department'||b.hold>0&&b.holdBorn===b.born||shove.size>=10||!world.usable(b)||shove.has(b))return false;
     const r=rest.get(b);
     if(r?.born===b.born&&r.until>time)return false;
     let d=Math.hypot(x,z);
     if(d<.01){x=b.x-hero.x;z=b.z-hero.z;d=Math.hypot(x,z)||1;}
-    shove.set(b,{born:b.born,kind,dx:x/d,dz:z/d,speed:speed/Math.max(.88,b.size),depth,end:time+.255});
-    rest.set(b,{born:b.born,until:time+.76});
+    const start=time+(depth&&room.personality ? .055 : 0);
+    const s={born:b.born,kind,dx:x/d,dz:z/d,speed:speed/Math.max(.88,b.size),depth,
+      start,end:start+.255,until:time+.76,tip:0,lift:0,spin:0};
+    shove.set(b,s);rest.set(b,s);
     b.stagger=0;
     return true;
   }
   function move(b,dt){
     const s=shove.get(b);
     if(!s||!active()||s.born!==b.born||!world.usable(b))return false;
+    if(b.hold>0&&b.holdBorn===b.born){shove.delete(b);rest.delete(b);return false;}
+    if(time<s.start)return true;
     const {dx,dz}=s;
     let hit=null;
     for(let left=s.speed*dt;left>0;left-=.085){
       const step=Math.min(.085,left),x=b.x+step*dx,z=b.z+step*dz;
       if(!room.free(x,z,b.radius)){
+        let furniture=false;
         for(const p of world.fixtures){
           if(p.open||Math.abs(x-p.x)>p.w/2+b.radius||Math.abs(z-p.z)>p.d/2+b.radius)continue;
+          furniture=true;
           room.furniture.slam(p,s.kind,dx,dz,b.x,b.z);break;
         }
+        if(!furniture)room.living?.slam?.(x,z,b.radius,s.kind,dx,dz);
+        room.cinema?.rhythm.strike(b.x,b.z,1.5);
+        s.stop=time;
         shove.delete(b);
         burst('impact',b.x,b.z,-dx,-dz);
         world.sound('clack',b.x,b.z,.66);
@@ -120,13 +129,31 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
       }
     }
     if(hit){
-      shove.delete(b);
+      s.stop=time;shove.delete(b);
+      room.cinema?.rhythm.strike(b.x,b.z,1.5);
       world.strike(hit,1,b.x,b.z,0);
       burst('impact',b.x,b.z,dx,dz);
-      world.sound('clack',b.x,b.z,.55);
+      world.sound(s.depth?'topple':'clack',b.x,b.z,.6+s.depth*.12);
       score('Domino',b.x,b.z);
     }
     return true;
+  }
+  // A shoulder leads the transfer, then the feet catch up. An abrupt
+  // stop kicks the torso back without moving the collision footprint.
+  function tumble(b){
+    const s=rest.get(b);
+    if(!s||!active()||prefs.motion||s.born!==b.born||!world.usable(b)||b.hold>0&&b.holdBorn===b.born)return;
+    const t=time-s.start;
+    if(t<0||t>.5)return;
+    const u=Math.min(1,t/.44),arc=Math.sin(Math.PI*Math.sqrt(u));
+    const recoil=s.stop==null?0:Math.min(1,(time-s.stop)/.27);
+    s.tip=.51*arc-.69*Math.sin(Math.PI*recoil);
+    s.lift=.17*Math.sin(Math.PI*Math.min(1,t/.28));
+    s.spin=arc*(s.depth%2?-.51:.51);
+    return s;
+  }
+  function sweep(b,dx,dz){
+    if(active()&&close(b.x,b.z,6))launch(b,'chair',dx,dz,9.2);
   }
   function bulldoze(b){
     if(!active()||time<nextHeavy||!world.usable(b)||b.ghost||b.hold>0&&b.holdBorn===b.born||
@@ -424,7 +451,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     }
     art.draw(time,bursts,sheets,mugs,world.hazards,gems);
   }
-  return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,bulldoze,hit,conduct,heat,desk,paper,feed,
+  return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,tumble,sweep,bulldoze,hit,conduct,heat,desk,paper,feed,
     travel,get links(){return counts;},get chainName(){return time-lastLink<1.17?label:'';},
     trail,collect,tick,draw,reset,save,toggle(){on=!on;},
     takeFill(){const play=fill;fill=0;return play&&active();}};

@@ -883,3 +883,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Place footsteps, warning calls and operating machinery around the player in stereo.
 - [x] Let impact angle, wind, obstacles and water influence the existing fracture pieces.
 - [ ] Test sustained heat, camera comfort and warning clarity in iPhone Safari with the built-in speaker and headphones.
+
+## Controlled Chaos | Build 486, Dec 21, 2026 (Codex)
+
+- [x] Stagger shoulder contacts and carry chair impacts into furniture and partitions.
+- [x] Freeze the hero's pose at a perfect dodge and answer it on the band clock.
+- [x] Connect lamps, CRTs, paper and office machinery to local impacts.
+- [x] Build the score through sustained destruction and leave space after a boss.
+- [ ] Check dodge visibility, speaker balance and sustained play on a warm iPhone in Safari.

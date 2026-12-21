@@ -1,6 +1,6 @@
 // Cosmetic only. Use the shift clock, fixed instance buffers and deterministic
 // scatter so a different quality setting cannot change a combat roll.
-function createOfficeCinema(room,hero,prefs,run){
+function createOfficeCinema(room,hero,prefs,run,rig){
   const T=THREE,group=new T.Group(),night=new T.Group();
   group.name='After dark';room.scene.add(group);group.add(night);
   const pose=new T.Object3D(),color=new T.Color(),batches=[];
@@ -77,11 +77,12 @@ function createOfficeCinema(room,hero,prefs,run){
     coffee:[0xffc679,.034],chair:[0xffb34d,.071],thermo:[0xa0f8ff,.022],
     replyAll:[0x6afffb,.026],cooler:[0x55eacc,.047],toner:[0xb084ff,.038]
   };
+  const rhythm=officeRhythm(room,hero,run,prefs),echo=officeEcho(T,group,rig,room,prefs,rhythm);
   const frame=officeFraming(room,hero,prefs,run);
   const bursts=[],kick={x:0,z:0};
   let last=-1,stamp=-1,subject,entered;
   function reset(){
-    frame.reset();
+    frame.reset();rhythm.reset();echo.draw();
     bursts.length=0;last=stamp=-1;kick.x=kick.z=0;subject=null;
     if(light)light.intensity=0;
     document.body.classList.remove('case-open');
@@ -90,6 +91,7 @@ function createOfficeCinema(room,hero,prefs,run){
     const t=run.seconds,major=death&&(b.isBoss||b.lead==='department');
     if(!major&&((hero.x-b.x)**2+(hero.z-b.z)**2>105||t-(death?stamp:last)<(room.phone?.19:.105)))return;
     if(major)frame.end(b);
+    if(death)rhythm.strike(b.x,b.z,1,major);
     if(death)stamp=t;else last=t;
     const [ink,force]=profiles[key]||[0xffe2a3,.023];
     const angle=Math.atan2(dz||0,dx||0);
@@ -102,6 +104,7 @@ function createOfficeCinema(room,hero,prefs,run){
     if(light)light.intensity=0;
     kick.x=kick.z=0;
     if(!active)return;
+    echo.draw();
     const now=run.seconds,low=room.phone||room.particleTier>0,calm=prefs.motion;
     const head=room.living?.fight?.b||boss;
     if(head!==subject){subject=head;entered=now;}
@@ -162,7 +165,7 @@ function createOfficeCinema(room,hero,prefs,run){
     }
     for(const m of batches)if(m.count)m.instanceColor.needsUpdate=m.instanceMatrix.needsUpdate=true;
   }
-  return {draw,reset,kick,frame,impact:(b,key,x,z)=>emit(b,key,x,z,false),
+  return {draw,reset,kick,frame,rhythm,dodge(origin){rhythm.dodge();echo.capture(origin);},impact:(b,key,x,z)=>emit(b,key,x,z,false),
     pop:b=>emit(b,b.finisher,b.hitX,b.hitZ,true)};
 }
 // Frame offsets are visual only. Keep camera targeting, spawn placement
@@ -204,7 +207,9 @@ function officeFraming(room,hero,prefs,run){
     // A small push on the first reveal and a larger one after the final
     // impact. Yield to approaching Bills and never chase a distant actor.
     const fit=Math.max(0,Math.min(1,1.85-d/Math.max(.1,span)));
-    const push=(intro*.115+outro*.215)*fit*(1-.78*shot.pressure);
+    const slip=room.cinema?.rhythm.dodgeAge??1;
+    const tuck=slip<.44?.115*Math.sin(Math.PI*slip/.44):0;
+    const push=((intro*.115+outro*.215)*fit+tuck)*(1-.78*shot.pressure);
     const extra=(target?.045:.115)*shot.pressure;
     shot.zoom+=((push-extra)*limit-shot.zoom)*(1-Math.exp(-dt/.16));
     const lead=outro*.31+intro*.155;
@@ -212,4 +217,123 @@ function officeFraming(room,hero,prefs,run){
     shot.x+=(x*w-shot.x)*k;shot.z+=(z*w-shot.z)*k;
   }
   return {shot,step,end,reset};
+}
+
+// A short, local memory of impacts. The band reads an envelope, never a
+// queue of notes, so a busy frame can't create a backlog of Web Audio nodes.
+function officeRhythm(room,hero,run,prefs){
+  const waves=Array.from({length:6},()=>({at:-10}));
+  let cursor,energy,last,stamp,downbeat,slip;
+  function reset(){
+    cursor=energy=0;last=stamp=downbeat=slip=-10;
+    for(const w of waves)w.at=-10;
+  }
+  reset();
+  const level=()=>Math.max(0,energy-Math.max(0,run.seconds-last-.38)*2.45);
+  function strike(x,z,power=1,finish=false){
+    const now=run.seconds;
+    if(finish){
+      if(now-downbeat<1)return;
+      downbeat=now;energy=0;
+    }else if((x-hero.x)**2+(z-hero.z)**2>100)return;
+    else if(now-downbeat>3.1&&now-last>=.13){
+      energy=Math.min(9,level()+power);
+      last=now;
+    }
+    if(prefs.motion||!finish&&now-stamp<.23)return;
+    stamp=now;
+    const w=waves[cursor++%waves.length];
+    w.x=x;w.z=z;w.at=now;w.r=finish?10:power>=2?6.8:4.5;
+  }
+  // Time of arrival depends on distance. Keep each prop's spring moving
+  // through weaker hits instead of snapping back to neutral every frame.
+  function shake(p){
+    const now=run.seconds;
+    if(prefs.motion||room.particleTier===2||now-stamp>1.9)return 0;
+    let value=0;
+    for(const w of waves){
+      const age=now-w.at;
+      if(age<0||age>1.9)continue;
+      const x=p.x-w.x,z=p.z-w.z,d=x*x+z*z;
+      if(d>=w.r*w.r)continue;
+      const t=age-Math.sqrt(d)/19;
+      if(t>0&&t<1.35)value+=Math.sin(12*t)*Math.exp(-2.9*t)*(1-d/(w.r*w.r))*(x+z<0?-1:1);
+    }
+    return Math.max(-1,Math.min(1,value));
+  }
+  return {reset,strike,shake,dodge(){slip=run.seconds;},
+    get moving(){return run.seconds-stamp<=1.9;},
+    get intensity(){const e=level();return e>=7?3:e>=4?2:e>=2?1:0;},
+    get rest(){const t=run.seconds-downbeat;return t>.64&&t<3.1;},
+    get dodgeAge(){return run.seconds-slip;}};
+}
+
+// Freeze the actual skinned pose at the exit point. Share the hero's
+// geometry and copy just bone matrices, with one reusable silhouette.
+function officeEcho(T,group,rig,room,prefs,rhythm){
+  const ink=new T.MeshBasicMaterial({skinning:true,transparent:true,depthWrite:false,opacity:0});
+  const rigid=ink.clone();rigid.skinning=false;
+  const parts=[],offset=new T.Matrix4();
+  let root,source,skin,captured=false;
+  function clear(){
+    for(const p of parts)group.remove(p.ghost);
+    skin?.dispose?.();
+    parts.length=0;root=source=skin=null;captured=false;
+  }
+  rig.onSwap(clear);
+  function prepare(){
+    if(root===rig.root)return;
+    clear();root=rig.root;
+    // Hands have more vertices than the suit on High. Pick by role on
+    // both tiers. The graduate's head is skinned, the other three rigid.
+    const suit=root.getObjectByName('Suit');
+    let body=suit;
+    if(!body)root.traverseVisible(o=>{
+      if(o.isSkinnedMesh&&(!body||o.geometry.attributes.position.count>body.geometry.attributes.position.count))body=o;
+    });
+    if(!body?.isSkinnedMesh)return;
+    source=body.skeleton;
+    skin=new T.Skeleton(source.bones.map(()=>({matrixWorld:new T.Matrix4()})),source.boneInverses);
+    const meshes=suit?[body,...['Face','Hands','Polo'].map(name=>root.getObjectByName(name))]:[body];
+    for(const mesh of meshes){
+      if(!mesh?.isMesh)continue;
+      const ghost=mesh.isSkinnedMesh?new T.SkinnedMesh(mesh.geometry,ink):new T.Mesh(mesh.geometry,rigid);
+      ghost.name=mesh===body?'Perfect dodge':'Echo '+mesh.name;
+      ghost.frustumCulled=ghost.matrixAutoUpdate=ghost.visible=false;
+      if(mesh.isSkinnedMesh){
+        ghost.bindMode='detached';
+        ghost.bind(skin,mesh.bindMatrix);
+      }
+      group.add(ghost);parts.push({mesh,ghost});
+    }
+  }
+  // Include the materials in the initial shader warmup on both tiers.
+  if(!prefs.motion)prepare();
+  function capture(origin){
+    captured=false;
+    if(prefs.motion||room.particleTier===2||!origin)return;
+    prepare();
+    if(!skin)return;
+    root.updateMatrixWorld(true);
+    for(let i=0;i<source.bones.length;i++)skin.bones[i].matrixWorld.copy(source.bones[i].matrixWorld);
+    // Cancel the inverse bind for world-space skinning. The rigid head
+    // takes its world transform from the same instant as the stride.
+    offset.makeTranslation(origin.x-root.position.x,0,origin.z-root.position.z);
+    for(const {mesh,ghost} of parts){
+      ghost.matrix.multiplyMatrices(offset,mesh.isSkinnedMesh?mesh.bindMatrix:mesh.matrixWorld);
+      ghost.matrixWorldNeedsUpdate=true;
+    }
+    captured=true;
+  }
+  function draw(){
+    if(!captured)return;
+    const t=rhythm.dodgeAge/.51;
+    captured=!prefs.motion&&room.particleTier!==2&&t>=0&&t<1;
+    for(const p of parts)p.ghost.visible=captured;
+    if(!captured)return;
+    ink.color.setHex(prefs.noir?0xff2642:0x8effe6);
+    rigid.color.copy(ink.color);
+    ink.opacity=rigid.opacity=.69*(1-t*t);
+  }
+  return {capture,draw};
 }

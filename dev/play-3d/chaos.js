@@ -378,13 +378,19 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
       wave(id,hero,r,.83);pulse(hero,r,'teal');
     }else if(id==='liquidation'){
       const p=flood(target.x,target.z,2.85,4.1);
+      room.cinema?.rhythm.strike(p.x,p.z,2);
       charge(p);wave(id,p,p.r,.75);
       world.arc(hero.x,.94,hero.z,p.x,.14,p.z,.32);
       area(p,p.r,b=>world.strike(b,5,p.x,p.z,.32));
     }else if(id==='dirty'){
       const r=Math.max(3.4,d+.15);
       wave(id,hero,r,.92);
-      area(hero,r,b=>world.strike(b,8,hero.x-(b.z-hero.z),hero.z+(b.x-hero.x),4));
+      room.cinema?.rhythm.strike(hero.x,hero.z,2);
+      area(hero,r,b=>{
+        const dx=b.x-hero.x,dz=b.z-hero.z;
+        world.strike(b,8,hero.x-dz,hero.z+dx,4);
+        if(b.hp>0)room.combos?.sweep?.(b,dx+dz,dz-dx);
+      });
       room.furniture?.contact('chair',hero.x,hero.z,r);
     }else if(id==='brain'){
       wave(id,target,2.65,1.14);waves.at(-1).next=time+.68;
@@ -404,6 +410,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
     if(complete()){
       chain=0;encore=time+(room.afterdark?2.25:2.8);
       note(name+' · Hostile Takeover 3/3',2.25);
+      room.cinema?.rhythm.strike(hero.x,hero.z,3);
       wave('takeover',hero,4.4,1.21);pulse(hero,4.4,'orange');
       area(hero,4.4,b=>world.strike(b,14,hero.x,hero.z,3.6));
       // Use normal contact gates so desks still need multiple volleys.

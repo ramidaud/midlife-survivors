@@ -1161,3 +1161,11 @@ During a boss fight or a cluster of six nearby Bills, the clock and score begin 
 The sound listener stays at the player. One approaching flank gets footsteps, and the nearest active fan or shredder supplies a mechanical rhythm. Walls and distance soften ordinary sounds. Warning signals keep at least 86 percent of their intended gain within hearing range. A leading Spam Likely ring comes from the locked charge direction.
 
 Projectile travel and the point of contact determine the direction and spin of furniture debris. Area attacks radiate from the blast. Desk parts slide farther on water, air currents lift loose sheets and a nearby obstruction can send pieces sideways. A chair folds fabric quickly, frost staggers the release and toner stains the debris. A desk still takes 16 damage with a 0.4 second contact window.
+
+## Controlled Chaos | 3D office, Dec 21, 2026 (Codex)
+
+Dirty Business pushes survivors along the chair sweep. A Bill can transfer momentum twice. Each new shoulder impact starts 55 ms after contact in the full office. Frozen enemies and department heads stay put. Partition impacts share the weapon damage window. Desks retain 16 HP and their existing recovery period.
+
+A perfect dodge records the danger position and leaves a mint silhouette there, red in Noir. Its pose comes from the departing hero. The slowdown eases out over 0.30 seconds. The base timing window stays at 0.35 seconds and the reward stays at +35% damage for 2.5 seconds. Reduce Motion skips the slowdown, camera push, print and object motion.
+
+Nearby impacts shake the spring lamps, disturb monitors and lift loose forms. Moving hardware yields to the actual pedal animation. Repeated destruction brings in three levels of percussion and chimes. A boss finish leaves a short space for bass after the victory cue. Escape music takes priority.
