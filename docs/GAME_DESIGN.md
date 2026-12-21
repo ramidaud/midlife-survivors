@@ -1130,3 +1130,16 @@ The treadle is the target. The adjacent machine shows what it does. Crossing it 
 In the 3D office, level 3 Water Cooler Talk plus Meal Prep Sunday makes Office Gossip eligible. A stronger pull sets up a conductive spill when the cooler breaks. Level 3 Toner Cartridge plus Bifocals unlocks Blackout. A Bill leaving the cloud can burst once after 0.65 seconds. Neither movement effect displaces bosses. Both evolutions have two mutation choices and their own special move.
 
 Automatic pedals latch on contact. The shredder draws in ordinary Bills between the heel strike and the cut. The fan lifts nearby desk papers. Sprinklers and cooler spills conduct Reply-All lightning. Noir adds a darker rhythm section without filtering enemy cues. Reduce Motion disables impact contrast changes.
+
+## After Dark | 3D build 483
+
+When a cooler breaks, even the base weapon leaves a small conductive pool. Fans carry toner down open lanes. A dying Explosive Bill can fire a ready pedal inside its blast. The shredder pulls in up to five loose, unlit sheets. Each becomes one strip that stops at the first wall or enemy and deals 6 damage on contact. Walking onto the treadle still works. Both triggers share its cooldown.
+
+| Evolved pair | Automatic attack | Effect |
+| --- | --- | --- |
+| Office Gossip + Company-Wide Memo | Liquidation | Shock the crowd and leave a charged flood |
+| Blackout + Executive Swivel | Dirty Business | Sweep enemies sideways and strike nearby furniture |
+| Cold Brew + Polar Vortex | Brain Freeze | Hold ordinary enemies, then shatter the area after 0.68 seconds |
+| Office Gossip + Blackout | Toxic Workplace | Slow and damage enemies in a conductive pool |
+
+One shared timer rotates through eligible pairs. In a legendary shift three distinct fusions with gaps under ten seconds trigger Hostile Takeover. Repeating a pair starts a new chain. The After Dark rehearsal opens with the new four and uses a 2.6-second cooldown. The ordinary shift keeps its existing pace.

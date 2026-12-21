@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.64",
-  displayVersion: "V. 2.55.64",
+  version: "2.55.65",
+  displayVersion: "V. 2.55.65",
   lastUpdated: "Dec 21, 2026",
   codename: "Version Two",
-  build: 482,
+  build: 483,
   changelog: [
+    {
+      ver: "V. 2.55.65", date: "Dec 21, 2026", title: "After Dark", where: "3D office",
+      teaser: "The shredder takes loose paperwork. The Bills get it back.",
+      highlights: ["Lead explosive Bills to a switch, push toner with a fan or run current through a broken cooler's spill.", "Try Liquidation, Dirty Business, Brain Freeze and Toxic Workplace. Chain three different fusions for Hostile Takeover.", "Switch on Noir for striped light, ink splashes and a muted trumpet in Office Band."]
+    },
     {
       ver: "V. 2.55.64", date: "Dec 21, 2026", title: "Office Comes Alive", where: "3D office",
       teaser: "A bit of gossip can electrify an entire department.",

@@ -40,7 +40,13 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
   let time=0,next=0,cursor=0,world,hit,current;
   const visible=(a,b)=>world.visible(a.x,a.z,b.x,b.z);
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const strips=[];
+  function travel(){
+    strips.length=0;
+    for(const p of traps){p.stack=null;p.fired=true;p.start=-10;}
+  }
   function reset(s){
+    travel();
     time=s?.time??0;cursor=s?.cursor??0;next=s?.next??(demo?1.05:4);
     current=null;
     traps.forEach((p,i)=>{p.ready=s?.ready?.[i]??0;p.start=-10;p.fired=true;});
@@ -48,9 +54,10 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
   function nearby(){
     if(world?.active())return traps.find(p=>p.ready<=time&&distance(hero,p)<2.8&&visible(hero,p));
   }
-  function use(p){
-    if(!world?.active()||!traps.includes(p)||p.ready>time||distance(hero,p)>.8||!visible(hero,p))return false;
+  function use(p,source=hero){
+    if(!world?.active()||!traps.includes(p)||p.ready>time||distance(source,p)>(source===hero?.8:source.r)||!visible(source,p))return false;
     p.ready=time+(demo?9:22);p.start=time;p.fired=false;
+    if(p.id===2)p.stack=room.combos?.feed?.(p);
     room.personality?.notice(p.dept+'  /  '+p.label,p.line,'pa',3,2.5);
     world.sound('charge',p.x,p.z,.29);
     return true;
@@ -61,6 +68,36 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
       b.hold=t;b.holdBorn=b.born;b.holdKind=kind;
     }
   }
+  function eject(p){
+    if(!p.stack?.length)return;
+    const targets=bills.filter(b=>world.usable(b)&&distance(p,b)<7&&visible(p,b))
+      .sort((a,b)=>distance(a,p)-distance(b,p));
+    world.sound('pane',p.x,p.z,.67);
+    for(let i=0;i<p.stack.length;i++){
+      const target=targets[i%targets.length];
+      const angle=target?Math.atan2(target.z-p.z,target.x-p.x):i*2.4;
+      strips.push({x:p.x,z:p.z,dx:Math.cos(angle),dz:Math.sin(angle),angle,end:time+.72});
+    }
+    p.stack=null;
+  }
+  function fly(dt){
+    for(let i=strips.length-1;i>=0;i--){
+      const s=strips[i];
+      let gone=time>=s.end;
+      // Substep fast strips to prevent tunnelling past a thin wall or Bill.
+      for(let left=dt*10;!gone&&left>0;left-=.24){
+        const step=Math.min(.24,left),q={x:s.x+s.dx*step,z:s.z+s.dz*step};
+        if(!visible(s,q)||!room.free(q.x,q.z,.04)){gone=true;break;}
+        Object.assign(s,q);
+        for(const b of bills){
+          if(!world.usable(b)||distance(s,b)>(b.radius||.22)+.19||!visible(s,b))continue;
+          world.strike(b,6,s.x-s.dx,s.z-s.dz,2);
+          gone=true;break;
+        }
+      }
+      if(gone)strips.splice(i,1);
+    }
+  }
   function trip(p){
     p.fired=true;
     world.sound(p.sound,p.x,p.z);
@@ -68,12 +105,16 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
     let count=0;
     for(const b of bills){
       if(!world.usable(b)||distance(p,b)>4.35||!visible(p,b))continue;
-      if(p.id===0&&count++<6)world.arc(p.x,.26,p.z,b.x,.82,b.z,.35);
+      if(p.id===0&&count++<6){
+        world.arc(p.x,.26,p.z,b.x,.82,b.z,.35);
+        room.chaos?.conduct?.(p.x,p.z,b.x,b.z);
+      }
       if(p.id===1)freeze(b,2.5,'paper');
       if(p.id===2&&count++<4)room.combos?.paper?.(b.x,b.z);
       if(p.id===3&&b.role==='chief')room.incidents?.disband(b);
       world.strike(b,[10,4,12,8][p.id],p.x,p.z,p.id===3?6:0);
     }
+    if(p.id===2)eject(p);
     if(p.id===3)room.personality?.scare(p,4.35);
   }
   function enemy(b){
@@ -104,7 +145,8 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
           if(q.spots.length>=6)return;
           const prev=q.spots.at(-1)||hero;
           if(!visible(prev,b))return;
-          world.arc(prev.x,.84,prev.z,b.x,.84,b.z,.45);q.spots.push({x:b.x,z:b.z});break;
+          world.arc(prev.x,.84,prev.z,b.x,.84,b.z,.45);q.spots.push({x:b.x,z:b.z});
+          room.chaos?.conduct?.(prev.x,prev.z,b.x,b.z);break;
         }
         case 'thermo':if(Math.hypot(tx-b.x,tz-b.z)>2.3)return;freeze(b,1.55,'frost');break;
         case 'casserole':if(!q.spots.some(p=>distance(p,b)<1.37&&visible(p,b)))return;break;
@@ -147,6 +189,7 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
     time+=dt;
     if(current&&time-current.at>1.03)current=null;
     if(!world?.active()||run.hold||run.doors.speaking)return;
+    if(strips.length)fly(dt);
     for(const p of traps){
       if(p.fired)continue;
       const age=time-p.start;
@@ -182,7 +225,7 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
       launch(key,target);return;
     }
   }
-  return {reset,tick,nearby,use,traps,connect(w){world=w;},arm(fn){hit=fn;},
+  return {reset,tick,nearby,use,traps,strips,travel,connect(w){world=w;},arm(fn){hit=fn;},
     save:()=>({time,next,cursor,ready:traps.map(p=>p.ready)}),
     get cooldown(){return demo?9:22;},get time(){return time;},get current(){return current;}};
 }

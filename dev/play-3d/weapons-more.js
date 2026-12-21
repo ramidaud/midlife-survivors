@@ -406,7 +406,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
         if(h.officeGossip){
           room.chaos?.flood(o.x,o.z,Math.min(3.5,r),mods.cooler===2?9.2:4.6);
           room.inkHit?.();
-        }
+        }else room.chaos?.flood(o.x,o.z,Math.min(1.8,r),2.8,true);
         blast(POP,r,o.x,o.z);room.furniture?.contact('cooler',o.x,o.z,r);
         near(o.x,o.z,r,(b,dx,dz)=>{
           if(room.chaos?.clearPath?.(o.x,o.z,b)!==false)hit(b,'cooler',h.coolGush,dx*.4,dz*.4,'no');
@@ -457,6 +457,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     for (const o of clouds) {
       if (!o.on) continue;
       o.age+=dt; if (o.age>=o.life) {o.on=false;continue;}
+      room.chaos?.wind?.(o,dt);
       const soak=(o.tick-=dt)<=0; if(soak)o.tick+=T_.tick/1000;
       near(o.x,o.z,o.r,(b,dx,dz)=>{
         if(room.chaos?.clearPath?.(o.x,o.z,b)===false)return;

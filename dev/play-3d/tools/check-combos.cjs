@@ -23,6 +23,12 @@ function reset(){
 function step(n){for(let i=0;i<n;i++){run.seconds+=.01;c.frame(.01,1);f.tick(.01);}}
 function enemy(x,z=0){const b={x,z,hp:30,born:1,size:1,radius:.2};bills.push(b);return b;}
 reset();
+c.paper(0,0);
+assert.equal(c.feed({x:7,z:0}).length,0);
+assert.equal(c.feed(hero).length,3);
+assert.equal(c.feed(hero).length,0);
+c.paper(0,0);c.heat(0,0,2);assert.equal(c.feed(hero).length,2,'the burning sheet remains on the floor');
+reset();
 const a=enemy(1.7),b=enemy(2.2);
 c.hit(a,'chair',1,0);
 assert.ok(c.move(a,.02));assert.equal(b.hp,29);

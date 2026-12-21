@@ -789,12 +789,26 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 #dispatch[data-type=evacuate]{--stamp:#ffb348!important}
 
 /* Noir. Print the office instruments in white and reserve red for alerts. */
-body.noir #hud > :not(#lowhp):not(#alarm):not(.bossbar),
+body.noir #hud > :not(#lowhp):not(#alarm):not(.bossbar):not(#assignment),
 body.noir #reward,body.noir #marker {filter:grayscale(1)}
 body.noir #hud :is(.age-block,#assignment,#setlist,#dispatch,#fusion,#ultimate){
   background:#111114ed;color:#faf8ef;border-color:#aaa;
 }
+body.noir:not(.case-open) #hud #assignment{filter:grayscale(1)}
 body.noir #alarm,body.noir #bossbar{background:#100e10;color:white;border-color:#fa2941}
 body.noir #alarm b,body.noir #bossbar b{color:#fff}
 body.noir #bossbar i{background:#e51a32}
 body.noir [data-toggle="noir"] .switch.on{background:#c41832}
+
+/* Print the introduction on the live health readout. No second panel over the fight. */
+body.noir.case-open #hud :is(#bossbar,#assignment){
+  filter:none;border:2px solid #fff6e9;border-radius:1px;
+  background:radial-gradient(#ffffff29 1px,transparent 1.3px) 0 0/5px 5px,#100e10;
+  color:#fff6e9;box-shadow:-5px 5px #d91331,-7px 7px #171014;
+  transform:rotate(-2deg);text-transform:uppercase
+}
+body.noir.case-open #hud :is(#bossbar,#assignment) b{
+  font:italic 900 clamp(14px,1.55vw,23px)/1.16 var(--ms-font-read);
+  color:#fffaf3;letter-spacing:.015em;text-shadow:2px 2px #ad132b
+}
+body.noir.case-open #hud :is(#bossbar,#assignment) i{background:#ee1e39}

@@ -3505,3 +3505,10 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Integrated the six approved models, automatic machine actions, conductive cooler spills and Blackout aftershocks.
 - Added two mutation pairs, distinct impact sounds, a live Noir arrangement and reduced-motion-safe contrast accents.
 - Passed 33 Node suites and desktop and phone-layout Chrome tests. The simulated four-boss run recovered graphics and audio and escaped with 18.5 seconds left. Physical iPhone testing remains open.
+
+## 2026-12-21 · After Dark · 2.55.65 build 483 (Codex)
+
+- Connected explosive Bills, toner drift, cooler spills and loose paper to existing hardware, collision checks and cooldowns.
+- Added four fusion attacks, an expanded pause guide and a six-weapon Accounting test. Any three different eligible pairs can now trigger Hostile Takeover.
+- Added directional combat light, recoil, ink and scorch marks, boss timing, Noir lighting, comic introductions and synthesized band parts.
+- Passed all 33 Node suites and desktop and phone-sized Chrome checks. A Double rush recovered from simulated context and audio loss and escaped with 18.6 seconds left. Local only. Physical iPhone testing remains open.

@@ -254,7 +254,7 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   // The quick charge leads the copier's radial hit by half a second.
   // Cache one short mono source per incident, then place it in the stereo field.
-  const incidents={},incidentLevels={pedal:.34,static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
+  const incidents={},incidentLevels={pedal:.34,static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,liquidation:.32,dirty:.31,brain:.27,toxic:.33,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
   function incident(kind,seed=.5,pan=0,scale=1){
     if(!enabled()||!incidentLevels[kind])return false;
     const t=ac.currentTime,key='incident-'+kind;
@@ -306,6 +306,27 @@ window.createCombatAudio = function(ac, output, prefs) {
           for(const [i,hz] of [392,494,587,784].entries()){
             const a=s-i*.081;
             if(a>=0)v+=.7*sin(a*2*PI*hz)*exp(-12*a);
+          }
+        }
+        if(kind==='liquidation'){
+          v=(lo*2+sin(p*(110+287*s)))*exp(-7*s);
+          for(const d of [.065,.138,.22])if(s>d)v+=(noise-lo+sin(p*730))*exp(-38*(s-d));
+        }
+        if(kind==='dirty'){
+          const a=s%.143;
+          v=(sin(p*(163-137*s))+lo*2.4)*(.18+exp(-26*a))*exp(-3*s);
+        }
+        if(kind==='brain'){
+          for(let i=0;i<4;i++){
+            const a=s-.081*i;
+            if(a>=0)v+=(sin(p*[1760,1319,1047,880][i])+.44*sin(p*2794)+lo)*exp(-21*a);
+          }
+        }
+        if(kind==='toxic'){
+          v=lo*1.3*sin(PI*s/.54);
+          for(const d of [0,.124,.207,.33]){
+            const a=s-d;
+            if(a>=0)v+=sin(2*PI*a*(119+340*d+1070*a))*exp(-18*a);
           }
         }
         if(kind==='thunderbrew'){
@@ -389,7 +410,7 @@ window.createCombatAudio = function(ac, output, prefs) {
       });
     }
     play(incidents[kind],output,t,incidentLevels[kind]*scale,.92+seed*.16,pan);
-    if(kind==='thunderbrew'||kind==='blackIce'||kind==='roast')highlightUntil=Math.max(highlightUntil,t+.39);
+    if(['liquidation','dirty','brain','toxic','thunderbrew','blackIce','roast'].includes(kind))highlightUntil=Math.max(highlightUntil,t+.39);
     if(kind==='copier')highlightUntil=Math.max(highlightUntil,t+.28);
     return true;
   }

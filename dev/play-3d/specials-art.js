@@ -41,6 +41,11 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
     if(!active)return;
     // The mechanism stays beside the step. Keep the hero's boots in view.
     if(p.id===2){
+      if(!prefs.motion&&p.stack)for(const sheet of p.stack){
+        const u=Math.min(1,Math.max(0,(age-.1)/.44))**2;
+        put(book,sheet.x+(p.x+.59-sheet.x)*u,.06+.7*u,p.z+(sheet.z-.59-p.z)*u,
+          .24,.018,.34,cream,-u,sheet.angle+u*4);
+      }
       if(!prefs.motion&&age>.54){
         const count=room.particleTier?7:room.phone?12:22;
         for(let i=0;i<count;i++){
@@ -185,6 +190,10 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
     }
     shields();
     for(const p of s.traps)if(near(p))machinery(p,p===selected);
+    for(const f of s.strips)if(near(f)){
+      put(book,f.x,.54,f.z,.52,.052,.14,cream,0,-f.angle);
+      put(bright,f.x-.31*f.dx,.54,f.z-.31*f.dz,.34,.035,.049,0x70f5bf,0,-f.angle);
+    }
     if(q)attack(q);
   }
   return {draw,hide};

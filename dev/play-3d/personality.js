@@ -144,6 +144,11 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
       const lines=['The password is still “password”.','This meeting could have been a trap.','Your receipts have been weaponized.','Please remain disposable.'];
       notice('PA  /  '+f.def.dept,lines[f.index],'pa',2);
       if(demo){
+        // Stage real, flammable sheets within reach of Accounting's rollers.
+        if(room.afterdark&&f.def.id==='accounts'){
+          const shred=room.specials.traps.find(p=>p.id===2);
+          if(shred)room.combos.paper(shred.x,shred.z);
+        }
         for(let i=0;i<6;i++){
           const a=(i<3?1.69:3.34)+[0,-.21,.21][i%3],d=i%3?2.88:3.54;
           const b=spawnBill(true,'bill',hero.x+Math.cos(a)*d,hero.z+Math.sin(a)*d,.08);
@@ -195,5 +200,5 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     expired(def){notice(def.name+'  /  Contract lost','Rush ended. Try again.','boss',5,2);showAt=clock+1.85;},
     save:()=>({...stats,hits:{...stats.hits}}),get clock(){return clock;},
     get closing(){return scene||clock>=showAt;},get scene(){return scene;},get elapsed(){return finish;},
-    scale(dt){slow=Math.max(0,slow-dt);return slow?1-.72*Math.sin(Math.PI*slow/.74):1;}};
+    scale(dt){slow=Math.max(0,slow-dt);return slow&&!prefs.motion?.24+.76*(1-slow/.74)**2:1;}};
 }

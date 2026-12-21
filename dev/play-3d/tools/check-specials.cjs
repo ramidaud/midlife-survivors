@@ -53,4 +53,16 @@ hero.x+=1;control.tick(.02);hero.x-=1;control.tick(.1);
 control.tick(9.1);control.tick(.6);assert.equal(trigger,before+1);
 hero.x+=1;control.tick(.02);hero.x-=1;control.tick(.1);
 control.tick(.57);assert.equal(trigger,before+2);
+// Run an explosion through the real trap without a player step.
+control.reset({nextJob:500,nextElite:500,nextFusion:500});
+hero.x+=6;foe.x=shred.x+5;
+room.combos.feed=()=>[{x:shred.x,z:shred.z}];
+control.paid({hp:0,elite:{id:'explosive'},x:shred.x,z:shred.z});
+control.tick(1.2);assert.ok(shred.ready>0);assert.equal(hero.press,null);
+control.tick(.55);assert.equal(spec.strips.length,1);
+const startHits=trigger;
+control.tick(.5);assert.equal(trigger,startHits+1);assert.equal(spec.strips.length,0);
+spec.reset();assert.ok(spec.use(shred,{...shred,r:2}));
+spec.tick(.55);clear=false;spec.tick(.5);
+assert.equal(trigger,startHits+1);assert.equal(spec.strips.length,0);
 console.log('All 15 weapon moves, visible targets, five machine locations, warmup and checkpoint isolation passed.');

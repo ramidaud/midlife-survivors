@@ -97,6 +97,33 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
   }
   function surge(p,t){
     const {id,x,z}=p,u=(clock-p.at)/(p.end-p.at),f=prefs.motion?.68:u;
+    if(id==='liquidation'||id==='dirty'||id==='brain'||id==='toxic'){
+      const water=id==='liquidation',swirl=id==='dirty',frost=id==='brain';
+      const ink=water?0x66ffe4:swirl?0xba83ff:frost?0xb2ecff:0xbeeb57;
+      const n=room.particleTier?8:room.phone?12:24;
+      const split=Math.max(0,(f-.59)/.41),k=Math.min(1,f*5);
+      const r=p.r*(water?1-(1-f)**3:k);
+      if(!water&&!frost)put(pool,x,.072,z,r,1,r,0x231430);
+      ring(p,r,ink,.11);
+      for(let i=0;i<n;i++){
+        const a=i*2*pi/n+(swirl?f*8:water?f:.09*sin(i));
+        const h=(i*.618)%1;
+        if(swirl){
+          const d=r*(.31+.68*(i%4)/3),y=.22+.88*sin(pi*f)*h;
+          put(book,x+d*cos(a),y,z+d*sin(a),.14,.095,1.15*(1-f),i%2?0x241936:ink,.18,-a);
+        }else if(frost){
+          const d=r*(.86+.09*h+.27*split),size=k*(1-split);
+          put(chip,x+d*cos(a),.17+size*.43+sin(pi*split),z+d*sin(a),.16*size,
+            (.55+h*.5)*size,.14*size,i%3?ink:cream,0,-a,-.23-split);
+        }else{
+          const v=water?f:(f*3+h)%1,d=water?r:r*(.28+.69*h);
+          const size=(water?.19:.26)*(1-v);
+          put(chip,x+d*cos(a),.13+(water?sin(pi*v)*(1+h):v*1.26),z+d*sin(a),
+            size,size*(water?3:1.1),size,i%3?ink:water?cream:0x322038,v,a,v);
+        }
+      }
+      return;
+    }
     if(id==='takeover'){
       const r=p.r*(1-(1-f)**3);
       ring(p,r,gold,.15);ring(p,r*.91,cream,.11);

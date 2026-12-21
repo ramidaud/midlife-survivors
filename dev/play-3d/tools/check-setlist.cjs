@@ -19,8 +19,16 @@ const param=()=>({value:1,setValueAtTime(x){this.value=x;},exponentialRampToValu
   linearRampToValueAtTime(){},setTargetAtTime(x){this.value=x;},cancelScheduledValues(){}});
 const node=()=>({connect(n){return n;},gain:param(),frequency:param(),playbackRate:param(),
   start(t){parts.add(this.playbackRate.value);if(this.playbackRate.value===1.7)accents.push(t);if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
-let shelf;
-const ac={createBiquadFilter:()=>shelf=node(),currentTime:0,state:'running',createGain:node,createOscillator:node,
+let shelf,mutes=0;
+const ac={createBiquadFilter:()=>{
+  const filter=node();
+  Object.defineProperty(filter,'type',{set(kind){
+    if(kind==='highshelf')shelf=filter;
+    if(kind==='bandpass')mutes++;
+    this.kind=kind;
+  },get(){return this.kind;}});
+  return filter;
+},currentTime:0,state:'running',createGain:node,createOscillator:node,
   createBufferSource:node,decodeAudioData:(file,done)=>done({file,duration:32})};
 const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
@@ -95,6 +103,7 @@ async function advance(seconds){
   const plays=started.length;
   prefs.noir=true;
   await advance(2.1);
+  assert.ok(mutes>0,'Noir brass call');
   assert.equal(shelf.type,'highshelf');
   assert.equal(shelf.frequency.value,1750);
   assert.equal(shelf.gain.value,-8);
