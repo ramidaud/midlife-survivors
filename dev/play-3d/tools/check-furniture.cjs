@@ -68,7 +68,7 @@ for(const [kind,[key]] of Object.entries(api.floorStyles)){
   assert.ok([o.vx,o.vy,o.vz,o.spin].every(Number.isFinite));
   signatures.add(JSON.stringify(o));
 }
-assert.equal(signatures.size,13,'each evolution changes motion');
+assert.equal(signatures.size,15,'each evolution changes motion');
 const snapshot=JSON.parse(JSON.stringify(damage.save()));
 damage.restore();
 assert.ok(!p.open);
@@ -91,4 +91,4 @@ hero.x=chair.x;hero.z=chair.z+1;
 evolved='coffee';damage.tick(1);
 damage.contact('coffee',chair.x,chair.z,.05);
 assert.ok(chair.open);
-console.log('Furniture passed. Checked 13 reactions, 23 footprints, base weapons, gates, restore, save and occupancy.');
+console.log('Furniture passed. Checked 15 reactions, 23 footprints, base weapons, gates, restore, save and occupancy.');

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.63",
-  displayVersion: "V. 2.55.63",
+  version: "2.55.64",
+  displayVersion: "V. 2.55.64",
   lastUpdated: "Dec 21, 2026",
   codename: "Version Two",
-  build: 481,
+  build: 482,
   changelog: [
+    {
+      ver: "V. 2.55.64", date: "Dec 21, 2026", title: "Office Comes Alive", where: "3D office",
+      teaser: "A bit of gossip can electrify an entire department.",
+      highlights: ["Step onto a pedal to shred Bills, send papers flying or soak the floor.", "Pair a level 3 cooler with Meal Prep Sunday or a level 3 toner cartridge with Bifocals to unlock two evolutions.", "Press N or choose Noir in Settings for a darker Office Band arrangement and inked impacts."]
+    },
     {
       ver: "V. 2.55.63", date: "Dec 21, 2026", title: "Office Noir", where: "3D office",
       teaser: "The night shift wears black, white and red.",

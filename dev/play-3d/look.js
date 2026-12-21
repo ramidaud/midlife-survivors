@@ -44,7 +44,14 @@ window.createRunLook=function(room,params) {
   const softer=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType,depthBuffer:false});
   const wideUniforms={sharp:{value:soft.texture},stepUV:{value:new T.Vector2()}};
   const focus=new T.Vector3(), screen=new T.Camera(), quad=new T.PlaneGeometry(2,2);
-  const uniforms={inkMode:{value:false},sharp:{value:sharp},soft:{value:soft.texture},
+  // A restrained ink punch on a major impact, with no white flash or
+  // game-time pause. Expire by wall time even if a sheet opens on impact.
+  let hitAt=-Infinity;
+  room.inkHit=()=>{
+    const now=performance.now();
+    if(uniforms.inkMode.value&&now-hitAt>850)hitAt=now;
+  };
+  const uniforms={inkPunch:{value:0},inkMode:{value:false},sharp:{value:sharp},soft:{value:soft.texture},
     stepUV:{value:new T.Vector2()},center:{value:.5},strength:{value:OFFICE.tiltStrength},
     gradeLift:{value:new T.Vector3(...(G?G.gradeLift:[0,0,0]))},
     gradeContrast:{value:G?G.gradeContrast:0},
@@ -85,6 +92,7 @@ window.createRunLook=function(room,params) {
   // a warning stroke, including against dark carpet. Static grain never flashes.
   const print=`
     uniform bool inkMode;
+    uniform float inkPunch;
     vec3 noir(vec3 c){
       if(!inkMode)return c;
       float y=dot(c,vec3(.275,.61,.115));
@@ -95,7 +103,10 @@ window.createRunLook=function(room,params) {
       float red=smoothstep(.13,.35,c.r-max(c.g,c.b))*smoothstep(.36,.71,c.r)
           *(1.-smoothstep(.40,.70,c.g));
       vec3 vermilion=vec3(.37+.68*c.r,.018+.12*y,.043+.115*y);
-      return mix(bw,vermilion,red);
+      bw=mix(bw,smoothstep(vec3(.31),vec3(.86),bw)*.86,inkPunch*.73);
+      // Keep hot warning lines red even over bright carpeting.
+      float signal=smoothstep(.16,.39,c.r-c.g)*smoothstep(.61,.86,c.r);
+      return mix(bw,vermilion,max(red,signal)*(1.-smoothstep(.085,.23,c.g-c.b)));
     }
   `;
   const plain=pass(print+`
@@ -131,6 +142,7 @@ window.createRunLook=function(room,params) {
       gl_FragColor=vec4(noir(mix(texture2D(sharp,v).rgb,texture2D(soft,v).rgb,amount)),1.);
     }`));
   function render(scene,hero,D,camera=D.titleCamera||room.camera) {
+    uniforms.inkPunch.value=room.reduceInk||D.titleCamera?0:Math.max(0,1-(performance.now()-hitAt)/158);
     uniforms.strength.value=OFFICE.tiltStrength*(D.titleTilt??1)*(D.titleCamera?1:1-.79*(D.focusAction||0));
     D.tilt=enabled&&!D.noTilt&&!(room.phone&&D.lightPhone);
     const simple=!D.tilt||D.titleTilt===0;

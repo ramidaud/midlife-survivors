@@ -48,3 +48,26 @@ for(const name of ['pedal_Treadle','shred_Roller','shred_Feed','valve_Wheel','fa
   assert.ok(g.animations.some(a=>a.channels.some(c=>c.target.node===i)),name);
 }
 console.log('Both tiers, 12 skins, 16 props and 6 mechanical tracks passed.');
+
+// The meshes share vertex data and atlas UVs across moving parts. A tier
+// missing a pivot can otherwise pass a GLB file-size check and look static.
+for(const [key,parts] of Object.entries({
+  pedal:['Treadle'],shred:['Feed','Strips'],fan:['Rotor','Guard'],
+  valve:['Wheel'],cooler:['Jug'],toner:[]
+})){
+  const bounds=[];
+  for(const tier of ['high','phone']){
+    const {g}=read('../workshop/'+key+'-'+tier);
+    for(const label of ['Body',...parts]){
+      const node=g.nodes.find(n=>n.name===label);
+      assert.ok(node,key+' '+tier+' '+label);
+      assert.ok(g.accessors[g.meshes[node.mesh].primitives[0].indices].count>0);
+    }
+    const tris=g.meshes.reduce((n,m)=>n+g.accessors[m.primitives[0].indices].count/3,0);
+    assert.ok(tris<=(tier==='high'?28402:1999),key+' '+tier+' triangle count');
+    const a=g.accessors[0];
+    bounds.push([...a.min,...a.max]);
+  }
+  assert.ok(bounds[0].every((v,i)=>Math.abs(v-bounds[1][i])<.02),key+' footprint');
+}
+console.log('Six miniatures, moving parts, shared footprints and both triangle budgets passed.');

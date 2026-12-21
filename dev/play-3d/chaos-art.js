@@ -50,14 +50,24 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     }
     trim.pad(p,fan?4:5,fan?gold:blue,on,ready,chosen===p,t,1-(p.ready-clock)/room.chaos.cooldown);
     if(fan&&!prefs.motion){
-      if(on)for(let i=0;i<24;i++){
+      if(on)for(const desk of p.drafts||[]){
+        const dx=desk.x-x,dz=desk.z-z,d=Math.hypot(dx,dz)||1;
+        for(let i=0;i<(room.phone?2:4);i++){
+          const k=(clock-p.pressed-.16-i*.13-d*.055)/1.35;
+          if(k<0||k>1)continue;
+          const drift=sin(k*6+i)*.43;
+          put(book,desk.x+(dx*k*2.25-dz*drift)/d,.89*(1-k)+1.45*sin(pi*k),
+            desk.z+(dz*k*2.25+dx*drift)/d,.21,.012,.28,i%3?cream:gold,k*7,i+k*4,k*3);
+        }
+      }
+      if(on)for(let i=0;i<(room.particleTier?8:room.phone?14:24);i++){
         const k=(t*1.24+i*.71)%1,a=i*2.4+k*2,r=.45+k*3.2;
         put(book,x+r*cos(a),.25+sin(pi*k)*1.12,z+r*sin(a),.12,.02,.18,i%2?cream:gold,a,a,k*5);
       }
     }else if(on&&!prefs.motion){
       for(let i=0;i<8;i++){
         const a=i*pi*.75,k=(t*1.45+i*.37)%1;
-        put(trim.dome,x+cos(a)*k*.89,.22+1.94*k*(1-k),z+sin(a)*k*.89,.068,.12,.068,i%2?blue:cream);
+        put(trim.dome,x+.59+cos(a)*k*1.64,1.17*(1-k)+3.7*k*(1-k),z-.59+sin(a)*k*1.64,.068,.12,.068,i%2?blue:cream);
       }
     }
   }

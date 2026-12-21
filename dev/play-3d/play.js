@@ -49,6 +49,9 @@ function officeLoadError(what){
       office?
       'darkRoast:2,extraShot:2,remote:3,spreadsheet:3,podcast:3,dadJoke:3,replyAll:3,goodSleep,readingGlasses,comfyShoes,bifocals,lumbar:2,evoSmartTv,evoPivotTable,evoBingeMode,evoMemo,evoPunStorm':
       'darkRoast:2,extraShot:2,casserole:3,phones:3,chair:3,sticky:3,thermo:3,mealPrep,cardigan,comfyShoes,fitnessTracker,multivitamin,goodSleep,evoDnd,evoSwivel,evoPotluck,evoPostItWall,evoColdBrew');
+    if(params.get('kit')==='midnight'){
+      params.set('give','darkRoast:2,extraShot:2,cooler:3,toner:3,chair:3,remote:3,replyAll:3,mealPrep,bifocals,comfyShoes,goodSleep,evoGossip,evoBlackout,evoSwivel,evoSmartTv,evoMemo,evoColdBrew');
+    }
     if(pathsTest){
       params.set('give',params.get('give')+',evoColdBrew');
       params.set('gift','0');
@@ -720,7 +723,7 @@ function officeLoadError(what){
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .55;');
   };
-  const workshopArt=room.workshopArt=createWorkshopArt(room,loader);
+  const workshopArt=room.workshopArt=createWorkshopArt(room,loader,()=>quality,prefs);
   function drawLoot() {
     lootArt.draw(quality,loot,hero);
     // Keep a single source of truth for collection, bounce and flight.
@@ -1116,6 +1119,7 @@ function officeLoadError(what){
     crowd.draw(D.titleCast||(room.personality?.scene?[]:bills));drawLoot();bits.draw();power.setAura(ui.running&&!preview&&!D.titleCamera&&celebration<=0);power.draw(); // Step 8
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}
+    room.reduceInk=prefs.motion;
     if(!title.drawPortrait())look.render(D.blank?empty:scene,hero,D); // Diorama
     room.incidents?.overlay(ui.running&&!room.personality?.scene&&!D.titleCamera&&!D.blank);
     if(soundcheck)room.reactions?.drawPreview();

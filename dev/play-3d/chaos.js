@@ -203,7 +203,19 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
       ping('pedal',p);
       if(!p.label){
         p.end=time+(p.id==='fan'?3.6:1.1);
-        if(p.id==='fan')ping('turbine',p);
+        if(p.id==='fan'){
+          ping('turbine',p);
+          // Capture loose sheets once, while their desks are still intact.
+          p.drafts=[];
+          for(const desk of world.fixtures||[]){
+            const f=desk.fixture;
+            if(desk.open||f?.kind!=='desk'||distance(p,f)>4.8)continue;
+            const k=1-1.1/Math.max(distance(p,f),1.1);
+            if(!clear(p,{x:p.x+(f.x-p.x)*k,z:p.z+(f.z-p.z)*k}))continue;
+            p.drafts.push({x:f.x,z:f.z});
+            if(p.drafts.length===5)break;
+          }
+        }
         else{
           room.personality?.notice('FACILITIES  /  Sprinklers','Chain lightning through the water.','pa',3,4);
           flood(p.x,p.z,3.14,7);ping('water',p);
@@ -236,7 +248,8 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
   function machines(dt){
     for(const p of stations)if(p.id==='fan'&&p.end>time){
       area(p,3.65,b=>{
-        const k=dt*4.8/(distance(p,b)||1);
+        if(b.lead||b.isBoss)return;
+        const k=dt*(4.8+2.2*Math.max(0,p.end-time-2.6))/(distance(p,b)||1);
         room.move(b,b.radius,(b.x-p.x)*k,(b.z-p.z)*k);
       });
     }
@@ -388,6 +401,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
       pending=null;until=0;room.incidents?.disband();room.combos?.travel();room.fallout.travel();
     },
     get cooldown(){return demo?10:23;},get pools(){return pools;},get stations(){return stations;},get clock(){return time;},
+    clearPath(x,z,b){return !world||world.visible(x,z,b.x,b.z);},
     wet(p){return pools.some(q=>time<q.end&&distance(p,q)<q.r&&clear(p,q));},
     get mission(){return mission;},get momentum(){return momentum();},get intense(){return momentum()>=2||!!mission&&!blocked();},
     get busy(){return demo||!!mission;}};

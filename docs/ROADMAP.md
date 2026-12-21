@@ -855,3 +855,8 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Test the Tripo heads, two incident leaders, treadles and the 16-prop set in the local 3D playtest.
 - [x] Test Noir in motion and check both new weapon forces against the department rigs.
 - [ ] Check physical iPhone stability, switch readability, audio and dark-floor hazards with a full loadout.
+
+## Office Comes Alive | 3D build 482
+
+- [x] Integrate the six approved miniatures at High and Phone detail. Add two weapon evolutions and the Noir mix.
+- [ ] Play a full rush on an actual iPhone. Check touch activation, audio balance and recovery after backgrounding.

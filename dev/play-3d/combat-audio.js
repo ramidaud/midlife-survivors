@@ -508,6 +508,10 @@ window.createWeaponImpacts=function(ac){
     [0,.237,784,784,.47],[0,.153,1569,1568,.23],[.106,.25,523,523,.43],[.106,.19,1050,1047,.19]]);
   strike('sticky',[ // peel and snap
     [0,.106,4800,6500,.8,'air'],[.017,.099,561,170,.55,'spring'],[.067,.072,3120,370,.82,'air'],[.067,.082,320,140,.61]]);
+  strike('cooler',[ // bottle gulp rising into two glass plinks
+    [0,.14,109,281,.74],[.047,.096,161,423,.52],[.104,.17,795,943,.4,'glass'],[.162,.11,1260,1351,.25]]);
+  strike('toner',[ // latch, compressed powder, muted drum
+    [0,.043,1087,390,.53,'spring'],[.018,.24,3850,186,.68,'air'],[.038,.175,179,52,.77,'reed']]);
   strike('thermo',[ // ice fracture and three glass shards
     [0,.111,6300,2600,.66,'air'],[0,.22,1319,1319,.36,'glass'],[.036,.24,1760,1760,.29,'glass'],[.076,.24,2217,2217,.19,'glass']]);
   return kit;

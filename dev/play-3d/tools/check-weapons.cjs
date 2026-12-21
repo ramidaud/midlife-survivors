@@ -39,6 +39,10 @@ for(const [key,unlock,name,id,upgrade] of [
     if(key==='cooler'){s.coolHp+=6;s.coolGush++;}
   }});
 }
+cards.push({id:'evoGossip',name:'EVOLVE: Office Gossip',isEvolution:true,
+  when:s=>s.cooler&&s.bigJug>=2&&s.hasMealPrep&&!s.officeGossip,apply:s=>{s.officeGossip=true;}},
+  {id:'evoBlackout',name:'EVOLVE: Blackout',isEvolution:true,
+  when:s=>s.toner&&s.extraCapacity>=2&&s.hasBifocals&&!s.blackout,apply:s=>{s.blackout=true;}});
 assert.ok(cards.every(Boolean));
 // Six weapons in hand, Coffee included (LOADOUT.weaponSlots).
 const held=s=>1+['dadJoke','wordNo','remote','sheet','podcast','casserole','phones','chair','replyAll','ooo','sticky','thermo','cooler','toner'].filter(k=>s[k]).length;

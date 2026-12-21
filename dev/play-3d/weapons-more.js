@@ -205,6 +205,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     for(const k in nextPrint)nextPrint[k]=0;
     for (const list of [bowls,chairs,notes,coolers,carts,clouds]) for (const o of list) o.on=false;
     for (const f of feet) f.t=-99;
+    for(const b of bills){b.inkSpent=b.tonerUntil=b.tonerBorn=b.footBorn=undefined;}
     for (const z of zaps) z.t=1; for (const b of blasts) b.t=1;
     cas=1.6; chair=.9; reply=.6; sticky=.4; thermo=2.4; cool=1.8; toner=3.2; phonesWait=0; heal=0; time=0;
     away=0;spentShield=false;h.phonesReady=!!h.phones;
@@ -368,6 +369,8 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       }
     }
 
+    if(h.cooler)room.workshopArt?.warm('cooler');
+    if(h.toner)room.workshopArt?.warm('toner');
     coolerTick(dt);
     target_=target;tonerTick(dt);
 
@@ -388,28 +391,35 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       let x=h.x+Math.sin(a)*ahead, z=h.z+Math.cos(a)*ahead;
       if(!room.free(x,z,.3)){x=h.x;z=h.z;}
       const n=coolers.find(o=>!o.on)||coolers.reduce((m,o)=>o.age>m.age?o:m);
-      n.on=true;n.x=x;n.z=z;n.age=0;n.tick=L.cooler.tick/1000;n.life=h.coolLife;n.r=h.coolRadius/px;n.hp=h.coolHp;
+      n.on=true;n.x=x;n.z=z;n.age=0;n.tick=L.cooler.tick/1000;n.life=h.coolLife;n.r=h.coolRadius/px*(h.officeGossip?(mods.cooler===1?1.52:1.26):1);n.hp=h.coolHp;
     }
     for (const o of coolers) {
       if (!o.on) continue;
       o.age+=dt;
       // Bills crowding the jug chew on it. It tanks until its HP runs out, then gushes.
       let chewing=0;
-      for(let i=0;i<bills.length;i++){const b=bills[i];if(!alive(b))continue;const dx=b.x-o.x,dz=b.z-o.z;if(dx*dx+dz*dz<.55)chewing++;}
+      for(let i=0;i<bills.length;i++){const b=bills[i];if(!alive(b))continue;const dx=b.x-o.x,dz=b.z-o.z;if(dx*dx+dz*dz<.55&&!boss(b)&&!b.lead&&room.chaos?.clearPath?.(o.x,o.z,b)!==false)chewing++;}
       o.hp-=Math.min(chewing,8)*L.cooler.chew*dt;
       if (o.age>=o.life||o.hp<=0) { // the break is over: gush
         o.on=false;
         const r=o.r*L.cooler.gush;
+        if(h.officeGossip){
+          room.chaos?.flood(o.x,o.z,Math.min(3.5,r),mods.cooler===2?9.2:4.6);
+          room.inkHit?.();
+        }
         blast(POP,r,o.x,o.z);room.furniture?.contact('cooler',o.x,o.z,r);
-        near(o.x,o.z,r,(b,dx,dz)=>hit(b,'cooler',h.coolGush,dx*.4,dz*.4,'no'));
+        near(o.x,o.z,r,(b,dx,dz)=>{
+          if(room.chaos?.clearPath?.(o.x,o.z,b)!==false)hit(b,'cooler',h.coolGush,dx*.4,dz*.4,'no');
+        });
         continue;
       }
       const soak=(o.tick-=dt)<=0; if(soak)o.tick+=L.cooler.tick/1000;
       near(o.x,o.z,o.r,(b,dx,dz)=>{
+        if(room.chaos?.clearPath?.(o.x,o.z,b)===false)return;
         // Gossip: drift toward the cooler (bosses don't wander off) and slow down.
-        if(!boss(b)&&b.lead!=='department'){
+        if(!boss(b)&&!b.lead){
           const d=Math.hypot(b.x-o.x,b.z-o.z);
-          if(d>.45){const s=L.cooler.pull/px*dt;room.move(b,b.radius,-dx*s,-dz*s);}
+          if(d>.45){const s=Math.min(d-.45,L.cooler.pull/px*dt*(h.officeGossip?1.85:1));room.move(b,b.radius,-dx*s,-dz*s);}
         }
         if(!(b.slowT>0&&b.slowBorn===b.born&&b.slow<L.cooler.slow)){b.slow=L.cooler.slow;b.slowT=.25;b.slowBorn=b.born;}
         if(soak)hit(b,'cooler',h.coolDamage,dx*.05,dz*.05,'no');
@@ -436,6 +446,12 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       c.on=false;
       const o=clouds.find(k=>!k.on)||clouds.reduce((m,k)=>k.age>m.age?k:m);
       o.on=true;o.x=c.tx;o.z=c.tz;o.age=0;o.tick=0;o.life=h.tonerLife;o.r=h.tonerRadius/px;
+      if(h.blackout){
+        room.inkHit?.();
+        near(o.x,o.z,o.r,(b)=>{
+          if(!boss(b)&&!b.lead&&room.chaos?.clearPath?.(o.x,o.z,b)!==false)hold(b,mods.toner===1?1.55:.82,'paper');
+        });
+      }
       blast(POP,o.r*.8,o.x,o.z);room.furniture?.contact('toner',o.x,o.z,o.r);
     }
     for (const o of clouds) {
@@ -443,8 +459,9 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       o.age+=dt; if (o.age>=o.life) {o.on=false;continue;}
       const soak=(o.tick-=dt)<=0; if(soak)o.tick+=T_.tick/1000;
       near(o.x,o.z,o.r,(b,dx,dz)=>{
+        if(room.chaos?.clearPath?.(o.x,o.z,b)===false)return;
         // Disoriented: shoved outward and sideways, so the crowd goes around the cloud, not through it.
-        if(!boss(b)&&b.lead!=='department'){
+        if(!boss(b)&&!b.lead){
           const s=T_.push/px*dt,wob=Math.sin(time*5+b.x*3+b.z*2);
           room.move(b,b.radius,dx*s-dz*s*wob*.9,dz*s+dx*s*wob*.9);
         }
@@ -452,6 +469,22 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
         b.tonerUntil=time+1.8;b.tonerBorn=b.born;
         if(soak)hit(b,'toner',h.tonerDamage,dx*.05,dz*.05,'no');
       });
+    }
+    // One delayed splash per Bill leaving the ink. Never let a recycled slot
+    // detonate or a secondary hit start another chain.
+    if(h.blackout){
+      let budget=3;
+      for(const b of bills){
+        if(!alive(b)||b.tonerBorn!==b.born||b.inkSpent===b.tonerUntil||
+           !(b.tonerUntil>time&&b.tonerUntil-time<1.15))continue;
+        b.inkSpent=b.tonerUntil;
+        const radius=mods.toner===2?1.65:1.05;
+        blast(CLOUD,radius,b.x,b.z);
+        near(b.x,b.z,radius,(other,dx,dz)=>{
+          if(room.chaos?.clearPath?.(b.x,b.z,other)!==false)hit(other,'toner',h.tonerDamage,dx*.12,dz*.12,'no');
+        });
+        if(!--budget)break;
+      }
     }
     // Black footprints: a Bill that has toner on its shoes marks the floor every few steps.
     for (let i=0;i<bills.length;i++){
@@ -508,6 +541,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     return true;
   }
   function draw(){
+    const calm=document.body.classList.contains('calm');
     mesh.count=0;
     const {light}=room.combatLight;
     const kit=room.looseKit;
@@ -539,11 +573,16 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if (!o.on) continue;
       const f=Math.min(1,o.age*6), fade=Math.min(1,(o.life-o.age)*3), d=2.16*o.r;
       light(8,o.x,.042,o.z,d,d,0,o.age,.8*fade,true);
-      sprite(COOLER,o.x,.68*f,o.z,1.4*f,0,fade);
+      if(!room.workshopArt?.prop('cooler',o.x,.04,o.z,1.36*Math.min(f,fade),-.785,h.officeGossip?o.age:0))
+        sprite(COOLER,o.x,.68*f,o.z,1.4*f,0,fade);
       const hpBar=Math.max(0,o.hp/h.coolHp); // a little paper-cup tally of its HP
       for(let k=0;k<Math.ceil(hpBar*5);k++)sprite(BUBBLE,o.x-.2+k*.1,1.5,o.z,.09,0,.8*fade);
-      const s=(time*1.1+o.x)%1; // a drip of gossip rising from the jug
-      sprite(BUBBLE,o.x+.1*Math.sin(time*4+o.z),.9+s*.5,o.z,.12+.1*s,0,(1-s)*.6*fade);
+      const s=calm?.52:((time*1.1+o.x)%1+1)%1; // a drip of gossip rising from the jug
+      sprite(BUBBLE,o.x+(calm?0:.1*Math.sin(time*4+o.z)),.9+s*.5,o.z,.12+.1*s,0,(1-s)*.6*fade);
+      if(h.officeGossip&&!calm&&!room.crossfire){
+        const phase=(o.age*.92)%1;
+        light(1,o.x,.057,o.z,d*phase,d*phase,0,phase,.54*(1-phase)*fade,true);
+      }
     }
     if(h.ooo){
       const d=2.16*h.oooRadius*(mods.ooo===1?1.46:1)/px;
@@ -562,7 +601,9 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     for (const c of carts) {
       if (!c.on) continue;
       const t=Math.min(1,c.t);
-      sprite(GRENADE,c.x+(c.tx-c.x)*t,.3+1.1*Math.sin(Math.PI*t),c.z+(c.tz-c.z)*t,.38,t*9,1);
+      const x=c.x+(c.tx-c.x)*t,y=.3+1.1*Math.sin(Math.PI*t),z=c.z+(c.tz-c.z)*t;
+      if(!room.workshopArt?.prop('toner',x,y,z,h.blackout?.66:.53,-.785,t))
+        sprite(GRENADE,x,y,z,.38,t*9,1);
     }
     for (const n of notes) {
       if (!n.on) continue;
@@ -574,7 +615,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       }
       sprite(n.armed<0?NOTE:NOTE2,n.x,.035,n.z,.42*pulse*Math.min(1,n.age*8),n.a,fade,true);
     }
-    const calm=document.body.classList.contains('calm');
+
     if(!swivel(calm))for (const c of chairs) if (c.on) sprite(CHAIR,c.x,.5,c.z,h.swivel?.94:.78,
       calm?0:h.swivel?c.age*16:Math.sin(time*18)*.25,Math.min(1,(L.chair.life/1000-c.age)*4));
     if (h.phones && h.phonesReady){
@@ -596,6 +637,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     for (const b of blasts) {
       if (b.t>=1) continue;
       const t=b.t, d=2.17*b.r*(calm?1:1-(1-t)**3);
+      if(b.id===CLOUD)sprite(CLOUD,b.x,.068,b.z,d,t*.42,.73*(1-t),true);
       const edge=b.id===FROST?7:b.id===BUBBLE?1:9;
       const span=b.r*2.16;
       light(edge,b.x,.076,b.z,span,span,0,t,1-t*t,true);

@@ -133,12 +133,25 @@ window.createDeck=function(hero,params,meta) {
     evoMemo:       ['replyAll','replyRank','bifocals','hasBifocals','memo'],
     evoSabbatical: ['ooo','oooRank','lumbar','hasLumbar','sabbatical'],
     evoPostItWall: ['sticky','stickyRank','fitnessTracker','hasTracker','postItWall'],
-    evoPolarVortex:['thermo','thermoRank','multivitamin','hasVitamin','polarVortex']
+    evoPolarVortex:['thermo','thermoRank','multivitamin','hasVitamin','polarVortex'],
+    evoGossip:['cooler','coolRank','mealPrep','hasMealPrep','officeGossip'],
+    evoBlackout:['toner','tonerRank','bifocals','hasBifocals','blackout']
   };
   const aliases={fireEveryMs:'interval',jokeEveryMs:'jokeMs',remoteEveryMs:'remoteMs',
     podPierce:'pierce',phonesRechargeMs:'phonesMs'};
   const evos=new Map();
-  for(const def of window.UPGRADES||[]){
+  // These weapons only exist in the 3D office. Keep the shared 2D deck untouched.
+  const local=[
+    {id:'evoGossip',isEvolution:true,name:'EVOLVE: Office Gossip',
+      text:'A bigger crowd gets pulled in. A broken jug leaves a puddle you can electrify.',
+      when:s=>s.cooler&&s.coolRank>=2&&s.hasMealPrep&&!s.officeGossip,
+      apply:s=>{s.officeGossip=true;}},
+    {id:'evoBlackout',isEvolution:true,name:'EVOLVE: Blackout',
+      text:'The blast blinds Bills. Their ink trails burst again after they leave the cloud.',
+      when:s=>s.toner&&s.tonerRank>=2&&s.hasBifocals&&!s.blackout,
+      apply:s=>{s.blackout=true;}}
+  ];
+  for(const def of (window.UPGRADES||[]).concat(local)){
     if(!def.isEvolution)continue;
     const [key,counter,passive,has,flag]=recipes[def.id];
     delete s[flag];

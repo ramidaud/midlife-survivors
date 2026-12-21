@@ -46,24 +46,32 @@ function createOfficeTrim({room,batch,put,lit,prefs,shade}){
     // Viewed from the aisle, every treadle is in front of its equipment.
     const X=x+.59,Z=z-.59;
     shade(x+.23,z-.23,2.08,2.24);
-    if(!art.put('pedal',x,.104,z,.99,-PI/2,angle,0,down,lit?0xffffff:0x887e75))
+    const pedal=art.prop('pedal',x,.036,z,.98,angle,down,lit?0xffffff:0x81786c);
+    if(!pedal&&!art.put('pedal',x,.104,z,.99,-PI/2,angle,0,down,lit?0xffffff:0x887e75))
       put(plate,x,.085,z,.87,.14,.85,ink,0,angle);
     // Five lamps across the foot of the treadle show spring reset time.
     for(let j=-2;j<=2;j++){
-      const a=.099*j;
-      put(plate,x+a-.367,.15,z+a+.367,.112,.067,.067,
+      const a=(pedal?.072:.099)*j;
+      put(plate,x+a-(pedal?.288:.367),pedal?.185:.15,z+a+(pedal?.288:.367),.088,.051,.071,
         ready||refill>=(j+3)/5?(ready?light:brass):navy,0,angle);
     }
     put(plate,X,.068,Z,1,.124,.674,0x334449,0,angle);
     for(const j of [-1,1])put(rim,X+j*.27-.171,.152,Z+j*.27+.171,.088,.071,.088,light);
     const spin=prefs.motion||!lit?0:on?age:0;
     if(id===2){
-      art.put('shred',X,.536,Z,.87,-.12,angle,0,spin*8);
+      if(!art.prop('shred',X,.13,Z,1.09,angle,spin*7))
+        art.put('shred',X,.536,Z,.87,-.12,angle,0,spin*8);
     }else if(id===4){
-      art.put('fan',X,.624,Z,1,-.26,angle,0,lit?t*.89+spin*13:0);
+      // Wind up on contact and coast to a stop through an integer number of turns.
+      const phase=Math.max(0,Math.min(1,(age-.16)/4.16));
+      const turns=prefs.motion||p.pressed<0?0:phase*phase*(3-2*phase)*PI*16;
+      if(!art.prop('fan',X,.13,Z,1.24,angle,turns))
+        art.put('fan',X,.624,Z,1,-.26,angle,0,lit?t*.89+spin*13:0);
     }else if(id===5){
-      put(rim,X,.264,Z,.53,.366,.53,0x296061);
-      art.put('valve',X,.443,Z,.83,-1.08,angle,0,Math.min(1,spin*4)*PI);
+      if(!art.prop('valve',X,.13,Z,1.08,angle,Math.min(1,spin*2)*PI)){
+        put(rim,X,.264,Z,.53,.366,.53,0x296061);
+        art.put('valve',X,.443,Z,.83,-1.08,angle,0,Math.min(1,spin*4)*PI);
+      }
     }else if(id===0){
       model('server_rack',X,.103,Z,.395,0,angle);
       art.put('key',X-.119,.31,Z+.119,.416,-.86,angle);

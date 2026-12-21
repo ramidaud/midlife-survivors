@@ -6,7 +6,7 @@ const {make,legendary,moves}=vm.runInNewContext(['specials','mutations']
   '\n({make:createOfficeSpecials,legendary:createLegendaryMutations,moves:OFFICE_SPECIALS})');
 const hero={x:0,z:0,hp:2,maxHp:3},bills=[],run={doors:{}};
 let clear=true,trigger=0;
-const room={free:()=>true,legendary:legendary({getDeck:()=>({evolved:()=>true})}),
+const room={move(b,r,dx,dz){b.x+=dx;b.z+=dz;},free:()=>true,legendary:legendary({getDeck:()=>({evolved:()=>true})}),
   personality:{notice(){},scare(){}},combos:{paper(){}}};
 const spec=make({room,hero,bills,run,demo:true});
 const hits=[];
@@ -29,6 +29,7 @@ for(const p of spec.traps){
   hero.x=p.x;hero.z=p.z;foe.x=p.x+1;foe.z=p.z;
   assert.equal(spec.nearby(),p);spec.use(p);spec.use(p);
   const before=trigger;spec.tick(.35);assert.equal(trigger,before);
+  if(p.id===2)assert.ok(foe.x<p.x+1&&foe.z<p.z,'rollers draw the Bill into the feed');
   spec.tick(.2);assert.equal(trigger,before+1);
   spec.reset(spec.save());spec.tick(1);assert.equal(trigger,before+1);assert.ok(!spec.nearby());
 }
@@ -52,4 +53,4 @@ hero.x+=1;control.tick(.02);hero.x-=1;control.tick(.1);
 control.tick(9.1);control.tick(.6);assert.equal(trigger,before+1);
 hero.x+=1;control.tick(.02);hero.x-=1;control.tick(.1);
 control.tick(.57);assert.equal(trigger,before+2);
-console.log('All 13 weapon moves, visible targets, five machine locations, warmup and checkpoint isolation passed.');
+console.log('All 15 weapon moves, visible targets, five machine locations, warmup and checkpoint isolation passed.');

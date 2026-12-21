@@ -41,6 +41,16 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
     if(!active)return;
     // The mechanism stays beside the step. Keep the hero's boots in view.
     if(p.id===2){
+      if(!prefs.motion&&age>.54){
+        const count=room.particleTier?7:room.phone?12:22;
+        for(let i=0;i<count;i++){
+          const f=(age-.54-i%4*.032)/.73;
+          if(f<0||f>1)continue;
+          const a=i*2.4,r=f*(1+i%5*.32);
+          put(book,p.x+.59+r*cos(a),.63*(1-f)+4.1*f*(1-f),p.z-.59+r*sin(a),
+            .065,.012,.11,i%4?cream:ink,f*8,a,i+f*11);
+        }
+      }
       if(!prefs.motion)for(let i=0;i<9;i++){
         const f=Math.min(1,Math.max(0,(age-.16-.025*i)/.86));
         if(f<=0||f>=1)continue;
@@ -118,6 +128,13 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
           put(trim.rim,px,h,pz,.219*k,.045*k,.219*k,ink,PI/2,-PI/4);
           put(bright,px-.025,h,pz+.025,.158*k,.043*k,.035*k,cream,0,-PI/4);
         }
+      }
+    }else if(key==='cooler'||key==='toner'){
+      ring(center,1.85*f,ink);
+      for(let i=0;i<n;i++){
+        const a=i*2.4+f*2,r=1.85*(key==='cooler'?1-f:f);
+        put(chip,q.tx+r*cos(a),.16+sin(PI*t)*(.36+.09*(i%5)),q.tz+r*sin(a),
+          .093*k,.19*k,.085*k,key==='toner'&&i%2?navy:ink,a,t*7);
       }
     }else if(key==='replyAll'){
       for(const p of q.spots){

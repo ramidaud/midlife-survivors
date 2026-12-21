@@ -1124,3 +1124,9 @@ The department heads now read by body shape and attack posture. Each uses the ex
 ## 2026-12-21 · Office Noir (Codex)
 
 The treadle is the target. The adjacent machine shows what it does. Crossing it lifts the nearest knee and plants the shoe, with no input lock. Each departmental effect resolves after 0.54 seconds. The gauge refills, and a new contact is needed after cooldown. Copiers use their own casings. N or the Noir switch changes the scene grade during a shift.
+
+## Office Comes Alive | Build 482
+
+In the 3D office, level 3 Water Cooler Talk plus Meal Prep Sunday makes Office Gossip eligible. A stronger pull sets up a conductive spill when the cooler breaks. Level 3 Toner Cartridge plus Bifocals unlocks Blackout. A Bill leaving the cloud can burst once after 0.65 seconds. Neither movement effect displaces bosses. Both evolutions have two mutation choices and their own special move.
+
+Automatic pedals latch on contact. The shredder draws in ordinary Bills between the heel strike and the cut. The fan lifts nearby desk papers. Sprinklers and cooler spills conduct Reply-All lightning. Noir adds a darker rhythm section without filtering enemy cues. Reduce Motion disables impact contrast changes.

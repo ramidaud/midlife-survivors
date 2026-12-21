@@ -3499,3 +3499,9 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 ## 2026-12-21 · Office Noir, local build 481 (Codex)
 
 Rebuilt the four department rigs from Tripo, added two incident characters, integrated 16 rigid props, spaced automatic controls and added a Noir setting. Verified the merged Water Cooler Talk and Toner Cartridge. Both forces now leave Department Head positioning to the boss controller. See the Codex handoff for local links, tests and limits.
+
+## 2026-12-21 · Office Comes Alive · 2.55.64 build 482 (Codex)
+
+- Integrated the six approved models, automatic machine actions, conductive cooler spills and Blackout aftershocks.
+- Added two mutation pairs, distinct impact sounds, a live Noir arrangement and reduced-motion-safe contrast accents.
+- Passed 33 Node suites and desktop and phone-layout Chrome tests. The simulated four-boss run recovered graphics and audio and escaped with 18.5 seconds left. Physical iPhone testing remains open.
