@@ -3123,3 +3123,14 @@ An action can land between beats. Playing its impact right away keeps the hit re
 Try standing in the middle of Accounting's three stamps. Look at the light line traveling around the red edge. That line tells you when to leave. The red edge tells you how far to move. The short crescent stays with your feet even when the stamp stays behind.
 
 The band follows the same idea. A snapped hinge makes a sound at the moment it breaks. The band's three notes start on its musical clock. An urgent warning can interrupt the notes without delaying the hit.
+
+## In Focus | Dec 21, 2026
+
+| Moment | Picture | Sound |
+| --- | --- | --- |
+| A crowd gathers | The view widens and the HUD folds down | The nearest closing flank gets a short shuffle |
+| The boss enters | The frame makes room for the boss | Warnings keep their volume through obstacles |
+| Artie crosses the shredder pedal | The paper feeds through | The rollers follow the machine's position relative to Artie |
+| A chair strikes a wet desk | Loose parts spin and slide | Material impacts land at the furniture |
+
+The camera and the listener have separate jobs. Pan the camera across the office with Artie standing still and the fan should stay in the same ear. Move Artie past the fan and the sound should change sides.

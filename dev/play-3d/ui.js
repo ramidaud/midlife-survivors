@@ -324,6 +324,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   function show(next){
     release();keys.clear();disarm();
     state=screen.dataset.screen=next;
+    if(next!=='run')screen.classList.remove('combat-focus','combat-fade');
     run.router.screen(next);
     if(state==='title'){
       const age=retirementAge(career.latest());
@@ -846,6 +847,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   }
   function hud(){
     if(preview||(state!=='run'&&!$('#hud').classList.contains('landing'))){dirty=false;return;}
+    const shot=state==='run'&&room.cinema?.frame.shot;
+    screen.classList.toggle('combat-fade',!!shot?.fade);
+    screen.classList.toggle('combat-focus',!!shot?.quiet);
     if(room.paths)pathHud();
     if(room.living){
       const index=room.living.spot(),button=$('#contract');

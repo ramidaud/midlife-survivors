@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.66",
-  displayVersion: "V. 2.55.66",
+  version: "2.55.67",
+  displayVersion: "V. 2.55.67",
   lastUpdated: "Dec 21, 2026",
   codename: "Version Two",
-  build: 484,
+  build: 485,
   changelog: [
+    {
+      ver: "V. 2.55.67", date: "Dec 21, 2026", title: "In Focus", where: "3D office",
+      teaser: "Hear a flank coming and watch a chair send the office flying.",
+      highlights: ["The camera opens up around crowds and follows boss entrances and finishes.", "The combat HUD keeps health and weapon controls close.", "Footsteps and machinery follow your position. Impact angle, fans, spills and nearby obstacles shape the wreckage."]
+    },
     {
       ver: "V. 2.55.66", date: "Dec 21, 2026", title: "Clear Lanes", where: "3D office",
       teaser: "The shortcut you open works for the Bills, too.",

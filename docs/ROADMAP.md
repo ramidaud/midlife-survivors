@@ -875,3 +875,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Animate six legendary specials with Office Band replies in the Accounting rehearsal.
 - [x] Test touch, reduced motion, background return and a four-department rush with graphics and audio interruption.
 - [ ] Check sustained play, speaker balance, heat and tab switching on physical iPhone Safari.
+
+## In Focus | 3D build 485
+
+- [x] Follow local swarms, boss entrances and finishing impacts with restrained camera movements.
+- [x] Condense the HUD during sustained combat and leave the six weapon previews accessible.
+- [x] Place footsteps, warning calls and operating machinery around the player in stereo.
+- [x] Let impact angle, wind, obstacles and water influence the existing fracture pieces.
+- [ ] Test sustained heat, camera comfort and warning clarity in iPhone Safari with the built-in speaker and headphones.

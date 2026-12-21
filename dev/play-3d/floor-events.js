@@ -4,16 +4,66 @@
 function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQuality,floorTest,off,fixtures,barriers,occupied,loader}){
   const pods=room.plan.solids.filter(p=>p.podCopier);
   const hazards=[],arcs=[],blasts=[];
-  const point=new THREE.Vector3();
+
   let on=!off,now=0,art=null,kit=null,seed=0;
   const visible=(x,z,tx,tz)=>!barriers.some(p=>!p.open&&floorIntersection(p,x,z,tx,tz,0));
   const clear=p=>!occupied(p,hero,.42)&&!bills.some(b=>occupied(p,b,b.radius+.1));
   const usable=b=>!b.dying&&!b.ghost&&!b.conga&&!b.isBoss&&!b.unbeatable&&!b.offscreen&&b.hp>0;
   const near=(x,z,r)=>Math.abs(hero.x-x)<r&&Math.abs(hero.z-z)<r;
+  // Listen from the player, not the moving camera. +X and +Z both
+  // project to screen right in the office. Keep warnings audible in mono.
+  const priority=new Set(['signal','charge','fuse','outage','lockdown','arrival','overtime']);
+  let scan=0,stepAt=0,motorAt=0;
   function sound(key,x,z,level=1){
-    if(!near(x,z,10))return;
-    point.set(x,.6,z).project(room.camera);
-    effects.combat?.incident(key,(seed*.618+now*.137)%1,Math.max(-.85,Math.min(.85,point.x)),level);
+    if(!near(x,z,10)||!effects.combat)return;
+    const dx=x-hero.x,dz=z-hero.z,r=Math.hypot(dx,dz),urgent=priority.has(key);
+    const across=(dx+dz)*Math.SQRT1_2,depth=(dz-dx)*Math.SQRT1_2;
+    const pan=Math.max(-.89,Math.min(.89,across/(1.05+.67*r)));
+    let gain=1/(1+.033*Math.max(0,r-1.2)**2);
+    if(urgent)gain=Math.max(.86,gain);
+    else if(r>1.4&&!visible(hero.x,hero.z,x,z))gain*=.53;
+    const pitch=(seed*.618+now*.137)%1;
+    effects.combat.incident(key,pitch,pan,level*gain,depth);
+  }
+  // Only the nearest closing flank gets footsteps. Re-sample running
+  // machinery rather than sustaining audio nodes across pause or travel.
+  function listen(){
+    if(now<scan||!effects.combat?.incident||!prefs.sound||!prefs.combat)return;
+    scan=now+(room.phone?.18:.13);
+    if(now>=motorAt){
+      let motor=null,key,range=36;
+      const offer=(p,k)=>{
+        const d=(p.x-hero.x)**2+(p.z-hero.z)**2;
+        if(d<range){range=d;motor=p;key=k;}
+      };
+      for(const p of room.chaos?.stations||[]){
+        if(p.end>room.chaos.clock&&p.id==='fan')offer(p,'fan');
+      }
+      for(const p of room.specials?.traps||[]){
+        const t=room.specials.time-p.start;
+        if(p.id===2&&t>.48&&t<1.68)offer(p,'roller');
+      }
+      if(motor){
+        sound(key,motor.x,motor.z,.84);
+        motorAt=now+.46;
+      }
+    }
+    if(now<stepAt||effects.combat.highlighting||room.director?.warning||
+       room.living?.hazards?.some(h=>!h.fired&&h.at-room.living.clock<.39))return;
+    let best=null,score=0;
+    for(const b of bills){
+      if(!usable(b)||b.lead||b.reboot>0||b.hold>0&&b.holdBorn===b.born||b.stagger>0&&b.staggerBorn===b.born)continue;
+      const dx=b.x-hero.x,dz=b.z-hero.z,d2=dx*dx+dz*dz;
+      const change=b.heardRange-d2,known=b.heardBorn===b.born&&now>b.heardAt&&now-b.heardAt<1.3;
+      b.heardBorn=b.born;b.heardRange=d2;b.heardAt=now;
+      if(!known||d2>23||d2<.96||change<.12)continue;
+      const weight=Math.abs(dx+dz)/(1+d2);
+      if(weight>score){score=weight;best=b;}
+    }
+    if(best&&visible(hero.x,hero.z,best.x,best.z)){
+      sound('scuff',best.x,best.z);
+      stepAt=now+(room.phone?.72:.56);
+    }
   }
   function pose(p,open,animate=false){
     const changed=!!p.open!==open;
@@ -28,7 +78,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
     for(const fn of f.draw)fn();
   }
   function reset(data){
-    hazards.length=arcs.length=blasts.length=0;now=seed=0;
+    hazards.length=arcs.length=blasts.length=0;now=seed=scan=stepAt=motorAt=0;
     if(art)art.hide();
     for(const {fixture:f} of fixtures){tilt(f,false);f.looseAt=f.brokeAt=-3;}
     for(const p of pods){
@@ -142,7 +192,7 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
   }
   function tick(dt){
     if(!on)return;
-    now+=dt;
+    now+=dt;listen();
     room.combos?.tick(dt);
     for(const p of pods){
       if(p.trip&&now>=p.trip){

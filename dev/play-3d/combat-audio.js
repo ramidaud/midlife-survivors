@@ -254,8 +254,8 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   // The quick charge leads the copier's radial hit by half a second.
   // Cache one short mono source per incident, then place it in the stereo field.
-  const incidents={},incidentLevels={hinge:.38,laminate:.34,pedal:.34,static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,liquidation:.32,dirty:.31,brain:.27,toxic:.33,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
-  function incident(kind,seed=.5,pan=0,scale=1){
+  const incidents={},incidentLevels={scuff:.175,fan:.125,roller:.205,hinge:.38,laminate:.34,pedal:.34,static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,liquidation:.32,dirty:.31,brain:.27,toxic:.33,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
+  function incident(kind,seed=.5,pan=0,scale=1,depth=0){
     if(!enabled()||!incidentLevels[kind])return false;
     const t=ac.currentTime,key='incident-'+kind;
     if(t<(next[key]??0))return false;
@@ -267,6 +267,20 @@ window.createCombatAudio = function(ac, output, prefs) {
         const noise=state/2147483648-1,p=2*PI*s;
         lo+=.29*(noise-lo);
         let v=0;
+        if(kind==='scuff'){
+          // A leather heel and a paper scrape, in a single short voice.
+          for(const a of [s,s-.135])if(a>=0){
+            v+=(.75*sin(2*PI*a*(211-610*a))+1.2*lo)*exp(-41*a);
+            v+=.76*(noise-lo)*exp(-56*Math.abs(a-.046));
+          }
+        }
+        if(kind==='fan'){
+          v=(sin(93*p)*.47+lo*1.44+.17*sin(186*p))*(.82+.18*sin(14*p))*sin(PI*s/.54);
+        }
+        if(kind==='roller'){
+          v=(.63*sin(p*126+sin(p*16))+.33*sin(p*253)+lo)*sin(PI*s/.54);
+          v+=(noise-lo)*exp(-50*(s%.082))*sin(PI*s/.54);
+        }
         if(kind==='hinge'){
           // Rail tears free, followed by the padded panel hitting the floor.
           v=(lo+.39*sin(p*(688-600*s)))*exp(-13*s);
@@ -422,7 +436,9 @@ window.createCombatAudio = function(ac, output, prefs) {
         return Math.tanh(v);
       });
     }
-    play(incidents[kind],output,t,incidentLevels[kind]*scale,.92+seed*.16,pan);
+    const physical=kind==='scuff'||kind==='roller'||kind==='fan';
+    const pitch=physical?.99+Math.max(-.08,Math.min(.08,depth*.021))+.035*seed:.92+seed*.16;
+    play(incidents[kind],physical?room:output,t,incidentLevels[kind]*scale,pitch,pan);
     if(['liquidation','dirty','brain','toxic','thunderbrew','blackIce','roast'].includes(kind))highlightUntil=Math.max(highlightUntil,t+.39);
     if(kind==='copier')highlightUntil=Math.max(highlightUntil,t+.28);
     return true;

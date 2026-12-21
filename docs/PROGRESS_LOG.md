@@ -3520,3 +3520,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added six animated legendary reveals with separate Office Band answers. Both single-department and rush rehearsals use the paired dividers.
 - Reduced phone rendering and retention costs. All 34 Node checks passed. Chrome recovered graphics and audio during a four-boss rush and stepped down under forced slow frames in a separate run.
 - Rami approved publishing codex/clear-lanes through GitHub for iPhone testing. Check prolonged play on iPhone Safari before treating stability as verified.
+
+## 2026-12-21 · In Focus · 2.55.67 build 485 (Codex)
+
+- Added camera framing for local crowd pressure, boss arrivals and final blows. The HUD condenses after a short delay and keeps the weapon buttons and health visible.
+- Added stereo footsteps, fan and roller cues, spatial warning calls and distance falloff. The listener stays with the player.
+- Linked fracture direction and spin to projectile motion, impact point, nearby solids, water and fans. Kept desk durability and existing debris budgets.
+- All 35 Node checks passed. Desktop and phone-sized Chrome covered the six-weapon rehearsal, fresh starts, touch, reduced motion, adaptive resolution and interruption recovery.
+- Local preview only. Check speaker balance, warm-device stability and camera comfort on iPhone Safari before treating device performance as verified.

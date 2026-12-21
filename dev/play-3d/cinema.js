@@ -77,9 +77,11 @@ function createOfficeCinema(room,hero,prefs,run){
     coffee:[0xffc679,.034],chair:[0xffb34d,.071],thermo:[0xa0f8ff,.022],
     replyAll:[0x6afffb,.026],cooler:[0x55eacc,.047],toner:[0xb084ff,.038]
   };
+  const frame=officeFraming(room,hero,prefs,run);
   const bursts=[],kick={x:0,z:0};
   let last=-1,stamp=-1,subject,entered;
   function reset(){
+    frame.reset();
     bursts.length=0;last=stamp=-1;kick.x=kick.z=0;subject=null;
     if(light)light.intensity=0;
     document.body.classList.remove('case-open');
@@ -87,6 +89,7 @@ function createOfficeCinema(room,hero,prefs,run){
   function emit(b,key,dx,dz,death){
     const t=run.seconds,major=death&&(b.isBoss||b.lead==='department');
     if(!major&&((hero.x-b.x)**2+(hero.z-b.z)**2>105||t-(death?stamp:last)<(room.phone?.19:.105)))return;
+    if(major)frame.end(b);
     if(death)stamp=t;else last=t;
     const [ink,force]=profiles[key]||[0xffe2a3,.023];
     const angle=Math.atan2(dz||0,dx||0);
@@ -159,6 +162,54 @@ function createOfficeCinema(room,hero,prefs,run){
     }
     for(const m of batches)if(m.count)m.instanceColor.needsUpdate=m.instanceMatrix.needsUpdate=true;
   }
-  return {draw,reset,kick,impact:(b,key,x,z)=>emit(b,key,x,z,false),
+  return {draw,reset,kick,frame,impact:(b,key,x,z)=>emit(b,key,x,z,false),
     pop:b=>emit(b,b.finisher,b.hitX,b.hitZ,true)};
+}
+// Frame offsets are visual only. Keep camera targeting, spawn placement
+// and the office axes independent of the animated lead room.
+function officeFraming(room,hero,prefs,run){
+  const shot={x:0,z:0,zoom:0,fade:false,quiet:false,phase:'walk',pressure:0};
+  let target=null,born,entered=0,until=-1,finish=null,busyAt=-1;
+  function reset(){
+    target=finish=null;until=busyAt=-1;
+    shot.x=shot.z=shot.zoom=shot.pressure=0;shot.fade=shot.quiet=false;shot.phase='walk';
+  }
+  function end(b){finish={x:b.x,z:b.z,at:run.seconds};}
+  function step(dt,boss,count){
+    const now=run.seconds,live=room.living,head=live?.fight?.b||boss;
+    const subject=head&&!head.dying&&!head.offscreen?head:null;
+    if(subject!==target||subject&&subject.born!==born){
+      target=subject;born=subject?.born;entered=now;
+      if(subject)finish=null;
+    }
+    const intro=target?Math.max(0,1-(now-entered)/1.72):0;
+    const ending=live?.departure;
+    const age=ending?live.clock-ending.at:finish?now-finish.at:2;
+    if(ending)finish=null;
+    const outro=age>=0&&age<1.24?Math.sin(Math.PI*age/1.24)**2:0;
+    if(target||count>=6||outro||live?.hazards?.length){
+      if(busyAt<0)busyAt=now;
+      until=now+1.15;
+    }else if(now>=until)busyAt=-1;
+    shot.fade=busyAt>=0&&now-busyAt>.46;
+    shot.quiet=busyAt>=0&&now-busyAt>.72;
+    const k=1-Math.exp(-dt/.34);
+    shot.pressure+=(Math.min(1,Math.max(0,(count-3)/9))-shot.pressure)*k;
+    shot.phase=outro?'finish':intro?'entrance':target?'duel':shot.pressure>.28?'swarm':'walk';
+    if(prefs.motion){shot.x=shot.z=shot.zoom=0;return;}
+    const phone=room.phone,limit=phone?.76:1;
+    const actor=outro?(ending||finish):target;
+    const x=actor?(actor.px??actor.x)-hero.x:0,z=actor?(actor.pz??actor.z)-hero.z:0;
+    const d=Math.hypot(x,z),span=Math.min(room.camera.right,room.camera.top);
+    // A small push on the first reveal and a larger one after the final
+    // impact. Yield to approaching Bills and never chase a distant actor.
+    const fit=Math.max(0,Math.min(1,1.85-d/Math.max(.1,span)));
+    const push=(intro*.115+outro*.215)*fit*(1-.78*shot.pressure);
+    const extra=(target?.045:.115)*shot.pressure;
+    shot.zoom+=((push-extra)*limit-shot.zoom)*(1-Math.exp(-dt/.16));
+    const lead=outro*.31+intro*.155;
+    const w=limit*Math.min(lead,span*.14/Math.max(.01,d))*fit;
+    shot.x+=(x*w-shot.x)*k;shot.z+=(z*w-shot.z)*k;
+  }
+  return {shot,step,end,reset};
 }
