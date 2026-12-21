@@ -513,10 +513,17 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     $('#contractpick .primary small').textContent=quote(10)+' coins · Regular health';
     $('#contractpick [data-risk="1"] small').textContent=quote(20)+' coins · 35% tougher · '+h.bonus+' this shift';
     const tour=$('#tour');tour.hidden=!room.living.demo;
-    if(!tour.hidden)tour.innerHTML=OFFICE_HEADS.filter(x=>x!==h).map(x=>
-      '<a href="?nostats=1&amp;save=fresh&amp;title=0&amp;soundcheck='+soundcheck+'&amp;set=auto&amp;wing='+x.id+'&amp;v=479">'+x.dept+'</a>').join('');
+    const url='?nostats=1&save=fresh&title=0&soundcheck='+encodeURIComponent(soundcheck)+
+      '&set=auto&v='+GAME_VERSION.build+'&noir='+(prefs.noir?1:0)+
+      (room.afterdark?'&kit=afterdark':'')+(params.has('hero')?'&hero='+encodeURIComponent(params.get('hero')):'');
+    if(!tour.hidden){
+      tour.replaceChildren();
+      for(const x of OFFICE_HEADS)if(x!==h){
+        const link=document.createElement('a');
+        link.href=url+'&wing='+x.id;link.textContent=x.dept;tour.append(link);
+      }
+    }
     if(room.personality?.demo){
-      const url='?nostats=1&save=fresh&title=0&soundcheck=personality&set=auto&v=479';
       if(room.rush){
         $('#contractpick .kicker').textContent='Six weapons  /  Boss rush';
         $('#contract-name').textContent='Department Rush';
