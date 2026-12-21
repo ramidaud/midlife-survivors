@@ -19,7 +19,7 @@ const encore=createOfficeEncore({hero,bosses,prefs,effects,getDeck:()=>deck,
 function play(){
   for(let i=0;i<60;i++){encore.tick();ac.currentTime+=1/60;}
 }
-const weapons=['coffee','dadJoke','wordNo','remote','spreadsheet','podcast','casserole','phones','chair','replyAll','ooo','sticky','thermo'];
+const weapons=['coffee','dadJoke','wordNo','remote','spreadsheet','podcast','casserole','phones','chair','replyAll','ooo','sticky','thermo','cooler','toner'];
 const riffs=new Set();
 for(const key of weapons){
   notes.length=rings.length=bits.length=0;
@@ -45,7 +45,7 @@ for(const key of weapons){
   assert.equal(rings.length,3,'one contact pulse for an entire volley');
 }
 assert.equal(riffs.size,weapons.length);
-const partners=['goodSleep','readingGlasses','comfyShoes','comfyShoes','readingGlasses','goodSleep','mealPrep','cardigan','comfyShoes','bifocals','lumbar','fitnessTracker','multivitamin'];
+const partners=['goodSleep','readingGlasses','comfyShoes','comfyShoes','readingGlasses','goodSleep','mealPrep','cardigan','comfyShoes','bifocals','lumbar','fitnessTracker','multivitamin','mealPrep','bifocals'];
 const evos=new Set();
 for(const [i,key] of weapons.entries()){
   encore.reset();notes.length=0;
@@ -75,7 +75,7 @@ for(const [i,key] of weapons.entries()){
   assert.equal(heard.length,i+1,'voice has priority');
   effects.voice=null;
 }
-assert.equal(evos.size,UPGRADES.filter(c=>c.isEvolution).length);
+assert.equal(evos.size,UPGRADES.filter(c=>c.isEvolution).length+2);
 encore.reset();
 deck=createDeck({interval:650,damage:1},new URLSearchParams({give:'extraShot,darkRoast,goodSleep,evoColdBrew,phones:3,cardigan,evoDnd,podcast:3,evoBingeMode'}));
 heard.length=0;
@@ -113,4 +113,4 @@ assert.equal(notes.length+rings.length+bits.length,0);
 encore.upgrade('coffee',false);play();
 assert.equal(notes.length,2);
 assert.equal(rings.length,0);
-console.log('13 evolutions, distinct final ranks, saved ranks, crowd impact limit, stamps, watch, shield, mute and reduced motion passed.');
+console.log('15 evolutions, distinct final ranks, saved ranks, crowd impact limit, stamps, watch, shield, mute and reduced motion passed.');

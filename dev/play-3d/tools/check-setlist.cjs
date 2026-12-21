@@ -16,10 +16,11 @@ global.fetch=async url=>{
   return {ok:!file.includes('quarterly-apocalypse')||!offline,arrayBuffer:async()=>file};
 };
 const param=()=>({value:1,setValueAtTime(x){this.value=x;},exponentialRampToValueAtTime(){},
-  linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}});
+  linearRampToValueAtTime(){},setTargetAtTime(x){this.value=x;},cancelScheduledValues(){}});
 const node=()=>({connect(n){return n;},gain:param(),frequency:param(),playbackRate:param(),
   start(t){parts.add(this.playbackRate.value);if(this.playbackRate.value===1.7)accents.push(t);if(this.loop){this.began=t;started.push(this);}},stop(t){this.stopped=t;}});
-const ac={currentTime:0,state:'running',createGain:node,createOscillator:node,
+let shelf;
+const ac={createBiquadFilter:()=>shelf=node(),currentTime:0,state:'running',createGain:node,createOscillator:node,
   createBufferSource:node,decodeAudioData:(file,done)=>done({file,duration:32})};
 const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
@@ -91,6 +92,18 @@ async function advance(seconds){
     assert.deepEqual(Beat.info(),origin);
     assert.equal(started.at(-1).buffer.file,songs[id].file);
   }
+  const plays=started.length;
+  prefs.noir=true;
+  await advance(2.1);
+  assert.equal(shelf.type,'highshelf');
+  assert.equal(shelf.frequency.value,1750);
+  assert.equal(shelf.gain.value,-8);
+  assert.ok(parts.has(.65)&&parts.has(.76),'late brushed snare and hats');
+  prefs.noir=false;
+  await advance(.1);
+  assert.equal(shelf.gain.value,0);
+  assert.equal(started.length,plays,'Noir never restarts a backing loop');
+  assert.deepEqual(Beat.info(),origin);
   run.seconds=11;
   run.age=42;
   await expect('fun');

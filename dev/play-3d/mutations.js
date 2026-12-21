@@ -14,6 +14,8 @@ function createLegendaryMutations({getDeck,demo}){
     replyAll:['Forward','Three more jumps per chain','BCC','An extra chain starts nearby'],
     ooo:['Long weekend','A wider slow field','Time off','Freeze nearby Bills on each tick'],
     sticky:['Paper trail','Lay a second ring of traps','Fine print','Each trap roots nearby Bills'],
+    cooler:['Open invite','Draw Bills from farther away','Water main','Puddles last twice as long'],
+    toner:['Double shift','Blind Bills for longer','Ink spill','Wider aftershocks from inky footsteps'],
     thermo:['Cold front','Wider freeze radius','Deep freeze','Freeze Bills twice as long']
   };
   const mods={},keys=Object.keys(catalog);

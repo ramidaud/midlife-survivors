@@ -3093,3 +3093,17 @@ An attack windup is the movement that tells you a hit is coming. The Firewall pu
 | The Mediator | Paging horns lift before the call, then the bells spring apart. |
 | The Controller | Rubber stamps slam down and the receipt strips fly free. |
 | The Chair | The seat swivels above the wheels and spins off its casters. |
+
+## 2026-12-21 · Feet and machinery (Codex)
+
+The mixer samples the walk first. The interaction layer then aims one knee toward the treadle and balances the torso with the arms. Restore that pose before the next sample to avoid accumulating error. A machine has a simpler job. Offset the mesh to its hinge and rotate the hinge on the shared shift clock. A foot press can drive several rigid parts without a skin.
+
+## The Noir mix | Build 482
+
+| Source | Processing | Destination |
+| --- | --- | --- |
+| Office Band backing | Noir lowers the upper frequencies and adds brushed percussion and a low bass answer | Music volume |
+| Enemy players and warnings | Full range | Music or effects volume |
+| Both mixes | Shared mute and pause settings | Speakers |
+
+A high shelf adjusts frequencies above a chosen point. The 3D music uses a gradual change at 1,750 Hz so switching Noir on and off keeps the track in time.

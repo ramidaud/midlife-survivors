@@ -23,9 +23,29 @@ const skip=new Set(['boundariesPulse','casLife','jokeAnnounce','regenAt','shield
 const loadoutCards=['unlockCasserole','secondHelping','unlockPhones','activeNoise','unlockChair','wd40',
   'unlockReplyAll','ccEveryone','unlockOoo','extendedLeave','unlockSticky','bulkPack','unlockThermo','crankAc','multivitamin','mealPrep','cardigan','lumbar','fitnessTracker','bifocals'];
 const cards=UPGRADES.slice(0,16).concat(loadoutCards.map(id=>UPGRADES.find(c=>c.id===id)),UPGRADES.filter(c=>c.isEvolution));
+// The 3D office adds two exclusive tracks. Extend the reference deck only
+// here so the shared weapons are still checked against actual 2D values.
+for(const [key,unlock,name,id,upgrade] of [
+  ['cooler','unlockCooler','Water Cooler Talk','bigJug','Bigger Jug'],
+  ['toner','unlockToner','Toner Cartridge','extraCapacity','High-Yield Cartridge']
+]){
+  cards.push({id:unlock,maxRank:1,name,when:s=>!s[key],apply:s=>{s[key]=true;}});
+  cards.push({id,maxRank:4,name:upgrade,when:s=>s[key]&&!(s[id]>=4),apply:s=>{
+    s[id]=(s[id]||0)+1;
+    const prefix=key==='cooler'?'cool':key;
+    s[prefix+'Radius']=Math.round(s[prefix+'Radius']*1.15);
+    s[prefix+'Life']*=1.15;s[prefix+'Damage']++;
+    s[prefix+'Ms']=Math.round(s[prefix+'Ms']*.92);
+    if(key==='cooler'){s.coolHp+=6;s.coolGush++;}
+  }});
+}
+cards.push({id:'evoGossip',name:'EVOLVE: Office Gossip',isEvolution:true,
+  when:s=>s.cooler&&s.bigJug>=2&&s.hasMealPrep&&!s.officeGossip,apply:s=>{s.officeGossip=true;}},
+  {id:'evoBlackout',name:'EVOLVE: Blackout',isEvolution:true,
+  when:s=>s.toner&&s.extraCapacity>=2&&s.hasBifocals&&!s.blackout,apply:s=>{s.blackout=true;}});
 assert.ok(cards.every(Boolean));
 // Six weapons in hand, Coffee included (LOADOUT.weaponSlots).
-const held=s=>1+['dadJoke','wordNo','remote','sheet','podcast','casserole','phones','chair','replyAll','ooo','sticky','thermo'].filter(k=>s[k]).length;
+const held=s=>1+['dadJoke','wordNo','remote','sheet','podcast','casserole','phones','chair','replyAll','ooo','sticky','thermo','cooler','toner'].filter(k=>s[k]).length;
 const unlocks=new Set(cards.filter(c=>c.maxRank===1&&!c.isEvolution).map(c=>c.id));
 function title(c) {
   if(c.isEvolution)return c.name.slice(8);
@@ -40,6 +60,8 @@ for (let trial=0;trial<100;trial++) {
     sheetCount:w.spreadsheet.count,sheetRadius:w.spreadsheet.radius,sheetDamage:w.spreadsheet.damage,
     podEveryMs:w.podcast.fireEveryMs,podDamage:w.podcast.damage,podPierce:w.podcast.pierce,cooldownMult:1,magnetRadius:110};
   loadoutResetStats(s,0);
+  Object.assign(s,{coolMs:6500,coolRadius:125,coolDamage:1,coolLife:6,coolGush:3,coolHp:12,
+    tonerMs:5800,tonerRadius:100,tonerDamage:1,tonerLife:4.5});
   let picks=0,evolved=0;
   while (picks<60 && d.deal(buttons)) {
     const legal=cards.filter(c=>c.when(s)&&!(unlocks.has(c.id)&&held(s)>=LOADOUT.weaponSlots));
@@ -108,4 +130,4 @@ const sick=simulate('wordNo:3,comfyShoes,evoBoundaries',[],280,false,false,{word
 assert.equal(sick.h.hp,10);
 const surround=simulate('podcast:3,goodSleep,evoBingeMode',[[0,2],[0,-2]],60,true,false,{podcast:1});
 assert.ok(surround.bills[1].hp<100);
-console.log('100 full decks (with the loadout weapons and six-slot hands) match the 2D pool. Remote return, directed pierce and stagger passed.');
+console.log('100 full decks (with the loadout weapons and six-slot hands) match shared 2D cards and the two 3D tracks. Remote return, directed pierce and stagger passed.');

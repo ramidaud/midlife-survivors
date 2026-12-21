@@ -15,6 +15,8 @@ window.createOfficeEncore=function({hero,bosses,power,bits,effects,prefs,getDeck
     replyAll:    ['blue',   [5,8,6,9,10]],
     ooo:         ['sage',   [3,5,4,3,0]],
     sticky:      ['orange', [1,4,1,5,8]],
+    cooler:      ['teal',   [0,4,2,5,9]],
+    toner:       ['slate',  [8,6,3,1,0]],
     thermo:      ['blue',   [10,8,9,6,5]]
   };
   // First note is urgent. Further notes follow the animation, including when

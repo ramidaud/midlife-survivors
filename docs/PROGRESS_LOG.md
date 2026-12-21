@@ -3495,3 +3495,13 @@ Compared 100 full hands against the 2D cards and checked trophies, saves, reroll
 - Fixed a stale GPU buffer cleanup error after simulated graphics loss. The rerun passed all 16 animation states, recovered in HR and escaped with 18.7 seconds left. All 32 suites passed.
 - Kept the preview exports outside Git for review. See docs/handoffs/codex-changes.md for the local server and packaging instructions.
 - Published as build 480 after Rami approved the models. Physical iPhone is untested.
+
+## 2026-12-21 · Office Noir, local build 481 (Codex)
+
+Rebuilt the four department rigs from Tripo, added two incident characters, integrated 16 rigid props, spaced automatic controls and added a Noir setting. Verified the merged Water Cooler Talk and Toner Cartridge. Both forces now leave Department Head positioning to the boss controller. See the Codex handoff for local links, tests and limits.
+
+## 2026-12-21 · Office Comes Alive · 2.55.64 build 482 (Codex)
+
+- Integrated the six approved models, automatic machine actions, conductive cooler spills and Blackout aftershocks.
+- Added two mutation pairs, distinct impact sounds, a live Noir arrangement and reduced-motion-safe contrast accents.
+- Passed 33 Node suites and desktop and phone-layout Chrome tests. The simulated four-boss run recovered graphics and audio and escaped with 18.5 seconds left. Physical iPhone testing remains open.

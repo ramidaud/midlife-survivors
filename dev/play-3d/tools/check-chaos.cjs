@@ -22,13 +22,26 @@ function reset(s={}){
 }
 reset();
 const blown=spawnBill(true,'bill',hero.x-.9,hero.z);
-game.use();game.use();game.use();assert.ok(copier.trip);
-step(.05);assert.equal(blown.slow,.42);assert.ok(blown.x>hero.x-.9);
+const center={x:hero.x,z:hero.z};
+const visit=(x,z)=>{hero.x=x;hero.z=z;step(.01);};
+game.use();assert.ok(!copier.trip);
+visit(copier.x-.73,copier.z);assert.ok(copier.trip);
+const stations=game.stations.filter(p=>!p.p);
+assert.equal(stations.length,8);
+for(const a of stations)for(const b of stations)if(a!==b)assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>=7);
+const fan=stations.find(p=>p.id==='fan'),rain=stations.find(p=>p.id==='rain');
+blown.x=fan.x+.6;blown.z=fan.z;
+visit(fan.x,fan.z);step(.1);assert.ok(!sounds.includes('turbine'));
+step(.08);step(.05);assert.ok(blown.x>fan.x+.6);
+assert.ok(sounds.includes('pedal'));assert.equal(hero.pedalLift,0);
+blown.x=rain.x-.9;blown.z=rain.z;visit(rain.x,rain.z);step(.17);step(.05);
+assert.equal(blown.slow,.42);
 assert.ok(sounds.includes('turbine')&&sounds.includes('water'));
 wall=true;game.conduct(hero.x,hero.z,hero.x-1,hero.z);step(.05);assert.equal(hits.length,0);
 wall=false;game.conduct(hero.x,hero.z,hero.x-1,hero.z);step(.05);assert.equal(hits.length,1);
-step(.05);assert.equal(hits.length,1);step(.49);assert.equal(hits.length,2);
-const cooled=game.save();game.reset(cooled);game.use();assert.equal(sounds.filter(k=>k==='water').length,1);
+step(.05);assert.equal(hits.length,1);
+step(.49);assert.equal(hits.length,2);
+const cooled=game.save();game.reset(cooled);visit(rain.x,rain.z);step(.2);Object.assign(hero,center);assert.equal(sounds.filter(k=>k==='water').length,1);
 
 reset({nextElite:0});step(.1);
 let b=bills[0];assert.equal(b.elite.id,'armor');

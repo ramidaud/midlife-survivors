@@ -57,7 +57,7 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
   assert.equal(started.length,n+3);
   assert.equal(started.at(-1).t,ctx.currentTime);
   const voices=createWeaponImpacts(ctx), signatures=new Set();
-  assert.equal(Object.keys(voices).length,13);
+  assert.equal(Object.keys(voices).length,15);
   for(const [key,b] of Object.entries(voices)){
     const data=b.getChannelData(0);
     assert.ok(data.every(x=>Number.isFinite(x)&&Math.abs(x)<=.9));
@@ -67,7 +67,7 @@ global.fetch=async url=>({ok:true,arrayBuffer:async()=>url.split('/').pop().spli
     assert.equal(started.at(-1).t,ctx.currentTime);
     assert.equal(mix.weapon(key,ctx.currentTime+.03),false);
   }
-  assert.equal(signatures.size,13);
+  assert.equal(signatures.size,15);
   for(const key of Object.keys(voices)){
     ctx.currentTime+=.7;
     const first=started.length;

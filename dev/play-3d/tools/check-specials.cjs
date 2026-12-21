@@ -6,7 +6,7 @@ const {make,legendary,moves}=vm.runInNewContext(['specials','mutations']
   '\n({make:createOfficeSpecials,legendary:createLegendaryMutations,moves:OFFICE_SPECIALS})');
 const hero={x:0,z:0,hp:2,maxHp:3},bills=[],run={doors:{}};
 let clear=true,trigger=0;
-const room={free:()=>true,legendary:legendary({getDeck:()=>({evolved:()=>true})}),
+const room={move(b,r,dx,dz){b.x+=dx;b.z+=dz;},free:()=>true,legendary:legendary({getDeck:()=>({evolved:()=>true})}),
   personality:{notice(){},scare(){}},combos:{paper(){}}};
 const spec=make({room,hero,bills,run,demo:true});
 const hits=[];
@@ -29,8 +29,28 @@ for(const p of spec.traps){
   hero.x=p.x;hero.z=p.z;foe.x=p.x+1;foe.z=p.z;
   assert.equal(spec.nearby(),p);spec.use(p);spec.use(p);
   const before=trigger;spec.tick(.35);assert.equal(trigger,before);
+  if(p.id===2)assert.ok(foe.x<p.x+1&&foe.z<p.z,'rollers draw the Bill into the feed');
   spec.tick(.2);assert.equal(trigger,before+1);
   spec.reset(spec.save());spec.tick(1);assert.equal(trigger,before+1);assert.ok(!spec.nearby());
 }
 assert.equal(trigger,5);
-console.log('All 13 weapon moves, visible targets, five machine locations, warmup and checkpoint isolation passed.');
+// Play the actual contact transition. No keyboard, pointer or pad events.
+const chaos=vm.runInNewContext(fs.readFileSync(require.resolve('../chaos'),'utf8')+'\ncreateOfficeChaos');
+room.move=()=>{};room.plan={solids:[]};room.specials=spec;room.legendary.reset();
+const control=chaos({room,hero,bills,run,demo:false,prefs:{motion:false},power:{pulse(){}},bossFight:()=>false});
+control.connect({visible:()=>clear,active:()=>true,usable:b=>b.hp>0,sound(){},strike(){trigger++;},arc(){}});
+control.reset({nextJob:500,nextElite:500,nextFusion:500});
+const shred=spec.traps.find(p=>p.id===2);
+hero.x=shred.x+1;hero.z=shred.z;
+foe.x=shred.x;foe.z=shred.z;
+const before=trigger;
+control.tick(.05);control.use();assert.equal(shred.ready,0);
+hero.x=shred.x;clear=false;control.tick(.05);assert.equal(shred.ready,0);
+clear=true;control.tick(.05);assert.ok(shred.ready>0);
+control.tick(.1);assert.ok(hero.pedalLift>.2);assert.equal(trigger,before);
+control.tick(.46);assert.equal(trigger,before+1);assert.equal(hero.pedalLift,0);
+hero.x+=1;control.tick(.02);hero.x-=1;control.tick(.1);
+control.tick(9.1);control.tick(.6);assert.equal(trigger,before+1);
+hero.x+=1;control.tick(.02);hero.x-=1;control.tick(.1);
+control.tick(.57);assert.equal(trigger,before+2);
+console.log('All 15 weapon moves, visible targets, five machine locations, warmup and checkpoint isolation passed.');

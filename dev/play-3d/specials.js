@@ -13,6 +13,8 @@ const OFFICE_SPECIALS={
   phones:     ['Noise Floor','Shove away nearby threats','release',0x97baff,5],
   wordNo:     ['Veto','Blast a path and recover 1 HP','stamp',0x55f5c7,5],
   ooo:        ['Long Vacation','Slow a group at range','water',0x64dcff,6],
+  cooler:     ['Hot Gossip','Pull a group into a charged puddle','water',0x59ebd4,4],
+  toner:      ['Ink Stamp','Pin the crowd in a blot','stamp',0xaa91de,6],
   sticky:     ['Legal Hold','Pin the nearest file','pane',0xffdf69,10]
 };
 function createOfficeSpecials({room,hero,bills,run,demo}){
@@ -47,10 +49,11 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
     if(world?.active())return traps.find(p=>p.ready<=time&&distance(hero,p)<2.8&&visible(hero,p));
   }
   function use(p){
-    if(!p||p!==nearby())return;
+    if(!world?.active()||!traps.includes(p)||p.ready>time||distance(hero,p)>.8||!visible(hero,p))return false;
     p.ready=time+(demo?9:22);p.start=time;p.fired=false;
     room.personality?.notice(p.dept+'  /  '+p.label,p.line,'pa',3,2.5);
-    world.sound('charge',p.x,p.z,.65);
+    world.sound('charge',p.x,p.z,.29);
+    return true;
   }
   function freeze(b,t,kind){
     if(b.lead||b.isBoss)return;
@@ -61,6 +64,7 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
   function trip(p){
     p.fired=true;
     world.sound(p.sound,p.x,p.z);
+    if(p.id===2){world.sound('copier',p.x,p.z,.72);room.inkHit?.();}
     let count=0;
     for(const b of bills){
       if(!world.usable(b)||distance(p,b)>4.35||!visible(p,b))continue;
@@ -85,6 +89,10 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
       if(!j||room.free(point.x,point.z,.1)&&visible(hero,point))q.spots.push(point);
     }
     world.sound(sound,x,z,.78);
+    if(key==='cooler'){
+      room.chaos?.flood(tx,tz,1.85,3);
+      room.chaos?.conduct(tx,tz,tx,tz);
+    }
     const strike=b=>{
       const rx=b.x-x,rz=b.z-z,d=Math.hypot(rx,rz)||.001;
       const u=rx*dx+rz*dz,v=Math.abs(rx*dz-rz*dx);
@@ -110,6 +118,18 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
           if(Math.hypot(tx-b.x,tz-b.z)>2.75)return;
           if(!b.lead&&!b.isBoss){b.slowBorn=b.born;b.slow=.23;b.slowT=3;}
           break;
+        case 'cooler':case 'toner':{
+          const range=Math.hypot(tx-b.x,tz-b.z);
+          if(range>1.85)return;
+          if(key==='toner')freeze(b,1.15,'paper');
+          else if(range>.1&&!b.isBoss&&!b.lead){
+            for(let left=Math.min(1,range);left>0;left-=.1){
+              const step=Math.min(.1,left)/range;
+              room.move(b,b.radius,(tx-b.x)*step,(tz-b.z)*step);
+            }
+          }
+          break;
+        }
         case 'sticky':if(v>.93||u<0)return;freeze(b,2.4,'paper');break;
       }
       hit(b,key,damage,rx/d,rz/d);
@@ -127,7 +147,25 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
     time+=dt;
     if(current&&time-current.at>1.03)current=null;
     if(!world?.active()||run.hold||run.doors.speaking)return;
-    for(const p of traps)if(!p.fired&&time-p.start>=.54)trip(p);
+    for(const p of traps){
+      if(p.fired)continue;
+      const age=time-p.start;
+      if(p.id===2&&age>.16){
+        // The heel engages the rollers. Stop at the mouth and respect solid desks.
+        const pull=Math.max(0,Math.min(age,.54)-Math.max(.16,age-dt))*8;
+        for(const b of bills){
+          if(b.lead||b.isBoss||!world.usable(b)||distance(p,b)>4.35||!visible(p,b))continue;
+          const dx=p.x+.59-b.x,dz=p.z-.59-b.z,d=Math.hypot(dx,dz);
+          if(d<.35)continue;
+          freeze(b,.12,'paper');
+          for(let left=Math.min(d-.34,pull);left>0;left-=.1){
+            const step=Math.min(.1,left)/d;
+            room.move(b,b.radius,dx*step,dz*step);
+          }
+        }
+      }
+      if(age>=.54)trip(p);
+    }
     if(time<next||!hit||room.personality?.closing)return;
     next=time+.25;
     for(let i=0;i<order.length;i++){
@@ -146,5 +184,5 @@ function createOfficeSpecials({room,hero,bills,run,demo}){
   }
   return {reset,tick,nearby,use,traps,connect(w){world=w;},arm(fn){hit=fn;},
     save:()=>({time,next,cursor,ready:traps.map(p=>p.ready)}),
-    get time(){return time;},get current(){return current;}};
+    get cooldown(){return demo?9:22;},get time(){return time;},get current(){return current;}};
 }

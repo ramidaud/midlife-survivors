@@ -787,3 +787,14 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 #rushpick .sheet{counter-reset:choice}
 #dispatch[data-type=dodge]{--stamp:#77efc4!important}
 #dispatch[data-type=evacuate]{--stamp:#ffb348!important}
+
+/* Noir. Print the office instruments in white and reserve red for alerts. */
+body.noir #hud > :not(#lowhp):not(#alarm):not(.bossbar),
+body.noir #reward,body.noir #marker {filter:grayscale(1)}
+body.noir #hud :is(.age-block,#assignment,#setlist,#dispatch,#fusion,#ultimate){
+  background:#111114ed;color:#faf8ef;border-color:#aaa;
+}
+body.noir #alarm,body.noir #bossbar{background:#100e10;color:white;border-color:#fa2941}
+body.noir #alarm b,body.noir #bossbar b{color:#fff}
+body.noir #bossbar i{background:#e51a32}
+body.noir [data-toggle="noir"] .switch.on{background:#c41832}

@@ -341,6 +341,7 @@ window.createDefeats = function(room,prefs) {
 
   const sugar={white:col(0xffffff),teal:col(0x3e7775),dough:col(0xd3b78d),crust:col(0xa88b70)};
   function defeat(b,kind) {
+    if(b.isBoss||b.lead||b.elite)room.inkHit?.();
     b.finisher=kind||null;
     if (b.kind==='spamCall') ring(b,false);
     b.dying=true; b.t=0;

@@ -71,12 +71,21 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   const loopEnd=name=>{const t=M.tracks[name];return t.bpm&&t.loopBars?t.beat0+t.loopBars*240/t.bpm:buf[name].duration;};
   function play(c,name,at,fade,offset){
     if(name==='band'){   // no file: a gain the band player below plays into, from step 0 on this bar line
-      const g=c.createGain(),groove=c.createGain();groove.connect(g).connect(master);
+      const g=c.createGain(),groove=c.createGain();
+      // The score passes through a high shelf. The enemy players, PA and
+      // warning cues keep their full range and the beat clock never restarts.
+      const tone=c.createBiquadFilter?.();
+      if(tone){
+        tone.type='highshelf';tone.frequency.value=1750;
+        tone.gain.value=prefs.noir?-8:0;
+        groove.connect(tone).connect(g);
+      }else groove.connect(g);
+      g.connect(master);
       g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(M.band.vol??.5,at+Math.max(.02,fade));
       Beat.set(at,M.band.bpm,M.band.key);
       const desk=c.createGain();
       desk.connect(groove);
-      const band={name,nextAt:Infinity,began:at,step:0,liveStep:0,t0:at,groove,desk,
+      const band={name,nextAt:Infinity,began:at,step:0,liveStep:0,t0:at,groove,desk,tone,ink:!!prefs.noir,
         active:'original',mix:{},enemies:createEnemyBand(c,g,M.band,buf.band,hit)};
       band.segs=[{g,s:{stop(t){band.player?.stop(t);}}}];
       return band;
@@ -167,10 +176,10 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     g.gain.setValueAtTime(vol,when+len*.7);g.gain.linearRampToValueAtTime(.0001,when+len);
     s.start(when);s.stop(when+len+.02);
   }
-  function bass(c,out,hz,when,len){
+  function bass(c,out,hz,when,len,level=.5){
     const o=c.createOscillator(),g=c.createGain();
     o.type='triangle';o.frequency.value=hz;o.connect(g).connect(out);
-    g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(.5,when+.01);g.gain.exponentialRampToValueAtTime(.0001,when+len);
+    g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(level,when+.01);g.gain.exponentialRampToValueAtTime(.0001,when+len);
     o.start(when);o.stop(when+len+.02);
   }
   // Four two-beat answers, played with the current band's own samples.
@@ -238,6 +247,10 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     const c=ctx();
     if(!c||!cur||cur.name!=='band'||!buf.band)return;
     const B=M.band,st=60/B.bpm/4,now=c.currentTime;
+    if(cur.ink!==!!prefs.noir){
+      cur.ink=!!prefs.noir;
+      cur.tone?.gain.setTargetAtTime(cur.ink?-8:0,now,.095);
+    }
     setlist(c,cur,now);
     const first=Math.ceil((now-.01-cur.t0)/st); // skip missed beats after a background tab wakes
     cur.step=Math.max(first,cur.step);
@@ -260,6 +273,18 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       }
       const solo=live&&cur.enemies(n,when,bills,retired,cur.mix);
       const quiet=live&&cur.mix.quiet;
+      // A low walking answer and a late brushed snare on the same clock
+      // as every Office Band arrangement. Leave room for urgent cues.
+      if(cur.ink&&live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!quiet&&
+          !(effects.voice?.until>now)&&!effects.combat?.highlighting){
+        const s=n%16,kit=buf.band;
+        if(s===0||s===7||s===10||s===14){
+          const root=B.bass[n%16]/2;
+          bass(c,cur.groove,root*(s===7?1.5:s===14?.944:1),when,st*(s===0?3:1.65),.17);
+        }
+        if(s===4||s===12)hit(c,cur.groove,kit.snare,when+.014,.65,.19,.22);
+        if(s===3||s===11||s===15)hit(c,cur.groove,kit.hats,when+.018,.76,.095,.105);
+      }
       // Answer one big chain with a single beat of live drums. Never move
       // the arrangement clock or compete with a boss warning or band solo.
       if(live&&effects.combos?.takeFill())cur.fillAt=Math.ceil(n/4)*4;

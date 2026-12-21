@@ -254,7 +254,7 @@ window.createCombatAudio = function(ac, output, prefs) {
   }
   // The quick charge leads the copier's radial hit by half a second.
   // Cache one short mono source per incident, then place it in the stereo field.
-  const incidents={},incidentLevels={static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
+  const incidents={},incidentLevels={pedal:.34,static:.145,creak:.22,spill:.26,roll:.16,clack:.23,charge:.20,copier:.38,zap:.205,ice:.32,fire:.24,current:.24,rush:.29,ceremony:.21,pane:.23,water:.31,topple:.28,signal:.29,outage:.28,arrival:.26,thunderbrew:.34,blackIce:.29,roast:.35,turbine:.27,fuse:.29,lockdown:.32,shatter:.33,overtime:.28,release:.26,stamp:.29,promotion:.3,mail:.26,voltage:.2,chill:.25,cash:.22};
   function incident(kind,seed=.5,pan=0,scale=1){
     if(!enabled()||!incidentLevels[kind])return false;
     const t=ac.currentTime,key='incident-'+kind;
@@ -267,6 +267,15 @@ window.createCombatAudio = function(ac, output, prefs) {
         const noise=state/2147483648-1,p=2*PI*s;
         lo+=.29*(noise-lo);
         let v=0;
+        if(kind==='pedal'){
+          // Heel thump, brass pawl and the lighter spring return.
+          v=(sin(p*77+4*(1-exp(-55*s)))+lo*1.6)*exp(-31*s);
+          for(const d of [.012,.184]){
+            const a=s-d;
+            if(a>=0)v+=(d<.1?1:.51)*((noise-lo)*exp(-96*a)+
+              (.53*sin(p*817)+.26*sin(p*1447))*exp(-46*a));
+          }
+        }
         if(kind==='stamp'){
           for(const a of [s,s-.075])if(a>=0)v=(lo*1.7+sin(a*2*PI*(174-380*a)))*exp(-29*a);
         }
@@ -499,6 +508,10 @@ window.createWeaponImpacts=function(ac){
     [0,.237,784,784,.47],[0,.153,1569,1568,.23],[.106,.25,523,523,.43],[.106,.19,1050,1047,.19]]);
   strike('sticky',[ // peel and snap
     [0,.106,4800,6500,.8,'air'],[.017,.099,561,170,.55,'spring'],[.067,.072,3120,370,.82,'air'],[.067,.082,320,140,.61]]);
+  strike('cooler',[ // bottle gulp rising into two glass plinks
+    [0,.14,109,281,.74],[.047,.096,161,423,.52],[.104,.17,795,943,.4,'glass'],[.162,.11,1260,1351,.25]]);
+  strike('toner',[ // latch, compressed powder, muted drum
+    [0,.043,1087,390,.53,'spring'],[.018,.24,3850,186,.68,'air'],[.038,.175,179,52,.77,'reed']]);
   strike('thermo',[ // ice fracture and three glass shards
     [0,.111,6300,2600,.66,'air'],[0,.22,1319,1319,.36,'glass'],[.036,.24,1760,1760,.29,'glass'],[.076,.24,2217,2217,.19,'glass']]);
   return kit;

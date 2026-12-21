@@ -49,6 +49,9 @@ function officeLoadError(what){
       office?
       'darkRoast:2,extraShot:2,remote:3,spreadsheet:3,podcast:3,dadJoke:3,replyAll:3,goodSleep,readingGlasses,comfyShoes,bifocals,lumbar:2,evoSmartTv,evoPivotTable,evoBingeMode,evoMemo,evoPunStorm':
       'darkRoast:2,extraShot:2,casserole:3,phones:3,chair:3,sticky:3,thermo:3,mealPrep,cardigan,comfyShoes,fitnessTracker,multivitamin,goodSleep,evoDnd,evoSwivel,evoPotluck,evoPostItWall,evoColdBrew');
+    if(params.get('kit')==='midnight'){
+      params.set('give','darkRoast:2,extraShot:2,cooler:3,toner:3,chair:3,remote:3,replyAll:3,mealPrep,bifocals,comfyShoes,goodSleep,evoGossip,evoBlackout,evoSwivel,evoSmartTv,evoMemo,evoColdBrew');
+    }
     if(pathsTest){
       params.set('give',params.get('give')+',evoColdBrew');
       params.set('gift','0');
@@ -122,7 +125,7 @@ function officeLoadError(what){
   const room=createOffice(stage,quality,rush);
   room.executiveTest=execTest;room.rush=rush;
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
-  look.setTilt(prefs.tilt);
+  look.setTilt(prefs.tilt);look.setNoir(prefs.noir);
   const {scene,camera,renderer,bounds}=room;
   const tickCoworkers=window.officeCast?.install(scene,room);
   const loader=officeLoader(new T.GLTFLoader());
@@ -625,6 +628,11 @@ function officeLoadError(what){
     room.incidents=createOfficeIncidents({room,hero,bills,run,crowd,effects,prefs,power,drill,
       spawnBill,loot,bossFight:()=>!!bosses.active});
   }
+  if(room.incidents){
+    room.workshop=soundcheck==='paths'&&params.get('show')==='workshop';
+    room.leadCast=createDepartmentCast(room,loader,hero,prefs,()=>quality,true);
+    if(room.workshop)await room.leadCast.prepare(4);
+  }
   if(room.incidents&&!drill){
     room.chaos=effects.chaos=createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo:chaosTest,
       spawnBill,loot,bossFight:()=>!!bosses.active});
@@ -715,6 +723,7 @@ function officeLoadError(what){
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .55;');
   };
+  const workshopArt=room.workshopArt=createWorkshopArt(room,loader,()=>quality,prefs);
   function drawLoot() {
     lootArt.draw(quality,loot,hero);
     // Keep a single source of truth for collection, bounce and flight.
@@ -748,7 +757,9 @@ function officeLoadError(what){
       if(!b.dying&&(b.x-hero.x)**2+(b.z-hero.z)**2<16&&++close===7)break;
     }
     room.crossfire=close>=(room.crossfire?4:7)||(room.personality?.bits.length||0)>=2;
+    workshopArt.begin();
     weapons.draw();room.combos?.draw();room.chaos?.draw(ui.running&&!D.titleCamera&&!D.blank,ui.gamepad);
+    workshopArt.end();
   }
   // Step 6: pass the current view center to the shared formation placer.
   function spawnBill(visible,kind,x,z,spread) {
@@ -1104,10 +1115,11 @@ function officeLoadError(what){
   }
   function draw() {
     window.PLAY?.rehearsal?.frame();
-    room.departmentCast?.draw();
+    room.departmentCast?.draw();room.leadCast?.draw();
     crowd.draw(D.titleCast||(room.personality?.scene?[]:bills));drawLoot();bits.draw();power.setAura(ui.running&&!preview&&!D.titleCamera&&celebration<=0);power.draw(); // Step 8
     const picker=!!D.titleCamera&&D.titleTilt===0;
     if(picker!==pickerDetail){pickerDetail=picker;resize();}
+    room.reduceInk=prefs.motion;
     if(!title.drawPortrait())look.render(D.blank?empty:scene,hero,D); // Diorama
     room.incidents?.overlay(ui.running&&!room.personality?.scene&&!D.titleCamera&&!D.blank);
     if(soundcheck)room.reactions?.drawPreview();

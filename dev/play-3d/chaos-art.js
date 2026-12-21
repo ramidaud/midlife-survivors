@@ -48,16 +48,26 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       if(p.p.trip)ring(p,.94,red);
       return;
     }
-    trim.pad(p,fan?4:5,fan?gold:blue,on,ready,chosen===p,t);
+    trim.pad(p,fan?4:5,fan?gold:blue,on,ready,chosen===p,t,1-(p.ready-clock)/room.chaos.cooldown);
     if(fan&&!prefs.motion){
-      if(on)for(let i=0;i<24;i++){
+      if(on)for(const desk of p.drafts||[]){
+        const dx=desk.x-x,dz=desk.z-z,d=Math.hypot(dx,dz)||1;
+        for(let i=0;i<(room.phone?2:4);i++){
+          const k=(clock-p.pressed-.16-i*.13-d*.055)/1.35;
+          if(k<0||k>1)continue;
+          const drift=sin(k*6+i)*.43;
+          put(book,desk.x+(dx*k*2.25-dz*drift)/d,.89*(1-k)+1.45*sin(pi*k),
+            desk.z+(dz*k*2.25+dx*drift)/d,.21,.012,.28,i%3?cream:gold,k*7,i+k*4,k*3);
+        }
+      }
+      if(on)for(let i=0;i<(room.particleTier?8:room.phone?14:24);i++){
         const k=(t*1.24+i*.71)%1,a=i*2.4+k*2,r=.45+k*3.2;
         put(book,x+r*cos(a),.25+sin(pi*k)*1.12,z+r*sin(a),.12,.02,.18,i%2?cream:gold,a,a,k*5);
       }
     }else if(on&&!prefs.motion){
       for(let i=0;i<8;i++){
         const a=i*pi*.75,k=(t*1.45+i*.37)%1;
-        put(trim.dome,x+cos(a)*k*.89,.22+1.94*k*(1-k),z+sin(a)*k*.89,.068,.12,.068,i%2?blue:cream);
+        put(trim.dome,x+.59+cos(a)*k*1.64,1.17*(1-k)+3.7*k*(1-k),z-.59+sin(a)*k*1.64,.068,.12,.068,i%2?blue:cream);
       }
     }
   }
@@ -260,8 +270,8 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
       card.children[2].style.transform='scaleX('+escape.remaining/30+')';
     }
     card.hidden=!m&&!head&&!escape?.route;
-    button.hidden=!p;
-    if(p)write(button,(gamepad?(room.psPad?'×  ·  ':'A  ·  '):document.body.classList.contains('touch')?'':'E  ·  ')+label);
+    button.hidden=!escape?.route||!p;
+    if(!button.hidden)write(button,(gamepad?(room.psPad?'×  ·  ':'A  ·  '):document.body.classList.contains('touch')?'':'E  ·  ')+label);
     // Keep the warning on the boss readout and the charge lane clear.
     const parent=head?card:card.parentNode;
     if(toast.parentNode!==parent)parent.appendChild(toast);
@@ -276,8 +286,11 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
         trim.shield(b,b.face,ink);
       }else if(id==='armor'){
         trim.armor(b,plates,ink);
-      }else if(id==='virus'&&at<Infinity)ring(b,3*Math.max(.1,1-(at-now)),ink);
-      else if(id==='explosive')put(chip,b.x,1.38,b.z,.22,.22,.22,ink,0,t*4);
+      }else if(id==='virus'||id==='explosive'){
+        const bomb=id==='explosive',x=b.px+.33,z=b.pz+.33,y=.81+.038*sin(t*7);
+        if(!bomb&&at<Infinity)ring(b,3*Math.max(.1,1-(at-now)),ink);
+        room.workshopArt.put(bomb?'bomb':'spore',x,y,z,.49,-.48,-.785,0,t*7);
+      }
     }
     // Reserve the first instances for collision shapes and the boss silhouette.
     living?.draw(room.living,t);
@@ -306,6 +319,25 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     if(!group.visible)return;
     c.save();c.font='bold 14px system-ui';c.textAlign='center';c.textBaseline='middle';
     const dark='#221e34';
+    // Show a single timer down by the nearest used pedal. Never cover
+    // the avatar, put the threat overlays above the timer.
+    let closest,seconds,radius=2.75;
+    function timer(p,now){
+      if(p.ready<=now||p.id==='copier')return;
+      const d=Math.hypot(hero.x-p.x,hero.z-p.z);
+      if(d<radius){closest=p;seconds=Math.ceil(p.ready-now);radius=d;}
+    }
+    for(const p of stations)timer(p,clock);
+    if(room.specials)for(const p of room.specials.traps)timer(p,room.specials.time);
+    if(closest){
+      const [x,y]=project(closest.x,closest.z,.08);
+      const [hx,hy]=project(hero.x,hero.z,.42);
+      const left=x<hx?-1:1;
+      const tx=x+(Math.abs(x-hx)<39&&y<hy+14?left*44:0),ty=y+22;
+      c.save();c.font='bold 12px system-ui';c.fillStyle='#191c33ec';
+      c.beginPath();c.roundRect(tx-17,ty-9,34,18,8);c.fill();
+      c.fillStyle='#ffda97';c.fillText(seconds+'s',tx,ty);c.restore();
+    }
     for(const b of bills){
       if(!b.elite||b.dying||!near(b))continue;
       const {id,ink,plates}=b.elite;

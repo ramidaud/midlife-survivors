@@ -1208,3 +1208,11 @@ When a phone kills a page, the game gets no warning and no error. So it writes a
 ## 2026-12-20 · Meet the Department Heads · 2.55.62 build 480 (Codex)
 
 An attack windup is the movement that tells you a hit is coming. The Firewall pulls its plugs back while the floor warning fills. Both follow the same clock, so a slower frame rate cannot move the punch ahead of the warning. The floor markings still show exactly where you can take damage.
+
+## 2026-12-21 · A boss can occupy a Bill slot (Codex)
+
+Department Heads carry a department lead flag on an ordinary enemy slot. A test using only the older boss flags misses them. Check movement against a Bill, a Department Head and an original boss before adding a crowd-control effect.
+
+## One band, two mixes | Dec 21, 2026
+
+Noir changes the sound of the backing instruments while the same song keeps playing. The game routes enemy warnings around the filter so they stay clear. Both mixes follow one clock, keeping the next snare hit in time when the player switches modes.

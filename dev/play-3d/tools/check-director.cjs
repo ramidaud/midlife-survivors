@@ -38,7 +38,7 @@ d.end();assert.ok(d.calm);assert.equal(d.alert,false);
 d.reset();assert.equal(d.marks.length+d.fires.length+d.impacts.length,0);
 const unlocked=new Set(['coffee']),getDeck=()=>({evolved:k=>unlocked.has(k)});
 const f=mutations({getDeck}),test=mutations({getDeck,demo:true});
-assert.equal(Object.keys(f.catalog).length,13);
+assert.equal(Object.keys(f.catalog).length,15);
 assert.ok(f.pending());f.apply({coffee:1,phones:2});assert.ok(!f.pending());
 assert.equal(f.mods.phones,undefined);f.apply({coffee:2});assert.equal(f.mods.coffee,1);
 const ref=f.mods;

@@ -13,6 +13,8 @@ const floorStyles={
   phones:   ['phones',     0xa8ffcd,5,'glass',  ['tinkle']],
   ooo:      ['ooo',        0xe8bcff,0,'air',    ['glass']],
   sticky:   ['sticky',     0xffec90,3,'snap',   ['drawer','tinkle']],
+  cooler:   ['cooler',     0x88efdc,3,'glass', ['tinkle']],
+  toner:    ['toner',      0x9b88c3,0,'snap',  ['drawer']],
   thermo:   ['thermo',     0xacf2ff,4,'glass',  ['glass','wheel']]
 };
 
@@ -50,6 +52,8 @@ function floorMotion(kind,dx,dz,n){
         case 'phones':kick(along*5,side*5,2.9);o.spin*=.4;break;
         case 'ooo':kick(.19,.12,1.7);o.gravity=5.5;o.spin*=.24;o.turn*=.24;break;
         case 'sticky':o.wait=.13+.28*seed;kick(-1.7,row*.9,4.3);break;
+        case 'cooler':kick(1.2,row*1.8,4.6);o.gravity=15;o.spin*=.58;break;
+        case 'toner':kick(-2.6,side*3.2,.76);o.spin+=row*12;o.gravity=23;break;
         case 'thermo':o.wait=.24;kick(along*4,side*4,2.1);o.gravity=22;break;
       }
     },
@@ -224,7 +228,7 @@ function createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floor
     }
     for(const p of fixtures)consider(p);
     // Original projectiles and pulses already hit ordinary smashables.
-    if(['chair','phones','sticky','thermo','ooo','casserole','replyAll'].includes(kind))
+    if(['chair','phones','sticky','thermo','ooo','casserole','replyAll','cooler','toner'].includes(kind))
       for(const p of room.breakables)consider(p);
     if(!best)return;
     const p=best;

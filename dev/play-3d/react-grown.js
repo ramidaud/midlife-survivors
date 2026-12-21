@@ -17,6 +17,8 @@ window.createGrownReactions=function(room,prefs){
     replyAll:   [10,0xffe986,.28,.09,.15,1,13,2.3],
     ooo:        [11,0xb4acff,.06,-.25,.3,.22,8,1.5],
     sticky:     [12,0xffd24f,.19,.29,.08,.45,6,2.3],
+    cooler:     [11,0x66eddd,.38,-.14,.23,1.6,7,1.9],
+    toner:      [12,0x998bbb,.24,.32,.08,.9,10,2.2],
     thermo:     [13,0x76dbff,.02,.03,.02,.85,12,2.6]
   };
   const aliases={dadJoke:'joke',wordNo:'no',spreadsheet:'cell',podcast:'pod'};

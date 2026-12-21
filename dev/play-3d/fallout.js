@@ -64,7 +64,8 @@ function createOfficeFallout({room,hero,run,prefs,power}){
     for(let i=0;i<20;i++){
       const a=2.4*i-.2,x=hero.x+Math.cos(a)*1.44,z=hero.z+Math.sin(a)*1.44;
       const p={x,z,w:.67,d:.55,hp:3,ready:time,kind:['cash','coffee','file','coffee'][f.index]};
-      if(!room.free(x,z,.43)||!visible(p)||room.specials?.traps.some(t=>distance(p,t)<.93))continue;
+      if(!room.free(x,z,.43)||!visible(p)||room.specials?.traps.some(t=>distance(p,t)<2.2)||
+        room.chaos?.stations?.some(t=>distance(p,t)<1.94))continue;
       cabinet=p;break;
     }
   }

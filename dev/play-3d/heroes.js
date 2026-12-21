@@ -45,7 +45,35 @@ window.fistPump = function(root) {
   }
   const thigh=find(/RightUpLeg$/),shin=find(/RightLeg$/),foot=find(/RightFoot$/);
   const elbow=find(/LeftForeArm$/),wrist=find(/LeftHand$/),front=new T.Vector3();
-  return (w,who,face,slam=0) => {
+  const legL=[find(/LeftUpLeg$/),find(/LeftLeg$/),find(/LeftFoot$/)],legR=[thigh,shin,foot];
+  const spine=find(/Spine2$/),head=find(/Head$/);
+  // Add the plant over the current walk cycle. Undo it before sampling again.
+  const bones=[...legL,...legR,arm,left,fore,elbow,spine,head].filter(Boolean);
+  const rest=bones.map(b=>b.quaternion.clone());
+  let applied=false;
+  const pose=(w,who,face,slam=0,press=null) => {
+    if(press){
+      const t=press.age;
+      if(!legL.every(Boolean)||!legR.every(Boolean))return;
+      bones.forEach((b,i)=>rest[i].copy(b.quaternion));applied=true;
+      arm.getWorldPosition(a);left.getWorldPosition(b);
+      out.subVectors(a,b).setY(0).normalize();
+      front.set(press.dx,0,press.dz);
+      if(front.lengthSq()<.001)front.set(Math.sin(face),0,Math.cos(face));
+      front.normalize();
+      const side=press.side??=(out.dot(front)>0?1:-1);
+      const [hip,knee,heel]=side===1?legR:legL;
+      const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+      const lift=Math.sin(Math.PI*Math.min(1,t/.16)),plant=ease(t/.07)*(1-ease((t-.22)/.19));
+      const bend=ease((t-.125)/.085)*(1-ease((t-.21)/.18));
+      spine?.rotateX(.22*bend-.11*lift);spine?.rotateZ(side*(.1*lift-.085*bend));
+      head?.rotateX(.23*plant);
+      aim(hip,knee,dir.copy(front).multiplyScalar(.54+.25*bend).setY(-.88+1.07*lift).normalize(),plant);
+      aim(knee,heel,dir.copy(front).multiplyScalar(.24-.66*lift-.33*bend).setY(-1).normalize(),plant);
+      aim(arm,fore,dir.copy(out).multiplyScalar(.76).addScaledVector(front,-side*.63).setY(-.62).normalize(),plant*.79);
+      if(elbow)aim(left,elbow,dir.copy(out).multiplyScalar(-.76).addScaledVector(front,side*.63).setY(-.62).normalize(),plant*.79);
+      return;
+    }
     if (w <= .001 && !slam) return;
     front.set(Math.sin(face),0,Math.cos(face));
     if(slam){
@@ -75,6 +103,8 @@ window.fistPump = function(root) {
     aim(arm, fore, dir.set(0, 1, 0).multiplyScalar(.93).addScaledVector(out, .3).normalize(), w);
     aim(fore, hand, dir.set(0, 1, 0).multiplyScalar(.97).addScaledVector(out, .1).normalize(), w);
   };
+  pose.restore=()=>{if(applied)bones.forEach((b,i)=>b.quaternion.copy(rest[i]));applied=false;};
+  return pose;
 };
 
 // A light additive pass on the animated skeleton. Restore the sampled
@@ -141,11 +171,20 @@ window.createHeroRig = function(scene,prefs) {
     get slug() { return slug; },
     play(name) { return inner.play(name); },
     tick(hero, dt, celebrating, cameraLift=1) {
-      acting?.restore();
+      fits.get(inner?.root)?.restore?.();acting?.restore();
       const out = inner.tick(hero, dt, celebrating, cameraLift);
       acting?.tick(hero,dt,prefs?.motion||celebrating||hero.showOff||hero.task||hero.slam>0||
         fist.jump>0||fist.pump>0||/^Show|Level/.test(inner.pose));
       if(!celebrating&&!hero.showOff&&!/^Show|Level/.test(inner.pose))this.plant();
+      if(hero.press&&!prefs?.motion&&!celebrating&&!hero.task&&!hero.showOff&&
+        fist.jump<=0&&fist.pump<=0&&!(hero.slam>0)){
+        if(!fits.has(inner.root))fits.set(inner.root,fistPump(inner.root));
+        fits.get(inner.root)(0,hero.who,hero.face,0,hero.press);
+        const t=hero.press.age;
+        inner.root.position.y+=hero.pedalLift*.46+.094*Math.min(1,t/.08,(.41-t)/.15)
+          -.084*Math.max(0,1-Math.abs(t-.21)/.065);
+        inner.after?.(hero);
+      }
       if (fist.jump > 0 || fist.pump > 0 || hero.slam>0) {
         if (!fits.has(inner.root)) fits.set(inner.root, fistPump(inner.root));
         inner.root.position.y += fist.jump;
@@ -157,7 +196,7 @@ window.createHeroRig = function(scene,prefs) {
     use(next, nextSlug) {
       if (next === inner) return;
       const old = inner;
-      acting?.restore();
+      fits.get(inner?.root)?.restore?.();acting?.restore();
       inner = next; slug = nextSlug || null;
       acting=slug?shiftActing(next.root,slug):null;
       if (old) {

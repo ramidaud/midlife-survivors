@@ -37,26 +37,33 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
     }
     if(selected)ring(p,.74,ink,.14);
     if(active)ring(p,prefs.motion?4.35:.57+3.78*Math.min(1,age/.54),ink,.135);
-    trim.pad(p,p.label==='Seal vault'?6:p.id,ink,active,p.ready<=s.time,selected,t);
+    trim.pad(p,p.label==='Seal vault'?6:p.id,ink,active,p.ready<=s.time,selected,t,1-(p.ready-s.time)/s.cooldown);
     if(!active)return;
-    // Hardware emerges from beneath the pedal. Keep the machinery
-    // stationary during reduced motion and preserve the radius cue.
+    // The mechanism stays beside the step. Keep the hero's boots in view.
+    if(p.id===2){
+      if(!prefs.motion&&age>.54){
+        const count=room.particleTier?7:room.phone?12:22;
+        for(let i=0;i<count;i++){
+          const f=(age-.54-i%4*.032)/.73;
+          if(f<0||f>1)continue;
+          const a=i*2.4,r=f*(1+i%5*.32);
+          put(book,p.x+.59+r*cos(a),.63*(1-f)+4.1*f*(1-f),p.z-.59+r*sin(a),
+            .065,.012,.11,i%4?cream:ink,f*8,a,i+f*11);
+        }
+      }
+      if(!prefs.motion)for(let i=0;i<9;i++){
+        const f=Math.min(1,Math.max(0,(age-.16-.025*i)/.86));
+        if(f<=0||f>=1)continue;
+        part((i-4)*(.059+.14*f),.45+Math.sin(PI*f)*.52-.38*f,
+          -.58+f*1.49,.051,.022,.218,cream,false,i*f);
+      }
+      return;
+    }
+    const pad=p;
+    p={x:pad.x+.59,z:pad.z-.59,id:pad.id};
     const up=prefs.motion?.74:Math.max(0,Math.min(1,age*5,(1.42-age)*4));
     if(p.id===0){
-      if(trim.model('server_rack',p.x,.16-1.32*(1-up),p.z,.55,0,0)){
-        if(up>.15)for(let i=0;i<3;i++){
-          put(trim.dome,p.x+.126,.28+1.32*(up-1)+i*.162,p.z+.219,
-            .057,.046,.036,i===Math.floor(t*6)%3?cream:ink);
-        }
-        return;
-      }
-      // A rack rises from the grate. LED banks ripple down its face.
-      for(let i=0;i<4;i++){
-        const h=.176+i*(.075+.15*lift);
-        part(0,h,0,.72,.075,.54,i%2?0x42557a:navy);
-        part(-.21,h,.28,.23,.038,.038,ink,true);
-        part(.21,h,.28,.072,.038,.04,sin(t*4+i)>0?cream:ink,true);
-      }
+      for(let i=0;i<3;i++)part(-.135,.264+i*.154,.261,.18,.047,.031,i===Math.floor(t*6)%3?cream:ink,true);
     }else if(p.id===1){
       if(!trim.model('top_paperwork',p.x,.158-.43*(1-up),p.z,1.27,0,.18)){
         part(0,.15,0,.71,.11,.54,cream);
@@ -66,11 +73,6 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
         const a=i*PI/3+t*.6;
         put(chip,p.x+.32*cos(a),.28+lift*.43,p.z+.32*sin(a),.087,.09,.087,ink);
       }
-    }else if(p.id===2){
-      for(let i=-3;i<=3;i++)part(.106*i,.173,0,.065,.085,.49,i%2?cream:ink);
-      if(!trim.model('form',p.x,.221+.17*up,p.z,1.85,1.1,0))
-        part(0,.236,-.18,.47,.023,.285,cream);
-      for(let i=0;i<6;i++)part((i-2.5)*.081,.219,.15,.05,.02,.12+.22*(.5+.5*sin(t*4+i)),ink);
     }else{
       if(active&&p.x>45&&!prefs.motion)blinds(age);
       for(let i=-2;i<=2;i++)part(0,.155+lift*(i+3)*.23,i*.116,.77,.079,.093,i%2?gold:0x91443a);
@@ -126,6 +128,13 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
           put(trim.rim,px,h,pz,.219*k,.045*k,.219*k,ink,PI/2,-PI/4);
           put(bright,px-.025,h,pz+.025,.158*k,.043*k,.035*k,cream,0,-PI/4);
         }
+      }
+    }else if(key==='cooler'||key==='toner'){
+      ring(center,1.85*f,ink);
+      for(let i=0;i<n;i++){
+        const a=i*2.4+f*2,r=1.85*(key==='cooler'?1-f:f);
+        put(chip,q.tx+r*cos(a),.16+sin(PI*t)*(.36+.09*(i%5)),q.tz+r*sin(a),
+          .093*k,.19*k,.085*k,key==='toner'&&i%2?navy:ink,a,t*7);
       }
     }else if(key==='replyAll'){
       for(const p of q.spots){
