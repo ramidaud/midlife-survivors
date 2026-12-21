@@ -22,8 +22,9 @@ function createOfficeFinale({room,hero,prefs,crowd,power}){
   function dodge(origin){
     if(cooldown>0)return;
     dodges++;cooldown=.8;slow=prefs.motion?0:.3;boost=2.5+perks[2];
+    const count=room.personality.bait?.(origin);
     room.cinema?.dodge(origin);
-    room.personality.notice('PERFECT DODGE','+'+(35+25*perks[2])+'% damage  /  '+boost+'s','dodge',6,1.3);
+    room.personality.notice(count?'PERFECT DODGE  /  DECOY':'PERFECT DODGE','+'+(35+25*perks[2])+'% damage  /  '+boost+'s','dodge',6,1.3);
   }
   function evacuate(){
     for(const g of room.gates)if(!g.open)room.openGate(g.id);

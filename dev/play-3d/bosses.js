@@ -403,7 +403,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
       if (a.t>=a.dur) {
         if(A.style==='charge' && !b.offscreen)volley();
         a.state='attack'; a.t=0; a.sx=b.x; a.sz=b.z;
-        a.collateral=null;a.dented=a.replied=false;
+        a.collateral=null;a.exposed=a.dented=a.replied=false;
         play(rig,A.style==='charge' ? 'Charge' : 'Dash',.06);
       }
     } else if (a.state==='attack') {

@@ -39,5 +39,31 @@ for(const calm of [false,true]){
   assert.ok(!r.close(.3));assert.ok(r.close(3.1));
   r.reset();assert.ok(!r.closing);assert.equal(r.save().boss,0);
 }
+for(const calm of [false,true]){
+  const r=make(false,calm);
+  const origin={x:0,z:0,margin:.061};
+  room.chaos={clearPath:(x,z,q)=>q!==c};
+  b.born=1;b.flee=c.flee=0;b.order=c.order=0;
+  assert.equal(r.bait(origin),1);
+  assert.ok(r.steer(b,1,0).dx<0);
+  assert.ok(!r.steer(c,1,0));
+  b.born++;assert.ok(!r.steer(b,1,0));
+  r.chain(5);r.tick(.28);
+  assert.equal(r.takeSolo(),'dodge','dodge has priority over the chain');
+  assert.equal(r.takeSolo(),undefined);
+  r.tick(1.2);assert.equal(r.echo,null);
+  r.chain(3);assert.equal(r.takeSolo(),undefined);
+  r.chain(8);assert.equal(r.takeSolo(),'chain');
+  r.chain(9);assert.equal(r.takeSolo(),undefined,'no back-to-back bass breaks');
+  r.wreck('cell');r.wreck();r.wreck('cell');r.paid({},'coffee');
+  const save=r.save();r.reset(save);r.wreck('cell');
+  assert.equal(save.broken.spreadsheet,2);
+  assert.match(r.report()[1],/Pivot Table · 3 props/);
+  assert.deepEqual(r.highlights().map(pair=>pair[1]),['×9','~61 ms','4']);
+  r.bait({...origin,margin:.135});r.arrive();
+  assert.equal(r.echo,null);assert.equal(r.save().closest,61);
+  r.chain(5);r.tick(2);assert.equal(r.takeSolo(),undefined);
+  r.reset({hits:{}});assert.equal(r.save().wrecks,0);
+}
 assert.equal(cues.filter(id=>id==='retire').length,2);
 console.log('Staff tactics, 13 gear triggers, checkpoint report, rewards and finale passed.');

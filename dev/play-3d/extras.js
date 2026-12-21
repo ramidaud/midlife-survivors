@@ -188,7 +188,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
   }
   // Air pressure uses the existing break/repair and navigation path. No
   // extra loot rolls, stories or score from an incidental boss shockwave.
-  room.smash=(p,n,shock=false)=>{
+  room.smash=(p,n,shock=false,kind)=>{
     if((off&&!shock)||p.open)return;
     const def=BREAKABLES.props[p.id];
     p.hp-=n;
@@ -201,6 +201,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
       return;
     }
     p.open=true;p.back=run.seconds+BREAKABLES.regrowMs/1000;sync(p,true);
+    room.personality?.wreck?.(kind);
     if(shock)return;
     room.fallout?.salvage(p);
     if(p.id==='water_cooler')room.incidents?.cooler(p);

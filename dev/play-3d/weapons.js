@@ -51,6 +51,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if (h.checkedOff>0) damage*=OFFICE_ERRANDS.payoff.damage; // errand CHECKED OFF
     if (h.treat?.damage) damage*=h.treat.damage; // intern treat (FOOD COMA POWER)
     if (b.guard) damage=Math.max(1,Math.round(damage*b.guard)); // step 13: the Holiday Party's conga line soaks 3/4
+    if ((b.isBoss||b.lead)&&room.living?.exposed?.(b)) damage*=1.25;
     if (b.unbeatable) {if (b.wind) b.wind(damage,dx,dz); return;} // step 13: the Gold Watch can't be beaten; hits wind it back
     damage+=room.combos?.hit(b,kind,dx,dz)||0;
     if(b.role==='chief'&&room.incidents?.covered?.(b))damage=Math.max(1,Math.ceil(damage*.4));
@@ -76,7 +77,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   const walls=room.gates.filter(g=>g.breach).concat(room.breakables||[]);
   function strike(g,n,kind){
     if(!g.views)return room.damageBreach(g,n);
-    room.smash(g,n);
+    room.smash(g,n,false,kind);
     if(g.open)room.furniture?.secondary(g,kind);
   }
   function wallAt(x,z,r) {

@@ -3552,3 +3552,10 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Changed device graphics accounting to use weak references. Added a sustained slowdown check and a leaner start after an interrupted phone fight.
 - Passed 36 Node checks and local High and phone-sized Chrome tests. Captured all six finishers and friendly fire with live audio. Physical iPhone Safari remains unverified.
 - Rami approved merging and publishing build 488 for iPhone testing. The 2D homepage stays in place.
+
+## 2026-12-21 · Encore Shift · 2.55.71 build 489 (Codex)
+
+- Added a six-Bill decoy to perfect dodges and a 1.35 second boss opening after staff or furniture hits.
+- Scored short Office Band replies for chains and dodges. Added the shift highlights and tightened the phone pay stub.
+- Passed all 36 Node suites. Tested High and phone-sized Chrome, including timed touch dodges with and without reduced motion and a full Noir Rush with forced WebGL loss and suspended audio.
+- Saved a 14 second stereo gameplay capture. Rami approved merging and publishing build 489 for iPhone testing. Physical iPhone Safari still needs testing.

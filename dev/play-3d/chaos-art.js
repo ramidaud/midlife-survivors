@@ -312,13 +312,26 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     group.visible=true;
     contacts.count=0;
     for(const mesh of batches)mesh.count=0;
+    const echo=room.personality?.echo;
+    if(echo){
+      // Two small shoe prints stay readable even with the skinned echo off.
+      const ink=prefs.noir?0xff2642:0x8effe6;
+      for(let foot=-1;foot<=1;foot+=2){
+        const x=echo.x+foot*.105,z=echo.z+foot*.066;
+        put(pool,x,.051,z,.125,1,.22,ink);
+        put(bright,x,.057,z,.115,.012,.15,ink,0,.17*foot);
+        put(bright,x,.057,z-.14,.09,.012,.066,ink);
+      }
+    }
     if(m)missionCard(m);
     const head=room.living?.fight;
     if(!!head!==document.body.classList.contains('department-fight'))document.body.classList.toggle('department-fight',!!head);
+    const open=head&&room.living.exposed?.(head.b);
+    card.classList.toggle('exposed',!!open);
     if(head){
       write(card.children[0],(room.rush?(head.index+1)+'/4 · ':'')+head.def.name+' · '+Math.ceil(head.left)+'s');
       const surge=pools.some(p=>p.emergency&&p.hot>now);
-      const status=head.second?head.phase[0]:surge?'Live water':head.risk?'Double':'';
+      const status=open?'Open +25%':head.second?head.phase[0]:surge?'Live water':head.risk?'Double':'';
       write(card.children[1],head.last?'Last call':(status?status+' · ':'')+Math.ceil(head.b.hp)+' HP');
       card.children[2].style.transform='scaleX('+Math.max(0,head.b.hp/head.max)+')';
     }

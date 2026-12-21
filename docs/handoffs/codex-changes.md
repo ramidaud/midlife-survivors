@@ -1565,3 +1565,15 @@ Approved for release from `codex/turn-the-tables` in `turn-the-tables.nosync`, f
 - The device log uses weak graphics references. A phone fight interrupted in the foreground after five seconds of play starts the next phone visit on the 480k canvas. Background eviction and forced quality are excluded. Sustained pressure during a fight can also lower resolution. This measures frame time, not temperature.
 - Passed all 36 Node suites. Median High and phone-sized Chrome draw calls were 422 and 346. Captured all six finishers, electrical propagation and friendly fire. Touch, reduced motion, fresh starts, forced slowdown and both restart paths passed. The second four-boss escape finished with 18.6 seconds left after forced HR graphics loss and audio suspension. Canvas pixels fell from 638,568 to 398,970 after restoration.
 - Preview and screenshots are in `Playtest 488.nosync` next to the checkout. Physical iPhone heat, speaker balance and Safari app switching still need verification.
+
+## Dec 21, 2026 · Encore Shift · 2.55.71 build 489 (Codex)
+
+Rami approved merging and publishing build 489 from `codex/encore-shift` in `encore-shift.nosync` on top of published 488. The 2D homepage keeps the same gameplay. Shared build stamps and changelog updated. No new GLBs or studio work.
+
+[Six weapons](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=489) · [Noir](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=489) · [Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=489)
+
+- Pick Standard in Accounting. Step up out of the centre stamp at the last moment. Up to six nearby Bills follow the decoy for 1.45 seconds, even at minimum graphics. Landing a boss attack on staff or furniture gives a 1.35 second opening for +25% weapon damage. Last Call remains protected.
+- The band gives the dodge a brass answer and ×4 chains upright bass. The shared beat scheduler checks speech, hazard timing and visibility. Reward notes pass through the foreground mute bus. No new samples or persistent music tracks.
+- The pay stub shows the weapon with the most finishes plus direct prop breaks, the highest chain, estimated closest dodge and all broken props. Old checkpoints default missing totals to zero. Decoys, active bonuses and unsounded phrases stay out of checkpoints.
+- All 36 Node checks passed. Median High and phone-sized Chrome draw calls measured 418 and 346. Checked touch, reduced motion, menu return, fresh runs, slowdown and interrupted starts. A four-boss Noir phone simulation recovered graphics and audio in HR, then made the lift with 18.6 seconds left. No physical Safari, heat or speaker test yet.
+- See `Playtest 489.nosync/Encore Shift.mp4` and phone captures beside the checkout. The recorded High run drew six Bills, earned a ×14 chain and left about 127 ms on the closest dodge.

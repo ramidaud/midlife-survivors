@@ -176,9 +176,11 @@ function createDepartmentCast(room,loader,hero,prefs,quality,minor=false){
     const aim=wind&&f?f.aimX-x+f.aimZ-z:hero.x-x+hero.z-z;
     mesh.rotation.y=-PI/4+turn+(f&&!calm?.29*Math.tanh(aim*.59):0);
     mesh.scale.setScalar(size);
-    const bob=calm?0:.036*idle+.052*Math.abs(s)-.12*wind+.07*impact;
+    const left=f?l.exposed?.(b)||0:0;
+    const buckle=calm?0:clamp((1.35-left)*9)*clamp(left*3.8);
+    const bob=calm?0:.036*idle+.052*Math.abs(s)-.12*wind+.07*impact-.14*buckle;
     // Tilt the faces up towards the overhead camera without tipping the feet.
-    const pitch=-[.42,.36,.32,.32][i]-.18*wind+.21*impact-hit;
+    const pitch=-[.42,.36,.32,.32][i]-.18*wind+.21*impact-hit+.24*buckle;
     const center=p.Hull.userData.rest;
     tilt.setFromAxisAngle(up,pitch);
     for(const bone of bones){
@@ -236,7 +238,8 @@ function createDepartmentCast(room,loader,hero,prefs,quality,minor=false){
     mesh.geometry=f||calm?active.model.body:(active.model.cut??=fragments(active.model.body));
     if(!f)breakApart(i,fall,bones,mesh,calm);
     const hot=f?.last&&!calm?.092*(1+sin(17*t)):0;
-    mesh.material.emissive.setRGB(hot+hit*2,hit+wind*.034,hit+.035*phase);
+    const warm=left?clamp(left*4):0;
+    mesh.material.emissive.setRGB(hot+hit*2+.19*warm,hit+wind*.034+.073*warm,hit+.035*phase);
     contact.position.set(x,.031,z);contact.rotation.x=-PI/2;
     contact.scale.set(2.9*(1-fall),1.73*(1-fall),1);contact.updateMatrix();
     shadow.setMatrixAt(0,contact.matrix);shadow.count=1;shadow.visible=fall<.92;

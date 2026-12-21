@@ -444,7 +444,14 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       const report=document.createElement('p'),name=document.createElement('b');
       name.textContent=title;
       report.className='shift-report';report.tabIndex=0;
-      report.append(name,top,document.createElement('br'),line);
+      report.append(name,top);
+      const marks=document.createElement('span');
+      marks.className='shift-marks';
+      for(const [label,value] of room.personality.highlights()){
+        const cell=document.createElement('span'),num=document.createElement('b');
+        num.textContent=value;cell.append(num,label);marks.append(cell);
+      }
+      report.append(marks,line);
       $('#earned-lines').prepend(report);
       if(room.rush){
         const tally=document.createElement('span');

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.70",
-  displayVersion: "V. 2.55.70",
+  version: "2.55.71",
+  displayVersion: "V. 2.55.71",
   lastUpdated: "Dec 21, 2026",
   codename: "Version Two",
-  build: 488,
+  build: 489,
   changelog: [
+    {
+      ver: "V. 2.55.71", date: "Dec 21, 2026", title: "Encore Shift", where: "3D office",
+      teaser: "Dodge the stamp, leave a decoy and let the band take it away.",
+      highlights: ["Perfect dodges draw nearby Bills to your afterimage.", "Bosses that hit staff or furniture take 25% more weapon damage for a moment.", "Office Band answers dodges with brass and chains with upright bass.", "Your pay stub records your top weapon, best chain, closest dodge and office damage."]
+    },
     {
       ver: "V. 2.55.70", date: "Dec 21, 2026", title: "Turn the Tables", where: "3D office",
       teaser: "Lead the Controller's stamp straight into the Bills.",
