@@ -350,7 +350,7 @@ window.createDefeats = function(room,prefs) {
       if(now-lastRelay<.15)return;
       lastRelay=now;
     }else if(now-lastAccent<.15&&id!=='slip'&&id!=='seal')return;
-    const t=onBeat(relay?'officeRelay':id==='slip'?'officeSlip':id==='seal'||id==='snap'?'officeFinish':'officeRoom',now);
+    const t=onBeat(id==='elite'?'officeElite':relay?'officeRelay':id==='slip'?'officeSlip':id==='seal'||id==='snap'?'officeFinish':'officeRoom',now);
     if(t==null)return;
     lastAccent=now;
     function air(delay,rate,level){
@@ -365,6 +365,12 @@ window.createDefeats = function(room,prefs) {
       tone(t+time,hz,hz*.998,level,.28);
     };
     switch(id){
+      case 'elite':
+        if(n===0){tone(t,136,66,.14,.2,'triangle');bell(.105,0,.083);}
+        else if(n===1){air(0,1.2,.12);air(.08,1.6,.1);air(.16,2,.084);}
+        else if(n===2){bell(0,11,.078);bell(.115,7,.068);}
+        else {bell(0,6,.065);bell(.083,5,.06);bell(.166,3,.071);}
+        break;
       case 'kindle':
         air(0,.44,.15);air(.085,1.48,.09);tone(t,470,64,.14,.19,'triangle');bell(.044,12,.075);break;
       case 'gush':

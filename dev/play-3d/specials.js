@@ -132,11 +132,13 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo,getDeck}){
     if(distance(source,p)>(source===hero?.8:source.r)||!world||!visible(source,p))return false;
     return engage(p,false);
   }
-  function engage(p,backfire){
+  function engage(p,backfire,hot=false){
     if(!world?.active()||!traps.includes(p)||p.ready>time)return false;
     p.backfire=backfire;
     p.ready=time+(demo?9:22);p.start=time;p.fired=false;
-    if(p.id===2)p.stack=room.combos?.feed?.(p);
+    if(p.id===2){
+      p.hot=hot;p.stack=room.combos?.feed?.(p);
+    }
     if(!backfire)room.personality?.notice(p.dept+'  /  '+p.label,p.line,'pa',3,2.5);
     world.sound('charge',p.x,p.z,.29);
     return true;
@@ -155,7 +157,7 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo,getDeck}){
     for(let i=0;i<p.stack.length;i++){
       const target=targets[i%targets.length];
       const angle=target?Math.atan2(target.z-p.z,target.x-p.x):i*2.4;
-      strips.push({x:p.x,z:p.z,dx:Math.cos(angle),dz:Math.sin(angle),angle,end:time+.72});
+      strips.push({hot:p.hot,x:p.x,z:p.z,dx:Math.cos(angle),dz:Math.sin(angle),angle,end:time+.72});
     }
     p.stack=null;
   }
@@ -170,7 +172,8 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo,getDeck}){
         Object.assign(s,q);
         for(const b of bills){
           if(!world.usable(b)||distance(s,b)>(b.radius||.22)+.19||!visible(s,b))continue;
-          world.strike(b,6,s.x-s.dx,s.z-s.dz,2);
+          if(s.hot)room.combos?.heat(s.x,s.z,1.2);
+          world.strike(b,s.hot?8:6,s.x-s.dx,s.z-s.dz,2);
           gone=true;break;
         }
       }
@@ -189,7 +192,10 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo,getDeck}){
         room.chaos?.conduct?.(p.x,p.z,b.x,b.z);
       }
       if(p.id===1)freeze(b,2.5,'paper');
-      if(p.id===2&&count++<4)room.combos?.paper?.(b.x,b.z);
+      if(p.id===2&&count++<4){
+        room.combos?.paper?.(b.x,b.z);
+        if(p.hot&&count===1)room.combos?.heat(b.x,b.z,1.3);
+      }
       if(p.id===3&&b.role==='chief')room.incidents?.disband(b);
       world.strike(b,[10,4,12,8][p.id],p.x,p.z,p.id===3?6:0);
     }
@@ -349,7 +355,7 @@ function createOfficeSpecials({room,hero,bills,run,effects,demo,getDeck}){
       launch(key,target);return;
     }
   }
-  return {reset,tick,nearby,use,backfire:p=>engage(p,true),traps,strips,travel,counter,returns,connect(w){world=w;},arm(fn){hit=fn;},
+  return {reset,tick,nearby,use,backfire:(p,hot)=>engage(p,true,hot),traps,strips,travel,counter,returns,connect(w){world=w;},arm(fn){hit=fn;},
     save:()=>({time,next,cursor,ready:traps.map(p=>p.ready)}),
     get cooldown(){return demo?9:22;},get time(){return time;},get current(){return current;},get winding(){return winding;}};
 }

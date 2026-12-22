@@ -962,3 +962,16 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Reduce clutter during danger and mark a walkable way out.
 - [x] Show the last three hits, HP lost and a dodge tip, including in rehearsal.
 - [ ] Check sound, marker readability, long-run stability and returning from another app in real iPhone Safari.
+
+## Dec 22, 2026 · Fusion Files · 2.55.78 build 496 (Codex)
+
+- [x] Let players discover all seven fusions and recognize a partner on perk cards.
+- [x] Give armored, explosive, shielded and contagious Bills distinct movement, gear and musical cues.
+- [x] Connect delayed sprinkler shorts, burning sheets and hot shredder strips.
+- [x] Build the Office Band with combo hits and resolve a crowd clear on the beat.
+- [ ] Check portrait and landscape scrolling, long runs and background audio on physical iPhone Safari.
+
+## Dec 22, 2026 · 2D career import · build 496 (Codex)
+
+- [x] Review and import compatible 2D career progress in 3D from the same browser or Google.
+- [ ] Verify a real Google return in iPhone Safari. Future 3D cloud backup remains separate work.

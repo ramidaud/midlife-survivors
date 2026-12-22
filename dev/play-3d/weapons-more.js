@@ -225,7 +225,10 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     room.combos?.relay?.(key,o.x,o.z);
     effects.officeCue?.(wet?'gush':'kindle');
     if(wet)room.chaos?.conduct(o.x,o.z,o.x,o.z);
-    else room.combos?.heat(o.x,o.z,r);
+    else{
+      room.combos?.paper?.(o.x,o.z);
+      room.combos?.heat(o.x,o.z,r);
+    }
     supply.pass(o,r,wet,time);
     // The cooler still delivers its normal gush. The electrical bonus
     // and the flash share ordinary weapon damage, armour and hit credit.

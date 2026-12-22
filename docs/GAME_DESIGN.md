@@ -1244,3 +1244,17 @@ Reply All can light a toner cloud or arm a cooler along the actual lightning pat
 At half health, the four department heads change the light and break up the Office Band groove. IT gets rack lights and a buzz, HR gets flying forms and brass, Accounting gets falling receipts and a snare roll, and Executive gets gold columns and descending bass. The music keeps its place. Reduced motion skips the flying props.
 
 A split mint ring suggests walkable floor outside the department attack, including its delayed marks. It cannot predict the moving crowd. Hostile marks remain visible. The effect budget trims lesser impacts during the transition, direct danger and Last Call. The report opens its three-hit recap automatically on death. In rehearsal or after quitting, tap Last hit to expand it.
+
+## Dec 22, 2026 · Fusion Files · 2.55.78 build 496 (Codex)
+
+Fusion Files opens from Pause and the shift report. Clues reveal the weapon icons. Evolving both makes a pair ready. A visible target and an actual activation file it. Discoveries remain local to this browser, including rehearsals. The new stamp lasts for the current shift. Career saves and score stay separate.
+
+Armored Bills brace and commit to a line, explosive Bills alternate sprints and slow steps, shields circle until broken, and contagious Bills back off near a pulse. Their gear reuses the workshop models. After Dark brings them in early outside Rivalry. Normal shifts keep the existing spawn schedule.
+
+Sprinklers short after 0.78 seconds unless charged earlier. A toner flash scatters and ignites paper. A spreading page within 2.7 metres of a visible, ready shredder can start a pull. Only unburned sheets enter the rollers. Hot strips can light more paper. Cooldowns, walls, the eight-pool limit and the 24-page cap still apply.
+
+Office Band shares the existing rhythm parts at 1, 4 and 8 combo points. A group of four nearby Bills arms a response. Defeat three and leave at most one nearby, or defeat eight as replacements arrive, within 2.2 seconds and with a recent combo. The band answers with four chimes starting on an eighth note and briefly lowers the backing. Five seconds between answers. Warnings and solos take priority.
+
+## Dec 22, 2026 · 2D career import · build 496 (Codex)
+
+Players can review their 2D career in File before importing. The higher records, permanent shop ranks, achievements and character unlocks carry forward. Balances are never summed. Previously imported 401(k) amounts cannot refill a spent balance. After a Google transfer, a second Google identity cannot merge into that career. 3D progress stays on this browser. No write to the 2D cloud row or either active shift.

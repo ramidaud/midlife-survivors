@@ -2,6 +2,7 @@
 // (a copy seeded once from the 2D save, Rami's pick Dec 14). Never write the 2D save here.
 function titleMenu(app, stage, prefs) {
   const $=s=>app.querySelector(s), all=s=>Array.from(app.querySelectorAll(s));
+  const transfer=window.officeTransfer?.();
   const fmt=n=>Number(n).toLocaleString('en-US');
   const sheet=$('#sheet'), scrim=$('#scrim'), punch=$('#punch');
   // What's new (Dec 15, Rami): read the shared changelog (src/data/version.js),
@@ -40,11 +41,12 @@ function titleMenu(app, stage, prefs) {
     $('#f-hello').textContent=saved||shifts||best?'Welcome back.':'Welcome, new hire.';
     $('#f-sub').textContent=saved?label:shifts?shifts+' shifts · best '+fmt(best):'Employee file';
     $('#file-panel .file-body').innerHTML=`<p class="hello">${$('#f-hello').textContent}</p>
+      ${career?.canTransfer?row('BRING OVER 2D PROGRESS','Google sign-in or this device','transfer','cloud'):''}
       <ul class="feed">${saved?'<li><span class="ft">SAVED</span>'+label+'</li>':''}<li class="news"><span class="ft">NEWS</span><button class="link" data-sheet="news">${esc(latestNote.teaser||'')}</button></li>
       <li class="todo"><span class="ft">TO-DO</span>Survive to retirement at ${career&&window.retirementAge?retirementAge(career.latest()):65}.</li></ul>
       <div class="stats"><div><b>${oldest}</b>oldest age</div><div><b>${fmt(best)}</b>best score</div>
       <div><b>${career?fmt(coins)+'k':'—'}</b>401(k)</div><button data-sheet="ach"><b>${career?earned:'—'}</b>achievements</button></div>
-      <p class="foot">${shifts} shifts worked on this device</p>${row('CLOCK IN','Cloud saves coming soon.',null,'cloud')}`;
+      <p class="foot">${shifts} career shifts</p>`;
   }
   function records(){
     const unlocked=career.latest().achievements.unlocked;
@@ -70,6 +72,7 @@ function titleMenu(app, stage, prefs) {
   }
   const sheets={
     rivals:challenges,
+    transfer:()=>['EMPLOYEE FILE','2D progress','<div id="transfer-body"></div>'],
     file:()=>['HR','Your employee file',$('#file-panel .file-body').innerHTML],
     scores:()=>['HR','Scores','Your best on this device · '+fmt(best)+'<p>Online rankings coming soon.</p>'],
     extras:()=>['HR','Extras',
@@ -94,6 +97,7 @@ function titleMenu(app, stage, prefs) {
     if(sheet.hidden)source=from;
     const [tag,name,body]=sheets[id]();
     $('#sheet-tag').textContent=tag;$('#sheet-h').textContent=name;$('#sheet-body').innerHTML=body;
+    if(id==='transfer')transfer?.open($('#transfer-body'),career,refresh);
     $('#dial').hidden=id!=='shift';
     sheet.classList.toggle('records',id==='ach');
     sheet.hidden=scrim.hidden=false;
@@ -103,6 +107,7 @@ function titleMenu(app, stage, prefs) {
   }
   function close(){
     if(sheet.hidden)return;
+    if($('#transfer-body'))$('#transfer-body').remove();
     if(!$('#dial').hidden)dial?.reset();
     sheet.hidden=scrim.hidden=true;source?.focus({preventScroll:true});
   }
@@ -196,6 +201,6 @@ function titleMenu(app, stage, prefs) {
     const list=all((sheet.hidden?':is(button:not(:disabled),a)':'#sheet :is(button:not(:disabled),a,.record,#dial)')).filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
     list[(list.indexOf(document.activeElement)+Math.sign(key)+list.length)%list.length]?.focus();
   }
-  return {control,refresh,close,reset(){close();dial?.reset();pick(stage.current-employee);},
+  return {control,refresh,close,importFile(){if(career?.canTransfer)open('transfer',$('.file-chip'));},reset(){close();dial?.reset();pick(stage.current-employee);},
     useCareer(c,store){career=c;saves=store;refresh();}};
 }

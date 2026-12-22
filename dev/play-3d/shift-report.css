@@ -157,3 +157,32 @@
 #incident-report div{display:flex;justify-content:space-between;gap:6px;margin:5px 0;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
 #incident-report b{white-space:nowrap;color:#7b321d}
 #incident-report p{font-weight:700;line-height:1.25;margin:10px 0;color:#15514c}
+
+/* A punched ledger reuses the report paper and the loadout silhouettes. */
+#open-book,#report-book{width:100%;font-weight:700;min-height:44px;margin:6px 0}
+#open-book{color:var(--ms-ok);justify-content:center}
+#report-book{font:700 16px var(--ms-font-read);margin-bottom:14px}
+#notebook{background:var(--ms-scrim);z-index:var(--ms-z-sheet)}
+#notebook .sheet{display:flex;flex-direction:column;gap:10px;width:min(100%,36rem);max-height:100%;min-height:0;overflow:hidden;text-align:left}
+#notebook header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#notebook h2,#notebook p{margin:0;text-align:left}
+#notebook h2{font-size:clamp(24px,5vw,34px)}
+#book-count{color:var(--ms-ok);font:22px var(--ms-font-label)}
+#notebook p{font:16px/1.26 var(--ms-font-read);color:var(--ms-text)}
+#file-list{margin:0;padding:0 10px 0 22px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+ background:radial-gradient(circle at 9px 12px,#10162a 3px,transparent 3.7px) 0 0/18px 26px repeat-y,var(--ms-paper);
+ color:#10162a;list-style:none;border-radius:5px}
+#file-list li{display:flex;gap:12px;align-items:center;border-left:1px solid #bc7352;padding:14px 3px 14px 10px;font:15px/1.23 var(--ms-font-read)}
+#file-list li+li{border-top:1px dashed #936b4a}
+#file-list li div:last-child{flex:1}
+#file-list b,#file-list strong{display:block}
+#file-list b{font-size:18px;margin-bottom:3px}
+#file-list strong{color:#20534e;margin-bottom:3px}
+#file-list small{float:right;font-size:12px;font-weight:800;border:1px solid;padding:2px 4px;transform:rotate(-4deg);margin-left:5px;color:#88371d}
+#file-list .file-pair{display:flex;align-items:center;gap:2px;color:#15514c}
+#file-list svg{width:24px;height:24px}
+#file-list .sealed .file-pair{color:#79603c}
+#file-list .filed small{color:#15514c}
+#cards .card small em{display:block;color:#14514c;font-weight:800;font-style:normal;font-size:14px;line-height:1.15;margin-top:4px}
+@media(max-width:480px){#file-list .file-pair{flex-direction:column;gap:0}#file-list li{gap:8px}}
+@media(max-height:460px){#notebook .sheet{gap:5px;padding:10px}#notebook p{font-size:14px}}

@@ -317,6 +317,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       // Instant clears bypass both the weapons and the floor strike path.
       if(b.hp>0&&!b.unbeatable)recordHit(b.hp,0);
       room.personality?.paid(b,kind);
+      room.combos?.defeat?.(b);
       if(b.elite)room.chaos?.paid(b);
       if(b.lead==='department')room.living?.reward(b);
       else if(b.lead)room.incidents?.reward(b);

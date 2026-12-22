@@ -134,7 +134,7 @@ window.createCrowd = function(room, models, hero, bills, effects) {
               dx+=ex*push; dz+=ez*push;
             }
           }
-      const tactic=room.incidents?.steer(b,dt)||room.personality?.steer(b,dx,dz);
+      const tactic=room.incidents?.steer(b,dt)||(b.elite&&room.chaos?.steer?.(b))||room.personality?.steer(b,dx,dz);
       if(tactic){dx=tactic.dx;dz=tactic.dz;}
       // The telegraphed line is locked even when the crowd pushes sideways.
       if (phone && b.charge) {dx=b.vx; dz=b.vz;}
