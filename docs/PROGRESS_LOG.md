@@ -3566,4 +3566,4 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added four musical challenges and brass replies. Captured the Accounting rehearsal and an isolated audio comparison.
 - Added ordered script retries, a three-model mobile loading limit and visibility recovery.
 - Passed all 36 Node suites and Chrome checks for simulated download failures, timed swipes, reduced motion and a full Noir Rush with interrupted graphics and sound. Physical iPhone testing remains open.
-- Local preview only. Build 489 remains live.
+- Dec 22, 2026 (Codex) · Rami approved merging and publishing build 490 for iPhone testing. The 2D game remains the homepage.

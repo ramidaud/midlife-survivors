@@ -1580,9 +1580,9 @@ Rami approved merging and publishing build 489 from `codex/encore-shift` in `enc
 
 ## Dec 21, 2026 · Hostile Takeover · 2.55.72 build 490 (Codex)
 
-Local branch `codex/hostile-takeover` in `hostile-takeover.nosync`, based on published 489 (PR #225). No new assets or 2D gameplay changes. No remote push or release.
+Rami approved merging and publishing build 490 on Dec 22 from `codex/hostile-takeover` in `hostile-takeover.nosync`, based on published 489 (PR #225). No new assets or 2D gameplay changes.
 
-[Six weapons](http://127.0.0.1:14892/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=490) · [Noir](http://127.0.0.1:14892/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=490) · [Rush](http://127.0.0.1:14892/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=490)
+[Six weapons](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=490) · [Noir](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=490) · [Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=490)
 
 - In Standard Accounting, dodge up just before the opening stamp. Look for “Audit shredded” on the boss card. The clip in `Playtest 490.nosync/Hostile Takeover.mp4` shows the six-weapon response, shredder and a subsequent power surge. The companion `Department Duels.m4a` isolates the four calls and answers with scripted successful counters, in IT, HR, Accounting and Executive order.
 - Trigger one counter per equipped weapon, up to six, via the existing perfect dodge cooldown. Reuse Workshop props and effects. Avoid saving volleys, echo poses or musical responses. The 15 weapons keep their normal specials.
