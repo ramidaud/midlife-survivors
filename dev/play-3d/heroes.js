@@ -115,12 +115,13 @@ function shiftActing(root,slug){
   const back=spine.quaternion.clone(),look=head.quaternion.clone();
   const weight=({coach:1.18,ben:.76,'grad-student':1.09})[slug]||1;
   let applied=false,last=null,bank=0,lean=0,nod=1,flinch=1,side=0;
+  let gesture=1,evade=false,turnSide=1;
   function restore(){
     if(applied){spine.quaternion.copy(back);head.quaternion.copy(look);applied=false;}
   }
   function tick(h,dt,skip){
     if(skip||!dt){
-      last=null;bank=lean=0;flinch=nod=1;return;
+      last=null;bank=lean=0;gesture=flinch=nod=1;return;
     }
     const heading=h.face||0;
     const turn=last==null?0:Math.atan2(Math.sin(heading-last),Math.cos(heading-last));
@@ -133,16 +134,32 @@ function shiftActing(root,slug){
     const sip=nod<.31?Math.sin(nod*Math.PI/.31):0;
     const breath=h.walking?0:.016*Math.sin((h.clock||0)*3.1*weight);
     back.copy(spine.quaternion);look.copy(head.quaternion);applied=true;
+    // Duck away from the impact, then look back. A finish turns the
+    // shoulders into the strike and lifts the chin on the recovery.
+    gesture+=dt;
+    if(gesture<.48&&flinch>.37){
+      const t=gesture/.48,hit=Math.sin(Math.PI*Math.sqrt(t))*(1-t)*1.55;
+      const recovery=Math.sin(Math.PI*t);
+      spine.rotateY(turnSide*hit*(evade?-.19:.29));
+      spine.rotateZ(turnSide*hit*(evade?.32:-.11));
+      spine.rotateX(hit*(evade?.29:.11)-.09*recovery);
+      head.rotateY(turnSide*recovery*(evade?.34:.18));
+      head.rotateX(-.15*recovery);
+    }
     spine.rotateZ(weight*bank+.24*side*recoil);
     spine.rotateX(weight*(lean+breath)-.21*recoil);
     head.rotateY(bank*1.36);
     head.rotateZ(-.5*bank);
     head.rotateX(.095*sip-breath+.11*recoil);
   }
-  return {tick,restore,collect(){if(nod>.48)nod=0;},
+  return {tick,restore,react(h,source,dodge){
+      if(!dodge&&gesture<.48)return;
+      turnSide=Math.sign((source.x-h.x)*Math.cos(h.face)-(source.z-h.z)*Math.sin(h.face))||1;
+      gesture=0;evade=dodge;
+    },collect(){if(nod>.48)nod=0;},
     hit(h,src){
       const x=(src?.x??h.x)-h.x,z=(src?.z??h.z)-h.z;
-      side=Math.sign(x*Math.cos(h.face)-z*Math.sin(h.face));flinch=0;
+      side=Math.sign(x*Math.cos(h.face)-z*Math.sin(h.face));gesture=1;flinch=0;
     }};
 }
 
@@ -158,6 +175,7 @@ window.createHeroRig = function(scene,prefs) {
     fist,
     collect(){acting?.collect();},
     flinch(h,src){acting?.hit(h,src);},
+    react(h,src,dodge){if(!prefs?.motion)acting?.react(h,src,dodge);},
     get root() { return inner.root; },
     plant(){
       if(!soles.has(inner.root))soles.set(inner.root,shoeContact(inner.root));

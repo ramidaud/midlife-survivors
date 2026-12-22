@@ -946,3 +946,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Add menu motion, paper and purchase sounds, plus a practice wallet.
 - [x] Align the maps with movement and trace routes on demand.
 - [ ] Test on a real iPhone in Safari. Check audio interruption, backgrounding and sustained six-weapon play with the map active.
+
+## Dec 22, 2026 · After Hours · 2.55.76 build 494 (Codex)
+
+- [x] Give eight office areas distinct light and sound, with quiet movement that respects the phone budget.
+- [x] Pin a landmark or active objective and refresh the route after a detour.
+- [x] Add close call and finishing reactions to the existing hero animation.
+- [x] Compare damage, chains and timed dodges across matching shifts.
+- [ ] On iPhone Safari, try two Accounting rehearsals in one tab, then a four-boss rush. Switch apps during HR and check audio, graphics and the lift after returning.

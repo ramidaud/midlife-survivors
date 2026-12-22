@@ -483,8 +483,50 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     $('#results [data-go="title"]').textContent='PRACTICE';
     window.PLAY?.music?.victory?.(rival.index,r.song);
   }
+  // One previous scorecard per comparable mode. Practice uses tab memory
+  // only. No combat log, coordinates or feedback are kept here.
+  const recent=new Map();
+  let practiceRisk=0;
+  function printHighlights(rows){
+    const panel=$('#highlights'),p=room.personality;
+    panel.replaceChildren();panel.hidden=!p;
+    if(!p)return;
+    const best=rows.find(row=>row.id!=='office');
+    const item=best&&weapons.find(w=>w[0]===toolKey(best.id));
+    const winner=item&&(deck.evolved(item[0])||item[1]);
+    const tag=document.createElement('small'),headline=document.createElement('strong');
+    tag.textContent=winner?'Top weapon':'Shift highlights';
+    headline.textContent=winner?winner+' · '+formatter.format(best.points)+' dmg':run.paid+' Bills paid';
+    const marks=document.createElement('div');
+    for(const [label,value] of p.highlights()){
+      const cell=document.createElement('span'),num=document.createElement('b');
+      num.textContent=value;cell.append(num,label);marks.append(cell);
+    }
+    const wing=OFFICE_HEADS.find(h=>h.id===params.get('wing'))?.id||'it';
+    const kit=['afterdark','midnight'].includes(params.get('kit'))?params.get('kit'):'standard';
+    const mode=rival?'rival.'+rival.head.id:soundcheck?[soundcheck,room.rush?'rush':wing,kit,practiceRisk].join('.'):'office';
+    const key='ms3d.last.v1.'+hero.who+'.'+mode;
+    const current={damage:run.dealt,chain:p.bestChain,close:p.closest};
+    let prior=recent.get(key);
+    try{
+      const store=saves.enabled?localStorage:sessionStorage;
+      prior??=JSON.parse(store.getItem(key));
+      store.setItem(key,JSON.stringify(current));
+    }catch{}
+    recent.set(key,current);
+    const compare=document.createElement('p');
+    if(prior&&Number.isFinite(prior.damage)&&Number.isFinite(prior.chain)){
+      const delta=n=>(n>0?'+':'')+formatter.format(n);
+      const diff=['Damage '+delta(current.damage-prior.damage),'Chain '+delta(current.chain-prior.chain)];
+      if(Number.isFinite(current.close)&&Number.isFinite(prior.close))
+        diff.push('Dodge '+delta(current.close-prior.close)+' ms');
+      compare.textContent='Vs last shift · '+diff.join(' · ');
+    }else compare.textContent='Play again to compare this shift.';
+    panel.append(tag,headline,marks,compare);
+  }
   function damageReport(){
     const chart=$('#damage-report'),rows=run.breakdown();
+    printHighlights(rows);
     chart.replaceChildren();
     if(!rows.length){chart.textContent='No damage dealt this shift.';return;}
     const title=document.createElement('h3');
@@ -550,13 +592,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       name.textContent=title;
       report.className='shift-report';report.tabIndex=0;
       report.append(name,top);
-      const marks=document.createElement('span');
-      marks.className='shift-marks';
-      for(const [label,value] of room.personality.highlights()){
-        const cell=document.createElement('span'),num=document.createElement('b');
-        num.textContent=value;cell.append(num,label);marks.append(cell);
-      }
-      report.append(marks,line);
+      report.append(document.createElement('br'),line);
       $('#earned-lines').prepend(report);
       if(room.rush){
         const tally=document.createElement('span');
@@ -804,7 +840,9 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     }
     if(state==='contractpick'){
       if(rival&&b.dataset.risk==='-1'){location.href=practice(rival.head);return;}
-      if(room.living.start(Number(b.dataset.risk))){show('run');saves.write();}
+      if(room.living.start(Number(b.dataset.risk))){
+        practiceRisk=Number(b.dataset.risk);show('run');saves.write();
+      }
       return;
     }
     if(state==='pathpick'){

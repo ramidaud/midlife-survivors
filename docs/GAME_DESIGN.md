@@ -1228,3 +1228,11 @@ The 3D HUD keeps health, level, weapon symbols and total damage together. Clocki
 Review a permanent upgrade to see the next rank and remaining balance. The second tap confirms the current price. In six-weapon practice, Pause offers a separate 100k trial wallet. It resets each time the practice shop opens and never awards stats. Short paper, selection, till and stamp cues share the game mute. Menu sheets honor reduced motion.
 
 Pick up the map at reception in normal play. Sound checks start with it. The minimap and full directory both face the direction of movement on screen. Tap the floor or choose a pickup or reception while paused to plot a gold line. Reopen and tap to change course. The line is a snapshot, with no automatic steering or live recalculation.
+
+## Dec 22, 2026 · After Hours · 2.55.76 build 494 (Codex)
+
+The Bullpen ticks like a typing pool. Its warm paper light turns cold in IT, where rack lights flicker through the air. HR has a descending two-note call and Executive gets a lower chord. Eight areas share two existing lights. Ambient cues yield to danger warnings and use the music clock. A near miss sounds immediately and the employee ducks. A close pass by a charging phone grants no dodge credit. Timed dodges still count, heavy finishes get a short snap and a boss gets the full stamp.
+
+On the directory, numbered tabs lead to ready switches and current objectives. Select a tab or its matching button. A gold route follows the walkable floor and adjusts if combat pushes the employee off course. It clears when spent or reached. The minimap zooms in near the destination.
+
+The top weapon is ranked by damage, excluding environmental damage. Finish counts are shown separately. Each comparable pair of runs shows changes in total damage and best chain, plus timing if both had a perfect dodge. A smaller margin means a closer escape. Practice comparisons stay in the same tab, keyed by employee, mode, department or rush, kit and contract. A regular career has its own local comparison per employee. No comparison data goes to a server.

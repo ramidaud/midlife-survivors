@@ -1617,3 +1617,12 @@ Local branch `codex/shift-report` in `office-rivalries.nosync` on top of d732577
 - End shift twice to print points by source. The final weapon name includes its pre-evolution damage. Instant clears, hazards and prior unclassified totals share Office & other. Feedback and Rivalries remain available.
 - Ordinary play still requires the lobby poster. The planner uses the hero collision check and reusable buffers allocated on first use. Only a fresh tap recomputes the route. No new render targets or audio files are needed.
 - Checked 38 suites, mobile Chrome WebGL recovery and desktop play. Physical Safari still needs a long run with interruptions. Local screenshots and an isolated audio sample are in Playtest 493.nosync outside Git.
+
+## Dec 22, 2026 · After Hours · 2.55.76 build 494 (Codex)
+
+Local branch `codex/after-hours` in `office-rivalries.nosync` starts from 3508a947 (PR 227, published build 493). The 2D homepage stays in place. Shared changes are the build stamps and three new snap names in the beat table. No new GLBs or audio downloads.
+
+- Open `/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=494`. Tap Shred files on the map, veer off the line and retry the same contract to compare. Replace `wing=accounts` with `rush=1` to hear the four departments.
+- Room cues and finishes use sixteenths, while close calls play immediately. Bell pitches follow the active scale. Hero spine and head overlays respect reduced motion and leave movement and hit detection alone.
+- Extras reuses the room lights, one instanced draw and a reusable path grid. Results keep one recent summary per matchup. Practice uses session storage with in-memory fallback and leaves career saves alone.
+- All 38 suites passed. Chrome phone layouts, retry comparison, detour, interruption and four-boss escape checked. Real iPhone Safari still needs a full run. Screenshots and sound previews are outside Git in Playtest 494.nosync. No publish requested for 494.

@@ -3213,3 +3213,11 @@ A rematch restores the department layout and wave schedule from its starting see
 | Tap the map | Combat pauses. |
 | Choose a destination | The planner checks doors and furniture. |
 | Return to play | The minimap shows the gold route. |
+
+## Dec 22, 2026 · After Hours · 2.55.76 build 494 (Codex)
+
+| What you do | What the map does |
+| --- | --- |
+| Pin a destination | Plan the route while combat is paused. |
+| Dodge off course | Recheck up to 320 cells per frame. |
+| Arrive | Clear the route. |

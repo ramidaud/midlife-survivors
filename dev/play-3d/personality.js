@@ -8,7 +8,7 @@ const SHIFT_TOOLS={
   wordNo:['Boundaries',0xff6e64],phones:['Do Not Disturb',0xac96ff],ooo:['Out of Office',0x61eac0],sticky:['Post-it Wall',0xffdc69]
 };
 const toolKey=k=>({joke:'dadJoke',no:'wordNo',cell:'spreadsheet',pod:'podcast'})[k]||k;
-function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
+function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,rig,demo}){
   const strip=document.querySelector('#dispatch'),film=document.querySelector('#signoff');
   const bits=[],unit={},mods=room.legendary.mods;
   const tone=id=>window.PLAY?.music?.accent?.(id);
@@ -16,9 +16,9 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
   // One pose, at most six real pursuers, and one pending phrase at a time.
   // All three are transient, even when a checkpoint restores the scorecard.
   const followers=new Map();
-  let echo,phrase,nextBreak;
+  let echo,phrase,nextBreak,accentAt;
   function clearStage(){
-    followers.clear();echo=phrase=null;nextBreak=0;
+    followers.clear();echo=phrase=null;nextBreak=accentAt=0;
   }
   function bait(origin){
     const {x,z,margin}=origin;
@@ -28,6 +28,9 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     }
     followers.clear();
     echo={x,z,until:clock+1.45};
+    rig?.react(hero,origin,true);
+    effects?.officeCue?.('slip',margin);
+    accentAt=clock+.8;
     phrase={kind:'dodge',ready:clock+.25,until:clock+1.55};
     for(const b of bills){
       if(b.dying||b.kind!=='bill'||b.lead||b.elite||b.isBoss||b.role==='chief'||b.charge||b.conga)continue;
@@ -134,7 +137,13 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     const k=toolKey(kind);
     if(k&&SHIFT_TOOLS[k])stats.hits[k]=(stats.hits[k]||0)+1;
     const heavy=b.role==='chief'||b.elite&&b.elite.id!=='infected';
-    if(heavy||b.isBoss||b.lead==='department')room.fallout?.impact(b);
+    const major=b.isBoss||b.lead==='department';
+    if(heavy||major)room.fallout?.impact(b);
+    if(major||clock>=accentAt&&(heavy||k&&mods[k]&&Math.hypot(b.x-hero.x,b.z-hero.z)<4)){
+      accentAt=clock+(major?1.5:1.2);
+      rig?.react(hero,b,false);
+      effects?.officeCue?.(major?'seal':'snap',heavy?1:0);
+    }
     if(b.role==='chief'&&!b.lead&&!b.isBoss){room.incidents?.disband(b);stats.heavy++;scare(b,3.7);}
     if(b.isBoss||b.lead==='department'){
       const name=b.isBoss?OFFICE.bosses[b.kind]?.name:room.living.fight?.def.name;
@@ -215,7 +224,7 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     const k=Object.keys({...stats.hits,...stats.broken}).sort((a,b)=>score(b)-score(a))[0];
     const title=stats.boss?'Management material':stats.catches?'Intern wrangler':stats.heavy?'Debt collector':'On the payroll';
     const name=k&&(room.legendary.owned().includes(k)?SHIFT_TOOLS[k][0]:k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()));
-    const top=k?'Top weapon · '+[name,stats.hits[k]&&stats.hits[k]+(stats.hits[k]===1?' finish':' finishes'),
+    const top=k?'Most finishes & props · '+[name,stats.hits[k]&&stats.hits[k]+(stats.hits[k]===1?' finish':' finishes'),
       stats.broken[k]&&stats.broken[k]+(stats.broken[k]===1?' prop':' props')].filter(Boolean).join(' · '):'Bills paid · '+run.paid;
     const e=room.finale?.escape;
     if(e?.done)return [e.won?'Escaped with '+e.remaining.toFixed(1)+'s left':'Missed the lift',top,
@@ -245,12 +254,17 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
     return finish>3.35;
   }
   return {demo,incoming,hire,steer,paid,scare,fire,win,caught,tick,notice,reset,close,report,bits,
+    skim(source){
+      if(clock<accentAt||scene)return;
+      accentAt=clock+1.1;rig?.react(hero,source,true);effects?.officeCue?.('slip',.2);
+    },
     bait,chain,takeSolo,get echo(){return echo;},
     wreck(kind){
       stats.wrecks++;
       const k=toolKey(kind);
       if(k&&SHIFT_TOOLS[k])stats.broken[k]=(stats.broken[k]||0)+1;
     },
+    get bestChain(){return stats.peak;},get closest(){return stats.closest;},
     highlights(){return [['Best chain',stats.peak?'×'+stats.peak:'—'],
       ['Closest dodge',stats.closest==null?'—':'~'+stats.closest+' ms'],
       ['Props broken',String(stats.wrecks)]];},
