@@ -3205,3 +3205,11 @@ A rematch restores the department layout and wave schedule from its starting see
 | Tap a perk | Preview its effect and evolution requirements. |
 | Tap another | Compare without spending the pick. |
 | Confirm, Equip or Evolve | Apply the selected perk. |
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+| Action | What happens |
+| --- | --- |
+| Tap the map | Combat pauses. |
+| Choose a destination | The planner checks doors and furniture. |
+| Return to play | The minimap shows the gold route. |

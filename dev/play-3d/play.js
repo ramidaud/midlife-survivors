@@ -909,7 +909,7 @@ function officeLoadError(what){
   }
   // Breakable walls (breaches.js): Artie can shoulder into one, and a smashed
   // wall pays out a few coins and maybe a treat.
-  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,off:showcase||test||preview||params.get('diag')==='1'});
+  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,practice:!!soundcheck,off:showcase||test||preview||params.get('diag')==='1'});
   const walls=room.gates.filter(g=>g.breach);
   let pounding=false, poundBeat=0;
   function breaches(dt) {

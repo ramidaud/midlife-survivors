@@ -232,7 +232,7 @@ console.log('Swarm survival, split capacity, birthdays and all ten kill events p
 {
   const {run:r}=game('');
   const original=r.score;
-  r.recordHit(3,-15);
+  r.recordHit(3,-15,"coffee");
   r.recordHit(4,1);
   r.recordHit(1,1);
   r.recordHit(0,-2);
@@ -246,6 +246,12 @@ console.log('Swarm survival, split capacity, birthdays and all ten kill events p
   r.restore(snapshot);
   assert.equal(r.dealt,6);
   assert.equal(r.taken,2);
+  assert.equal(r.breakdown().find(row=>row.id==='coffee').points,3);
+  assert.equal(r.breakdown().find(row=>row.id==='office').points,3);
+  r.recordHit(1,.25,'toner');r.recordHit(1,.25,'chair');
+  assert.equal(r.breakdown().reduce((total,row)=>total+row.points,0),r.dealt);
+  delete snapshot.damage;r.restore(snapshot);
+  assert.equal(JSON.stringify(r.breakdown()),'[{"id":"office","points":6}]');
   delete snapshot.dealt;delete snapshot.taken;
   r.restore(snapshot);
   assert.equal(r.dealt+r.taken,0);

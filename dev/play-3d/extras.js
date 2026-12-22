@@ -1,5 +1,5 @@
 // Office discoveries use the run clock. Nothing here advances under a sheet.
-window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,off}){
+window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,practice,off}){
   const T=THREE,E=OFFICE.extras,{scene,camera,plan,P}=room,$=s=>document.querySelector(s);
   const mini=$('#mini'),props=room.breakables,near=([x,z],r)=>Math.hypot(hero.x-x,hero.z-z)<r;
   const seen=new Set(), point=new T.Vector3();
@@ -15,41 +15,117 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
   const style=getComputedStyle(document.documentElement);
   const color=k=>style.getPropertyValue('--ms-'+k).trim();
   const ink=Object.fromEntries(['surface','line','text','danger','ok','paper','raised','border'].map(k=>[k,color(k)]));
+  const full=$('#floorplan canvas'),noteMap=$('#map-note'),target=$('#map-target');
+  const bounds=plan.bounds,midX=(bounds.x0+bounds.x1)/2,midZ=(bounds.z0+bounds.z1)/2;
+  const span=bounds.x1-bounds.x0+bounds.z1-bounds.z0;
+  // Screen right is +x,+z. Screen down is -x,+z, as in the movement code.
+  const sx=(full.width-56)/span,sy=(full.height-56)/span;
+  let route=null,grid,nearest;
+  function pin(x,z){
+    const path=officeRoute(room,hero,x,z,grid||(grid={}));
+    if(!path){
+      noteMap.textContent='No clear route. Try a closer spot on the floor.';
+      return;
+    }
+    if(path.length===1){noteMap.textContent='You’re already here.';return;}
+    route=path;
+    noteMap.textContent='Follow the gold line on your minimap.';
+    target.textContent='Clear route';
+    effects.menuCue('pin');redraw();
+  }
+  function redraw(){paint(full,true);paint(mini.firstElementChild,false);}
+  function expand(){
+    const area=plan.areas.find(a=>Math.abs(hero.x*OFFICE.pixels-a.x)<=a.width/2&&Math.abs(hero.z*OFFICE.pixels-a.y)<=a.height/2);
+    $('#map-here').textContent=area?.shortName||'Hallway';
+    nearest=null;
+    for(const p of loot.floor)if(!nearest||Math.hypot(p.x-hero.x,p.z-hero.z)<Math.hypot(nearest.x-hero.x,nearest.z-hero.z))nearest=p;
+    target.textContent=route?'Clear route':nearest?'Find pickup':'Reception';
+    noteMap.textContent=route?'Follow the gold line on your minimap.':'Tap the floor to plan a route.';
+    redraw();
+  }
+  full.onclick=e=>{
+    // Account for the letterbox when the phone is turned sideways.
+    const r=full.getBoundingClientRect(),k=Math.min(r.width/full.width,r.height/full.height);
+    const u=(e.clientX-r.left-r.width/2)/k/sx,v=(e.clientY-r.top-r.height/2)/k/sy;
+    pin(midX+(u-v)/2,midZ+(u+v)/2);
+  };
+  target.onclick=()=>{
+    if(route){route=null;effects.menuCue('pin');expand();}
+    else if(nearest)pin(nearest.x,nearest.z);
+    else pin(...E.map);
+  };
   function paint(canvas,large){
     const c=canvas.getContext('2d'),{width:w,height:h}=canvas;
-    const b=plan.bounds, scale=large?Math.min((w-28)/(b.x1-b.x0),(h-28)/(b.z1-b.z0)):w/30;
-    c.setTransform(1,0,0,1,0,0);c.fillStyle=ink.surface;c.fillRect(0,0,w,h);
-    c.translate(w/2,h/2);
-    if(!large)c.rotate(Math.PI/4);
-    c.scale(scale,scale);
-    c.translate(large?-(b.x1+b.x0)/2:-hero.x,large?-(b.z1+b.z0)/2:-hero.z);
+    const a=large?sx:w/38,b=large?sy:h/38,x=large?midX:hero.x,z=large?midZ:hero.z;
+    const ox=w/2-a*(x+z),oy=h/2-b*(z-x);
+    c.setTransform(1,0,0,1,0,0);c.fillStyle='#10162a';c.fillRect(0,0,w,h);
+    if(large){
+      c.fillStyle='#2b3850';
+      for(let u=12;u<w;u+=24)for(let v=12;v<h;v+=24)c.fillRect(u,v,2,2);
+    }
+    c.setTransform(a,-b,a,b,ox,oy);
     for(const f of plan.floorRects){
-      if(f.secret&&!gates[0].open)continue;
-      c.fillStyle=seen.has(f.district)?ink.line:ink.raised;
+      if(f.secret&&!gates[0]?.open)continue;
+      c.fillStyle=seen.has(f.district)?'#447071':'#334660';
       c.fillRect(f.x0,f.z0,f.w,f.d);
     }
     for(const s of plan.solids){
-      if(s.open)continue;
-      c.fillStyle=s.tag==='wall'?ink.surface:ink.raised;
+      if(s.open||!large&&(Math.abs(s.x-x)>21||Math.abs(s.z-z)>21))continue;
+      c.fillStyle=s.tag==='wall'?'#99b4bd':'#1b283f';
       c.fillRect(s.x-s.w/2,s.z-s.d/2,s.w,s.d);
     }
     for(const g of room.gates){
       if(g.toDistrict==='closet'&&!g.open)continue;
       c.fillStyle=g.open?ink.ok:ink.danger;
-      const x=Math.max(g.w,.85),z=Math.max(g.d,.85);
-      c.fillRect(g.x-x/2,g.z-z/2,x,z);
+      const dx=Math.max(g.w,.75),dz=Math.max(g.d,.75);
+      c.fillRect(g.x-dx/2,g.z-dz/2,dx,dz);
     }
+    c.setTransform(1,0,0,1,0,0);
+    const X=(u,v)=>ox+a*(u+v),Y=(u,v)=>oy+b*(v-u);
+    const boss=bosses.boss||bills.find(p=>p.lead==='department'&&p.hp>0);
     if(large){
-      c.font='bold 3.15px "Atkinson Hyperlegible", sans-serif';c.textAlign='center';c.fillStyle=ink.text;
-      for(const a of plan.areas)if(seen.has(a.id))c.fillText(a.shortName,a.x/OFFICE.pixels,a.y/OFFICE.pixels+4,18);
+      c.font='bold 39px "Atkinson Hyperlegible",sans-serif';c.textAlign='center';
+      for(const area of plan.areas){
+        if(area.id==='closet'&&!gates[0]?.open)continue;
+        const u=area.x/OFFICE.pixels,v=area.y/OFFICE.pixels;
+        const px=X(u,v);
+        let py=Y(u,v)-18;
+        for(const p of [hero,boss]){
+          if(!p||Math.abs(px-X(p.x,p.z))>120)continue;
+          const y=Y(p.x,p.z);
+          if(y>py-55&&y<py+30)py=y>py-12?y-34:y+63;
+        }
+        c.strokeStyle='#10162a';c.lineWidth=9;c.lineJoin='round';
+        c.strokeText(area.shortName,px,py,222);c.fillStyle=ink.text;
+        c.fillText(area.shortName,px,py,222);
+      }
     }
-    const dot=(p,r,fill)=>{
-      c.fillStyle=fill;c.beginPath();c.arc(p.x,p.z,r,0,Math.PI*2);c.fill();
-    };
-    for(const p of loot.floor)dot(p,.34,ink.paper);
-    const boss=bosses.boss;
-    if(boss){c.save();c.translate(boss.x,boss.z);c.rotate(Math.PI/4);c.fillStyle=ink.danger;c.fillRect(-.8,-.8,1.6,1.6);c.restore();}
-    dot(hero,1.35,ink.surface);dot(hero,1,ink.text);
+    if(route){
+      const end=route[route.length-1];
+      if(!large&&Math.hypot(hero.x-end.x,hero.z-end.z)<.9)route=null;
+      else{
+        c.beginPath();
+        for(const p of route)c.lineTo(X(p.x,p.z),Y(p.x,p.z));
+        c.strokeStyle='#ffbb50';c.lineWidth=large?7:5;c.lineJoin='round';c.stroke();
+        const r=large?12:7;c.fillStyle='#ffbb50';
+        c.fillRect(X(end.x,end.z)-r,Y(end.x,end.z)-r,2*r,2*r);
+      }
+    }
+    function dot(p,r,fill){
+      c.fillStyle=fill;c.beginPath();c.arc(X(p.x,p.z),Y(p.x,p.z),r,0,Math.PI*2);c.fill();
+    }
+    for(const p of loot.floor)dot(p,large?7:4,ink.paper);
+    if(boss){
+      c.save();c.translate(X(boss.x,boss.z),Y(boss.x,boss.z));c.rotate(Math.PI/4);
+      const r=large?18:10;c.fillStyle=ink.danger;c.fillRect(-r,-r,r*2,r*2);c.restore();
+    }
+    for(const g of room.gates)if(!g.open&&g.toDistrict!=='closet'){
+      const u=X(g.x,g.z),v=Y(g.x,g.z),r=large?9:5;
+      c.beginPath();c.moveTo(u-r,v-r);c.lineTo(u+r,v+r);c.moveTo(u-r,v+r);c.lineTo(u+r,v-r);
+      c.lineWidth=large?10:6;c.strokeStyle=ink.surface;c.stroke();
+      c.lineWidth=large?6:3;c.strokeStyle=ink.danger;c.stroke();
+    }
+    dot(hero,large?21:14,ink.surface);dot(hero,large?16:10,ink.text);dot(hero,large?8:5,'#217a83');
   }
   function discover(){
     if(!found&&near(E.map,1)){
@@ -274,7 +350,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     room.legendary?.reset(s?.mutations);
     room.director?.reset(s?.director);
     room.paths?.reset(s?.paths);room.living?.reset(s?.living);room.personality?.reset(s?.personality);
-    found=!!s?.found;mini.hidden=!found;poster.visible=!found&&!off;
+    route=null;found=!!s?.found||!!practice;mini.hidden=!found;poster.visible=!found&&!off;
     seen.clear();for(const id of s?.seen||[])seen.add(id);
     tripped=!!s?.tripped;note.visible=!tripped&&!off;
     held=outage=until=nextMap=nextHit=0;lastLine=-10;power(0);
@@ -304,5 +380,42 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
   restore(null);
   room.extras={save,restore,trip(seconds){outage=Math.max(outage,seconds);}};
   return {tick,warm,reset:()=>restore(null),disconnected,interrupt(){held=0;},
-    expand:()=>paint($('#floorplan canvas'),true),get hasMap(){return found;}};
+    expand,get hasMap(){return found;}};
 };
+
+// A bounded breadth-first search, run only on a destination tap while paused.
+// Align the search grid to the player's feet so the first step is walkable.
+function officeRoute(room,hero,x,z,grid){
+  const step=.45,r=OFFICE.body.heroRadius,b=room.plan.bounds;
+  const w=Math.ceil((b.x1-b.x0)/step)+2,h=Math.ceil((b.z1-b.z0)/step)+2;
+  if(w*h>40000||!Number.isFinite(x+z))return null;
+  if(!grid.queue){grid.queue=new Uint16Array(w*h);grid.prev=new Int32Array(w*h);}
+  const {queue,prev}=grid;
+  const ix=Math.ceil((hero.x-b.x0)/step),iz=Math.ceil((hero.z-b.z0)/step),start=iz*w+ix;
+  const X=i=>hero.x+(i%w-ix)*step,Z=i=>hero.z+(Math.floor(i/w)-iz)*step;
+  let head=0,tail=1,goal=-1,best=1.35;
+  prev.fill(-1);prev[start]=start;queue[0]=start;
+  const dirs=[1,-1,w,-w];
+  while(head<tail){
+    const i=queue[head++],u=X(i),v=Z(i),d=Math.hypot(x-u,z-v);
+    if(d<best){best=d;goal=i;if(d<step*.72)break;}
+    for(const dir of dirs){
+      const j=i+dir;
+      if(prev[j]!==-1||Math.abs(i%w-j%w)>1)continue;
+      const a=X(j),b=Z(j);
+      if(!room.free(a,b,r)){prev[j]=-2;continue;}
+      if(!room.free((u+a)/2,(v+b)/2,r))continue;
+      prev[j]=i;queue[tail++]=j;
+    }
+  }
+  if(goal===-1)return null;
+  const line=[];
+  let next=goal;
+  for(let i=goal;;i=prev[i]){
+    // Retain the actual corner, where entering and leaving directions differ.
+    if(i===goal||i===start||next-i!==i-prev[i])line.push({x:X(i),z:Z(i)});
+    if(i===start)break;
+    next=i;
+  }
+  return line.reverse();
+}

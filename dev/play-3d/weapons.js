@@ -59,7 +59,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     const before=b.hp;
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
     const held=b.hp<=0&&room.finale?.hold(b);
-    run.recordHit?.(before,b.hp);
+    run.recordHit?.(before,b.hp,kind);
     if(held)return;
     if (kind==='no' && b.hp>0 && !b.isBoss) {
       // Step along the collision map so even a capped shove respects walls.

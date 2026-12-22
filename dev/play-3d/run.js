@@ -11,9 +11,25 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   let elapsedOffset=0,slowUntil=0,nextBirthday=41;
   const random=room.rival?.random||Math.random;
   let dealt=0,taken=0;
-  function recordHit(before,after){
-    if(!room.rival?.result&&before>0&&Number.isFinite(before)&&Number.isFinite(after))
-      dealt+=Math.max(0,before-Math.max(0,after));
+  // Only keep totals, never a history of hits. The last slot covers floor
+  // hazards, instant clears and unclassified damage from older saves.
+  const sources=['coffee','joke','no','remote','cell','pod','casserole','phones','chair','replyAll','ooo','sticky','thermo','cooler','toner','office'];
+  const damage=new Float64Array(sources.length);
+  function recordHit(before,after,kind){
+    if(room.rival?.result||!(before>0)||!Number.isFinite(before)||!Number.isFinite(after))return;
+    const amount=Math.max(0,before-Math.max(0,after));
+    const index=sources.indexOf(kind);
+    damage[index<0?damage.length-1:index]+=amount;
+    dealt+=amount;
+  }
+  function breakdown(){
+    // Round the running sum so displayed weapon points always add to the total.
+    let sum=0;
+    return sources.map((id,i)=>{
+      const points=Math.round(sum+damage[i])-Math.round(sum);
+      sum+=damage[i];
+      return {id,points};
+    }).filter(row=>row.points).sort((a,b)=>b.points-a.points);
   }
   let age=start, seconds=0, paid=0, next=0, wave=0;
   let ledger=createLedger(start,hero);
@@ -220,13 +236,18 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   let year=-1,yearPaid=0,points=0;
   function save(out){
     Object.assign(out,{start,age,endAge,seconds,elapsed:elapsedOffset+seconds*rate,paid,
-      next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent,dealt,taken});
+      next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent,dealt,taken,damage:Array.from(damage)});
     ledger.save(out.ledger);doors.save(out.doors);out.swarms=swarms.save();
     if(room.extras)out.extras=room.extras.save();
     if (bosses) out.bosses=bosses.save();
   }
   function restore(s){
     dealt=Number.isFinite(s.dealt)&&s.dealt>0?s.dealt:0;
+    damage.fill(0);
+    if(Array.isArray(s.damage)&&s.damage.length===damage.length&&
+       s.damage.every(n=>Number.isFinite(n)&&n>=0)&&Math.abs(s.damage.reduce((a,b)=>a+b,0)-dealt)<1e-5)
+      damage.set(s.damage);
+    else damage[damage.length-1]=dealt;
     taken=Number.isFinite(s.taken)&&s.taken>0?s.taken:0;
     ({start,age,endAge,seconds,paid,next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent}=s);
     // Preserve scaled age even if the testing speed changes across a reload.
@@ -240,7 +261,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     const pack=Math.round(curve(I.packSizeByAge))+Math.floor((hero.level-1)*I.packPerLevel);
     for(let i=0;i<pack;i++)spawnBill(false,roll());
   }
-  return {save,restore,repopulate,router,recordHit,
+  return {save,restore,repopulate,router,recordHit,breakdown,
     recordHurt(hp){if(!room.rival?.result)taken+=hp;},
     get dealt(){return Math.round(dealt);},get taken(){return Math.round(taken);},
     attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, setSides(s){sides=s;}, get sides(){return sides;}, get start(){return start;}, get endAge(){return endAge;},
@@ -258,7 +279,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       router.reset();elapsedOffset=0;nextBirthday=41;hold=null;sides=null;if(bosses)bosses.reset();
       // Keep the rehearsal's opening wave consistent across retries.
       if(!room.rush&&!room.rival)start=40;
-      dealt=taken=0;
+      dealt=taken=0;damage.fill(0);
       age=start;ledger=createLedger(start,hero);seconds=paid=next=wave=slowUntil=points=yearPaid=0;year=-1;
       updateWave();
       doors=createDoorStories(room,crowd,hero,start,test,diag,router);

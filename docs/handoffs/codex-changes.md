@@ -1608,3 +1608,12 @@ Local branch `codex/front-desk` in `office-rivalries.nosync`, based on 491 at 81
 - Open `/dev/play-3d/?nostats=1&save=fresh&hero=grad-student&perks=1&v=492` for four offers. The rehearsal requires fresh and nostats and excludes soundchecks. It gives two Dark Roasts, Good Sleep and at least two rerolls. Evolve Cold Brew, choose Espresso and check Pause. Use Artie for three cards.
 - For the six-weapon pause and mutation test use `?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=492`. Confirm all six weapons are reachable on a phone.
 - Local Chrome desktop, tablet and phone layouts checked. No real iPhone Safari run yet. Check real-device keyboard, feedback sharing and audio interruption together with 491. Preview images live outside Git in Playtest 492.nosync.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+Local branch `codex/shift-report` in `office-rivalries.nosync` on top of d7325772. Includes unpublished 491 and 492. No new 3D assets or changes to 2D play. Keep the 2D homepage.
+
+- Launch `/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=493`. Accept the contract, tap the minimap and select a spot or reception. Play, then Pause > Try shop > Employer Match twice. Verify 92k remains. Reopening resets the 100k trial. This never touches the permanent balance.
+- End shift twice to print points by source. The final weapon name includes its pre-evolution damage. Instant clears, hazards and prior unclassified totals share Office & other. Feedback and Rivalries remain available.
+- Ordinary play still requires the lobby poster. The planner uses the hero collision check and reusable buffers allocated on first use. Only a fresh tap recomputes the route. No new render targets or audio files are needed.
+- Checked 38 suites, mobile Chrome WebGL recovery and desktop play. Physical Safari still needs a long run with interruptions. Local screenshots and an isolated audio sample are in Playtest 493.nosync outside Git.

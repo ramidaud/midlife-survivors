@@ -3581,3 +3581,10 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added read-only previews for three and four perk offers, explicit selection feedback and accurate skip healing.
 - Restyled department and mutation options, with a cue for weapons below the fold. Reorganized Pause.
 - Exercised fresh and continued shifts, boss practice, rerolls and Cold Brew in local Chrome. Physical Safari testing remains open.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+- Added a health bar and cleaned up the six weapon symbols. Recorded source totals with a fixed array, including restore and retry.
+- Added shop review, practice purchases, menu sounds and motion.
+- Added the office directory with mapped doors, room names, pickups, player, boss and selectable route.
+- Tested desktop and emulated phone layouts, regular and trial purchases, results, feedback, rivalry and simulated WebGL recovery. No physical iPhone test or live merge.

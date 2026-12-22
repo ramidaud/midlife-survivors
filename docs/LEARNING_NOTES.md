@@ -1262,3 +1262,7 @@ A 30-point attack against an enemy with 3 HP left only removes 3 HP. We add up t
 ## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
 
 A perk preview lets you compare two cards before spending your pick. The game reads the current ranks and calculates what would still be missing after each choice. Selecting a different card replaces the preview. Only confirming the selection changes the loadout, so a stray tap is easy to correct.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+A breadth-first search checks all nearby steps before moving on to more distant steps. The office planner asks the movement system which steps leave room for the player's body. It traces the path back from the destination and keeps the corners so the line stays clear of desks. The phone only does this work when the player chooses a destination.

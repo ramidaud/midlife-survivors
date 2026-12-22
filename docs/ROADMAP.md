@@ -939,3 +939,10 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Show perk ranks, effects and evolution hints. Carry the paper cards into departments and mutations.
 - [x] Organize Pause around the loadout, damage and Resume.
 - [ ] Check safe areas, scrolling and interrupted play in portrait and landscape on a physical iPhone.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+- [x] Bring the compact HUD, damage report and 401(k) shop into the Front Desk design.
+- [x] Add menu motion, paper and purchase sounds, plus a practice wallet.
+- [x] Align the maps with movement and trace routes on demand.
+- [ ] Test on a real iPhone in Safari. Check audio interruption, backgrounding and sustained six-weapon play with the map active.

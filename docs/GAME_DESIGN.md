@@ -1220,3 +1220,11 @@ From a six-weapon contract or the end of a shift, choose Rivalries. Each departm
 The 3D title pairs the employee with starting HP, weapon and trait. Continue takes priority for a saved shift. A separate New Shift action asks before replacement. Office Rivalries, the timeline and employee file open from the desk. Extras holds the longer reads.
 
 Department, perk and mutation choices use paper cards with ink lettering. Perks show their type, rank where applicable, effect and a preview of the closest relevant evolution. Confirm, Equip or Evolve commits the choice. Skip shows only the HP it can restore. Pause groups weapons and passives above expandable details and keeps Resume within reach.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+The 3D HUD keeps health, level, weapon symbols and total damage together. Clocking out prints a breakdown of HP removed, grouped by weapon and labeled with its final form. The triggering weapon gets combo bonus damage. Office & other covers environmental damage, instant clears and totals from saves that predate source tracking.
+
+Review a permanent upgrade to see the next rank and remaining balance. The second tap confirms the current price. In six-weapon practice, Pause offers a separate 100k trial wallet. It resets each time the practice shop opens and never awards stats. Short paper, selection, till and stamp cues share the game mute. Menu sheets honor reduced motion.
+
+Pick up the map at reception in normal play. Sound checks start with it. The minimap and full directory both face the direction of movement on screen. Tap the floor or choose a pickup or reception while paused to plot a gold line. Reopen and tap to change course. The line is a snapshot, with no automatic steering or live recalculation.
