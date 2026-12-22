@@ -1599,3 +1599,12 @@ Local branch `codex/office-rivalries` in `office-rivalries.nosync` from origin/m
 - Damage follows actual HP changes in the weapon and floor strike paths, plus instant clears. Saved shifts lacking these totals start counting at zero on resume. The regular score is unchanged.
 - Feedback lets a player share a note with visible context or copy it into Discord. No automatic submissions, database migration or trailer feedback rows. The note clears on a new result. Verify iOS keyboard and native share handling on device.
 - Local Playtest 491.nosync contains the Accounting result, Noir and landscape views, and Office Band endings.m4a. The isolated sampler triggers IT clear, HR record, Accounting double trap and Executive flawless in sequence. 37 suites passed. Mobile Chrome emulation recovered from WebGL loss. Real iPhone Safari remains open.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+Local branch `codex/front-desk` in `office-rivalries.nosync`, based on 491 at 81d6abb6. Both builds are unpublished. Keep the 2D homepage. No changes to career rules or 3D assets. The perk badges reuse two existing icon sheets.
+
+- Open `/dev/play-3d/?nostats=1&intro=0&v=492` for the title. Compare starting HP, try Timeline, then save a shift. Check Continue after a visit to Office Rivalries.
+- Open `/dev/play-3d/?nostats=1&save=fresh&hero=grad-student&perks=1&v=492` for four offers. The rehearsal requires fresh and nostats and excludes soundchecks. It gives two Dark Roasts, Good Sleep and at least two rerolls. Evolve Cold Brew, choose Espresso and check Pause. Use Artie for three cards.
+- For the six-weapon pause and mutation test use `?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=492`. Confirm all six weapons are reachable on a phone.
+- Local Chrome desktop, tablet and phone layouts checked. No real iPhone Safari run yet. Check real-device keyboard, feedback sharing and audio interruption together with 491. Preview images live outside Git in Playtest 492.nosync.

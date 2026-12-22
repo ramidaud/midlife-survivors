@@ -1258,3 +1258,7 @@ Two scripts briefly returned HTTP 503 during the 489 launch check. Retrying mode
 ## Dec 22, 2026 · Damage and overkill (Codex)
 
 A 30-point attack against an enemy with 3 HP left only removes 3 HP. We add up those real losses and round once for display. The last boss phase protects a final point of health, so repeated hits during the wind-up cannot keep scoring it. Healing later does not erase the damage a player took.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+A perk preview lets you compare two cards before spending your pick. The game reads the current ranks and calculates what would still be missing after each choice. Selecting a different card replaces the preview. Only confirming the selection changes the loadout, so a stray tap is easy to correct.

@@ -67,7 +67,7 @@ function crowdOutline(root,crowd,renderer) {
   return outline;
 }
 
-function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
+function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
                          extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),age=$('#age'),clock=$('#clock'),
@@ -161,6 +161,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     const owned=weapons.filter(([k])=>k==='coffee'||hero[k]);
     const active=owned.map(args=>slot(...args)).join('');
     const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');
+    const kitNames=owned.map(([k,name])=>deck?.evolved(k)||name).join(' · ');
     $('.slots').innerHTML=soundcheck?owned.map(args=>slot(...args,true)).join(''):active;
     room.furniture?.labels();
     const recipes=owned.map(([k,name,path])=>{
@@ -177,6 +178,8 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
         (special?'<br><b>'+special[0]+'</b> · '+special[1]:'')+'</span></li>';
     }).join('');
     $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'')+
+      '<details><summary>Loadout · '+owned.length+(owned.length===1?' weapon':' weapons')+'</summary><ul><li>'+kitNames+'</li>'+
+      passives.map(c=>'<li><span><b>'+c.name+'</b> · '+c.text+'</span></li>').join('')+'</ul></details>'+
       (choices?'<details><summary>Legendary mutations</summary><ul>'+choices+'</ul></details>':'')+
       (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'')+
       (room.chaos?'<details><summary>Weapon fusions</summary><ul>'+room.chaos.recipes().map(f=>
@@ -196,7 +199,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   const pad={x:0,y:0};
   const info={
     shift:['The Office','The 9-to-5er · Ages 40 to {age}\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
-    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself. Step on a lit pedal to fire a machine. Let the lights refill, then step back on. Bump a copier to overload it. Pair two matching evolutions to fire a bonus attack. Pause for recipes.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
+    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself. Step on a lit pedal to fire a machine. Let the lights refill, then step back on. Bump a copier to overload it. Pair two matching evolutions to fire a bonus attack. Pause for recipes.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then confirm. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
   };
   function shop(focus){
     const m=career.latest(),list=$('#benefits');
@@ -349,6 +352,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       const focus=state==='levelup'?cards[0]:state==='shop'?layer.querySelector('[data-shop]'):layer.querySelector('.primary');
       layer.scrollTop=0;
       focus?.focus({preventScroll:true});
+      if(next==='pause')$('#pause .sheet').scrollTop=0;
     }
   }
   $('#save-quit').hidden=!saves.enabled;
@@ -357,7 +361,8 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   const practice=head=>'?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&kit=afterdark&set=auto&wing='+head.id+'&noir='+(prefs.noir?1:0)+'&v='+GAME_VERSION.build;
   function pause(){
     if(state!=='run'||preview)return;
-    $('#pause h2').textContent='Paused · Permanent upgrades '+(hero.benefits?'ON':'OFF');
+    $('#pause h2').textContent='Shift paused';
+    $('#ranks').hidden=!hero.benefits;
     $('#ranks').textContent=benefitList(career.latest());
     const detail=$('#path-detail'),path=room.paths;
     detail.hidden=!path?.current;
@@ -387,6 +392,12 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     if(saved?.promoting){promoting=true;promote(deck);}
     else if(saved?.gift)gift(saved.gift,deck,saved.revealed===true);
     else if(!saved)loot.start(params);
+    // Explicit standalone perk rehearsal. Never inject a card into a
+    // career, Rivalry, or an in-progress saved choice.
+    if(!saved&&perkPreview){
+      hero.rerolls=Math.max(2,hero.rerolls||0);
+      promoting=true;promote(deck);return;
+    }
     if(rival){
       if(rematch)room.living.start(0);
       else contract();
@@ -534,10 +545,35 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       .then(()=>{window.msCount?.('3d/share-sent');done('Link copied. Paste it anywhere.');})
       .catch(()=>done('Copy this link: '+url));
   }
+  // The two transparent inventory atlases are shared with the original game.
+  // Only the promotion sheet loads them. 3D-only items use their HUD glyph.
+  const perkTiles=[
+    'unlockRemote universalRemote unlockSheet moreColumns unlockPodcast playbackSpeed evoSmartTv evoPivotTable evoBingeMode extraShot darkRoast longPour unlockJoke louderGroan unlockNo firmBoundaries comfyShoes goodSleep - readingGlasses - - evoColdBrew evoPunStorm evoBoundaries'.split(' '),
+    'unlockCasserole secondHelping evoPotluck unlockPhones activeNoise evoDnd unlockChair wd40 evoSwivel unlockReplyAll ccEveryone evoMemo unlockOoo extendedLeave evoSabbatical unlockSticky bulkPack evoPostItWall unlockThermo crankAc evoPolarVortex multivitamin mealPrep cardigan lumbar fitnessTracker bifocals'.split(' ')
+  ];
+  function perkBadge(offer){
+    const badge=document.createElement('span');
+    badge.className='perk-badge';badge.setAttribute('aria-hidden','true');
+    const tile=offer.id||({'Dark Roast':'darkRoast','Long Pour':'longPour','Reading Glasses':'readingGlasses',
+      'Desk Salad':'multivitamin','Signing Bonus':'unlockSheet'})[offer.title];
+    const sheet=perkTiles.findIndex(ids=>ids.includes(tile));
+    if(sheet>=0){
+      const cell=perkTiles[sheet].indexOf(tile);
+      const art=document.createElement('i');
+      art.className=sheet?'loadout':'starter';
+      art.style.backgroundPosition=(cell%8*100/7)+'% '+Math.floor(cell/8)*25+'%';
+      badge.append(art);
+    }else{
+      const path=passiveIcons[offer.key]||weapons.find(([id])=>id===offer.key)?.[2];
+      if(path)badge.innerHTML=icon(path);
+    }
+    return badge;
+  }
   function promote(d,swap=false){
     deck=d;chosen=-1;pick.disabled=true;
     for(const card of cards){
-      card.querySelector('svg')?.remove();
+      card.querySelector('.perk-badge')?.remove();
+      card.querySelector('.perk-type')?.remove();
       card.classList.remove('sel');card.setAttribute('aria-pressed',false);
     }
     // Office Hours (Dec 16): the Grad Student sees four cards, everyone else three.
@@ -546,15 +582,24 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     $('#cards').classList.toggle('four',shown.length>3);
     deck.deal(shown,swap);
     reroll.hidden=!hero.rerolls;
-    reroll.textContent='REROLL · '+hero.rerolls;
+    reroll.textContent='Reroll · '+hero.rerolls;
     reroll.setAttribute('aria-label','Reroll. Sleep on it. '+hero.rerolls+' left.');
     for(const card of cards){
       if(card.hidden)continue;
-      const track=deck.iconAt(shown.indexOf(card));
-      const path=passiveIcons[track]||weapons.find(([id])=>id===track)?.[2];
-      if(path)card.insertAdjacentHTML('afterbegin',icon(path));
+      const i=shown.indexOf(card),offer=deck.previewAt(i);
+      const tag=document.createElement('span');
+      tag.className='perk-type';tag.textContent=offer.type+offer.rank;
+      card.querySelector('small').textContent=offer.text;
+      card.prepend(perkBadge(offer),tag);
+      card.dataset.kind=offer.type;
+      card.setAttribute('aria-keyshortcuts',String(i+1));
     }
-    $('#levelup .kicker').textContent='PROMOTION · LEVEL '+hero.level;
+    const healing=Math.max(0,Math.min(2,hero.maxHp-hero.hp));
+    skip.textContent=healing?'Skip · +'+healing+' HP':'Skip';
+    pick.textContent='Confirm';
+    $('#cards').scrollTop=0;
+    $('#perk-preview').textContent='Select a perk to preview it.';
+    $('#levelup .kicker').textContent=perkPreview&&hero.level===1?'PERK PREVIEW':'PROMOTION · LEVEL '+hero.level;
     armedAt=performance.now()+450;
     $('#levelup').classList.remove('armed');
     setTimeout(()=>$('#levelup').classList.add('armed'),450);
@@ -565,6 +610,15 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     promoting=false;camera.zoom=1;look.project();aim(10);slots();show('run');saves.choice();
   }
   let selections;
+  const forkList=$('#fork-list'),forkLabel=$('#mutations .kicker');
+  function mutationScrollCue(){
+    if(state!=='mutations')return;
+    const more=forkList.scrollHeight-forkList.clientHeight-forkList.scrollTop>2;
+    const label=more?'↓ Scroll for more weapons':'RESEARCH & DEVELOPMENT';
+    if(forkLabel.textContent!==label)forkLabel.textContent=label;
+  }
+  forkList.addEventListener('scroll',mutationScrollCue,{passive:true});
+  if(window.ResizeObserver)new ResizeObserver(mutationScrollCue).observe(forkList);
   function contract(){
     const h=room.living.pending,quote=n=>run.ledger.quote(n,run.age);
     $('#contractpick .kicker').textContent=h.dept+' · Optional assignment';
@@ -619,11 +673,11 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   }
   function department(){
     const path=room.paths,promoted=path.current;
-    $('#pathpick .kicker').textContent=promoted?promoted.name+' · Promotion':soundcheck?'Six weapons · Rehearsal':'Human resources · Shift assignment';
+    $('#pathpick .kicker').textContent=promoted?promoted.name+' · Promotion':soundcheck?'Six weapons':'New assignment';
     $('#path-heading').textContent=promoted?'Pick your perk':'Choose a department';
     $('#path-hint').textContent=promoted?
       (saves.enabled?'Choose one for this shift. Bank a rank at clock-out to charge faster next time.':'Choose one for this shift. Practice leaves your career untouched.'):
-      'Trigger your ability '+path.target+' times to earn a promotion.';
+      'Your ability fires automatically. Trigger it '+path.target+' times for a promotion.';
     $('#departments').innerHTML=path.offers().map((o,i)=>
       '<button type="button" class="'+(i?'':'primary')+'" style="--ink:'+o.ink+'" data-path="'+i+'">'+
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+o.icon+'"/></svg>'+
@@ -643,7 +697,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     }).join('');
     show('mutations');
     $('#fork-list button')?.focus({preventScroll:true});
-    $('#fork-list').scrollTop=0;
+    forkList.scrollTop=0;mutationScrollCue();
   }
   function closeFeedback(){
     show('results');
@@ -775,6 +829,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     } else if(cards.includes(b)){
       chosen=cards.indexOf(b);
       cards.forEach((c,i)=>{c.classList.toggle('sel',i===chosen);c.setAttribute('aria-pressed',i===chosen);});
+      const offer=deck.previewAt(chosen);
+      $('#perk-preview').textContent=offer.hint||offer.title+' · '+offer.type;
+      pick.textContent=offer.type==='Evolution'?'Evolve':offer.type==='New weapon'?'Equip':'Confirm';
       pick.disabled=false;
       if(!e.detail)pick.focus();
     } else if(b===pick&&chosen>=0){

@@ -3574,3 +3574,10 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added Office Band endings, live and saved damage totals, and an optional note for the player to share or copy.
 - Passed 37 Node suites. Checked desktop, tablet and phone-sized Chrome, all four bosses, a full Accounting fight, rematch, expiration, fresh runs, Noir, reduced motion, forced graphics loss and feedback fallbacks.
 - Local preview only. Physical Safari and two-device sharing need verification after release.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+- Reframed the employee portrait, simplified title navigation and moved the timeline into a preview sheet.
+- Added read-only previews for three and four perk offers, explicit selection feedback and accurate skip healing.
+- Restyled department and mutation options, with a cue for weapons below the fold. Reorganized Pause.
+- Exercised fresh and continued shifts, boss practice, rerolls and Cold Brew in local Chrome. Physical Safari testing remains open.

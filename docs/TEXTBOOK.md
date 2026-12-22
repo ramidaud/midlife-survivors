@@ -3197,3 +3197,11 @@ The damage counter compares HP before and after the hit. This makes a heavy atta
 | Last Call protection | 1 | 1 | 0 |
 
 A rematch restores the department layout and wave schedule from its starting seed. Saving the best clear needs just the time, damage and HP lost. There is no video buffer or server leaderboard.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+| Action | What happens |
+| --- | --- |
+| Tap a perk | Preview its effect and evolution requirements. |
+| Tap another | Compare without spending the pick. |
+| Confirm, Equip or Evolve | Apply the selected perk. |

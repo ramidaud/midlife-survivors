@@ -673,7 +673,7 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
  .fork-row button b{font-size:14px}
 }
 @media(max-height:500px){
- #mutations :is(.kicker,#fork-hint){display:none}
+ #mutations #fork-hint{display:none}
  #mutations .sheet{padding:7px;gap:4px}
 }
 

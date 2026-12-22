@@ -932,3 +932,10 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Play short Office Band endings using the current samples.
 - [x] Add damage points, HP lost and optional exit feedback to every run.
 - [ ] Check challenge links between two iPhones after publication, including native sharing, keyboard dismissal and interrupted audio in Safari.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+- [x] Give the 3D employee picker, saved shift and Office Rivalries room on the start screen.
+- [x] Show perk ranks, effects and evolution hints. Carry the paper cards into departments and mutations.
+- [x] Organize Pause around the loadout, damage and Resume.
+- [ ] Check safe areas, scrolling and interrupted play in portrait and landscape on a physical iPhone.

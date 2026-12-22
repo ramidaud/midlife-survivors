@@ -1214,3 +1214,9 @@ From a six-weapon contract or the end of a shift, choose Rivalries. Each departm
 - Stop timing at the kill. Rematch skips the briefing and restarts in place. Faster wins replace the local department record, which includes damage dealt and HP lost. Challenge links carry the department, optional time to beat and Noir preference.
 - Each boss gets an Office Band ending built from its reply. Flawless takes priority over Double Trap, then an improved time, then an ordinary clear. No coda for a loss.
 - All shifts show damage beside the XP meter, on pause and at results. Count actual enemy HP removed, including machinery, without increasing score. Feedback opens a note with the visible build and run summary. Players choose a recipient or copy it. The game never uploads or stores the note.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+The 3D title pairs the employee with starting HP, weapon and trait. Continue takes priority for a saved shift. A separate New Shift action asks before replacement. Office Rivalries, the timeline and employee file open from the desk. Extras holds the longer reads.
+
+Department, perk and mutation choices use paper cards with ink lettering. Perks show their type, rank where applicable, effect and a preview of the closest relevant evolution. Confirm, Equip or Evolve commits the choice. Skip shows only the HP it can restore. Pause groups weapons and passives above expandable details and keeps Resume within reach.

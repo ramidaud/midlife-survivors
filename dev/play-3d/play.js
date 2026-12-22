@@ -15,6 +15,13 @@ function officeLoadError(what){
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
     ['office','field','support','combos','drill','chaos','overtime','paths','living','personality'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+  // Practice a real evolution without reading or writing the player's career.
+  const perkPreview=!soundcheck&&params.get('nostats')==='1'&&params.get('save')==='fresh'&&params.get('perks')==='1';
+  if(perkPreview){
+    params.set('give','darkRoast:2,goodSleep');
+    params.set('title','0');
+    params.set('gift','0');
+  }
   const showcase=soundcheck&&params.get('finales')==='1';
   const comboTest=soundcheck==='combos'&&!showcase;
   const drill=soundcheck==='drill'&&!showcase;
@@ -1166,7 +1173,7 @@ function officeLoadError(what){
   if(studio==='bullpen')bosses.bullpen?.preload();
   await title.load(quality); // Nearby coworkers stream on approach in extras.tick.
   T.Cache.clear();T.Cache.enabled=false;
-  ui=createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,
+  ui=createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
     extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9

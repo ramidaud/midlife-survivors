@@ -65,18 +65,23 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
     else loadDouble();
   });
   const portraits=params.get('portrait')!=='0';
-  let portrait,focus=0,entry=0,gap=0;
+  let portrait,focus=0,entry=0,gap=0,portraitX=.5;
   let switching=0,posed=false,space=.33,center=.5,ready=true,picking=Promise.resolve(true);
   function measure(){
     if(!app.classList.contains('on'))return;
-    const top=app.querySelector('#brand'),picker=app.querySelector('#picker');
-    if(innerHeight<500){gap=0;center=.5;space=.47;return;}
-    const a=top.offsetTop+top.offsetHeight,b=picker.offsetTop;
-    gap=(b-a)/innerHeight;
+    // Fit the portrait to the space above the employee selector. In wide
+    // layouts the desk controls and the live character sit side by side.
+    const picker=app.querySelector('#picker'),brand=app.querySelector('#brand');
+    portraitX=picker.offsetLeft/innerWidth;
+    const a=portraitX>.55?app.querySelector('#top').offsetHeight:brand.offsetTop+brand.offsetHeight;
+    const b=picker.offsetTop;
+    gap=Math.max(0,(b-a)/innerHeight);
     center=(a+b)/2/innerHeight;
     space=Math.max(.2,(b-a-18)/innerHeight);
   }
   addEventListener('resize',measure);
+  const framingObserver=new ResizeObserver(measure);
+  for(const el of app.querySelectorAll('#picker,#brand,#bottom,#top'))framingObserver.observe(el);
   // Zoom Out proof. Only the forced URL loads the shot or waits for v07.
   let proof;
   // Desk film uses the normal loop underneath a skippable, inline layer.
@@ -133,7 +138,7 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
     app.classList.toggle('loading',mode==='intro'||mode==='back');
     app.classList.toggle('stamping',mode==='punch');
     app.classList.remove('reveal','punching');
-    app.querySelector('#punch').focus({preventScroll:true});
+    app.querySelector('#continue:enabled, #punch').focus({preventScroll:true});
   }
   async function replay(id){ // Floor 40 rotation
     menu.reset();
@@ -214,7 +219,7 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
     get current(){return heroes.pick;},
     cheer(){if(!set.stand.visible&&!cheer){rig.play('Level-up');cheer=rig.duration;}},
     hit(x,y){
-      if(focus>.5)return Math.abs(x-innerWidth/2)<gap*innerHeight*.48&&Math.abs(y-innerHeight*center)<gap*innerHeight*.5;
+      if(focus>.5)return Math.abs(x-innerWidth*portraitX)<gap*innerHeight*.38&&Math.abs(y-innerHeight*center)<gap*innerHeight*.5;
       v.set(start.x,.95,start.z).project(camera);
       return Math.abs(x-(1+v.x)*innerWidth/2)<innerHeight*.115&&Math.abs(y-(1-v.y)*innerHeight/2)<innerHeight*.18;
     }
@@ -442,7 +447,7 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
   function drawPortrait(){
     if(!focus||!rig.root.visible||!mode||D.blank)return false;
     if(!portrait)portrait=titlePortrait(room,start);
-    portrait(camera,rig.root,focus,center,gap,outgoing);
+    portrait(camera,rig.root,focus,center,gap,outgoing,portraitX);
     return true;
   }
   return {open,load,animate,leave,menu,drawPortrait,get intro(){return mode==='intro';},get active(){return !!mode;}};
@@ -466,18 +471,18 @@ function titlePortrait(room,start){
     lamp.position.set(x,y,z);stage.add(lamp);
   }
   const screen=new T.Camera(),plane=new T.PlaneGeometry(2,2);
-  const uniforms={office:{value:plate.texture},focus:{value:0},frame:{value:new T.Vector3()}};
+  const uniforms={office:{value:plate.texture},focus:{value:0},frame:{value:new T.Vector3()},anchor:{value:.5}};
   function layer(fragmentShader,transparent=false){
     const mesh=new T.Mesh(plane,new T.ShaderMaterial({
       uniforms,transparent,depthTest:false,depthWrite:false,
       vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader:'varying vec2 v;uniform sampler2D office;uniform float focus;uniform vec3 frame;'+fragmentShader
+      fragmentShader:'varying vec2 v;uniform sampler2D office;uniform float focus;uniform vec3 frame;uniform float anchor;'+fragmentShader
     }));
     mesh.frustumCulled=false;return mesh;
   }
   const background=layer(`
     void main(){
-      vec2 d=(v-vec2(.5,frame.x))*vec2(frame.y,1.)/frame.z;
+      vec2 d=(v-vec2(anchor,frame.x))*vec2(frame.y,1.)/frame.z;
       vec3 c=vec3(0.);
       for(int i=0;i<16;i++){
         float a=float(i)*2.4;
@@ -491,24 +496,25 @@ function titlePortrait(room,start){
   const fade=layer(`
     void main(){
       float y=(frame.x-v.y)/frame.z;
-      float wing=smoothstep(.23,.51,abs(v.x-.5));
+      float wing=smoothstep(.23,.51,abs(v.x-anchor));
       gl_FragColor=vec4(.054,.069,.146,focus*max(wing*.85,smoothstep(.28,.96,y)));
     }`,true);
   const point=new T.Vector3();
-  return function draw(camera,root,focus,center,gap,outgoing){
+  return function draw(camera,root,focus,center,gap,outgoing,anchor){
+    uniforms.anchor.value=anchor;
     const {width,height}=r.domElement;
     plate.setSize(Math.ceil(width/3),Math.ceil(height/3));
     uniforms.focus.value=focus;
     uniforms.frame.value.set(1-center,width/height,gap);
     lens.copy(camera);
     // Enlarge around chest height, keeping the eyes clear of the news ribbon.
-    point.set(start.x,1.406,start.z);
-    const scale=gap*2*camera.position.distanceTo(point)*Math.tan(camera.fov*Math.PI/360)/.78;
+    point.set(start.x,1.22,start.z);
+    const scale=gap*2*camera.position.distanceTo(point)*Math.tan(camera.fov*Math.PI/360)/1.22;
     point.project(camera);
     const zoom=T.MathUtils.lerp(1,scale,focus);
     const m=lens.projectionMatrix.elements;
     m[0]*=zoom;m[5]*=zoom;
-    m[8]+=focus*point.x*scale;
+    m[8]+=focus*(point.x*scale-(2*anchor-1));
     m[9]+=focus*(point.y*scale-(1-2*center));
     lens.projectionMatrixInverse.copy(lens.projectionMatrix).invert();
     const clear=r.autoClear;

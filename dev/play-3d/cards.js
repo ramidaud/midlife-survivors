@@ -318,5 +318,31 @@ window.createDeck=function(hero,params,meta) {
     }
     return {levels,passives:passives.filter(c=>ranks[c.id])};
   }
-  return {loadout,maxed,evolved,recipe,listen(fn){onUpgrade=fn;},iconAt:i=>track(picks[i]),bonusChoices,redeem:choose,save,restore,validRanks,clearPicks(){picks.length=0;},deal,give,pick:i=>choose(picks[i])};
+  // Describe a possible choice without applying it, rolling a new hand or
+  // touching the save. Unlocks do not count as the two weapon upgrades.
+  function previewAt(i){
+    const c=picks[i];
+    if(!c)return null;
+    const key=track(c),passive=passives.includes(c),unlock=isUnlock(c);
+    const type=c.evolution?'Evolution':!c.id?'Bonus':unlock?'New weapon':passive?'Passive':'Upgrade';
+    const rank=c.max>1?' · '+(ranks[c.id]+1)+'/'+c.max:'';
+    const result={key,id:c.id,title:c.name,text:c.text,type,rank,hint:''};
+    if(c.evolution)result.hint='Evolves '+(weapons[key]?.name||'Coffee Splash')+' this shift.';
+    else if(c.id){
+      const links=[];
+      for(const [weapon,evo] of evos){
+        if(evolved(weapon))continue;
+        if(passive?evo.passive!==c.id||(weapon!=='coffee'&&!s[weapon]):weapon!==key)continue;
+        const need=Math.max(0,2-evo.count()-(passive||unlock?0:1));
+        const missing=[];
+        if(need)missing.push(need+' upgrade'+(need===1?'':'s'));
+        if(!passive&&!ranks[evo.passive])missing.push(passives.find(p=>p.id===evo.passive).name);
+        links.push({name:evo.name,missing});
+      }
+      const next=links.sort((a,b)=>a.missing.length-b.missing.length)[0];
+      if(next)result.hint=next.name+' · '+(next.missing.length?'Still needs '+next.missing.join(' + '):'Ready to evolve');
+    }
+    return result;
+  }
+  return {loadout,maxed,evolved,recipe,previewAt,listen(fn){onUpgrade=fn;},iconAt:i=>track(picks[i]),bonusChoices,redeem:choose,save,restore,validRanks,clearPicks(){picks.length=0;},deal,give,pick:i=>choose(picks[i])};
 };
