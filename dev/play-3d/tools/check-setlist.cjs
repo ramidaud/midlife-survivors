@@ -213,6 +213,23 @@ async function advance(seconds){
   const stopped=mutes;await advance(1.4);
   assert.equal(mutes,stopped,'warnings interrupt the solo');
   living.hazards.length=0;
+  const patterns=new Set();
+  for(let index=0;index<4;index++){
+    notes.length=0;
+    living.clock=2;
+    const call={at:2};
+    living.fight={index,call,b:{hp:100},max:100};
+    await advance(.26);assert.equal(phone.duel,'call');
+    await advance(.42);assert.equal(phone.duel,null);
+    if(index===0||index===2)assert.equal(notes.length,3);
+    patterns.add(notes.join('/'));
+    living.clock=call.answer=3.25;
+    const previous=mutes;await advance(.34);assert.equal(phone.duel,'reply');
+    await advance(1.1);assert.ok(mutes>=previous+5);
+    const once=mutes;await advance(.55);assert.equal(mutes,once);
+  }
+  assert.equal(patterns.size,3); // two different chime calls and two non-chime instruments
+  living.fight=null;
   document.hidden=true;notes.length=0;specials.current={key:'coffee',finish:{first:69,last:76}};await advance(1);
   assert.deepEqual(notes,[],'no reveal in background');
   console.log('Six Office Band responses and silent background passed.');

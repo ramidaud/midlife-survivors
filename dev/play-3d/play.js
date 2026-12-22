@@ -132,7 +132,7 @@ function officeLoadError(what){
   look.setTilt(prefs.tilt);look.setNoir(prefs.noir);
   const {scene,camera,renderer,bounds}=room;
   const tickCoworkers=window.officeCast?.install(scene,room);
-  const loader=officeLoader(new T.GLTFLoader());
+  const loader=officeLoader(new T.GLTFLoader(),quality==='phone'||navigator.maxTouchPoints?3:Infinity);
   const crowdModels=new Map(), villainKinds=villainKinds3D(params);
   // Keep the original paper cast available for comparisons and the old villain palette.
   const billModel=params.get('bill')==='classic'||params.has('villains')&&params.get('villains')!=='all'
@@ -659,7 +659,7 @@ function officeLoadError(what){
     if(!soundcheck||personalityTest)room.personality=effects.personality=createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo:personalityTest});
     if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
-  if(room.legendary)room.specials=effects.specials=createOfficeSpecials({room,hero,bills,run,effects,demo:personalityTest});
+  if(room.legendary)room.specials=effects.specials=createOfficeSpecials({room,hero,bills,run,effects,getDeck:()=>deck,demo:personalityTest});
   if(room.personality)room.finale=effects.finale=createOfficeFinale({room,hero,prefs,crowd,power});
   if(room.personality)room.fallout=effects.fallout=createOfficeFallout({room,hero,run,prefs,power});
   room.furniture=createFloorDamage({room,hero,bills,crowd,effects,loader,prefs,run,floorTest,power,
@@ -1236,7 +1236,10 @@ function officeLoadError(what){
   function refocus(){
     last=since=performance.now();frames=work=dropFrom=dropFrames=0;
     keys.clear();release();
-    if(!document.hidden&&!lost){resize();ui.invalidate();}
+    if(!document.hidden&&!lost){
+      resize();ui.invalidate();
+      if(effects.ac&&!effects.muted)wakeAudio();
+    }
   }
   document.addEventListener('visibilitychange',refocus);
   addEventListener('pageshow',e=>{if(e.persisted)refocus();});
@@ -1267,7 +1270,7 @@ function officeLoadError(what){
     ui.quality('phone').then(()=>run.router.story('PHONE QUALITY','Switched for smoother play. Settings can change it back.',run.seconds));
   }
   function loop(now) {
-    if(lost){last=now;requestAnimationFrame(loop);return;}
+    if(lost||document.hidden){last=now;requestAnimationFrame(loop);return;}
     const ms=Math.max(0,now-last);last=now;
     if(window.PLAY?.rehearsal?.studio){
       window.PLAY.rehearsal.studio(Math.min(.05,ms/1000));requestAnimationFrame(loop);return;
@@ -1340,7 +1343,7 @@ function officeLoadError(what){
   renderer.domElement.addEventListener('webglcontextrestored',()=>{
     resize();look.setTilt(false);
     lost=false;refocus();recovery.hidden=true;
-    draw();
+    if(!document.hidden)draw();
   });
   const rehearsal=lab?.start({rig,renderer,camera,room,scene,hero,bills,gems,loot,drop,run,ui,mix});
   window.PLAY={cart,interns,lounge,career,rehearsal,extras,rig,useHero,style,get deck(){return deck;},bosses,music,effects,errands,bits,loot,power,get contextLosses(){return contextLosses;},diagnoseTitle:ui.diagnoseTitle,testAge:run.testAge,get age(){return run.age;},get seconds(){return run.seconds;},get sides(){return run.sides;},get run(){return run;},room,hero,aim,renderer,scene,camera,crowd,D,resize,get bills(){return bills.length;},quality:()=>quality};

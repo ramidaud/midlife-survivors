@@ -915,3 +915,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Trade short bass and muted brass solos with the player on the Office Band clock.
 - [x] Put the top weapon, best chain, closest dodge and property damage on the pay stub.
 - [ ] Check the bass line through iPhone speakers, then try a long rush with app switching in mobile Safari.
+
+## Hostile Takeover | Build 490, Dec 21, 2026 (Codex)
+
+- [x] Fire a short loadout-based counterattack after a perfect dodge.
+- [x] Let department moves set off office machinery and charged spills.
+- [x] Give all four departments musical calls and earned Office Band replies.
+- [x] Retry missing scripts in order, limit concurrent mobile model loads, and recover graphics and audio after interruptions.
+- [ ] Test cold startup over cellular, sustained play, the Executive bass line and Safari app switching on a physical iPhone.

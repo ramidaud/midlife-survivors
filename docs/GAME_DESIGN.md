@@ -1197,3 +1197,11 @@ A department attack or story charge that actually hits staff or dents furniture 
 Office Band answers a perfect dodge with muted brass. A local chain of ×4 or more can earn an upright bass response every 3.6 seconds. The next available eighth note starts a short phrase. Warnings and spoken lines take priority. Only one phrase can wait, and it expires. No new samples.
 
 The pay stub ranks weapons by credited finishes plus directly broken props. The property total also includes incidental and boss damage to furniture, breakables, racks and panels. Count actual breaks, not dents, debris or decorative effects. The best chain uses the existing ×20 combo cap. Closest dodge estimates time left from the last frame inside the mark. Save these totals, leaving steering targets, openings and solos behind.
+
+## Hostile Takeover | 3D office, Dec 21, 2026 (Codex)
+
+A perfect dodge starts a single automatic volley at the echo. Each equipped weapon gets one turn, up to six. Fire the first after 55 ms and space the others at least 142 ms apart. Recheck cover and targets on every shot. Alternate between the crowd and a visible exposed department head when possible. Respect guards and Last Call. Counters cannot trigger other specials. Travel and restores clear the volley.
+
+A boss attack can hit a foot switch or the machinery beside it. Use the same cooldown and effects as a player activation. A charged pool discharges once per charge into up to four nearby enemies. One machine or discharge per attack, even if stamps overlap. Both open the attacker's guard and contribute to local chains. The boss card names the backfire.
+
+The four department heads issue distinct Office Band calls during their wind-ups. A perfect dodge or exposed guard earns one brass response per call. Played on the existing clock, individual notes yield to incoming hazards and speech. Reuse the existing office and Workshop models and keep no more than three counter streaks in flight.

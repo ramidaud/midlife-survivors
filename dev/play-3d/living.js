@@ -47,6 +47,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   function expose(actor,move){
     if(move.exposed||move.last||actor.unbeatable)return;
     move.exposed=true;
+    if(move.call)move.call.answer=clock;
     opening={actor,born:actor.born,head:actor===fight?.b?fight:null,until:clock+1.35};
     if(!opening.head&&!room.finale?.escape)note('Guard down · +25%',1.35);
   }
@@ -291,13 +292,14 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   }
   // One hit list per attack, including when rails cross or a dash spans
   // several frames. Keep party escorts, other bosses and covered Bills safe.
-  function marked(h,x,z){
+  function marked(h,x,z,radius=0){
     const u=x-h.x,v=z-h.z;
     if(h.round){
       const r=u*u+v*v;
-      return r<h.w*h.w&&r>=h.inner*h.inner;
+      return r<(h.w+radius)**2&&r>=Math.max(0,h.inner-radius)**2;
     }
-    return Math.abs(u*h.c+v*h.s)<h.w/2&&Math.abs(v*h.c-u*h.s)<h.d/2;
+    const across=Math.abs(u*h.c+v*h.s)-h.w/2,along=Math.abs(v*h.c-u*h.s)-h.d/2;
+    return radius?Math.max(0,across)**2+Math.max(0,along)**2<radius*radius:across<0&&along<0;
   }
   function backfire(actor,h,move,kind){
     if(!world?.active?.())return;
@@ -316,11 +318,20 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       expose(actor,move);
       room.combos?.collateral?.(h.x,h.z,n);
     }
+    if(!move.tripped&&!move.last&&!actor.unbeatable){
+      const label=room.chaos?.tripBoss?.(actor,h,marked);
+      if(label){
+        move.tripped=label;
+        expose(actor,move);
+        room.combos?.collateral?.(h.x,h.z,2);
+        note(label,1.17);
+      }
+    }
     if(n&&!move.replied){
       move.replied=true;
       world.sound('clack',h.x,h.z,.84);
       room.cinema?.rhythm.strike(h.x,h.z,1.15);
-      if(fight?.b===actor&&!fight.last)note('Friendly fire',.76);
+      if(!move.tripped&&fight?.b===actor&&!fight.last)note('Friendly fire',.76);
     }
     if(move.dented)return;
     for(const p of world.fixtures||[]){
@@ -349,7 +360,8 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     f.aimX=x;f.aimZ=z;
     const a=Math.atan2(z-b.z,x-b.x);
     const alternate=!last&&f.round%2===1;
-    f.collateral=null;f.exposed=f.dented=f.replied=false;
+    f.collateral=null;f.exposed=f.dented=f.replied=f.tripped=false;
+    f.call=last?null:{at:clock};
     function mark(x,z,w,d,angle=0,round=false,lag=0,inner=0){
       hazards.push({x,z,w,d,angle,c:Math.cos(angle),s:Math.sin(angle),round,inner,at:clock+delay+lag,start:clock+lag,fired:false});
     }
@@ -464,7 +476,11 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
         world.sound(['voltage','stamp','cash','stamp'][f.index],h.x,h.z);
       if(!prefs.motion&&h.round)power.pulse(h.x,h.z,h.w,.21,'orange',.78);
     }
-    if(escaped&&!damage)room.finale.dodge(escaped);
+    if(escaped&&!damage){
+      const prior=room.finale.dodges;
+      room.finale.dodge(escaped);
+      if(f.call&&prior!==room.finale.dodges){f.call.answer=clock;f.call.dodged=true;}
+    }
     while(hazards.length&&hazards[0].at<clock-.24)hazards.shift();
     if(f.last&&clock>=f.detonate){
       f.spent=true;f.b.hp=1;world.strike(f.b,2,hero.x,hero.z,0);

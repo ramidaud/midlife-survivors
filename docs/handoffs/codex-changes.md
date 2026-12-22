@@ -1577,3 +1577,15 @@ Rami approved merging and publishing build 489 from `codex/encore-shift` in `enc
 - The pay stub shows the weapon with the most finishes plus direct prop breaks, the highest chain, estimated closest dodge and all broken props. Old checkpoints default missing totals to zero. Decoys, active bonuses and unsounded phrases stay out of checkpoints.
 - All 36 Node checks passed. Median High and phone-sized Chrome draw calls measured 418 and 346. Checked touch, reduced motion, menu return, fresh runs, slowdown and interrupted starts. A four-boss Noir phone simulation recovered graphics and audio in HR, then made the lift with 18.6 seconds left. No physical Safari, heat or speaker test yet.
 - See `Playtest 489.nosync/Encore Shift.mp4` and phone captures beside the checkout. The recorded High run drew six Bills, earned a ×14 chain and left about 127 ms on the closest dodge.
+
+## Dec 21, 2026 · Hostile Takeover · 2.55.72 build 490 (Codex)
+
+Rami approved merging and publishing build 490 on Dec 22 from `codex/hostile-takeover` in `hostile-takeover.nosync`, based on published 489 (PR #225). No new assets or 2D gameplay changes.
+
+[Six weapons](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=490) · [Noir](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=1&v=490) · [Rush](https://midlifesurvivors.com/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&rush=1&noir=0&v=490)
+
+- In Standard Accounting, dodge up just before the opening stamp. Look for “Audit shredded” on the boss card. The clip in `Playtest 490.nosync/Hostile Takeover.mp4` shows the six-weapon response, shredder and a subsequent power surge. The companion `Department Duels.m4a` isolates the four calls and answers with scripted successful counters, in IT, HR, Accounting and Executive order.
+- Trigger one counter per equipped weapon, up to six, via the existing perfect dodge cooldown. Reuse Workshop props and effects. Avoid saving volleys, echo poses or musical responses. The 15 weapons keep their normal specials.
+- The machine and pedal share a lockout. Boss hits can operate them without a player step. A pool responds once per charge. Last Call stays protected.
+- Game scripts now preload in a rolling window and execute in dependency order. Forced 503s on office-trim.js and department-cast.js recovered on the next request. Persistent failure stops at a reload button. Mobile model concurrency is capped at three. Hidden tabs skip drawing and can resume existing sound on return.
+- All 36 Node suites passed. Checked High, phone, fresh starts, reduced motion, touch, performance fallback and a full interrupted Noir Rush. The simulated phone made the lift with 18.6 seconds to spare. Verify Safari on hardware, especially cold load, heat and sound balance.

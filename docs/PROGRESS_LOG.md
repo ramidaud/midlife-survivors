@@ -3559,3 +3559,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Scored short Office Band replies for chains and dodges. Added the shift highlights and tightened the phone pay stub.
 - Passed all 36 Node suites. Tested High and phone-sized Chrome, including timed touch dodges with and without reduced motion and a full Noir Rush with forced WebGL loss and suspended audio.
 - Saved a 14 second stereo gameplay capture. Rami approved merging and publishing build 489 for iPhone testing. Physical iPhone Safari still needs testing.
+
+## 2026-12-21 · Hostile Takeover · 2.55.72 build 490 (Codex)
+
+- Added automatic dodge counters for the 15 weapon types, machinery backfires and charged pool discharges.
+- Added four musical challenges and brass replies. Captured the Accounting rehearsal and an isolated audio comparison.
+- Added ordered script retries, a three-model mobile loading limit and visibility recovery.
+- Passed all 36 Node suites and Chrome checks for simulated download failures, timed swipes, reduced motion and a full Noir Rush with interrupted graphics and sound. Physical iPhone testing remains open.
+- Dec 22, 2026 (Codex) · Rami approved merging and publishing build 490 for iPhone testing. The 2D game remains the homepage.

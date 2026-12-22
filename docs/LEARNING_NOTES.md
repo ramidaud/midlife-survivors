@@ -1250,3 +1250,7 @@ A boss can paint several stamps at once. If two stamps overlap, counting each co
 The phone can turn off the skinned afterimage to keep a busy fight running smoothly. The decoy uses a floor position and a short list of nearby Bills instead. Each entry also records when the Bill spawned, so reusing a crowd slot cannot make a new arrival follow an old ghost. The little shoe prints use existing drawing batches.
 
 A chain solo initially disappeared under weapon impacts because those impacts turn down the whole room. Routing just the earned notes through the muted foreground keeps the rhythm audible. The scheduler checks every note for fresh danger and speech.
+
+## An incomplete script list can look like a crash | Dec 21, 2026 (Codex)
+
+Two scripts briefly returned HTTP 503 during the 489 launch check. Retrying models alone could never fix a missing script. Build 490 fetches upcoming scripts early but executes each in order. If one fails, retry twice before offering a manual reload. A test returning 503 for both files reached the Controller fight. Holding the error open stopped at the retry screen. This addresses one startup failure mode. The earlier iPhone exits still have no confirmed cause.

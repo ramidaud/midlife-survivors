@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.71",
-  displayVersion: "V. 2.55.71",
+  version: "2.55.72",
+  displayVersion: "V. 2.55.72",
   lastUpdated: "Dec 21, 2026",
   codename: "Version Two",
-  build: 489,
+  build: 490,
   changelog: [
+    {
+      ver: "V. 2.55.72", date: "Dec 21, 2026", title: "Hostile Takeover", where: "3D office",
+      teaser: "Bait the Controller into the shredder and let your weapons answer.",
+      highlights: ["Perfect dodges fire a counter from each equipped weapon.", "Boss attacks can set off office machinery and charged spills.", "Four department heads trade musical phrases with Office Band.", "Startup retries failed scripts and phones load fewer models at once."]
+    },
     {
       ver: "V. 2.55.71", date: "Dec 21, 2026", title: "Encore Shift", where: "3D office",
       teaser: "Dodge the stamp, leave a decoy and let the band take it away.",
