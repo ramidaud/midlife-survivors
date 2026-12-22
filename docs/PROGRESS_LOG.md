@@ -3588,3 +3588,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added shop review, practice purchases, menu sounds and motion.
 - Added the office directory with mapped doors, room names, pickups, player, boss and selectable route.
 - Tested desktop and emulated phone layouts, regular and trial purchases, results, feedback, rivalry and simulated WebGL recovery. No physical iPhone test or live merge.
+
+## Dec 22, 2026 · After Hours · 2.55.76 build 494 (Codex)
+
+- Gave eight areas different lighting and sounds. Limited ambient movement to four pieces on phone, ten on desktop, with one shared draw. Reduced motion, recovery and heavy load can switch it off.
+- Added numbered destinations, objective tracking and automatic rerouting. Checked a detour back toward Reception and the Shred files shortcut in both phone orientations.
+- Added hero reactions and beat-aware combat cues. A charging phone passing close plays a flinch without changing damage or bonuses.
+- Added weapon and timing highlights, plus a local comparison. Verified a retry went from 716 to 204 damage and a chain of 8 to 9.
+- All 38 suites passed. A mobile Chrome rush cleared four bosses and escaped after forced graphics and audio interruption. Physical Safari is still open. Local preview only.

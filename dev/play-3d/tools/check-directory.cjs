@@ -1,7 +1,7 @@
 // The map searches the same walkable area as the hero. No WebGL required.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync(require.resolve('../extras.js'),'utf8');
-const {officeRoute}=vm.runInNewContext(src+';({officeRoute})',{window:{},OFFICE:{body:{heroRadius:.3}}});
+const {officeRoute,officeSearch}=vm.runInNewContext(src+';({officeRoute,officeSearch})',{window:{},OFFICE:{body:{heroRadius:.3}}});
 const grid={},start={x:2,z:2};
 let open=false;
 const room={
@@ -28,4 +28,15 @@ open=false;
 assert.equal(officeRoute(room,start,8,2,grid),null);
 assert.equal(officeRoute(room,start,NaN,2,grid),null);
 assert.equal(officeRoute(room,start,40,-10,grid),null);
-console.log('Closed and reopened paths, player clearance, stale routes and buffer reuse passed.');
+// A moving player cannot drag the grid out from under an unfinished search.
+const floor={plan:{bounds:{x0:0,x1:50,z0:0,z1:50}},free:(x,z,r)=>x>=r&&z>=r&&x<=50-r&&z<=50-r};
+const cursor={x:2,z:2},buffer={},job=officeSearch(floor,cursor,42,42,buffer);
+assert.equal(job.next().done,false);
+cursor.x=6;
+let result;
+do{result=job.next();}while(!result.done);
+assert.equal(result.value[0].x,2);
+const reused=buffer.queue;
+assert.equal(officeRoute(floor,cursor,42,42,buffer)[0].x,6);
+assert.equal(buffer.queue,reused);
+console.log('Closed and reopened paths, player clearance, sliced searches and buffer reuse passed.');

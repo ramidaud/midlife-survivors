@@ -1266,3 +1266,7 @@ A perk preview lets you compare two cards before spending your pick. The game re
 ## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
 
 A breadth-first search checks all nearby steps before moving on to more distant steps. The office planner asks the movement system which steps leave room for the player's body. It traces the path back from the destination and keeps the corners so the line stays clear of desks. The phone only does this work when the player chooses a destination.
+
+## Dec 22, 2026 · After Hours · 2.55.76 build 494 (Codex)
+
+A route planner checks nearby patches of floor until it reaches the destination. It can finish the whole search while the map is open because combat is paused. When a swarm forces a detour, the planner checks up to 320 cells in a frame and remembers where to continue. That leaves time to draw the next attack and respond to a thumb movement. The search keeps the same starting position even if the player moves while it works.

@@ -66,4 +66,18 @@ for(const calm of [false,true]){
   r.reset({hits:{}});assert.equal(r.save().wrecks,0);
 }
 assert.equal(cues.filter(id=>id==='retire').length,2);
+// A near miss can play a flinch without earning a timed dodge or moving the hero.
+const log=[];
+const acting=createPersonality({room,hero,run,bills,prefs:{},demo:true,
+  rig:{react(h,src,dodge){log.push(dodge);}},effects:{officeCue(id){log.push(id);}}});
+const phone={x:1,z:1};
+acting.skim(phone);acting.skim(phone);
+assert.deepEqual(log,[true,'slip']);
+assert.equal(acting.closest,null);
+acting.bait({...phone,margin:.076});
+assert.equal(acting.closest,76);
+acting.tick(1.3);
+acting.paid({...phone,elite:{id:'lead'}},'coffee');
+acting.paid({...phone,isBoss:true,kind:'performanceReview'},'coffee');
+assert.deepEqual(log,[true,'slip',true,'slip',false,'snap',false,'seal']);
 console.log('Staff tactics, 13 gear triggers, checkpoint report, rewards and finale passed.');

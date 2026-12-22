@@ -663,7 +663,7 @@ function officeLoadError(what){
     room.living=effects.living=createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bosses,demo:livingTest,wing});
     room.departmentCast=createDepartmentCast(room,loader,hero,prefs,()=>quality);
     if(livingTest)await room.departmentCast.prepare(wing);
-    if(!soundcheck||personalityTest)room.personality=effects.personality=createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo:personalityTest});
+    if(!soundcheck||personalityTest)room.personality=effects.personality=createPersonality({room,hero,run,bills,spawnBill,effects,prefs,rig,demo:personalityTest});
     if(!livingTest)room.paths=createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,demo:pathsTest});
   }
   if(room.legendary)room.specials=effects.specials=createOfficeSpecials({room,hero,bills,run,effects,getDeck:()=>deck,demo:personalityTest});
@@ -892,14 +892,21 @@ function officeLoadError(what){
     if(blast&&hero.mercy<=0&&hurt(blast))return;
     ping.source=hero.messageSource;
     if (hero.messageHit && hero.mercy<=0 && hurt(ping)) return;
-    let nearest=null, distance=Infinity;
+    let nearest=null, distance=Infinity,skim=null;
     for(let i=bills.length-1;i>=0;i--) {
       const b=bills[i];
       if (b.dying || b.ghost || (b.isBoss && b.offscreen)) continue; // Step 6: phased Thoughts
       const d=Math.hypot(hero.x-b.x,hero.z-b.z);
       if (d<=distance) {nearest=b;distance=d;}
+      // A charging phone has to pass its closest point outside the hit
+      // radius. Use the existing contact scan, never award dodge perks.
+      if(b.charge&&hero.mercy<=0&&!b.reboot){
+        const gap=d-body.heroRadius-b.radius;
+        if(gap>0&&gap<.26&&b.vx*(b.x-hero.x)+b.vz*(b.z-hero.z)>0)skim=b;
+      }
       if (!(b.reboot>0) && d<body.heroRadius+b.radius && hero.mercy<=0 && hurt(b)) return;
     }
+    if(skim&&hero.mercy<=0)room.personality?.skim(skim);
     // Step 4: all six attacks share the nearest-target scan.
     weapons.tick(dt,nearest,D.noEvents||(showcase&&(!bosses.active||bosses.boss.dying)));
     if(bosses.boss?.dying&&!$('#joke').hidden)jokes.hush();
@@ -909,7 +916,7 @@ function officeLoadError(what){
   }
   // Breakable walls (breaches.js): Artie can shoulder into one, and a smashed
   // wall pays out a few coins and maybe a treat.
-  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,practice:!!soundcheck,off:showcase||test||preview||params.get('diag')==='1'});
+  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,errands,practice:!!soundcheck,off:showcase||test||preview||params.get('diag')==='1'});
   const walls=room.gates.filter(g=>g.breach);
   let pounding=false, poundBeat=0;
   function breaches(dt) {

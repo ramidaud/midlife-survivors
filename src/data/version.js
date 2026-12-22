@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.75",
-  displayVersion: "V. 2.55.75",
+  version: "2.55.76",
+  displayVersion: "V. 2.55.76",
   lastUpdated: "Dec 22, 2026",
   codename: "Version Two",
-  build: 493,
+  build: 494,
   changelog: [
+    {
+      ver: "V. 2.55.76", date: "Dec 22, 2026", title: "After Hours", where: "3D office",
+      teaser: "Follow the lights, catch a close call and compare your last two shifts.",
+      highlights: ["Each department has its own lighting and sounds.", "Track a floor switch or objective and reroute around obstacles.", "Watch your employee react to close dodges and finishing blows. Compare highlights after a shift."]
+    },
     {
       ver: "V. 2.55.75", date: "Dec 22, 2026", title: "Shift Report", where: "3D office",
       teaser: "Plot a route, check the benefits desk and see which weapon carried your shift.",

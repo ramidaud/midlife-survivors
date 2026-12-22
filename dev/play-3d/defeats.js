@@ -339,6 +339,54 @@ window.createDefeats = function(room,prefs) {
       tone(t+.024,kind==='close'?480:260,kind==='close'?230:520,.085,.095,'triangle');
     }
   }
+  // Short, dry room signatures. No loops, new decoded samples or timers.
+  // A dodge cuts through briefly, then leaves room for the band to answer.
+  let lastAccent=-1;
+  function officeCue(id,n=0){
+    if(!prefs.sound||!prefs.combat||muted||!ac||ac.state!=='running'||document.hidden)return;
+    const now=ac.currentTime;
+    if(now-lastAccent<.15&&id!=='slip'&&id!=='seal')return;
+    const t=onBeat(id==='slip'?'officeSlip':id==='seal'||id==='snap'?'officeFinish':'officeRoom',now);
+    if(t==null)return;
+    lastAccent=now;
+    function air(delay,rate,level){
+      const src=ac.createBufferSource();src.buffer=noise;src.playbackRate.value=rate;
+      voice(src,t+delay,level,Math.min(.24,.089/rate));
+    }
+    // Scale degrees are relative to the playing arrangement. Keep the
+    // original register across keys so the office bells sit above the bass.
+    const bell=(time,degree,level=.046)=>{
+      const midi=Beat.note(degree)+(Beat.note(0)>=64?-12:0);
+      const hz=440*2**((midi-69)/12);
+      tone(t+time,hz,hz*.998,level,.28);
+    };
+    switch(id){
+      case 'slip':
+        air(0,.52,.09);tone(t,820,1960,.055,.16);
+        bell(.085,n<.1?15:13,.042);break;
+      case 'seal':
+        air(.012,.61,.095);tone(t,245,58,.23,.19,'triangle');bell(.09,10,.068);break;
+      case 'snap':
+        air(0,1.26,.058);tone(t,n?340:420,110,.085,.082,'triangle');break;
+      case 'server':
+        tone(t,118,112,.046,.62,'triangle');bell(.04,n%2?13:11);bell(.135,14,.024);break;
+      case 'bullpen':
+        for(const a of [0,.073,.19]){air(a,1.6,.051);tone(t+a,465+a*670,163,.079,.061,'triangle');}
+        if(n%2===0)bell(.25,12);break;
+      case 'conference':
+        bell(0,9);bell(.14,8);air(.24,.77,.026);break;
+      case 'executive':
+        tone(t,220,98,.116,.15,'triangle');bell(.07,4,.057);bell(.11,7);break;
+      case 'parking':
+        air(0,.36,.04);tone(t,123,81,.059,.56,'triangle');break;
+      case 'breakroom':
+        air(0,.37,.064);air(.12,.48,.041);bell(.22,11);break;
+      case 'wellness':
+        tone(t,760,1020,.035,.24);bell(.17,13,.023);break;
+      case 'lobby':
+        bell(0,8);bell(.16,6);break;
+    }
+  }
   function ding() {
     if (!ac) return;
     const now0=ac.currentTime;
@@ -524,7 +572,7 @@ window.createDefeats = function(room,prefs) {
   }
   const api={get combat(){return combat;},get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
     get voice(){return {from:clipFrom,until:clipUntil};},   // step 5: when a Dad Joke is being spoken, so the music can dip
-    leave,pickup,promote,sound,ring, fragment, bossBurst, audioInit, pop, ding, menuCue, defeat, finish, clip, hush, whoomp, tick(dt) {
+    leave,pickup,promote,sound,ring, fragment, bossBurst, audioInit, pop, ding, menuCue, officeCue, defeat, finish, clip, hush, whoomp, tick(dt) {
     uTime.value = now += dt;
     if (reactions) {
       reactions.tick(dt);
