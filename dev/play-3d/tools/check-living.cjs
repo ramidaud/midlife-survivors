@@ -245,3 +245,17 @@ for(let i=0;i<4;i++){
   assert.ok(live.exposed(attacker)<1,'the same dash cannot extend its opening');
   live.reset();assert.equal(live.exposed(attacker),0);
 }
+
+// Only suggest a spot on walkable floor outside the marked stamp.
+{
+  const {live,room,hero}=scenario(2,true);
+  live.start(0);live.tick(.67);
+  assert.ok(live.danger&&live.fight.step);
+  const p=live.fight.step;
+  for(const h of live.hazards)assert.ok(Math.hypot(p.x-h.x,p.z-h.z)>=h.w+.14);
+  room.free=()=>false;live.tick(.12);
+  assert.equal(live.fight.step,null,'do not route through a wall');
+  room.free=()=>true;hero.x=p.x;hero.z=p.z;live.tick(.12);
+  assert.equal(live.danger,null);
+  assert.equal(live.fight.step,null);
+}

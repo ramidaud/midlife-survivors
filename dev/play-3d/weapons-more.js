@@ -13,9 +13,11 @@
 window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   const T=THREE, {scene,camera}=room, tau=Math.PI*2, px=OFFICE.pixels;
   // ---------------------------------------------------------------- the painted sheet
-  const SAUCE=0,BOWL=1,BUBBLE=2,CHAIR=3,MAIL=4,AWAY=5,NOTE=6,FLAKE=7,FROST=8,POP=9,STEAM=10,ZAP=11,NOTE2=12,EDGE=13,SKID=14,COOLER=15,GRENADE=16,CLOUD=17,PRINT=18;
+  const SAUCE=0,BOWL=1,BUBBLE=2,CHAIR=3,MAIL=4,AWAY=5,NOTE=6,FLAKE=7,FROST=8,POP=9,STEAM=10,ZAP=11,NOTE2=12,EDGE=13,SKID=14,COOLER=15,GRENADE=16,CLOUD=17,PRINT=18,EMBER=19,DROP=20;
   const sheet=document.createElement('canvas'), g=sheet.getContext('2d');
-  sheet.width=1024;sheet.height=2048; // 4 across, 8 down (16 wasn't enough)
+  // A 128 px tile still covers a phone-sized jug. Keep the same UVs.
+  const scale=room.phone ? .5 : 1;
+  sheet.width=1024*scale;sheet.height=2048*scale;g.scale(scale,scale); // 4 across, 8 down (16 wasn't enough)
   const ink='#10142a', paper='#fff0cf', orange='#ef9347', russet='#b5543c', teal='#3e7775',
     mint='#88bfaf', sage='#83a89a', lilac='#bfa8cf', slate='#526078', butter='#f2d27a', ice='#cfe6ee';
   function stroke(c,w){g.strokeStyle=c;g.lineWidth=w;g.stroke();}
@@ -128,6 +130,17 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     ()=>{ // PRINT: a small black footprint
       g.beginPath();g.ellipse(0,18,22,38,0,0,tau);fill('rgba(16,20,42,.82)');
       for(let i=0;i<4;i++){g.beginPath();g.arc(-21+i*14,-30-(i%3?0:5),8,0,tau);fill('rgba(16,20,42,.82)');}
+    },
+    ()=>{ // Flame cut from a sheet of carbon paper
+      g.beginPath();g.moveTo(-4,-109);g.bezierCurveTo(86,-36,94,63,5,98);
+      g.bezierCurveTo(-60,91,-86,28,-60,-22);g.lineTo(-36,4);g.quadraticCurveTo(4,-38,-4,-109);
+      stroke(ink,16);fill('#eb6438');
+      g.beginPath();g.moveTo(7,-41);g.bezierCurveTo(42,16,49,71,0,85);
+      g.quadraticCurveTo(-48,54,7,-41);fill('#ffe497');
+    },
+    ()=>{ // Enamel droplet with a white window reflection
+      g.beginPath();g.moveTo(0,-103);g.bezierCurveTo(224,162,-224,162,0,-103);
+      stroke(ink,16);fill('#36ceb9');g.beginPath();g.arc(-4,22,32,2.7,4.05);stroke(paper,16);
     }
   ];
   paint.forEach((p,i)=>{g.save();g.translate(128+256*(i%4),128+256*Math.floor(i/4));p();g.restore();});
@@ -200,7 +213,29 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     p.id=prints[kind];p.x=x;p.z=z;p.end=time+.19;
     p.a=p.id===SKID?Math.atan2((dx-dz)*Math.sin(OFFICE.view.elevation*Math.PI/180),dx+dz):0;
   }
+  // Trace a real Reply All segment. Delay the reaction until the moving
+  // spark arrives. Each prop can relay once, even at a crossing of arcs.
+  const supply=officeSupplyChain(room,clouds,coolers);
+  const bursts=Array.from({length:4},()=>({end:0}));
+  let pulseAt=0;
+  function release(o,wet){
+    const key=wet?'cooler':'toner',r=wet?Math.min(3.5,o.r*L.cooler.gush):o.r*1.17;
+    const p=bursts[pulseAt++%bursts.length];
+    p.x=o.x;p.z=o.z;p.r=r;p.wet=wet;p.end=time+.62;
+    room.combos?.relay?.(key,o.x,o.z);
+    effects.officeCue?.(wet?'gush':'kindle');
+    if(wet)room.chaos?.conduct(o.x,o.z,o.x,o.z);
+    else room.combos?.heat(o.x,o.z,r);
+    supply.pass(o,r,wet,time);
+    // The cooler still delivers its normal gush. The electrical bonus
+    // and the flash share ordinary weapon damage, armour and hit credit.
+    near(o.x,o.z,r,(b,dx,dz)=>{
+      if(room.chaos?.clearPath(o.x,o.z,b)===false)return;
+      hit(b,key,wet?2:Math.max(2,h.tonerDamage*2),dx*.22,dz*.22,'no');
+    });
+  }
   function reset(){
+    for(const p of bursts)p.end=0;
     for(const p of contacts)p.end=0;
     for(const k in nextPrint)nextPrint[k]=0;
     for (const list of [bowls,chairs,notes,coolers,carts,clouds]) for (const o of list) o.on=false;
@@ -244,7 +279,10 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if((o.tick-=dt)<=0){
         o.tick+=L.casserole.tick/1000;
         room.furniture?.contact('casserole',o.x,o.z,r);
-        if(h.potluck)room.combos?.heat(o.x,o.z,r);
+        if(h.potluck){
+          room.combos?.heat(o.x,o.z,r);
+          if(h.toner)supply.pass(o,r,true,time);
+        }
         near(o.x,o.z,r,(b,dx,dz)=>hit(b,'casserole',h.casDamage,dx*.2,dz*.2,'no'));
       }
     }
@@ -309,6 +347,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
         let fx=h.x,fz=h.z;
         for(let k=0;cur&&k<h.replyChains+(mods.replyAll===1?4:h.memo?1:0);k++){
           seen.add(cur);zap(fx,fz,cur.x,cur.z,k*.06);
+          if(h.toner||h.cooler)supply.spark(fx,fz,cur.x,cur.z,time+k*.06);
           const dx=cur.x-fx,dz=cur.z-fz,d=Math.hypot(dx,dz)||1;
           room.furniture?.contact('replyAll',cur.x,cur.z,.29,fx,fz);
           room.combos?.conduct(fx,fz,cur.x,cur.z);
@@ -391,7 +430,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       let x=h.x+Math.sin(a)*ahead, z=h.z+Math.cos(a)*ahead;
       if(!room.free(x,z,.3)){x=h.x;z=h.z;}
       const n=coolers.find(o=>!o.on)||coolers.reduce((m,o)=>o.age>m.age?o:m);
-      n.on=true;n.x=x;n.z=z;n.age=0;n.tick=L.cooler.tick/1000;n.life=h.coolLife;n.r=h.coolRadius/px*(h.officeGossip?(mods.cooler===1?1.52:1.26):1);n.hp=h.coolHp;
+      n.on=true;n.x=x;n.z=z;n.age=0;n.tick=L.cooler.tick/1000;n.life=h.coolLife;n.r=h.coolRadius/px*(h.officeGossip?(mods.cooler===1?1.52:1.26):1);n.hp=h.coolHp;n.spark=0;
     }
     for (const o of coolers) {
       if (!o.on) continue;
@@ -400,13 +439,14 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       let chewing=0;
       for(let i=0;i<bills.length;i++){const b=bills[i];if(!alive(b))continue;const dx=b.x-o.x,dz=b.z-o.z;if(dx*dx+dz*dz<.55&&!boss(b)&&!b.lead&&room.chaos?.clearPath?.(o.x,o.z,b)!==false)chewing++;}
       o.hp-=Math.min(chewing,8)*L.cooler.chew*dt;
-      if (o.age>=o.life||o.hp<=0) { // the break is over: gush
+      if (o.age>=o.life||o.hp<=0||o.spark&&time>=o.spark) { // the break is over: gush
         o.on=false;
         const r=o.r*L.cooler.gush;
         if(h.officeGossip){
           room.chaos?.flood(o.x,o.z,Math.min(3.5,r),mods.cooler===2?9.2:4.6);
           room.inkHit?.();
         }else room.chaos?.flood(o.x,o.z,Math.min(1.8,r),2.8,true);
+        if(o.spark&&time>=o.spark)release(o,true);
         blast(POP,r,o.x,o.z);room.furniture?.contact('cooler',o.x,o.z,r);
         near(o.x,o.z,r,(b,dx,dz)=>{
           if(room.chaos?.clearPath?.(o.x,o.z,b)!==false)hit(b,'cooler',h.coolGush,dx*.4,dz*.4,'no');
@@ -445,7 +485,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if (c.t<1) continue;
       c.on=false;
       const o=clouds.find(k=>!k.on)||clouds.reduce((m,k)=>k.age>m.age?k:m);
-      o.on=true;o.x=c.tx;o.z=c.tz;o.age=0;o.tick=0;o.life=h.tonerLife;o.r=h.tonerRadius/px;
+      o.on=true;o.x=c.tx;o.z=c.tz;o.age=0;o.tick=0;o.life=h.tonerLife;o.r=h.tonerRadius/px;o.spark=0;o.spent=false;
       if(h.blackout){
         room.inkHit?.();
         near(o.x,o.z,o.r,(b)=>{
@@ -458,6 +498,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if (!o.on) continue;
       o.age+=dt; if (o.age>=o.life) {o.on=false;continue;}
       room.chaos?.wind?.(o,dt);
+      if(o.spark&&!o.spent&&time>=o.spark){o.spent=true;release(o,false);}
       const soak=(o.tick-=dt)<=0; if(soak)o.tick+=T_.tick/1000;
       near(o.x,o.z,o.r,(b,dx,dz)=>{
         if(room.chaos?.clearPath?.(o.x,o.z,b)===false)return;
@@ -545,6 +586,20 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     const calm=document.body.classList.contains('calm');
     mesh.count=0;
     const {light}=room.combatLight;
+    const danger=room.living?.focus;
+    for(const p of bursts){
+      if(p.end<=time)continue;
+      const t=1-(p.end-time)/.62,fade=(1-t)*(danger?.74:1);
+      const n=calm?1:room.particleTier||danger?3:room.phone?5:9;
+      const span=2*p.r*(calm?1:.32+.68*Math.sin(t*1.57));
+      light(p.wet?1:9,p.x,.078,p.z,span,span,0,t,fade*.74,true);
+      for(let i=0;i<n;i++){
+        const a=i*tau/n+t*.37,d=calm?0:p.r*(.17+t*(.56+i%3*.08));
+        const height=calm?.55:.18+(p.wet?Math.sin(Math.PI*t)*1.24:t*.87);
+        sprite(p.wet?DROP:EMBER,p.x+Math.cos(a)*d,height,p.z+Math.sin(a)*d,
+          (.51+.09*(i%3))*(1-.44*t),calm?0:Math.cos(a)*(p.wet?1.2:.4),fade);
+      }
+    }
     const kit=room.looseKit;
     if(lunch){lunch.count=0;lunch.visible=false;}
     for (const o of bowls) {
@@ -573,9 +628,10 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     for (const o of coolers) {
       if (!o.on) continue;
       const f=Math.min(1,o.age*6), fade=Math.min(1,(o.life-o.age)*3), d=2.16*o.r;
-      light(8,o.x,.042,o.z,d,d,0,o.age,(room.crossfire?.43:.64)*fade,true);
+      light(8,o.x,.042,o.z,d,d,0,o.age,(danger?.18:room.crossfire?.43:.64)*fade,true);
       if(!room.workshopArt?.prop('cooler',o.x,.04,o.z,1.36*Math.min(f,fade),-.785,h.officeGossip?o.age:0))
         sprite(COOLER,o.x,.68*f,o.z,1.4*f,0,fade);
+      if(o.spark)sprite(ZAP,o.x,1.28,o.z,.55,0,.94);
       const hpBar=Math.max(0,o.hp/h.coolHp); // a little paper-cup tally of its HP
       for(let k=0;k<Math.ceil(hpBar*5);k++)sprite(BUBBLE,o.x-.2+k*.1,1.5,o.z,.09,0,.8*fade);
       const s=calm?.52:((time*1.1+o.x)%1+1)%1; // a drip of gossip rising from the jug
@@ -591,13 +647,14 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     }
     for (const f of feet) {
       const age=time-f.t,life=L.toner.printLife;
-      if(age<0||age>life)continue;
+      if(age<0||age>life||danger&&age>.55)continue;
       sprite(PRINT,f.x+f.side*.06*Math.cos(f.a),.03,f.z-f.side*.06*Math.sin(f.a),.2,-f.a,Math.min(1,(life-age)*.7)*.8,true);
     }
     for (const o of clouds) {
       if (!o.on) continue;
       const f=Math.min(1,o.age*5),fade=Math.min(1,(o.life-o.age)*2),d=2.16*o.r;
-      sprite(CLOUD,o.x,.045,o.z,d*f,o.age*.25,.9*fade,true);
+      sprite(CLOUD,o.x,.045,o.z,d*f,o.age*.25,(danger?.28:o.spent?.49:.82)*fade,true);
+      if(o.spark&&!o.spent)sprite(EMBER,o.x,.33,o.z,.47,0,.93);
     }
     for (const c of carts) {
       if (!c.on) continue;
@@ -641,7 +698,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if(b.id===CLOUD)sprite(CLOUD,b.x,.068,b.z,d,t*.42,.73*(1-t),true);
       const edge=b.id===FROST?7:b.id===BUBBLE?1:9;
       const span=b.r*2.16;
-      light(edge,b.x,.076,b.z,span,span,0,t,(1-t*t)*(room.crossfire?.56:.83),true);
+      light(edge,b.x,.076,b.z,span,span,0,t,(1-t*t)*(danger?.21:room.crossfire?.56:.83),true);
 
     }
     for (const b of bills) {
@@ -660,3 +717,31 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   }
   return {tick,draw,reset,absorb,contact};
 };
+
+function officeSupplyChain(room,clouds,coolers){
+  const groups=[clouds,coolers];
+  const clear=(x,z,o)=>room.chaos?.clearPath?.(x,z,o)!==false;
+  function spark(x,z,tx,tz,at){
+    const dx=tx-x,dz=tz-z,length=dx*dx+dz*dz;
+    for(const group of groups){
+      for(const o of group){
+        if(!o.on||o.spark||o.age<.15)continue;
+        const u=length?Math.min(1,Math.max(0,((o.x-x)*dx+(o.z-z)*dz)/length)):0;
+        const a=x+dx*u,b=z+dz*u;
+        const wet=group===coolers,r=wet?.9:o.r;
+        if((a-o.x)**2+(b-o.z)**2>r*r||!clear(x,z,o))continue;
+        // Give a jug time to gather a crowd before its pressure trips.
+        o.spark=at+(wet?Math.max(.36,2.25-o.age):.14);
+      }
+    }
+  }
+  function pass(from,r,wet,time){
+    for(const o of wet?clouds:coolers){
+      if(!o.on||Math.hypot(o.x-from.x,o.z-from.z)>r+(wet?o.r:.45)||!clear(from.x,from.z,o))continue;
+      if(o.spent)continue;
+      const at=time+.22;
+      if(!o.spark||at<o.spark)o.spark=at;
+    }
+  }
+  return {spark,pass};
+}

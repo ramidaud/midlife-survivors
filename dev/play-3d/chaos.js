@@ -141,7 +141,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo,spawnBill
       const p=blasts[i];
       if(time<p.end)continue;
       blasts.splice(i,1);room.personality?.scare(p,p.r+1.7);
-      if(!blocked()&&distance(p)<p.r&&clear(p,hero))pending={kind:'bill',attackDamage:1,x:p.x,z:p.z};
+      if(!blocked()&&distance(p)<p.r&&clear(p,hero))pending={kind:'bill',attackDamage:1,reason:'blast',x:p.x,z:p.z};
       area(p,p.r,b=>world.strike(b,10,p.x,p.z,4));
       if(world.active()&&!run.hold&&!run.doors.speaking&&!room.finale?.escape&&!room.personality?.scene){
         for(const q of stations)detonate(p,q,time);

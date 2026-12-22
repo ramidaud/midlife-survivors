@@ -1236,3 +1236,11 @@ The Bullpen ticks like a typing pool. Its warm paper light turns cold in IT, whe
 On the directory, numbered tabs lead to ready switches and current objectives. Select a tab or its matching button. A gold route follows the walkable floor and adjusts if combat pushes the employee off course. It clears when spent or reached. The minimap zooms in near the destination.
 
 The top weapon is ranked by damage, excluding environmental damage. Finish counts are shown separately. Each comparable pair of runs shows changes in total damage and best chain, plus timing if both had a perfect dodge. A smaller margin means a closer escape. Practice comparisons stay in the same tab, keyed by employee, mode, department or rush, kit and contract. A regular career has its own local comparison per employee. No comparison data goes to a server.
+
+## Dec 22, 2026 · Chain Reaction · 2.55.77 build 495 (Codex)
+
+Reply All can light a toner cloud or arm a cooler along the actual lightning path. An evolved casserole can also light nearby toner. A flash can set off a jug, and a bursting jug can light another cloud 0.22 seconds later. The jug first attracts a crowd, then electrifies the water on its charged burst. Each cloud flashes once and keeps slowing the crowd. The prop checks line of sight before passing the spark, and every hit uses normal weapon damage rules. The report lists surges and flashes beside their weapons.
+
+At half health, the four department heads change the light and break up the Office Band groove. IT gets rack lights and a buzz, HR gets flying forms and brass, Accounting gets falling receipts and a snare roll, and Executive gets gold columns and descending bass. The music keeps its place. Reduced motion skips the flying props.
+
+A split mint ring suggests walkable floor outside the department attack, including its delayed marks. It cannot predict the moving crowd. Hostile marks remain visible. The effect budget trims lesser impacts during the transition, direct danger and Last Call. The report opens its three-hit recap automatically on death. In rehearsal or after quitting, tap Last hit to expand it.

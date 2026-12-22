@@ -1270,3 +1270,7 @@ A breadth-first search checks all nearby steps before moving on to more distant 
 ## Dec 22, 2026 · After Hours · 2.55.76 build 494 (Codex)
 
 A route planner checks nearby patches of floor until it reaches the destination. It can finish the whole search while the map is open because combat is paused. When a swarm forces a detour, the planner checks up to 320 cells in a frame and remembers where to continue. That leaves time to draw the next attack and respond to a thumb movement. The search keeps the same starting position even if the player moves while it works.
+
+## Dec 22, 2026 · Chain Reaction · 2.55.77 build 495 (Codex)
+
+A chain reaction is easier to read when the second event follows the first by a fraction of a second. Each cloud remembers if it has already flashed, so two overlapping attacks cannot start a loop. A jug can pass the spark to another cloud only when it has a clear path. The delay uses the game clock so pausing freezes the reaction too.

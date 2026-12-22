@@ -11,7 +11,21 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   let elapsedOffset=0,slowUntil=0,nextBirthday=41;
   const random=room.rival?.random||Math.random;
   let dealt=0,taken=0;
-  // Only keep totals, never a history of hits. The last slot covers floor
+  // Only three incoming hits. Keep plain values so a reused enemy slot
+  // cannot change a prior hit or pin a scene in a saved shift.
+  const recentHits=[];
+  function recordHurt(hp,b={}){
+    if(room.rival?.result||!Number.isFinite(hp)||hp<=0)return;
+    taken+=hp;
+    const boss=room.living?.fight;
+    const department=b.department??(boss?.b===b?boss.index:null);
+    const kind=department!=null?'department':b.reason==='blast'?'blast':
+      b.kind==='spamCall'&&b.charge?'charge':b.reason==='chat bubble'?'bubble':b.kind||'bill';
+    const phase=b.stage??(b.lead==='department'?-1:0);
+    if(recentHits.length>=3)recentHits.shift();
+    recentHits.push({kind,department,phase,hp,at:Math.floor(seconds)});
+  }
+  // Outgoing damage only needs totals. The last slot covers floor
   // hazards, instant clears and unclassified damage from older saves.
   const sources=['coffee','joke','no','remote','cell','pod','casserole','phones','chair','replyAll','ooo','sticky','thermo','cooler','toner','office'];
   const damage=new Float64Array(sources.length);
@@ -236,7 +250,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   let year=-1,yearPaid=0,points=0;
   function save(out){
     Object.assign(out,{start,age,endAge,seconds,elapsed:elapsedOffset+seconds*rate,paid,
-      next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent,dealt,taken,damage:Array.from(damage)});
+      next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent,dealt,taken,recentHits:recentHits.slice(),damage:Array.from(damage)});
     ledger.save(out.ledger);doors.save(out.doors);out.swarms=swarms.save();
     if(room.extras)out.extras=room.extras.save();
     if (bosses) out.bosses=bosses.save();
@@ -248,6 +262,13 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
        s.damage.every(n=>Number.isFinite(n)&&n>=0)&&Math.abs(s.damage.reduce((a,b)=>a+b,0)-dealt)<1e-5)
       damage.set(s.damage);
     else damage[damage.length-1]=dealt;
+    recentHits.length=0;
+    if(Array.isArray(s.recentHits))for(const h of s.recentHits.slice(-3)){
+      if(!h||typeof h.kind!=='string'||h.kind.length>48||!Number.isFinite(h.at)||h.at<0||
+         !Number.isFinite(h.hp)||h.hp<=0)continue;
+      recentHits.push({kind:h.kind,hp:h.hp,at:Math.floor(h.at),phase:Number.isInteger(h.phase)?h.phase:0,
+        department:Number.isInteger(h.department)?h.department:null});
+    }
     taken=Number.isFinite(s.taken)&&s.taken>0?s.taken:0;
     ({start,age,endAge,seconds,paid,next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent}=s);
     // Preserve scaled age even if the testing speed changes across a reload.
@@ -262,7 +283,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     for(let i=0;i<pack;i++)spawnBill(false,roll());
   }
   return {save,restore,repopulate,router,recordHit,breakdown,
-    recordHurt(hp){if(!room.rival?.result)taken+=hp;},
+    recordHurt,get recentHits(){return recentHits;},
     get dealt(){return Math.round(dealt);},get taken(){return Math.round(taken);},
     attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, setSides(s){sides=s;}, get sides(){return sides;}, get start(){return start;}, get endAge(){return endAge;},
    get ledger(){return ledger;},get endAge(){return endAge;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
@@ -279,7 +300,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       router.reset();elapsedOffset=0;nextBirthday=41;hold=null;sides=null;if(bosses)bosses.reset();
       // Keep the rehearsal's opening wave consistent across retries.
       if(!room.rush&&!room.rival)start=40;
-      dealt=taken=0;damage.fill(0);
+      dealt=taken=0;damage.fill(0);recentHits.length=0;
       age=start;ledger=createLedger(start,hero);seconds=paid=next=wave=slowUntil=points=yearPaid=0;year=-1;
       updateWave();
       doors=createDoorStories(room,crowd,hero,start,test,diag,router);

@@ -306,13 +306,17 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
   for(const pair of Object.values(palettes))for(let i=0;i<2;i++)pair[i]=new T.Color(pair[i]);
   for(const l of lights)l.current=l.color.clone();
   const drift=off?null:officeDraft(room,hero,prefs);
+  const stageColors=[0x47e5ff,0xff82b6,0xffd076,0xff7941].map(hex=>new T.Color(hex));
   let wing='',chimeAt=0,visit=0,lastChime=-2;
   function atmosphere(dt){
     const blend=1-Math.exp(-dt*3.5);
     for(let i=0;i<2;i++){
-      const l=lights[i];l.current.lerp(palettes[wing]?.[i]||l.color,blend);
+      const l=lights[i],f=room.living?.fight;
+      const change=f?.second&&(f.last||room.living.clock-f.changed<1.23);
+      const tint=change&&!i?stageColors[f.index]:palettes[wing]?.[i]||l.color;
+      l.current.lerp(tint,blend);
     }
-    if(wing&&run.seconds>=chimeAt&&!document.body.classList.contains('incoming')&&
+    if(wing&&run.seconds>=chimeAt&&!room.living?.danger&&!document.body.classList.contains('incoming')&&
        !room.living?.hazards.some(h=>!h.fired&&h.at-room.living.clock<.45)){
       effects.officeCue(wing,visit++);lastChime=run.seconds;
       chimeAt=run.seconds+4.6+.5*(visit%3);
@@ -561,7 +565,7 @@ function officeDraft(room,hero,prefs){
   const pose=new T.Object3D(),seeds=Array.from({length:cap},()=>({cycle:-1}));
   let last=-1;
   return function drift(id,t,dim){
-    group.visible=!!id&&!prefs.motion&&!room.lightPhone&&room.particleTier!==2&&dim<.75;
+    group.visible=!!id&&!room.living?.focus&&!prefs.motion&&!room.lightPhone&&room.particleTier!==2&&dim<.75;
     if(!group.visible){last=-1;return;}
     const mode=id==='server'?1:id==='parking'||id==='wellness'?2:id==='breakroom'||id==='executive'?3:0;
     if(last!==mode){last=mode;texture.offset.x=mode/4;for(const p of seeds)p.cycle=-1;}

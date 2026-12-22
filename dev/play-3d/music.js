@@ -328,13 +328,32 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       const safe=free&&!quiet&&!effects.muted&&!effects.fallout?.finale&&!effects.living?.hazards?.some(h=>!h.fired&&h.at-effects.living.clock<.38);
       const head=effects.living?.fight,call=head?.call;
       const elapsed=effects.living?.clock;
-      if(!safe||n!==cur.nextNote||cur.duel&&cur.duel!==call)cur.breakKey=null;
+      // One short break on the existing band clock. The band keeps its
+      // place underneath and never queues a catch-up fill after a pause.
+      if(live&&head?.second&&cur.changeHead!==head){
+        cur.changeHead=head;cur.changeAt=elapsed-head.changed<.4?n:-100;
+      }
+      const beat=n-cur.changeAt;
+      const change=live&&head===cur.changeHead&&head?.second&&!head.last&&beat<7&&!retired&&!warning&&!cur.mix.warning;
+      if(change&&!(effects.voice?.until>now)&&!effects.living.danger){
+        const part=buf.band,id=head.index;
+        if(beat===0)hit(c,cur.reward,part.kick,when,1,.49,.22);
+        if(beat%2===0){
+          const note=[0,2,3,5][id]+(id===3?6-beat:beat);
+          const hz=440*2**((Beat.note(note)-69)/12);
+          if(id===0)hit(c,cur.reward,part.buzz,when,.81+.15*beat,.38,.14);
+          if(id===1&&c.createBiquadFilter)brass(c,cur.reward,Beat.note(note),when,st*1.65);
+          if(id===2)hit(c,cur.reward,part.snare,when,1.6-.12*beat,.41,.135);
+          if(id===3)upright(c,cur.reward,hz/2,when,st*2.25);
+        }
+      }
+      if(change||!safe||n!==cur.nextNote||cur.duel&&cur.duel!==call)cur.breakKey=null;
       // A hazard's last 380 ms are reserved for warnings. Never replay
       // a missed call after a pause, an interrupted tab or a late frame.
-      if(safe&&call&&call!==cur.lastCall&&elapsed-call.at<.48){
+      if(safe&&!change&&call&&call!==cur.lastCall&&elapsed-call.at<.48){
         cur.lastCall=call;cur.duel=call;cur.breakKey='call';cur.breakAt=n;
       }
-      if(safe&&!cur.breakKey&&n%2===0){
+      if(safe&&!change&&!cur.breakKey&&n%2===0){
         const win=call&&call!==cur.lastWin&&elapsed-call.answer<1.35;
         const answer=effects.personality?.takeSolo?.();
         if(win&&(answer==='dodge'||!call.dodged)){
@@ -363,7 +382,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         cur.nextNote=n+1;
         if(i===notes.length-1)cur.breakKey=null;
       }
-      const space=free&&!solo;
+      const space=free&&!solo&&!change;
       const build=space&&!quiet&&pulse?.dodgeAge>.48?pulse.intensity:0;
       // Trade the fusion ostinato for a rising answer from the rhythm
       // section. At most one extra sample per sixteenth, even at peak.
@@ -449,7 +468,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
             rate(B.roots.chime,[57,64,69,72,76,72,69,64][s>>1]+(urgent?12:0)),.36,.16);
         }
         const hp=head?head.b.hp/head.max:1;
-        if(head?.second&&!solo)phaseBand(c,cur.groove,head,n,when,kit,B);
+        if(head?.second&&!solo&&!change)phaseBand(c,cur.groove,head,n,when,kit,B);
         if(!solo&&hp<.44&&n%(hp<.12?1:hp<.28?2:4)===0){
           hit(c,cur.groove,kit.snare,when,1.03+(.44-hp)*.56,.47-.67*hp,.13);
         }
@@ -475,7 +494,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         }
       }
       const backing=cur.active!=='original';
-      const level=retired ? 0 : warning ? .055 : cur.breakKey ? .58 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
+      const level=retired ? 0 : warning ? .055 : change ? (beat<4?.19:.52) : cur.breakKey ? .58 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
       if(level!==cur.level){
         cur.groove.gain.setTargetAtTime(level,when,rest?.12:cur.level===.31?.33:.06);
         cur.level=level;
@@ -573,5 +592,5 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     upright(c,out,style==='record'?220:110,t+6*st,.72);
     return style;
   }
-  return {tick,sting,accent,victory,cutCoda,get duel(){return cur?.breakKey;},get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};
+  return {tick,sting,accent,victory,cutCoda,get changeover(){return cur?.changeAt;},get duel(){return cur?.breakKey;},get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};
 };

@@ -22,7 +22,7 @@ const floorInk=(()=>{
   function circle(c,project,x,z,r,hole,u,fired,inside){
     c.save();
     const late=u>.77;
-    c.globalAlpha=fired?.53:inside||late?1:.84;
+    c.globalAlpha*=fired?.53:inside||late?1:.84;
     c.beginPath();trace(c,project,x,z,r);
     if(hole)trace(c,project,x,z,hole);
     c.fillStyle=fired?'#ffb96432':inside?late?'#ff302539':'#ff36261f':'#ff362611';
@@ -37,7 +37,7 @@ const floorInk=(()=>{
     if(len<.1)return;
     const at=(d,s)=>project(x+d*dx-dz*s,z+d*dz+dx*s,.11);
     const p=at(0,-half),q=at(len,-half),a=at(len,half),b=at(0,half);
-    c.save();c.globalAlpha=fired?.56:.86+.14*u;
+    c.save();c.globalAlpha*=fired?.56:.86+.14*u;
     c.lineJoin='round';c.beginPath();c.moveTo(...p);c.lineTo(...q);c.lineTo(...a);c.lineTo(...b);c.closePath();
     c.fillStyle=fired?'#ffc0633b':u>.78?'#ff39232c':'#ff402018';c.fill();
     line(c,outline,3);line(c,ink,1.55);

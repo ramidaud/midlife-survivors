@@ -128,6 +128,7 @@ function createOfficeCinema(room,hero,prefs,run,rig){
     for(let i=bursts.length-1;i>=0;i--){
       const p=bursts[i],age=now-p.t,life=p.death?(p.major?4:2.15):.39;
       if(age>life||age<0){bursts.splice(i,1);continue;}
+      if(room.living?.focus&&!p.major)continue;
       const {x,z,angle,ink}=p,size=p.major?2.1:p.death?1.14:.73;
       const dx=Math.cos(angle),dz=Math.sin(angle);
       if(p.death){
