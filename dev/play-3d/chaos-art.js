@@ -358,9 +358,21 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
         trim.shield(b,b.face,ink);
       }else if(id==='armor'){
         trim.armor(b,plates,ink);
+        const c=(now-b.elite.born)%3.1<.55?cream:ink;
+        for(const sign of [-1,1]){
+          const dx=.43*sign*cos(b.face),dz=-.43*sign*sin(b.face);
+          put(trim.dome,b.px+dx,.86,b.pz+dz,.21,.17,.22,c,0,b.face);
+        }
       }else if(id==='virus'||id==='explosive'){
         const bomb=id==='explosive',x=b.px+.33,z=b.pz+.33,y=.81+.038*sin(t*7);
-        if(!bomb&&at<Infinity)ring(b,3*Math.max(.1,1-(at-now)),ink);
+        if(!bomb&&at-now<.96)ring(b,3*Math.max(.1,1-(at-now)),ink);
+        if(!prefs.motion&&!room.particleTier){
+          if(bomb)put(chip,x+.086,y+.29,z,.048,.092+.04*sin(t*28),.048,0xffcc56);
+          else for(let i=0;i<2;i++){
+            const a=t*3+i*pi;
+            put(chip,x+.3*cos(a),y+.21*sin(a),z+.25*sin(a),.065,.086,.065,ink,0,a);
+          }
+        }
         room.workshopArt.put(bomb?'bomb':'spore',x,y,z,.49,-.48,-.785,0,t*7);
       }
     }

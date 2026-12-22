@@ -1274,3 +1274,7 @@ A route planner checks nearby patches of floor until it reaches the destination.
 ## Dec 22, 2026 · Chain Reaction · 2.55.77 build 495 (Codex)
 
 A chain reaction is easier to read when the second event follows the first by a fraction of a second. Each cloud remembers if it has already flashed, so two overlapping attacks cannot start a loop. A jug can pass the spark to another cloud only when it has a clear path. The delay uses the game clock so pausing freezes the reaction too.
+
+## Dec 22, 2026 · Fusion Files · 2.55.78 build 496 (Codex)
+
+Owning a combination and seeing it work are separate events. Both evolutions can be ready while a wall still blocks the target. We record a recipe when the attack fires, so the player can connect the name with what they saw and heard. A short ID kept in the browser lets us show that name on a future perk card.

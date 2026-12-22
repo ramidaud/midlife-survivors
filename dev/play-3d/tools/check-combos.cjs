@@ -23,6 +23,27 @@ function reset(){
 function step(n){for(let i=0;i<n;i++){run.seconds+=.01;c.frame(.01,1);f.tick(.01);}}
 function enemy(x,z=0){const b={x,z,hp:30,born:1,size:1,radius:.2};bills.push(b);return b;}
 reset();
+room.closeBills=5;step(1);c.collateral(0,0,2);assert.equal(c.rise,1);
+c.collateral(0,0,2);assert.equal(c.rise,2);
+c.collateral(0,0,4);assert.equal(c.rise,3);
+room.closeBills=0;step(1);assert.equal(c.takeClear(),false,'walking out earns no ending');
+for(let i=0;i<3;i++)c.defeat({x:0,z:0});
+step(1);assert.equal(c.takeClear(),true);assert.equal(c.takeClear(),false);
+step(130);assert.equal(c.rise,0);
+step(400);room.closeBills=12;step(2);c.collateral(0,0,2);
+for(let i=0;i<8;i++)c.defeat({x:0,z:0});
+step(1);assert.ok(c.takeClear(),'a new wave cannot hide a rapid clear');
+delete room.closeBills;
+reset();
+const rollers={id:2,x:1,z:0,ready:0};
+let fired=0;
+room.specials={time:1,traps:[rollers],backfire(p,hot){
+  assert.equal(p,rollers);assert.ok(hot);p.ready=23;fired++;c.feed(p);return true;
+}};
+c.paper(0,0);c.heat(0,0,2);step(90);
+assert.equal(fired,1,'adjacent flames trigger a single pull');
+delete room.specials;
+reset();
 c.paper(0,0);
 assert.equal(c.feed({x:7,z:0}).length,0);
 assert.equal(c.feed(hero).length,3);

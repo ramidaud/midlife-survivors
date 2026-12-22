@@ -68,13 +68,21 @@ control.tick(.5);assert.equal(trigger,startHits+1);assert.equal(spec.strips.leng
 spec.reset();assert.ok(spec.use(shred,{...shred,r:2}));
 spec.tick(.55);clear=false;spec.tick(.5);
 assert.equal(trigger,startHits+1);assert.equal(spec.strips.length,0);
+// A burning page can start the rollers. It shares the normal cooldown,
+// needs a visible path and does not set the next manual batch on fire.
+clear=true;spec.reset();
+let hotHits=0;
+room.combos.heat=()=>hotHits++;
+assert.ok(spec.backfire(shred,true));assert.ok(!spec.backfire(shred,true));
+spec.tick(.55);assert.equal(spec.strips[0].hot,true);
+spec.tick(.5);assert.equal(hotHits,1);
 // A boss can touch the casing without touching the foot switch.
 clear=true;spec.reset();
 const casing=(h,x,z,r)=>Math.hypot(h.x-x,h.z-z)<r;
 const stamp={x:shred.x+.59,z:shred.z-.59};
 clear=false;assert.equal(control.tripBoss(hero,stamp,casing),undefined);
 clear=true;assert.equal(control.tripBoss(hero,stamp,casing),'Audit shredded');
-assert.equal(hero.press,null);assert.ok(shred.backfire);
+assert.equal(hero.press,null);assert.ok(shred.backfire);assert.equal(shred.hot,false);
 assert.equal(control.tripBoss(hero,stamp,casing),undefined,'one shared pedal cooldown');
 assert.ok(!spec.use(shred,{...shred,r:2}));
 spec.travel();assert.equal(spec.strips.length,0);

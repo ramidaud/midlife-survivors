@@ -3229,3 +3229,13 @@ A rematch restores the department layout and wave schedule from its starting see
 | Reply All crosses toner | The cloud flashes once. |
 | A nearby cooler catches the spark | It bursts and charges the water. |
 | Another cloud is in reach | It flashes after 0.22 seconds. |
+
+## Dec 22, 2026 · Fusion Files · 2.55.78 build 496 (Codex)
+
+Owning a combination and seeing it work are separate events. Both evolutions can be ready while a wall still blocks the target. We record a recipe when the attack fires, so the player can connect the name with what they saw and heard. A short ID kept in the browser lets us show that name on a future perk card.
+
+| Player action | Fusion Files |
+| --- | --- |
+| Evolve both weapons | Ready |
+| Fire the fusion | Filed |
+| Start another run | Matching perks show its name |

@@ -18,7 +18,7 @@ function officeLoadError(what){
   // Practice a real evolution without reading or writing the player's career.
   const perkPreview=!soundcheck&&params.get('nostats')==='1'&&params.get('save')==='fresh'&&params.get('perks')==='1';
   if(perkPreview){
-    params.set('give','darkRoast:2,goodSleep');
+    params.set('give',params.get('pair')==='1'?'darkRoast:2,goodSleep,replyAll:3,bifocals,evoMemo':'darkRoast:2,goodSleep');
     params.set('title','0');
     params.set('gift','0');
   }
@@ -651,7 +651,7 @@ function officeLoadError(what){
     if(room.workshop)await room.leadCast.prepare(4);
   }
   if(room.incidents&&!drill){
-    room.chaos=effects.chaos=createOfficeChaos({room,hero,bills,run,crowd,prefs,power,demo:chaosTest,
+    room.chaos=effects.chaos=createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo:chaosTest,
       spawnBill,loot,bossFight:()=>!!bosses.active});
   }
   if(room.chaos&&(!soundcheck||overtimeTest||pathsTest)){

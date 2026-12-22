@@ -182,9 +182,27 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       passives.map(c=>'<li><span><b>'+c.name+'</b> · '+c.text+'</span></li>').join('')+'</ul></details>'+
       (choices?'<details><summary>Legendary mutations</summary><ul>'+choices+'</ul></details>':'')+
       (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'')+
-      (room.chaos?'<details><summary>Weapon fusions</summary><ul>'+room.chaos.recipes().map(f=>
-        '<li><span><b>'+(f.active?'★ ':'')+f.name+'</b> · '+f.pair+'<br>'+f.move+'</span></li>').join('')+
-        '<li>Chain three different fusions less than 10 seconds apart to trigger Hostile Takeover.</li></ul></details>':'');
+      (room.chaos?'<button class="row" data-go="notebook" id="open-book">Fusion files</button>':'');
+  }
+  function bookLabel(button){
+    if(!button)return;
+    button.hidden=!room.chaos;
+    if(!room.chaos)return;
+    const rows=room.chaos.recipes(),count=rows.filter(r=>r.known).length,n=rows.filter(r=>r.fresh).length;
+    button.textContent='Fusion files · '+count+'/'+rows.length+(n?' · '+n+' new':'');
+  }
+  function notebook(){
+    const rows=room.chaos.recipes().sort((a,b)=>Number(b.fresh)-Number(a.fresh)||Number(b.known)-Number(a.known)||Number(b.active)-Number(a.active));
+    $('#book-count').textContent=rows.filter(r=>r.known).length+' / '+rows.length;
+    const list=$('#file-list');
+    list.innerHTML=rows.map(r=>{
+      const tag=r.fresh?'New':r.known?r.active?'Equipped':'Filed':r.active?'Ready':'Clue';
+      const pair=r.keys.map(k=>icon(weapons.find(w=>w[0]===k)[2])).join('<i>+</i>');
+      return '<li class="'+(r.known?'filed':'sealed')+'"><div class="file-pair" aria-hidden="true">'+pair+'</div>'+
+        '<div><small>'+tag+'</small><b>'+(r.known?r.name:r.active?'Field test':'Undiscovered')+'</b>'+
+        (r.known?'<strong>'+r.pair+'</strong>'+r.move:r.clue)+'</div></li>';
+    }).join('');
+    list.scrollTop=0;
   }
   let state='',parent='title',dirty=true,promoting=false,chosen=-1,deck,armedAt=0,confirmUntil=0;
   let pull=0,old={},hintUntil=0,padHeld=false;
@@ -356,7 +374,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     state=screen.dataset.screen=next;
     if(prior&&prior!==next&&prefs.sound){
       if(next==='results'&&prior!=='feedback')effects.menuCue('stamp');
-      else if(['pause','shop','floorplan','feedback','settings','info','mutations','levelup'].includes(next))effects.menuCue('open');
+      else if(['pause','shop','floorplan','feedback','settings','info','mutations','levelup','notebook'].includes(next))effects.menuCue('open');
       else if(['pause','shop','floorplan','settings','info'].includes(prior))effects.menuCue('close');
     }
     if(next!=='run')screen.classList.remove('combat-focus','combat-fade');
@@ -391,6 +409,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
   const practice=head=>'?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&kit=afterdark&set=auto&wing='+head.id+'&noir='+(prefs.noir?1:0)+'&v='+GAME_VERSION.build;
   function pause(){
     if(state!=='run'||preview)return;
+    bookLabel($('#open-book'));
     $('#pause h2').textContent='Shift paused';
     $('#pause-map').hidden=!extras.hasMap;
     $('#trial-shop').hidden=!soundcheck||!!rival;
@@ -445,6 +464,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       camera.zoom=1;look.project();aim(10);
       if(reverse){show('title');return title.open(begin,best(),'back');} // Step 8
     }
+    if(to==='notebook'){parent=state;notebook();}
     if(to==='shop'){
       parent=state;quote=null;
       trial=soundcheck&&state==='pause'?{coins:100,ranks:{}}:null;
@@ -596,6 +616,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     $('#rival-new').hidden=!!rival;
     $('#standard-card').hidden=!!rival;
     $('#r-damage').textContent=formatter.format(run.dealt);
+    bookLabel($('#report-book'));
     damageReport();
     incidentReport(killer&&killer!=='quit'&&hero.hp<=0);
     $('#r-hurt').textContent=run.taken;
@@ -725,7 +746,14 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       const i=shown.indexOf(card),offer=deck.previewAt(i);
       const tag=document.createElement('span');
       tag.className='perk-type';tag.textContent=offer.type+offer.rank;
+      const pair=offer.type!=='Bonus'&&room.chaos?.pairing(offer.key);
       card.querySelector('small').textContent=offer.text;
+      if(pair){
+        const partner=weapons.find(w=>w[0]===pair.other)[1];
+        const hint=document.createElement('em');
+        hint.textContent=pair.known?pair.name:'Pairs with '+partner;
+        card.querySelector('small').append(hint);
+      }
       card.prepend(perkBadge(offer),tag);
       card.dataset.kind=offer.type;
       card.setAttribute('aria-keyshortcuts',String(i+1));
@@ -967,7 +995,8 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       cards.forEach((c,i)=>{c.classList.toggle('sel',i===chosen);c.setAttribute('aria-pressed',i===chosen);});
       effects.menuCue('pin');
       const offer=deck.previewAt(chosen);
-      $('#perk-preview').textContent=offer.hint||offer.title+' · '+offer.type;
+      const pair=offer.type!=='Bonus'&&room.chaos?.pairing(offer.key);
+      $('#perk-preview').textContent=(offer.hint||offer.title+' · '+offer.type)+(pair?.known?' · '+pair.pair:'');
       pick.textContent=offer.type==='Evolution'?'Evolve':offer.type==='New weapon'?'Equip':'Confirm';
       pick.disabled=false;
       if(!e.detail)pick.focus();
@@ -1018,7 +1047,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     if(state==='floorplan')return map();
     if(state==='run')pause();
     else if(state==='cartshop')closeCart();
-    else if(['info','settings','pause','shop'].includes(state))navigate('back');
+    else if(['info','settings','pause','shop','notebook'].includes(state))navigate('back');
   }
   addEventListener('keydown',e=>{
     if(!state||preview||!$('#curtain').hidden)return;

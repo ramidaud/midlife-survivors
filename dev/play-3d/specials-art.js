@@ -286,8 +286,8 @@ function createSpecialArt({trim,room,hero,put,book,chip,bright,ring,near,prefs})
     shields();
     for(const p of s.traps)if(near(p))machinery(p,p===selected);
     for(const f of s.strips)if(near(f)){
-      put(book,f.x,.54,f.z,.52,.052,.14,cream,0,-f.angle);
-      put(bright,f.x-.31*f.dx,.54,f.z-.31*f.dz,.34,.035,.049,0x70f5bf,0,-f.angle);
+      put(book,f.x,.54,f.z,.52,.052,.14,f.hot?0xffc666:cream,0,-f.angle);
+      put(bright,f.x-.31*f.dx,.54,f.z-.31*f.dz,.34,.035,.049,f.hot?0xff613a:0x70f5bf,0,-f.angle);
     }
     for(const shot of s.returns)riposte(shot);
     if(q?.finish)finish(q);

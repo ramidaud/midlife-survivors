@@ -7,6 +7,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
   let world,on=true,time=0,sequence=0,nextBump=0,nextSplash=0,nextHeavy=0;
   let last=-10,chain=0,peak=0,recover=0,vx=0,vz=0,fill=0,notes=0,lastNote=-10;
   let prize=0,art,summary,summaryUntil=0;
+  let rise=0,packUntil=0,firstDown=0,knocked=0,resolveUntil=0,restUntil=0;
   const relays={cooler:0,toner:0};
   const active=()=>on&&world?.active();
   const close=(x,z,r=6.8)=>(x-hero.x)**2+(z-hero.z)**2<r*r;
@@ -52,6 +53,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     if(!close(x,z,6.3))return;
     if(time-last>1.2)chain=0;
     chain=Math.min(20,chain+points);last=time;
+    rise=chain>=8?3:chain>=4?2:1;
     room.personality?.chain?.(chain);
     if(label)note(label+' · ×'+chain);
     if(chain<8||recover>0||bossFight())return;
@@ -234,6 +236,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     }
   }
   function travel(){
+    rise=packUntil=knocked=resolveUntil=restUntil=chain=fill=0;last=-10;
     chains.length=sheets.length=bursts.length=0;hotspot=null;lastLink=-10;
     shove.clear();rest.clear();
   }
@@ -271,6 +274,9 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
   }
   function conduct(x,z,tx,tz){
     room.chaos?.conduct(x,z,tx,tz);
+    chargeCoffee(x,z,tx,tz);
+  }
+  function chargeCoffee(x,z,tx,tz){
     if(!active())return;
     const dx=tx-x,dz=tz-z;
     for(const h of world.hazards){
@@ -337,6 +343,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
       if(hits)world.sound('zap',h.x,h.z,.66);
       if(!prefs.motion)power.pulse(h.x,h.z,1.32,.26,'blue',.72);
     }
+    let roller;
     for(let i=sheets.length-1;i>=0;i--){
       const s=sheets[i];
       if(s.fire===null){
@@ -348,6 +355,11 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
       s.next=time+.48;
       if(!s.spread){
         s.spread=true;
+        const traps=room.specials;
+        if(!roller&&traps&&!run.hold&&!run.doors.speaking&&!room.finale?.escape&&!room.personality?.scene){
+          roller=traps.traps?.find(p=>p.id===2&&p.landed!==false&&p.ready<=traps.time&&
+            (p.x-s.x)**2+(p.z-s.z)**2<2.7**2&&world.visible(s.x,s.z,p.x,p.z));
+        }
         for(const n of sheets){
           if(n.fire!==null||(n.x-s.x)**2+(n.z-s.z)**2>1.68**2||!world.visible(s.x,s.z,n.x,n.z))continue;
           ignite(n,.3);break;
@@ -359,6 +371,12 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
         b.burnBorn=b.born;b.burnUntil=time+.39;
         world.strike(b,2,s.x,s.z,0);
       }
+    }
+    // Engaging consumes unburned pages. Wait until iteration is complete.
+    if(roller&&room.specials.backfire(roller,true)){
+      roller.pressed=room.chaos?.clock??time;
+      score('Hot rollers',roller.x,roller.z,3);
+      world.sound('fire',roller.x,roller.z,.78);
     }
   }
 
@@ -436,6 +454,15 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
   function tick(dt){
     if(!active())return;
     time+=dt;
+    // closeBills is the existing four-metre census. Walking away from a
+    // mob without defeating it should never earn a musical resolution.
+    if(time>=restUntil){
+      if(time>=packUntil||time-firstDown>2.2)knocked=0;
+      if(room.closeBills>=4)packUntil=time+2.2;
+      if(time<packUntil&&knocked>=3&&(room.closeBills<=1||knocked>=8)&&time-last<=1.8){
+        resolveUntil=time+1.15;restUntil=time+5;packUntil=knocked=0;
+      }
+    }
     if(lab&&summaryUntil>0&&time>=summaryUntil){
       summaryUntil=0;summary.textContent=paid.size?'Combos ready':'Find the gold mug';
     }
@@ -454,7 +481,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     }
     art.draw(time,bursts,sheets,mugs,world.hazards,gems);
   }
-  return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,tumble,sweep,bulldoze,hit,conduct,heat,desk,paper,feed,
+  return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,tumble,sweep,bulldoze,hit,conduct,chargeCoffee,heat,desk,paper,feed,
     travel,get links(){return counts;},get chainName(){return time-lastLink<1.17?label:'';},
     trail,collect,tick,draw,reset,save,toggle(){on=!on;},
     relays,
@@ -466,5 +493,16 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
       score(name,x,z,2);
     },
     collateral(x,z,n){if(active())score('Friendly fire',x,z,n);},
+    defeat(b){
+      if(active()&&!b.fee&&!b.isBoss&&time<packUntil&&close(b.x,b.z,4.6)){
+        if(!knocked)firstDown=time;
+        ++knocked;
+      }
+    },
+    get rise(){return active()&&time-last<=1.2?rise:0;},
+    takeClear(){
+      if(!active()||time>=resolveUntil)return false;
+      resolveUntil=fill=0;return true;
+    },
     takeFill(){const play=fill;fill=0;return play&&active();}};
 }

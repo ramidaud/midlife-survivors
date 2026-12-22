@@ -383,7 +383,23 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         if(i===notes.length-1)cur.breakKey=null;
       }
       const space=free&&!solo&&!change;
-      const build=space&&!quiet&&pulse?.dodgeAge>.48?pulse.intensity:0;
+      // A crowd clear gets one short answer, starting on the next eighth.
+      // Keep all four notes on the live clock and let warnings cut it off.
+      const answerable=safe&&space&&!cur.breakKey&&!rest;
+      if(answerable&&effects.combos?.takeClear?.()){
+        cur.clearAt=n+n%2;cur.fillAt=-10;
+      }
+      const clearStep=n-cur.clearAt;
+      const resolving=answerable&&clearStep>=0&&clearStep<=5;
+      if(resolving){
+        if(clearStep===0)hit(c,cur.reward,buf.band.kick,when,.89,.62,.28);
+        if(clearStep===0||clearStep===1||clearStep===2||clearStep===4){
+          const note=Beat.note(clearStep===0?4:clearStep===1?6:clearStep===2?7:9);
+          hit(c,cur.reward,buf.band.chime,when,rate(B.roots.chime,note),clearStep===4?.61:.51,clearStep===4?.64:.22);
+        }
+      }else if(clearStep>=0)cur.clearAt=undefined;
+      const build=answerable&&!resolving&&!(pulse?.dodgeAge<=.48)?
+        Math.max(pulse?.intensity||0,effects.combos?.rise||0):0;
       // Trade the fusion ostinato for a rising answer from the rhythm
       // section. At most one extra sample per sixteenth, even at peak.
       if(build){
@@ -445,7 +461,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       // the arrangement clock or compete with a boss warning or band solo.
       if(live&&effects.combos?.takeFill())cur.fillAt=Math.ceil(n/4)*4;
       const fill=n-cur.fillAt;
-      if(space&&!quiet&&fill>=0&&fill<=4){
+      if(answerable&&!resolving&&fill>=0&&fill<=4){
         const kit=buf.band;
         if(fill===0||fill===4)hit(c,cur.groove,kit.kick,when,1.3,.54,.21);
         if(fill===1||fill===3)hit(c,cur.groove,kit.snare,when,1.13+fill*.09,.36,.105);
@@ -453,7 +469,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       }
       // On the same sixteenth-note clock as the backing track, each pair
       // adds a part. Leave space for the voice, warnings and solo breaks.
-      const drive=space&&!quiet&&!build&&!(pulse?.dodgeAge<.48)?
+      const drive=space&&!quiet&&!resolving&&!build&&!(pulse?.dodgeAge<.48)?
         effects.chaos?.momentum:0;
       // The drummer doubles the subdivision as the health bar empties.
       // Resolve on the live band clock, leaving warning cues in the clear.
@@ -494,7 +510,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         }
       }
       const backing=cur.active!=='original';
-      const level=retired ? 0 : warning ? .055 : change ? (beat<4?.19:.52) : cur.breakKey ? .58 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
+      const level=retired ? 0 : warning ? .055 : change ? (beat<4?.19:.52) : cur.breakKey ? .58 : resolving ? .42 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
       if(level!==cur.level){
         cur.groove.gain.setTargetAtTime(level,when,rest?.12:cur.level===.31?.33:.06);
         cur.level=level;

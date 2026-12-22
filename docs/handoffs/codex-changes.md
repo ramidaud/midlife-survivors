@@ -1635,3 +1635,12 @@ Build 494 was published through PR 228. Build 495 is local on `codex/chain-react
 - Reply All primes jugs and toner. Each cloud fires once. Check surge and flash counts in Damage by source. The mint ring is a suggested spot clear of the current attack, with no automatic steering or invulnerability.
 - Half-health changes reuse lights, instanced props and the Office Band clock. The phone weapon sheet has a quarter of the original pixels. Read the last three hits from the results sheet. Death opens the recap automatically and rehearsal still restores HP.
 - 39 suites passed. Tested desktop, phone-sized Chrome, Noir, reduced motion, retry, checkpoint compatibility and a four-head rush with interrupted WebGL and audio. Safari hardware remains unverified. Previews are outside Git in Playtest 495.nosync.
+
+## Dec 22, 2026 · Fusion Files · 2.55.78 build 496 (Codex)
+
+Build 496 is local on `codex/combo-notebook` from 5ca34b1e (published 495, PR 229). No new models or binary assets. The shared edits cover version metadata and an Office Band timing entry. The homepage still opens the 2D game.
+
+- Launch `/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=496`. Use `rush=1` in place of `wing=accounts` to tour all four departments.
+- Perk test at `/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&perks=1&pair=1&v=496`. Choose Cold Brew Concentrate to pair with Company-Wide Memo. Open Fusion Files from Pause or results. All seven discoveries are browser-local under ms3d.fusion.v1. A fresh rehearsal shares knowledge but keeps the career isolated.
+- Check the four elite tells and cues, the sprinkler short, and toner near Accounting. Fire can engage the actual shredder and turn unburned sheets into hot strips. A fast combo clear gets a short pitched answer over reduced backing.
+- 39 suites passed. Verified the menu at 375 by 667 and landscape, persistence across reload, a fresh run and retry, Noir, Rivalry, and a four-department escape after deliberately interrupting graphics and audio in phone-sized Chrome. The preview is outside Git in Playtest 496.nosync. Test physical iPhone Safari, especially app switching, before drawing stability conclusions.

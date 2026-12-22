@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.77",
-  displayVersion: "V. 2.55.77",
+  version: "2.55.78",
+  displayVersion: "V. 2.55.78",
   lastUpdated: "Dec 22, 2026",
   codename: "Version Two",
-  build: 495,
+  build: 496,
   changelog: [
+    {
+      ver: "V. 2.55.78", date: "Dec 22, 2026", title: "Fusion Files", where: "3D office",
+      teaser: "File seven weapon recipes and hear the Office Band answer a crowd clear.",
+      highlights: ["Look for perk pairings and check Fusion Files in Pause or the shift report.", "Four elite Bills bring new moves and musical cues.", "Sprinklers short out and burning paperwork can start the shredder."]
+    },
     {
       ver: "V. 2.55.77", date: "Dec 22, 2026", title: "Chain Reaction", where: "3D office",
       teaser: "Spark a toner flash, burst a cooler and hear the band change gears.",

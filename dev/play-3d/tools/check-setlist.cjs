@@ -6,7 +6,7 @@ global.document={hidden:false,getElementById:()=>null};
 for(const file of ['../../../src/data/music','../../../src/beat','../enemy-band','../music'])require(file);
 
 const timers=new Map(),requested=[],started=[],accents=[];
-let fill=false,reward;
+let fill=false,reward,clear=false,rise=0;
 const living={clock:0,hazards:[]},personality={takeSolo(){const answer=reward;reward=null;return answer;}};
 const specials={},notes=[];
 const rhythm={dodgeAge:5,intensity:0,rest:false},chaos={momentum:0},parts=new Set();
@@ -36,7 +36,7 @@ const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
 const ui={screen:'run',setlistStatus(...args){status=args;}};
 const run={age:59.86,seconds:0},bosses={active:null,lastDefeat:-Infinity};
-const start=soundcheck=>createMusic3D({effects:{ac,chaos,rhythm,specials,personality,living,bus:node(),combos:{takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
+const start=soundcheck=>createMusic3D({effects:{ac,chaos,rhythm,specials,personality,living,bus:node(),combos:{get rise(){return rise;},takeClear(){const pending=clear;clear=false;return pending;},takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
 async function advance(seconds){
   const end=ac.currentTime+seconds;
   for(;ac.currentTime<end;ac.currentTime+=.025){
@@ -157,6 +157,12 @@ async function advance(seconds){
     assert.equal(started.at(-1).loopEnd,32);
     assert.deepEqual(Beat.info(),groove);
   }
+  rise=3;parts.clear();await advance(2);
+  assert.ok(parts.has(1.125),'combo builds even without a dodge');
+  rise=0;clear=true;notes.length=0;
+  await advance(1.5);
+  assert.deepEqual(notes,[4,6,7,9].map(d=>Beat.note(d)),'one four-note clear on the current key');
+  assert.deepEqual(Beat.info(),groove);
   accents.length=0;fill=true;
   await advance(1.4);
   assert.equal(accents.length,5,'one streak gets one drum fill');
