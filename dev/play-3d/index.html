@@ -49,8 +49,10 @@
   <!-- DEV-SHARE end -->
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ms-tokens.css">
-<link rel="stylesheet" href="ui.css?v=489">
+<link rel="stylesheet" href="ui.css?v=492">
 <link rel="stylesheet" href="title.css?v=446">
+<link rel="stylesheet" href="front-desk.css?v=492">
+<link rel="stylesheet" href="shift-report.css?v=493">
 </head>
 <body>
 <div id="screen">
@@ -64,7 +66,7 @@
 
   <!-- TOP: who you are, what you have, what's new -->
   <header id="top">
-    <button class="chip file-chip" data-sheet="file" aria-label="Your employee file">
+    <button class="chip file-chip" title="Employee file" data-sheet="file" aria-label="Your employee file">
       <span class="badge" id="f-badge">40</span>
       <span class="chip-text"><b id="f-hello">Welcome, new hire.</b><small id="f-sub">Your first shift</small></span>
     </button>
@@ -74,11 +76,12 @@
     </button>
   </header>
 
+  <div id="station">
   <!-- LOGO -->
   <div id="brand">
-    <h1 class="logo">MIDLIFE<br>SURVIVORS</h1>
-    <p class="sub">Survive from 40 to <span class="retirement">65</span>. Retirement is waiting.</p>
-    <button class="ver" data-sheet="news"><span class="new">NEW</span> <span id="ver-line">V2.47.2 · The office finally admits where the exits are.</span></button>
+    <h1 class="logo"><span>MIDLIFE</span><br><span>SURVIVORS</span></h1>
+    <p class="sub">Survive the office from age 40 to <span class="retirement">65</span>.</p>
+    <button class="ver" data-sheet="news"><span class="new">NEWS</span> <span id="ver-line">V2.47.2 · The office finally admits where the exits are.</span></button>
     <!-- The devlog memo: a slim strip on phones, pinned paper on wide -->
     <button id="memo" data-sheet="memo" aria-label="Latest devlog memo">
       <span class="pin" aria-hidden="true"></span>
@@ -89,6 +92,28 @@
     </button>
   </div>
 
+  <!-- THUMB ZONE -->
+  <footer id="bottom">
+    <button class="timecard" data-sheet="shift" aria-label="Preview the shift timeline">
+      <span class="tc-slot"><small>STAGE</small><b>The Office</b></span>
+      <span class="tc-slot"><small>SHIFT</small><b id="tc-mode">40 to <span class="retirement">65</span></b></span>
+      <span class="tc-slot"><small>TIMELINE</small><b id="tc-tax">Preview</b></span>
+      <span class="chev" aria-hidden="true"></span>
+    </button>
+    <div class="go">
+      <button class="btn secondary" id="continue" disabled><span>CONTINUE</span><small>No saved shift</small></button>
+      <button class="btn primary" id="punch"><span class="punch-label">PUNCH IN</span><span class="stamp" aria-hidden="true">IN · 4:59</span></button>
+    </div>
+    <button class="btn secondary" id="rivals" data-sheet="rivals">Office Rivalries<span>6 weapons · 55s</span></button>
+    <nav class="tabs" aria-label="More">
+      <button data-go="shop"><span class="i i-coin"></span>Shop</button>
+      <button data-sheet="scores"><span class="i i-cup"></span>Scores</button>
+      <button data-sheet="file" class="phone-only"><span class="i i-file"></span>FILE</button>
+      <button data-sheet="extras"><span class="i i-star"></span>Extras</button>
+      <button data-go="settings"><span class="i i-gear"></span>Settings</button>
+    </nav>
+  </footer>
+  </div>
   <!-- WIDE ONLY: the employee file, open on the desk -->
   <aside class="panel" id="file-panel" aria-label="Your employee file">
     <p class="tag">YOUR EMPLOYEE FILE</p>
@@ -101,41 +126,13 @@
     <div class="plate" aria-live="polite">
       <p class="kicker" id="h-code">EMPLOYEE 1 OF 4</p>
       <p class="name" id="h-name">THE 9-TO-5ER</p>
-      <p class="line" id="h-line">Starts with Coffee Splash.</p>
+      <p id="h-kit"></p><p class="line" id="h-line">Starts with Coffee Splash.</p>
     </div>
     <button class="arrow next" aria-label="Next employee"></button>
     <div class="dots" aria-hidden="true"></div>
   </div>
 
-  <!-- THUMB ZONE -->
-  <footer id="bottom">
-    <!-- LIFE DIAL (Dec 16): drag the years. A preview; every shift starts at 40. -->
-    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Preview your life by age" aria-valuemin="40" aria-valuemax="65" aria-valuenow="40">
-      <p class="dial-read"><span class="needle-tag" id="needle-tag">40</span><span id="dial-what"><b>The grind begins.</b> A few emails. Manageable.</span><span class="dial-count" id="dial-count">11 after you</span></p>
-      <div class="dial-rail">
-        <div class="dial-track" id="dial-track"></div>
-        <div class="dial-fill" id="dial-fill"></div>
-        <div class="needle" id="needle"></div>
-      </div>
-    </div>
-    <button class="timecard" data-sheet="shift" aria-label="Change today's shift">
-      <span class="tc-slot"><small>STAGE</small><b>The Office</b></span>
-      <span class="tc-slot"><small>SHIFT</small><b id="tc-mode">Midlife 40-<span class="retirement">65</span></b></span>
-      <span class="tc-slot"><small>TAX</small><b id="tc-tax">0</b></span>
-      <span class="chev" aria-hidden="true"></span>
-    </button>
-    <div class="go">
-      <button class="btn secondary" id="continue" disabled><span>CONTINUE</span><small>No saved shift</small></button>
-      <button class="btn primary" id="punch"><span class="punch-label">PUNCH IN</span><span class="stamp" aria-hidden="true">IN · 4:59</span></button>
-    </div>
-    <nav class="tabs" aria-label="More">
-      <button data-go="shop"><span class="i i-coin"></span>SHOP</button>
-      <button data-sheet="scores"><span class="i i-cup"></span>SCORES</button>
-      <button data-sheet="file" class="phone-only"><span class="i i-file"></span>FILE</button>
-      <button data-sheet="extras"><span class="i i-star"></span>EXTRAS</button>
-      <button data-go="settings"><span class="i i-gear"></span>SETTINGS</button>
-    </nav>
-  </footer>
+
 
   <!-- SHEETS -->
   <div id="scrim" hidden></div>
@@ -143,6 +140,15 @@
     <div class="grab" aria-hidden="true"></div>
     <p class="tag" id="sheet-tag">HR</p>
     <h2 id="sheet-h">Sheet</h2>
+    <!-- LIFE DIAL (Dec 16): drag the years. A preview; every shift starts at 40. -->
+    <div class="dial" id="dial" hidden role="slider" tabindex="0" aria-label="Preview your life by age" aria-valuemin="40" aria-valuemax="65" aria-valuenow="40">
+      <p class="dial-read"><span class="needle-tag" id="needle-tag">40</span><span id="dial-what"><b>The grind begins.</b> A few emails. Manageable.</span><span class="dial-count" id="dial-count">11 after you</span></p>
+      <div class="dial-rail">
+        <div class="dial-track" id="dial-track"></div>
+        <div class="dial-fill" id="dial-fill"></div>
+        <div class="needle" id="needle"></div>
+      </div>
+    </div>
     <div id="sheet-body"></div>
     <button class="btn quiet close" id="sheet-close">CLOSE</button>
   </section>
@@ -153,14 +159,14 @@
       <section class="layer" id="shop" aria-labelledby="shop-title">
         <div class="sheet">
           <header>
-            <p class="memo"><b>BENEFITS</b> · Your 401(k)</p>
-            <h2 id="shop-title">401(K) SHOP</h2>
+            <p class="kicker" id="shop-type">Employee benefits</p>
+            <h2 id="shop-title">401(k) shop</h2>
             <strong class="balance" aria-live="polite"></strong>
           </header>
-          <p class="shop-help">Permanent upgrades. They carry into every run. Tap one to buy it.</p>
+          <p class="shop-help" role="status"></p>
           <div id="benefits"></div>
           <div class="actions">
-            <span class="kicker">Enter / A · Buy<br>Esc / B · Back</span>
+            <span class="kicker">Enter / A · Select<br>Esc / B · Back</span>
             <button class="btn primary" data-go="back">BACK</button>
           </div>
         </div>
@@ -185,12 +191,12 @@
 
       <!-- HUD -->
       <section class="layer" id="hud">
-        <div class="xp"><span id="xp-level">LV 1</span><div class="xp-track"><i id="xpfill"></i></div></div>
+        <div class="xp"><span id="xp-level">LV 1</span><div class="xp-track"><i id="xpfill"></i></div><span id="damage-total" aria-label="Damage dealt">0 DMG</span></div>
         <div class="hud-row">
           <div class="age-block">
             <div class="age"><span class="k">AGE</span> <span id="age">40</span></div>
             <div class="clock" id="clock">00:00</div>
-            <div class="hp" id="hpread"><span>HP</span> <b id="hp">12</b><small id="hpmax">/12</small></div>
+            <div class="hp" id="hpread"><span>HP</span> <b id="hp">12</b><small id="hpmax">/12</small><i id="hp-bar" aria-hidden="true"></i></div>
             <div class="score"><span>SCORE</span> <b id="score">0</b></div>
             <div class="slots" aria-label="Owned weapons"></div><output id="audition" hidden aria-live="polite"><span></span><i id="impact-view" aria-hidden="true"></i></output>
             <div id="path-meter" hidden><b></b><span></span><strong></strong></div>
@@ -227,10 +233,15 @@
       </section>
 
       <section class="layer" id="floorplan" aria-label="Office map">
-        <div class="sheet"><h2>Office map</h2>
-          <canvas width="1120" height="756"></canvas>
-          <p>Cream is you. Sage doors are open. Red doors are locked. A diamond marks the boss and dots mark pickups.</p>
-          <button class="btn primary">Back to work</button>
+        <div class="sheet">
+          <div class="map-info">
+            <p class="kicker">Office directory</p><h2 id="map-here">Office map</h2>
+            <div class="map-key"><span>◉ You</span><span>◆ Boss</span><span>● Pickup</span><span>× Locked</span></div>
+            <p id="map-note" role="status">Tap the floor to plan a route.</p>
+          </div>
+          <canvas width="1120" height="756" aria-label="Office floor plan. Select a destination or use the route button."></canvas>
+          <div class="map-actions"><button class="btn secondary" id="map-target">Reception</button>
+          <button class="btn primary" id="map-return">Back to work</button></div>
         </div>
       </section>
       <section class="layer" id="gift" role="dialog" aria-modal="true" aria-labelledby="gift-heading">
@@ -252,9 +263,9 @@
       </section>
 
       <!-- LEVEL-UP -->
-      <section class="layer" id="levelup">
+      <section class="layer" id="levelup" role="dialog" aria-modal="true" aria-labelledby="perk-heading">
         <div class="spot" aria-hidden="true"></div>
-        <div class="lv-head"><p class="kicker">PROMOTION · LEVEL 3</p><h2>Pick a perk</h2></div>
+        <div class="lv-head"><p class="kicker">PROMOTION · LEVEL 3</p><h2 id="perk-heading">Pick a perk</h2></div>
         <div class="sheet">
           <div class="cards" id="cards">
             <button class="card"><b></b><small></small></button>
@@ -262,8 +273,8 @@
             <button class="card"><b></b><small></small></button>
             <button class="card" hidden><b></b><small></small></button><!-- Office Hours: the Grad Student sees a fourth -->
           </div>
+          <p id="perk-preview" aria-live="polite"></p>
           <div class="actions">
-
             <button class="btn secondary" id="reroll" hidden></button>
             <button class="btn quiet" id="skip">SKIP · +2 HP</button>
             <button class="btn primary" id="pick" disabled>PICK</button>
@@ -287,6 +298,7 @@
           <button class="row primary" data-risk="0"><span class="row-text"><b>Standard · 55s</b><small></small></span></button>
           <button class="row" data-risk="1"><span class="row-text"><b>Double or nothing · 30s</b><small></small></span></button>
           <button class="btn quiet" data-risk="-1">Pass</button>
+          <button class="btn secondary" id="rival-start" hidden>OFFICE RIVALRIES</button>
           <nav id="tour" aria-label="Practice another department" hidden></nav>
         </div>
       </section>
@@ -310,14 +322,23 @@
       </section>
       <section class="layer" id="pause">
         <div class="sheet tall">
-          <p class="memo"><b>HR · RE:</b> Coffee break</p>
-          <button type="button" class="btn secondary" id="remix" hidden>Change mutations</button>
+          <div class="pause-kit">
+          <p class="kicker">COFFEE BREAK</p>
           <h2>Paused</h2><small id="ranks"></small><small id="path-detail" hidden></small><div id="kit" aria-label="Weapons and passives"></div>
+          <div class="pause-links">
+          <button class="row" id="pause-map" hidden><b>Office map</b></button>
+          <button class="row" id="trial-shop" data-go="shop" hidden><b>Try shop</b></button>
+          </div>
+          <button type="button" class="btn secondary" id="remix" hidden>Change mutations</button>
+          </div>
+          <div class="pause-summary">
           <div class="stats"><div><b id="p-age">42</b><small>AGE</small></div><div><b id="p-paid"></b><small>BILLS PAID</small></div><div><b id="p-level"></b><small>LEVEL</small></div></div>
+          <p class="memo" id="p-damage"></p>
           <button class="row" data-go="settings"><span class="row-ico ico-gear"></span><span class="row-text"><b>Settings</b><small>Sound, haptics, stick, quality</small></span><span class="chev"></span></button>
           <button class="row" data-go="help"><span class="row-ico ico-star"></span><span class="row-text"><b>How to play</b><small>Move, use machines and combine weapons.</small></span><span class="chev"></span></button>
           <button class="row danger" id="endshift"><span class="row-ico ico-door"></span><span class="row-text"><b>End shift</b><small id="endshift-help">Clock out now.</small></span><span class="chev"></span></button>
           <p id="save-error" role="alert" hidden>Couldn’t save on this device. Your shift is still paused.</p>
+          </div>
           <div class="actions"><button class="btn secondary" id="save-quit">SAVE &amp; QUIT</button><button class="btn primary big" data-go="back">RESUME</button></div>
         </div>
       </section>
@@ -330,23 +351,56 @@
           <p class="joke"></p>
         </div>
         <div class="stub">
-          <p class="memo"><b>PAYROLL · RE:</b> Your pay stub</p>
+          <div id="match-card" hidden>
+            <p class="memo"><b id="match-record"></b></p>
+            <div class="stats">
+              <div><b id="match-time"></b><small>TIME</small></div>
+              <div><b id="match-damage"></b><small>DAMAGE</small></div>
+              <div><b id="match-hurt"></b><small>HP LOST</small></div>
+            </div>
+            <div id="match-compare"></div>
+            <div class="stub-row"><span>Flawless · Lose no HP</span><b id="match-perfect"></b></div>
+            <div class="stub-row"><span>Double trap · Bait two kinds</span><b id="match-traps"></b></div>
+          </div>
+          <div id="damage-report"></div>
+          <div id="standard-card">
+          <p class="memo"><b>Shift totals</b></p>
           <div class="stub-row"><span>Score</span><b id="r-score"></b></div>
+          <div class="stub-row"><span>Damage points</span><b id="r-damage"></b></div>
+          <div class="stub-row"><span>HP lost</span><b id="r-hurt"></b></div>
           <div class="stub-row"><span>Age reached</span><b id="r-age"></b></div>
           <div class="stub-row"><span>Bills paid</span><b id="r-paid"></b></div>
           <div class="stub-row"><span>Time on shift</span><b id="r-time"></b></div>
           <div class="stub-row"><span>Level</span><b id="r-level"></b></div>
           <div id="earnings"></div>
           <div class="stub-row total"><span>Your 401(k)</span><b id="balance"></b></div>
+          </div>
           <div id="earned-lines"></div>
         </div>
         <div class="actions col">
           <button class="btn primary big" id="again">RETRY</button>
           <div class="two"><button class="btn secondary" data-go="title">CHANGE SHIFT</button><button class="btn secondary" id="share-run">SHARE</button></div>
+          <div class="two" id="result-more"><button class="btn quiet" id="rival-new">RIVALRIES</button><button class="btn quiet" id="leave-feedback">FEEDBACK</button></div>
           <p class="share-note" id="share-note" role="status" hidden></p>
         </div>
       </section>
 
+      <section class="layer" id="feedback" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+        <div class="sheet tall">
+          <p class="kicker">EXIT INTERVIEW</p>
+          <h2 id="feedback-title">How was your shift?</h2>
+          <label for="feedback-text">What felt great or got in your way?</label>
+          <textarea id="feedback-text" rows="4" maxlength="800" placeholder="The stamp was hard to dodge…"></textarea>
+          <p id="feedback-context"></p>
+          <small>These run details go with your note. Share with Rami or copy it to the <a href="https://discord.gg/E6N9j5tZe" target="_blank" rel="noopener noreferrer">game Discord</a>.</small>
+          <p id="feedback-status" role="status"></p>
+          <div class="actions">
+            <button class="btn secondary" id="copy-note">COPY NOTE</button>
+            <button class="btn primary" id="share-note-button">SHARE NOTE</button>
+          </div>
+          <button class="btn quiet" id="feedback-back">BACK TO RESULTS</button>
+        </div>
+      </section>
       <!-- SETTINGS -->
       <section class="layer" id="settings">
         <div class="sheet tall">
@@ -402,25 +456,25 @@
 <script src="../../src/data/weapons.js?v=469"></script><script src="../../src/data/upgrades.js?v=451"></script><script src="../../src/data/loadout.js?v=451"></script><script src="../../src/voice-lines.js"></script><script src="../../src/data/music.js?v=470"></script><script src="../../src/beat.js"></script>
 <script src="data.js?v=481"></script><script src="boss-data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js?v=481"></script><script src="saves.js?v=481"></script><script src="events.js?v=454"></script>
 <script src="office-layout.js"></script><script src="breaches.js"></script><script src="../../src/data/breakables.js"></script><script src="../../src/data/spotlight.js"></script>
-<script src="extras-data.js?v=439"></script><script src="extras.js?v=489"></script><script src="coworkers.js?v=474"></script><script src="campus.js?v=469"></script>
+<script src="extras-data.js?v=439"></script><script src="extras.js?v=493"></script><script src="coworkers.js?v=474"></script><script src="campus.js?v=469"></script>
 <script src="lightkit.js"></script>
 <script src="wreckage.js?v=485"></script>
 <script src="combos.js?v=489"></script><script src="combo-art.js?v=484"></script>
-<script src="personality.js?v=489"></script><script src="staff-art.js?v=487"></script><script src="evacuation.js?v=475"></script><script src="finale.js?v=490"></script><script src="department-cast.js?v=489"></script><script src="living.js?v=490"></script><script src="living-art.js?v=486"></script><script src="paths.js?v=469"></script><script src="mutations.js?v=482"></script><script src="director.js?v=470"></script>
+<script src="rivalry.js?v=491"></script><script src="personality.js?v=491"></script><script src="staff-art.js?v=487"></script><script src="evacuation.js?v=475"></script><script src="finale.js?v=490"></script><script src="department-cast.js?v=489"></script><script src="living.js?v=491"></script><script src="living-art.js?v=486"></script><script src="paths.js?v=469"></script><script src="mutations.js?v=482"></script><script src="director.js?v=470"></script>
 <script src="fallout.js?v=482"></script><script src="fallout-art.js?v=482"></script>
 <script src="specials.js?v=490"></script><script src="specials-art.js?v=490"></script>
 <script src="chaos.js?v=490"></script><script src="office-trim.js?v=486"></script><script src="chaos-art.js?v=489"></script>
 <script src="floor-ink.js?v=484"></script><script src="incidents.js?v=484"></script><script src="incident-art.js?v=484"></script>
-<script src="floor-events.js?v=489"></script>
+<script src="floor-events.js?v=491"></script>
 <script src="furniture.js?v=489"></script>
 <script src="delivery.js?v=490"></script>
 <script src="executive.js?v=471"></script>
 <script src="office.js?v=487"></script>
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script><script src="heroes.js?v=482"></script><script src="cast-surface.js?v=487"></script><script src="cast-motion.js?v=437"></script><script src="hero-styles.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js?v=445"></script><script src="motion.js?v=477"></script><script src="SpamSwarmMotion.js?v=445"></script><script src="DonutSwarmMotion.js?v=445"></script><script src="react-grown.js?v=486"></script><script src="VillainMotion.js?v=470"></script><script src="villains.js?v=456"></script><script src="crowd.js?v=482"></script>
-<script src="loot.js"></script><script src="powerups.js?v=484"></script><script src="loot-art.js"></script><script src="gift.js?v=451"></script><script src="cards.js?v=482"></script><script src="workshop-art.js?v=482"></script><script src="fx.js?v=487"></script><script src="fx-grown.js?v=487"></script><script src="jokes.js"></script><script src="weapons-more.js?v=485"></script><script src="weapons.js?v=489"></script><script src="errands.js?v=467"></script>
-<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=470"></script><script src="bosses.js?v=490"></script><script src="boss-party.js?v=476"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=487"></script><script src="defeats.js?v=485"></script><script src="encore.js?v=482"></script><script src="enemy-band.js?v=486"></script><script src="music.js?v=490"></script><script src="diag.js"></script><script src="run.js?v=474"></script><script src="look.js?v=484"></script><script src="ui.js?v=489"></script><script src="perflog.js"></script><script src="freecam.js"></script>
-<script src="../../src/data/version.js?v=490"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=470"></script><script src="title-set.js"></script><script src="title-scene.js?v=469"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=470"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="cinema.js?v=489"></script><script src="play.js?v=490"></script>
+<script src="loot.js"></script><script src="powerups.js?v=484"></script><script src="loot-art.js"></script><script src="gift.js?v=451"></script><script src="cards.js?v=492"></script><script src="workshop-art.js?v=482"></script><script src="fx.js?v=487"></script><script src="fx-grown.js?v=487"></script><script src="jokes.js"></script><script src="weapons-more.js?v=485"></script><script src="weapons.js?v=493"></script><script src="errands.js?v=467"></script>
+<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=470"></script><script src="bosses.js?v=490"></script><script src="boss-party.js?v=476"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=487"></script><script src="defeats.js?v=493"></script><script src="encore.js?v=482"></script><script src="enemy-band.js?v=486"></script><script src="music.js?v=491"></script><script src="diag.js"></script><script src="run.js?v=493"></script><script src="look.js?v=484"></script><script src="ui.js?v=493"></script><script src="perflog.js"></script><script src="freecam.js"></script>
+<script src="../../src/data/version.js?v=493"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=492"></script><script src="title-set.js"></script><script src="title-scene.js?v=492"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=470"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="cinema.js?v=489"></script><script src="play.js?v=493"></script>
 </template>
 <script>
 (async function startOffice(){

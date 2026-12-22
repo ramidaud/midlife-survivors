@@ -3185,3 +3185,31 @@ The boss locks in a patch of floor. Walk away before impact and a Bill following
 | Step straight up just before impact. | A perfect dodge starts a short counterattack from your old position. Each equipped weapon gets a turn. |
 | Lead the strike onto the switch or the machine. | Look for “Audit shredded” and listen for the horn answering the Controller. |
 | Lure a later stamp onto a charged spill. | Up to four nearby enemies take the discharge. A fresh charge is required to do it again. |
+
+## Office Rivalries · Dec 22, 2026 (Codex)
+
+The damage counter compares HP before and after the hit. This makes a heavy attack and a stream of small attacks comparable.
+
+| Hit | HP before | HP after | Damage points |
+| --- | ---: | ---: | ---: |
+| Ordinary hit | 10 | 6 | 4 |
+| Overkill | 3 | 0 | 3 |
+| Last Call protection | 1 | 1 | 0 |
+
+A rematch restores the department layout and wave schedule from its starting seed. Saving the best clear needs just the time, damage and HP lost. There is no video buffer or server leaderboard.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+| Action | What happens |
+| --- | --- |
+| Tap a perk | Preview its effect and evolution requirements. |
+| Tap another | Compare without spending the pick. |
+| Confirm, Equip or Evolve | Apply the selected perk. |
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+| Action | What happens |
+| --- | --- |
+| Tap the map | Combat pauses. |
+| Choose a destination | The planner checks doors and furniture. |
+| Return to play | The minimap shows the gold route. |

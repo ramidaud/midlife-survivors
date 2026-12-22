@@ -315,6 +315,30 @@ window.createDefeats = function(room,prefs) {
     tone(stamp,225,54,.25,.125,'triangle');
     tone(stamp+.019,980,320,.065,.045,'triangle');
   }
+  // Paper slide, date stamp and till bell. Reuse the existing short noise
+  // buffer and effects bus, even if the player opens menus in quick succession.
+  let lastMenu=-1;
+  function menuCue(kind){
+    if(muted||!ac||ac.state!=='running'||document.hidden)return;
+    const t=ac.currentTime;
+    if(t-lastMenu<.065)return;
+    lastMenu=t;
+    if(kind==='buy'){
+      tone(t,880,880,.098,.16);
+      tone(t+.07,1320,1320,.071,.25);
+    }else if(kind==='stamp'){
+      tone(t,184,55,.22,.145,'triangle');
+      tone(t+.032,560,260,.095,.085,'triangle');
+    }else if(kind==='pin'){
+      tone(t,680,380,.105,.072,'triangle');
+    }else{
+      const fold=ac.createBufferSource();
+      fold.buffer=noise;
+      fold.playbackRate.value=kind==='close'?1.45:.86;
+      voice(fold,t,.054,.067);
+      tone(t+.024,kind==='close'?480:260,kind==='close'?230:520,.085,.095,'triangle');
+    }
+  }
   function ding() {
     if (!ac) return;
     const now0=ac.currentTime;
@@ -500,7 +524,7 @@ window.createDefeats = function(room,prefs) {
   }
   const api={get combat(){return combat;},get ac(){return ac;},get bus(){return bus;},get muted(){return muted;}, // Step 3 of beat audio: music.js plays through this context
     get voice(){return {from:clipFrom,until:clipUntil};},   // step 5: when a Dad Joke is being spoken, so the music can dip
-    leave,pickup,promote,sound,ring, fragment, bossBurst, audioInit, pop, ding, defeat, finish, clip, hush, whoomp, tick(dt) {
+    leave,pickup,promote,sound,ring, fragment, bossBurst, audioInit, pop, ding, menuCue, defeat, finish, clip, hush, whoomp, tick(dt) {
     uTime.value = now += dt;
     if (reactions) {
       reactions.tick(dt);

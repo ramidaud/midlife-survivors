@@ -9,19 +9,22 @@ function titleMenu(app, stage, prefs) {
   const notes=(window.GAME_VERSION&&GAME_VERSION.changelog)||[], latestNote=notes[0]||{};
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const shortVer=v=>String(v||'').replace(/^V\. /,'V');
-  {const line=document.querySelector('#ver-line');if(line&&latestNote.ver)line.textContent=shortVer(latestNote.ver)+' · '+(latestNote.teaser||'');}
+  {const line=document.querySelector('#ver-line');if(line&&latestNote.ver)line.textContent=shortVer(latestNote.ver)+' · '+(latestNote.title||'What’s new');}
   const row=(title,line,id,icon='star')=>`<button class="row" ${id?'data-sheet="'+id+'"':'disabled'}>
     <span class="r-ico ${icon}"></span><span class="r-text"><b>${title}</b><small>${line}</small></span>
     ${id?'<span class="chev"></span>':''}</button>`;
   let shifts=0,oldest=40,best=0,coins=0,earned=0,source,employee=0,career=null;
   let saves,saved;
-  // Life Dial (Dec 16). Only plays itself while no sheet is open.
-  const dial=window.titleDial?titleDial(app,stage,prefs,()=>sheet.hidden&&app.classList.contains('on')):null;
+  // Life Dial (Dec 16). Only play the age preview while its sheet is open.
+  const dial=window.titleDial?titleDial(app,stage,prefs,()=>!sheet.hidden&&!$('#dial').hidden&&app.classList.contains('on')):null;
   dial?.init();
   function refresh(){
     saved=saves?.read();
     const label=saved?'Age '+Math.floor(saved.run.age)+' · Level '+saved.hero.level:'No saved shift';
-    $('#continue').disabled=!saved;
+    $('#continue').hidden=$('#continue').disabled=!saved;
+    $('#continue').className='btn '+(saved?'primary':'secondary');
+    punch.className='btn '+(saved?'secondary':'primary');
+    punch.querySelector('.punch-label').textContent=saved?'NEW SHIFT':'PUNCH IN';
     $('#continue small').textContent=label;
     if(career){
       const m=career.latest();
@@ -31,10 +34,11 @@ function titleMenu(app, stage, prefs) {
       // The dot means something is affordable right now.
       $('#shop-dot').hidden=!META_SHOP.some(i=>!shopItemLocked(i,m)&&(m.ranks[i.id]||0)<i.maxRank&&shopPrice(i,m)<=coins);
     } else $('#shop-dot').hidden=true;
+    if(career)showKit();
     if(career&&window.retirementAge)dial?.setMax(retirementAge(career.latest()));
     $('#f-badge').textContent=oldest;
     $('#f-hello').textContent=saved||shifts||best?'Welcome back.':'Welcome, new hire.';
-    $('#f-sub').textContent=saved?label:shifts+' shifts · best '+fmt(best);
+    $('#f-sub').textContent=saved?label:shifts?shifts+' shifts · best '+fmt(best):'Employee file';
     $('#file-panel .file-body').innerHTML=`<p class="hello">${$('#f-hello').textContent}</p>
       <ul class="feed">${saved?'<li><span class="ft">SAVED</span>'+label+'</li>':''}<li class="news"><span class="ft">NEWS</span><button class="link" data-sheet="news">${esc(latestNote.teaser||'')}</button></li>
       <li class="todo"><span class="ft">TO-DO</span>Survive to retirement at ${career&&window.retirementAge?retirementAge(career.latest()):65}.</li></ul>
@@ -56,17 +60,26 @@ function titleMenu(app, stage, prefs) {
     });
     return ['HR','Achievements',`<p>${ACHIEVEMENTS.filter(a=>unlocked[a.id]).length} of ${rows.length} earned</p><div id="records">${rows.join('')}</div>`];
   }
+  function challenges(){
+    const links=OFFICE_HEADS.map(head=>{
+      const match=officeChallenge(new URLSearchParams({rival:head.id}));
+      const detail=match.best?'Best '+(match.best.ms/1000).toFixed(2)+'s':head.tip;
+      return '<a class="row" href="'+rivalryLink(head,prefs.noir)+'"><span class="r-text"><b>'+head.dept+' · '+head.name+'</b><small>'+detail+'</small></span><span class="chev"></span></a>';
+    });
+    return ['OFFICE RIVALRIES','Choose a boss','<p>Race the clock as Artie with six weapons. Your saved shift stays here.</p>'+links.join('')];
+  }
   const sheets={
+    rivals:challenges,
     file:()=>['HR','Your employee file',$('#file-panel .file-body').innerHTML],
     scores:()=>['HR','Scores','Your best on this device · '+fmt(best)+'<p>Online rankings coming soon.</p>'],
     extras:()=>['HR','Extras',
       // Floor 40 rotation: one Watch intro row per opening film.
       '<button class="row" data-replay="desk-codex">Watch intro</button>'+
-      row('Achievements','Performance record','ach')+row('Devlog','Latest memo','memo','memo')+
+      row('Achievements','Performance record','ach')+row('What’s new',esc(latestNote.title||''),'news')+row('Devlog','Latest memo','memo','memo')+
       '<a class="row" target="_blank" rel="noopener" href="https://discord.gg/E6N9j5tZe">Discord</a><a class="row" target="_blank" rel="noopener" href="https://ko-fi.com/ramidaud">Buy the dev a coffee</a>'+row('Credits','Behind the game','credits')+'<button class="row" data-go="help">How to play</button>'],
     credits:()=>['HR','Credits','Midlife Survivors by Rami Daud · 3D rendering with Three.js'],
     ach:records,
-    shift:()=>["TODAY’S SHIFT","The Office",row('Midlife · 40 to 65','Tax bracket 0 · Current shift',null,'clock')+row('Permanent upgrades',benefitList(career.latest()))+row('Full Life · 40 to 100','Coming soon',null,'clock')+row('Tax brackets 1–5','Coming soon')],
+    shift:()=>['THE OFFICE','Preview your shift','<p>Drag the timeline to see what’s coming. A new shift always starts at 40.</p><p>'+benefitList(career.latest())+'</p>'],
     memo:()=>['DEVLOG','Memo 14','<p>Achievement Unlocked · Gaussian Splatting</p><p>'+$('.memo-sum').textContent+'</p><a class="btn primary wide" target="_blank" rel="noopener" href="/devlog/?post=14-achievement-unlocked-gaussian-splatting">READ IT</a>'],
     news:()=>['WHAT’S NEW',shortVer(latestNote.ver),notes.slice(0,8).map(n=>`<div class="note">
       <p class="note-tag">${esc(shortVer(n.ver))} · ${esc((n.date||'').replace(/, \d{4}$/,'').toUpperCase())}${n.where?' · '+esc(n.where.toUpperCase()):''}</p>
@@ -81,23 +94,30 @@ function titleMenu(app, stage, prefs) {
     if(sheet.hidden)source=from;
     const [tag,name,body]=sheets[id]();
     $('#sheet-tag').textContent=tag;$('#sheet-h').textContent=name;$('#sheet-body').innerHTML=body;
+    $('#dial').hidden=id!=='shift';
     sheet.classList.toggle('records',id==='ach');
     sheet.hidden=scrim.hidden=false;
     $('#sheet-body').scrollTop=0;
     $('#sheet-close').hidden=id==='restart';
-    ($('#keep-shift')||$('#records .record')||$('#sheet-close')).focus({preventScroll:true});sheet.scrollTop=0;
+    ((id==='shift'?dial?.el:id==='rivals'?$('#sheet-body a'):null)||$('#keep-shift')||$('#records .record')||$('#sheet-close')).focus({preventScroll:true});sheet.scrollTop=0;
   }
   function close(){
     if(sheet.hidden)return;
+    if(!$('#dial').hidden)dial?.reset();
     sheet.hidden=scrim.hidden=true;source?.focus({preventScroll:true});
   }
-  const clockedIn='Clocked In · Coffee. 14 health. Faster errands and steadier aim while standing still.';
   const crew={
-    officeWorker:['THE 9-TO-5ER',clockedIn,'Coffee · Faster errands'],
-    photographer:['THE SOCCER DAD','Breakaway · Dad Joke. 10 health. Run straight to speed up and bump small Bills aside.','Dad Joke · Charge'],
-    gradStudent:['THE GRAD STUDENT','Office Hours · The Word “No.” 9 health. Four cards at every promotion.','No · Four choices'],
-    coldWarCowboy:['THE COLDWAR COWBOY','Reboot · TV Remote. 16 health, slower. Comes back once, and gadgets last longer.','Remote · One revive']
+    officeWorker:['The 9-to-5er','Coffee Splash','Finish errands faster. Stand still to steady your aim.','Faster errands'],
+    photographer:['The Soccer Dad','Dad Joke','Run straight to gain speed and knock small Bills aside.','Charge through Bills'],
+    gradStudent:['The Grad Student','The Word “No”','Choose from four cards at every promotion.','Four perk choices'],
+    coldWarCowboy:['The Cold War Cowboy','TV Remote','Move slower, keep gadgets longer and revive once.','One extra life']
   };
+  function showKit(){
+    const id=HEROES_3D[employee].id,m=career?.meta,hire=OFFICE.bill.newHire;
+    const hp=OFFICE.player.hp+OFFICE.heroStyles[id].hpAdd+2*(m?.ranks.compoundInterest||0)+
+      ((m?.runsPlayed||0)<hire.runs?hire.bonusMaxHp:0);
+    $('#h-kit').textContent=crew[id][1]+' · '+hp+' HP';
+  }
   const dots=HEROES_3D.map(()=>document.createElement('i'));
   $('#picker .dots').replaceChildren(...dots);
   let request=0;
@@ -105,8 +125,9 @@ function titleMenu(app, stage, prefs) {
     if(dir)dial?.reset(); // Return from the age preview to the selected employee.
     const count=HEROES_3D.length;
     employee=(employee+dir+count)%count;
-    const [name,line,brief]=crew[HEROES_3D[employee].id];
+    const [name,,line,brief]=crew[HEROES_3D[employee].id];
     $('#h-code').textContent=(employee+1)+' OF '+count;
+    showKit();
     $('#h-name').textContent=name;$('#h-line').textContent=line;
     $('#h-line').dataset.brief=brief;
     dots.forEach((dot,i)=>dot.classList.toggle('on',employee===i));
@@ -164,10 +185,15 @@ function titleMenu(app, stage, prefs) {
   function control(key){
     if(stage.busy){stage.skip();return;}
     if(key==='back')return close();
-    if(key==='accept')return document.activeElement?.click();
+    if(key==='accept'){
+      const current=document.activeElement;
+      if(!app.contains(current))return (sheet.hidden?($('#continue').disabled?punch:$('#continue')):$('#sheet-close')).click();
+      return current.click();
+    }
     // Left and right turn the dial while it has focus, otherwise they change the employee.
-    if(sheet.hidden&&Math.abs(key)===2)return document.activeElement===dial?.el?dial.step(Math.sign(key)):pick(Math.sign(key));
-    const list=all((sheet.hidden?':is(button:not(:disabled),a,#dial)':'#sheet :is(button:not(:disabled),a,.record)')).filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
+    if(document.activeElement===dial?.el&&Math.abs(key)===2)return dial.step(Math.sign(key));
+    if(sheet.hidden&&Math.abs(key)===2)return pick(Math.sign(key));
+    const list=all((sheet.hidden?':is(button:not(:disabled),a)':'#sheet :is(button:not(:disabled),a,.record,#dial)')).filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
     list[(list.indexOf(document.activeElement)+Math.sign(key)+list.length)%list.length]?.focus();
   }
   return {control,refresh,close,reset(){close();dial?.reset();pick(stage.current-employee);},

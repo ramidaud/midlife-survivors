@@ -9,12 +9,19 @@ function officeLoadError(what){
   'use strict';
   const T=THREE, $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
   const {pixels,player,coffee,gem,level,spawn,body,view,mix,timing}=OFFICE;
-  const params=new URLSearchParams(location.search);
+  const params=new URLSearchParams(location.search),rival=officeChallenge(params);
   // Step 7. URL overrides win over saved display preferences.
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
   const soundcheck=params.get('nostats')==='1'&&params.get('save')==='fresh'&&
     ['office','field','support','combos','drill','chaos','overtime','paths','living','personality'].includes(params.get('soundcheck'))&&params.get('soundcheck');
+  // Practice a real evolution without reading or writing the player's career.
+  const perkPreview=!soundcheck&&params.get('nostats')==='1'&&params.get('save')==='fresh'&&params.get('perks')==='1';
+  if(perkPreview){
+    params.set('give','darkRoast:2,goodSleep');
+    params.set('title','0');
+    params.set('gift','0');
+  }
   const showcase=soundcheck&&params.get('finales')==='1';
   const comboTest=soundcheck==='combos'&&!showcase;
   const drill=soundcheck==='drill'&&!showcase;
@@ -127,7 +134,7 @@ function officeLoadError(what){
   };
   const afterdark=personalityTest&&params.get('kit')==='afterdark';
   const room=createOffice(stage,quality,rush||afterdark);
-  room.executiveTest=execTest;room.rush=rush;room.afterdark=afterdark;
+  room.rival=rival;room.executiveTest=execTest;room.rush=rush;room.afterdark=afterdark;
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   look.setTilt(prefs.tilt);look.setNoir(prefs.noir);
   const {scene,camera,renderer,bounds}=room;
@@ -577,7 +584,7 @@ function officeLoadError(what){
     }});
   const saves=createShiftSave({params,hero,run,career,loot,getDeck:()=>deck});
   function punchIn(saved){
-    career.begin();
+    rival?.reset();career.begin();
     const m=career.latest();
     hero.benefits=Object.values(m.ranks).some(n=>n>0);
     run.setEndAge(retirementAge(m));
@@ -857,7 +864,7 @@ function officeLoadError(what){
     if (!test) hero.hp=Math.max(0,hero.hp-Math.max(1,run.damage(b)-(hero.armor||0)));
     hero.mercy=player.mercy/1000;
     if (hero.hp<before) {
-      effects.combat?.hurt();rig.flinch(hero,b.source||b);
+      run.recordHurt(before-hero.hp);effects.combat?.hurt();rig.flinch(hero,b.source||b);
     }
     lab?.damage(b,hero,bosses.boss,camera,before);
     extras.interrupt();
@@ -902,7 +909,7 @@ function officeLoadError(what){
   }
   // Breakable walls (breaches.js): Artie can shoulder into one, and a smashed
   // wall pays out a few coins and maybe a treat.
-  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,off:showcase||test||preview||params.get('diag')==='1'});
+  const extras=createOfficeExtras({room,run,hero,bills,bosses,crowd,loader,loot,bits,effects,params,drop,prefs,practice:!!soundcheck,off:showcase||test||preview||params.get('diag')==='1'});
   const walls=room.gates.filter(g=>g.breach);
   let pounding=false, poundBeat=0;
   function breaches(dt) {
@@ -1166,7 +1173,7 @@ function officeLoadError(what){
   if(studio==='bullpen')bosses.bullpen?.preload();
   await title.load(quality); // Nearby coworkers stream on approach in extras.tick.
   T.Cache.clear();T.Cache.enabled=false;
-  ui=createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,
+  ui=createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,
     camera:{get:()=>zoom,set:setZoom},
     extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime(){last=performance.now();}});
   title.menu.useCareer(career,saves); // Step 9
@@ -1291,7 +1298,7 @@ function officeLoadError(what){
         const pace=power.scale()*Math.min(prefs.motion?1:bosses.scale(),room.personality?.scale(dt)??1,room.finale?.scale(dt)??1);
         const k=pace*(room.combos?.frame(dt,pace)??1);
         power.tick(dt,hero);
-        simulate(dt*k,ms/1000*k,dt*pace);
+        simulate(dt*k,(rival?dt:ms/1000)*k,dt*pace);
       }
       else if (!ui.animate(dt)) {
         jokes.hush(); // a sheet is open: a joke still talking stops, like the 2D game

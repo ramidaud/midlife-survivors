@@ -1205,3 +1205,26 @@ A perfect dodge starts a single automatic volley at the echo. Each equipped weap
 A boss attack can hit a foot switch or the machinery beside it. Use the same cooldown and effects as a player activation. A charged pool discharges once per charge into up to four nearby enemies. One machine or discharge per attack, even if stamps overlap. Both open the attacker's guard and contribute to local chains. The boss card names the backfire.
 
 The four department heads issue distinct Office Band calls during their wind-ups. A perfect dodge or exposed guard earns one brass response per call. Played on the existing clock, individual notes yield to incoming hazards and speech. Reuse the existing office and Workshop models and keep no more than three counter streaks in flight.
+
+## Office Rivalries | 2.55.73, Dec 22, 2026 (Codex)
+
+From a six-weapon contract or the end of a shift, choose Rivalries. Each department has one 55-second Standard challenge. Everyone starts with Artie at 44 and the same After Dark loadout, partitions, scheduled waves and boss opener. Steering and collisions still depend on play. The challenge uses the rehearsal refill rule and leaves the career alone.
+
+- Beat the boss without losing HP for Flawless. For Double Trap, bait the boss into two distinct traps, such as the shredder and electrified water. Both require a win.
+- Stop timing at the kill. Rematch skips the briefing and restarts in place. Faster wins replace the local department record, which includes damage dealt and HP lost. Challenge links carry the department, optional time to beat and Noir preference.
+- Each boss gets an Office Band ending built from its reply. Flawless takes priority over Double Trap, then an improved time, then an ordinary clear. No coda for a loss.
+- All shifts show damage beside the XP meter, on pause and at results. Count actual enemy HP removed, including machinery, without increasing score. Feedback opens a note with the visible build and run summary. Players choose a recipient or copy it. The game never uploads or stores the note.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+The 3D title pairs the employee with starting HP, weapon and trait. Continue takes priority for a saved shift. A separate New Shift action asks before replacement. Office Rivalries, the timeline and employee file open from the desk. Extras holds the longer reads.
+
+Department, perk and mutation choices use paper cards with ink lettering. Perks show their type, rank where applicable, effect and a preview of the closest relevant evolution. Confirm, Equip or Evolve commits the choice. Skip shows only the HP it can restore. Pause groups weapons and passives above expandable details and keeps Resume within reach.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+The 3D HUD keeps health, level, weapon symbols and total damage together. Clocking out prints a breakdown of HP removed, grouped by weapon and labeled with its final form. The triggering weapon gets combo bonus damage. Office & other covers environmental damage, instant clears and totals from saves that predate source tracking.
+
+Review a permanent upgrade to see the next rank and remaining balance. The second tap confirms the current price. In six-weapon practice, Pause offers a separate 100k trial wallet. It resets each time the practice shop opens and never awards stats. Short paper, selection, till and stamp cues share the game mute. Menu sheets honor reduced motion.
+
+Pick up the map at reception in normal play. Sound checks start with it. The minimap and full directory both face the direction of movement on screen. Tap the floor or choose a pickup or reception while paused to plot a gold line. Reopen and tap to change course. The line is a snapshot, with no automatic steering or live recalculation.

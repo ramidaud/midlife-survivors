@@ -67,11 +67,11 @@ function crowdOutline(root,crowd,renderer) {
   return outline;
 }
 
-function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
+function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,hero,look,prefs,quality,changeQuality,params,effects,camera:lens,
                          extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),age=$('#age'),clock=$('#clock'),
-    score=$('#score'),xp=$('#xpfill'),xpLevel=$('#xp-level'),hint=$('#hint'),hpText=$('#hp'),hpMax=$('#hpmax'),hpRead=$('#hpread');
+    total=$('#damage-total'),score=$('#score'),xp=$('#xpfill'),xpLevel=$('#xp-level'),hint=$('#hint'),hpText=$('#hp'),hpMax=$('#hpmax'),hpRead=$('#hpread');
   const {camera}=room,point=new THREE.Vector3(),diag=params.get('diag')==='1';
   // Retain one rim per cached employee, including quality and title swaps.
   const rims=new WeakMap();
@@ -161,6 +161,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     const owned=weapons.filter(([k])=>k==='coffee'||hero[k]);
     const active=owned.map(args=>slot(...args)).join('');
     const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');
+    const kitNames=owned.map(([k,name])=>deck?.evolved(k)||name).join(' · ');
     $('.slots').innerHTML=soundcheck?owned.map(args=>slot(...args,true)).join(''):active;
     room.furniture?.labels();
     const recipes=owned.map(([k,name,path])=>{
@@ -169,7 +170,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     }).join('');
     const legendary=room.legendary;
     const equipped=legendary?.owned().filter(k=>legendary.mods[k])||[];
-    $('#remix').hidden=!legendary?.demo||!equipped.length;
+    $('#remix').hidden=!!room.rival||!legendary?.demo||!equipped.length;
     const choices=equipped.map(k=>{
       const i=(legendary.mods[k]-1)*2,row=legendary.catalog[k];
       const special=room.specials&&OFFICE_SPECIALS[k];
@@ -177,6 +178,8 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
         (special?'<br><b>'+special[0]+'</b> · '+special[1]:'')+'</span></li>';
     }).join('');
     $('#kit').innerHTML='<div>'+active+'</div>'+(passive?'<div class="passives">'+passive+'</div>':'')+
+      '<details><summary>Loadout · '+owned.length+(owned.length===1?' weapon':' weapons')+'</summary><ul><li>'+kitNames+'</li>'+
+      passives.map(c=>'<li><span><b>'+c.name+'</b> · '+c.text+'</span></li>').join('')+'</ul></details>'+
       (choices?'<details><summary>Legendary mutations</summary><ul>'+choices+'</ul></details>':'')+
       (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'')+
       (room.chaos?'<details><summary>Weapon fusions</summary><ul>'+room.chaos.recipes().map(f=>
@@ -196,25 +199,45 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   const pad={x:0,y:0};
   const info={
     shift:['The Office','The 9-to-5er · Ages 40 to {age}\n\nStarts with Coffee Splash. Stay on your feet until retirement.'],
-    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself. Step on a lit pedal to fire a machine. Let the lights refill, then step back on. Bump a copier to overload it. Pair two matching evolutions to fire a bonus attack. Pause for recipes.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap it or use M or View. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then PICK. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
+    help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself. Step on a lit pedal to fire a machine. Let the lights refill, then step back on. Bump a copier to overload it. Pair two matching evolutions to fire a bonus attack. Pause for recipes.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap the minimap or use M or View. Tap a destination to trace a route through open doors. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then confirm. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
   };
-  function shop(focus){
-    const m=career.latest(),list=$('#benefits');
+  // The practice shop is a separate quote sheet. No career writes or buffs.
+  let trial,quote;
+  function shop(focus,message){
+    const m=trial||career.latest(),list=$('#benefits');
+    $('#shop-type').textContent=trial?'Practice · No saves':'Employee benefits';
     $('#shop .balance').textContent=formatter.format(m.coins)+'k';
+    $('#shop .shop-help').textContent=message||(trial?'Try a purchase with practice coins.':'Permanent benefits for future shifts. Select a rank to review.');
     list.innerHTML=META_SHOP.map(item=>{
       const rank=m.ranks[item.id]||0,locked=shopItemLocked(item,m),maxed=rank>=item.maxRank;
       const cost=shopPrice(item,m),disabled=locked||maxed||cost>m.coins;
       const pips=Array.from({length:item.maxRank},(_,i)=>'<i class="'+(i<rank?'on':'')+'"></i>').join('');
-      return `<button class="row" data-shop="${item.id}" data-price="${cost}" aria-disabled="${disabled}">
+      const ready=quote===item.id&&!disabled;
+      return `<button class="row" data-shop="${item.id}" data-price="${cost}" aria-disabled="${disabled}" aria-pressed="${ready}">
         <span class="row-text"><b>${item.name}</b>
           <span class="pips" role="img" aria-label="Level ${rank} of ${item.maxRank}">${pips}</span>
           <small>${locked?item.lockedDesc:item.desc}</small></span>
-        <span class="price">${locked?'LOCKED':maxed?'MAXED':cost+'k<br>BUY'}</span></button>`;
-    }).join('')+SHOP_COMING_SOON.map(c=>`<div class="row mystery" tabindex="0">
-      <span class="row-text"><b>Classified benefit</b><small>${c.hint}</small></span>
-      <span class="price">SOON</span></div>`).join('');
+        <span class="price">${locked?'Locked':maxed?'Max':cost+'k<br>'+(ready?'Buy':disabled?'Need '+(cost-m.coins)+'k':'Review')}</span></button>`;
+    }).join('');
     if(focus)list.querySelector('[data-shop="'+focus+'"]').focus({preventScroll:true});
     else list.scrollTop=0;
+  }
+  function purchase(b){
+    const item=META_SHOP.find(i=>i.id===b.dataset.shop),cost=Number(b.dataset.price);
+    const m=trial||career.latest(),rank=m.ranks[item.id]||0;
+    if(shopItemLocked(item,m)||cost!==shopPrice(item,m)||rank>=item.maxRank||m.coins<cost){
+      quote=null;return shop(item.id,'Your balance or price changed. Review the new amounts.');
+    }
+    if(quote!==item.id){
+      quote=item.id;effects.menuCue('pin');
+      return shop(item.id,'Tap Buy for rank '+(rank+1)+' · '+(m.coins-cost)+'k left after purchase.');
+    }
+    quote=null;
+    if(trial){trial.coins-=cost;trial.ranks[item.id]=rank+1;}
+    else if(!career.buy(item,cost))return shop(item.id,'Purchase canceled. Review the updated price.');
+    else title.menu.refresh();
+    effects.menuCue('buy');
+    shop(item.id,item.name+' · Rank '+(rank+1)+(trial?' tried.':' purchased.'));
   }
   // The Lounge cart (lounge-cart.js): a sheet that pauses the run, like Level-up.
   let cartCfg=null;
@@ -313,7 +336,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   function activate(){
     const f=document.activeElement;
 
-    if(f?.matches('.mystery,#earned-lines p'))return;
+    if(f?.matches('.mystery,#earned-lines p,textarea'))return;
     if(f&&f.matches('.layer.on button:not(:disabled),.layer.on #kit summary'))return f.click();
     all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
   }
@@ -329,7 +352,13 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   }
   function show(next){
     release();keys.clear();disarm();
+    const prior=state;
     state=screen.dataset.screen=next;
+    if(prior&&prior!==next&&prefs.sound){
+      if(next==='results'&&prior!=='feedback')effects.menuCue('stamp');
+      else if(['pause','shop','floorplan','feedback','settings','info','mutations','levelup'].includes(next))effects.menuCue('open');
+      else if(['pause','shop','floorplan','settings','info'].includes(prior))effects.menuCue('close');
+    }
     if(next!=='run')screen.classList.remove('combat-focus','combat-fade');
     run.router.screen(next);
     if(state==='title'){
@@ -347,14 +376,25 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     } else {
       const layer=$('#'+state);
       const focus=state==='levelup'?cards[0]:state==='shop'?layer.querySelector('[data-shop]'):layer.querySelector('.primary');
+      const paper=layer.querySelector('.sheet');
+      if(paper&&prior!==next&&!prefs.motion&&['pause','shop','floorplan','settings','info','feedback','mutations','pathpick','levelup'].includes(next)){
+        paper.animate([{transform:'translateY(10px) rotate(-.55deg)'},{transform:'none'}],{duration:165,easing:'ease-out'});
+      }
       layer.scrollTop=0;
       focus?.focus({preventScroll:true});
+      if(next==='pause')$('#pause .sheet').scrollTop=0;
     }
   }
   $('#save-quit').hidden=!saves.enabled;
+  const rival=room.rival;
+  const seconds=ms=>(ms/1000).toFixed(2)+'s';
+  const practice=head=>'?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&kit=afterdark&set=auto&wing='+head.id+'&noir='+(prefs.noir?1:0)+'&v='+GAME_VERSION.build;
   function pause(){
     if(state!=='run'||preview)return;
-    $('#pause h2').textContent='Paused · Permanent upgrades '+(hero.benefits?'ON':'OFF');
+    $('#pause h2').textContent='Shift paused';
+    $('#pause-map').hidden=!extras.hasMap;
+    $('#trial-shop').hidden=!soundcheck||!!rival;
+    $('#ranks').hidden=!hero.benefits;
     $('#ranks').textContent=benefitList(career.latest());
     const detail=$('#path-detail'),path=room.paths;
     detail.hidden=!path?.current;
@@ -363,12 +403,14 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       if(detail.hidden)detail.textContent='';
       detail.hidden=false;detail.textContent+=(path?.current?' · ':'')+room.living.report;
     }
+    $('#p-damage').textContent=formatter.format(run.dealt)+' damage points · '+run.taken+' HP lost';
     $('#p-age').textContent=Math.floor(run.age);
     $('#p-paid').textContent=run.paid;$('#p-level').textContent=hero.level;
     $('#save-error').hidden=!saves.enabled||saves.write();
     show('pause');
   }
-  function begin(saved=null){
+  function begin(saved=null,rematch=false){
+    window.PLAY?.music?.cutCoda?.();
     controller=false;
     if(!test&&!diag&&!preview)deck=punchIn(saved);
     if(!test&&!diag&&!preview)window.msCount?.(saved?'3d/run-resume':'3d/run-start');
@@ -382,6 +424,16 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     if(saved?.promoting){promoting=true;promote(deck);}
     else if(saved?.gift)gift(saved.gift,deck,saved.revealed===true);
     else if(!saved)loot.start(params);
+    // Explicit standalone perk rehearsal. Never inject a card into a
+    // career, Rivalry, or an in-progress saved choice.
+    if(!saved&&perkPreview){
+      hero.rerolls=Math.max(2,hero.rerolls||0);
+      promoting=true;promote(deck);return;
+    }
+    if(rival){
+      if(rematch)room.living.start(0);
+      else contract();
+    }
   }
   function navigate(to,reverse=true){
     if(to==='back') to=state==='pause'?'run':parent;
@@ -393,7 +445,11 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       camera.zoom=1;look.project();aim(10);
       if(reverse){show('title');return title.open(begin,best(),'back');} // Step 8
     }
-    if(to==='shop'){parent=state;shop();}
+    if(to==='shop'){
+      parent=state;quote=null;
+      trial=soundcheck&&state==='pause'?{coins:100,ranks:{}}:null;
+      shop();
+    }
     if(to==='settings'||info[to]||to==='scores'){
       parent=state;
       if(to!=='settings'){
@@ -404,9 +460,58 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     show(to);
   }
   const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  function matchResults(r){
+    const {previous,won,traps,ms}=r;
+    const diff=rival.target-ms;
+    $('#results .kicker').textContent='OFFICE RIVALRIES  /  '+rival.head.dept;
+    $('.death').textContent=won?rival.head.name+' down':'Contract unfinished';
+    $('.joke').textContent=won&&rival.target?(diff===0?'Dead heat!':seconds(Math.abs(diff))+(diff>0?' ahead of target':' behind target')):
+      won?'Send your time to a friend.':'Same floor. Same six weapons. One more go?';
+    $('#match-record').textContent=r.record?(previous?'New personal best':'First clear'):'Match report';
+    $('#match-time').textContent=seconds(ms);
+    $('#match-damage').textContent=formatter.format(r.dealt);
+    $('#match-hurt').textContent=r.taken;
+    const lines=[];
+    if(previous)lines.push('Prior best · '+seconds(previous.ms)+' · '+formatter.format(previous.dealt)+' damage · '+previous.taken+' HP lost');
+    if(won&&previous)lines.push(ms===previous.ms?'Matched your best':seconds(Math.abs(ms-previous.ms))+(r.record?' faster':' slower'));
+    if(rival.temporary)lines.push('Best kept for this session');
+    $('#match-compare').textContent=lines.join(' · ');
+    $('#match-perfect').textContent=won&&!r.taken?'Earned':'Missed';
+    $('#match-traps').textContent=won&&traps>=2?'Earned':traps+' / 2';
+    $('#again').textContent='REMATCH';
+    $('#share-run').textContent='CHALLENGE';
+    $('#results [data-go="title"]').textContent='PRACTICE';
+    window.PLAY?.music?.victory?.(rival.index,r.song);
+  }
+  function damageReport(){
+    const chart=$('#damage-report'),rows=run.breakdown();
+    chart.replaceChildren();
+    if(!rows.length){chart.textContent='No damage dealt this shift.';return;}
+    const title=document.createElement('h3');
+    title.textContent='Damage by source';
+    const sum=document.createElement('b');sum.textContent=formatter.format(run.dealt)+' pts';
+    title.append(sum);chart.append(title);
+    for(const {id,points} of rows){
+      const key=({joke:'dadJoke',no:'wordNo',pod:'podcast',cell:'spreadsheet'})[id]||id;
+      const weapon=weapons.find(w=>w[0]===key);
+      const row=document.createElement('div'),n=document.createElement('b'),meter=document.createElement('i');
+      n.textContent=formatter.format(points);
+      meter.style.setProperty('--share',points/rows[0].points);
+      row.append(weapon?(deck.evolved(key)||weapon[1]):'Office & other',n,meter);
+      chart.append(row);
+    }
+  }
   function finish(killer){
-    if(state==='results')return;
+    if(state==='results'||state==='feedback')return;
     saves.clear();
+    $('#feedback-text').value='';
+    $('#results .stub').scrollTop=0;
+    $('#match-card').hidden=!rival;
+    $('#rival-new').hidden=!!rival;
+    $('#standard-card').hidden=!!rival;
+    $('#r-damage').textContent=formatter.format(run.dealt);
+    damageReport();
+    $('#r-hurt').textContent=run.taken;
     const retired=!killer,L=run.ledger;
     window.PLAY_PERF_END?.(killer==='quit'?'quit':killer?'died':'retired');
     if(!test&&!diag&&!preview)window.msCount?.('3d/run-end-'+(killer==='quit'?'quit':killer?'died':'retired'));
@@ -470,13 +575,20 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       `<div class="stub-row"><span>${label}</span><b>+${n}k</b></div>`).join('');
     $('#balance').textContent=formatter.format(m.coins)+'k';
     title.menu.refresh(); // Step 9: title counters come from the career file
+    if(rival)matchResults(rival.finish(false,run));
+    const mode=rival?rival.head.dept+' rivalry':room.rush?'Boss Rush':soundcheck?'Rehearsal':'Office';
+    const duration=rival?seconds(rival.result.ms):$('#r-time').textContent;
+    $('#feedback-context').textContent=['Midlife Survivors 3D #'+GAME_VERSION.build,mode,quality,prefs.noir?'Noir':'Color',
+      duration,formatter.format(run.dealt)+' damage',run.taken+' HP lost'].join(' · ');
     pull=0;show('results');
   }
   // Share (Dec 16, Rami wants to see who shares the 3D game): the phone's share sheet, or copy the link.
   // The link carries ?ref=3d-share so GoatCounter shows visits that came from a shared link.
   function shareRun(){
-    const url='https://midlifesurvivors.com/dev/play-3d/?ref=3d-share';
-    const text='I made it to age '+Math.floor(run.age)+' in Midlife Survivors 3D. How far can you get?';
+    const r=rival?.result;
+    const url=rival?new URL(rivalryLink(rival.head,prefs.noir,r.won?r.ms:0),location.href).href:
+      'https://midlifesurvivors.com/dev/play-3d/?ref=3d-share';
+    const text=rival?(r.won?'I cleared '+rival.head.dept+' in '+seconds(r.ms)+' with '+r.dealt+' damage. Can you beat my time?':'Try the '+rival.head.dept+' six-weapon challenge!'):'I made it to age '+Math.floor(run.age)+' in Midlife Survivors 3D. How far can you get?';
     const note=$('#share-note'),done=msg=>{note.textContent=msg;note.hidden=false;};
     window.msCount?.('3d/share');
     if(navigator.share){
@@ -488,10 +600,35 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       .then(()=>{window.msCount?.('3d/share-sent');done('Link copied. Paste it anywhere.');})
       .catch(()=>done('Copy this link: '+url));
   }
+  // The two transparent inventory atlases are shared with the original game.
+  // Only the promotion sheet loads them. 3D-only items use their HUD glyph.
+  const perkTiles=[
+    'unlockRemote universalRemote unlockSheet moreColumns unlockPodcast playbackSpeed evoSmartTv evoPivotTable evoBingeMode extraShot darkRoast longPour unlockJoke louderGroan unlockNo firmBoundaries comfyShoes goodSleep - readingGlasses - - evoColdBrew evoPunStorm evoBoundaries'.split(' '),
+    'unlockCasserole secondHelping evoPotluck unlockPhones activeNoise evoDnd unlockChair wd40 evoSwivel unlockReplyAll ccEveryone evoMemo unlockOoo extendedLeave evoSabbatical unlockSticky bulkPack evoPostItWall unlockThermo crankAc evoPolarVortex multivitamin mealPrep cardigan lumbar fitnessTracker bifocals'.split(' ')
+  ];
+  function perkBadge(offer){
+    const badge=document.createElement('span');
+    badge.className='perk-badge';badge.setAttribute('aria-hidden','true');
+    const tile=offer.id||({'Dark Roast':'darkRoast','Long Pour':'longPour','Reading Glasses':'readingGlasses',
+      'Desk Salad':'multivitamin','Signing Bonus':'unlockSheet'})[offer.title];
+    const sheet=perkTiles.findIndex(ids=>ids.includes(tile));
+    if(sheet>=0){
+      const cell=perkTiles[sheet].indexOf(tile);
+      const art=document.createElement('i');
+      art.className=sheet?'loadout':'starter';
+      art.style.backgroundPosition=(cell%8*100/7)+'% '+Math.floor(cell/8)*25+'%';
+      badge.append(art);
+    }else{
+      const path=passiveIcons[offer.key]||weapons.find(([id])=>id===offer.key)?.[2];
+      if(path)badge.innerHTML=icon(path);
+    }
+    return badge;
+  }
   function promote(d,swap=false){
     deck=d;chosen=-1;pick.disabled=true;
     for(const card of cards){
-      card.querySelector('svg')?.remove();
+      card.querySelector('.perk-badge')?.remove();
+      card.querySelector('.perk-type')?.remove();
       card.classList.remove('sel');card.setAttribute('aria-pressed',false);
     }
     // Office Hours (Dec 16): the Grad Student sees four cards, everyone else three.
@@ -500,15 +637,24 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     $('#cards').classList.toggle('four',shown.length>3);
     deck.deal(shown,swap);
     reroll.hidden=!hero.rerolls;
-    reroll.textContent='REROLL · '+hero.rerolls;
+    reroll.textContent='Reroll · '+hero.rerolls;
     reroll.setAttribute('aria-label','Reroll. Sleep on it. '+hero.rerolls+' left.');
     for(const card of cards){
       if(card.hidden)continue;
-      const track=deck.iconAt(shown.indexOf(card));
-      const path=passiveIcons[track]||weapons.find(([id])=>id===track)?.[2];
-      if(path)card.insertAdjacentHTML('afterbegin',icon(path));
+      const i=shown.indexOf(card),offer=deck.previewAt(i);
+      const tag=document.createElement('span');
+      tag.className='perk-type';tag.textContent=offer.type+offer.rank;
+      card.querySelector('small').textContent=offer.text;
+      card.prepend(perkBadge(offer),tag);
+      card.dataset.kind=offer.type;
+      card.setAttribute('aria-keyshortcuts',String(i+1));
     }
-    $('#levelup .kicker').textContent='PROMOTION · LEVEL '+hero.level;
+    const healing=Math.max(0,Math.min(2,hero.maxHp-hero.hp));
+    skip.textContent=healing?'Skip · +'+healing+' HP':'Skip';
+    pick.textContent='Confirm';
+    $('#cards').scrollTop=0;
+    $('#perk-preview').textContent='Select a perk to preview it.';
+    $('#levelup .kicker').textContent=perkPreview&&hero.level===1?'PERK PREVIEW':'PROMOTION · LEVEL '+hero.level;
     armedAt=performance.now()+450;
     $('#levelup').classList.remove('armed');
     setTimeout(()=>$('#levelup').classList.add('armed'),450);
@@ -519,6 +665,15 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     promoting=false;camera.zoom=1;look.project();aim(10);slots();show('run');saves.choice();
   }
   let selections;
+  const forkList=$('#fork-list'),forkLabel=$('#mutations .kicker');
+  function mutationScrollCue(){
+    if(state!=='mutations')return;
+    const more=forkList.scrollHeight-forkList.clientHeight-forkList.scrollTop>2;
+    const label=more?'↓ Scroll for more weapons':'RESEARCH & DEVELOPMENT';
+    if(forkLabel.textContent!==label)forkLabel.textContent=label;
+  }
+  forkList.addEventListener('scroll',mutationScrollCue,{passive:true});
+  if(window.ResizeObserver)new ResizeObserver(mutationScrollCue).observe(forkList);
   function contract(){
     const h=room.living.pending,quote=n=>run.ledger.quote(n,run.age);
     $('#contractpick .kicker').textContent=h.dept+' · Optional assignment';
@@ -552,15 +707,32 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       link.textContent=room.rush?'Single fights':'Boss rush';
       tour.append(link);
     }
+    $('#rival-start').hidden=!room.personality?.demo||room.rush||!!rival;
+    if(rival){
+      $('#contractpick .kicker').textContent='OFFICE RIVALRIES  /  '+h.dept;
+      $('#brief').textContent=h.tip+' Beat the clock. For Flawless, lose no HP. For Double Trap, bait the boss into two different traps.';
+      $('#contractpick .primary b').textContent='Start challenge · 55s';
+      const marks=[];
+      if(rival.target)marks.push('Target '+seconds(rival.target));
+      if(rival.best)marks.push('My best '+seconds(rival.best.ms));
+      $('#contractpick .primary small').textContent=marks.join(' · ')||'Artie · Six weapons · Standard';
+      $('#contractpick [data-risk="1"]').hidden=true;
+      $('#contractpick [data-risk="-1"]').textContent='Back to practice';
+      tour.replaceChildren();
+      for(const x of OFFICE_HEADS)if(x!==h){
+        const link=document.createElement('a');
+        link.href=rivalryLink(x,prefs.noir);link.textContent=x.dept;tour.append(link);
+      }
+    }
     show('contractpick');
   }
   function department(){
     const path=room.paths,promoted=path.current;
-    $('#pathpick .kicker').textContent=promoted?promoted.name+' · Promotion':soundcheck?'Six weapons · Rehearsal':'Human resources · Shift assignment';
+    $('#pathpick .kicker').textContent=promoted?promoted.name+' · Promotion':soundcheck?'Six weapons':'New assignment';
     $('#path-heading').textContent=promoted?'Pick your perk':'Choose a department';
     $('#path-hint').textContent=promoted?
       (saves.enabled?'Choose one for this shift. Bank a rank at clock-out to charge faster next time.':'Choose one for this shift. Practice leaves your career untouched.'):
-      'Trigger your ability '+path.target+' times to earn a promotion.';
+      'Your ability fires automatically. Trigger it '+path.target+' times for a promotion.';
     $('#departments').innerHTML=path.offers().map((o,i)=>
       '<button type="button" class="'+(i?'':'primary')+'" style="--ink:'+o.ink+'" data-path="'+i+'">'+
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+o.icon+'"/></svg>'+
@@ -580,18 +752,58 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     }).join('');
     show('mutations');
     $('#fork-list button')?.focus({preventScroll:true});
-    $('#fork-list').scrollTop=0;
+    forkList.scrollTop=0;mutationScrollCue();
+  }
+  function closeFeedback(){
+    show('results');
+    $('#leave-feedback').focus();
+  }
+  async function sendNote(share){
+    const input=$('#feedback-text'),status=$('#feedback-status');
+    const note=input.value.trim();
+    if(!note){status.textContent='Write a note first.';input.focus();return;}
+    const text=note+'\n\n'+$('#feedback-context').textContent;
+    try{
+      if(share&&navigator.share){
+        await navigator.share({title:'Midlife Survivors feedback',text});
+        status.textContent='Share sheet closed.';
+      }else{
+        await navigator.clipboard.writeText(text);
+        status.textContent='Copied. Paste your note into a message to Rami.';
+      }
+    }catch(error){
+      if(error.name==='AbortError'){status.textContent='Sharing canceled. Your note is still here.';return;}
+      input.focus();input.select();
+      status.textContent='Your note is selected. Copy it and paste into a message.';
+    }
   }
   function tap(e){
     const b=e.target.closest('button');
     if(!b||b.disabled||!$('#curtain').hidden)return;
     if(state==='gift')return;
+    if(state==='feedback'){
+      if(b.id==='feedback-back')return closeFeedback();
+      return sendNote(b.id==='share-note-button');
+    }
+    if(state==='results'&&b.id==='leave-feedback'){
+      $('#feedback-status').textContent='';
+      $('#feedback .sheet').scrollTop=0;
+      $('#share-note-button').hidden=!navigator.share;
+      $('#copy-note').className='btn '+(navigator.share?'secondary':'primary');
+      show('feedback');$('#feedback-text').focus();return;
+    }
+    if(state==='results'&&rival&&b.dataset.go==='title'){location.href=practice(rival.head);return;}
+    if(b.id==='rival-start'||b.id==='rival-new'){
+      const head=room.living?.pending||OFFICE_HEADS.find(h=>h.id===params.get('wing'))||OFFICE_HEADS[2];
+      location.href=rivalryLink(head,prefs.noir);return;
+    }
     if(state==='run'&&b.id==='contract')return room.living.request();
     if(state==='rushpick'){
       if(room.finale.choose(Number(b.dataset.bonus)))show('run');
       return;
     }
     if(state==='contractpick'){
+      if(rival&&b.dataset.risk==='-1'){location.href=practice(rival.head);return;}
       if(room.living.start(Number(b.dataset.risk))){show('run');saves.write();}
       return;
     }
@@ -604,7 +816,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
     }
-    if(state==='pause'&&b.id==='remix')return mutations();
+    if(state==='pause'&&!rival&&b.id==='remix')return mutations();
     if(state==='mutations'){
       if(b.dataset.fork){
         selections[b.dataset.fork]=Number(b.dataset.pick);
@@ -644,11 +856,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     }
     if(b.id==='cart-leave')return closeCart();
     if(b.dataset.cart){cartCfg?.buy(b.dataset.cart);return renderCart(b.dataset.cart);}
-    if(b.dataset.shop){
-      career.buy(META_SHOP.find(i=>i.id===b.dataset.shop),Number(b.dataset.price));
-      title.menu.refresh(); // Step 9: coin chip and dot
-      return shop(b.dataset.shop);
-    }
+    if(b.dataset.shop)return purchase(b);
     if(b===reroll&&hero.rerolls>0){hero.rerolls--;return promote(deck,true);}
     if(b.dataset.go)return navigate(b.dataset.go);
     if(b.dataset.song)return selectSong(b.dataset.song);
@@ -672,6 +880,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     } else if(cards.includes(b)){
       chosen=cards.indexOf(b);
       cards.forEach((c,i)=>{c.classList.toggle('sel',i===chosen);c.setAttribute('aria-pressed',i===chosen);});
+      effects.menuCue('pin');
+      const offer=deck.previewAt(chosen);
+      $('#perk-preview').textContent=offer.hint||offer.title+' · '+offer.type;
+      pick.textContent=offer.type==='Evolution'?'Evolve':offer.type==='New weapon'?'Equip':'Confirm';
       pick.disabled=false;
       if(!e.detail)pick.focus();
     } else if(b===pick&&chosen>=0){
@@ -684,7 +896,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       $('#endshift-help').textContent='Tap again to clock out.';
       setTimeout(()=>{if(performance.now()>=confirmUntil)disarm();},3010);
     } else if(b.id==='again'){
-      navigate('title',false);begin();
+      navigate('title',false);begin(null,!!rival);
     }
   }
   screen.addEventListener('click',tap);
@@ -701,18 +913,22 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     if(lens.get()!==want)setCamera(want);
   },{passive:true});
   function move(dir){
-    const buttons=all('.layer.on button:not(:disabled),.layer.on #kit summary,.layer.on .mystery,.layer.on #earned-lines p').filter(b=>!b.hidden);
+    const buttons=all('.layer.on button:not(:disabled),.layer.on #kit summary,.layer.on .mystery,.layer.on #earned-lines p,.layer.on textarea').filter(b=>!b.hidden&&b.offsetParent);
     const index=buttons.indexOf(document.activeElement);
     buttons[(index+dir+buttons.length)%buttons.length]?.focus();
   }
   function map(){
-    if(state==='floorplan')return show('run');
-    if(state!=='run')return;
+    if(state==='floorplan')return show(mapParent);
+    if(state!=='run'&&state!=='pause')return;
+    mapParent=state;
+    $('#map-return').textContent=state==='pause'?'Back to pause':'Back to work';
     if(!extras.hasMap)return run.router.story('OFFICE MAP','Find the map by reception.',run.seconds);
     extras.expand();show('floorplan');
   }
-  $('#mini').onclick=$('#floorplan button').onclick=map;
+  let mapParent='run';
+  $('#mini').onclick=$('#pause-map').onclick=$('#map-return').onclick=map;
   function back(){
+    if(state==='feedback')return closeFeedback();
     if(state==='contractpick')return $(room.rush?'#tour a':'#contractpick .quiet').click();
     if(state==='floorplan')return map();
     if(state==='run')pause();
@@ -722,6 +938,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   addEventListener('keydown',e=>{
     if(!state||preview||!$('#curtain').hidden)return;
     const k=e.key.toLowerCase();
+    if(state==='feedback'&&e.target.matches?.('textarea,a')){
+      if(k==='escape'){e.preventDefault();closeFeedback();}
+      return;
+    }
     if(state==='title'){
       screen.classList.add('nav');
       // PR 79. Any key consumes the opening, including unmapped keys.
@@ -730,7 +950,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       if(key){e.preventDefault();if(!e.repeat)title.menu.control(key);}
       return;
     }
-    if(k==='m'&&(state==='run'||state==='floorplan')){if(!e.repeat)map();e.preventDefault();return;}
+    if(k==='m'&&(state==='run'||state==='floorplan'||state==='pause'&&extras.hasMap)){if(!e.repeat)map();e.preventDefault();return;}
     if(k===' '&&state==='pause'&&e.target.matches?.('#kit summary'))return;
     if(k===' '&&(state==='run'||state==='pause')&&!e.altKey&&!e.metaKey){
       if(!e.repeat)back();e.preventDefault();return;
@@ -875,6 +1095,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     const year=Math.floor(run.age),second=Math.floor(run.seconds),points=run.score;
     if(year!==old.age)age.textContent=old.age=year;
     if(second!==old.second){clock.textContent=time(second);old.second=second;}
+    if(run.dealt!==old.dealt&&(!old.damageAt||run.seconds>=old.damageAt)){
+      total.textContent=formatter.format(old.dealt=run.dealt)+' DMG';
+      old.damageAt=run.seconds+.2;
+    }
     if(points!==old.score)score.textContent=formatter.format(old.score=points);
     if(hero.level!==old.level){xpLevel.textContent='LV '+hero.level;old.level=hero.level;}
     if(hero.xp!==old.xp||hero.need!==old.need){
@@ -885,6 +1109,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     }
     if(hero.hp!==old.hp||hero.maxHp!==old.maxHp){
       const max=hero.maxHp||OFFICE.player.hp,f=hero.hp/max,lost=old.hp!==undefined&&hero.hp<old.hp;
+      hpRead.style.setProperty('--health',Math.max(0,Math.min(1,f)));
       old.hp=hero.hp;
       screen.classList.toggle('hurt',f<.35);hpRead.classList.toggle('low',f<.35);
       hpText.textContent=Math.ceil(hero.hp);

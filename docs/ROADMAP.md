@@ -923,3 +923,26 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Give all four departments musical calls and earned Office Band replies.
 - [x] Retry missing scripts in order, limit concurrent mobile model loads, and recover graphics and audio after interruptions.
 - [ ] Test cold startup over cellular, sustained play, the Executive bass line and Safari app switching on a physical iPhone.
+
+## Office Rivalries | Build 491, Dec 22, 2026 (Codex)
+
+- [x] Match department challenges and share a target time.
+- [x] Award Flawless and Double Trap on a successful clear.
+- [x] Restart in one tap and compare against the best clear on this device.
+- [x] Play short Office Band endings using the current samples.
+- [x] Add damage points, HP lost and optional exit feedback to every run.
+- [ ] Check challenge links between two iPhones after publication, including native sharing, keyboard dismissal and interrupted audio in Safari.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+- [x] Give the 3D employee picker, saved shift and Office Rivalries room on the start screen.
+- [x] Show perk ranks, effects and evolution hints. Carry the paper cards into departments and mutations.
+- [x] Organize Pause around the loadout, damage and Resume.
+- [ ] Check safe areas, scrolling and interrupted play in portrait and landscape on a physical iPhone.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+- [x] Bring the compact HUD, damage report and 401(k) shop into the Front Desk design.
+- [x] Add menu motion, paper and purchase sounds, plus a practice wallet.
+- [x] Align the maps with movement and trace routes on demand.
+- [ ] Test on a real iPhone in Safari. Check audio interruption, backgrounding and sustained six-weapon play with the map active.

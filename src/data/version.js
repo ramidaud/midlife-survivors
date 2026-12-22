@@ -2,12 +2,27 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.72",
-  displayVersion: "V. 2.55.72",
-  lastUpdated: "Dec 21, 2026",
+  version: "2.55.75",
+  displayVersion: "V. 2.55.75",
+  lastUpdated: "Dec 22, 2026",
   codename: "Version Two",
-  build: 490,
+  build: 493,
   changelog: [
+    {
+      ver: "V. 2.55.75", date: "Dec 22, 2026", title: "Shift Report", where: "3D office",
+      teaser: "Plot a route, check the benefits desk and see which weapon carried your shift.",
+      highlights: ["Trace a path through open office doors on the floor plan.", "See damage by weapon when you clock out.", "Review upgrade costs before spending. Listen for the new menu sounds."]
+    },
+    {
+      ver: "V. 2.55.74", date: "Dec 22, 2026", title: "Front Desk", where: "3D office",
+      teaser: "Meet your employee, choose a shift and see where your next perk leads.",
+      highlights: ["The start screen puts the employee and your saved shift first.", "Jump straight into Office Rivalries or preview the shift timeline.", "Perk cards show rank, role and evolution requirements. Pause for your loadout and shift stats."]
+    },
+    {
+      ver: "V. 2.55.73", date: "Dec 22, 2026", title: "Office Rivalries", where: "3D office",
+      teaser: "Send a friend your time and see who can clear Accounting without a scratch.",
+      highlights: ["Race the same six-weapon department challenge, bait two traps or lose no health.", "Rematch against your device best and earn an Office Band ending.", "Check damage points and share an optional note after any run."]
+    },
     {
       ver: "V. 2.55.72", date: "Dec 21, 2026", title: "Hostile Takeover", where: "3D office",
       teaser: "Bait the Controller into the shredder and let your weapons answer.",

@@ -98,9 +98,13 @@ function createFloorEvents({room,hero,bills,crowd,effects,prefs,run,power,getQua
   function strike(b,damage,x,z,force,kind){
     if(!usable(b))return;
     const d=Math.hypot(b.x-x,b.z-z)||1,dx=(b.x-x)/d,dz=(b.z-z)/d;
-    b.hp-=damage;b.flash=OFFICE.mix.flash;
+    const before=b.hp;
+    b.hp-=damage;
+    const held=b.hp<=0&&room.finale?.hold(b);
+    run.recordHit?.(before,b.hp);
+    b.flash=OFFICE.mix.flash;
+    if(held)return;
     if(b.hp<=0){
-      if(room.finale?.hold(b))return;
       run.pay(b,kind);effects.defeat(b);b.kx=dx*force;b.kz=dz*force;
     }else if(force){
       b.stagger=.16;b.staggerBorn=b.born;b.sx=dx*force;b.sz=dz*force;

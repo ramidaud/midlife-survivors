@@ -1254,3 +1254,15 @@ A chain solo initially disappeared under weapon impacts because those impacts tu
 ## An incomplete script list can look like a crash | Dec 21, 2026 (Codex)
 
 Two scripts briefly returned HTTP 503 during the 489 launch check. Retrying models alone could never fix a missing script. Build 490 fetches upcoming scripts early but executes each in order. If one fails, retry twice before offering a manual reload. A test returning 503 for both files reached the Controller fight. Holding the error open stopped at the retry screen. This addresses one startup failure mode. The earlier iPhone exits still have no confirmed cause.
+
+## Dec 22, 2026 · Damage and overkill (Codex)
+
+A 30-point attack against an enemy with 3 HP left only removes 3 HP. We add up those real losses and round once for display. The last boss phase protects a final point of health, so repeated hits during the wind-up cannot keep scoring it. Healing later does not erase the damage a player took.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+A perk preview lets you compare two cards before spending your pick. The game reads the current ranks and calculates what would still be missing after each choice. Selecting a different card replaces the preview. Only confirming the selection changes the loadout, so a stray tap is easy to correct.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+A breadth-first search checks all nearby steps before moving on to more distant steps. The office planner asks the movement system which steps leave room for the player's body. It traces the path back from the destination and keeps the corners so the line stays clear of desks. The phone only does this work when the player chooses a destination.

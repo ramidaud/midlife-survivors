@@ -101,7 +101,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   function desired(){
     const s=ui.screen;
     if(s==='title')return 'title';
-    if(!s||s==='results')return null;
+    if(!s||s==='results'||s==='feedback')return null;
     if(useBand())return 'band';   // Settings > Music > BAND
     const age=run.age||40;
     return age>=M.office.chaosAt?'chaos':age>=M.office.busyAt?'busy':'calm';
@@ -546,5 +546,32 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       o.start(t);o.stop(t+len+.015);
     }
   }
-  return {tick,sting,accent,get duel(){return cur?.breakKey;},get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};
+  // Short button ending over the fading groove. Reuse the department reply
+  // and the existing kit. No new decoded audio or persistent timers.
+  let coda;
+  function cutCoda(){
+    if(coda){coda.gain.setTargetAtTime(0,effects.ac.currentTime,.018);coda=null;}
+  }
+  function victory(index,style){
+    const c=ctx(),kit=buf.band;
+    if(!style||!c||!kit||!useBand()||effects.muted||document.hidden)return;
+    cutCoda();
+    const out=coda=c.createGain(),t=c.currentTime+.04,st=style==='record'?.096:.126;
+    out.gain.value=.52;out.connect(effects.bus||c.destination);
+    const tune=replies[index];
+    for(let i=0;i<8;i++){
+      const at=t+i*st,n=tune[i];
+      if(i===0||i===6)hit(c,out,kit.kick,at,1,.63,.28);
+      if(style==='double'&&i%2)hit(c,out,kit.snare,at,1.14,.54,.16);
+      if(style==='record'&&i<6)hit(c,out,kit.hats,at,1.24,.36,.11);
+      if(!n)continue;
+      const len=i===6?.72:.17;
+      if(style==='perfect'||style==='record')hit(c,out,kit.chime,at,rate(M.band.roots.chime,n),.53,len);
+      if(style==='perfect'||style==='double'||i%2===0)brass(c,out,n-12,at,len);
+    }
+    upright(c,out,110,t,.45);
+    upright(c,out,style==='record'?220:110,t+6*st,.72);
+    return style;
+  }
+  return {tick,sting,accent,victory,cutCoda,get duel(){return cur?.breakKey;},get arrangement(){return cur?.active;},get now(){return cur?cur.name:null;}};
 };

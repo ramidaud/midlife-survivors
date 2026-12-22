@@ -9,6 +9,28 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   const speed=Number(params.get('speed'));
   const rate=Number.isFinite(speed)&&speed>0 ? speed : 1;
   let elapsedOffset=0,slowUntil=0,nextBirthday=41;
+  const random=room.rival?.random||Math.random;
+  let dealt=0,taken=0;
+  // Only keep totals, never a history of hits. The last slot covers floor
+  // hazards, instant clears and unclassified damage from older saves.
+  const sources=['coffee','joke','no','remote','cell','pod','casserole','phones','chair','replyAll','ooo','sticky','thermo','cooler','toner','office'];
+  const damage=new Float64Array(sources.length);
+  function recordHit(before,after,kind){
+    if(room.rival?.result||!(before>0)||!Number.isFinite(before)||!Number.isFinite(after))return;
+    const amount=Math.max(0,before-Math.max(0,after));
+    const index=sources.indexOf(kind);
+    damage[index<0?damage.length-1:index]+=amount;
+    dealt+=amount;
+  }
+  function breakdown(){
+    // Round the running sum so displayed weapon points always add to the total.
+    let sum=0;
+    return sources.map((id,i)=>{
+      const points=Math.round(sum+damage[i])-Math.round(sum);
+      sum+=damage[i];
+      return {id,points};
+    }).filter(row=>row.points).sort((a,b)=>b.points-a.points);
+  }
   let age=start, seconds=0, paid=0, next=0, wave=0;
   let ledger=createLedger(start,hero);
   // Step 13: while a boss is up the swarm thins (its BOSS_ATTACKS swarm block), events wait.
@@ -28,7 +50,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     const mix=waves[wave].mix;
     let total=0;
     for (let i=0;i<mix.length;i++) total+=mix[i][1];
-    let ticket=Math.random()*total;
+    let ticket=random()*total;
     for (let i=0;i<mix.length;i++) if ((ticket-=mix[i][1])<=0) return hold&&hold.pauseKinds.includes(mix[i][0]) ? 'bill' : mix[i][0];
     return 'bill';
   }
@@ -44,7 +66,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     b.speed=Math.round(stats.speed*(1+Math.min(.8,years*.012)));
     b.size=stats.size/OFFICE.bill.size;
     b.radius=body.billRadius*b.size;
-    b.px=b.x; b.pz=b.z; b.phase=Math.random();
+    b.px=b.x; b.pz=b.z; b.phase=random();
     b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;b.burnUntil=0;b.lead=null;b.elite=null;b.aimPing=null;
     b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop;
     b.stagger=0; b.lunge=0;
@@ -71,8 +93,8 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   }
   function spawn(b,kind) {
     init(b,kind);
-    if (mixed && kind==='spamCall') b.life=Math.random()*(OFFICE.spamCall.ringAfterMs+OFFICE.spamCall.ringPauseMs);
-    if (test) b.born-=Math.random()*(b.fee ? 6 : overdue.overdueAfterMs/1000);
+    if (mixed && kind==='spamCall') b.life=random()*(OFFICE.spamCall.ringAfterMs+OFFICE.spamCall.ringPauseMs);
+    if (test) b.born-=random()*(b.fee ? 6 : overdue.overdueAfterMs/1000);
   }
   const {camera,bounds}=room, S=Math.SQRT1_2;
   const elevation=OFFICE.view.elevation*Math.PI/180,sin=Math.sin(elevation),cos=Math.cos(elevation);
@@ -88,14 +110,14 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     for (let n=0;n<100;n++) {
       if (x!==undefined && n<40) {
         const jitter=spread+n*.06;
-        b.x=x+(Math.random()*2-1)*jitter; b.z=z+(Math.random()*2-1)*jitter;
+        b.x=x+(random()*2-1)*jitter; b.z=z+(random()*2-1)*jitter;
         if (Math.hypot(hero.x-b.x,hero.z-b.z)<1.6) continue;
       } else {
-        let u=Math.random()*2-1,v=Math.random()*2-1;
+        let u=random()*2-1,v=random()*2-1;
         if (!visible) {
           // Keep each wave on one front. If blocked, try adjacent edges in order.
           const {fronts,frontSeconds}=OFFICE.balance;
-          const s=sides ? sides[Math.floor(Math.random()*sides.length)] :
+          const s=sides ? sides[Math.floor(random()*sides.length)] :
             n<25&&edge||fronts[(Math.floor(seconds/frontSeconds)+Math.floor(n/25))%fronts.length];
           if (s==='L'||s==='R') u=s==='L'?-1:1;
           else v=s==='T'?-1:1;
@@ -181,6 +203,12 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     swarms.tick(seconds);
     const director=room.director;
     director?.tick(dt);
+    if(room.rival){
+      room.rival.waves(seconds,(kind,x,z)=>{
+        if(bills.length<48)spawnBill(false,kind,hero.x+x,hero.z+z,.2);
+      });
+      return false;
+    }
     if (elapsedOffset+seconds*rate>=nextEvent) {
       // A held swarm checks again every 5 s (MSG_PACING.swarmRetryMs).
       if ((hold && hold.pauseEvents)||director?.warning||director?.calm||director?.busy) nextEvent=elapsedOffset+seconds*rate+5;
@@ -208,12 +236,19 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
   let year=-1,yearPaid=0,points=0;
   function save(out){
     Object.assign(out,{start,age,endAge,seconds,elapsed:elapsedOffset+seconds*rate,paid,
-      next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent});
+      next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent,dealt,taken,damage:Array.from(damage)});
     ledger.save(out.ledger);doors.save(out.doors);out.swarms=swarms.save();
     if(room.extras)out.extras=room.extras.save();
     if (bosses) out.bosses=bosses.save();
   }
   function restore(s){
+    dealt=Number.isFinite(s.dealt)&&s.dealt>0?s.dealt:0;
+    damage.fill(0);
+    if(Array.isArray(s.damage)&&s.damage.length===damage.length&&
+       s.damage.every(n=>Number.isFinite(n)&&n>=0)&&Math.abs(s.damage.reduce((a,b)=>a+b,0)-dealt)<1e-5)
+      damage.set(s.damage);
+    else damage[damage.length-1]=dealt;
+    taken=Number.isFinite(s.taken)&&s.taken>0?s.taken:0;
     ({start,age,endAge,seconds,paid,next,wave,year,yearPaid,points,slowUntil,nextBirthday,nextEvent}=s);
     // Preserve scaled age even if the testing speed changes across a reload.
     elapsedOffset=s.elapsed-seconds*rate;
@@ -226,7 +261,9 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     const pack=Math.round(curve(I.packSizeByAge))+Math.floor((hero.level-1)*I.packPerLevel);
     for(let i=0;i<pack;i++)spawnBill(false,roll());
   }
-  return {save,restore,repopulate,router,
+  return {save,restore,repopulate,router,recordHit,breakdown,
+    recordHurt(hp){if(!room.rival?.result)taken+=hp;},
+    get dealt(){return Math.round(dealt);},get taken(){return Math.round(taken);},
     attachBosses(api){bosses=api;}, setHold(h){hold=h;}, get hold(){return hold;}, setSides(s){sides=s;}, get sides(){return sides;}, get start(){return start;}, get endAge(){return endAge;},
    get ledger(){return ledger;},get endAge(){return endAge;},setEndAge(value){endAge=value;},tick,spawnBill,init,testAge,get doors(){return doors;},get age(){return age;},
     get swarmActive(){return swarms.active;},
@@ -236,12 +273,13 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     result(killer){
       if (!killer) return 'You made it to five. Someone else can lock up.';
       const jokes=deaths[killer];
-      return jokes ? OFFICE[killer].name+' · '+jokes[Math.floor(Math.random()*jokes.length)] : 'You clocked out early.';
+      return jokes ? OFFICE[killer].name+' · '+jokes[Math.floor(random()*jokes.length)] : 'You clocked out early.';
     },
     reset(){
       router.reset();elapsedOffset=0;nextBirthday=41;hold=null;sides=null;if(bosses)bosses.reset();
       // Keep the rehearsal's opening wave consistent across retries.
-      if(!room.rush)start=40;
+      if(!room.rush&&!room.rival)start=40;
+      dealt=taken=0;damage.fill(0);
       age=start;ledger=createLedger(start,hero);seconds=paid=next=wave=slowUntil=points=yearPaid=0;year=-1;
       updateWave();
       doors=createDoorStories(room,crowd,hero,start,test,diag,router);
@@ -255,6 +293,8 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
       return (b.attackDamage??OFFICE[b.kind].damage)+Math.round(curve(I.hitDamageByAge)); // step 13: a boss attack names its own damage
     },
     pay(b,kind){
+      // Instant clears bypass both the weapons and the floor strike path.
+      if(b.hp>0&&!b.unbeatable)recordHit(b.hp,0);
       room.personality?.paid(b,kind);
       if(b.elite)room.chaos?.paid(b);
       if(b.lead==='department')room.living?.reward(b);

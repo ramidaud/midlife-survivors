@@ -75,15 +75,16 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     }
   }
   function begin(){
-    const site=Math.floor(Math.random()*FILE_ROOMS.length);
+    const random=room.rival?.random||Math.random;
+    const site=Math.floor(random()*FILE_ROOMS.length);
     const mask=[];
     for(let i=0;i<panels.length;i+=2){
-      const left=Math.random()<.5;
+      const left=random()<.5;
       mask.push(left,!left);
     }
     for(const [i,p] of panels.entries())if(p.site!=null)mask[i]=p.site===site;
     for(const [i,p] of panels.entries())if(p.bay!=null)mask[i]=true;
-    state=restore||{mask,site,opened:false,done:[],wins:[],vault:Math.floor(Math.random()*3),found:false};
+    state=restore||{mask,site,opened:false,done:[],wins:[],vault:Math.floor(random()*3),found:false};
     restore=null;
     for(const [i,p] of props.entries()){
       const hp=state.health?.[i];
@@ -118,6 +119,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     if(index==null||!state||fight||(room.rush&&risk<0))return false;
     offer=null;
     if(risk<0)return true;
+    if(room.rival)room.rival.ready=true;
     pending={index,risk:!!risk};
     summon();
     return true;
@@ -265,10 +267,11 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   }
   function resolve(won){
     const {b,index,def,risk}=fight;
+    room.rival?.finish(won,run);
     fight=null;hazards.length=0;damage=null;
     state.done.push(index);
     if(!won){
-      if(room.rush){failed=true;room.personality.expired(def);}
+      if(room.rush||room.rival){failed=true;room.personality.expired(def);}
       b.lead=null;b.size=1;b.radius=OFFICE.body.billRadius;b.guard=0;b.attackDamage=undefined;
       b.hp=Math.min(b.hp,OFFICE.bill.hp);b.born=run.seconds;
       note('Contract expired · Bonus lost');return;
@@ -321,6 +324,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     if(!move.tripped&&!move.last&&!actor.unbeatable){
       const label=room.chaos?.tripBoss?.(actor,h,marked);
       if(label){
+        room.rival?.traps.add(label);
         move.tripped=label;
         expose(actor,move);
         room.combos?.collateral?.(h.x,h.z,2);

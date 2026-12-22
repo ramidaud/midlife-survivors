@@ -1589,3 +1589,31 @@ Rami approved merging and publishing build 490 on Dec 22 from `codex/hostile-tak
 - The machine and pedal share a lockout. Boss hits can operate them without a player step. A pool responds once per charge. Last Call stays protected.
 - Game scripts now preload in a rolling window and execute in dependency order. Forced 503s on office-trim.js and department-cast.js recovered on the next request. Persistent failure stops at a reload button. Mobile model concurrency is capped at three. Hidden tabs skip drawing and can resume existing sound on return.
 - All 36 Node suites passed. Checked High, phone, fresh starts, reduced motion, touch, performance fallback and a full interrupted Noir Rush. The simulated phone made the lift with 18.6 seconds to spare. Verify Safari on hardware, especially cold load, heat and sound balance.
+
+## Dec 22, 2026 · Office Rivalries · 2.55.73 build 491 (Codex)
+
+Local branch `codex/office-rivalries` in `office-rivalries.nosync` from origin/main d5930368 after PR #226. No new 3D assets, 2D gameplay or live merge.
+
+- Open `/dev/play-3d/?nostats=1&save=fresh&rival=accounts&v=491` on the preview server. Try it, hr and exec as the other rival values. Rivalries is also on the practice contract and results screens. The target mark is in milliseconds rounded to hundredths. A shared URL retains the serving origin, so localhost links stay on the Mac.
+- The seeded floor and wave draw is separate from rendering and audio. Encounters adapt to movement and collisions. Shared links are friendly challenges, not verified leaderboard entries. The rehearsal refills health. A clear can earn Flawless or Double Trap or both. A lost or abandoned match never replaces a best.
+- Damage follows actual HP changes in the weapon and floor strike paths, plus instant clears. Saved shifts lacking these totals start counting at zero on resume. The regular score is unchanged.
+- Feedback lets a player share a note with visible context or copy it into Discord. No automatic submissions, database migration or trailer feedback rows. The note clears on a new result. Verify iOS keyboard and native share handling on device.
+- Local Playtest 491.nosync contains the Accounting result, Noir and landscape views, and Office Band endings.m4a. The isolated sampler triggers IT clear, HR record, Accounting double trap and Executive flawless in sequence. 37 suites passed. Mobile Chrome emulation recovered from WebGL loss. Real iPhone Safari remains open.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+Local branch `codex/front-desk` in `office-rivalries.nosync`, based on 491 at 81d6abb6. Both builds are unpublished. Keep the 2D homepage. No changes to career rules or 3D assets. The perk badges reuse two existing icon sheets.
+
+- Open `/dev/play-3d/?nostats=1&intro=0&v=492` for the title. Compare starting HP, try Timeline, then save a shift. Check Continue after a visit to Office Rivalries.
+- Open `/dev/play-3d/?nostats=1&save=fresh&hero=grad-student&perks=1&v=492` for four offers. The rehearsal requires fresh and nostats and excludes soundchecks. It gives two Dark Roasts, Good Sleep and at least two rerolls. Evolve Cold Brew, choose Espresso and check Pause. Use Artie for three cards.
+- For the six-weapon pause and mutation test use `?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=492`. Confirm all six weapons are reachable on a phone.
+- Local Chrome desktop, tablet and phone layouts checked. No real iPhone Safari run yet. Check real-device keyboard, feedback sharing and audio interruption together with 491. Preview images live outside Git in Playtest 492.nosync.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+Local branch `codex/shift-report` in `office-rivalries.nosync` on top of d7325772. Includes unpublished 491 and 492. No new 3D assets or changes to 2D play. Keep the 2D homepage.
+
+- Launch `/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=493`. Accept the contract, tap the minimap and select a spot or reception. Play, then Pause > Try shop > Employer Match twice. Verify 92k remains. Reopening resets the 100k trial. This never touches the permanent balance.
+- End shift twice to print points by source. The final weapon name includes its pre-evolution damage. Instant clears, hazards and prior unclassified totals share Office & other. Feedback and Rivalries remain available.
+- Ordinary play still requires the lobby poster. The planner uses the hero collision check and reusable buffers allocated on first use. Only a fresh tap recomputes the route. No new render targets or audio files are needed.
+- Checked 38 suites, mobile Chrome WebGL recovery and desktop play. Physical Safari still needs a long run with interruptions. Local screenshots and an isolated audio sample are in Playtest 493.nosync outside Git.

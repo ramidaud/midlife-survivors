@@ -56,7 +56,11 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     damage+=room.combos?.hit(b,kind,dx,dz)||0;
     if(b.role==='chief'&&room.incidents?.covered?.(b))damage=Math.max(1,Math.ceil(damage*.4));
     if(b.elite)damage=room.chaos.mitigate(b,damage,kind);
+    const before=b.hp;
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
+    const held=b.hp<=0&&room.finale?.hold(b);
+    run.recordHit?.(before,b.hp,kind);
+    if(held)return;
     if (kind==='no' && b.hp>0 && !b.isBoss) {
       // Step along the collision map so even a capped shove respects walls.
       for (let left=Math.min(520,h.noPush)*(mods.wordNo===1?2:1)/pixels;left>0;left-=.1) {
@@ -65,7 +69,6 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
       }
     }
     if (b.hp<=0) {
-      if(room.finale?.hold(b))return;
       run.pay(b,kind); effects.defeat(b,kind); b.kx=dx*2.2; b.kz=dz*2.2;
     } else if (b.lead==='department')return;
     else if (kind==='joke' && !b.isBoss) {

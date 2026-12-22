@@ -230,7 +230,19 @@ async function advance(seconds){
   }
   assert.equal(patterns.size,3); // two different chime calls and two non-chime instruments
   living.fight=null;
-  document.hidden=true;notes.length=0;specials.current={key:'coffee',finish:{first:69,last:76}};await advance(1);
+  ui.screen='results';
+  for(const [i,style] of ['clear','record','double','perfect'].entries()){
+    notes.length=0;parts.clear();
+    assert.equal(phone.victory(i,style),style);
+    assert.equal(notes.length>0,style==='record'||style==='perfect');
+    assert.equal(parts.has(1.14),style==='double');
+    phone.cutCoda();
+  }
+  assert.equal(phone.victory(0,null),undefined);
+  ui.screen='run';
+  document.hidden=true;
+  assert.equal(phone.victory(0,'perfect'),undefined);
+  notes.length=0;specials.current={key:'coffee',finish:{first:69,last:76}};await advance(1);
   assert.deepEqual(notes,[],'no reveal in background');
   console.log('Six Office Band responses and silent background passed.');
   console.log('Three tracks, After Hours comparison, bar changes, queue replacement, original, fallback and Songs passed.');

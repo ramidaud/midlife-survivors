@@ -3567,3 +3567,24 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added ordered script retries, a three-model mobile loading limit and visibility recovery.
 - Passed all 36 Node suites and Chrome checks for simulated download failures, timed swipes, reduced motion and a full Noir Rush with interrupted graphics and sound. Physical iPhone testing remains open.
 - Dec 22, 2026 (Codex) · Rami approved merging and publishing build 490 for iPhone testing. The 2D game remains the homepage.
+
+## 2026-12-22 · Office Rivalries · 2.55.73 build 491 (Codex)
+
+- Built four department races with the same six weapons, shared targets, two skill awards and one-tap local rematches.
+- Added Office Band endings, live and saved damage totals, and an optional note for the player to share or copy.
+- Passed 37 Node suites. Checked desktop, tablet and phone-sized Chrome, all four bosses, a full Accounting fight, rematch, expiration, fresh runs, Noir, reduced motion, forced graphics loss and feedback fallbacks.
+- Local preview only. Physical Safari and two-device sharing need verification after release.
+
+## Dec 22, 2026 · Front Desk · 2.55.74 build 492 (Codex)
+
+- Reframed the employee portrait, simplified title navigation and moved the timeline into a preview sheet.
+- Added read-only previews for three and four perk offers, explicit selection feedback and accurate skip healing.
+- Restyled department and mutation options, with a cue for weapons below the fold. Reorganized Pause.
+- Exercised fresh and continued shifts, boss practice, rerolls and Cold Brew in local Chrome. Physical Safari testing remains open.
+
+## Dec 22, 2026 · Shift Report · 2.55.75 build 493 (Codex)
+
+- Added a health bar and cleaned up the six weapon symbols. Recorded source totals with a fixed array, including restore and retry.
+- Added shop review, practice purchases, menu sounds and motion.
+- Added the office directory with mapped doors, room names, pickups, player, boss and selectable route.
+- Tested desktop and emulated phone layouts, regular and trial purchases, results, feedback, rivalry and simulated WebGL recovery. No physical iPhone test or live merge.
