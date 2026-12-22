@@ -524,6 +524,48 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     }else compare.textContent='Play again to compare this shift.';
     panel.append(tag,headline,marks,compare);
   }
+  function incidentReport(fatal){
+    const block=$('#incident-report'),hits=run.recentHits;
+    block.replaceChildren();block.hidden=!hits.length;block.open=!!fatal;
+    if(!hits.length)return;
+    function cause(hit){
+      const id=hit.department,head=OFFICE_HEADS[id];
+      if(head&&hit.kind==='department'){
+        if(hit.phase<0)return [head.name+' · Contact','Give the boss room. Circle the outside of the desk.'];
+        const name=hit.phase===2?'Last call':hit.phase===1?OFFICE_PHASES[id][0]:['Circuit','Meeting','Stamp','Cross'][id];
+        const tip=hit.phase===2?['Step between two beams.','Move into the gap between the rings.','Keep moving past the stamp line.','Slip between two spokes.'][id]:
+          hit.phase===1?OFFICE_PHASES[id][1]:head.tip;
+        return [head.name+' · '+name,tip];
+      }
+      const tip={
+        calendarInvite:['Calendar Invite','Step through a gap between the charging invites.'],
+        officeGossip:['Reply-All Chain','This one takes several hits. Circle it to keep firing.'],
+        backTwinge:['Back Twinge','Pass while it pauses between lunges.'],
+        threeAmThought:['3 AM Thought','Leave space for it to turn solid again.'],
+        groupChat:['Group Chat','Circle around the chat before it fires.'],
+        mathWorksheet:['Math Homework','Cross the orbit before it tightens.'],
+        spamCall:['Spam Likely','Move sideways when the phone stops ringing.'],
+        charge:['Spam Likely · Charge','Wait for the ring, then sidestep the lane.'],
+        blast:['Office explosion','Leave the red circle before it fills.'],
+        bubble:['Group Chat · Message','Cut across the message path, then turn.'],
+        bill:['Bill · Contact','Leave a gap behind you before the pack closes in.'],
+        lateFee:['Late Fee','Pay off Bills before they split into Late Fees.'],
+        snackAttack:['Late-Night Donut','Turn early. A snack hit slows your escape.']
+      }[hit.kind];
+      return tip||[OFFICE.bosses?.[hit.kind]?.name||OFFICE[hit.kind]?.name||'Office hazard',
+        'Keep moving toward open floor before the next attack.'];
+    }
+    const summary=document.createElement('summary'),latest=hits[hits.length-1];
+    const [source,advice]=cause(latest);
+    summary.textContent=(fatal?'Clocked out by ':'Last hit · ')+source;
+    block.append(summary);
+    for(let i=hits.length-1;i>=0;i--){
+      const hit=hits[i],line=document.createElement('div'),amount=document.createElement('b');
+      amount.textContent='−'+hit.hp+' HP';
+      line.append(time(hit.at)+'  '+cause(hit)[0],amount);block.append(line);
+    }
+    const tip=document.createElement('p');tip.textContent=advice;block.append(tip);
+  }
   function damageReport(){
     const chart=$('#damage-report'),rows=run.breakdown();
     printHighlights(rows);
@@ -539,7 +581,9 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       const row=document.createElement('div'),n=document.createElement('b'),meter=document.createElement('i');
       n.textContent=formatter.format(points);
       meter.style.setProperty('--share',points/rows[0].points);
-      row.append(weapon?(deck.evolved(key)||weapon[1]):'Office & other',n,meter);
+      const name=weapon?(deck.evolved(key)||weapon[1]):'Office & other';
+      const count=room.combos?.relays?.[id];
+      row.append(count?name+' · '+count+(id==='cooler'?' surge'+(count===1?'':'s'):' flash'+(count===1?'':'es')):name,n,meter);
       chart.append(row);
     }
   }
@@ -553,6 +597,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     $('#standard-card').hidden=!!rival;
     $('#r-damage').textContent=formatter.format(run.dealt);
     damageReport();
+    incidentReport(killer&&killer!=='quit'&&hero.hp<=0);
     $('#r-hurt').textContent=run.taken;
     const retired=!killer,L=run.ledger;
     window.PLAY_PERF_END?.(killer==='quit'?'quit':killer?'died':'retired');
@@ -738,6 +783,8 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
         $('#contractpick [data-risk="-1"]').hidden=true;
         tour.replaceChildren();
       }
+      if(room.afterdark&&!room.rush)
+        $('#brief').textContent=h.tip+' Move to the mint ring. Reply All ignites toner and charges coolers. Finish before time runs out.';
       const link=document.createElement('a');
       link.href=url+(room.rush?'':'&rush=1');
       link.textContent=room.rush?'Single fights':'Boss rush';

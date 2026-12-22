@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.76",
-  displayVersion: "V. 2.55.76",
+  version: "2.55.77",
+  displayVersion: "V. 2.55.77",
   lastUpdated: "Dec 22, 2026",
   codename: "Version Two",
-  build: 494,
+  build: 495,
   changelog: [
+    {
+      ver: "V. 2.55.77", date: "Dec 22, 2026", title: "Chain Reaction", where: "3D office",
+      teaser: "Spark a toner flash, burst a cooler and hear the band change gears.",
+      highlights: ["Reply All can trigger toner and cooler chain reactions.", "Department heads change the lighting and music at half health.", "A mint mark suggests a gap in a boss attack. Check your last three hits after work."]
+    },
     {
       ver: "V. 2.55.76", date: "Dec 22, 2026", title: "After Hours", where: "3D office",
       teaser: "Follow the lights, catch a close call and compare your last two shifts.",

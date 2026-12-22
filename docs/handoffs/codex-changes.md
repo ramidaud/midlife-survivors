@@ -1626,3 +1626,12 @@ Local branch `codex/after-hours` in `office-rivalries.nosync` starts from 3508a9
 - Room cues and finishes use sixteenths, while close calls play immediately. Bell pitches follow the active scale. Hero spine and head overlays respect reduced motion and leave movement and hit detection alone.
 - Extras reuses the room lights, one instanced draw and a reusable path grid. Results keep one recent summary per matchup. Practice uses session storage with in-memory fallback and leaves career saves alone.
 - All 38 suites passed. Chrome phone layouts, retry comparison, detour, interruption and four-boss escape checked. Real iPhone Safari still needs a full run. Screenshots and sound previews are outside Git in Playtest 494.nosync. No publish requested for 494.
+
+## Dec 22, 2026 · Chain Reaction · 2.55.77 build 495 (Codex)
+
+Build 494 was published through PR 228. Build 495 is local on `codex/chain-reaction` from 4400508f. No new GLBs, source assets, media downloads or gameplay changes to the 2D homepage. The only shared changes are build metadata and one beat timing entry.
+
+- Launch `/dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=495`. Replace `wing=accounts` with `rush=1` to visit the four departments.
+- Reply All primes jugs and toner. Each cloud fires once. Check surge and flash counts in Damage by source. The mint ring is a suggested spot clear of the current attack, with no automatic steering or invulnerability.
+- Half-health changes reuse lights, instanced props and the Office Band clock. The phone weapon sheet has a quarter of the original pixels. Read the last three hits from the results sheet. Death opens the recap automatically and rehearsal still restores HP.
+- 39 suites passed. Tested desktop, phone-sized Chrome, Noir, reduced motion, retry, checkpoint compatibility and a four-head rush with interrupted WebGL and audio. Safari hardware remains unverified. Previews are outside Git in Playtest 495.nosync.

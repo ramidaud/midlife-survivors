@@ -147,8 +147,37 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
       step-=d;travel+=d;p=q;
     }
   }
+  // The room changes shift at half health. Reuse existing instanced props.
+  function changeover(l){
+    const f=l.fight;
+    if(!f?.second||prefs.motion||f.last)return;
+    const u=(l.clock-f.changed)/1.18;
+    if(!(u>=0&&u<1))return;
+    const k=Math.min(1,u*9,(1-u)*4),n=room.particleTier===2?3:room.phone||room.particleTier?6:12;
+    const {x,z}=f.b;
+    for(let i=0;i<n;i++){
+      const a=i*2*PI/n,dist=1.42+1.8*u;
+      if(f.index===0){
+        // A surge races up the rack LEDs in two banks.
+        const y=.31+2.2*((u*1.6+(i%3)/3)%1);
+        put(bright,x+(i%2?1:-1)*1.44,y,z+.31*(i-n/2),.19*k,.055,.39*k,f.def.ink);
+      }else if(f.index===1){
+        const v=a+u*3.7;
+        put(book,x+dist*cos(v),.22+u*(1.6+i%3*.46),z+dist*sin(v),.36*k,.025,.46*k,i%3?paper:f.def.ink,v,v,u*6);
+      }else if(f.index===2){
+        // A fan of stamped receipts cascades in alternating columns.
+        const v=(u+i/n*.34)%1;
+        put(book,x+dist*cos(a),.15+2.6*(1-v*v),z+dist*sin(a),.32*k,.028,.69*k,paper,v*4,a,.14);
+        put(bright,x+dist*cos(a),.16+2.6*(1-v*v),z+dist*sin(a),.22*k,.041,.15*k,0xb64232,v*4,a,.14);
+      }else{
+        const h=.15+2.5*sin(PI*u)*(i%2?.47:1);
+        put(bright,x+2.32*cos(a),h/2,z+2.32*sin(a),.09*k,h,.09*k,gold,0,-a);
+        put(chip,x+2.32*cos(a),h,z+2.32*sin(a),.19*k,.15*k,.19*k,paper,0,-a);
+      }
+    }
+  }
   function draw(l,t){
-    lastCall(l);signs(l);
+    lastCall(l);signs(l);changeover(l);
 
     for(const p of l.panels)panel(p);
     if(l.records&&near(l.records)){
@@ -243,6 +272,7 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
     c.save();
     for(const h of l.hazards){
       if(l.clock<h.start)continue;
+      c.globalAlpha=l.danger&&!h.threat?.47:1;
       const a=cos(h.angle),b=sin(h.angle),progress=Math.min(1,(l.clock-h.start)/(h.at-h.start));
       if(h.round){
         const distance=Math.hypot(hero.x-h.x,hero.z-h.z);
@@ -250,6 +280,20 @@ function livingOfficeArt({trim,room,hero,prefs,book,chip,bright,pool,glass,put,r
       }else{
         floorInk.lane(c,project,h.x-h.w*a/2,h.z-h.w*b/2,a,b,h.w,h.d/2,progress,'#ff574e',h.fired,prefs.motion);
       }
+    }
+    // A split enamel ring on the floor leaves the destination visible.
+    const p=l.fight.step;
+    if(l.danger&&p){
+      c.globalAlpha=1;
+      const [x,y]=project(p.x,p.z,.12);
+      c.beginPath();
+      for(let i=0;i<2;i++){
+        const a=PI*(i+.11);
+        c.moveTo(x+12*cos(a),y+7*sin(a));
+        c.ellipse(x,y,12,7,0,a,a+.78*PI);
+      }
+      c.lineCap='round';c.lineWidth=4.5;c.strokeStyle='#122038';c.stroke();
+      c.lineWidth=2.4;c.strokeStyle='#90ffda';c.stroke();
     }
     c.restore();
   }

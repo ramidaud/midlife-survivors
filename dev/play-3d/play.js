@@ -778,7 +778,7 @@ function officeLoadError(what){
       if(!b.dying&&(b.x-hero.x)**2+(b.z-hero.z)**2<16&&++close===12)break;
     }
     room.closeBills=close;
-    room.crossfire=close>=(room.crossfire?4:7)||(room.personality?.bits.length||0)>=2;
+    room.crossfire=!!room.living?.focus||close>=(room.crossfire?4:7)||(room.personality?.bits.length||0)>=2;
     room.clearView.value=room.cinema&&!D.titleCamera&&!D.blank&&!room.personality?.scene?1:0;
     workshopArt.begin();
     weapons.draw();room.combos?.draw();room.chaos?.draw(ui.running&&!D.titleCamera&&!D.blank,ui.gamepad);
@@ -864,7 +864,7 @@ function officeLoadError(what){
     if (!test) hero.hp=Math.max(0,hero.hp-Math.max(1,run.damage(b)-(hero.armor||0)));
     hero.mercy=player.mercy/1000;
     if (hero.hp<before) {
-      run.recordHurt(before-hero.hp);effects.combat?.hurt();rig.flinch(hero,b.source||b);
+      run.recordHurt(before-hero.hp,b);effects.combat?.hurt();rig.flinch(hero,b.source||b);
     }
     lab?.damage(b,hero,bosses.boss,camera,before);
     extras.interrupt();

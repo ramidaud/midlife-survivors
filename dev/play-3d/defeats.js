@@ -341,12 +341,16 @@ window.createDefeats = function(room,prefs) {
   }
   // Short, dry room signatures. No loops, new decoded samples or timers.
   // A dodge cuts through briefly, then leaves room for the band to answer.
-  let lastAccent=-1;
+  let lastAccent=-1,lastRelay=-1;
   function officeCue(id,n=0){
     if(!prefs.sound||!prefs.combat||muted||!ac||ac.state!=='running'||document.hidden)return;
     const now=ac.currentTime;
-    if(now-lastAccent<.15&&id!=='slip'&&id!=='seal')return;
-    const t=onBeat(id==='slip'?'officeSlip':id==='seal'||id==='snap'?'officeFinish':'officeRoom',now);
+    const relay=id==='kindle'||id==='gush';
+    if(relay){
+      if(now-lastRelay<.15)return;
+      lastRelay=now;
+    }else if(now-lastAccent<.15&&id!=='slip'&&id!=='seal')return;
+    const t=onBeat(relay?'officeRelay':id==='slip'?'officeSlip':id==='seal'||id==='snap'?'officeFinish':'officeRoom',now);
     if(t==null)return;
     lastAccent=now;
     function air(delay,rate,level){
@@ -361,6 +365,11 @@ window.createDefeats = function(room,prefs) {
       tone(t+time,hz,hz*.998,level,.28);
     };
     switch(id){
+      case 'kindle':
+        air(0,.44,.15);air(.085,1.48,.09);tone(t,470,64,.14,.19,'triangle');bell(.044,12,.075);break;
+      case 'gush':
+        air(.018,.39,.13);tone(t,116,45,.24,.24,'triangle');
+        bell(.03,4,.11);bell(.09,7,.1);bell(.15,10,.08);break;
       case 'slip':
         air(0,.52,.09);tone(t,820,1960,.055,.16);
         bell(.085,n<.1?15:13,.042);break;

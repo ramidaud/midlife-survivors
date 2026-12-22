@@ -256,3 +256,23 @@ console.log('Swarm survival, split capacity, birthdays and all ten kill events p
   r.restore(snapshot);
   assert.equal(r.dealt+r.taken,0);
 }
+
+// The three most recent hits survive a checkpoint without holding live actors.
+{
+  const {run:r}=game('');
+  const actor={kind:'calendarInvite',charge:true};
+  r.recordHurt(1);r.recordHurt(2,actor);
+  actor.kind='spamCall';r.recordHurt(1,actor);
+  r.recordHurt(2,{kind:'bill',department:2,stage:1});
+  r.recordHurt(0,actor);
+  const snapshot={ledger:{},doors:{}};
+  r.save(snapshot);r.reset();
+  assert.equal(r.recentHits.length,0);
+  r.restore(JSON.parse(JSON.stringify(snapshot)));
+  assert.deepEqual(r.recentHits.map(h=>h.kind),['calendarInvite','charge','department']);
+  assert.equal(r.recentHits[2].phase,1);
+  assert.equal(r.recentHits[2].department,2);
+  assert.equal(r.taken,6);
+  delete snapshot.recentHits;r.restore(snapshot);
+  assert.equal(r.recentHits.length,0);
+}

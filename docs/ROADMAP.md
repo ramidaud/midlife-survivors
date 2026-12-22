@@ -954,3 +954,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Add close call and finishing reactions to the existing hero animation.
 - [x] Compare damage, chains and timed dodges across matching shifts.
 - [ ] On iPhone Safari, try two Accounting rehearsals in one tab, then a four-boss rush. Switch apps during HR and check audio, graphics and the lift after returning.
+
+## Dec 22, 2026 · Chain Reaction · 2.55.77 build 495 (Codex)
+
+- [x] Connect Reply All, the cooler and toner through timed chain reactions.
+- [x] Give the four department fights their own half-health effects and musical breaks.
+- [x] Reduce clutter during danger and mark a walkable way out.
+- [x] Show the last three hits, HP lost and a dodge tip, including in rehearsal.
+- [ ] Check sound, marker readability, long-run stability and returning from another app in real iPhone Safari.

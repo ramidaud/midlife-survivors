@@ -75,7 +75,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     const hot=p.hot>clock,ink=hot?gold:blue;
     if(!p.spill){
       put(pool,p.x,.042,p.z,p.r,1,p.r,0x40b4ec);
-      const rain=prefs.motion?0:room.particleTier===2?3:room.particleTier?5:p.emergency?(room.phone?7:14):room.phone?10:22;
+      const rain=prefs.motion?0:room.living?.focus?2:room.particleTier===2?3:room.particleTier?5:p.emergency?(room.phone?7:14):room.phone?10:22;
       for(let i=0;i<rain;i++){
         const a=i*2.4,r=p.r*Math.sqrt((i+.5)/rain),k=(i*.31+t*1.75)%1;
         put(book,p.x+r*cos(a),.12+1.46*(1-k),p.z+r*sin(a),.023,.13,.023,0x98e4ff,0,a,.23);
@@ -97,7 +97,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
         put(bright,p.x+cos(a)*p.r,.092,p.z+sin(a)*p.r,.097,.048,.38,glow,0,-a);
       }
     }
-    if(hot)for(let i=0;i<(room.particleTier?5:10);i++){
+    if(hot)for(let i=0;i<(room.living?.focus?2:room.particleTier?5:10);i++){
       const a=i*2.4+Math.floor(t*10),r=p.r*(.35+i*.059);
       put(book,p.x+r*cos(a),.1,p.z+r*sin(a),.31,.04,.064,gold,0,a,.25);
     }
@@ -107,7 +107,7 @@ function officeChaosArt({room,hero,bills,prefs,stations,pools,blasts,waves,jobs,
     if(id==='liquidation'||id==='dirty'||id==='brain'||id==='toxic'){
       const water=id==='liquidation',swirl=id==='dirty',frost=id==='brain';
       const ink=water?0x66ffe4:swirl?0xba83ff:frost?0xb2ecff:0xbeeb57;
-      const n=room.particleTier?8:room.phone?12:24;
+      const n=room.living?.focus?4:room.particleTier?8:room.phone?12:24;
       const split=Math.max(0,(f-.59)/.41),k=Math.min(1,f*5);
       const r=p.r*(water?1-(1-f)**3:k);
       if(!water&&!frost)put(pool,x,.072,z,r,1,r,0x231430);

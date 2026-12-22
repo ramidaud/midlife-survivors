@@ -1,0 +1,30 @@
+// Exercise the same line contacts and time gates as the weapon loop.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const supply=vm.runInNewContext(fs.readFileSync(require.resolve('../weapons-more.js'),'utf8')+
+  ';officeSupplyChain',{window:{}});
+const prop=(x,z)=>({x,z,r:1,on:true,spark:0,age:1});
+const cloud=prop(1,0),off=prop(1,1.4),empty=prop(2,0),jug=prop(2,0),far=prop(3.5,0);
+empty.on=false;
+let clear=false;
+const chain=supply({chaos:{clearPath(){return clear;}}},[cloud,off,empty,far],[jug]);
+chain.spark(0,0,2,0,1);
+assert.equal(cloud.spark+jug.spark,0,'cannot conduct through a solid');
+clear=true;
+chain.spark(0,0,2,0,1);
+assert.equal(cloud.spark,1+.14);
+assert.equal(jug.spark,2.25,'gather a crowd before bursting');
+assert.equal(far.spark+off.spark+empty.spark,0,'only a live contact on the segment counts');
+chain.spark(1,0,1,0,1.03);
+assert.equal(cloud.spark,1+.14,'a second arc cannot postpone an ignition');
+cloud.spent=true;
+chain.pass(cloud,1.1,false,1.2);
+assert.equal(jug.spark,1.2+.22,'a flash can trip the jug early');
+jug.on=false;
+chain.pass(jug,1.5,true,2);
+assert.equal(far.spark,2+.22);
+assert.equal(cloud.spark,1+.14,'never re-arm a spent cloud');
+assert.equal(empty.spark,0);
+far.spark=0;clear=false;
+chain.pass(jug,1.5,true,3);
+assert.equal(far.spark,0);
+console.log('Spark contact, relay timing, propagation and occlusion passed.');

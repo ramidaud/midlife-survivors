@@ -7,6 +7,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
   let world,on=true,time=0,sequence=0,nextBump=0,nextSplash=0,nextHeavy=0;
   let last=-10,chain=0,peak=0,recover=0,vx=0,vz=0,fill=0,notes=0,lastNote=-10;
   let prize=0,art,summary,summaryUntil=0;
+  const relays={cooler:0,toner:0};
   const active=()=>on&&world?.active();
   const close=(x,z,r=6.8)=>(x-hero.x)**2+(z-hero.z)**2<r*r;
   function labels(){
@@ -27,6 +28,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
   }
   function reset(data){
     travel();ready.fill(0);
+    for(const k of Object.keys(relays))relays[k]=Number.isSafeInteger(data?.relays?.[k])?data.relays[k]:0;
     for(let i=0;i<3;i++)counts[i]=data?.links?.[i]||0;
     flash.strength=0;
     time=sequence=nextBump=nextSplash=nextHeavy=summaryUntil=0;
@@ -39,7 +41,7 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
     labels();
   }
   function save(){
-    return {links:counts.slice(),paid:[...paid],prize,mugs:mugs.map(m=>({...m}))};
+    return {links:counts.slice(),relays:{...relays},paid:[...paid],prize,mugs:mugs.map(m=>({...m}))};
   }
   function burst(kind,x,z,dx=0,dz=0){
     if(prefs.motion||!close(x,z,8))return;
@@ -455,6 +457,14 @@ function createOfficeCombos({room,hero,bills,gems,effects,run,power,prefs,comboT
   return {connect(api){world=api;},comparison:comboTest,kick,flash,frame,move,tumble,sweep,bulldoze,hit,conduct,heat,desk,paper,feed,
     travel,get links(){return counts;},get chainName(){return time-lastLink<1.17?label:'';},
     trail,collect,tick,draw,reset,save,toggle(){on=!on;},
+    relays,
+    relay(key,x,z){
+      if(!active())return;
+      relays[key]++;
+      const name=key==='cooler'?'Power surge':'Toner flash';
+      if(time-lastLink>.95&&close(x,z)){label=name;lastLink=time;}
+      score(name,x,z,2);
+    },
     collateral(x,z,n){if(active())score('Friendly fire',x,z,n);},
     takeFill(){const play=fill;fill=0;return play&&active();}};
 }

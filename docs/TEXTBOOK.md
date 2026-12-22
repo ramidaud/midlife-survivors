@@ -3221,3 +3221,11 @@ A rematch restores the department layout and wave schedule from its starting see
 | Pin a destination | Plan the route while combat is paused. |
 | Dodge off course | Recheck up to 320 cells per frame. |
 | Arrive | Clear the route. |
+
+## Dec 22, 2026 · Chain Reaction · 2.55.77 build 495 (Codex)
+
+| Trigger | Result |
+| --- | --- |
+| Reply All crosses toner | The cloud flashes once. |
+| A nearby cooler catches the spark | It bursts and charges the water. |
+| Another cloud is in reach | It flashes after 0.22 seconds. |

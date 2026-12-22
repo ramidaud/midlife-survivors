@@ -411,6 +411,34 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     f.next=clock+delay+(fast?1.24:1.9);f.round++;
     world.sound('signal',b.x,b.z,.72);
   }
+  // Suggest just one landing spot. Check the whole walk to it and every
+  // pending rail or stamp, including delayed arms of a cross.
+  function escapeStep(f){
+    let first=null;
+    for(const h of hazards){
+      h.threat=!h.fired&&clock>=h.start&&marked(h,hero.x,hero.z);
+      if(h.threat&&(!first||h.at<first.at))first=h;
+    }
+    f.danger=first&&clear(f.b,hero)?first:null;
+    if(!f.danger){f.step=f.check=null;return;}
+    if(f.stepAt>clock&&first===f.check)return;
+    f.check=first;f.stepAt=clock+.1;f.step=null;
+    const heading=Math.atan2(hero.z-f.b.z,hero.x-f.b.x);
+    let limit=3.22;
+    for(let i=0;i<16;i++){
+      const a=heading+i*Math.PI/8,dx=Math.cos(a),dz=Math.sin(a);
+      for(let d=.18;d<limit;d+=.18){
+        const x=hero.x+d*dx,z=hero.z+d*dz;
+        if(!room.free(x,z,OFFICE.body.heroRadius))break;
+        if(d<.48)continue;
+        let blocked=false;
+        for(const h of hazards)if(!h.fired&&marked(h,x,z,.15)){blocked=true;break;}
+        if(blocked)continue;
+        if((x-f.b.x)**2+(z-f.b.z)**2<.7)continue;
+        f.step={x,z};limit=d;break;
+      }
+    }
+  }
   function combat(dt){
     const f=fight;
     if(!f)return;
@@ -473,7 +501,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       }
       h.fired=true;
       if(!inside&&h.near&&Math.hypot(hero.x-h.near.x,hero.z-h.near.z)>.08)escaped=h.near;
-      if(inside&&clear(f.b,hero))damage={kind:'bill',attackDamage:f.risk?2:1,reason:f.def.name};
+      if(inside&&clear(f.b,hero))damage={kind:'bill',attackDamage:f.risk?2:1,reason:f.def.name,department:f.index,source:f.b,stage:f.last?2:f.second?1:0};
       backfire(f.b,h,f,['remote','phones','cell','chair'][f.index]);
       if(f.second)rupture(h.x,h.z,h.round?h.w:1.45);
       if(!hazards.some(q=>q!==h&&q.fired&&q.at===h.at))
@@ -500,6 +528,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
       b.lead=null;b.guard=0;b.size=1;b.radius=OFFICE.body.billRadius;b.attackDamage=undefined;b.hp=1;
     }
     combat(dt);
+    if(fight)escapeStep(fight);
     for(const p of props){
       if(p.open)continue;
       if(p.drop&&clock>=p.drop)drop(p);
@@ -528,6 +557,8 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
   }
   return {connect(w){world=w;room.finale?.connect(w);},reset,begin,save,tick,contact,slam,ram,rupture,request,start,spot,steer,
     get departure(){return departure&&clock-departure.at<1.25?departure:null;},
+    get danger(){return fight?.danger||null;},
+    get focus(){return !!fight&&(!!fight.danger||!!fight.last||fight.second&&clock-fight.changed<1.1);},
     get routes(){return state?.routes||0;},
     reward(b){if(fight?.b===b)resolve(true);},collapse,
     get pending(){return offer==null?null:OFFICE_HEADS[offer];},

@@ -3596,3 +3596,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added hero reactions and beat-aware combat cues. A charging phone passing close plays a flinch without changing damage or bonuses.
 - Added weapon and timing highlights, plus a local comparison. Verified a retry went from 716 to 204 damage and a chain of 8 to 9.
 - All 38 suites passed. A mobile Chrome rush cleared four bosses and escaped after forced graphics and audio interruption. Physical Safari is still open. Local preview only.
+
+## Dec 22, 2026 · Chain Reaction · 2.55.77 build 495 (Codex)
+
+- Linked the real lightning path to toner flashes and charged cooler bursts. Added audio, art and results counts.
+- Added a distinct half-health break for each department and a mint marker checked against floor collision and pending boss marks.
+- Reduced the phone weapon sheet from 1024 × 2048 to 512 × 1024. Secondary particles yield to hazard marks.
+- Added three-hit receipts, specific dodge tips, save support and automatic expansion on death. Verified with a controlled sequence of three collisions and a clean retry.
+- Passed 39 automated suites. A phone-sized Chrome rush cleared all departments and escaped after a graphics and audio interruption in HR. Physical Safari testing remains open.
