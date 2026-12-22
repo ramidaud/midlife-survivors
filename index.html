@@ -2,6 +2,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Midlife Survivors</title>
 <script>/* www-to-apex: one address, so your sign-in and saves live in one place */ if (location.hostname === "www.midlifesurvivors.com") location.replace("https://midlifesurvivors.com" + location.pathname + location.search + location.hash);</script>
+<script>
+// Only a Google sign-in started in this tab by the 3D employee file
+// returns to the office. Leave normal 2D callbacks with src/account.js.
+try {
+  const q = new URLSearchParams(location.search);
+  const pending = Number(sessionStorage.getItem('ms3d-google-return'));
+  if (pending) sessionStorage.removeItem('ms3d-google-return');
+  if (pending && (q.has('code') || q.has('error') || /error=/.test(location.hash))) {
+    if (Date.now() < pending) location.replace('/dev/play-3d/?transfer=1&intro=0#office=' +
+      encodeURIComponent(q.get('code') || 'cancelled'));
+  }
+} catch {}
+</script>
 <!-- First title slide starts downloading at first paint (Fable review #4). Keep in sync with slides[0] in src/data/title-art.js. -->
 <link rel="preload" as="image" href="assets/title-screen/slides/08-group-photo-portrait-v3.jpg" media="(orientation: portrait), (max-width: 760px)">
 <link rel="preload" as="image" href="assets/title-screen/slides/08-group-photo-desktop.jpg" media="(orientation: landscape) and (min-width: 761px)">

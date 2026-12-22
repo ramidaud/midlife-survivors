@@ -3239,3 +3239,10 @@ Owning a combination and seeing it work are separate events. Both evolutions can
 | Evolve both weapons | Ready |
 | Fire the fusion | Filed |
 | Start another run | Matching perks show its name |
+
+## Dec 22, 2026 · 2D career import · build 496 (Codex)
+
+| 2D balance | 3D balance | After import |
+| --- | --- | --- |
+| 77k | 3k | 77k |
+| Same 77k after spending 10k | 67k | 67k |

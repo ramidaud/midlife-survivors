@@ -970,3 +970,8 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Connect delayed sprinkler shorts, burning sheets and hot shredder strips.
 - [x] Build the Office Band with combo hits and resolve a crowd clear on the beat.
 - [ ] Check portrait and landscape scrolling, long runs and background audio on physical iPhone Safari.
+
+## Dec 22, 2026 · 2D career import · build 496 (Codex)
+
+- [x] Review and import compatible 2D career progress in 3D from the same browser or Google.
+- [ ] Verify a real Google return in iPhone Safari. Future 3D cloud backup remains separate work.

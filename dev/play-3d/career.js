@@ -1,4 +1,4 @@
-// Until the switch, the original file is a seed only.
+// 2D is a read-only seed. Explicit transfers update the 3D career only.
 const SAVE_SHARED=false;
 // The switch will decide what happens to a 2D shift in progress. Never load it here.
 const ACTIVE_SHIFT_KEY='midlife_survivors_3d_active_run_v1';
@@ -86,19 +86,74 @@ function openCareer(params) {
     return current;
   }
   const raw=read(key);
-  current=normalize(raw||(!SAVE_SHARED&&read(original)));
+  // A direct transfer link starts with a preview, even on a new device.
+  const seed=!raw&&!SAVE_SHARED&&params.get('transfer')!=='1'&&read(original);
+  current=normalize(raw||seed);
   if(memory&&params.get('lab')==='1'&&params.get('profile')==='sample'&&typeof location!=='undefined'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
     current.ranks={compoundInterest:3,espressoMachine:2,pensionPlan:2,taxWriteOff:1};
     current.runsPlayed=3;
   }
   if(!enabled)memory=true; // Test shifts may read existing preferences but never bank a result.
   if(!raw&&!memory){
+    if(seed)current.importedCoins2d=current.coins;
     current.settings3d={...parse(read('midlife.3d.settings')),...current.settings3d};
     current.bestScore=Math.max(current.bestScore,+read('midlife.3d.best')||0);
     current.runsPlayed=Math.max(current.runsPlayed,+read('midlife.3d.shifts')||0);
     current.bestAge=Math.max(current.bestAge,+read('midlife.3d.oldest')||40);
     current.walked3d=!!(current.walked3d||read('midlife.3d.walked'));
     persist();
+  }
+  // A transfer is a snapshot. Never add totals from two copies of one
+  // career, re-award achievement coins or refill a spent wallet on replay.
+  function transfer(data,uid,commit=false){
+    if(memory||!enabled||!data||typeof data!=='object'||Array.isArray(data))return null;
+    const m=normalize(read(key));
+    if(memory)return null;
+    if(m.importOwner2d&&m.importOwner2d!==uid)throw Error('owner');
+    const valid=n=>Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER?n:0;
+    const higher=(dst,src,field,cap=Number.MAX_SAFE_INTEGER)=>{
+      const value=Math.min(cap,valid(src?.[field]));
+      if(value>valid(dst[field]))dst[field]=value;
+    };
+    for(const key of ['runsPlayed','bestScore','shopInflationPaid'])higher(m,data,key);
+    higher(m,data,'bestAge',100);
+    const balance=Math.floor(valid(data.coins));
+    if(balance>valid(m.importedCoins2d)){
+      m.coins=Math.max(m.coins,balance);
+      m.importedCoins2d=balance;
+    }
+    if(uid)m.importOwner2d=uid;
+    for(const item of META_SHOP){
+      const rank=data.ranks?.[item.id];
+      if(Number.isInteger(rank))higher(m.ranks,data.ranks,item.id,item.maxRank);
+    }
+    for(const id of ['officeWorker','photographer','gradStudent','coldWarCowboy']){
+      if(data.unlockedChars?.[id]===true)m.unlockedChars[id]=true;
+    }
+    if(Array.isArray(data.unlockedDecades)){
+      for(const n of [40,50,60,70,80,90,100]){
+        if(data.unlockedDecades.includes(n)&&!m.unlockedDecades.includes(n))m.unlockedDecades.push(n);
+      }
+    }
+    if(data.fullLifeUnlocked===true)m.fullLifeUnlocked=true;
+    const earned=m.achievements.unlocked,life=m.achievements.life,src=data.achievements;
+    for(const {id} of ACHIEVEMENTS){
+      const at=src?.unlocked?.[id];
+      if(!earned[id]&&!window.ACHIEVEMENTS_3D_ONLY.includes(id)&&(at===true||valid(at)&&at<=8640000000000000))earned[id]=at;
+    }
+    if(earned.requiredReading)m.unlockedChars.coldWarCowboy=true;
+    for(const k of ['splits','plants'])higher(life,src?.life,k);
+    for(const [k,v] of Object.entries(src?.life?.evos||{})){
+      if(v&&k.length<96&&!(k in Object.prototype))life.evos[k]=1;
+    }
+    for(const k of ['desktop','phone','tablet','controller'])higher(m.played,data.played,k);
+    if(commit){
+      // Write once, before swapping the in-memory file. No partial import
+      // if storage is full or disabled on this device.
+      localStorage.setItem(key,JSON.stringify(m));
+      current=m;pending.splits=pending.plants=0;pending.evos={};
+    }
+    return m;
   }
   function bankSteps(m){
     if(!shift||!shift.steps)return;
@@ -181,6 +236,12 @@ function openCareer(params) {
       }
     },
     latest,get meta(){return current;},
+    get canTransfer(){return enabled&&!memory;},
+    local2d(){
+      if(!enabled||memory||current.importOwner2d)return null;
+      const raw=read(original);return raw&&!memory?parse(raw):null;
+    },
+    transfer,
     settings(patch){
       const m=latest();
       m.settings3d={...m.settings3d,...patch};

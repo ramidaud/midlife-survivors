@@ -327,3 +327,12 @@ body:not(.calm) #title:not(.loading,.punching) .arrow{animation:inviteSwipe 1.9s
   body:not(.calm) #title:not(.loading,.punching) .arrow,#curtain::before{animation:none}
   #title #picker .dots i{transition:none}
 }
+
+/* Employee file transfer uses the title sheet and the existing paper palette. */
+#transfer-body{overflow-wrap:anywhere}
+#transfer-body button{width:100%;min-height:44px;margin-bottom:10px;white-space:normal}
+#transfer-body table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--ms-paper);color:#10162a;margin-bottom:14px}
+#transfer-body td{text-align:right;padding:5px 8px}
+#transfer-body td:first-child{text-align:left}
+#transfer-body td:last-child{color:#14514c;font-weight:800}
+#transfer-body tr:first-child{font-weight:800;border-bottom:1px solid #936b4a}

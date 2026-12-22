@@ -246,6 +246,10 @@ function createTitle({shiftReady,saves,room,rig,crowd,hero,start,run,prefs,param
       const pick=!resume&&openingsMod?openingsMod.resolveOpening(params,store,diag,proof):null;
       if(pick)activeOpening=pick.id;
       phase(!diag&&(pick||proof)?'intro':'loop',pick?.id);
+      if(!diag&&params.get('transfer')==='1'){
+        params.delete('transfer');
+        menu.importFile();
+      }
       if(kind==='punch')punch();
     }
   }

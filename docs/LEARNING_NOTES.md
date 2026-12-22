@@ -1278,3 +1278,7 @@ A chain reaction is easier to read when the second event follows the first by a 
 ## Dec 22, 2026 · Fusion Files · 2.55.78 build 496 (Codex)
 
 Owning a combination and seeing it work are separate events. Both evolutions can be ready while a wall still blocks the target. We record a recipe when the attack fires, so the player can connect the name with what they saw and heard. A short ID kept in the browser lets us show that name on a future perk card.
+
+## Dec 22, 2026 · 2D career import · build 496 (Codex)
+
+Importing a file twice should give the same result as importing it once. This property is called idempotence. Keeping the highest balance already imported also stops an old snapshot from refilling a wallet after a purchase.

@@ -1254,3 +1254,7 @@ Armored Bills brace and commit to a line, explosive Bills alternate sprints and 
 Sprinklers short after 0.78 seconds unless charged earlier. A toner flash scatters and ignites paper. A spreading page within 2.7 metres of a visible, ready shredder can start a pull. Only unburned sheets enter the rollers. Hot strips can light more paper. Cooldowns, walls, the eight-pool limit and the 24-page cap still apply.
 
 Office Band shares the existing rhythm parts at 1, 4 and 8 combo points. A group of four nearby Bills arms a response. Defeat three and leave at most one nearby, or defeat eight as replacements arrive, within 2.2 seconds and with a recent combo. The band answers with four chimes starting on an eighth note and briefly lowers the backing. Five seconds between answers. Warnings and solos take priority.
+
+## Dec 22, 2026 · 2D career import · build 496 (Codex)
+
+Players can review their 2D career in File before importing. The higher records, permanent shop ranks, achievements and character unlocks carry forward. Balances are never summed. Previously imported 401(k) amounts cannot refill a spent balance. After a Google transfer, a second Google identity cannot merge into that career. 3D progress stays on this browser. No write to the 2D cloud row or either active shift.

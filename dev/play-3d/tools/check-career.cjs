@@ -200,3 +200,44 @@ for(const query of ['diag=1','meter=1','dev=1','dev=1&payoff=1','save=fresh&spee
   equal(blocked.meta.played,{});
 }
 console.log('Achievement data, tests, 26 wired IDs, shift resets, device history, rewards and exclusions passed.');
+
+// Transfer uses a preview and a single write. Neither active shift is a
+// migration source, even on a phone where both games have been played.
+{
+  const db={[original]:seed,midlife_survivors_3d_active_run_v1:'3D shift',midlife_survivors_active_run_v1:'2D shift'};
+  let blocked=false;
+  game.localStorage={getItem:k=>db[k]??null,setItem(k,v){
+    assert.equal(k,key);if(blocked)throw Error('quota');db[k]=v;
+  }};
+  const transfer=new URLSearchParams('transfer=1'),office=openCareer(transfer);
+  assert.equal(office.meta.coins,0);
+  const incoming=office.local2d();
+  assert.equal(office.transfer(incoming).coins,250);
+  assert.equal(JSON.parse(db[key]).coins,0);
+  office.transfer(incoming,null,true);
+  office.settings({lefty:true});
+  office.spend(30);
+  const cloud={...incoming,bestScore:500,unlockedDecades:[50],ranks:{compoundInterest:800},
+    achievements:{unlocked:{requiredReading:123},life:{plants:30}},settings3d:{lefty:false}};
+  office.transfer(cloud,'first',true);
+  const again=openCareer(params);
+  assert.equal(again.meta.coins,220);
+  assert.equal(again.meta.bestScore,500);
+  assert.equal(again.meta.achievements.life.plants,30);
+  assert.equal(again.meta.unlockedChars.coldWarCowboy,true);
+  assert.equal(again.meta.settings3d.lefty,true);
+  assert.equal(again.meta.ranks.compoundInterest,game.META_SHOP.find(i=>i.id==='compoundInterest').maxRank);
+  assert.equal(again.meta.ranks.sleepOnIt,1);
+  assert.equal(again.local2d(),null);
+  assert.throws(()=>again.transfer(cloud,'other',true),/owner/);
+  const snapshot=db[key];
+  assert.equal(openCareer(new URLSearchParams('save=fresh')).transfer(cloud,'first',true),null);
+  blocked=true;
+  assert.throws(()=>again.transfer({...cloud,coins:777},'first',true),/quota/);
+  assert.equal(again.meta.coins,220);
+  assert.equal(db[key],snapshot);
+  assert.equal(db[original],seed);
+  assert.equal(db.midlife_survivors_3d_active_run_v1,'3D shift');
+  assert.equal(db.midlife_survivors_active_run_v1,'2D shift');
+}
+console.log('Local and Google career imports, reload, ownership, quota and both active shifts passed.');

@@ -3611,3 +3611,9 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added Fusion Files, matching perk hints and a Cold Brew practice choice.
 - Updated the four elite moves and cues, sprinkler and paper reactions, and Office Band combo response.
 - All 39 suites passed. Verified a fresh start, Noir, browser storage, perk choice, desktop capture, and four department fights with a WebGL loss and audio interruption in phone-sized Chrome. Physical Safari still needs testing.
+
+## Dec 22, 2026 · 2D career import · build 496 (Codex)
+
+- Rami authorized the merge of build 496 and asked for existing 2D players to bring over their sign-in and progress.
+- Added a read-only Google cloud lookup and local import to the 3D Employee File. Shared Google login, separate games and separate active runs.
+- 39 suites passed. Small-screen Chrome verified local imports and the login return with a simulated Supabase account. No real Google sign-in or player data used.
