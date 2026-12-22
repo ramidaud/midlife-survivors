@@ -49,7 +49,7 @@
   <!-- DEV-SHARE end -->
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ms-tokens.css">
-<link rel="stylesheet" href="ui.css?v=489">
+<link rel="stylesheet" href="ui.css?v=491">
 <link rel="stylesheet" href="title.css?v=446">
 </head>
 <body>
@@ -185,7 +185,7 @@
 
       <!-- HUD -->
       <section class="layer" id="hud">
-        <div class="xp"><span id="xp-level">LV 1</span><div class="xp-track"><i id="xpfill"></i></div></div>
+        <div class="xp"><span id="xp-level">LV 1</span><div class="xp-track"><i id="xpfill"></i></div><span id="damage-total" aria-label="Damage dealt">0 DMG</span></div>
         <div class="hud-row">
           <div class="age-block">
             <div class="age"><span class="k">AGE</span> <span id="age">40</span></div>
@@ -287,6 +287,7 @@
           <button class="row primary" data-risk="0"><span class="row-text"><b>Standard · 55s</b><small></small></span></button>
           <button class="row" data-risk="1"><span class="row-text"><b>Double or nothing · 30s</b><small></small></span></button>
           <button class="btn quiet" data-risk="-1">Pass</button>
+          <button class="btn secondary" id="rival-start" hidden>OFFICE RIVALRIES</button>
           <nav id="tour" aria-label="Practice another department" hidden></nav>
         </div>
       </section>
@@ -314,6 +315,7 @@
           <button type="button" class="btn secondary" id="remix" hidden>Change mutations</button>
           <h2>Paused</h2><small id="ranks"></small><small id="path-detail" hidden></small><div id="kit" aria-label="Weapons and passives"></div>
           <div class="stats"><div><b id="p-age">42</b><small>AGE</small></div><div><b id="p-paid"></b><small>BILLS PAID</small></div><div><b id="p-level"></b><small>LEVEL</small></div></div>
+          <p class="memo" id="p-damage"></p>
           <button class="row" data-go="settings"><span class="row-ico ico-gear"></span><span class="row-text"><b>Settings</b><small>Sound, haptics, stick, quality</small></span><span class="chev"></span></button>
           <button class="row" data-go="help"><span class="row-ico ico-star"></span><span class="row-text"><b>How to play</b><small>Move, use machines and combine weapons.</small></span><span class="chev"></span></button>
           <button class="row danger" id="endshift"><span class="row-ico ico-door"></span><span class="row-text"><b>End shift</b><small id="endshift-help">Clock out now.</small></span><span class="chev"></span></button>
@@ -330,23 +332,55 @@
           <p class="joke"></p>
         </div>
         <div class="stub">
+          <div id="match-card" hidden>
+            <p class="memo"><b id="match-record"></b></p>
+            <div class="stats">
+              <div><b id="match-time"></b><small>TIME</small></div>
+              <div><b id="match-damage"></b><small>DAMAGE</small></div>
+              <div><b id="match-hurt"></b><small>HP LOST</small></div>
+            </div>
+            <div id="match-compare"></div>
+            <div class="stub-row"><span>Flawless · Lose no HP</span><b id="match-perfect"></b></div>
+            <div class="stub-row"><span>Double trap · Bait two kinds</span><b id="match-traps"></b></div>
+          </div>
+          <div id="standard-card">
           <p class="memo"><b>PAYROLL · RE:</b> Your pay stub</p>
           <div class="stub-row"><span>Score</span><b id="r-score"></b></div>
+          <div class="stub-row"><span>Damage points</span><b id="r-damage"></b></div>
+          <div class="stub-row"><span>HP lost</span><b id="r-hurt"></b></div>
           <div class="stub-row"><span>Age reached</span><b id="r-age"></b></div>
           <div class="stub-row"><span>Bills paid</span><b id="r-paid"></b></div>
           <div class="stub-row"><span>Time on shift</span><b id="r-time"></b></div>
           <div class="stub-row"><span>Level</span><b id="r-level"></b></div>
           <div id="earnings"></div>
           <div class="stub-row total"><span>Your 401(k)</span><b id="balance"></b></div>
+          </div>
           <div id="earned-lines"></div>
         </div>
         <div class="actions col">
           <button class="btn primary big" id="again">RETRY</button>
           <div class="two"><button class="btn secondary" data-go="title">CHANGE SHIFT</button><button class="btn secondary" id="share-run">SHARE</button></div>
+          <div class="two" id="result-more"><button class="btn quiet" id="rival-new">RIVALRIES</button><button class="btn quiet" id="leave-feedback">FEEDBACK</button></div>
           <p class="share-note" id="share-note" role="status" hidden></p>
         </div>
       </section>
 
+      <section class="layer" id="feedback" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+        <div class="sheet tall">
+          <p class="kicker">EXIT INTERVIEW</p>
+          <h2 id="feedback-title">How was your shift?</h2>
+          <label for="feedback-text">What felt great or got in your way?</label>
+          <textarea id="feedback-text" rows="4" maxlength="800" placeholder="The stamp was hard to dodge…"></textarea>
+          <p id="feedback-context"></p>
+          <small>These run details go with your note. Share with Rami or copy it to the <a href="https://discord.gg/E6N9j5tZe" target="_blank" rel="noopener noreferrer">game Discord</a>.</small>
+          <p id="feedback-status" role="status"></p>
+          <div class="actions">
+            <button class="btn secondary" id="copy-note">COPY NOTE</button>
+            <button class="btn primary" id="share-note-button">SHARE NOTE</button>
+          </div>
+          <button class="btn quiet" id="feedback-back">BACK TO RESULTS</button>
+        </div>
+      </section>
       <!-- SETTINGS -->
       <section class="layer" id="settings">
         <div class="sheet tall">
@@ -406,21 +440,21 @@
 <script src="lightkit.js"></script>
 <script src="wreckage.js?v=485"></script>
 <script src="combos.js?v=489"></script><script src="combo-art.js?v=484"></script>
-<script src="personality.js?v=489"></script><script src="staff-art.js?v=487"></script><script src="evacuation.js?v=475"></script><script src="finale.js?v=490"></script><script src="department-cast.js?v=489"></script><script src="living.js?v=490"></script><script src="living-art.js?v=486"></script><script src="paths.js?v=469"></script><script src="mutations.js?v=482"></script><script src="director.js?v=470"></script>
+<script src="rivalry.js?v=491"></script><script src="personality.js?v=491"></script><script src="staff-art.js?v=487"></script><script src="evacuation.js?v=475"></script><script src="finale.js?v=490"></script><script src="department-cast.js?v=489"></script><script src="living.js?v=491"></script><script src="living-art.js?v=486"></script><script src="paths.js?v=469"></script><script src="mutations.js?v=482"></script><script src="director.js?v=470"></script>
 <script src="fallout.js?v=482"></script><script src="fallout-art.js?v=482"></script>
 <script src="specials.js?v=490"></script><script src="specials-art.js?v=490"></script>
 <script src="chaos.js?v=490"></script><script src="office-trim.js?v=486"></script><script src="chaos-art.js?v=489"></script>
 <script src="floor-ink.js?v=484"></script><script src="incidents.js?v=484"></script><script src="incident-art.js?v=484"></script>
-<script src="floor-events.js?v=489"></script>
+<script src="floor-events.js?v=491"></script>
 <script src="furniture.js?v=489"></script>
 <script src="delivery.js?v=490"></script>
 <script src="executive.js?v=471"></script>
 <script src="office.js?v=487"></script>
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script><script src="heroes.js?v=482"></script><script src="cast-surface.js?v=487"></script><script src="cast-motion.js?v=437"></script><script src="hero-styles.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js?v=445"></script><script src="motion.js?v=477"></script><script src="SpamSwarmMotion.js?v=445"></script><script src="DonutSwarmMotion.js?v=445"></script><script src="react-grown.js?v=486"></script><script src="VillainMotion.js?v=470"></script><script src="villains.js?v=456"></script><script src="crowd.js?v=482"></script>
-<script src="loot.js"></script><script src="powerups.js?v=484"></script><script src="loot-art.js"></script><script src="gift.js?v=451"></script><script src="cards.js?v=482"></script><script src="workshop-art.js?v=482"></script><script src="fx.js?v=487"></script><script src="fx-grown.js?v=487"></script><script src="jokes.js"></script><script src="weapons-more.js?v=485"></script><script src="weapons.js?v=489"></script><script src="errands.js?v=467"></script>
-<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=470"></script><script src="bosses.js?v=490"></script><script src="boss-party.js?v=476"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=487"></script><script src="defeats.js?v=485"></script><script src="encore.js?v=482"></script><script src="enemy-band.js?v=486"></script><script src="music.js?v=490"></script><script src="diag.js"></script><script src="run.js?v=474"></script><script src="look.js?v=484"></script><script src="ui.js?v=489"></script><script src="perflog.js"></script><script src="freecam.js"></script>
-<script src="../../src/data/version.js?v=490"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=470"></script><script src="title-set.js"></script><script src="title-scene.js?v=469"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=470"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="cinema.js?v=489"></script><script src="play.js?v=490"></script>
+<script src="loot.js"></script><script src="powerups.js?v=484"></script><script src="loot-art.js"></script><script src="gift.js?v=451"></script><script src="cards.js?v=482"></script><script src="workshop-art.js?v=482"></script><script src="fx.js?v=487"></script><script src="fx-grown.js?v=487"></script><script src="jokes.js"></script><script src="weapons-more.js?v=485"></script><script src="weapons.js?v=491"></script><script src="errands.js?v=467"></script>
+<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=470"></script><script src="bosses.js?v=490"></script><script src="boss-party.js?v=476"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=487"></script><script src="defeats.js?v=485"></script><script src="encore.js?v=482"></script><script src="enemy-band.js?v=486"></script><script src="music.js?v=491"></script><script src="diag.js"></script><script src="run.js?v=491"></script><script src="look.js?v=484"></script><script src="ui.js?v=491"></script><script src="perflog.js"></script><script src="freecam.js"></script>
+<script src="../../src/data/version.js?v=491"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=470"></script><script src="title-set.js"></script><script src="title-scene.js?v=469"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=470"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="cinema.js?v=489"></script><script src="play.js?v=491"></script>
 </template>
 <script>
 (async function startOffice(){

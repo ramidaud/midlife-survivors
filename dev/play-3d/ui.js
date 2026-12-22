@@ -71,7 +71,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
                          extras,keys,release,retry,career,punchIn,loot,saves,aim,stage,preview,test,resetTime}) {
   const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
   const screen=$('#screen'),marker=$('#marker'),age=$('#age'),clock=$('#clock'),
-    score=$('#score'),xp=$('#xpfill'),xpLevel=$('#xp-level'),hint=$('#hint'),hpText=$('#hp'),hpMax=$('#hpmax'),hpRead=$('#hpread');
+    total=$('#damage-total'),score=$('#score'),xp=$('#xpfill'),xpLevel=$('#xp-level'),hint=$('#hint'),hpText=$('#hp'),hpMax=$('#hpmax'),hpRead=$('#hpread');
   const {camera}=room,point=new THREE.Vector3(),diag=params.get('diag')==='1';
   // Retain one rim per cached employee, including quality and title swaps.
   const rims=new WeakMap();
@@ -169,7 +169,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     }).join('');
     const legendary=room.legendary;
     const equipped=legendary?.owned().filter(k=>legendary.mods[k])||[];
-    $('#remix').hidden=!legendary?.demo||!equipped.length;
+    $('#remix').hidden=!!room.rival||!legendary?.demo||!equipped.length;
     const choices=equipped.map(k=>{
       const i=(legendary.mods[k]-1)*2,row=legendary.catalog[k];
       const special=room.specials&&OFFICE_SPECIALS[k];
@@ -313,7 +313,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   function activate(){
     const f=document.activeElement;
 
-    if(f?.matches('.mystery,#earned-lines p'))return;
+    if(f?.matches('.mystery,#earned-lines p,textarea'))return;
     if(f&&f.matches('.layer.on button:not(:disabled),.layer.on #kit summary'))return f.click();
     all('.layer.on .primary:not(:disabled)').find(b=>!b.hidden&&b.offsetParent)?.click();
   }
@@ -352,6 +352,9 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     }
   }
   $('#save-quit').hidden=!saves.enabled;
+  const rival=room.rival;
+  const seconds=ms=>(ms/1000).toFixed(2)+'s';
+  const practice=head=>'?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&kit=afterdark&set=auto&wing='+head.id+'&noir='+(prefs.noir?1:0)+'&v='+GAME_VERSION.build;
   function pause(){
     if(state!=='run'||preview)return;
     $('#pause h2').textContent='Paused · Permanent upgrades '+(hero.benefits?'ON':'OFF');
@@ -363,12 +366,14 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       if(detail.hidden)detail.textContent='';
       detail.hidden=false;detail.textContent+=(path?.current?' · ':'')+room.living.report;
     }
+    $('#p-damage').textContent=formatter.format(run.dealt)+' damage points · '+run.taken+' HP lost';
     $('#p-age').textContent=Math.floor(run.age);
     $('#p-paid').textContent=run.paid;$('#p-level').textContent=hero.level;
     $('#save-error').hidden=!saves.enabled||saves.write();
     show('pause');
   }
-  function begin(saved=null){
+  function begin(saved=null,rematch=false){
+    window.PLAY?.music?.cutCoda?.();
     controller=false;
     if(!test&&!diag&&!preview)deck=punchIn(saved);
     if(!test&&!diag&&!preview)window.msCount?.(saved?'3d/run-resume':'3d/run-start');
@@ -382,6 +387,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     if(saved?.promoting){promoting=true;promote(deck);}
     else if(saved?.gift)gift(saved.gift,deck,saved.revealed===true);
     else if(!saved)loot.start(params);
+    if(rival){
+      if(rematch)room.living.start(0);
+      else contract();
+    }
   }
   function navigate(to,reverse=true){
     if(to==='back') to=state==='pause'?'run':parent;
@@ -404,9 +413,39 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     show(to);
   }
   const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  function matchResults(r){
+    const {previous,won,traps,ms}=r;
+    const diff=rival.target-ms;
+    $('#results .kicker').textContent='OFFICE RIVALRIES  /  '+rival.head.dept;
+    $('.death').textContent=won?rival.head.name+' down':'Contract unfinished';
+    $('.joke').textContent=won&&rival.target?(diff===0?'Dead heat!':seconds(Math.abs(diff))+(diff>0?' ahead of target':' behind target')):
+      won?'Send your time to a friend.':'Same floor. Same six weapons. One more go?';
+    $('#match-record').textContent=r.record?(previous?'New personal best':'First clear'):'Match report';
+    $('#match-time').textContent=seconds(ms);
+    $('#match-damage').textContent=formatter.format(r.dealt);
+    $('#match-hurt').textContent=r.taken;
+    const lines=[];
+    if(previous)lines.push('Prior best · '+seconds(previous.ms)+' · '+formatter.format(previous.dealt)+' damage · '+previous.taken+' HP lost');
+    if(won&&previous)lines.push(ms===previous.ms?'Matched your best':seconds(Math.abs(ms-previous.ms))+(r.record?' faster':' slower'));
+    if(rival.temporary)lines.push('Best kept for this session');
+    $('#match-compare').textContent=lines.join(' · ');
+    $('#match-perfect').textContent=won&&!r.taken?'Earned':'Missed';
+    $('#match-traps').textContent=won&&traps>=2?'Earned':traps+' / 2';
+    $('#again').textContent='REMATCH';
+    $('#share-run').textContent='CHALLENGE';
+    $('#results [data-go="title"]').textContent='PRACTICE';
+    window.PLAY?.music?.victory?.(rival.index,r.song);
+  }
   function finish(killer){
-    if(state==='results')return;
+    if(state==='results'||state==='feedback')return;
     saves.clear();
+    $('#feedback-text').value='';
+    $('#results .stub').scrollTop=0;
+    $('#match-card').hidden=!rival;
+    $('#rival-new').hidden=!!rival;
+    $('#standard-card').hidden=!!rival;
+    $('#r-damage').textContent=formatter.format(run.dealt);
+    $('#r-hurt').textContent=run.taken;
     const retired=!killer,L=run.ledger;
     window.PLAY_PERF_END?.(killer==='quit'?'quit':killer?'died':'retired');
     if(!test&&!diag&&!preview)window.msCount?.('3d/run-end-'+(killer==='quit'?'quit':killer?'died':'retired'));
@@ -470,13 +509,20 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       `<div class="stub-row"><span>${label}</span><b>+${n}k</b></div>`).join('');
     $('#balance').textContent=formatter.format(m.coins)+'k';
     title.menu.refresh(); // Step 9: title counters come from the career file
+    if(rival)matchResults(rival.finish(false,run));
+    const mode=rival?rival.head.dept+' rivalry':room.rush?'Boss Rush':soundcheck?'Rehearsal':'Office';
+    const duration=rival?seconds(rival.result.ms):$('#r-time').textContent;
+    $('#feedback-context').textContent=['Midlife Survivors 3D #'+GAME_VERSION.build,mode,quality,prefs.noir?'Noir':'Color',
+      duration,formatter.format(run.dealt)+' damage',run.taken+' HP lost'].join(' · ');
     pull=0;show('results');
   }
   // Share (Dec 16, Rami wants to see who shares the 3D game): the phone's share sheet, or copy the link.
   // The link carries ?ref=3d-share so GoatCounter shows visits that came from a shared link.
   function shareRun(){
-    const url='https://midlifesurvivors.com/dev/play-3d/?ref=3d-share';
-    const text='I made it to age '+Math.floor(run.age)+' in Midlife Survivors 3D. How far can you get?';
+    const r=rival?.result;
+    const url=rival?new URL(rivalryLink(rival.head,prefs.noir,r.won?r.ms:0),location.href).href:
+      'https://midlifesurvivors.com/dev/play-3d/?ref=3d-share';
+    const text=rival?(r.won?'I cleared '+rival.head.dept+' in '+seconds(r.ms)+' with '+r.dealt+' damage. Can you beat my time?':'Try the '+rival.head.dept+' six-weapon challenge!'):'I made it to age '+Math.floor(run.age)+' in Midlife Survivors 3D. How far can you get?';
     const note=$('#share-note'),done=msg=>{note.textContent=msg;note.hidden=false;};
     window.msCount?.('3d/share');
     if(navigator.share){
@@ -552,6 +598,23 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       link.textContent=room.rush?'Single fights':'Boss rush';
       tour.append(link);
     }
+    $('#rival-start').hidden=!room.personality?.demo||room.rush||!!rival;
+    if(rival){
+      $('#contractpick .kicker').textContent='OFFICE RIVALRIES  /  '+h.dept;
+      $('#brief').textContent=h.tip+' Beat the clock. For Flawless, lose no HP. For Double Trap, bait the boss into two different traps.';
+      $('#contractpick .primary b').textContent='Start challenge · 55s';
+      const marks=[];
+      if(rival.target)marks.push('Target '+seconds(rival.target));
+      if(rival.best)marks.push('My best '+seconds(rival.best.ms));
+      $('#contractpick .primary small').textContent=marks.join(' · ')||'Artie · Six weapons · Standard';
+      $('#contractpick [data-risk="1"]').hidden=true;
+      $('#contractpick [data-risk="-1"]').textContent='Back to practice';
+      tour.replaceChildren();
+      for(const x of OFFICE_HEADS)if(x!==h){
+        const link=document.createElement('a');
+        link.href=rivalryLink(x,prefs.noir);link.textContent=x.dept;tour.append(link);
+      }
+    }
     show('contractpick');
   }
   function department(){
@@ -582,16 +645,56 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     $('#fork-list button')?.focus({preventScroll:true});
     $('#fork-list').scrollTop=0;
   }
+  function closeFeedback(){
+    show('results');
+    $('#leave-feedback').focus();
+  }
+  async function sendNote(share){
+    const input=$('#feedback-text'),status=$('#feedback-status');
+    const note=input.value.trim();
+    if(!note){status.textContent='Write a note first.';input.focus();return;}
+    const text=note+'\n\n'+$('#feedback-context').textContent;
+    try{
+      if(share&&navigator.share){
+        await navigator.share({title:'Midlife Survivors feedback',text});
+        status.textContent='Share sheet closed.';
+      }else{
+        await navigator.clipboard.writeText(text);
+        status.textContent='Copied. Paste your note into a message to Rami.';
+      }
+    }catch(error){
+      if(error.name==='AbortError'){status.textContent='Sharing canceled. Your note is still here.';return;}
+      input.focus();input.select();
+      status.textContent='Your note is selected. Copy it and paste into a message.';
+    }
+  }
   function tap(e){
     const b=e.target.closest('button');
     if(!b||b.disabled||!$('#curtain').hidden)return;
     if(state==='gift')return;
+    if(state==='feedback'){
+      if(b.id==='feedback-back')return closeFeedback();
+      return sendNote(b.id==='share-note-button');
+    }
+    if(state==='results'&&b.id==='leave-feedback'){
+      $('#feedback-status').textContent='';
+      $('#feedback .sheet').scrollTop=0;
+      $('#share-note-button').hidden=!navigator.share;
+      $('#copy-note').className='btn '+(navigator.share?'secondary':'primary');
+      show('feedback');$('#feedback-text').focus();return;
+    }
+    if(state==='results'&&rival&&b.dataset.go==='title'){location.href=practice(rival.head);return;}
+    if(b.id==='rival-start'||b.id==='rival-new'){
+      const head=room.living?.pending||OFFICE_HEADS.find(h=>h.id===params.get('wing'))||OFFICE_HEADS[2];
+      location.href=rivalryLink(head,prefs.noir);return;
+    }
     if(state==='run'&&b.id==='contract')return room.living.request();
     if(state==='rushpick'){
       if(room.finale.choose(Number(b.dataset.bonus)))show('run');
       return;
     }
     if(state==='contractpick'){
+      if(rival&&b.dataset.risk==='-1'){location.href=practice(rival.head);return;}
       if(room.living.start(Number(b.dataset.risk))){show('run');saves.write();}
       return;
     }
@@ -604,7 +707,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     if(e.detail&&(prefs.haptics||b.dataset.toggle==='haptics')){
       tickHaptic();
     }
-    if(state==='pause'&&b.id==='remix')return mutations();
+    if(state==='pause'&&!rival&&b.id==='remix')return mutations();
     if(state==='mutations'){
       if(b.dataset.fork){
         selections[b.dataset.fork]=Number(b.dataset.pick);
@@ -684,7 +787,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
       $('#endshift-help').textContent='Tap again to clock out.';
       setTimeout(()=>{if(performance.now()>=confirmUntil)disarm();},3010);
     } else if(b.id==='again'){
-      navigate('title',false);begin();
+      navigate('title',false);begin(null,!!rival);
     }
   }
   screen.addEventListener('click',tap);
@@ -701,7 +804,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     if(lens.get()!==want)setCamera(want);
   },{passive:true});
   function move(dir){
-    const buttons=all('.layer.on button:not(:disabled),.layer.on #kit summary,.layer.on .mystery,.layer.on #earned-lines p').filter(b=>!b.hidden);
+    const buttons=all('.layer.on button:not(:disabled),.layer.on #kit summary,.layer.on .mystery,.layer.on #earned-lines p,.layer.on textarea').filter(b=>!b.hidden&&b.offsetParent);
     const index=buttons.indexOf(document.activeElement);
     buttons[(index+dir+buttons.length)%buttons.length]?.focus();
   }
@@ -713,6 +816,7 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   }
   $('#mini').onclick=$('#floorplan button').onclick=map;
   function back(){
+    if(state==='feedback')return closeFeedback();
     if(state==='contractpick')return $(room.rush?'#tour a':'#contractpick .quiet').click();
     if(state==='floorplan')return map();
     if(state==='run')pause();
@@ -722,6 +826,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
   addEventListener('keydown',e=>{
     if(!state||preview||!$('#curtain').hidden)return;
     const k=e.key.toLowerCase();
+    if(state==='feedback'&&e.target.matches?.('textarea,a')){
+      if(k==='escape'){e.preventDefault();closeFeedback();}
+      return;
+    }
     if(state==='title'){
       screen.classList.add('nav');
       // PR 79. Any key consumes the opening, including unmapped keys.
@@ -875,6 +983,10 @@ function createShiftUI({soundcheck,title,room,rig,crowd,bills,run,hero,look,pref
     const year=Math.floor(run.age),second=Math.floor(run.seconds),points=run.score;
     if(year!==old.age)age.textContent=old.age=year;
     if(second!==old.second){clock.textContent=time(second);old.second=second;}
+    if(run.dealt!==old.dealt&&(!old.damageAt||run.seconds>=old.damageAt)){
+      total.textContent=formatter.format(old.dealt=run.dealt)+' DMG';
+      old.damageAt=run.seconds+.2;
+    }
     if(points!==old.score)score.textContent=formatter.format(old.score=points);
     if(hero.level!==old.level){xpLevel.textContent='LV '+hero.level;old.level=hero.level;}
     if(hero.xp!==old.xp||hero.need!==old.need){

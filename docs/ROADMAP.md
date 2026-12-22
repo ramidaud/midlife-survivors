@@ -923,3 +923,12 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Give all four departments musical calls and earned Office Band replies.
 - [x] Retry missing scripts in order, limit concurrent mobile model loads, and recover graphics and audio after interruptions.
 - [ ] Test cold startup over cellular, sustained play, the Executive bass line and Safari app switching on a physical iPhone.
+
+## Office Rivalries | Build 491, Dec 22, 2026 (Codex)
+
+- [x] Match department challenges and share a target time.
+- [x] Award Flawless and Double Trap on a successful clear.
+- [x] Restart in one tap and compare against the best clear on this device.
+- [x] Play short Office Band endings using the current samples.
+- [x] Add damage points, HP lost and optional exit feedback to every run.
+- [ ] Check challenge links between two iPhones after publication, including native sharing, keyboard dismissal and interrupted audio in Safari.

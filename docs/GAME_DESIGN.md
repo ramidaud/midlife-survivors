@@ -1205,3 +1205,12 @@ A perfect dodge starts a single automatic volley at the echo. Each equipped weap
 A boss attack can hit a foot switch or the machinery beside it. Use the same cooldown and effects as a player activation. A charged pool discharges once per charge into up to four nearby enemies. One machine or discharge per attack, even if stamps overlap. Both open the attacker's guard and contribute to local chains. The boss card names the backfire.
 
 The four department heads issue distinct Office Band calls during their wind-ups. A perfect dodge or exposed guard earns one brass response per call. Played on the existing clock, individual notes yield to incoming hazards and speech. Reuse the existing office and Workshop models and keep no more than three counter streaks in flight.
+
+## Office Rivalries | 2.55.73, Dec 22, 2026 (Codex)
+
+From a six-weapon contract or the end of a shift, choose Rivalries. Each department has one 55-second Standard challenge. Everyone starts with Artie at 44 and the same After Dark loadout, partitions, scheduled waves and boss opener. Steering and collisions still depend on play. The challenge uses the rehearsal refill rule and leaves the career alone.
+
+- Beat the boss without losing HP for Flawless. For Double Trap, bait the boss into two distinct traps, such as the shredder and electrified water. Both require a win.
+- Stop timing at the kill. Rematch skips the briefing and restarts in place. Faster wins replace the local department record, which includes damage dealt and HP lost. Challenge links carry the department, optional time to beat and Noir preference.
+- Each boss gets an Office Band ending built from its reply. Flawless takes priority over Double Trap, then an improved time, then an ordinary clear. No coda for a loss.
+- All shifts show damage beside the XP meter, on pause and at results. Count actual enemy HP removed, including machinery, without increasing score. Feedback opens a note with the visible build and run summary. Players choose a recipient or copy it. The game never uploads or stores the note.

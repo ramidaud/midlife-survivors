@@ -861,3 +861,49 @@ body.noir.case-open #hud :is(#bossbar,#assignment) i{background:#ee1e39}
   body:not(.calm) #screen.combat-fade .age-block>:is(.clock,.score){opacity:0}
 }
 body.calm #hud :is(#hint,#setlist.live-set,.slot){transition:none}
+
+/* Office Rivalries and the optional exit interview use the pay stub and sheet. */
+#rival-start{width:100%;margin-bottom:var(--ms-space-2)}
+#match-card .stats{margin:var(--ms-space-2) 0}
+#match-card .stats div{min-width:0}
+#match-card .stats b{font-size:var(--ms-body-l)}
+#match-card .stats small{color:var(--ms-text)}
+#match-compare,#match-card .stub-row{font-size:var(--ms-body-s)}
+#match-compare{font-weight:700}
+#match-card .stub-row{gap:var(--ms-space-2)}
+#match-card .stub-row b{white-space:nowrap}
+#feedback{z-index:var(--ms-z-sheet);background:var(--ms-scrim)}
+#feedback .sheet{margin-block:auto}
+#feedback-text{display:block;width:100%;font:var(--ms-body-l) var(--ms-font-read);color:var(--ms-bg);
+  background:var(--ms-paper);border:var(--ms-border-w) solid var(--ms-border);border-radius:var(--ms-radius-m);
+  padding:var(--ms-space-3);margin-block:var(--ms-space-2);resize:vertical;user-select:text;-webkit-user-select:text}
+#feedback-context,#feedback small,#feedback-status{font-size:var(--ms-body-s);margin-block:var(--ms-space-2)}
+#feedback-status{color:var(--ms-ok)}
+#feedback-back{width:100%}
+#feedback a{color:var(--ms-paper);font-weight:700}
+#damage-total{font:700 var(--ms-body-s) var(--ms-font-read);font-variant-numeric:tabular-nums;
+  padding-right:var(--ms-space-1);color:var(--ms-paper)}
+@media(max-height:499px){
+  #results .actions{width:100%;margin-top:0;align-items:center}
+  #results .actions .big{min-height:var(--ms-touch);font-size:var(--ms-body-s)}
+  #results .actions .two{flex:2}
+  #results #result-more:has(#rival-new[hidden]){flex:1}
+  #results .stub{margin-block:auto}
+  #results .shift-report{padding-block:0}
+}
+#p-damage{margin-bottom:var(--ms-space-2)}
+#results .actions .btn:not(.big){padding-inline:var(--ms-space-2)}
+#result-more:has(#rival-new[hidden]){display:flex;justify-content:center}
+/* Keep the pay stub compact enough to reach Feedback on short screens. */
+@media(min-height:500px){
+  #results .stub{flex-shrink:1;min-height:calc(3 * var(--ms-touch));overflow:auto;overscroll-behavior:contain}
+}
+#standard-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--ms-space-3)}
+#standard-card :is(.memo,#earnings,.total){grid-column:1/-1}
+#standard-card .stub-row{gap:var(--ms-space-1);align-items:center}
+#standard-card .stub-row b{white-space:nowrap}
+#earnings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--ms-space-3)}
+@media(max-width:599px){
+  #standard-card .stub-row{flex-wrap:wrap}
+  #earnings{display:block}
+}

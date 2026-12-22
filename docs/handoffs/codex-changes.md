@@ -1589,3 +1589,13 @@ Rami approved merging and publishing build 490 on Dec 22 from `codex/hostile-tak
 - The machine and pedal share a lockout. Boss hits can operate them without a player step. A pool responds once per charge. Last Call stays protected.
 - Game scripts now preload in a rolling window and execute in dependency order. Forced 503s on office-trim.js and department-cast.js recovered on the next request. Persistent failure stops at a reload button. Mobile model concurrency is capped at three. Hidden tabs skip drawing and can resume existing sound on return.
 - All 36 Node suites passed. Checked High, phone, fresh starts, reduced motion, touch, performance fallback and a full interrupted Noir Rush. The simulated phone made the lift with 18.6 seconds to spare. Verify Safari on hardware, especially cold load, heat and sound balance.
+
+## Dec 22, 2026 · Office Rivalries · 2.55.73 build 491 (Codex)
+
+Local branch `codex/office-rivalries` in `office-rivalries.nosync` from origin/main d5930368 after PR #226. No new 3D assets, 2D gameplay or live merge.
+
+- Open `/dev/play-3d/?nostats=1&save=fresh&rival=accounts&v=491` on the preview server. Try it, hr and exec as the other rival values. Rivalries is also on the practice contract and results screens. The target mark is in milliseconds rounded to hundredths. A shared URL retains the serving origin, so localhost links stay on the Mac.
+- The seeded floor and wave draw is separate from rendering and audio. Encounters adapt to movement and collisions. Shared links are friendly challenges, not verified leaderboard entries. The rehearsal refills health. A clear can earn Flawless or Double Trap or both. A lost or abandoned match never replaces a best.
+- Damage follows actual HP changes in the weapon and floor strike paths, plus instant clears. Saved shifts lacking these totals start counting at zero on resume. The regular score is unchanged.
+- Feedback lets a player share a note with visible context or copy it into Discord. No automatic submissions, database migration or trailer feedback rows. The note clears on a new result. Verify iOS keyboard and native share handling on device.
+- Local Playtest 491.nosync contains the Accounting result, Noir and landscape views, and Office Band endings.m4a. The isolated sampler triggers IT clear, HR record, Accounting double trap and Executive flawless in sequence. 37 suites passed. Mobile Chrome emulation recovered from WebGL loss. Real iPhone Safari remains open.

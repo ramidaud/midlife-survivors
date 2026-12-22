@@ -226,3 +226,27 @@ assert.deepEqual(log.filter(([on])=>on==='age').map(([,d])=>d.age),Array.from({l
 for(const kind of kinds)shift.pay({kind,fee:kind==='lateFee'});
 assert.deepEqual(log.filter(([on])=>on==='kill').map(([,d])=>d.kind),kinds);
 console.log('Swarm survival, split capacity, birthdays and all ten kill events passed.');
+
+// Damage is actual HP removed. An overkill or repeated Last Call hit cannot
+// score the same HP twice. Totals do not change the career score.
+{
+  const {run:r}=game('');
+  const original=r.score;
+  r.recordHit(3,-15);
+  r.recordHit(4,1);
+  r.recordHit(1,1);
+  r.recordHit(0,-2);
+  r.recordHurt(2);
+  assert.equal(r.dealt,6);
+  assert.equal(r.taken,2);
+  assert.equal(r.score,original);
+  const snapshot={ledger:{},doors:{}};
+  r.save(snapshot);r.reset();
+  assert.equal(r.dealt+r.taken,0);
+  r.restore(snapshot);
+  assert.equal(r.dealt,6);
+  assert.equal(r.taken,2);
+  delete snapshot.dealt;delete snapshot.taken;
+  r.restore(snapshot);
+  assert.equal(r.dealt+r.taken,0);
+}

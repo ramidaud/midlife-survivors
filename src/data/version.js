@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.72",
-  displayVersion: "V. 2.55.72",
-  lastUpdated: "Dec 21, 2026",
+  version: "2.55.73",
+  displayVersion: "V. 2.55.73",
+  lastUpdated: "Dec 22, 2026",
   codename: "Version Two",
-  build: 490,
+  build: 491,
   changelog: [
+    {
+      ver: "V. 2.55.73", date: "Dec 22, 2026", title: "Office Rivalries", where: "3D office",
+      teaser: "Send a friend your time and see who can clear Accounting without a scratch.",
+      highlights: ["Race the same six-weapon department challenge, bait two traps or lose no health.", "Rematch against your device best and earn an Office Band ending.", "Check damage points and share an optional note after any run."]
+    },
     {
       ver: "V. 2.55.72", date: "Dec 21, 2026", title: "Hostile Takeover", where: "3D office",
       teaser: "Bait the Controller into the shredder and let your weapons answer.",

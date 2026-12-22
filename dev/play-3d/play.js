@@ -9,7 +9,7 @@ function officeLoadError(what){
   'use strict';
   const T=THREE, $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
   const {pixels,player,coffee,gem,level,spawn,body,view,mix,timing}=OFFICE;
-  const params=new URLSearchParams(location.search);
+  const params=new URLSearchParams(location.search),rival=officeChallenge(params);
   // Step 7. URL overrides win over saved display preferences.
   const lab=officeLab(params);
   // Listening rehearsals use the real deck. They never read or bank a career.
@@ -127,7 +127,7 @@ function officeLoadError(what){
   };
   const afterdark=personalityTest&&params.get('kit')==='afterdark';
   const room=createOffice(stage,quality,rush||afterdark);
-  room.executiveTest=execTest;room.rush=rush;room.afterdark=afterdark;
+  room.rival=rival;room.executiveTest=execTest;room.rush=rush;room.afterdark=afterdark;
   const look=createRunLook(room,params); // Diorama: install before rig and crowd.
   look.setTilt(prefs.tilt);look.setNoir(prefs.noir);
   const {scene,camera,renderer,bounds}=room;
@@ -577,7 +577,7 @@ function officeLoadError(what){
     }});
   const saves=createShiftSave({params,hero,run,career,loot,getDeck:()=>deck});
   function punchIn(saved){
-    career.begin();
+    rival?.reset();career.begin();
     const m=career.latest();
     hero.benefits=Object.values(m.ranks).some(n=>n>0);
     run.setEndAge(retirementAge(m));
@@ -857,7 +857,7 @@ function officeLoadError(what){
     if (!test) hero.hp=Math.max(0,hero.hp-Math.max(1,run.damage(b)-(hero.armor||0)));
     hero.mercy=player.mercy/1000;
     if (hero.hp<before) {
-      effects.combat?.hurt();rig.flinch(hero,b.source||b);
+      run.recordHurt(before-hero.hp);effects.combat?.hurt();rig.flinch(hero,b.source||b);
     }
     lab?.damage(b,hero,bosses.boss,camera,before);
     extras.interrupt();
@@ -1291,7 +1291,7 @@ function officeLoadError(what){
         const pace=power.scale()*Math.min(prefs.motion?1:bosses.scale(),room.personality?.scale(dt)??1,room.finale?.scale(dt)??1);
         const k=pace*(room.combos?.frame(dt,pace)??1);
         power.tick(dt,hero);
-        simulate(dt*k,ms/1000*k,dt*pace);
+        simulate(dt*k,(rival?dt:ms/1000)*k,dt*pace);
       }
       else if (!ui.animate(dt)) {
         jokes.hush(); // a sheet is open: a joke still talking stops, like the 2D game

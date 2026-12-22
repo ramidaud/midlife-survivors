@@ -232,7 +232,14 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
       film.querySelector('small').textContent=room.rush?'DEPARTMENT RUSH  /  '+room.living.cleared+' OF 4':demo?'RETIREMENT PREVIEW':'LAST DAY  /  AGE '+Math.floor(run.age);
       film.querySelector('strong').textContent=room.rush?title:employee()+' clocked out.';
       film.querySelector('span').textContent=b;
-      film.hidden=false;tone(room.finale?.escape?.won===false?'panic':'retire');
+      if(room.rival){
+        const r=room.rival.result;
+        film.querySelector('small').textContent='OFFICE RIVALRIES  /  '+room.rival.head.dept;
+        film.querySelector('strong').textContent=r.won?(r.taken?'Contract cleared':'Flawless!'):'Contract lost';
+        film.querySelector('span').textContent=(r.ms/1000).toFixed(2)+'s   ·   '+r.dealt+' damage   ·   '+r.taken+' HP lost';
+      }
+      film.hidden=false;
+      if(!room.rival)tone(room.finale?.escape?.won===false?'panic':'retire');
     }
     finish+=dt;
     return finish>3.35;
@@ -252,7 +259,7 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,demo}){
       notice(ok?'GOING DOWN':'TIME’S UP',ok?'Everyone out!':'The lift has left',ok?'win':'panic',6,1.25);
       showAt=clock+1.25;
     },
-    expired(def){notice(def.name+'  /  Contract lost','Rush ended. Try again.','boss',5,2);showAt=clock+1.85;},
+    expired(def){notice(def.name+'  /  Contract lost',room.rival?'Rematch when you’re ready.':'Rush ended. Try again.','boss',5,2);showAt=clock+1.85;},
     save:()=>({...stats,hits:{...stats.hits},broken:{...stats.broken}}),get clock(){return clock;},
     get closing(){return scene||clock>=showAt;},get scene(){return scene;},get elapsed(){return finish;},
     scale(dt){slow=Math.max(0,slow-dt);return slow&&!prefs.motion?.24+.76*(1-slow/.74)**2:1;}};
