@@ -250,12 +250,15 @@ function openCareer(params) {
     },
     buy(item,quoted){
       const m=latest(),rank=m.ranks[item.id]||0,cost=shopPrice(item,m);
-      if(shopItemLocked(item,m)||rank>=item.maxRank||cost!==quoted||m.coins<cost)return false;
+      if(enabled&&memory||shopItemLocked(item,m)||rank>=item.maxRank||cost!==quoted||m.coins<cost)return false;
+      const before=enabled&&JSON.stringify(m);
       m.coins-=cost;
       m.shopInflationPaid=(m.shopInflationPaid||0)+Math.max(0,cost-item.baseCost*(rank+1));
       m.ranks[item.id]=rank+1;
       if(rank+1===item.maxRank)achieve('shopMax',{id:item.id},true);
       persist();
+      // A failed device write cannot buy a permanent rank.
+      if(enabled&&memory){current=JSON.parse(before);return false;}
       return true;
     },
     // The Lounge cart (Dec 17): spends banked 401(k) coins during a run, same wallet as the shop.
@@ -285,6 +288,7 @@ function openCareer(params) {
       if(enabled&&training){
         m.mastery||={};
         for(const [key,r] of Object.entries(training)){
+          if(r.earned)(m.stamps||={})[key]=true;
           const saved=m.mastery[key]||={};
           for(const [stat,value] of Object.entries(r.fresh))saved[stat]=(saved[stat]||0)+value;
         }

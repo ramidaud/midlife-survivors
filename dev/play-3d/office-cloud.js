@@ -20,6 +20,24 @@ function officeCloud(client){
       return warn||(!l?'Back up or continue a shift':l.dirty?'Save pending':'Saved · '+new Date(l.at).toLocaleString());
     }catch{return 'Device storage unavailable';}
   }
+  function status(){
+    try{
+      const l=read(link);
+      if(!l)return {text:'Backup off · Turn it on in File'};
+      const transient=warn===message({});
+      return {linked:true,busy,retry:!busy&&(transient||!warn&&l.dirty),
+        text:busy?'Saving…':warn||label()};
+    }catch{return {text:'Device storage unavailable'};}
+  }
+  async function retry(){
+    const state=status();
+    if(!state.retry)return;
+    // A failed read on a clean device must not turn into a write.
+    const linked=read(link);
+    warn='';
+    if(linked?.dirty)return flush();
+    if(linked)return checkRevision(linked);
+  }
   function dirty(soon=false){
     try{
       const l=read(link);
@@ -50,15 +68,18 @@ function officeCloud(client){
     if(changed)dirty();
   }
   async function flush(){
-    timer=null;
+    clearTimeout(timer);timer=null;
     if(busy||warn)return;
     busy=true;
     try{
       const l=read(link);
       if(!l?.dirty)return;
+      notify();
       const db=await client();
       const {data}=await db.auth.getSession();
       if(data?.session?.user.id!==l.uid)throw Error('identity');
+      const current=owner(l.uid);
+      if(!current?.dirty||current.rev!==l.rev)return;
       await publish(db,l.uid,l.rev,snapshot());
     }catch(e){warn=message(e);}
     finally{busy=false;notify();}
@@ -92,22 +113,26 @@ function officeCloud(client){
   function start(check,refresh){
     valid=check;notify=refresh;
     window.officeDirty=dirty;
-    window.addEventListener('online',()=>{if(warn===message({})){warn='';flush();}});
+    window.addEventListener('online',retry);
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&!busy)flush();});
     const linked=read(link);
     if(linked?.dirty)timer=setTimeout(flush,6000);
-    else if(linked)setTimeout(async()=>{
-      // Only check the revision. A network reply must never interrupt play.
-      try{
-        const db=await client(),{data}=await db.auth.getSession();
-        if(data?.session?.user.id!==linked.uid)throw Error('identity');
-        const result=await db.from(table).select('revision').eq('user_id',linked.uid).maybeSingle();
-        if(result.error)throw result.error;
-        const now=read(link);
-        if(now?.uid===linked.uid&&result.data?.revision>now.rev)warn=message(Error('conflict'));
-      }catch(e){if(read(link))warn=message(e);}
-      notify();
-    },3500);
+    else if(linked)setTimeout(()=>checkRevision(linked),3500);
+  }
+  async function checkRevision(linked){
+    // Only check the revision. A network reply must never interrupt play.
+    try{
+      const db=await client(),{data}=await db.auth.getSession();
+      if(data?.session?.user.id!==linked.uid)throw Error('identity');
+      const result=await db.from(table).select('revision').eq('user_id',linked.uid).maybeSingle();
+      if(result.error)throw result.error;
+      const now=read(link);
+      if(now?.uid===linked.uid&&result.data?.revision>now.rev)warn=message(Error('conflict'));
+    }catch(e){
+      const current=read(link);
+      if(!warn&&current?.uid===linked.uid&&current.rev===linked.rev)warn=message(e);
+    }
+    notify();
   }
   async function review(body,db,user,add,button,status){
     if(busy)return status('Saving now. Reopen this file in a moment.');
@@ -119,7 +144,7 @@ function officeCloud(client){
       if(!body.isConnected)return;
       const here=snapshot();
       const describe=s=>s.career.runsPlayed+(s.career.runsPlayed===1?' shift · ':' shifts · ')+s.career.coins+'k · '+
-        (s.run?'Level '+s.run.hero.level+' in progress':'No active shift');
+        (s.run?'Level '+s.run.hero.level+' · '+Math.floor((s.run.run?.seconds||0)/60)+'m '+Math.floor((s.run.run?.seconds||0)%60)+'s played':'No active shift');
       status('3D only · '+(user.email||'Google'));
       add('p','This device · '+describe(here));
       add('p',row?'Cloud · '+describe(row.snapshot)+' · '+new Date(row.updated_at).toLocaleString():'No 3D cloud file yet.');
@@ -160,5 +185,5 @@ function officeCloud(client){
       });
     }catch(e){if(body.isConnected)status(warn=message(e));}
   }
-  return {start,label,review,flush};
+  return {start,label,review,flush,status,retry};
 }

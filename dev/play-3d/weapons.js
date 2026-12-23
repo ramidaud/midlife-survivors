@@ -110,7 +110,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     if (h.walking) heading=h.face;
     const aim=target ? Math.atan2(target.x-h.x,target.z-h.z) : heading;
     brew-=dt;
-    if (brew<=0 && target) {
+    if (!h.skipCoffee && brew<=0 && target) {
       launch('coffee',aim);
       if(h.coldBrew){
         const spread=mods.coffee===2?.09:.22;

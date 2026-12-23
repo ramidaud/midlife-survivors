@@ -3624,3 +3624,10 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Applied office_saves_3d_careers to the matching Midlife Survivors Supabase project. Separate 3D table, owner checks and revision trigger. No access to player records or changes to player_saves.
 - Added coordinated approaches, cooler counterplay, mastery records and distinct department exits. Used the current workshop instances and existing Office Band arrangements.
 - 40 suites passed. Phone-sized Chrome recovered from a forced context loss and audio suspension and escaped a four-boss run. A simulated Google account resumed a real checkpoint in a fresh browser state, then restored career mastery and detected a stale write. Real Google consent and physical Safari remain untested.
+
+## Dec 22, 2026 · Weapon Lab · 2.55.80 build 498 (Codex)
+
+- Started from build 497, merged in PR 231. Local preview on codex/weapon-lab. The public 2D homepage stays in place.
+- Added six-slot practice loadouts, impact auditions, 15 one-shift stamps, a permanent-stat shop shortcut and an offer on the shift report. Reused existing combat sounds and the stamp cue.
+- Added cloud status and retry, checkpoint duration, background audio suspension, a long-frame pause and phone graphics reductions based on the existing resource estimate.
+- All 40 check suites passed. Tested purchase and retry, simulated sync, phone-sized graphics and audio interruption, the four-boss escape, and desktop and tablet layouts. Real iPhone Safari and Google consent still need testing.

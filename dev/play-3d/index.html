@@ -5,7 +5,7 @@
 <script>
 if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midlifesurvivors.com'+location.pathname+location.search+location.hash);
 </script>
-<script src="office-cloud.js?v=497"></script>
+<script src="office-cloud.js?v=498"></script>
 <script src="transfer.js?v=497"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -18,7 +18,7 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
 <meta name="theme-color" content="#10142A">
 <title>Midlife Survivors 3D</title>
 <!-- Loads first so it sees every texture and sound. -->
-<script src="crashlog.js?v=488"></script>
+<script src="crashlog.js?v=498"></script>
 <script>
 // Visit counts (Dec 16, Rami): GoatCounter, the same counter as the 2D game. No cookies, nothing personal.
 // Counts the visit, plus a few events: 3d/run-start, 3d/run-end-*, 3d/share, 3d/share-sent.
@@ -56,7 +56,7 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
 <link rel="stylesheet" href="ms-tokens.css">
 <link rel="stylesheet" href="ui.css?v=492">
 <link rel="stylesheet" href="title.css?v=497">
-<link rel="stylesheet" href="front-desk.css?v=492">
+<link rel="stylesheet" href="front-desk.css?v=498">
 <link rel="stylesheet" href="shift-report.css?v=497">
 </head>
 <body>
@@ -109,9 +109,12 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
       <button class="btn secondary" id="continue" disabled><span>CONTINUE</span><small>No saved shift</small></button>
       <button class="btn primary" id="punch"><span class="punch-label">PUNCH IN</span><span class="stamp" aria-hidden="true">IN · 4:59</span></button>
     </div>
+    <div class="desk-pair">
+    <button class="btn secondary" id="career-shop" data-go="shop"><b>Shop · Permanent stats</b><small></small></button>
     <button class="btn secondary" id="rivals" data-sheet="rivals">Office Rivalries<span>6 weapons · 55s</span></button>
+    </div>
     <nav class="tabs" aria-label="More">
-      <button data-go="shop"><span class="i i-coin"></span>Shop</button>
+      <button id="launch-lab">Weapon lab</button>
       <button data-sheet="scores"><span class="i i-cup"></span>Scores</button>
       <button data-sheet="file" class="phone-only"><span class="i i-file"></span>FILE</button>
       <button data-sheet="extras"><span class="i i-star"></span>Extras</button>
@@ -304,6 +307,7 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
           <button class="row primary" data-risk="0"><span class="row-text"><b>Standard · 55s</b><small></small></span></button>
           <button class="row" data-risk="1"><span class="row-text"><b>Double or nothing · 30s</b><small></small></span></button>
           <button class="btn quiet" data-risk="-1">Pass</button>
+          <button class="btn secondary" id="brief-lab" hidden>Weapon lab · Edit six</button>
           <button class="btn secondary" id="rival-start" hidden>OFFICE RIVALRIES</button>
           <nav id="tour" aria-label="Practice another department" hidden></nav>
         </div>
@@ -326,11 +330,23 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
           <button type="button" class="btn primary big" id="apply-forks">Equip mutations</button>
         </div>
       </section>
+      <section class="layer" id="weapon-lab" role="dialog" aria-modal="true" aria-labelledby="lab-heading">
+        <div class="sheet">
+          <p class="kicker">R&amp;D / Practice only</p>
+          <h2 id="lab-heading">Weapon lab</h2>
+          <p id="lab-help">Pick six. Tap Base or Evolved to hear each hit.</p>
+          <div class="lab-line"><button class="btn secondary" id="base-kit">All base</button><button class="btn secondary" id="evo-kit">All evolved</button></div>
+          <div id="lab-list"></div>
+          <p id="lab-count" role="status"></p>
+          <div class="lab-line"><button class="btn secondary" data-go="back">Cancel</button><button class="btn primary" id="apply-kit">Equip six</button></div>
+        </div>
+      </section>
       <section class="layer" id="mastery" role="dialog" aria-modal="true" aria-labelledby="master-title">
         <div class="sheet">
           <h2 id="master-title">Weapon mastery</h2>
           <p id="master-note"></p>
-          <ul id="master-list" tabindex="0"></ul>
+          <button class="row" id="stamp-file" aria-pressed="false">Stamp collection</button>
+          <ul id="master-list"  tabindex="0"></ul>
           <button class="btn primary" data-go="back">Done</button>
         </div>
       </section>
@@ -344,9 +360,11 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
       </section>
       <section class="layer" id="pause">
         <div class="sheet tall">
+          <div id="sync-card" hidden><span role="status"></span><button class="btn secondary" id="sync-now" hidden>Sync now</button></div>
           <div class="pause-kit">
           <p class="kicker">COFFEE BREAK</p>
           <h2>Paused</h2><small id="ranks"></small><small id="path-detail" hidden></small><div id="kit" aria-label="Weapons and passives"></div>
+          <button class="row" id="pause-lab" hidden>Weapon lab · Edit six</button>
           <div class="pause-links">
           <button class="row" id="pause-map" hidden><b>Office map</b></button>
           <button class="row" id="trial-shop" data-go="shop" hidden><b>Try shop</b></button>
@@ -384,6 +402,7 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
             <div class="stub-row"><span>Flawless · Lose no HP</span><b id="match-perfect"></b></div>
             <div class="stub-row"><span>Double trap · Bait two kinds</span><b id="match-traps"></b></div>
           </div>
+          <button class="btn secondary" id="report-shop" data-go="shop" hidden><b>Shop · Permanent upgrades</b><small></small></button>
           <section id="highlights" aria-label="Shift highlights" hidden></section>
           <details id="incident-report" hidden></details>
           <button class="btn secondary" data-go="notebook" id="report-book" hidden>Fusion files</button>
@@ -480,16 +499,16 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="../../src/data/weapons.js?v=469"></script><script src="../../src/data/upgrades.js?v=451"></script><script src="../../src/data/loadout.js?v=451"></script><script src="../../src/voice-lines.js"></script><script src="../../src/data/music.js?v=497"></script><script src="../../src/beat.js"></script>
-<script src="data.js?v=481"></script><script src="boss-data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js?v=497"></script><script src="saves.js?v=497"></script><script src="events.js?v=454"></script>
+<script src="data.js?v=481"></script><script src="boss-data.js"></script><script src="midlife.js"></script><script src="benefits.js"></script><script src="achievements.js"></script><script src="career.js?v=498"></script><script src="saves.js?v=497"></script><script src="events.js?v=454"></script>
 <script src="office-layout.js"></script><script src="breaches.js"></script><script src="../../src/data/breakables.js"></script><script src="../../src/data/spotlight.js"></script>
 <script src="extras-data.js?v=439"></script><script src="extras.js?v=495"></script><script src="coworkers.js?v=474"></script><script src="campus.js?v=469"></script>
 <script src="lightkit.js"></script>
 <script src="wreckage.js?v=485"></script>
 <script src="combos.js?v=496"></script><script src="combo-art.js?v=484"></script>
-<script src="rivalry.js?v=491"></script><script src="personality.js?v=497"></script><script src="staff-art.js?v=487"></script><script src="evacuation.js?v=475"></script><script src="finale.js?v=490"></script><script src="department-cast.js?v=489"></script><script src="living.js?v=497"></script><script src="living-art.js?v=495"></script><script src="paths.js?v=469"></script><script src="mutations.js?v=482"></script><script src="director.js?v=470"></script>
+<script src="rivalry.js?v=491"></script><script src="personality.js?v=498"></script><script src="staff-art.js?v=487"></script><script src="evacuation.js?v=475"></script><script src="finale.js?v=490"></script><script src="department-cast.js?v=489"></script><script src="living.js?v=497"></script><script src="living-art.js?v=495"></script><script src="paths.js?v=469"></script><script src="mutations.js?v=482"></script><script src="director.js?v=470"></script>
 <script src="fallout.js?v=497"></script><script src="fallout-art.js?v=497"></script>
 <script src="specials.js?v=496"></script><script src="specials-art.js?v=496"></script>
-<script src="chaos.js?v=497"></script><script src="office-trim.js?v=486"></script><script src="chaos-art.js?v=496"></script>
+<script src="chaos.js?v=498"></script><script src="office-trim.js?v=486"></script><script src="chaos-art.js?v=496"></script>
 <script src="floor-ink.js?v=495"></script><script src="incidents.js?v=497"></script><script src="incident-art.js?v=484"></script>
 <script src="floor-events.js?v=491"></script>
 <script src="furniture.js?v=489"></script>
@@ -498,9 +517,9 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
 <script src="office.js?v=487"></script>
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script><script src="heroes.js?v=494"></script><script src="cast-surface.js?v=487"></script><script src="cast-motion.js?v=437"></script><script src="hero-styles.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js?v=445"></script><script src="motion.js?v=477"></script><script src="SpamSwarmMotion.js?v=445"></script><script src="DonutSwarmMotion.js?v=445"></script><script src="react-grown.js?v=495"></script><script src="VillainMotion.js?v=470"></script><script src="villains.js?v=456"></script><script src="crowd.js?v=496"></script>
-<script src="loot.js"></script><script src="powerups.js?v=484"></script><script src="loot-art.js"></script><script src="gift.js?v=451"></script><script src="cards.js?v=492"></script><script src="workshop-art.js?v=482"></script><script src="fx.js?v=487"></script><script src="fx-grown.js?v=487"></script><script src="jokes.js"></script><script src="weapons-more.js?v=497"></script><script src="weapons.js?v=493"></script><script src="errands.js?v=467"></script>
-<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=470"></script><script src="bosses.js?v=490"></script><script src="boss-party.js?v=476"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=487"></script><script src="defeats.js?v=496"></script><script src="encore.js?v=482"></script><script src="enemy-band.js?v=486"></script><script src="music.js?v=497"></script><script src="diag.js"></script><script src="run.js?v=496"></script><script src="look.js?v=484"></script><script src="mastery.js?v=497"></script><script src="ui.js?v=497"></script><script src="perflog.js"></script><script src="freecam.js"></script>
-<script src="../../src/data/version.js?v=497"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=497"></script><script src="title-set.js"></script><script src="title-scene.js?v=496"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=470"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="cinema.js?v=497"></script><script src="play.js?v=497"></script>
+<script src="loot.js"></script><script src="powerups.js?v=484"></script><script src="loot-art.js"></script><script src="gift.js?v=451"></script><script src="cards.js?v=498"></script><script src="workshop-art.js?v=482"></script><script src="fx.js?v=487"></script><script src="fx-grown.js?v=487"></script><script src="jokes.js"></script><script src="weapons-more.js?v=497"></script><script src="weapons.js?v=498"></script><script src="errands.js?v=467"></script>
+<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=470"></script><script src="bosses.js?v=490"></script><script src="boss-party.js?v=476"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=487"></script><script src="defeats.js?v=496"></script><script src="encore.js?v=482"></script><script src="enemy-band.js?v=486"></script><script src="music.js?v=497"></script><script src="diag.js"></script><script src="run.js?v=498"></script><script src="look.js?v=484"></script><script src="mastery.js?v=498"></script><script src="ui.js?v=498"></script><script src="perflog.js"></script><script src="freecam.js"></script>
+<script src="../../src/data/version.js?v=498"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=498"></script><script src="title-set.js"></script><script src="title-scene.js?v=496"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=470"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="cinema.js?v=497"></script><script src="play.js?v=498"></script>
 </template>
 <script>
 (async function startOffice(){

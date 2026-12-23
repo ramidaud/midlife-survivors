@@ -1286,3 +1286,7 @@ Importing a file twice should give the same result as importing it once. This pr
 ## Dec 22, 2026 · Office Legends · 2.55.79 build 497 (Codex)
 
 A revision number tells us which cloud save a device started from. If the phone saves first, the Mac still has the old number. The server rejects the stale write so the player can choose a file without losing either copy.
+
+## Comparing weapon builds (Dec 22, 2026, Codex)
+
+A useful comparison holds the starting conditions steady. Weapon Lab gives both versions the same ranks and passive perks, then adds evolutions and mutations to the second one. Restarting clears flying chairs, puddles and cooldowns while keeping loaded models and sounds in memory. Crowds can still vary between attempts.

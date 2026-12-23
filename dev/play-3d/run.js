@@ -299,7 +299,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     reset(){
       router.reset();elapsedOffset=0;nextBirthday=41;hold=null;sides=null;if(bosses)bosses.reset();
       // Keep the rehearsal's opening wave consistent across retries.
-      if(!room.rush&&!room.rival)start=40;
+      if(!room.rush&&!room.rival&&!room.afterdark)start=40;
       dealt=taken=0;damage.fill(0);recentHits.length=0;
       age=start;ledger=createLedger(start,hero);seconds=paid=next=wave=slowUntil=points=yearPaid=0;year=-1;
       updateWave();

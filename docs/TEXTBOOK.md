@@ -3254,3 +3254,13 @@ Owning a combination and seeing it work are separate events. Both evolutions can
 | Mac and iPhone | Both start at revision 4 |
 | iPhone | Saves revision 5 |
 | Mac | Its revision 4 upload stops for review |
+
+## Comparing six weapons (Dec 22, 2026, Codex)
+
+| Starting point | Base | Evolved |
+| --- | --- | --- |
+| Six selected weapons and matching passives | Same | Same |
+| Evolution and first mutation | Off | On |
+| Projectiles and timers from the previous fight | Cleared | Cleared |
+
+This makes it easier to hear the change in a hit and see how the crowd responds. Random encounters still vary, so repeat the fight before drawing conclusions about damage.

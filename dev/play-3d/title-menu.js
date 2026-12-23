@@ -26,12 +26,14 @@ function titleMenu(app, stage, prefs) {
     $('#continue').className='btn '+(saved?'primary':'secondary');
     punch.className='btn '+(saved?'secondary':'primary');
     punch.querySelector('.punch-label').textContent=saved?'NEW SHIFT':'PUNCH IN';
-    $('#continue small').textContent=label;
+    const sync=career?.canTransfer&&transfer?.backup?.status();
+    $('#continue small').textContent=saved&&sync?.linked?'Lv '+saved.hero.level+' · '+(sync.busy?'Saving…':sync.retry?'Sync pending':sync.text.startsWith('Saved')?'Cloud saved':'Check File'):label;
     if(career){
       const m=career.latest();
       shifts=m.runsPlayed;oldest=Math.floor(m.bestAge);best=m.bestScore;coins=m.coins;
       earned=ACHIEVEMENTS.filter(a=>m.achievements.unlocked[a.id]).length;
       $('#f-coins').textContent=fmt(coins)+'k';
+      shopOffer($('#career-shop'),m);
       // The dot means something is affordable right now.
       $('#shop-dot').hidden=!META_SHOP.some(i=>!shopItemLocked(i,m)&&(m.ranks[i.id]||0)<i.maxRank&&shopPrice(i,m)<=coins);
     } else $('#shop-dot').hidden=true;
@@ -203,12 +205,13 @@ function titleMenu(app, stage, prefs) {
     const list=all((sheet.hidden?':is(button:not(:disabled),a)':'#sheet :is(button:not(:disabled),a,.record,#dial)')).filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
     list[(list.indexOf(document.activeElement)+Math.sign(key)+list.length)%list.length]?.focus();
   }
-  return {control,refresh,close,importFile(){if(career?.canTransfer)open('transfer',$('.file-chip'));},reset(){close();dial?.reset();pick(stage.current-employee);},
+  return {control,refresh,close,backup:transfer?.backup,importFile(){if(career?.canTransfer)open('transfer',$('.file-chip'));},reset(){close();dial?.reset();pick(stage.current-employee);},
     useCareer(c,store){
       career=c;saves=store;refresh();
       if(c.canTransfer)try{
         transfer?.backup?.start(s=>store.valid(s),()=>{
           if(app.classList.contains('on'))refresh();
+          document.dispatchEvent(new Event('office-sync'));
         });
       }catch{}
     }};
