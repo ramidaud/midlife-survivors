@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-22T12:29:40Z",
+ "updated": "2026-12-23T12:29:55Z",
  "since": "2026-11-02",
  "note": "All-time play stats for ramidaud.com, Rami's own devices left out (docs/stats-exclude.md). Totals only, no player IDs. Rewritten each morning by the stats task.",
- "runs": 670,
+ "runs": 671,
  "players": 122,
  "retired": 49,
  "deaths": 442,
@@ -63,7 +63,7 @@
   },
   {
    "dev": "iPadOS",
-   "n": 85,
+   "n": 86,
    "fps": 62,
    "slow": 9
   },
