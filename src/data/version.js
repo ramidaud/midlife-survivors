@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.79",
-  displayVersion: "V. 2.55.79",
+  version: "2.55.80",
+  displayVersion: "V. 2.55.80",
   lastUpdated: "Dec 22, 2026",
   codename: "Version Two",
-  build: 497,
+  build: 498,
   changelog: [
+    {
+      ver: "V. 2.55.80", date: "Dec 22, 2026", title: "Weapon Lab", where: "3D office",
+      teaser: "Try six weapons in the lab and spend your 401(k) on permanent stat upgrades.",
+      highlights: ["Compare base and evolved hits in practice.", "Earn 15 assignment stamps, including Chair Meeting.", "Check the latest cloud backup at Pause.", "Phones pause after a long stall and trim effects under sustained load."]
+    },
     {
       ver: "V. 2.55.79", date: "Dec 22, 2026", title: "Office Legends", where: "3D office",
       teaser: "Break up a flank, earn gold on your favorite tool and hear the band play each boss out.",

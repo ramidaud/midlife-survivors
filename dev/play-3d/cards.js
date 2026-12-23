@@ -1,6 +1,6 @@
 // Step 4. Self-contained subset of src/data/upgrades.js. Keep pixel rounding
 // between ranks, then convert only at the physics boundary.
-window.createDeck=function(hero,params,meta) {
+window.createDeck=function(hero,params,meta,practiceKit) {
   const s=hero, round=Math.round;
   Object.assign(s,{boundariesPulse:0,range:OFFICE.coffee.range,magnet:OFFICE.gem.radius,cd:1,
     jokeMs:2200,jokeRadius:130,jokeDamage:2,noRadius:140,noPush:110,noDamage:1,
@@ -115,7 +115,11 @@ window.createDeck=function(hero,params,meta) {
 
   // Hands full (src/data/loadout.js weaponSlots): Coffee plus five more, so a run can't hold them all.
   const slotsMax=L.slots;
-  const held=()=>1+Object.keys(weapons).filter(k=>s[k]).length;
+  const custom=Array.isArray(practiceKit)&&practiceKit.length===6&&
+    new Set(practiceKit.map(p=>p.key)).size===6&&practiceKit.every(p=>p.key==='coffee'||weapons[p.key]);
+  if(custom&&!practiceKit.some(p=>p.key==='coffee'))s.skipCoffee=true;
+  else delete s.skipCoffee;
+  const held=()=>Number(!s.skipCoffee)+Object.keys(weapons).filter(k=>s[k]).length;
   const isUnlock=c=>c.max===1&&!c.needs&&Object.values(weapons).includes(c);
   const passives=pool.slice(pool.findIndex(c=>c.id==='comfyShoes'));
   // The 2D cards own the unlock checks, numbers and names. Translate the
@@ -197,7 +201,16 @@ window.createDeck=function(hero,params,meta) {
     for (const key of allowAll?Object.keys(weapons):['dadJoke','wordNo','remote','spreadsheet','podcast']) give(key,5);
   }
   allowAll=false;
-  for (const item of (params.get('give')||'').split(',')) {
+  // Same ranks and passives on both sides of a lab comparison.
+  // Only the evolution and its mutation change. Never patch a live hero.
+  if(custom){
+    for(const {key} of practiceKit){
+      if(key==='coffee'){give('darkRoast',2);give('extraShot',2);}
+      else give(key,3);
+      give(evos.get(key).passive,1);
+    }
+    for(const {key,evolved} of practiceKit)if(evolved)give(evos.get(key).id,1);
+  }else for (const item of (params.get('give')||'').split(',')) {
     const [id,n='1']=item.split(':');
     give(id,Math.floor(Number(n)));
   }
@@ -311,7 +324,7 @@ window.createDeck=function(hero,params,meta) {
     if(!passives.includes(c))onUpgrade?.(track(c),c.max>1&&ranks[c.id]===c.max,c.evolution?.name);
   }
   function loadout(){
-    const levels={coffee:1};
+    const levels=s.skipCoffee?{}:{coffee:1};
     for(const c of pool)if(ranks[c.id]&&!c.evolution){
       const k=track(c);
       levels[k]=(levels[k]||0)+ranks[c.id];

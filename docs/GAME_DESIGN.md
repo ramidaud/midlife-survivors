@@ -1268,3 +1268,11 @@ Mastery counts damage, finishes, props and a weapon-specific goal. The first tar
 Department exits reuse the existing instrument parts and instanced office debris. IT sheds electric chips, HR flings forms, Accounting scatters coins and Executive breaks up into dark and gold pieces. The extra burst uses five pieces on the most constrained tier, nine on a phone and at most 24 on desktop. Reduced motion disables the extra camera push and flying debris.
 
 In File, 3D Cloud Save is opt-in per browser. A private revisioned snapshot holds the 3D career, mastery, fusion discoveries and active shift. Input, accessibility and display preferences stay local. Uploads coalesce on a 15-second timer with earlier attempts on quit and visibility changes. Continue from cloud requires confirmation and checks the revision again. A conflicting write leaves the device copy pending until the player reviews the files.
+
+## Dec 22, 2026 · Weapon Lab · 2.55.80 build 498 (Codex)
+
+The 401(k) shop sits beside Office Rivalries under Punch In. Its offer uses the current price and wallet. Review and buy remain separate taps. Owned ranks start on each new career shift. Continuing a checkpoint preserves the original stats. Practice uses a separate 100k trial balance.
+
+Weapon Lab uses any six of the 15 tools in After Dark practice. A player can preview a base or evolved impact and change any combination. Equip before the contract, or restart from Pause to clear old projectiles, buffs and timers. Base and evolved versions get the same weapon ranks and recipe passives. Evolved tools also get the first mutation. Career keeps its starting coffee and progression. Rivalries keep their fixed kit.
+
+The stamp collection rewards single-shift goals. For Chair meeting, a chair must finish a Bill previously drawn by the cooler during that Bill's life. Reused crowd slots do not inherit credit. The existing stamp cue and a short notice acknowledge completions when the message area is free. Career files the stamp at clock-out. Practice previews it.

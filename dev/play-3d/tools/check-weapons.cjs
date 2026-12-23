@@ -131,3 +131,20 @@ assert.equal(sick.h.hp,10);
 const surround=simulate('podcast:3,goodSleep,evoBingeMode',[[0,2],[0,-2]],60,true,false,{podcast:1});
 assert.ok(surround.bills[1].hp<100);
 console.log('100 full decks (with the loadout weapons and six-slot hands) match shared 2D cards and the two 3D tracks. Remote return, directed pierce and stagger passed.');
+
+// Every weapon belongs in a legal six, including combinations without coffee.
+const tools=['coffee','dadJoke','wordNo','remote','spreadsheet','podcast','casserole','phones',
+  'chair','replyAll','ooo','sticky','thermo','cooler','toner'];
+for(let offset=0;offset<tools.length;offset++){
+  const six=Array.from({length:6},(_,i)=>tools[(i+offset)%tools.length]);
+  const build=evolved=>{
+    const h=newHero(),d=createDeck(h,new URLSearchParams('give=coffee:4,toner:4'),null,
+      six.map(key=>({key,evolved})));
+    for(const key of tools){
+      assert.equal(key==='coffee'?!h.skipCoffee:!!h[key],six.includes(key),key);
+      assert.equal(!!d.evolved(key),six.includes(key)&&evolved,key);
+    }
+    return d.loadout().levels;
+  };
+  assert.deepEqual(build(true),build(false));
+}

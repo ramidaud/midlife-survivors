@@ -1,3 +1,14 @@
+// Show an actual next rank, priced from the same wallet as the shop.
+function shopOffer(button,m){
+  const choices=META_SHOP.filter(i=>!shopItemLocked(i,m)&&(m.ranks[i.id]||0)<i.maxRank);
+  const item=choices.find(i=>shopPrice(i,m)<=m.coins)||choices.sort((a,b)=>shopPrice(a,m)-shopPrice(b,m))[0];
+  const cost=item&&shopPrice(item,m),ready=!!item&&cost<=m.coins;
+  button.dataset.ready=ready;
+  button.dataset.offer=item?.id||'';
+  button.querySelector('small').textContent=!item?'All available ranks owned':
+    button.id==='report-shop'?m.coins+'k saved · '+item.name+' · '+cost+'k · '+item.desc:
+    ready?'Upgrade now · '+cost+'k':'From '+cost+'k · Earn on shifts';
+}
 // Step 7. The office owns simulation. This layer owns navigation and presentation.
 function shiftPreferences(params,meta) {
   const prefs={sound:true,combat:true,haptics:true,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -151,12 +162,30 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     if(overlap>0)sheet.scrollTop+=Math.max(0,Math.min(overlap,bounds.top-sheet.getBoundingClientRect().top-12));
   },true);
   let finalTraining;
-  const training=()=>room.personality&&shiftMastery(run,room.personality.save(),hero,career.meta.mastery);
-  function showTraining(rows){
+  const training=()=>room.personality&&shiftMastery(run,room.personality.save(),hero,career.meta.mastery,career.meta.stamps);
+  let viewedTraining;
+  function showTraining(rows,collection=false){
+    viewedTraining=rows;
+    const toggle=$('#stamp-file'),stamps=career.meta.stamps||{};
+    toggle.setAttribute('aria-pressed',collection);
+    toggle.textContent=collection?'Back to equipped weapons':'Stamp collection · '+Object.keys(stamps).length+'/15';
+    $('#master-title').textContent=collection?'Stamp collection':'Weapon mastery';
+    const names=Object.fromEntries(weapons.map(([k,n])=>[k,n]));
+    if(collection){
+      $('#master-note').textContent=saves.enabled?'Complete each assignment in one shift. Clock out to file it.':'Practice only. Stamps are filed in career shifts.';
+      $('#master-list').innerHTML=Object.entries(OFFICE_STAMPS).map(([key,[name,,goal,task]])=>{
+        const done=stamps[key]||rows[key]?.earned;
+        return '<li><b>'+names[key]+'</b><strong>'+(stamps[key]?'Filed':done?'Complete':'Open')+'</strong>'+
+          '<div class="assignment" data-earned="'+!!done+'"><b>'+name+'</b> '+goal+' '+task+'</div></li>';
+      }).join('');
+      $('#master-list').scrollTop=0;
+      return;
+    }
     $('#master-note').textContent=saves.enabled?'This shift’s stats and career goals. Earn permanent trim on each weapon.':'Practice only. Unlocks are saved in career shifts.';
+    $('#master-note').textContent+=' Earn each stamp in one shift.';
     const peeled=room.incidents?.diverted;
     if(peeled)$('#master-note').textContent+=' The cooler drew '+peeled+(peeled===1?' Bill':' Bills')+' out of formation.';
-    $('#master-list').innerHTML=masteryRows(rows,Object.fromEntries(weapons.map(([k,n])=>[k,n])));
+    $('#master-list').innerHTML=masteryRows(rows,names);
     $('#master-list').scrollTop=0;
   }
   function slots(){
@@ -167,7 +196,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       if(listen&&evo)return '<button class="slot evolved" data-weapon="'+k+'" aria-label="Preview '+evo+'" title="Preview '+evo+'">'+icon(path)+'<small>★</small></button>';
       return '<span class="slot'+(evo?' evolved':peak?' peak':'')+'" data-weapon="'+k+'" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+(evo?'★':lv)+'</small></span>';
     }
-    const owned=weapons.filter(([k])=>k==='coffee'||hero[k]);
+    const owned=weapons.filter(([k])=>k==='coffee'?!hero.skipCoffee:hero[k]);
     const active=owned.map(args=>slot(...args)).join('');
     const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');
     const kitNames=owned.map(([k,name])=>deck?.evolved(k)||name).join(' · ');
@@ -234,23 +263,28 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     help:['How to play','Drag low on the screen, hold the mouse to follow the ring, or move with WASD, arrow keys or a controller stick. Coffee fires by itself. Step on a lit pedal to fire a machine. Let the lights refill, then step back on. Bump a copier to overload it. Pair two matching evolutions to fire a bonus attack. Pause for recipes.\n\nPause with Space, Esc, P or Start. Look around with IJKL or the right stick. Zoom with C, the wheel or Y. Find the lobby map, then tap the minimap or use M or View. Tap a destination to trace a route through open doors. Menus: arrows or d-pad, then Enter or A. Back: Esc or B.\n\nCollect gems to level up. Choose a perk, then confirm. Two upgrades and a matching passive unlock an evolution card. Pause to see your recipes. SKIP heals 2 HP. Survive to age {age}.']
   };
   // The practice shop is a separate quote sheet. No career writes or buffs.
-  let trial,quote;
+  let trial,quote,featured;
   function shop(focus,message){
-    const m=trial||career.latest(),list=$('#benefits');
-    $('#shop-type').textContent=trial?'Practice · No saves':'Employee benefits';
+    const m=trial||career.latest(),list=$('#benefits'),unavailable=!trial&&!career.canTransfer;
+    if(unavailable)message='Purchases paused. Check device storage. No coins spent.';
+    $('#shop-type').textContent=trial?'Practice · No saves':'Permanent stat upgrades';
     $('#shop .balance').textContent=formatter.format(m.coins)+'k';
-    $('#shop .shop-help').textContent=message||(trial?'Try a purchase with practice coins.':'Permanent benefits for future shifts. Select a rank to review.');
+    $('#shop .shop-help').textContent=message||(trial?'Practice coins only. Career purchases improve every new shift.':'Keep every rank. Bonuses start on your next new shift. Tap to review.');
     list.innerHTML=META_SHOP.map(item=>{
       const rank=m.ranks[item.id]||0,locked=shopItemLocked(item,m),maxed=rank>=item.maxRank;
-      const cost=shopPrice(item,m),disabled=locked||maxed||cost>m.coins;
+      const cost=shopPrice(item,m),disabled=unavailable||locked||maxed||cost>m.coins;
       const pips=Array.from({length:item.maxRank},(_,i)=>'<i class="'+(i<rank?'on':'')+'"></i>').join('');
       const ready=quote===item.id&&!disabled;
       return `<button class="row" data-shop="${item.id}" data-price="${cost}" aria-disabled="${disabled}" aria-pressed="${ready}">
         <span class="row-text"><b>${item.name}</b>
           <span class="pips" role="img" aria-label="Level ${rank} of ${item.maxRank}">${pips}</span>
           <small>${locked?item.lockedDesc:item.desc}</small></span>
-        <span class="price">${locked?'Locked':maxed?'Max':cost+'k<br>'+(ready?'Buy':disabled?'Need '+(cost-m.coins)+'k':'Review')}</span></button>`;
+        <span class="price">${locked?'Locked':maxed?'Max':cost+'k<br>'+(ready?'Buy':unavailable?'Paused':disabled?'Need '+(cost-m.coins)+'k':'Review')}</span></button>`;
     }).join('');
+    if(featured){
+      const row=list.querySelector('[data-shop="'+featured+'"]');
+      if(row)list.prepend(row);
+    }
     if(focus)list.querySelector('[data-shop="'+focus+'"]').focus({preventScroll:true});
     else list.scrollTop=0;
   }
@@ -266,8 +300,16 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     }
     quote=null;
     if(trial){trial.coins-=cost;trial.ranks[item.id]=rank+1;}
-    else if(!career.buy(item,cost))return shop(item.id,'Purchase canceled. Review the updated price.');
-    else title.menu.refresh();
+    else if(!career.buy(item,cost))return shop(item.id,career.canTransfer?
+      'Purchase canceled. Review the updated price.':'Could not save. No coins spent. Check device storage.');
+    else {
+      title.menu.refresh();
+      if(parent==='results'){
+        const m=career.latest();
+        $('#balance').textContent=formatter.format(m.coins)+'k';
+        shopOffer($('#report-shop'),m);
+      }
+    }
     effects.menuCue('buy');
     shop(item.id,item.name+' · Rank '+(rank+1)+(trial?' tried.':' purchased.'));
   }
@@ -421,11 +463,22 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
   const rival=room.rival;
   const seconds=ms=>(ms/1000).toFixed(2)+'s';
   const practice=head=>'?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&kit=afterdark&set=auto&wing='+head.id+'&noir='+(prefs.noir?1:0)+'&v='+GAME_VERSION.build;
+  function syncCard(){
+    const box=$('#sync-card'),sync=title.menu.backup?.status();
+    box.hidden=!saves.enabled||!$('#save-error').hidden;
+    if(box.hidden)return;
+    const text=career.canTransfer&&sync?sync.text:'Backup unavailable';
+    $('#sync-card span').textContent='Checkpoint · '+time(Math.floor(run.seconds))+' on device. '+text;
+    $('#sync-now').hidden=!career.canTransfer||!sync?.retry;
+    $('#sync-now').textContent=text==='Save pending'?'Sync now':'Retry sync';
+  }
+  document.addEventListener('office-sync',()=>{if(state==='pause')syncCard();});
   function pause(){
     if(state!=='run'||preview)return;
     bookLabel($('#open-book'));
     $('#pause h2').textContent='Shift paused';
     $('#pause-map').hidden=!extras.hasMap;
+    $('#pause-lab').hidden=!labEnabled;
     $('#trial-shop').hidden=!soundcheck||!!rival;
     $('#ranks').hidden=!hero.benefits;
     $('#ranks').textContent=benefitList(career.latest());
@@ -440,6 +493,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     $('#p-age').textContent=Math.floor(run.age);
     $('#p-paid').textContent=run.paid;$('#p-level').textContent=hero.level;
     $('#save-error').hidden=!saves.enabled||saves.write();
+    syncCard();
     show('pause');
   }
   function begin(saved=null,rematch=false){
@@ -472,6 +526,9 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     if(to==='back') to=state==='pause'?'run':parent;
     if(to==='pause')return state==='run'?pause():show('pause');
     if(to==='run')return state==='title'?begin():show('run');
+    if(to==='title'&&state==='results'&&reverse&&soundcheck){
+      location.href='?nostats=1&intro=0&v='+GAME_VERSION.build;return;
+    }
     if(to==='title'&&state==='results') {
       promoting=false;
       retry();old={};hint.hidden=true;
@@ -482,7 +539,8 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     if(to==='notebook'){parent=state;notebook();}
     if(to==='shop'){
       parent=state;quote=null;
-      trial=soundcheck&&state==='pause'?{coins:100,ranks:{}}:null;
+      trial=!saves.enabled?{coins:100,ranks:{}}:null;
+      featured=!trial&&$('#career-shop').dataset.offer;
       shop();
     }
     if(to==='settings'||info[to]||to==='scores'){
@@ -629,6 +687,8 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     button.hidden=!finalTraining;
     const earned=finalTraining&&Object.entries(finalTraining).filter(([k,r])=>masteryRank(k,r.total)>r.old).length;
     button.textContent='Weapon mastery'+(earned?' · '+earned+(saves.enabled?' new':' preview'):'');
+    const stamps=finalTraining&&Object.values(finalTraining).filter(r=>r.earned&&!r.filed).length;
+    if(stamps)button.textContent+=' · '+stamps+(stamps===1?' stamp':' stamps');
     saves.clear();
     $('#feedback-text').value='';
     $('#results .stub').scrollTop=0;
@@ -696,6 +756,13 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     $('#earnings').innerHTML=rows.filter(([,n],i)=>i<2||n).map(([label,n])=>
       `<div class="stub-row"><span>${label}</span><b>+${n}k</b></div>`).join('');
     $('#balance').textContent=formatter.format(m.coins)+'k';
+    const counter=$('#report-shop');
+    counter.hidden=!!rival||!saves.enabled&&!soundcheck;
+    if(saves.enabled)shopOffer(counter,m);
+    else if(soundcheck){
+      counter.querySelector('b').textContent='Try the 401(k) shop';
+      counter.querySelector('small').textContent='Practice here. Career upgrades boost every new shift.';
+    }
     title.menu.refresh(); // Step 9: title counters come from the career file
     if(rival)matchResults(rival.finish(false,run));
     const mode=rival?rival.head.dept+' rivalry':room.rush?'Boss Rush':soundcheck?'Rehearsal':'Office';
@@ -831,13 +898,15 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
         $('#contractpick [data-risk="-1"]').hidden=true;
         tour.replaceChildren();
       }
-      if(room.afterdark&&!room.rush)
+      if(room.practiceKit&&!room.rush)$('#brief').textContent=h.tip+' '+room.practiceKit.filter(p=>p.evolved).length+' of 6 evolved. Finish before time runs out.';
+      else if(room.afterdark&&!room.rush)
         $('#brief').textContent=h.tip+' Move to the mint ring. Reply All ignites toner and charges coolers. Finish before time runs out.';
       const link=document.createElement('a');
       link.href=url+(room.rush?'':'&rush=1');
       link.textContent=room.rush?'Single fights':'Boss rush';
       tour.append(link);
     }
+    $('#brief-lab').hidden=!labEnabled;
     $('#rival-start').hidden=!room.personality?.demo||room.rush||!!rival;
     if(rival){
       $('#contractpick .kicker').textContent='OFFICE RIVALRIES  /  '+h.dept;
@@ -856,6 +925,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       }
     }
     show('contractpick');
+    if(labEnabled&&params.get('bench')==='1'){params.delete('bench');openLab();}
   }
   function department(){
     const path=room.paths,promoted=path.current;
@@ -908,10 +978,76 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       status.textContent='Your note is selected. Copy it and paste into a message.';
     }
   }
+  const labEnabled=!!(room.afterdark&&!rival&&soundcheck&&!saves.enabled);
+  let draft;
+  function openLab(){
+    parent=state;
+    draft=new Map(weapons.filter(([k])=>k==='coffee'?!hero.skipCoffee:hero[k])
+      .map(([k])=>[k,!!deck.evolved(k)]));
+    $('#lab-list').innerHTML=weapons.slice().sort(([a],[b])=>Number(draft.has(b))-Number(draft.has(a))).map(([k,label,path])=>
+      '<div class="lab-tool"><button data-tool="'+k+'">'+icon(path)+'<span>'+label+'</span></button>'+
+      '<button data-mode="base" aria-label="'+label+' base">Base</button>'+
+      '<button data-mode="evo" aria-label="'+label+' evolved">Evolved</button></div>').join('');
+    $('#lab-help').textContent='Pick six. Tap Base or Evolved to hear each hit.';
+    $('#lab-list').scrollTop=0;
+    $('#apply-kit').textContent=parent==='pause'?(room.rush?'Restart rush':'Restart fight'):'Equip six';
+    updateLab();show('weapon-lab');
+  }
+  function updateLab(){
+    for(const row of all('.lab-tool')){
+      const [tool,base,evo]=row.children,key=tool.dataset.tool,on=draft.has(key);
+      tool.setAttribute('aria-pressed',on);
+      tool.disabled=!on&&draft.size===6;
+      base.disabled=evo.disabled=!on;
+      base.setAttribute('aria-pressed',on&&!draft.get(key));
+      evo.setAttribute('aria-pressed',on&&draft.get(key));
+      row.classList.toggle('equipped',on);
+    }
+    $('#apply-kit').disabled=draft.size!==6;
+    $('#lab-count').textContent=draft.size+'/6 · '+(draft.size===6?'Deselect a weapon to swap it.':'Choose '+(6-draft.size)+' more.');
+  }
+  function editLab(b){
+    if(b.id==='apply-kit'&&draft.size===6){
+      room.practiceKit=Array.from(draft,([key,evolved])=>({key,evolved}));
+      // Use the normal rematch reset. This clears live projectiles, collisions
+      // and timers without reloading WebGL, models, or the sound bank.
+      retry();old={};hint.hidden=true;promoting=false;
+      begin();
+      if(parent==='pause')room.living.start(practiceRisk);
+      else contract();
+      effects.menuCue('buy');
+      return;
+    }
+    if(b.dataset.go)return navigate('back');
+    if(b.dataset.tool){
+      const key=b.dataset.tool;
+      if(draft.has(key))draft.delete(key);
+      else if(draft.size<6)draft.set(key,true);
+      effects.menuCue('pin');
+    }else if(b.dataset.mode){
+      const key=b.parentElement.firstElementChild.dataset.tool,evolved=b.dataset.mode==='evo';
+      draft.set(key,evolved);
+      const label=weapons.find(([k])=>k===key)[1];
+      $('#lab-help').textContent=(evolved?SHIFT_TOOLS[key][0]:label)+' · '+(!prefs.combat||!prefs.sound?'Enable combat audio in Settings':'Hit preview');
+      if(evolved)effects.combat?.weapon(key,0,true);
+      else effects.combat?.impact(key);
+    }else if(b.id==='base-kit'||b.id==='evo-kit'){
+      for(const k of draft.keys())draft.set(k,b.id==='evo-kit');
+      $('#lab-help').textContent=b.id==='evo-kit'?'Evolved · Mutations on':'Base · Same ranks and passives';
+      effects.menuCue('pin');
+    }
+    updateLab();
+  }
   function tap(e){
     const b=e.target.closest('button');
     if(!b||b.disabled||!$('#curtain').hidden)return;
     if(state==='gift')return;
+    if(b.id==='stamp-file')return showTraining(viewedTraining,b.getAttribute('aria-pressed')!=='true');
+    if(b.id==='launch-lab'){
+      location.href=practice(OFFICE_HEADS[2])+'&bench=1';return;
+    }
+    if(labEnabled&&(b.id==='brief-lab'||b.id==='pause-lab'))return openLab();
+    if(state==='weapon-lab')return editLab(b);
     if(state==='feedback'){
       if(b.id==='feedback-back')return closeFeedback();
       return sendNote(b.id==='share-note-button');
@@ -980,6 +1116,9 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       return;
     }
     if(b.id==='share-run')return shareRun();
+    if(b.id==='sync-now'&&state==='pause'){
+      title.menu.backup.retry().finally(syncCard);return;
+    }
     if(b.id==='save-quit'){
       if(!saves.quit()){$('#save-error').hidden=false;return;}
       window.PLAY_PERF_END?.('saved');
@@ -1036,9 +1175,11 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
   screen.addEventListener('click',tap);
   function suspend(){
     if(state==='run')pause();else saves.write();
+    if(saves.enabled&&document.hidden)title.menu.backup?.flush();
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
   addEventListener('pagehide',suspend);
+  document.addEventListener('freeze',suspend);
   addEventListener('pointerdown',()=>screen.classList.remove('nav'));
   // Mouse wheel: scroll in for Close, out for Wide (during a shift).
   addEventListener('wheel',e=>{
@@ -1067,7 +1208,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     if(state==='floorplan')return map();
     if(state==='run')pause();
     else if(state==='cartshop')closeCart();
-    else if(['info','settings','pause','shop','notebook','mastery'].includes(state))navigate('back');
+    else if(['info','settings','pause','shop','notebook','mastery','weapon-lab'].includes(state))navigate('back');
   }
   addEventListener('keydown',e=>{
     if(!state||preview||!$('#curtain').hidden)return;

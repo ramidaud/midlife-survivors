@@ -99,3 +99,14 @@ assert.equal(masteryRank('cooler',row.cooler.total),1);
 assert.equal(masteryRank('chair',row.chair.total),2);
 assert.equal(masteryRank('toner',row.toner.total),3);
 assert.equal(Object.keys(OFFICE_TASKS).length,15);
+
+assert.deepEqual(Object.keys(OFFICE_STAMPS).sort(),Object.keys(OFFICE_TASKS).sort());
+const stampTest=make(true);
+stampTest.paid({born:2,luredBy:{},lureBorn:1},'chair');
+assert.equal(stampTest.save().meeting,0,'a recycled Bill has a new identity');
+stampTest.paid({born:2,luredBy:{},lureBorn:2},'chair');
+assert.equal(stampTest.save().completed.chair,true);
+stampTest.reset(JSON.parse(JSON.stringify(stampTest.save())));
+const meeting=shiftMastery({breakdown:()=>[]},stampTest.save(),{chair:true,skipCoffee:true},{});
+assert.equal(meeting.chair.earned,true);
+assert.equal(meeting.coffee,undefined);

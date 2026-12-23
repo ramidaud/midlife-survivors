@@ -33,7 +33,7 @@ function device(coins){
     await c.review({isConnected:true},db,{id:user},()=>{},(label,act)=>{controls[label]=act;return {};},()=>{});
     return controls;
   }
-  return {store,get,put,review,dirty:mock.window.officeDirty,flush:c.flush};
+  return {store,get,put,review,dirty:mock.window.officeDirty,flush:c.flush,status:c.status,retry:c.retry};
 }
 (async()=>{
   const mac=device(42),phone=device(5);
@@ -41,6 +41,18 @@ function device(coins){
   mac.dirty();await mac.flush();assert.equal(requests,0);
   await (await mac.review())['Turn on backup']();
   assert.equal(remote.revision,1);
+  assert.equal(mac.status().linked,true);
+  assert.equal(mac.status().retry,false);
+  const auth=db.auth.getSession;
+  db.auth.getSession=async()=>{throw Error('offline');};
+  mac.dirty();
+  await mac.flush();
+  assert.equal(mac.status().retry,true);
+  assert.equal(remote.revision,1);
+  db.auth.getSession=auth;
+  await mac.retry();
+  assert.equal(mac.status().retry,false);
+  assert.equal(remote.revision,2);
   assert.equal(remote.snapshot.career.settings3d,undefined);
   const download=(await phone.review())['Continue from cloud'];
   await download();assert.equal(phone.get(meta).coins,5);
@@ -48,10 +60,13 @@ function device(coins){
   assert.equal(phone.get(meta).settings3d.coins,5);
   assert.equal(phone.get(shift).hero.level,7);
   assert.equal(phone.get('ms3d.fusion.v1.roast'),1);
-  mac.store.delete(shift);mac.dirty();await mac.flush();assert.equal(remote.revision,2);
+  mac.store.delete(shift);mac.dirty();await mac.flush();assert.equal(remote.revision,3);
   phone.dirty();await phone.flush();assert.equal(phone.get(link).dirty,true);
   assert.equal(remote.snapshot.run,null);
-  user='two';mac.dirty();await mac.flush();assert.equal(remote.revision,2);
+  assert.equal(phone.status().retry,false);
+  await phone.retry();assert.equal(remote.revision,3);
+  user='two';mac.dirty();await mac.flush();assert.equal(remote.revision,3);
+  assert.equal(mac.status().retry,false);
   assert.equal(mac.get(link).dirty,true);
   console.log('Cloud opt-in, restore, conflict, account isolation and device preferences passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

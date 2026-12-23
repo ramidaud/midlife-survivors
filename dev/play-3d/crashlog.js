@@ -198,5 +198,5 @@
   if (crashed) visit.events.push('0s the visit before this one ended unexpectedly');
   save();
 
-  window.FLIGHT = { report, note, interruptedPlay: crashed && last.now?.quality==='phone' && last.now.shiftSecs>=5, sample: () => { sample(); return visit.now; }, crashed };
+  window.FLIGHT = { report, note, get latest(){return visit.now;}, interruptedPlay: crashed && last.now?.quality==='phone' && last.now.shiftSecs>=5, sample: () => { sample(); return visit.now; }, crashed };
 })();

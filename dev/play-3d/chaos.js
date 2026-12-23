@@ -69,7 +69,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
     const rows=recipes().filter(r=>r.keys.includes(key));
     for(const row of rows.sort((a,b)=>Number(b.known)-Number(a.known))){
       const other=row.keys.find(k=>k!==key);
-      if(other==='coffee'||hero[other])return {...row,other};
+      if(other==='coffee'?!hero.skipCoffee:hero[other])return {...row,other};
     }
   }
   // One service fitting per aisle. Reserve each department machine first.

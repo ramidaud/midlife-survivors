@@ -983,3 +983,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 - [x] Track 15 weapon challenges and unlock permanent copper, silver and gold trim in career play.
 - [x] Give each department a final burst of debris, a camera response and a last pass through its Office Band riff.
 - [ ] Check a real Mac to iPhone Google account handoff, app switching and a long Safari run after release.
+
+## Dec 22, 2026 · Weapon Lab · 2.55.80 build 498 (Codex)
+
+- [x] Give the permanent stat shop a place beside Punch In and a specific offer on the career report.
+- [x] Let players assemble six weapons in practice, hear impacts and restart with different evolutions.
+- [x] Award 15 one-shift stamps alongside lifetime mastery.
+- [x] Show checkpoint and sync status in Pause, retry network failures and reduce phone effects under pressure.
+- [ ] Repeat a Google handoff, lock and unlock, and a long Department Rush on physical iPhone Safari.

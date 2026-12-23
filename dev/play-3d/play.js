@@ -590,7 +590,7 @@ function officeLoadError(what){
     run.setEndAge(retirementAge(m));
     hero.speed=player.speed;hero.damage=coffee.damage;hero.interval=coffee.every;
     hero.unhit=hero.showGap=0;hero.kills.length=0;hero.showOff=false;
-    deck=createDeck(hero,params,m);
+    deck=createDeck(hero,params,m,room.practiceKit);
     if(!saved)style.fresh(deck);
     if(soundcheck){
       // Promotions are earned one rank at a time. Five evolutions stand in
@@ -1250,6 +1250,9 @@ function officeLoadError(what){
   function refocus(){
     last=since=performance.now();frames=work=dropFrom=dropFrames=0;
     keys.clear();release();
+    if(document.hidden&&room.phone&&effects.ac?.state==='running'){
+      effects.ac.suspend().catch(()=>{});
+    }
     if(!document.hidden&&!lost){
       resize();ui.invalidate();
       if(effects.ac&&!effects.muted)wakeAudio();
@@ -1257,10 +1260,14 @@ function officeLoadError(what){
   }
   document.addEventListener('visibilitychange',refocus);
   addEventListener('pageshow',e=>{if(e.persisted)refocus();});
+  document.addEventListener('resume',refocus);
   // Auto drop (Dec 15, Rami's OK): if High stays under 45 fps for 10 s of play, switch to Phone once.
   // Older iPhones can't draw High Bills past ~30 on screen. A forced ?q= or a test run keeps its quality.
   const canDrop=!params.has('q') && !test && !preview && params.get('diag')!=='1';
   const budget=officeDetailBudget(room);
+  // Read the existing five-second flight recorder. This is a resource
+  // estimate, not an OS memory limit. Never add a per-frame allocation.
+  let lastReading,heavyReadings=0;
   let lateFrames=0,lastSample=0,dropFrom=0,dropFrames=0,dropped=false;
   function autoDrop(now) {
     const phone=quality==='phone';
@@ -1272,8 +1279,18 @@ function officeLoadError(what){
     lastSample=now;dropFrames++;
     if(now-dropFrom<1000)return;
     const busy=!!(room.closeBills>=4||room.living?.fight||bosses.active||room.director?.alert||run.swarmActive);
-    const change=budget.sample(dropFrames*1000/(now-dropFrom),lateFrames,phone,busy,contextLosses);
+    const reading=window.FLIGHT?.latest;
+    if(phone&&reading&&reading!==lastReading){
+      lastReading=reading;
+      const mb=reading.meshMB+reading.textureMB+reading.targetMB+reading.soundMB;
+      heavyReadings=mb>=165?heavyReadings+1:0;
+    }
+    let change=budget.sample(dropFrames*1000/(now-dropFrom),lateFrames,phone,busy,contextLosses);
     dropFrom=now;dropFrames=lateFrames=0;
+    if(phone&&heavyReadings>=2){
+      room.particleTier=2;
+      change=room.lightPhone?null:'reduce';
+    }
     if(!change||dropped&&change==='phone')return;
     if(change!=='phone'){
       lightPhone=D.lightPhone=room.lightPhone=change==='reduce';
@@ -1297,6 +1314,11 @@ function officeLoadError(what){
     if (playing && !document.hidden) {
       const t0=performance.now();
       const dt=Math.min(timing.maxStep,ms/1000);
+      // Safari can stall without sending visibilitychange. Do not run
+      // down a boss clock or apply held movement over that missing time.
+      if(room.phone&&ui.running&&ms>2000&&!test&&!preview&&!params.has('diag')){
+        keys.clear();release();ui.suspend();
+      }
       ui.poll();
       const active=ui.running;
       if(active)tickCoworkers?.(dt,hero);
