@@ -1,12 +1,13 @@
 // Furniture pays once per location per shift. Keep rewards separate from
 // ordinary coins and XP so a checkpoint never rolls the same drawer twice.
 function createOfficeFallout({room,hero,run,prefs,power}){
+  let curtain=null;
   const paid=new Set(),drops=[],kick={x:0,z:0};
   let world,time,files,count,cabinet,thump,finish;
   const distance=(p,q=hero)=>Math.hypot(p.x-q.x,p.z-q.z);
   const visible=(p,q=hero)=>world.visible(p.x,p.z,q.x,q.z);
   function reset(s){
-    time=0;files=s?.files||0;count=s?.count||0;
+    curtain=null;time=0;files=s?.files||0;count=s?.count||0;
     paid.clear();for(const id of s?.paid||[])paid.add(id);
     drops.length=0;for(const p of s?.drops||[])drops.push({...p});
     clearFloor();
@@ -92,6 +93,11 @@ function createOfficeFallout({room,hero,run,prefs,power}){
     if(cabinet&&cabinet.broken==null)open(cabinet);
     room.personality.notice('Power failure','Lure enemies through charged water.','pa',2,2);
   }
+  function bow(b,index){
+    finish=time;
+    curtain={x:b.x,z:b.z,index,at:time,burst:false};
+    if(!prefs.motion)power.pulse(b.x,b.z,1.9,.35,['blue','teal','orange','orange'][index],.83);
+  }
   function impact(b){
     const boss=b.isBoss||b.lead==='department';
     if(boss)finish=time;
@@ -101,6 +107,20 @@ function createOfficeFallout({room,hero,run,prefs,power}){
   }
   function tick(dt){
     time+=dt;
+    if(curtain){
+      const c=curtain,age=time-c.at;
+      if(age>=.26&&!c.burst){
+        c.burst=true;
+        // The second impact uses the regular furniture gates, including
+        // the greater resistance of desks. Keep live combat out of replays.
+        if(!room.rival){
+          room.furniture?.contact?.(['replyAll','thermo','chair','coffee'][c.index],c.x,c.z,2.65);
+          room.combos?.paper?.(c.x,c.z);
+        }
+        if(!prefs.motion)power.pulse(c.x,c.z,3.8,.46,'teal',.65);
+      }
+      if(age>=1.4)curtain=null;
+    }
     const f=room.living.fight;
     if(f&&!run.hold&&!run.doors.speaking){
       if(!f.drawer&&room.personality.demo)setup(f);
@@ -118,8 +138,8 @@ function createOfficeFallout({room,hero,run,prefs,power}){
       p.x+=(hero.x-p.x)*step;p.z+=(hero.z-p.z)*step;
     }
   }
-  return {reset,save,contact,salvage,tick,impact,kick,drops,connect(w){world=w;},
-    travel(){for(const p of drops)collect(p);drops.length=0;clearFloor();},
+  return {bow,get curtain(){return curtain;},reset,save,contact,salvage,tick,impact,kick,drops,connect(w){world=w;},
+    travel(){curtain=null;for(const p of drops)collect(p);drops.length=0;clearFloor();},
     get cabinet(){return cabinet;},get time(){return time;},
     get count(){return count;},get files(){return files;},get finale(){return time-finish<.86;}};
 }

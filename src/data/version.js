@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.78",
-  displayVersion: "V. 2.55.78",
+  version: "2.55.79",
+  displayVersion: "V. 2.55.79",
   lastUpdated: "Dec 22, 2026",
   codename: "Version Two",
-  build: 496,
+  build: 497,
   changelog: [
+    {
+      ver: "V. 2.55.79", date: "Dec 22, 2026", title: "Office Legends", where: "3D office",
+      teaser: "Break up a flank, earn gold on your favorite tool and hear the band play each boss out.",
+      highlights: ["Turn on 3D cloud backup in Employee File to continue a shift on another device.", "Earn mastery trim for all 15 weapons. Practice runs preview each goal.", "Lure a pair of flanking Bills away with the cooler.", "Each department ends with a different burst and a final Office Band riff."]
+    },
     {
       ver: "V. 2.55.78", date: "Dec 22, 2026", title: "Fusion Files", where: "3D office",
       teaser: "File seven weapon recipes and hear the Office Band answer a crowd clear.",

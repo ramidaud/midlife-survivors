@@ -1282,3 +1282,7 @@ Owning a combination and seeing it work are separate events. Both evolutions can
 ## Dec 22, 2026 · 2D career import · build 496 (Codex)
 
 Importing a file twice should give the same result as importing it once. This property is called idempotence. Keeping the highest balance already imported also stops an old snapshot from refilling a wallet after a purchase.
+
+## Dec 22, 2026 · Office Legends · 2.55.79 build 497 (Codex)
+
+A revision number tells us which cloud save a device started from. If the phone saves first, the Mac still has the old number. The server rejects the stale write so the player can choose a file without losing either copy.

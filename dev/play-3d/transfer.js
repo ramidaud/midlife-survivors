@@ -23,9 +23,12 @@ window.officeTransfer=(()=>{
     })().catch(e=>{clientPromise=null;throw e;});
     return clientPromise;
   }
-  function open(body,career,refresh){
+  const backup=window.officeCloud?.(client);
+  function open(body,career,refresh,sync=false){
     if(!career?.canTransfer)return;
-    const local=career.local2d();
+    if(code)try{sync=sessionStorage.getItem('ms3d-target')==='cloud';sessionStorage.removeItem('ms3d-target');}catch{}
+    if(sync)document.querySelector('#sheet-h').textContent='3D cloud save';
+    const local=!sync&&career.local2d();
     let returningPlayer=false;
     try{returningPlayer=!!localStorage.getItem('ms-auth');}catch{}
     const add=(tag,text,style='')=>{
@@ -40,6 +43,7 @@ window.officeTransfer=(()=>{
         try{await act();}catch(e){failed(e);}
         finally{el.disabled=false;}
       };
+      return el;
     }
     function status(text){
       body.replaceChildren();
@@ -72,7 +76,7 @@ window.officeTransfer=(()=>{
         const row=table.insertRow();
         for(const value of last?[label,get,last]:[label,get(before),get(after)])row.insertCell().textContent=value;
       }
-      add('p','Keep higher records and unlocks. Balances never add together. Both saved shifts stay separate. Future 3D progress stays in this browser.');
+      add('p','Keep higher records and unlocks. Balances never add together. Both saved shifts stay separate. Turn on 3D backup separately in File.');
       button('Import to 3D',async()=>{
         if(user){
           const {data}=await (await client()).auth.getSession();
@@ -107,6 +111,7 @@ window.officeTransfer=(()=>{
           return home('Sign in again in the same browser.');
         }
         if(!ACCOUNT.providers.google)throw Error('disabled');
+        sessionStorage.setItem('ms3d-target',sync?'cloud':'import');
         sessionStorage.setItem('ms3d-google-return',String(Date.now()+600000));
         const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}});
         if(error){sessionStorage.removeItem('ms3d-google-return');throw error;}
@@ -115,18 +120,22 @@ window.officeTransfer=(()=>{
       const result=await db.auth.getUser();
       if(result.error||!result.data.user)throw Error('session');
       const user=result.data.user;
+      if(!body.isConnected)return;
+      if(sync)return backup.review(body,db,user,add,button,status);
       const file=await db.from(ACCOUNT.table).select('meta').eq('user_id',user.id).maybeSingle();
       if(file.error)throw file.error;
       if(body.isConnected)preview(file.data?.meta?.save,user);
     }
     function home(msg){
-      status(msg||'Bring your 2D achievements, shop upgrades, 401(k) and best records into this browser.');
+      status(msg||(sync?'Take your career, weapon mastery and active shift to another device.':'Bring your 2D achievements, shop upgrades, 401(k) and best records into this browser.'));
       button(returningPlayer?'Review Google save':'Continue with Google',()=>cloud(),'primary');
       if(local)button('Review this device’s 2D file',()=>preview(local));
+      if(sync)return add('p','Your original 2D cloud file stays separate.','foot');
       add('p','Use the same Google account as the original game. You can review the changes before importing. Your 2D save stays intact.','foot');
     }
     if(code)cloud(true).catch(failed);
+    else if(sync&&returningPlayer)cloud().catch(failed);
     else home();
   }
-  return ()=>({open});
+  return ()=>({open,backup});
 })();

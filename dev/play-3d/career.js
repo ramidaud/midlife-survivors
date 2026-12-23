@@ -75,7 +75,7 @@ function openCareer(params) {
     });
   }
   function persist(){
-    if(!memory)try{localStorage.setItem(key,JSON.stringify(current));}catch{memory=true;}
+    if(!memory)try{localStorage.setItem(key,JSON.stringify(current));globalThis.officeDirty?.();}catch{memory=true;}
     pending.splits=pending.plants=0;
     pending.evos={};
     return current;
@@ -109,7 +109,8 @@ function openCareer(params) {
     if(memory||!enabled||!data||typeof data!=='object'||Array.isArray(data))return null;
     const m=normalize(read(key));
     if(memory)return null;
-    if(m.importOwner2d&&m.importOwner2d!==uid)throw Error('owner');
+    const linked=parse(read('ms3d.sync.1')).uid;
+    if((linked&&linked!==uid)||(m.importOwner2d&&m.importOwner2d!==uid))throw Error('owner');
     const valid=n=>Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER?n:0;
     const higher=(dst,src,field,cap=Number.MAX_SAFE_INTEGER)=>{
       const value=Math.min(cap,valid(src?.[field]));
@@ -150,7 +151,7 @@ function openCareer(params) {
     if(commit){
       // Write once, before swapping the in-memory file. No partial import
       // if storage is full or disabled on this device.
-      localStorage.setItem(key,JSON.stringify(m));
+      localStorage.setItem(key,JSON.stringify(m));globalThis.officeDirty?.(true);
       current=m;pending.splits=pending.plants=0;pending.evos={};
     }
     return m;
@@ -238,7 +239,7 @@ function openCareer(params) {
     latest,get meta(){return current;},
     get canTransfer(){return enabled&&!memory;},
     local2d(){
-      if(!enabled||memory||current.importOwner2d)return null;
+      if(!enabled||memory||current.importOwner2d||read('ms3d.sync.1'))return null;
       const raw=read(original);return raw&&!memory?parse(raw):null;
     },
     transfer,
@@ -263,7 +264,7 @@ function openCareer(params) {
       if(!(cost>=0)||m.coins<cost)return false;
       m.coins-=cost;persist();return true;
     },
-    finish(run,killer,controller=false,department=null){
+    finish(run,killer,controller=false,department=null,training=null){
       const m=latest();
       bankSteps(m);
       if(enabled){
@@ -281,6 +282,13 @@ function openCareer(params) {
       }
       run.ledger.newly=shift?.newly||[];
       shift=null;
+      if(enabled&&training){
+        m.mastery||={};
+        for(const [key,r] of Object.entries(training)){
+          const saved=m.mastery[key]||={};
+          for(const [stat,value] of Object.entries(r.fresh))saved[stat]=(saved[stat]||0)+value;
+        }
+      }
       m.coins+=run.ledger.total;
       m.bestScore=Math.max(m.bestScore,run.score);
       m.bestAge=Math.max(m.bestAge,run.age);

@@ -44,7 +44,7 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
   }
   function clear(){
     active=false;last='';
-    if(enabled)try{(storage||localStorage).removeItem(ACTIVE_SHIFT_KEY);}catch{}
+    if(enabled)try{(storage||localStorage).removeItem(ACTIVE_SHIFT_KEY);globalThis.officeDirty?.(true);}catch{}
   }
   function start(saved){
     if(!enabled)return;
@@ -78,7 +78,7 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
     try{
       const text=JSON.stringify(out);
       if(text!==last){
-        (storage||localStorage).setItem(ACTIVE_SHIFT_KEY,text);
+        (storage||localStorage).setItem(ACTIVE_SHIFT_KEY,text);globalThis.officeDirty?.();
         career.checkpoint(run.age);
       }
       last=text;due=run.seconds+3;
@@ -99,8 +99,8 @@ function createShiftSave({params,hero,run,career,loot,getDeck,storage}){
   }
   function quit(){
     if(!write())return false;
-    active=false;
+    active=false;globalThis.officeDirty?.(true);
     return true;
   }
-  return {enabled,read,start,frame,write,choice,clear,quit};
+  return {enabled,read,start,frame,write,choice,clear,quit,valid:s=>validShift(s)&&getDeck().validRanks(s.deck.ranks)};
 }

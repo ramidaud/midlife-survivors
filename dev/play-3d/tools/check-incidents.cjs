@@ -94,3 +94,14 @@ runner.x=2.25;room.chaos={clock:0,pools:[{x:1.51,z:.74,r:.5,hot:2}]};
 assert.ok(game.steer(runner,.02).dz<0,'approach through the dry aisle');
 step(.38);assert.ok(!game.steer(witness,.02));
 console.log('Gap reaction, protected actors and dry flanking path passed.');
+
+reset();
+const flankA=spawnBill(true,'bill',0,3),flankB=spawnBill(true,'bill',0,3);
+flankA.stride=flankB.stride=84;
+assert.ok(game.converge(flankA,flankB,0,0,0,1));
+assert.ok(game.steer(flankA,.02).dx<0&&game.steer(flankB,.02).dx>0);
+game.distract(flankA);game.distract(flankA);
+assert.equal(game.diverted,1);assert.equal(game.steer(flankA,.02),undefined);
+flankB.born++;
+assert.equal(game.steer(flankB,.02),undefined,'no flank on a recycled Bill');
+reset();assert.equal(game.flanks,0);

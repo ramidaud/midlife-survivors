@@ -3246,3 +3246,11 @@ Owning a combination and seeing it work are separate events. Both evolutions can
 | --- | --- | --- |
 | 77k | 3k | 77k |
 | Same 77k after spending 10k | 67k | 67k |
+
+## Dec 22, 2026 · Office Legends · 2.55.79 build 497 (Codex)
+
+| Device | What happens |
+| --- | --- |
+| Mac and iPhone | Both start at revision 4 |
+| iPhone | Saves revision 5 |
+| Mac | Its revision 4 upload stops for review |

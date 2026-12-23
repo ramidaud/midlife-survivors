@@ -58,7 +58,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
   function discover(id){
     if(known.has(id))return false;
     known.add(id);filed.add(id);
-    try{localStorage.setItem(prefix+id,'1');}catch{}
+    try{localStorage.setItem(prefix+id,'1');globalThis.officeDirty?.();}catch{}
     return true;
   }
   function recipes(){

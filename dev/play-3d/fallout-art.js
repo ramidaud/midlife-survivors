@@ -2,7 +2,31 @@
 // render targets or additional lights are allocated on phones.
 function createFalloutArt({trim,shade,room,put,book,chip,bright,ring,near,prefs}){
   const state=room.fallout,navy=0x25344b,paper=0xffefcc,gold=0xffbc49;
+  // Reuse a bounded number of existing workshop instances. Each burst
+  // has a launch, a ballistic arc and a soft landing at floor height.
+  function finale(c){
+    const n=room.particleTier===2?5:room.phone||room.particleTier?9:24;
+    const t=state.time-c.at;
+    for(let i=0;i<n;i++){
+      const u=(t-i%4*.071)/(.84+.093*(i%4));
+      if(u<0||u>=1)continue;
+      const a=2.4*i+c.index*.58,r=.33+u*(1.9+i%5*.49);
+      const s=Math.min(1,(1-u)*6),x=c.x+r*Math.cos(a),z=c.z+r*Math.sin(a);
+      const y=.12+(1-u)*(.6+(7+i%4)*u);
+      if(c.index===0){
+        put(chip,x,y,z,.09*s,.29*s,.09*s,i%3?0x58e8ff:paper,a,u*6,a+u*8);
+      }else if(c.index===1){
+        put(book,x,y+.23*Math.sin(10*u+i),z,.38*s,.024,.5*s,i%3?paper:0xf98376,u*5,a+u*3,a);
+      }else if(c.index===2){
+        put(trim.rim,x,y,z,.25*s,.06*s,.25*s,i%4?gold:0x65dbaa,u*11,a,u*4);
+      }else{
+        put(book,x,y,z,.27*s,.11*s,.31*s,i%2?0x863534:navy,u*8,a,a-u*6);
+        put(bright,x,y+.044,z,.18*s,.045,.09*s,gold,u*8,a,a-u*6);
+      }
+    }
+  }
   function draw(){
+    if(!prefs.motion&&state.curtain&&near(state.curtain))finale(state.curtain);
     const t=prefs.motion?0:state.time,p=state.cabinet;
     if(p&&near(p)){
       const {x,z}=p,broken=p.broken!=null;

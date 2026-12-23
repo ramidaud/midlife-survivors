@@ -1258,3 +1258,13 @@ Office Band shares the existing rhythm parts at 1, 4 and 8 combo points. A group
 ## Dec 22, 2026 · 2D career import · build 496 (Codex)
 
 Players can review their 2D career in File before importing. The higher records, permanent shop ranks, achievements and character unlocks carry forward. Balances are never summed. Previously imported 401(k) amounts cannot refill a spent balance. After a Google transfer, a second Google identity cannot merge into that career. 3D progress stays on this browser. No write to the 2D cloud row or either active shift.
+
+## Dec 22, 2026 · Office Legends · 2.55.79 build 497 (Codex)
+
+A pair of regular Bills can take opposite routes toward one point ahead of the player. The attack commits to a spot, so turning or distracting a runner with a cooler can separate them. The Accounting rehearsal uses the existing stamp runners. Rivalries keep the timed rules.
+
+Mastery counts damage, finishes, props and a weapon-specific goal. The first target earns copper trim. Three and eight times the target unlock silver and gold. Trim is cosmetic. A saved checkpoint carries progress, and ending a career shift banks it. Rehearsals preview rewards without banking.
+
+Department exits reuse the existing instrument parts and instanced office debris. IT sheds electric chips, HR flings forms, Accounting scatters coins and Executive breaks up into dark and gold pieces. The extra burst uses five pieces on the most constrained tier, nine on a phone and at most 24 on desktop. Reduced motion disables the extra camera push and flying debris.
+
+In File, 3D Cloud Save is opt-in per browser. A private revisioned snapshot holds the 3D career, mastery, fusion discoveries and active shift. Input, accessibility and display preferences stay local. Uploads coalesce on a 15-second timer with earlier attempts on quit and visibility changes. Continue from cloud requires confirmation and checks the revision again. A conflicting write leaves the device copy pending until the player reviews the files.

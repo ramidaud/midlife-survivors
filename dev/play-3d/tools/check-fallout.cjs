@@ -36,3 +36,13 @@ prefs.motion=false;game.impact({isBoss:true,x:1,z:0});game.tick(.04);
 assert.ok(game.kick.x<0);game.tick(1);assert.equal(game.kick.x,0);assert.ok(!game.finale);
 game.reset();assert.equal(game.files,0);assert.equal(game.count,0);
 console.log('Furniture payouts, cabinet hits, checkpoint, cap, motion and finale passed.');
+let contacts=0,pages=0;
+room.furniture={contact(){contacts++;}};room.combos={paper(){pages++;}};
+for(let i=0;i<4;i++){
+  game.bow({x:2,z:1},i);assert.equal(game.curtain.index,i);
+  game.tick(.15);assert.equal(contacts,i);
+  game.tick(.16);game.tick(.82);assert.equal(contacts,i+1);
+  game.tick(.5);assert.equal(game.curtain,null);
+}
+assert.equal(pages,4);
+room.rival={};game.bow({x:2,z:1},2);game.tick(.33);assert.equal(contacts,4);

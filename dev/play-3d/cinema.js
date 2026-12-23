@@ -210,11 +210,13 @@ function officeFraming(room,hero,prefs,run){
     const fit=Math.max(0,Math.min(1,1.85-d/Math.max(.1,span)));
     const slip=room.cinema?.rhythm.dodgeAge??1;
     const tuck=slip<.44?.115*Math.sin(Math.PI*slip/.44):0;
-    const push=((intro*.115+outro*.215)*fit+tuck)*(1-.78*shot.pressure);
+    const snap=outro&&ending?Math.max(0,1-age/.3):0;
+    const push=((intro*.115+outro*(ending?.31:.215)-snap*.09)*fit+tuck)*(1-.78*shot.pressure);
     const extra=(target?.045:.115)*shot.pressure;
     shot.zoom+=((push-extra)*limit-shot.zoom)*(1-Math.exp(-dt/.16));
-    const lead=outro*.31+intro*.155;
-    const w=limit*Math.min(lead,span*.14/Math.max(.01,d))*fit;
+    const lead=outro*(ending?.44:.31)+intro*.155;
+    const frame=outro&&ending?Math.min(.38,Math.max(0,d/span-.46)*.53):0;
+    const w=limit*(Math.min(lead,span*.14/Math.max(.01,d))*fit+frame*outro);
     shot.x+=(x*w-shot.x)*k;shot.z+=(z*w-shot.z)*k;
   }
   return {shot,step,end,reset};
