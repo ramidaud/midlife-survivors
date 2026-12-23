@@ -975,3 +975,11 @@ Local 3D build 451 has all 13 weapon evolutions, a pause recipe list, career cre
 
 - [x] Review and import compatible 2D career progress in 3D from the same browser or Google.
 - [ ] Verify a real Google return in iPhone Safari. Future 3D cloud backup remains separate work.
+
+## Dec 22, 2026 · Office Legends · 2.55.79 build 497 (Codex)
+
+- [x] Add opt-in 3D cloud backup and checkpoint restore with a choice when two devices disagree.
+- [x] Pair two flanking Bills and let the water cooler break their formation.
+- [x] Track 15 weapon challenges and unlock permanent copper, silver and gold trim in career play.
+- [x] Give each department a final burst of debris, a camera response and a last pass through its Office Band riff.
+- [ ] Check a real Mac to iPhone Google account handoff, app switching and a long Safari run after release.

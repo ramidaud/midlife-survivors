@@ -488,7 +488,14 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         if(!solo&&hp<.44&&n%(hp<.12?1:hp<.28?2:4)===0){
           hit(c,cur.groove,kit.snare,when,1.03+(.44-hp)*.56,.47-.67*hp,.13);
         }
-        if(effects.fallout.finale){
+        // Bring the defeated department's existing riff forward once,
+        // on the same clock. Avoid layering it with the generic flourish.
+        const bow=effects.fallout.curtain;
+        if(bow&&!solo&&!(effects.voice?.until>now)){
+          if(cur.bow!==bow){cur.bow=bow;cur.bowAt=n+n%2;}
+          const step=n-cur.bowAt;
+          if(step>=0&&step<8)phaseBand(c,cur.reward,bow,step,when,kit,B);
+        }else if(!bow&&effects.fallout.finale){
           if(cur.resolveAt==null)cur.resolveAt=n;
           const beat=n-cur.resolveAt;
           if(beat===0||beat===4)hit(c,cur.groove,kit.kick,when,1.16,.66,.22);
@@ -510,7 +517,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         }
       }
       const backing=cur.active!=='original';
-      const level=retired ? 0 : warning ? .055 : change ? (beat<4?.19:.52) : cur.breakKey ? .58 : resolving ? .42 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
+      const level=retired ? 0 : warning ? .055 : change ? (beat<4?.19:.52) : live&&effects.fallout?.curtain&&!quiet&&!solo ? .53 : cur.breakKey ? .58 : resolving ? .42 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
       if(level!==cur.level){
         cur.groove.gain.setTargetAtTime(level,when,rest?.12:cur.level===.31?.33:.06);
         cur.level=level;

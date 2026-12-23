@@ -7,7 +7,7 @@ for(const file of ['../../../src/data/music','../../../src/beat','../enemy-band'
 
 const timers=new Map(),requested=[],started=[],accents=[];
 let fill=false,reward,clear=false,rise=0;
-const living={clock:0,hazards:[]},personality={takeSolo(){const answer=reward;reward=null;return answer;}};
+const fallout={},living={clock:0,hazards:[]},personality={takeSolo(){const answer=reward;reward=null;return answer;}};
 const specials={},notes=[];
 const rhythm={dodgeAge:5,intensity:0,rest:false},chaos={momentum:0},parts=new Set();
 global.setInterval=(fn,ms)=>timers.set(ms,fn);
@@ -36,7 +36,7 @@ const prefs={music:'band',arrangement:'original'};
 let offline=false,status;
 const ui={screen:'run',setlistStatus(...args){status=args;}};
 const run={age:59.86,seconds:0},bosses={active:null,lastDefeat:-Infinity};
-const start=soundcheck=>createMusic3D({effects:{ac,chaos,rhythm,specials,personality,living,bus:node(),combos:{get rise(){return rise;},takeClear(){const pending=clear;clear=false;return pending;},takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
+const start=soundcheck=>createMusic3D({effects:{ac,chaos,rhythm,specials,personality,living,fallout,bus:node(),combos:{get rise(){return rise;},takeClear(){const pending=clear;clear=false;return pending;},takeFill(){const pending=fill;fill=false;return pending;}}},params:new URLSearchParams(),run,bosses,prefs,ui,soundcheck});
 async function advance(seconds){
   const end=ac.currentTime+seconds;
   for(;ac.currentTime<end;ac.currentTime+=.025){
@@ -157,6 +157,17 @@ async function advance(seconds){
     assert.equal(started.at(-1).loopEnd,32);
     assert.deepEqual(Beat.info(),groove);
   }
+  const cues=new Set();
+  for(let index=0;index<4;index++){
+    fallout.curtain={index};fallout.finale=true;notes.length=0;
+    await advance(1.4);
+    assert.ok(notes.length>0,'missing department exit');
+    cues.add(notes.join(','));const played=notes.length;
+    await advance(.6);assert.equal(notes.length,played,'exit plays once');
+    assert.deepEqual(Beat.info(),groove);
+  }
+  assert.equal(cues.size,4);
+  fallout.curtain=null;fallout.finale=false;
   rise=3;parts.clear();await advance(2);
   assert.ok(parts.has(1.125),'combo builds even without a dodge');
   rise=0;clear=true;notes.length=0;

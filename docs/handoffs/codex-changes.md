@@ -1648,3 +1648,11 @@ Build 496 is local on `codex/combo-notebook` from 5ca34b1e (published 495, PR 22
 ## Dec 22, 2026 · 2D career import · build 496 (Codex)
 
 Rami authorized the build 496 merge including the 2D transfer. Open `/dev/play-3d/?transfer=1&intro=0&v=496` or File → Bring over 2D progress. Google uses the existing PKCE session and reads only player_saves.meta for that user. The homepage routes a callback to 3D only for a short-lived request started in this tab. Normal 2D login stays with account.js. The importer never writes to a cloud row or imports active runs. The local copy and future 3D progress stay on this browser. Test sign-in on a physical iPhone with the same Google account used in 2D. All 39 checks passed, including spend and re-import, duplicate account, quota and storage isolation. Browser tests used simulated responses and the pinned Supabase SDK.
+
+## Dec 22, 2026 · Office Legends · 2.55.79 build 497 (Codex)
+
+Build 497 is local on codex/office-legends, based on PR 230. The browser build is not deployed. The additive migration in docs/migrations/497-office-saves.sql is already applied to the Midlife Survivors Supabase project. Do not apply it again. Only office_saves is used for 3D, with per-owner row security and revision checks. The 2D cloud row remains read-only to 3D. No real account or test player rows were used.
+
+- Accounting practice at /dev/play-3d/?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&set=auto&kit=afterdark&wing=accounts&noir=0&v=497. Replace wing=accounts with rush=1 to tour all four exits. Open Pause or the report for Weapon mastery.
+- Use /dev/play-3d/?intro=0&v=497 in the release for a real career. File → 3D Cloud Save → Turn on backup. Review Continue from cloud on a second device. Use the same Google account. Different devices can keep separate local preferences. A disagreement requires a choice.
+- 40 suites passed. Checked SQL with temporary local Postgres, live schema metadata only, browser save and resume with simulated auth and REST, the 2D transfer, phone-sized controls, reduced motion, Noir and a four-department escape after WebGL and audio interruption. Verify physical iPhone Safari and a real cross-device login. The clip and screenshots are in Playtest 497.nosync outside Git.

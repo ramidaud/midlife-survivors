@@ -81,3 +81,21 @@ acting.paid({...phone,elite:{id:'lead'}},'coffee');
 acting.paid({...phone,isBoss:true,kind:'performanceReview'},'coffee');
 assert.deepEqual(log,[true,'slip',true,'slip',false,'snap',false,'seal']);
 console.log('Staff tactics, 13 gear triggers, checkpoint report, rewards and finale passed.');
+
+// A support tool can master its own challenge with no damage or kills.
+vm.runInThisContext(fs.readFileSync(require.resolve('../mastery.js'),'utf8'));
+const masteryDemo=make(true);
+for(let i=0;i<24;i++)masteryDemo.lure();
+masteryDemo.fire('cooler');
+masteryDemo.print();masteryDemo.wreck('chair');
+const totals=masteryDemo.save();
+masteryDemo.reset(JSON.parse(JSON.stringify(totals)));
+const row=shiftMastery({breakdown:()=>[{id:'joke',points:21},{id:'office',points:105}]},masteryDemo.save(),
+  {cooler:true,toner:true,chair:true},{chair:{props:11},toner:{prints:255}});
+assert.equal(row.cooler.total.uses,1);
+assert.equal(row.dadJoke.total.damage,21);
+assert.equal(row.office,undefined);
+assert.equal(masteryRank('cooler',row.cooler.total),1);
+assert.equal(masteryRank('chair',row.chair.total),2);
+assert.equal(masteryRank('toner',row.toner.total),3);
+assert.equal(Object.keys(OFFICE_TASKS).length,15);

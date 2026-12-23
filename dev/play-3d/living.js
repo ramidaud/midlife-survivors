@@ -278,7 +278,7 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     }
     departure={index,at:clock,x:b.px,z:b.pz};
     room.cinema?.rhythm.strike(b.x,b.z,3,true);
-    collapse(b,index);room.finale?.burst(b,index);
+    collapse(b,index);room.finale?.burst(b,index);room.fallout?.bow?.(b,index);
     if(risk||room.rush){
       state.wins.push(index);
       if(index===1){hero.maxHp+=3;hero.hp+=3;}
@@ -483,9 +483,15 @@ function createLivingOffice({room,hero,bills,run,crowd,spawnBill,prefs,power,bos
     if(room.afterdark&&demo&&!room.rush&&f.index===2&&f.round===1&&!f.flanked&&
         hazards[0]&&hazards[0].at-clock<.45&&hazards[0].at>clock){
       f.flanked=true;
+      const pair=[];
       for(const h of [hazards[0],hazards[2]]){
         if(!h||dist(h)<1.65||!crowd.reachable(h,.32)||!clear(f.b,h))continue;
-        spawnBill(true,'bill',h.x,h.z,0);
+        pair.push(spawnBill(true,'bill',h.x,h.z,0));
+      }
+      // Give the two existing stamp runners opposite approach lanes.
+      if(pair[0]&&pair[1]){
+        const a=pair[0],b=pair[1],d=Math.hypot(b.x-a.x,b.z-a.z)||1;
+        room.incidents?.converge?.(a,b,hero.x,hero.z,(a.z-b.z)/d,(b.x-a.x)/d);
       }
     }
     let escaped=null;

@@ -54,8 +54,8 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,rig,demo
   let target=null,stats,until,priority,slow,finish,showAt,pack,shout,scene,clock,quiet;
   function reset(data){
     clearStage();
-    stats={peak:0,closest:null,wrecks:0,boss:0,catches:0,scares:0,heavy:0,lastBoss:'',mail:0,...data,
-      hits:{...data?.hits},broken:{...data?.broken}};
+    stats={peak:0,closest:null,wrecks:0,boss:0,catches:0,scares:0,heavy:0,lastBoss:'',mail:0,
+      lures:0,prints:0,...data,uses:{...data?.uses},hits:{...data?.hits},broken:{...data?.broken}};
     bits.length=0;until=priority=slow=finish=pack=clock=0;
     shout=quiet=-10;scene=false;showAt=Infinity;target=null;
     strip.hidden=film.hidden=true;
@@ -127,7 +127,9 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,rig,demo
   }
   function fire(key){
     key=toolKey(key);
-    if(!mods[key]||!SHIFT_TOOLS[key]||scene)return;
+    if(scene||!SHIFT_TOOLS[key])return;
+    stats.uses[key]=(stats.uses[key]||0)+1;
+    if(!mods[key])return;
     const old=bits.find(p=>p.key===key);
     if(old||bits.length>=3)return;
     const slot=[-1,1,0].find(i=>!bits.some(p=>p.slot===i));
@@ -258,6 +260,7 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,rig,demo
       if(clock<accentAt||scene)return;
       accentAt=clock+1.1;rig?.react(hero,source,true);effects?.officeCue?.('slip',.2);
     },
+    lure(){stats.lures++;},print(){stats.prints++;},
     bait,chain,takeSolo,get echo(){return echo;},
     wreck(kind){
       stats.wrecks++;
@@ -274,7 +277,7 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,rig,demo
       showAt=clock+1.25;
     },
     expired(def){notice(def.name+'  /  Contract lost',room.rival?'Rematch when you’re ready.':'Rush ended. Try again.','boss',5,2);showAt=clock+1.85;},
-    save:()=>({...stats,hits:{...stats.hits},broken:{...stats.broken}}),get clock(){return clock;},
+    save:()=>({...stats,uses:{...stats.uses},hits:{...stats.hits},broken:{...stats.broken}}),get clock(){return clock;},
     get closing(){return scene||clock>=showAt;},get scene(){return scene;},get elapsed(){return finish;},
     scale(dt){slow=Math.max(0,slow-dt);return slow&&!prefs.motion?.24+.76*(1-slow/.74)**2:1;}};
 }

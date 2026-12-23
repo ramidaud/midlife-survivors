@@ -3617,3 +3617,10 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Rami authorized the merge of build 496 and asked for existing 2D players to bring over their sign-in and progress.
 - Added a read-only Google cloud lookup and local import to the 3D Employee File. Shared Google login, separate games and separate active runs.
 - 39 suites passed. Small-screen Chrome verified local imports and the login return with a simulated Supabase account. No real Google sign-in or player data used.
+
+## Dec 22, 2026 · Office Legends · 2.55.79 build 497 (Codex)
+
+- Built from published 496 (PR 230, 0473d870). Local playtest only on codex/office-legends. The 2D homepage remains the default.
+- Applied office_saves_3d_careers to the matching Midlife Survivors Supabase project. Separate 3D table, owner checks and revision trigger. No access to player records or changes to player_saves.
+- Added coordinated approaches, cooler counterplay, mastery records and distinct department exits. Used the current workshop instances and existing Office Band arrangements.
+- 40 suites passed. Phone-sized Chrome recovered from a forced context loss and audio suspension and escaped a four-boss run. A simulated Google account resumed a real checkpoint in a fresh browser state, then restored career mastery and detected a stale write. Real Google consent and physical Safari remain untested.

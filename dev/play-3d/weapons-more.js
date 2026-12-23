@@ -433,7 +433,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       let x=h.x+Math.sin(a)*ahead, z=h.z+Math.cos(a)*ahead;
       if(!room.free(x,z,.3)){x=h.x;z=h.z;}
       const n=coolers.find(o=>!o.on)||coolers.reduce((m,o)=>o.age>m.age?o:m);
-      n.on=true;n.x=x;n.z=z;n.age=0;n.tick=L.cooler.tick/1000;n.life=h.coolLife;n.r=h.coolRadius/px*(h.officeGossip?(mods.cooler===1?1.52:1.26):1);n.hp=h.coolHp;n.spark=0;
+      n.batch={};n.on=true;n.x=x;n.z=z;n.age=0;n.tick=L.cooler.tick/1000;n.life=h.coolLife;n.r=h.coolRadius/px*(h.officeGossip?(mods.cooler===1?1.52:1.26):1);n.hp=h.coolHp;n.spark=0;
     }
     for (const o of coolers) {
       if (!o.on) continue;
@@ -461,6 +461,10 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
         if(room.chaos?.clearPath?.(o.x,o.z,b)===false)return;
         // Gossip: drift toward the cooler (bosses don't wander off) and slow down.
         if(!boss(b)&&!b.lead){
+          if(b.luredBy!==o.batch||b.lureBorn!==b.born){
+            b.luredBy=o.batch;b.lureBorn=b.born;room.personality?.lure?.();
+          }
+          room.incidents?.distract?.(b);
           const d=Math.hypot(b.x-o.x,b.z-o.z);
           if(d>.45){const s=Math.min(d-.45,L.cooler.pull/px*dt*(h.officeGossip?1.85:1));room.move(b,b.radius,-dx*s,-dz*s);}
         }
@@ -538,6 +542,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       if(b.footBorn!==b.born){b.footBorn=b.born;b.fx=b.x;b.fz=b.z;}
       const dx=b.x-b.fx,dz=b.z-b.fz;
       if(dx*dx+dz*dz<.1)continue;
+      room.personality?.print?.();
       const f=feet[footAt++%feet.length];
       f.x=b.x;f.z=b.z;f.a=Math.atan2(dx,dz);f.t=time;f.side*=-1;
       b.fx=b.x;b.fz=b.z;
@@ -550,7 +555,8 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     else {spentShield=false;h.phonesReady=false;phonesWait=h.phonesMs*h.cd/(mods.phones===1?2000:1000);}
     const r=h.phonesPopRadius*(mods.phones===2?1.6:1)/px; blast(BUBBLE,r);
     // A ranged attack may pop the shield with no enemy inside its blast.
-    if(h.dnd){room.personality?.fire('phones');effects.encore?.impact('phones',h.x,h.z);room.furniture?.contact('phones',h.x,h.z,r);}
+    room.personality?.fire('phones');
+    if(h.dnd){effects.encore?.impact('phones',h.x,h.z);room.furniture?.contact('phones',h.x,h.z,r);}
     near(h.x,h.z,r,(b,dx,dz)=>{
       if(mods.phones===2)hold(b,1.2,'frost');
       hit(b,'phones',h.phonesPopDamage,dx,dz,'no');

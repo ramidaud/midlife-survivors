@@ -150,6 +150,15 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     const overlap=bounds.bottom-$('#pause .actions').getBoundingClientRect().top+12;
     if(overlap>0)sheet.scrollTop+=Math.max(0,Math.min(overlap,bounds.top-sheet.getBoundingClientRect().top-12));
   },true);
+  let finalTraining;
+  const training=()=>room.personality&&shiftMastery(run,room.personality.save(),hero,career.meta.mastery);
+  function showTraining(rows){
+    $('#master-note').textContent=saves.enabled?'This shift’s stats and career goals. Earn permanent trim on each weapon.':'Practice only. Unlocks are saved in career shifts.';
+    const peeled=room.incidents?.diverted;
+    if(peeled)$('#master-note').textContent+=' The cooler drew '+peeled+(peeled===1?' Bill':' Bills')+' out of formation.';
+    $('#master-list').innerHTML=masteryRows(rows,Object.fromEntries(weapons.map(([k,n])=>[k,n])));
+    $('#master-list').scrollTop=0;
+  }
   function slots(){
     const {levels,passives}=deck?.loadout()||{levels:{coffee:1},passives:[]};
     function slot(k,name,path,listen=false){
@@ -163,6 +172,10 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     const passive=passives.map(c=>slot(c.id,c.name,passiveIcons[c.id])).join('');
     const kitNames=owned.map(([k,name])=>deck?.evolved(k)||name).join(' · ');
     $('.slots').innerHTML=soundcheck?owned.map(args=>slot(...args,true)).join(''):active;
+    for(const el of all('.slots [data-weapon]')){
+      const k=el.dataset.weapon;
+      if(OFFICE_TASKS[k])el.dataset.rank=masteryRank(k,career.meta.mastery?.[k]);
+    }
     room.furniture?.labels();
     const recipes=owned.map(([k,name,path])=>{
       const info=deck?.recipe(k);
@@ -182,7 +195,8 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       passives.map(c=>'<li><span><b>'+c.name+'</b> · '+c.text+'</span></li>').join('')+'</ul></details>'+
       (choices?'<details><summary>Legendary mutations</summary><ul>'+choices+'</ul></details>':'')+
       (recipes?'<details><summary>Weapon evolutions</summary><ul>'+recipes+'</ul></details>':'')+
-      (room.chaos?'<button class="row" data-go="notebook" id="open-book">Fusion files</button>':'');
+      (room.chaos?'<button class="row" data-go="notebook" id="open-book">Fusion files</button>':'')+
+      (room.personality?'<button class="row" data-go="mastery" id="open-mastery">Weapon mastery</button>':'');
   }
   function bookLabel(button){
     if(!button)return;
@@ -374,7 +388,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     state=screen.dataset.screen=next;
     if(prior&&prior!==next&&prefs.sound){
       if(next==='results'&&prior!=='feedback')effects.menuCue('stamp');
-      else if(['pause','shop','floorplan','feedback','settings','info','mutations','levelup','notebook'].includes(next))effects.menuCue('open');
+      else if(['pause','shop','floorplan','feedback','settings','info','mutations','levelup','notebook','mastery'].includes(next))effects.menuCue('open');
       else if(['pause','shop','floorplan','settings','info'].includes(prior))effects.menuCue('close');
     }
     if(next!=='run')screen.classList.remove('combat-focus','combat-fade');
@@ -464,6 +478,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       camera.zoom=1;look.project();aim(10);
       if(reverse){show('title');return title.open(begin,best(),'back');} // Step 8
     }
+    if(to==='mastery'){parent=state;showTraining(state==='results'?finalTraining:training());}
     if(to==='notebook'){parent=state;notebook();}
     if(to==='shop'){
       parent=state;quote=null;
@@ -609,6 +624,11 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
   }
   function finish(killer){
     if(state==='results'||state==='feedback')return;
+    finalTraining=training();
+    const button=$('#report-mastery');
+    button.hidden=!finalTraining;
+    const earned=finalTraining&&Object.entries(finalTraining).filter(([k,r])=>masteryRank(k,r.total)>r.old).length;
+    button.textContent='Weapon mastery'+(earned?' · '+earned+(saves.enabled?' new':' preview'):'');
     saves.clear();
     $('#feedback-text').value='';
     $('#results .stub').scrollTop=0;
@@ -632,7 +652,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     $('#r-score').textContent=points;$('#r-age').textContent=run.age.toFixed(1);
     $('#r-paid').textContent=run.paid;$('#r-level').textContent=hero.level;
     $('#r-time').textContent=time(Math.floor(run.seconds));
-    const m=!test&&!diag&&!preview?career.finish(run,killer,controller,room.paths?.promotion):career.meta;
+    const m=!test&&!diag&&!preview?career.finish(run,killer,controller,room.paths?.promotion,finalTraining):career.meta;
     const rows=[['Paycheck',L.paycheck],['Coins (enemy drops)',L.drops],
       ['Coins (elite/bonus)',L.bonus],['Birthday dividends',L.dividends],['Hustle Bonus',L.hustle],
       ['Achievements',L.newly?.reduce((sum,a)=>sum+a.reward,0)]];
@@ -1047,7 +1067,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     if(state==='floorplan')return map();
     if(state==='run')pause();
     else if(state==='cartshop')closeCart();
-    else if(['info','settings','pause','shop','notebook'].includes(state))navigate('back');
+    else if(['info','settings','pause','shop','notebook','mastery'].includes(state))navigate('back');
   }
   addEventListener('keydown',e=>{
     if(!state||preview||!$('#curtain').hidden)return;
