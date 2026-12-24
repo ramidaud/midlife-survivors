@@ -240,7 +240,7 @@ function officeLoadError(what){
     params.get('diag')==='1' ? 'close' :
     ['close','wide'].includes(prefs.camera) ? prefs.camera : (touch || innerWidth<1024 ? 'close' : 'wide');
   // Diagnostic switches (diag.js, ?diag=1). All off in normal play.
-  const D={ratio:0, noEvents:false, blank:false, noTilt:!!showcase}, empty=new T.Scene();
+  const D={ratio:0, noEvents:false, noCast:false, blank:false, noTilt:!!showcase}, empty=new T.Scene();
   let ui;
   let pickerDetail=false;
   // Studio visit only. Ease back to the selected gameplay lens as soon as the
@@ -1321,7 +1321,9 @@ function officeLoadError(what){
       }
       ui.poll();
       const active=ui.running;
-      if(active)tickCoworkers?.(dt,hero);
+      const q0=performance.now();
+      if(active&&!D.noCast)tickCoworkers?.(dt,hero);
+      const q1=performance.now(); // diag only: how long the coworkers took this frame
       // Power-up slow motion runs the whole world's clock slower for a moment.
       if (active) {
         const pace=power.scale()*Math.min(prefs.motion?1:bosses.scale(),room.personality?.scale(dt)??1,room.finale?.scale(dt)??1);
@@ -1342,7 +1344,11 @@ function officeLoadError(what){
       if(active)saves.frame(ms,t2-t0);
       if (active) {perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level,pickups:loot.count});autoDrop(now);}
       else {perf.pause(now);dropFrom=dropFrames=0;}
-      if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
+      if (window.PLAY_FRAME) {
+        // diag only: where the time went (coworkers, rest of the simulation, drawing, HUD and saves)
+        const t3=performance.now();window.PLAY_PARTS=[q1-q0,t1-t0-(q1-q0),t2-t1,t3-t2];
+        window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
+      }
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;
         worst=Math.max(ms,worst);frames++;work+=t2-t0;
