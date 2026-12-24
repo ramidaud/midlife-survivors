@@ -49,7 +49,7 @@ function installCast(scene,room){
   }
   const root=new T.Group();root.visible=false;root.name=station.name;root.rotation.x=-Math.PI/2;
   root.position.set(station.x,0,station.z);root.scale.setScalar(station.size);
-  const jobs=[],batches=new Map();
+  const jobs=[],flags=[],batches=new Map();
   for(const p of parts){
    for(const k of ['v','n','uv','idx','tr','weights','cache','morph'])if(p[k]){
     const A=k==='idx'?Uint32Array:k==='cache'?Int16Array:Float32Array;
@@ -103,18 +103,37 @@ function installCast(scene,room){
    }
    const mesh=new T.Mesh(g,mat);mesh.name=key;mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
    root.add(mesh);
-   if(updates.length)jobs.push(f=>{
-    for(const update of updates)update(f);
-    if(list[0].cache)g.computeVertexNormals();
-    g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;
-   });
+   if(updates.length){
+    // Dec 24: one pose step used to rebuild every vertex and normal in a single frame, twelve times a
+    // second, which is a 3 ms spike on a laptop and about 15 ms on a phone. Now the work is cut into
+    // pieces that run one per frame while the current pose is still on screen (see tick below).
+    jobs.push(f=>{for(const update of updates)update(f);});
+    if(list[0].cache)jobs.push(()=>g.computeVertexNormals());
+    flags.push(()=>{g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;});
+   }
   }
-  scene.add(root);let last=-1;
+  scene.add(root);let last=-1,ready=-1,building=-1,piece=0;
+  function show(f){for(const flag of flags)flag();last=f;ready=building=-1;piece=0;root.userData.pose=f+1;}
   function tick(frame,hero){
    root.visible=Math.hypot(hero.x-station.x,hero.z-station.z)<16;
-   if(!root.visible||last===frame%frames)return;
-   last=frame%frames;root.userData.pose=last+1;
-   for(const fn of jobs)fn(last);
+   if(!root.visible)return;
+   const f=frame%frames;
+   if(f!==last){
+    // The pose changed. Use the next pose if it is already built; otherwise finish it now.
+    if(ready!==f){
+     if(building!==f)piece=0;
+     for(;piece<jobs.length;piece++)jobs[piece](f);
+    }
+    show(f);
+   }
+   // Build the next pose a piece at a time. It reaches the screen only in show().
+   if(ready>=0)return;
+   const next=(f+1)%frames;
+   if(building!==next){building=next;piece=0;}
+   // One piece per frame, plus more only while this frame is still cheap (slow frame rates need that).
+   const t0=performance.now();
+   do jobs[piece++](next); while(piece<jobs.length&&performance.now()-t0<1.5);
+   if(piece>=jobs.length)ready=next;
   }
   tick.dispose=()=>{
    scene.remove(root);
