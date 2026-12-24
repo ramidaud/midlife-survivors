@@ -1,17 +1,18 @@
 // Dry run only: shows what a shared-wallet merge would do. Touches no save.
-// Rule (Rami, Dec 24): merged coins = 2D coins + coins 3D earned after its copy.
-// 3D keeps no lifetime-earned counter yet, so for existing saves we use a LOWER BOUND:
-//   earned3d >= max(0, coins3d - importedCoins2d). It never over-counts; it
-//   under-counts only if the player spent coins in 3D since the copy.
-// New saves can be made exact by adding an earned3d counter wherever coins are added.
+// Rule (Rami, Dec 24): merged coins = 2D coins + what 3D changed since its copy.
+// The change is SIGNED: coins3d - copied. Earnings add, 3D shop spending subtracts, so
+// ranks bought in 3D are paid for and the copied coins are never counted twice.
+// Ranks merge as the higher of the two per item (never refunded). If both games bought
+// the same rank after the copy, one purchase is wasted (small loss, no refund).
+// A merged total below 0 is set to 0 (debt forgiven).
 function merge(s2d, s3d) {
   const copied = s3d.importedCoins2d ?? null;
-  if (copied === null) return { coins: s2d.coins + s3d.coins, confidence: 'exact', note: '3D never copied 2D, so all its coins are its own' };
-  if (!s3d.runsPlayed) return { coins: s2d.coins, confidence: 'exact', note: 'no 3D shifts played, nothing earned' };
-  if (s3d.coins >= copied) return { coins: s2d.coins + s3d.coins - copied, confidence: 'lower bound', note: 'exact unless coins were spent in 3D, then it undercounts by that spending' };
-  return { coins: s2d.coins, confidence: 'unknown', note: 'wallet is below the copied amount, so spending hid the earnings; counted 0' };
+  if (copied === null) return { coins: s2d.coins + s3d.coins, note: '3D never copied 2D: all its coins are its own' };
+  const delta = s3d.coins - copied;
+  return { coins: Math.max(0, s2d.coins + delta), delta, note: delta < 0 ? '3D spending exceeded earnings; its ranks are paid for out of the 2D coins' : 'net 3D gain added' };
 }
 const cases = {
+  'copied 500, spent all 500 on 3D ranks': [{ coins: 500 }, { coins: 0, importedCoins2d: 500, runsPlayed: 2 }],
   'never played 3D': [{ coins: 500 }, { coins: 500, importedCoins2d: 500, runsPlayed: 0 }],
   'earned 120 in 3D, spent nothing': [{ coins: 500 }, { coins: 620, importedCoins2d: 500, runsPlayed: 4 }],
   'earned 120, spent 200 in 3D (the hard case)': [{ coins: 500 }, { coins: 420, importedCoins2d: 500, runsPlayed: 4 }],
