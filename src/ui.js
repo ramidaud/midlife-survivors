@@ -1361,6 +1361,7 @@ function renderPauseModal(scene, keepRowIdx) {
 // ============================================================================
 function openChangelogModal(scene) {
   window.changelogModalOpen = true;
+  if (changelogArchiveState === "failed") changelogArchiveState = "idle"; // try again on a fresh open
   const modal = document.getElementById("changelog-modal");
   if (!modal) return;
   modal.classList.remove("hidden");
@@ -1505,10 +1506,35 @@ function renderLoreModal(scene, tab, keepSelector) {
   window.menuNav.refresh(keepSelector || "#lore-close-btn");
 }
 
+// Only the newest 8 notes ship with version.js. The rest sit in changelog-archive.js, fetched the first time
+// this window opens (Dec 24 speed pass). Offline or a failed load keeps the newest 8 and a short note.
+let changelogArchiveState = "idle"; // idle | loading | ready | failed
+function loadChangelogArchive(done) {
+  if (changelogArchiveState === "ready" || changelogArchiveState === "loading") return;
+  changelogArchiveState = "loading";
+  const tag = document.createElement("script");
+  tag.src = "src/data/changelog-archive.js?v=" + (window.BUILD || 0);
+  tag.onload = () => {
+    const more = window.GAME_CHANGELOG_ARCHIVE;
+    if (Array.isArray(more) && window.GAME_VERSION && Array.isArray(GAME_VERSION.changelog)) {
+      GAME_VERSION.changelog = GAME_VERSION.changelog.concat(more);
+      changelogArchiveState = "ready";
+    } else changelogArchiveState = "failed";
+    done();
+  };
+  tag.onerror = () => { changelogArchiveState = "failed"; tag.remove(); done(); };
+  document.head.appendChild(tag);
+}
+
 function renderChangelogModal(scene) {
   const modal = document.getElementById("changelog-modal");
   if (!modal) return;
+  if (changelogArchiveState === "idle") {
+    loadChangelogArchive(() => { if (window.changelogModalOpen) renderChangelogModal(scene); });
+  }
   const verInfo = getVersionInfo();
+  const olderNote = changelogArchiveState === "loading" ? "Loading older notes..."
+    : changelogArchiveState === "failed" ? "Older notes need a connection. Showing the newest ones." : "";
   const entriesHtml = (verInfo.changelog || []).map((entry, idx) => {
     const notesHtml = (entry.where ? `<li><b>${entry.where}</b></li>` : "") + (entry.highlights || []).map(h => `<li>${h}</li>`).join("");
     return `
@@ -1528,7 +1554,7 @@ function renderChangelogModal(scene) {
       <div class="ms-sheet-strip">IT · RE: <b>Patch notes</b></div>
       <h2 class="ms-sheet-title">PATCH NOTES</h2>
       <p class="ms-sheet-help">You're on ${verInfo.displayVersion}, updated ${verInfo.lastUpdated}. Newest first.</p>
-      <div class="changelog-list">${entriesHtml}</div>
+      <div class="changelog-list">${entriesHtml}${olderNote ? `<p class="ms-sheet-help changelog-older">${olderNote}</p>` : ""}</div>
       <div class="ms-sheet-actions"><button class="ms-btn primary" id="changelog-close-btn"><span class="ms-btn-label">BACK</span></button></div>
       <div class="ms-legend"><span><kbd>Esc</kbd>back</span></div>
     </div>
