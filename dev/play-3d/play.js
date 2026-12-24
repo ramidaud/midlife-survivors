@@ -1238,7 +1238,10 @@ function officeLoadError(what){
   // frame before it, because that frame's work caused it. The COPY REPORT button puts a summary on the clipboard.
   const trace={},ctxNow=()=>bosses.active?'boss':bills.length>=100?'busy':'play';
   let prevParts=null;
+  const stalls=[]; // the worst single frames (work over 100 ms), with when and what was happening
   function track(ctx,ms,parts){
+    const work=parts[0]+parts[1]+parts[2]+parts[3];
+    if(work>100&&stalls.length<8)stalls.push({sec:+(performance.now()/1000).toFixed(1),age:+run.age.toFixed(1),ctx,boss:bosses.active||null,bills:bills.length,work:Math.round(work),gap:Math.round(ms),parts:parts.map(x=>Math.round(x))});
     if(ms>500||ms<=0){prevParts=null;return;}
     const s=trace[ctx]||(trace[ctx]={frames:0,slow:0,ms:0,p:[0,0,0,0],sp:[0,0,0,0],worst:0,mostBills:0});
     s.frames++;s.ms+=ms;for(let k=0;k<4;k++)s.p[k]+=parts[k];
@@ -1249,7 +1252,7 @@ function officeLoadError(what){
   function traceReport(){
     const r={what:'3D live breakdown',parts:'ms per frame: coworkers, rest of simulation, draw, HUD and saves',quality,age:+run.age.toFixed(1),
       tags:[...document.querySelectorAll('script[src*="coworkers.js"],script[src*="play.js"]')].map(x=>x.src.split('/').pop()),
-      screen:innerWidth+'x'+innerHeight+' @'+devicePixelRatio,calls:renderer.info.render.calls,tris:renderer.info.render.triangles,rows:{}};
+      screen:innerWidth+'x'+innerHeight+' @'+devicePixelRatio,calls:renderer.info.render.calls,tris:renderer.info.render.triangles,stalls,rows:{}};
     const a=(v,n)=>v.map(x=>+(x/Math.max(1,n)).toFixed(2));
     for(const [k,s] of Object.entries(trace))r.rows[k]={frames:s.frames,avgGapMs:+(s.ms/s.frames).toFixed(1),slowFrames:s.slow,slowPct:+(100*s.slow/s.frames).toFixed(1),avgParts:a(s.p,s.frames),slowFrameParts:a(s.sp,s.slow),worstWorkMs:+s.worst.toFixed(1),mostBills:s.mostBills};
     return JSON.stringify(r);
