@@ -1441,6 +1441,23 @@ if (!gcSkip && !window.TELEMETRY_OFF && !/[?&]nostats=1/.test(location.search)) 
   .tp-punch .clock-in-btn::before { content: ""; position: absolute; left: -16px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-right: 8px solid var(--ms-cream); border-left: 0; }
   @keyframes tpPunch { 50% { box-shadow: 0 0 0 3px var(--ms-navy), 0 0 0 5px var(--ms-cream), 0 0 44px rgba(239,147,71,0.95); } }
   .tp-punch-ico { display: inline-block; margin-right: 4px; }
+  /* Try the 3D preview (Dec 23, Rami's OK): the one secondary link under PUNCH IN. Scoped to .tp3d. */
+  .tp3d { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 2px; }
+  .tp3d-link { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 12px; box-sizing: border-box;
+    font-family: Silkscreen, monospace; font-size: clamp(13px, 1.2vw, 16px); letter-spacing: 0.06em; text-align: center; text-decoration: none; text-transform: uppercase;
+    color: var(--ms-cream); background: color-mix(in srgb, var(--ms-teal) 62%, var(--ms-navy)); border: 2px solid var(--ms-navy); border-radius: 4px;
+    box-shadow: 3px 3px 0 var(--ms-navy); transition: transform 0.12s, box-shadow 0.12s; z-index: 1; }
+  .tp3d-link:hover, .tp3d-link.nav-focused { transform: translateY(-2px); box-shadow: 3px 5px 0 var(--ms-navy); }
+  .tp3d-link:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ms-navy); }
+  .tp3d-link:focus-visible, .tp3d-link.nav-focused { outline: 3px solid var(--ms-cream); outline-offset: 3px; }
+  .tp3d-clock { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
+  .tp3d-new { font-size: 10px; line-height: 1; padding: 3px 5px; border-radius: 2px; background: var(--ms-coffee); color: var(--ms-navy); letter-spacing: 0.08em; }
+  .tp3d-help { margin: 0; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 14px; line-height: 1.3; color: var(--ms-cream); text-align: center; text-shadow: 1px 1px 0 var(--ms-navy); }
+  /* A small cutout peeks over the edge once, then settles (Artie's portrait isn't light enough, so the pixel clock stands in). */
+  .tp3d-peek { position: absolute; right: 10px; top: -18px; width: 28px; height: 28px; image-rendering: pixelated; pointer-events: none; z-index: 0; animation: tp3dPeek 1.4s 0.6s ease-out both; }
+  @keyframes tp3dPeek { 0% { transform: translateY(18px); } 55% { transform: translateY(-6px); } 100% { transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .tp3d-link { transition: none; } .tp3d-peek { animation: none; } }
+  @media (max-height: 499px) { .tp3d-peek, .tp3d-help { display: none; } }
   .tp-settings-chip { align-self: flex-start; font-size: 11px !important; padding: 7px 10px !important; background: rgba(23,28,53,0.88) !important; }
   #ui-layer .tp-settings-chip.active { color: var(--ms-cream) !important; border-color: var(--ms-teal) !important; } /* open: was navy text on navy (Derek, Nov 3) */
   .tp-settings { background: rgba(23,28,53,0.94); border: 2px solid var(--ms-teal); padding: 10px; border-radius: 4px; }
@@ -1866,7 +1883,7 @@ if (!gcSkip && !window.TELEMETRY_OFF && !/[?&]nostats=1/.test(location.search)) 
 <!-- Game code loads through src/loader.js, fetched fresh every time, so a cached page can never mix old and new files. -->
 <script>
   (function () {
-    window.PAGE_BUILD = 498; // bump with BUILD in src/loader.js; if they ever disagree, this page is a stale copy
+    window.PAGE_BUILD = 499; // bump with BUILD in src/loader.js; if they ever disagree, this page is a stale copy
     var s = document.createElement("script");
     s.src = "src/loader.js?v=" + window.PAGE_BUILD + "&t=" + Date.now();
     document.body.appendChild(s);

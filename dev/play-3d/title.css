@@ -336,3 +336,13 @@ body:not(.calm) #title:not(.loading,.punching) .arrow{animation:inviteSwipe 1.9s
 #transfer-body td:first-child{text-align:left}
 #transfer-body td:last-child{color:#14514c;font-weight:800}
 #transfer-body tr:first-child{font-weight:800;border-bottom:1px solid #936b4a}
+
+/* Way back to the classic 2D game (Dec 23): a quiet chip on the title, and an escape link if the 3D office won't open. */
+#title .classic-chip{text-decoration:none;color:var(--ms-text);padding:var(--ms-space-1) var(--ms-space-3);justify-content:center}
+#title .classic-chip{flex:none;text-align:center;min-width:var(--ms-touch)}
+#title .classic-chip b{font:calc(var(--ms-label-s) - 1px) var(--ms-font-label);letter-spacing:0;line-height:1.2;text-transform:uppercase;white-space:nowrap}
+@media (max-width:520px){#title .classic-chip{padding:var(--ms-space-1) var(--ms-space-2)}#title .classic-chip b{white-space:normal;max-width:9ch}}
+#classic-escape{position:fixed;left:50%;bottom:max(var(--ms-space-5),env(safe-area-inset-bottom));transform:translateX(-50%);z-index:var(--ms-z-dev);display:flex;align-items:center;justify-content:center;
+  min-height:var(--ms-touch);padding:0 var(--ms-space-5);background:var(--ms-accent);color:var(--ms-bg);border:2px solid var(--ms-bg);border-radius:var(--ms-radius-m);box-shadow:3px 3px 0 var(--ms-bg);
+  font:var(--ms-label-m) var(--ms-font-label);letter-spacing:var(--ms-label-track);text-transform:uppercase;text-decoration:none}
+#classic-escape[hidden]{display:none}

@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.80",
-  displayVersion: "V. 2.55.80",
-  lastUpdated: "Dec 22, 2026",
+  version: "2.55.81",
+  displayVersion: "V. 2.55.81",
+  lastUpdated: "Dec 23, 2026",
   codename: "Version Two",
-  build: 498,
+  build: 499,
   changelog: [
+    {
+      ver: "V. 2.55.81", date: "Dec 23, 2026", title: "Classic and 3D, linked", where: "Title screens",
+      teaser: "The classic game now has a way into the 3D office, and the 3D office has a way back.",
+      highlights: ["New TRY THE 3D PREVIEW link under PUNCH IN opens midlifesurvivors.com/3d/.", "The 3D title has a Back to classic link, and a Play classic button if the office can't open.", "3D progress stays in its own save and never touches your classic save."]
+    },
     {
       ver: "V. 2.55.80", date: "Dec 22, 2026", title: "Weapon Lab", where: "3D office",
       teaser: "Try six weapons in the lab and spend your 401(k) on permanent stat upgrades.",

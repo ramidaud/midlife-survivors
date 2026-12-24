@@ -2591,6 +2591,11 @@ function renderTitleModal(scene, preserveFocusSelector) {
       <div class="tp-punch">
         <button class="cta-btn clock-in-btn" id="title-clockin-btn"><span class="tp-punch-ico" aria-hidden="true">⏱</span> PUNCH IN${startAge !== 40 ? ` AT ${startAge}` : ""}</button>
         ${resumeBannerHtml}
+        <div class="tp3d">
+          <img class="tp3d-peek" src="assets/branding/clock-64-v1.png" alt="" width="28" height="28" decoding="async">
+          <a class="tp3d-link nav-item" id="title-3d-link" href="/3d/" data-nav-row="9.5"><span class="tp3d-label">TRY THE 3D PREVIEW</span><span class="tp3d-new" aria-hidden="true">NEW</span></a>
+          <p class="tp3d-help">Same midlife crisis. One extra dimension.</p>
+        </div>
 ${firstShift ? "" : `<button class="t-style-btn tp-settings-chip ${settingsOpen ? "active" : ""}" id="title-settings-btn" aria-expanded="${settingsOpen}"><span class="tp-chip-k">SHIFT</span> <b>${here === "home" ? "Maple Hollow" : "The Office"}</b> · ${curMode === "full" ? "Full Life 40-100" : "Midlife 40-65"}${sprintOn ? " · Sprint" : ""} · Tax ${tb} ${settingsOpen ? "▴" : "▾"}</button>`}
         ${settingsOpen && !firstShift ? `<div class="tp-settings">${modeRowHtml}</div>` : ""}
       </div>
@@ -2851,6 +2856,18 @@ ${firstShift ? "" : `<button class="t-style-btn tp-settings-chip ${settingsOpen 
     bindNavItem(resumeBtn, 9, () => { // row 9: sits under Start
       if (window.resumeSavedRunFromTitle) window.resumeSavedRunFromTitle();
     }, false);
+  }
+
+  // The 3D preview is a real same-tab link (/3d/). Enter and Space on it must not reach the global menu handler,
+  // which would press the focused PUNCH IN instead. Arrow keys and a controller still reach it through menuNav.
+  const link3d = document.getElementById("title-3d-link");
+  if (link3d) {
+    link3d.addEventListener("keydown", e => {
+      if (e.code !== "Enter" && e.code !== "NumpadEnter" && e.code !== "Space") return;
+      e.stopPropagation();
+      if (e.code === "Space") { e.preventDefault(); link3d.click(); }
+    });
+    link3d.addEventListener("nav-activate", () => { try { sfx("pick"); } catch (err) {} location.assign(link3d.href); });
   }
 
   // Row 9: Clock In / Start New Run (Default focus if no saved run)
