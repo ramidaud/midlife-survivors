@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Gather the files the site uses
         run: |
-          EXCLUDE='(^CLAUDE\.md$|\.zip$|\.swift$|source|study|/layout-plan/|contact-sheet|/qa-|/qa/)'
+          EXCLUDE='(^CLAUDE\.md$|\.zip$|\.swift$|source|study|/layout-plan/|contact-sheet|/qa-|/qa/|^dev/[^/]+/review/)'
           git ls-files | grep -v -E '^(docs/|reports/|output/|\.github/|art/|assets/art-direction/|assets/cutscenes/)' | grep -v -E "$EXCLUDE" > /tmp/keep.txt
           mkdir _site && tar -cf - -T /tmp/keep.txt | tar -xf - -C _site
           touch _site/.nojekyll
