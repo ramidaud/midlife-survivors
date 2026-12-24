@@ -7,6 +7,7 @@ window.HERO_ANIM = { walkFrameMs: 95, stepPx: 8.5, breathMs: 600, fidgetEveryMs:
 window.USE_OFFICE_ART = true;
 window.WorldArt = (() => {
   const palette = '171c35 303750 526078 3e7775 83a89a a88b70 d3b78d f2d7a1 fff0cf 874c3b c45c4b ef9347 e5a995 f1b5bf bfa8cf b97a58 70402f'.split(' ').map(hex => [0,2,4].map(i => parseInt(hex.slice(i,i+2),16)));
+  const flatPalette = palette.flat();
   function image(data) {
     return new Promise((resolve,reject) => { const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Art image unavailable'));img.src=data; });
   }
@@ -17,7 +18,7 @@ window.WorldArt = (() => {
     const pixels=ctx.getImageData(0,0,source.width,source.height);
     let left=img.width,right=0,top=img.height,bottom=0;
     for(let y=0;y<img.height;y++)for(let x=0;x<img.width;x++) {
-      const i=(y*img.width+x)*4,[r,g,b]=pixels.data.subarray(i,i+3);
+      const i=(y*img.width+x)*4,r=pixels.data[i],g=pixels.data[i+1],b=pixels.data[i+2];
       if(r>160&&b>160&&g<110&&r-g>90&&b-g>90)pixels.data[i+3]=0;
       else {left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
     }
@@ -29,10 +30,21 @@ window.WorldArt = (() => {
     if(img.width===width&&img.height===height)out.drawImage(source,0,0);
     else out.drawImage(source,left,top,right-left+1,bottom-top+1,Math.floor((width-dw)/2),height-dh-1,dw,dh);
     const native=out.getImageData(0,0,width,height);
-    for(let i=0;i<native.data.length;i+=4)if(native.data[i+3]) {
-      let best=palette[0],distance=Infinity;
-      for(const color of palette){const d=color.reduce((sum,c,j)=>sum+(c-native.data[i+j])**2,0);if(d<distance){best=color;distance=d;}}
-      native.data.set(best,i);native.data[i+3]=255;
+    // Same nearest-palette-colour result as before (first closest wins), without a closure per colour per pixel;
+    // art repeats the same few colours, so each one is looked up once (Dec 24 speed pass).
+    const nd=native.data,seen=new Map();
+    for(let i=0;i<nd.length;i+=4)if(nd[i+3]) {
+      const r=nd[i],g=nd[i+1],b=nd[i+2],k=(r<<16)|(g<<8)|b;
+      let best=seen.get(k);
+      if(best===undefined){
+        let distance=Infinity;best=0;
+        for(let c=0;c<flatPalette.length;c+=3){
+          const dr=flatPalette[c]-r,dg=flatPalette[c+1]-g,db=flatPalette[c+2]-b,d=dr*dr+dg*dg+db*db;
+          if(d<distance){best=c;distance=d;}
+        }
+        seen.set(k,best);
+      }
+      nd[i]=flatPalette[best];nd[i+1]=flatPalette[best+1];nd[i+2]=flatPalette[best+2];nd[i+3]=255;
     }
     out.putImageData(native,0,0);texture.refresh();texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
   }

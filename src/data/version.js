@@ -2,12 +2,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.81",
-  displayVersion: "V. 2.55.81",
-  lastUpdated: "Dec 23, 2026",
+  version: "2.55.82",
+  displayVersion: "V. 2.55.82",
+  lastUpdated: "Dec 24, 2026",
   codename: "Version Two",
-  build: 499,
+  build: 500,
   changelog: [
+    {
+      ver: "V. 2.55.82", date: "Dec 24, 2026", title: "Faster start", where: "Classic game",
+      teaser: "The classic game spends less time preparing its art before the title screen.",
+      highlights: ["Props are matched to the game palette with far less work, so the first screen appears sooner.", "The art looks exactly the same."]
+    },
     {
       ver: "V. 2.55.81", date: "Dec 23, 2026", title: "Classic and 3D, linked", where: "Title screens",
       teaser: "The classic game now has a way into the 3D office, and the 3D office has a way back.",
