@@ -67,13 +67,13 @@ function installCast(scene,room){
   invitations(T,station,batches.get('propfixed'));
   for(const [key,list] of batches){
    const count=list.reduce((s,p)=>s+p.v.length,0),g=new T.BufferGeometry();
-   const pos=new Float32Array(count),normal=new Float32Array(count),rgb=new Float32Array(count),uv=new Float32Array(count/3*2);
+   const pos=new Float32Array(count),normal=new Float32Array(count),posB=new Float32Array(count),normalB=new Float32Array(count),rgb=new Float32Array(count),uv=new Float32Array(count/3*2);
    const indices=[],updates=[];
    let off=0;
    for(const p of list){
     const base=off,m=new T.Matrix4(),nm=new T.Matrix3();
-    const src=p.v.slice(),v=new T.BufferAttribute(pos.subarray(base,base+src.length),3);
-    const n=new T.BufferAttribute(normal.subarray(base,base+src.length),3);
+    const src=p.v.slice(),v=new T.BufferAttribute(posB.subarray(base,base+src.length),3);
+    const n=new T.BufferAttribute(normalB.subarray(base,base+src.length),3);
     for(const i of p.idx)indices.push(i+off/3);
     for(let i=0;i<src.length;i+=3)rgb.set(p.rgb,base+i);
     uv.set(p.uv,base/3*2);
@@ -93,6 +93,7 @@ function installCast(scene,room){
     write(0);if(p.cache||p.morph||p.tr.length>16)updates.push(write);
     off+=src.length;
    }
+   pos.set(posB);normal.set(normalB); // the first pose goes straight to the screen; later poses are built in the B arrays
    g.setIndex(indices);
    for(const [k,a] of Object.entries({position:pos,normal,color:rgb,uv}))g.setAttribute(k,new T.BufferAttribute(a,k==='uv'?2:3));
    const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide});
@@ -105,11 +106,30 @@ function installCast(scene,room){
    root.add(mesh);
    if(updates.length){
     // Dec 24: one pose step used to rebuild every vertex and normal in a single frame, twelve times a
-    // second, which is a 3 ms spike on a laptop and about 15 ms on a phone. Now the work is cut into
-    // pieces that run one per frame while the current pose is still on screen (see tick below).
-    jobs.push(f=>{for(const update of updates)update(f);});
-    if(list[0].cache)jobs.push(()=>g.computeVertexNormals());
-    flags.push(()=>{g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;});
+    // second: about 3 ms on a laptop and 13 ms on a phone. Now the next pose is built in spare arrays
+    // (posB, normalB) in small pieces, one or two per frame, and copied onto the screen when it is due.
+    for(const update of updates)jobs.push(f=>update(f));
+    if(list[0].cache){
+     // The same normals three.js computes (area-weighted face normals, then normalized), in slices.
+     const ix=g.index.array,tris=ix.length/3,verts=count/3,TRI=6000,VERT=16000;
+     jobs.push(()=>normalB.fill(0));
+     for(let a=0;a<tris;a+=TRI)jobs.push(()=>{
+      for(let t=a,end=Math.min(tris,a+TRI);t<end;t++){
+       const A=ix[3*t]*3,B=ix[3*t+1]*3,C=ix[3*t+2]*3;
+       const cbx=posB[C]-posB[B],cby=posB[C+1]-posB[B+1],cbz=posB[C+2]-posB[B+2];
+       const abx=posB[A]-posB[B],aby=posB[A+1]-posB[B+1],abz=posB[A+2]-posB[B+2];
+       const x=cby*abz-cbz*aby,y=cbz*abx-cbx*abz,z=cbx*aby-cby*abx;
+       normalB[A]+=x;normalB[A+1]+=y;normalB[A+2]+=z;normalB[B]+=x;normalB[B+1]+=y;normalB[B+2]+=z;normalB[C]+=x;normalB[C+1]+=y;normalB[C+2]+=z;
+      }
+     });
+     for(let a=0;a<verts;a+=VERT)jobs.push(()=>{
+      for(let i=a,end=Math.min(verts,a+VERT);i<end;i++){
+       const k=i*3,l=Math.hypot(normalB[k],normalB[k+1],normalB[k+2])||1;
+       normalB[k]/=l;normalB[k+1]/=l;normalB[k+2]/=l;
+      }
+     });
+    }
+    flags.push(()=>{pos.set(posB);normal.set(normalB);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;});
    }
   }
   scene.add(root);let last=-1,ready=-1,building=-1,piece=0;
@@ -118,21 +138,16 @@ function installCast(scene,room){
    root.visible=Math.hypot(hero.x-station.x,hero.z-station.z)<16;
    if(!root.visible)return;
    const f=frame%frames;
-   if(f!==last){
-    // The pose changed. Use the next pose if it is already built; otherwise finish it now.
-    if(ready!==f){
-     if(building!==f)piece=0;
-     for(;piece<jobs.length;piece++)jobs[piece](f);
-    }
-    show(f);
-   }
-   // Build the next pose a piece at a time. It reaches the screen only in show().
+   // Show the next pose as soon as it is built. If the phone hasn't finished it, keep the current pose a
+   // little longer instead of building it all in one frame (that was the hitch).
+   if(ready>=0&&f!==last){show(ready);}
+   else if(last<0){show(0);} // the first pose is already in the geometry
    if(ready>=0)return;
    const next=(f+1)%frames;
    if(building!==next){building=next;piece=0;}
-   // One piece per frame, plus more only while this frame is still cheap (slow frame rates need that).
+   // About 2 ms of work per frame, plus whatever the last piece needs (one piece is always allowed).
    const t0=performance.now();
-   do jobs[piece++](next); while(piece<jobs.length&&performance.now()-t0<1.5);
+   do jobs[piece++](next); while(piece<jobs.length&&performance.now()-t0<2);
    if(piece>=jobs.length)ready=next;
   }
   tick.dispose=()=>{
