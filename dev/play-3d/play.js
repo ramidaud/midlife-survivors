@@ -1233,6 +1233,33 @@ function officeLoadError(what){
   }
   draw();
   await frame();
+  // Live breakdown (Dec 24): with the FPS meter on (?fps=1), every frame is sorted into play, busy, boss or menu
+  // and its time split into coworkers, rest of simulation, drawing and HUD/saves. A slow gap is charged to the
+  // frame before it, because that frame's work caused it. The COPY REPORT button puts a summary on the clipboard.
+  const trace={},ctxNow=()=>bosses.active?'boss':bills.length>=100?'busy':'play';
+  let prevParts=null;
+  function track(ctx,ms,parts){
+    if(ms>500||ms<=0){prevParts=null;return;}
+    const s=trace[ctx]||(trace[ctx]={frames:0,slow:0,ms:0,p:[0,0,0,0],sp:[0,0,0,0],worst:0,mostBills:0});
+    s.frames++;s.ms+=ms;for(let k=0;k<4;k++)s.p[k]+=parts[k];
+    if(ms>25&&prevParts){s.slow++;for(let k=0;k<4;k++)s.sp[k]+=prevParts[k];}
+    s.worst=Math.max(s.worst,parts[0]+parts[1]+parts[2]+parts[3]);s.mostBills=Math.max(s.mostBills,bills.length);
+    prevParts=parts;
+  }
+  function traceReport(){
+    const r={what:'3D live breakdown',parts:'ms per frame: coworkers, rest of simulation, draw, HUD and saves',quality,age:+run.age.toFixed(1),
+      tags:[...document.querySelectorAll('script[src*="coworkers.js"],script[src*="play.js"]')].map(x=>x.src.split('/').pop()),
+      screen:innerWidth+'x'+innerHeight+' @'+devicePixelRatio,calls:renderer.info.render.calls,tris:renderer.info.render.triangles,rows:{}};
+    const a=(v,n)=>v.map(x=>+(x/Math.max(1,n)).toFixed(2));
+    for(const [k,s] of Object.entries(trace))r.rows[k]={frames:s.frames,avgGapMs:+(s.ms/s.frames).toFixed(1),slowFrames:s.slow,slowPct:+(100*s.slow/s.frames).toFixed(1),avgParts:a(s.p,s.frames),slowFrameParts:a(s.sp,s.slow),worstWorkMs:+s.worst.toFixed(1),mostBills:s.mostBills};
+    return JSON.stringify(r);
+  }
+  window.PLAY_REPORT=traceReport;
+  if(!meter.hidden){
+    const copy=document.createElement('button');copy.type='button';copy.id='meter-copy';copy.textContent='COPY REPORT';
+    copy.onclick=async()=>{const text=traceReport();try{await navigator.clipboard.writeText(text);}catch(_){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}copy.textContent='COPIED';setTimeout(()=>{copy.textContent='COPY REPORT'},1500);};
+    meter.after(copy);
+  }
   let work=0; // Step 4: same simulation + render interval as diag.js.
   let last=await frame(), since=last,frames=0,hitches=0,worst=0;
   if (preview) {hint.hidden=true;arrange(1);}
@@ -1320,7 +1347,7 @@ function officeLoadError(what){
         keys.clear();release();ui.suspend();
       }
       ui.poll();
-      const active=ui.running;
+      const active=ui.running;const menu0=performance.now();
       const q0=performance.now();
       if(active&&!D.noCast)tickCoworkers?.(dt,hero);
       const q1=performance.now(); // diag only: how long the coworkers took this frame
@@ -1334,6 +1361,7 @@ function officeLoadError(what){
       else if (!ui.animate(dt)) {
         jokes.hush(); // a sheet is open: a joke still talking stops, like the 2D game
         perf.pause(now); dropFrom=0; // A sheet is open: this time isn't play, so it can't lower the fps sample.
+        if(!meter.hidden)track('menu',ms,[0,performance.now()-menu0,0,0]);
         if (window.PLAY_FRAME) window.PLAY_FRAME(now,ms,0,0,-1);
         requestAnimationFrame(loop);return;
       }
@@ -1344,10 +1372,12 @@ function officeLoadError(what){
       if(active)saves.frame(ms,t2-t0);
       if (active) {perf.frame(now,ms,t2-t0,{seconds:run.seconds,age:run.age,bills:bills.length,level:hero.level,pickups:loot.count});autoDrop(now);}
       else {perf.pause(now);dropFrom=dropFrames=0;}
-      if (window.PLAY_FRAME) {
-        // diag only: where the time went (coworkers, rest of the simulation, drawing, HUD and saves)
-        const t3=performance.now();window.PLAY_PARTS=[q1-q0,t1-t0-(q1-q0),t2-t1,t3-t2];
-        window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
+      if (window.PLAY_FRAME||!meter.hidden) {
+        // diag and ?fps=1 only: where the time went (coworkers, rest of the simulation, drawing, HUD and saves)
+        const t3=performance.now(),parts=[q1-q0,t1-t0-(q1-q0),t2-t1,t3-t2];
+        window.PLAY_PARTS=parts;
+        if(!meter.hidden)track(ctxNow(),ms,parts);
+        if(window.PLAY_FRAME)window.PLAY_FRAME(now,ms,t1-t0,t2-t1,t0-now);
       }
       if (!meter.hidden) {
         if (ms>timing.hitch) hitches++;
