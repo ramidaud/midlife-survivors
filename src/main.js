@@ -1516,7 +1516,6 @@ function applyUpgrade(up) {
   updateHUD();
 }
 
-function drawXpBar() { updateHUD(); }
 function drawHpBar() { updateHUD(); }
 
 // You touched a gem: bank the XP, and level up if the bar is full.
