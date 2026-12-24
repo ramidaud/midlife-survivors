@@ -462,7 +462,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
   $('#save-quit').hidden=!saves.enabled;
   const rival=room.rival;
   const seconds=ms=>(ms/1000).toFixed(2)+'s';
-  const practice=head=>'?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&kit=afterdark&set=auto&wing='+head.id+'&noir='+(prefs.noir?1:0)+'&v='+GAME_VERSION.build;
+  const practice=head=>location.pathname+'?nostats=1&save=fresh&title=0&hero=artie&soundcheck=personality&kit=afterdark&set=auto&wing='+head.id+'&noir='+(prefs.noir?1:0)+'&v='+GAME_VERSION.build;
   function syncCard(){
     const box=$('#sync-card'),sync=title.menu.backup?.status();
     box.hidden=!saves.enabled||!$('#save-error').hidden;
@@ -527,7 +527,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     if(to==='pause')return state==='run'?pause():show('pause');
     if(to==='run')return state==='title'?begin():show('run');
     if(to==='title'&&state==='results'&&reverse&&soundcheck){
-      location.href='?nostats=1&intro=0&v='+GAME_VERSION.build;return;
+      location.href=location.pathname+'?nostats=1&intro=0&v='+GAME_VERSION.build;return;
     }
     if(to==='title'&&state==='results') {
       promoting=false;

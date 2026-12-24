@@ -58,5 +58,5 @@ function officeChallenge(params){
 function rivalryLink(head,noir,ms){
   const query=new URLSearchParams({nostats:1,save:'fresh',rival:head.id,noir:noir?1:0,v:GAME_VERSION.build});
   if(ms)query.set('mark',ms);
-  return '?'+query;
+  return location.pathname+'?'+query;
 }

@@ -4,6 +4,7 @@
 # studies, QA screenshots and zips, and it gives the deploy 30 minutes instead of 10.
 # Nov 7: also skips art/ (Flow kit), assets/art-direction/ and assets/cutscenes/ (source frames; the
 # test page uses tools/live-scene/). deploy-pages stops at 10 minutes no matter what, so smaller is the fix.
+# Dec 23: stage-3d.py adds the public 3D preview at /3d/ (a page that reuses the files under /dev/play-3d/).
 # Nothing is deleted from the repo. If a page ever shows a missing image, check the EXCLUDE pattern below.
 name: Deploy site
 on:
@@ -32,6 +33,7 @@ jobs:
           git ls-files | grep -v -E '^(docs/|reports/|output/|\.github/|art/|assets/art-direction/|assets/cutscenes/)' | grep -v -E "$EXCLUDE" > /tmp/keep.txt
           mkdir _site && tar -cf - -T /tmp/keep.txt | tar -xf - -C _site
           touch _site/.nojekyll
+          python3 .github/scripts/stage-3d.py _site
           echo "Publishing $(wc -l < /tmp/keep.txt) files, $(du -sh _site | cut -f1)"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

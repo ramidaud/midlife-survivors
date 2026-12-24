@@ -3631,3 +3631,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added six-slot practice loadouts, impact auditions, 15 one-shift stamps, a permanent-stat shop shortcut and an offer on the shift report. Reused existing combat sounds and the stamp cue.
 - Added cloud status and retry, checkpoint duration, background audio suspension, a long-frame pause and phone graphics reductions based on the existing resource estimate.
 - All 40 check suites passed. Tested purchase and retry, simulated sync, phone-sized graphics and audio interruption, the four-boss escape, and desktop and tablet layouts. Real iPhone Safari and Google consent still need testing.
+
+## Dec 23, 2026 · 3D preview launch · 2.55.81 build 499 (Claude)
+
+- Added a TRY THE 3D PREVIEW link under PUNCH IN on the classic title. PUNCH IN, Resume and the 2D game are unchanged.
+- Published the 3D game at midlifesurvivors.com/3d/ through the Pages workflow. It reuses the files under /dev/play-3d/ because a full copy would pass Pages' 1 GB limit.
+- Added Back to classic on the 3D title and a Play classic button when WebGL or a file fails. 3D saves stay in their own keys.
+- Checked in headless Chrome at desktop, phone and short-landscape sizes. Real iPhone and Instagram in-app browser still untested.
+
