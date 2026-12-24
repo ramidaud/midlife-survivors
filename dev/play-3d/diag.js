@@ -101,10 +101,13 @@
         if (ms > HITCH) {
           h++;
           const prev = i >= 5 ? d[i - 3] + d[i - 2] : 0;
-          const q = row.data.parts, j = i / 5 * 4;
-          events.push([row.key, row.round + 1, +(d[i] / 1000).toFixed(3), +ms.toFixed(1), +prev.toFixed(1), +d[i + 4].toFixed(1), +q[j].toFixed(1), +q[j + 1].toFixed(1), +q[j + 2].toFixed(1), +q[j + 3].toFixed(1)]);
-          for (let k = 0; k < 4; k++) slow[k] += q[j + k];
-          nSlow++;
+          // A frame's ms is the gap since the frame before it, so the work that caused a long gap belongs to the previous frame.
+          const q = row.data.parts, j = i >= 5 ? (i / 5 - 1) * 4 : -1;
+          if (j >= 0) {
+            events.push([row.key, row.round + 1, +(d[i] / 1000).toFixed(3), +ms.toFixed(1), +prev.toFixed(1), +d[i + 4].toFixed(1), +q[j].toFixed(1), +q[j + 1].toFixed(1), +q[j + 2].toFixed(1), +q[j + 3].toFixed(1)]);
+            for (let k = 0; k < 4; k++) slow[k] += q[j + k];
+            nSlow++;
+          }
         }
       }
       hitches += h; perRound.push(h);
