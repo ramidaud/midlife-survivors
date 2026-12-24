@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../../assets/ui/ms-tokens.css">
+<title>Career merge preview | Midlife Survivors</title>
+<style>
+body{margin:0;padding:16px;background:#14213d;color:#f4ecd8;font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;max-width:720px}
+h1{font:20px "Silkscreen",monospace;text-transform:uppercase;margin:0 0 8px}
+p{margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #3b4a6b}
+th{font:14px "Silkscreen",monospace;text-transform:uppercase}
+textarea{width:100%;min-height:90px;background:#0d1730;color:#f4ecd8;border:1px solid #3b4a6b;font:14px monospace}
+button{min-height:44px;padding:0 16px;font:inherit;border-radius:6px;border:1px solid #f4ecd8;background:none;color:#f4ecd8;margin:4px 4px 4px 0}
+.note{color:#b9c2d6;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Career merge preview</h1>
+<p>Shows what the shared wallet would do to the saves on this device. <b>It only reads. It never writes, and nothing changes in either game.</b></p>
+<div id="out"></div>
+<p class="note">To test a copy of a save from another device, paste its JSON below and press Preview.</p>
+<p>2D save (midlife_survivors_save_v1)</p><textarea id="p2" aria-label="2D save JSON"></textarea>
+<p>3D save (midlife_survivors_3d_save_v1)</p><textarea id="p3" aria-label="3D save JSON"></textarea>
+<p><button id="go">Preview</button><button id="dev">Use this device</button></p>
+<script src="../../src/data/career-merge.js"></script>
+<script>
+const K2='midlife_survivors_save_v1',K3='midlife_survivors_3d_save_v1',out=document.getElementById('out');
+const parse=s=>{try{const v=JSON.parse(s);return v&&typeof v==='object'&&!Array.isArray(v)?v:null;}catch{return null;}};
+const get=k=>{try{return localStorage.getItem(k);}catch{return null;}};
+const sum=o=>Object.values(o||{}).reduce((n,v)=>n+(+v||0),0);
+const rows=[
+ ['Coins',s=>s.coins|0],['Shop ranks',s=>sum(s.ranks)],['Achievements',s=>Object.keys(s.achievements?.unlocked||{}).length],
+ ['Characters',s=>Object.keys(s.unlockedChars||{}).length],['Best age',s=>Math.floor(s.bestAge||40)],['Shifts',s=>s.runsPlayed|0]];
+function add(tag,text,parent=out){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;}
+function show(a,b){
+  out.replaceChildren();
+  if(!a&&!b)return add('p','No saves found here. Paste them below.');
+  if(!a||!b)add('p',a?'Only a 2D save was found, so there is nothing to merge yet.':'Only a 3D save was found, so there is nothing to merge yet.');
+  const A=a||{},B=b||{};
+  const r=CareerMerge.mergeCareers(A,B,0).save;
+  const t=add('table','');
+  const h=t.insertRow();for(const x of ['','2D','3D','Merged'])add('th',x,h);
+  for(const [n,f] of rows){const tr=t.insertRow();for(const x of [n,f(A),f(B),f(r)])tr.insertCell().textContent=x;}
+  const copied=B.importedCoins2d;
+  add('p',copied==null?'3D has no copy marker, so its coins count as its own.':'3D copied '+copied+' coins from 2D. Merged coins = 2D '+(A.coins|0)+' + (3D '+(B.coins|0)+' - '+copied+') = '+(r.coins|0)+'.');
+  const ids=Object.keys({...A.ranks,...B.ranks}).filter(i=>(A.ranks?.[i]|0)!==(B.ranks?.[i]|0));
+  if(ids.length)add('p','Ranks that differ: '+ids.map(i=>i+' 2D '+(A.ranks?.[i]|0)+' / 3D '+(B.ranks?.[i]|0)+' / merged '+(r.ranks[i]|0)).join('; ')+'.');
+  add('p','Nothing was written. Your saves are exactly as they were.').className='note';
+}
+document.getElementById('dev').onclick=()=>show(parse(get(K2)),parse(get(K3)));
+document.getElementById('go').onclick=()=>show(parse(p2.value),parse(p3.value));
+show(parse(get(K2)),parse(get(K3)));
+</script>
+</body>
+</html>
