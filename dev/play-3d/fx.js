@@ -126,6 +126,10 @@ window.createWeaponFX=function(room,rig,h,effects) {
   const grown=new URLSearchParams(location.search).get('fx')!=='old'
     ? createGrownFX(room,h,effects,ctx,sprite) : null;
   const texture=new T.CanvasTexture(sheet);
+  // Ben's Floppy Disk (Dec 25). Painted into the last free atlas cell once the picture loads.
+  const floppy=15,floppyArt=new Image();
+  floppyArt.onload=()=>{ctx.save();ctx.clearRect(768,768,256,256);ctx.drawImage(floppyArt,768,768,256,256);ctx.restore();texture.needsUpdate=true;};
+  floppyArt.src='../../assets/weapons/floppy-disk-'+(room.phone?'128':'256')+'-v1.png';
   // Allow two sprites per pickup (including glints), plus marks, flight and debris.
   const capacity=grown?4*OFFICE.spawn.max+1024:512, plane=new T.PlaneGeometry(1,1);
   const tile=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(T.DynamicDrawUsage);
@@ -276,7 +280,8 @@ window.createWeaponFX=function(room,rig,h,effects) {
       } else if (k==='remote') {
         const size=h.smartTv?1.34:1.04;
         const spin=calm?0:(p.back?-1:1)*t*7;
-        if(!room.workshopArt.put('remote',p.x,y,p.z,.56*size,-.72,-.785,spin))
+        if(h.who==='coldWarCowboy')sprite(floppy,p.x,y,p.z,.78*size,spin);
+        else if(!room.workshopArt.put('remote',p.x,y,p.z,.56*size,-.72,-.785,spin))
           remote(p.x,y,p.z,spin,0,size,size);
         const d=p.back?1:-1;
         if(!calm)light(4,p.x+d*p.dx*.48,y,p.z+d*p.dz*.48,1.13,.36,a+(p.back?Math.PI:0),t,.94,false,1);

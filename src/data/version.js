@@ -3,12 +3,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.86",
-  displayVersion: "V. 2.55.86",
+  version: "2.55.87",
+  displayVersion: "V. 2.55.87",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 504,
+  build: 505,
   changelog: [
+    {
+      ver: "V. 2.55.87", date: "Dec 25, 2026", title: "Ben throws a floppy disk, clear city view", where: "3D office",
+      teaser: "The Coldwar Cowboy's boomerang is now a floppy disk, and the Executive windows show one skyline.",
+      highlights: ["Ben's starting weapon flies out as a spinning floppy disk and comes back.", "The Executive office skyline no longer has window frames painted in, so you no longer see a double set of panes."]
+    },
     {
       ver: "V. 2.55.86", date: "Dec 25, 2026", title: "Easier to read hits and weapons", where: "3D office",
       teaser: "Small numbers pop above enemies you hit, the Water Cooler pulls harder, and defeats hop and twirl.",
@@ -43,16 +48,6 @@ const GAME_VERSION = {
       ver: "V. 2.55.80", date: "Dec 22, 2026", title: "Weapon Lab", where: "3D office",
       teaser: "Try six weapons in the lab and spend your 401(k) on permanent stat upgrades.",
       highlights: ["Compare base and evolved hits in practice.", "Earn 15 assignment stamps, including Chair Meeting.", "Check the latest cloud backup at Pause.", "Phones pause after a long stall and trim effects under sustained load."]
-    },
-    {
-      ver: "V. 2.55.79", date: "Dec 22, 2026", title: "Office Legends", where: "3D office",
-      teaser: "Break up a flank, earn gold on your favorite tool and hear the band play each boss out.",
-      highlights: ["Turn on 3D cloud backup in Employee File to continue a shift on another device.", "Earn mastery trim for all 15 weapons. Practice runs preview each goal.", "Lure a pair of flanking Bills away with the cooler.", "Each department ends with a different burst and a final Office Band riff."]
-    },
-    {
-      ver: "V. 2.55.78", date: "Dec 22, 2026", title: "Fusion Files", where: "3D office",
-      teaser: "File seven weapon recipes and hear the Office Band answer a crowd clear.",
-      highlights: ["Open Employee File to import 2D career progress from this device or Google.", "Look for perk pairings and check Fusion Files in Pause or the shift report.", "Four elite Bills bring new moves and musical cues.", "Sprinklers short out and burning paperwork can start the shredder."]
     }
   ]
 };
