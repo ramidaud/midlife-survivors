@@ -37,15 +37,15 @@ window.createLoot=function({trace,hero,run,gems,bills,desks,visible,leave,sweep,
     trace?.('drop',{kind,x,z});
     return true;
   }
-  function bonus(){
+  function bonus(why){
     const roll=Math.random(), odds=L.bonus;
-    open(roll<odds.five?5:roll<odds.five+odds.three?3:1);
+    open(roll<odds.five?5:roll<odds.five+odds.three?3:1,why);
   }
   function drop(b){
     if(b.isBoss||b.boss){
       if(b.bonusPaid)return;
       b.bonusPaid=true;
-      bonus();
+      bonus(b.kind);
       return;
     }
     if(b.kind==='bill'&&clock>=pizzaAt&&Math.random()<L.pizza.chance){

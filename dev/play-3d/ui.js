@@ -557,13 +557,16 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
   function postForm(on,score,age){
     const form=$('#post-score');
     form.hidden=!on||!window.officeBoard;
+    const seeAll=$('#see-scores');
+    seeAll.hidden=!on||!window.officeBoard;seeAll.open=false;
+    seeAll.ontoggle=()=>{if(seeAll.open)officeBoard.render($('#post-board'),best());};
     if(form.hidden)return;
     const name=$('#post-name'),note=$('#post-note'),go=form.querySelector('button');
     name.value=officeBoard.savedName();go.disabled=false;go.textContent='POST SCORE';note.textContent='';
     form.onsubmit=async e=>{
       e.preventDefault();go.disabled=true;note.textContent='Posting…';
       const r=await officeBoard.submit(name.value,score,age);
-      if(r.ok){go.textContent='POSTED';note.textContent='You are on the board. Open Scores on the title screen to see it.';}
+      if(r.ok){go.textContent='POSTED';note.textContent='You are on the board.';seeAll.open=true;}
       else{go.disabled=false;note.textContent=r.reason;}
     };
   }

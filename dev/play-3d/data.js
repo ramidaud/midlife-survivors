@@ -29,7 +29,18 @@ window.OFFICE = {
       5:{name:'Prepaid Rewards',price:50,tag:'Accepted Almost Anywhere*',coins:18,
         fine:'*Activation fee $4.95. Monthly fee after six months. Balance may be used toward the activation fee.'}
     },
-    countMs:660
+    countMs:660,
+    // Why you got a gift card (Dec 25, Rami): the reason shows as a joke. Keys are errand ids and boss kinds.
+    reasons:{
+      printing:'Thanks for fixing the printer.',snack:'Thanks for restocking the snack drawer.',
+      roadmap:'Thanks for making the roadmap look like it has a plan.',fruitTree:'Thanks for watering the office plant. It was not a fruit tree.',
+      water:'Thanks for changing the water jug. HR noticed your back.',
+      performanceReview:'For surviving your review. Meets expectations.',newBoss:'A welcome gift from your manager, who is 26.',
+      holidayParty:'Thanks for coming to the party. Attendance was logged.',theReorg:'Sorry about the reorg. Here is a card.',
+      allHands:'Thanks for sitting through the All-Hands. Cameras were off.',goldWatch:'Congratulations on the gold watch. Here is a card.',
+      any:['Thanks for being a team player.','For going above and slightly beyond.','Our records say you earned this.']
+    },
+    reelMs:900, reelStagger:450
   },
   pixels: 80, // whole-game-3d.md, pixels per metre
   player: {speed:230, hp:12, mercy:550, size:32,

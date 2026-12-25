@@ -239,11 +239,15 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
     }
     return portraits.get(url);
   }
+  // type 'card' takes a ready-made card {kicker,name,line,cast|art,tone}: enemy intros and IT messages (Dec 25).
+  const shown=new Set();
   run.router.feature=(type,key)=>{
-    const boss=type==='boss',d=boss?SPOTLIGHT.bosses[key]:SPOTLIGHT.rooms[key];
+    const boss=type==='boss',card=type==='card';
+    const d=card?key:boss?SPOTLIGHT.bosses[key]:SPOTLIGHT.rooms[key];
     if(!d||off||(!boss&&bosses.active))return false;
-    const art=boss?d.art:'assets/stage/coworkers/portraits/coworker-'+d.cast+'-on-break-v1.png';
-    feature.className=boss?'arrival':'promotion';
+    if(card){if(shown.has(d.name))return false;shown.add(d.name);}
+    const art=card?(d.art||(d.cast?'assets/stage/coworkers/portraits/coworker-'+d.cast+'-on-break-v1.png':'')):boss?d.art:'assets/stage/coworkers/portraits/coworker-'+d.cast+'-on-break-v1.png';
+    feature.className=boss||d?.tone==='danger'?'arrival':'promotion';
     const icon=feature.firstElementChild;
     icon.hidden=true;icon.dataset.art=art||'';
     if(art)portrait(art).then(url=>{
@@ -342,13 +346,13 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
       progress.material.color.setHex(held?P.sage:P.russet);
       if(held>=E.hold){
         for(const g of gates)room.openGate(g.id);
-        effects.ding();run.router.story('BADGE ACCEPTED',"Please don't tell IT.",run.seconds);
+        effects.ding();if(!run.router.feature('card',{kicker:'BADGE READER',name:'ELI FROM IT',cast:'intern',line:"Badge accepted. Please don't tell IT. (I am IT.)"}))run.router.story('BADGE ACCEPTED',"Please don't tell IT.",run.seconds);
       }
     }
     reader.visible=progress.visible=!gates[0].open;
     if(!tripped&&near(E.cable,.66)){
       tripped=true;outage=E.blackout;note.visible=false;effects.whoomp();
-      run.router.story('ELI FROM IT','There was a NOTE. It was YELLOW.',run.seconds);
+      if(!run.router.feature('card',{kicker:'IT TICKET CLOSED',name:'ELI FROM IT',cast:'intern',line:'There was a NOTE. It was YELLOW.'}))run.router.story('ELI FROM IT','There was a NOTE. It was YELLOW.',run.seconds);
       for(const b of bills){
         if(b.dying||b.isBoss||b.conga)continue;
         point.set(b.x,.65,b.z).project(camera);
