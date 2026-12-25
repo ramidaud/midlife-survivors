@@ -1381,6 +1381,15 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
         if(index>=0)button.textContent=(controller?(room.psPad?'□ · ':'X · '):document.body.classList.contains('touch')?'':'Q · ')+OFFICE_HEADS[index].dept+' contract';
         old.contract=index;old.padContract=controller;
       }
+      // Dec 25: nobody looks for a button in a game with none. Stay in a district
+      // head's room for a few seconds and the contract simply starts (regular risk).
+      if(state==='run'&&index>=0&&!room.rush&&!rival){
+        old.contractAt??=performance.now();
+        if(performance.now()-old.contractAt>3000){
+          old.contractAt=null;room.living.request();
+          if(room.living.start(0)){practiceRisk=0;saves.write();}
+        }
+      }else old.contractAt=null;
     }
     const year=Math.floor(run.age),second=Math.floor(run.seconds),points=run.score;
     if(year!==old.age)age.textContent=old.age=year;

@@ -127,7 +127,7 @@ window.createPowerFX=function(room,rig,prefs={},params=new URLSearchParams()){
     bodies.length=inks.length=0;
     rig.root.traverse(m=>{
       if(!m.material)return;
-      if(m.material.isMeshToonMaterial)bodies.push(m.material);
+      if(m.material.isMeshToonMaterial||m.material.isMeshStandardMaterial||m.material.isMeshPhongMaterial)bodies.push(m.material);
       else if(m.material.isMeshBasicMaterial&&m.material.side===T.BackSide)inks.push({m:m.material,c:m.material.color.clone()});
     });
   }

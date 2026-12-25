@@ -9,7 +9,14 @@ window.createJokes=function(hero,run,effects){
   let last=-Infinity, until=0, recent=[];
   function lines(){
     const custom=OFFICE.heroStyles[hero.who]?.jokes;
-    if(custom?.length)return custom;
+    // Dec 25: a hero's own new jokes have no recorded clips yet (the Grad Student fell silent).
+    // Mix in the recorded jokes so their voice still works until the new lines are recorded.
+    if(custom?.length){
+      const who=hero.who||'officeWorker';
+      if(custom.some(l=>window.VoiceLines?.clipFor(who,l)))return custom;
+      const office=(J.linesByStage&&J.linesByStage.office)||[];
+      return custom.concat(office.concat(J.lines).filter(l=>window.VoiceLines?.clipFor(who,l)));
+    }
     const office=(J.linesByStage&&J.linesByStage.office)||[];
     const base=run.age>=80&&J.seniorLines ? J.seniorLines.concat(J.lines) : J.lines;
     return office.concat(base);
