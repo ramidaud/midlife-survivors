@@ -120,7 +120,7 @@ function titleMenu(app, stage, prefs) {
     officeWorker:['The 9-to-5er','Coffee Splash','Finish errands faster. Stand still to steady your aim.','Faster errands'],
     photographer:['The Soccer Dad','Dad Joke','Run straight to gain speed and knock small Bills aside.','Charge through Bills'],
     gradStudent:['The Grad Student','The Word “No”','Choose from four cards at every promotion.','Four perk choices'],
-    coldWarCowboy:['The Cold War Cowboy','TV Remote','Move slower, keep gadgets longer and revive once.','One extra life']
+    coldWarCowboy:['The Cold War Cowboy','Floppy Disk','Move slower, keep gadgets longer and revive once.','One extra life']
   };
   function showKit(){
     const id=HEROES_3D[employee].id,m=career?.meta,hire=OFFICE.bill.newHire;
