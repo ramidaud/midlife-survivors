@@ -3654,3 +3654,8 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - The cubicle walls you can knock down now stand in the gaps between desks in the Bullpen instead of out in the open aisles. Glass panes keep their old spots, and one of each pair is still switched on per run.
 - The Parking Lot has ten more cars: a parallel row along the west curb, the ends of the open rows and gaps beside the curb islands, with painted bays. Same car shapes and colors as before.
 - Checked in headless Chrome at phone and desktop sizes: no errors, draw calls about the same, route checks pass.
+
+## Dec 25, 2026 · 3D music compare switch · build 516 (Claude)
+
+- Rami felt the music was less tied to combat than a few days earlier. I ran the real band scheduler against the Dec 21 code and today's with the same scripted fight. Today's band adds rests, call-and-answer breaks and clear answers, and dips the groove to about 0.97 of its old level (below full about 6% of the time). It plays more notes overall, not fewer.
+- New `?mix=classic` on the 3D address turns those additions off so Rami can compare by ear. The normal mix is unchanged.
