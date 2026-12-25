@@ -7,6 +7,7 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
 </script>
 <script src="office-cloud.js?v=498"></script>
 <script src="transfer.js?v=497"></script>
+<script src="scoreboard.js?v=504"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -54,7 +55,7 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
   <!-- DEV-SHARE end -->
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="ms-tokens.css">
-<link rel="stylesheet" href="ui.css?v=493">
+<link rel="stylesheet" href="ui.css?v=504">
 <link rel="stylesheet" href="title.css?v=499">
 <link rel="stylesheet" href="front-desk.css?v=498">
 <link rel="stylesheet" href="shift-report.css?v=497">
@@ -422,6 +423,11 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
           <div class="stub-row total"><span>Your 401(k)</span><b id="balance"></b></div>
           </div>
           <div id="earned-lines"></div>
+          <form id="post-score" hidden>
+            <p class="memo"><b>Post to the leaderboard</b></p>
+            <div class="post-row"><input id="post-name" maxlength="16" autocomplete="nickname" aria-label="Your name" placeholder="Your name"><button class="btn primary" type="submit">POST SCORE</button></div>
+            <p class="share-note" id="post-note" role="status"></p>
+          </form>
         </div>
         <div class="actions col">
           <button class="btn primary big" id="again">RETRY</button>
@@ -520,8 +526,8 @@ if(location.hostname==='www.midlifesurvivors.com')location.replace('https://midl
 <script src="ArtieLook.js"></script><script src="ArtieCarry.js"></script><script src="artie.js"></script><script src="heroes.js?v=494"></script><script src="cast-surface.js?v=487"></script><script src="cast-motion.js?v=437"></script><script src="hero-styles.js"></script>
 <script src="BillSwarmMotion.js"></script><script src="walk.js?v=445"></script><script src="motion.js?v=477"></script><script src="SpamSwarmMotion.js?v=445"></script><script src="DonutSwarmMotion.js?v=445"></script><script src="react-grown.js?v=495"></script><script src="VillainMotion.js?v=470"></script><script src="villains.js?v=456"></script><script src="crowd.js?v=496"></script>
 <script src="loot.js"></script><script src="powerups.js?v=484"></script><script src="loot-art.js"></script><script src="gift.js?v=451"></script><script src="cards.js?v=498"></script><script src="workshop-art.js?v=482"></script><script src="fx.js?v=487"></script><script src="fx-grown.js?v=487"></script><script src="jokes.js"></script><script src="weapons-more.js?v=497"></script><script src="weapons.js?v=498"></script><script src="errands.js?v=467"></script>
-<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=470"></script><script src="bosses.js?v=490"></script><script src="boss-party.js?v=476"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=487"></script><script src="defeats.js?v=496"></script><script src="encore.js?v=482"></script><script src="enemy-band.js?v=486"></script><script src="music.js?v=497"></script><script src="diag.js?v=502"></script><script src="run.js?v=498"></script><script src="look.js?v=484"></script><script src="mastery.js?v=498"></script><script src="ui.js?v=499"></script><script src="perflog.js"></script><script src="freecam.js"></script>
-<script src="../../src/data/version.js?v=499"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=498"></script><script src="title-set.js"></script><script src="title-scene.js?v=496"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=470"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="cinema.js?v=497"></script><script src="play.js?v=505"></script>
+<script src="../../src/data/bosses.js"></script><script src="reorg-stage.js?v=441"></script><script src="watch-stage.js?v=443"></script><script src="hands-stage.js?v=442"></script><script src="review-stage.js?v=447"></script><script src="stage-pose.js?v=448"></script><script src="bullpen-stage.js?v=448"></script><script src="party-stage.js?v=470"></script><script src="bosses.js?v=490"></script><script src="boss-party.js?v=476"></script><script src="boss-reorg.js"></script><script src="boss-allhands.js?v=442"></script><script src="boss-watch.js?v=458"></script><script src="../../src/data/sfx-files.js?v=448"></script><script src="combat-audio.js?v=487"></script><script src="defeats.js?v=496"></script><script src="encore.js?v=482"></script><script src="enemy-band.js?v=486"></script><script src="music.js?v=497"></script><script src="diag.js?v=502"></script><script src="run.js?v=498"></script><script src="look.js?v=484"></script><script src="mastery.js?v=498"></script><script src="ui.js?v=504"></script><script src="perflog.js"></script><script src="freecam.js"></script>
+<script src="../../src/data/version.js?v=499"></script><script src="title-dial.js?v=446"></script><script src="title-menu.js?v=504"></script><script src="title-set.js"></script><script src="title-scene.js?v=496"></script><script src="../../src/data/interns.js"></script><script src="chase.js?v=470"></script><script src="lounge-cart.js?v=437"></script><script src="pack.js"></script><script src="lab.js"></script><script src="cinema.js?v=497"></script><script src="play.js?v=505"></script>
 </template>
 <script>
 (async function startOffice(){

@@ -908,3 +908,9 @@ body.calm #hud :is(#hint,#setlist.live-set,.slot){transition:none}
   #standard-card .stub-row{flex-wrap:wrap}
   #earnings{display:block}
 }
+
+#post-score{margin-top:var(--ms-space-3)}
+#post-score .post-row{display:flex;gap:var(--ms-space-2);align-items:stretch}
+#post-name{flex:1;min-width:0;min-height:var(--ms-touch);font:inherit;font-size:var(--ms-body);padding:0 var(--ms-space-2);border:var(--ms-border-w) solid var(--ms-line);background:var(--ms-paper);color:var(--ms-text)}
+.board-note{font-size:var(--ms-body-s);margin:var(--ms-space-1) 0}
+#board-body .stub-row{font-size:var(--ms-body-s)}
