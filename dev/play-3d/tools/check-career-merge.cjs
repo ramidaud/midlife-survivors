@@ -8,8 +8,10 @@ assert.equal(m({ coins: 500 }, { coins: 0, importedCoins2d: 500, ranks: { x: 2 }
 assert.equal(m({ coins: 500 }, { coins: 420, importedCoins2d: 500 }).coins, 420);
 // 2D kept earning
 assert.equal(m({ coins: 800 }, { coins: 620, importedCoins2d: 500 }).coins, 920);
-// no copy marker
-assert.equal(m({ coins: 300 }, { coins: 90 }).coins, 390);
+// no copy marker: keep the larger total, never add
+assert.equal(m({ coins: 300 }, { coins: 90 }).coins, 300);
+assert.equal(m({ coins: 432422 }, { coins: 464660 }).coins, 464660);
+assert.equal(m({ coins: 432422 }, { coins: 409013 }).coins, 432422);
 // never below zero
 assert.equal(m({ coins: 100 }, { coins: 0, importedCoins2d: 500 }).coins, 0);
 // ranks take the higher; unlocks union; earliest achievement kept; evos union
@@ -22,9 +24,15 @@ assert.equal(r.achievements.life.splits, 5); assert.equal(r.achievements.life.st
 assert.ok(r.achievements.life.evos.e1 && r.achievements.life.evos.e2);
 // garbage input does not throw or invent coins
 assert.equal(m({ coins: "x" }, { coins: -5, importedCoins2d: NaN }).coins, 0);
-// running twice changes nothing
-const once = mergeCareers({ coins: 500 }, { coins: 620, importedCoins2d: 500 }, 1).save;
-assert.equal(mergeCareers(once, { coins: 9999, importedCoins2d: 0 }, 2).changed, false);
+// running twice adds nothing (marked and unmarked)
+for (const b3 of [{ coins: 620, importedCoins2d: 500 }, { coins: 464660 }]) {
+  const r1 = mergeCareers({ coins: 500 }, b3, 1), r2 = mergeCareers(r1.save, r1.s3d, 2);
+  assert.equal(r2.save.coins, r1.save.coins);
+}
+// second device: its ranks and achievements still come across after the first merge
+const first = mergeCareers({ coins: 432422, ranks: { a: 1 } }, { coins: 464660, ranks: { a: 2 } }, 1).save;
+const second = mergeCareers(first, { coins: 409013, ranks: { a: 1, b: 5 }, achievements: { unlocked: { z: 1 } } }, 2).save;
+assert.equal(second.coins, 464660); assert.equal(second.ranks.b, 5); assert.equal(second.ranks.a, 2); assert.equal(second.achievements.unlocked.z, 1);
 // backup is written once and never overwritten
 const store = { d: { k2: "A", k3: "B" }, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
 assert.equal(backupBoth(store, "k2", "k3"), true);
