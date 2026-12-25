@@ -3639,3 +3639,11 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - Added Back to classic on the 3D title and a Play classic button when WebGL or a file fails. 3D saves stay in their own keys.
 - Checked in headless Chrome at desktop, phone and short-landscape sizes. Real iPhone and Instagram in-app browser still untested.
 
+
+## Dec 25, 2026 · 3D menus and messages · build 506 (Claude)
+
+- Gift cards no longer ask you to choose. A slot machine pulls 1 (usually), 3 or 5 upgrades for perks you already own, and the sheet says why you got one ("Thanks for fixing the printer").
+- One lower third: story line, headline and the character-sheet band share a shape. Elite Bills and Eli from IT now get the band. Arrows say where they lead (BOSS · HR, TO-DO · PRINTER).
+- POST SCORE is now a full-width bar under Rivalries and Feedback, with a SEE SCORES button. On phones, notices stay in the bottom fifth and cap at two lines.
+- New short rule board: `docs/design/rule-board-3d.md`.
+- Checked in headless Chrome at phone and desktop sizes. Not yet on a real iPhone.

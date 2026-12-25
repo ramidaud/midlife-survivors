@@ -124,7 +124,10 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
     b.hp=room.workshop?72:demo?46:rehearsal?(id==="armor"?30:24):b.hp+Math.min(18,2+hero.level);
     b.size=1.32;
     if(id==='virus')b.hp+=demo?15:1;
-    if(demo||elite<4)run.router.story(['Armored Bill','Explosive Bill','Shielded Bill','Contagious Bill'][index],hints[index],run.seconds);
+    if(demo||elite<4){
+      const name=['Armored Bill','Explosive Bill','Shielded Bill','Contagious Bill'][index];
+      if(!run.router.feature?.('card',{kicker:'NEW ON THE FLOOR',name:name.toUpperCase(),line:hints[index],tone:'danger'}))run.router.story(name,hints[index],run.seconds);
+    }
     effects?.officeCue?.('elite',index);
     ping('arrival',b,.8);elite++;return true;
   }

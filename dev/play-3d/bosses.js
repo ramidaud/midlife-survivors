@@ -18,6 +18,7 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
   const lines=window.BOSS_ATTACKS||{}; // 2D pep talks, crash line and bonk words (src/data/bosses.js)
   let beaten=[], boss=null, downAt=-Infinity, slowUntil=0;
   const router=run.router, arrow=$('#boss-arrow'), point=new T.Vector3();
+  const arrowTag=arrow.appendChild(document.createElement('em')); // direction arrows name where they lead (Dec 25)
   const papers=hero.bossPapers=[];
   function locate(b){
     point.set(b.x,1,b.z).project(room.camera);
@@ -29,7 +30,10 @@ window.createBosses=function({studio,room,loader,hero,bills,reserve,run,crowd,ef
     const top=innerWidth<600 ? innerHeight*.36 : innerHeight*.24;
     const ty=Math.max(top,innerHeight/2+y*k);
     const tx=innerHeight/2+y*k<top ? innerWidth*(x<0?.06:.94) : innerWidth/2+x*k;
-    arrow.style.transform='translate('+tx+'px,'+ty+'px) rotate('+(Math.atan2(y,x)+Math.PI/2)+'rad)';
+    const turn=Math.atan2(y,x)+Math.PI/2;
+    arrow.style.transform='translate('+tx+'px,'+ty+'px) rotate('+turn+'rad)';
+    arrowTag.textContent='BOSS · '+(B[b.kind]?.label||'');
+    arrowTag.style.transform='rotate('+-turn+'rad) translate('+(x<0?'.9rem,':'-.9rem,')+'0) translateX('+(x<0?'50%':'-50%')+')';
   }
   function volley(){
     const {b,kind}=boss, p=B.pressure[kind];

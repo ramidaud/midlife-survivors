@@ -21,8 +21,9 @@ window.createMessageRouter=function(){
     },remaining);
   }
   function story(name,text,now){
-    const b=document.createElement('b');
-    b.textContent=name;ticker.replaceChildren(b,' · '+text);
+    // Lower third (Dec 25): name above, line below, same shape as the character-sheet band.
+    const b=document.createElement('b'),line=document.createElement('span');
+    b.textContent=name;line.textContent=text;ticker.replaceChildren(b,line);
     ticker.hidden=false;storyUntil=now+4;
   }
   return {
