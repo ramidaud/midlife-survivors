@@ -280,7 +280,7 @@ window.createWeaponFX=function(room,rig,h,effects) {
       } else if (k==='remote') {
         const size=h.smartTv?1.34:1.04;
         const spin=calm?0:(p.back?-1:1)*t*7;
-        if(h.who==='coldWarCowboy')sprite(floppy,p.x,y,p.z,.78*size,spin);
+        if(h.who==='coldWarCowboy')sprite(floppy,p.x,y,p.z,.39*size,spin);
         else if(!room.workshopArt.put('remote',p.x,y,p.z,.56*size,-.72,-.785,spin))
           remote(p.x,y,p.z,spin,0,size,size);
         const d=p.back?1:-1;
