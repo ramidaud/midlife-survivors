@@ -20,7 +20,7 @@ window.OFFICE = {
     drink:{seconds:12,speed:1.35},
     // Power-up moments (powerups.js). Seconds are real time; slow is the world's clock speed.
     power:{slow:.25,slowHold:.7,slowEase:.9,hop:1.05,hopHeight:.55,aura:.55,auraRadius:.8,waves:4,sweep:.62,sweepDelay:.1,
-      glow:.28,warn:2.5,blinkHz:4,trail:.42,trailWidth:.34,packRing:3.2},
+      glow:.5,warn:2.5,blinkHz:4,trail:.7,trailWidth:.44,packRing:3.2},
     gifts:{
       1:{name:'Thank You E-Card',price:5,tag:'A Token of Our Appreciation',coins:4,
         fine:'Valid for one small drip coffee. Tip not included. Not valid on Tuesdays, holidays or any day ending in Y.'},

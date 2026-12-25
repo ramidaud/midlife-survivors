@@ -194,12 +194,13 @@ window.createHeroRig = function(scene,prefs) {
       acting?.tick(hero,dt,prefs?.motion||celebrating||hero.showOff||hero.task||hero.slam>0||
         fist.jump>0||fist.pump>0||/^Show|Level/.test(inner.pose));
       if(!celebrating&&!hero.showOff&&!/^Show|Level/.test(inner.pose))this.plant();
+      if(hero.stand>.002&&!celebrating){inner.root.position.y+=hero.stand;inner.after?.(hero);}
       if(hero.press&&!prefs?.motion&&!celebrating&&!hero.task&&!hero.showOff&&
         fist.jump<=0&&fist.pump<=0&&!(hero.slam>0)){
         if(!fits.has(inner.root))fits.set(inner.root,fistPump(inner.root));
         fits.get(inner.root)(0,hero.who,hero.face,0,hero.press);
         const t=hero.press.age;
-        inner.root.position.y+=hero.pedalLift*.46+.094*Math.min(1,t/.08,(.41-t)/.15)
+        inner.root.position.y+=hero.pedalLift*.46+.14*Math.min(1,t/.08,(.41-t)/.15)
           -.084*Math.max(0,1-Math.abs(t-.21)/.065);
         inner.after?.(hero);
       }

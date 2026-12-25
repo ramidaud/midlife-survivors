@@ -139,7 +139,7 @@ window.createLoungeCart=async function({staff,scene,camera,room,hero,run,bosses,
     get title(){return 'LOUNGE · '+cashier.person.name.toUpperCase();},
     help:coins=>coins>=cheapest?'Prices are in your saved 401(k). '+L.lines.buy:'Nothing in your 401(k) yet. '+L.lines.broke.replace('{n}',cheapest),
     items,buy,
-    onClose(){armed=false;}
+    onClose(){armed=false;if(catalog===lobby){shown=false;root.visible=false;}} // Dec 25: the opening cart leaves once you have visited it
   };
   function near(){return Math.hypot(hero.x-root.position.x,hero.z-root.position.z);}
   function threatened(){
