@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-24T12:29:35Z",
+ "updated": "2026-12-25T12:29:24Z",
  "since": "2026-11-02",
  "note": "All-time play stats for ramidaud.com, Rami's own devices left out (docs/stats-exclude.md). Totals only, no player IDs. Rewritten each morning by the stats task.",
- "runs": 673,
+ "runs": 677,
  "players": 122,
- "retired": 49,
- "deaths": 442,
+ "retired": 50,
+ "deaths": 444,
  "median_min": 3.5,
- "median_age": 44.7,
+ "median_age": 44.8,
  "reach": {
   "45": 49,
   "50": 31,
@@ -23,8 +23,8 @@
   },
   {
    "name": "Late Fee",
-   "n": 67,
-   "age": 44.1
+   "n": 68,
+   "age": 44.2
   },
   {
    "name": "Snack Attack",
@@ -51,9 +51,9 @@
   },
   {
    "dev": "iOS",
-   "n": 172,
+   "n": 175,
    "fps": 58,
-   "slow": 4
+   "slow": 5
   },
   {
    "dev": "Windows",
