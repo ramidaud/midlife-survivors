@@ -2,6 +2,21 @@
 // The newest 8 entries stay in version.js. When a ninth is added there, move the oldest one to the top of this list.
 window.GAME_CHANGELOG_ARCHIVE = [
     {
+      ver: "V. 2.55.87", date: "Dec 25, 2026", title: "Ben throws a floppy disk, clear city view", where: "3D office",
+      teaser: "The Coldwar Cowboy's boomerang is now a floppy disk, and the Executive windows show one skyline.",
+      highlights: ["Ben's starting weapon flies out as a spinning floppy disk and comes back.", "The Executive office skyline no longer has window frames painted in, so you no longer see a double set of panes."]
+    },
+    {
+      ver: "V. 2.55.86", date: "Dec 25, 2026", title: "Easier to read hits and weapons", where: "3D office",
+      teaser: "Small numbers pop above enemies you hit, the Water Cooler pulls harder, and defeats hop and twirl.",
+      highlights: ["Small cream numbers float up from an enemy when it takes a hit. Add ?hits=0 to the address to turn them off.", "The Water Cooler pulls Bills in much harder. A speech bubble over a Bill means it is stuck gossiping, and an ink drop means the Toner Cartridge stained it.", "Combat rings are softer with less hard outline, and toner footprints are fainter. Add ?soft=0 for the old rings.", "Defeated Bills hop and twirl a moment before they burst. Add ?defeat=old for the quick pop."]
+    },
+    {
+      ver: "V. 2.55.85", date: "Dec 25, 2026", title: "Real rolling chairs, pedals you stand on, playtest fixes", where: "3D office",
+      teaser: "The Executive Swivel launches actual rolling office chairs, and pedals now hold you up.",
+      highlights: ["The Rolling Office Chair weapon now sends out the swivel chair with wheels, not a folding chair.", "When you step on a pedal you stand on top of it, boots on the plate, and hop as you press it. A message says what the pedal did.", "The opening lobby cart leaves after you visit it, and only one map sign stands by reception.", "District contracts start by themselves after a few seconds in the room, and their heads take about twice as long to beat.", "Interns chase at your current speed, the Energy Drink glow and trail are back, and the Grad Student speaks again.", "Phone defeats stamp a lost-signal symbol with no box. Your New Boss waits beside the copier, not inside it."]
+    },
+    {
       ver: "V. 2.55.84", date: "Dec 25, 2026", title: "Easier to find the leaderboard", where: "Title screen",
       teaser: "The LEADERBOARD button is bigger and opens on the Midlife board.",
       highlights: ["The button on the title screen is larger, with a teal fill.", "It opens on the Midlife board, which has the most scores. The tabs still switch to Full Life and All-Time."]
