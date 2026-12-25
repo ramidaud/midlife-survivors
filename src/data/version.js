@@ -7,7 +7,7 @@ const GAME_VERSION = {
   displayVersion: "V. 2.55.97",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 517,
+  build: 518,
   changelog: [
     {
       ver: "V. 2.55.97", date: "Dec 25, 2026", title: "Gift card is a lottery scratch-off", where: "3D office",
