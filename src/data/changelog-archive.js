@@ -2,6 +2,11 @@
 // The newest 8 entries stay in version.js. When a ninth is added there, move the oldest one to the top of this list.
 window.GAME_CHANGELOG_ARCHIVE = [
     {
+      ver: "V. 2.55.76", date: "Dec 22, 2026", title: "After Hours", where: "3D office",
+      teaser: "Follow the lights, catch a close call and compare your last two shifts.",
+      highlights: ["Each department has its own lighting and sounds.", "Track a floor switch or objective and reroute around obstacles.", "Watch your employee react to close dodges and finishing blows. Compare highlights after a shift."]
+    },
+    {
       ver: "V. 2.55.75", date: "Dec 22, 2026", title: "Shift Report", where: "3D office",
       teaser: "Plot a route, check the benefits desk and see which weapon carried your shift.",
       highlights: ["Trace a path through open office doors on the floor plan.", "See damage by weapon when you clock out.", "Review upgrade costs before spending. Listen for the new menu sounds."]
