@@ -7,7 +7,7 @@ const GAME_VERSION = {
   displayVersion: "V. 2.55.96",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 516,
+  build: 517,
   changelog: [
     {
       ver: "V. 2.55.96", date: "Dec 25, 2026", title: "Compare the music mix", where: "3D office",
