@@ -37,6 +37,7 @@ window.createGiftSheet=function({hero,show,run,effects,prefs,slots,saves}){
     note.textContent=c.text;item.li.append(note);
     effects.ding();
   }
+  cash.onclick=()=>{if(!cash.disabled){cash.disabled=true;slots();show('run');}};
   return function gift(tier,current,revealed=false,why){
     const mine=++token;
     const picks=roll(current,tier);
@@ -52,11 +53,10 @@ window.createGiftSheet=function({hero,show,run,effects,prefs,slots,saves}){
     const before=hero.hp;
     hero.hp=Math.min(hero.maxHp,before+L.bonus.heal);
     const coins=run.ledger.gift(L.gifts[tier].coins,run.age);
-    saves.choice(false,tier);
+    saves.choice(false,0,true); // paid now: a reload mid-spin resumes the run without paying twice
     function finish(){
       if(mine!==token)return;
       $('#fine').textContent=(hero.hp===before?'Full health':'+'+(hero.hp-before)+' HP')+' · +$'+coins+'k in your 401(k). '+L.gifts[tier].fine;
-      saves.choice(false,0,true);
       cash.disabled=false;cash.focus();
     }
     const step=prefs.motion?0:L.reelMs;
@@ -69,5 +69,4 @@ window.createGiftSheet=function({hero,show,run,effects,prefs,slots,saves}){
         {duration:step+delay,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards',delay:300}).onfinish=done;
     });
   };
-  cash.onclick=()=>{if(!cash.disabled){cash.disabled=true;slots();show('run');}};
 };
