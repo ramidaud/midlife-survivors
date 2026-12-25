@@ -3,12 +3,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.88",
-  displayVersion: "V. 2.55.88",
+  version: "2.55.89",
+  displayVersion: "V. 2.55.89",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 506,
+  build: 507,
   changelog: [
+    {
+      ver: "V. 2.55.89", date: "Dec 25, 2026", title: "One career for 2D and 3D", where: "Classic and 3D",
+      teaser: "Your coins, shop ranks and unlocks are now shared between the classic game and the 3D office.",
+      highlights: ["The first time you open 3D, your classic and 3D saves are backed up and combined into one career.", "Coins you earn or spend in either game change the same wallet.", "Older 3D saves keep the larger of the two coin totals, so nothing is counted twice."]
+    },
     {
       ver: "V. 2.55.88", date: "Dec 25, 2026", title: "Ben's floppy has its own card", where: "3D office",
       teaser: "Ben's weapon card, loadout and title screen now say Floppy Disk instead of TV Remote.",

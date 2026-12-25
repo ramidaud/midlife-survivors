@@ -118,7 +118,11 @@ function openCareer(params) {
         if(!(k in s2)&&k in s3)out[k]=s3[k];
       // Write the shared file first. If the second write fails, 3D simply tries again next time.
       localStorage.setItem(original,JSON.stringify(out));
-      localStorage.setItem(own,JSON.stringify(Object.assign({},res.s3d,{joinedShared:true})));
+      try{localStorage.setItem(own,JSON.stringify(Object.assign({},res.s3d,{joinedShared:true})));}
+      catch(e){ // put the 2D file back exactly as it was, so both saves stay as they were
+        try{if(raw2==null)localStorage.removeItem(original);else localStorage.setItem(original,raw2);}catch{}
+        throw e;
+      }
     }catch{return;}
     markCloudDirty();key=original;shared=true;
   }

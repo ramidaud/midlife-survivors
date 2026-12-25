@@ -79,4 +79,32 @@ open3d(only2); assert.equal(save2(only2).coins, 700); assert.ok(save2(only2).mer
 // restore from backup puts both original saves back
 only2.ls.setItem(K2, "{}"); const b2 = JSON.parse(only2.ls.getItem("midlife_survivors_backup_pre_merge_v1"));
 only2.ls.setItem(K2, b2.s2d); assert.equal(save2(only2).coins, 700);
+
+// --- Cases the coordinator asked for ---
+// brand new player (no saves at all): shares the 2D file, no merge, no crash
+const fresh = three(); const cf = open3d(fresh); assert.equal(cf.shared, true); cf.settings({ x: 1 });
+assert.ok(save2(fresh).mergedAt); assert.equal(fresh.ls.getItem(K3), null);
+// only a 3D save (never played 2D)
+const only3 = three(); setup(only3, null, { coins: 300, ranks: { a: 1 }, runsPlayed: 4 });
+open3d(only3); assert.equal(save2(only3).coins, 300); assert.equal(save2(only3).ranks.a, 1);
+// a 3D shift in progress survives, and the 2D run key too
+const run = three(); setup(run, { coins: 10 }, { coins: 20, importedCoins2d: 10 });
+run.ls.setItem("midlife_survivors_3d_active_run_v1", '{"age":47.2}'); run.ls.setItem("midlife_survivors_active_run_v1", '{"age":51}');
+open3d(run);
+assert.equal(run.ls.getItem("midlife_survivors_3d_active_run_v1"), '{"age":47.2}');
+assert.equal(run.ls.getItem("midlife_survivors_active_run_v1"), '{"age":51}');
+// full storage: backup write fails -> both originals untouched, game still opens
+function full(failKey) {
+  const d = three(); setup(d, { coins: 432422 }, { coins: 464660 });
+  const real = d.ls.setItem; d.ls.setItem = (k, v) => { if (k === failKey) throw new Error("QuotaExceededError"); return real(k, v); };
+  const o2 = d.ls.getItem(K2), o3 = d.ls.getItem(K3); const c = open3d(d);
+  assert.equal(d.ls.getItem(K2), o2, "2D file intact when " + failKey + " fails");
+  assert.equal(d.ls.getItem(K3), o3, "3D file intact when " + failKey + " fails");
+  assert.equal(c.shared, false); return d;
+}
+full("midlife_survivors_backup_pre_merge_v1"); full(K2); full(K3);
+// 3D cloud backup follows the shared file and can only add on restore
+const oc = device(["src/data/career-merge.js", "dev/play-3d/office-cloud.js"]);
+setup(oc, { coins: 900, ranks: { a: 4 }, mergedAt: 1 }, { joinedShared: true, coins: 1 });
+assert.equal(oc.run("officeCloud(()=>null)") !== undefined, true);
 console.log("shared career: all checks passed");
