@@ -383,6 +383,8 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
     p.landed=true;
     ping('pedal',p);
     if(!p.label){
+      // Dec 25: say what the pedal just did. Bosses shrug it off, so say that too.
+      note((p.id==='fan'?'Turbine fan: blows Bills back':'Sprinkler: soaks and slows Bills')+(bossFight()?' (staff only, bosses ignore it)':''),2.1);
       p.end=time+(p.id==='fan'?3.6:1.1);
       if(p.id==='fan'){
         ping('turbine',p);

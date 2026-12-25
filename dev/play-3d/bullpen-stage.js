@@ -1,6 +1,6 @@
 // Your New Boss. The waiting actor uses the combat skeleton but owns no enemy slot.
 function bullpenStage({room,hero,loader,getQuality,load,crowd,effects}) {
-  const T=THREE, x=25.05,z=-5.2, yaw=-.53, end=1.45;
+  const T=THREE, x=29.0,z=-5.2, yaw=-.53, end=1.45;
   const stage=new T.Group(), sets=new Map();
   stage.name='Quick Sync';stage.position.set(x,0,z);room.scene.add(stage);
   const smooth=(t,a,b)=>{const u=T.MathUtils.clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)};

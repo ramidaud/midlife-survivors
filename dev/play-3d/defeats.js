@@ -198,10 +198,11 @@ window.createDefeats = function(room,prefs) {
     g.strokeRect(12, 12, 232, 104);
     g.font = '64px Silkscreen, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('PAID', 128, 68);
-    g.strokeRect(268, 12, 232, 104);
-    g.font='bold 49px Arial, sans-serif';
-    g.fillText('CALL',384,46);
-    g.fillText('ENDED',384,90);
+    // Dec 25: phone defeats stamp a lost-signal symbol (bars and a slash) with no box around it.
+    for (let i=0;i<4;i++) g.fillRect(322+i*30,98-(i+1)*17,20,(i+1)*17);
+    g.lineCap='round';g.lineWidth=12;
+    g.beginPath();g.moveTo(308,100);g.lineTo(460,24);g.stroke();
+    g.lineWidth=10;
     g.strokeRect(12,396,232,104);
     g.fillText('OUT OF',128,428);
     g.fillText('OFFICE',128,472);

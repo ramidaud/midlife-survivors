@@ -9,7 +9,7 @@ window.createOfficeExtras=function({room,run,hero,bills,bosses,crowd,loader,loot
 
   // Reuse the lobby evacuation poster. Draw the campus from actual collision coordinates.
   const posterTex=new T.TextureLoader().load('../../assets/stage/props/evac-map-v1.png');
-  posterTex.encoding=T.sRGBEncoding;posterTex.magFilter=T.NearestFilter;
+  posterTex.encoding=T.sRGBEncoding;posterTex.magFilter=T.NearestFilter;posterTex.repeat.set(.5,1); // the sheet holds two frames (plain, glowing); show one
   const poster=new T.Sprite(new T.SpriteMaterial({map:posterTex,alphaTest:.3}));
   poster.scale.set(1.08,1.44,1);poster.position.set(E.map[0],.72,E.map[1]);scene.add(poster);
   const style=getComputedStyle(document.documentElement);

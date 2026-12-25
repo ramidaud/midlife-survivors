@@ -10,9 +10,9 @@ const GAME_VERSION = {
   build: 503,
   changelog: [
     {
-      ver: "V. 2.55.85", date: "Dec 25, 2026", title: "Real rolling chairs, pedals you stand on", where: "3D office",
+      ver: "V. 2.55.85", date: "Dec 25, 2026", title: "Real rolling chairs, pedals you stand on, playtest fixes", where: "3D office",
       teaser: "The Executive Swivel launches actual rolling office chairs, and pedals now hold you up.",
-      highlights: ["The Rolling Office Chair weapon now sends out the swivel chair with wheels, not a folding chair.", "When you step on a pedal you stand on top of it, boots on the plate, and hop as you press it."]
+      highlights: ["The Rolling Office Chair weapon now sends out the swivel chair with wheels, not a folding chair.", "When you step on a pedal you stand on top of it, boots on the plate, and hop as you press it. A message says what the pedal did.", "The opening lobby cart leaves after you visit it, and only one map sign stands by reception.", "District contracts start by themselves after a few seconds in the room, and their heads take about twice as long to beat.", "Interns chase at your current speed, the Energy Drink glow and trail are back, and the Grad Student speaks again.", "Phone defeats stamp a lost-signal symbol with no box. Your New Boss waits beside the copier, not inside it."]
     },
     {
       ver: "V. 2.55.84", date: "Dec 25, 2026", title: "Easier to find the leaderboard", where: "Title screen",

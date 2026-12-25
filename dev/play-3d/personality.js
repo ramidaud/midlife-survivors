@@ -181,7 +181,7 @@ function createPersonality({room,hero,run,bills,spawnBill,effects,prefs,rig,demo
   }
   // Stage positions are the waiting actors. Once a boss enters, the normal
   // boss marker follows its actual location instead.
-  const stages={performanceReview:[4.9,-6.92],newBoss:[25.05,-5.2],holidayParty:[-21.7,2.17],
+  const stages={performanceReview:[4.9,-6.92],newBoss:[29.0,-5.2],holidayParty:[-21.7,2.17],
     theReorg:[6.8,-25.10],allHands:[49.7,24.37],goldWatch:[49.66,-25.08]};
   function incoming(kind){
     target=stages[kind];
