@@ -3647,3 +3647,10 @@ Rebuilt the four department rigs from Tripo, added two incident characters, inte
 - POST SCORE is now a full-width bar under Rivalries and Feedback, with a SEE SCORES button. On phones, notices stay in the bottom fifth and cap at two lines.
 - New short rule board: `docs/design/rule-board-3d.md`.
 - Checked in headless Chrome at phone and desktop sizes. Not yet on a real iPhone.
+
+
+## Dec 25, 2026 · 3D desk dividers and parking lot · build 508 (Claude)
+
+- The cubicle walls you can knock down now stand in the gaps between desks in the Bullpen instead of out in the open aisles. Glass panes keep their old spots, and one of each pair is still switched on per run.
+- The Parking Lot has ten more cars: a parallel row along the west curb, the ends of the open rows and gaps beside the curb islands, with painted bays. Same car shapes and colors as before.
+- Checked in headless Chrome at phone and desktop sizes: no errors, draw calls about the same, route checks pass.

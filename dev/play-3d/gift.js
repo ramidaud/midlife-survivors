@@ -1,6 +1,6 @@
 // Gift card (Dec 25, Rami): no choosing. A slot machine pulls one, three or (very rarely) five upgrades
 // for perks you already own, and the sheet says why you got it. Upgrades apply when the reels land.
-window.createGiftSheet=function({hero,show,run,effects,prefs,slots,saves}){
+window.createGiftSheet=function({hero,show,run,effects,prefs,slots,saves,badge}){
   const L=OFFICE.loot,$=s=>document.querySelector(s);
   const cash=$('#cash'),reels=$('#reels');
   let token=0;
@@ -20,21 +20,45 @@ window.createGiftSheet=function({hero,show,run,effects,prefs,slots,saves}){
     }
     return out;
   }
-  function reel(name,filler){
+  // Each row is the perk's own picture beside its name, the same badge the level-up cards use.
+  function row(c){
+    const el=document.createElement('span'),name=document.createElement('b');
+    name.textContent=c.name;
+    const art=badge?badge({id:c.id,title:c.name,key:c.needs||c.id}):null;
+    if(art)el.append(art);
+    el.append(name);
+    return el;
+  }
+  function reel(c,filler){
     const li=document.createElement('li'),win=document.createElement('div'),strip=document.createElement('div');
     win.className='window';strip.className='strip';
-    const names=[];
-    for(let i=0;i<8;i++)names.push(filler[Math.floor(Math.random()*filler.length)]);
-    names.push(name);
-    for(const n of names){const s=document.createElement('span');s.textContent=n;strip.append(s);}
+    const rows=[];
+    for(let i=0;i<9;i++)rows.push(filler[Math.floor(Math.random()*filler.length)]);
+    rows.push(c);
+    for(const r of rows)strip.append(row(r));
     win.append(strip);li.append(win);reels.append(li);
-    return {li,strip,rows:names.length};
+    return {li,strip,rows:rows.length};
   }
-  function land(item,c){
+  // Sparks burst from the landed reel. They are plain page elements, a dozen per reel, removed when done.
+  function burst(item,big){
+    if(prefs.motion)return;
+    const n=big?16:10;
+    for(let i=0;i<n;i++){
+      const spark=document.createElement('i'),angle=(i/n)*Math.PI*2+Math.random()*.4,far=3+Math.random()*3.5;
+      spark.className='spark';
+      spark.style.setProperty('--dx',Math.cos(angle)*far+'rem');
+      spark.style.setProperty('--dy',Math.sin(angle)*far*.7+'rem');
+      item.li.append(spark);
+      spark.onanimationend=()=>spark.remove();
+    }
+  }
+  function land(item,c,last){
     item.li.classList.add('landed');
     if(c.evolution)item.li.classList.add('evolution');
-    const note=document.createElement('p');
-    note.textContent=c.text;item.li.append(note);
+    const note=document.createElement('p'),title=document.createElement('strong');
+    title.textContent=c.name+' ';note.append(title,c.text);
+    item.li.append(note);
+    burst(item,last);
     effects.ding();
   }
   cash.onclick=()=>{if(!cash.disabled){cash.disabled=true;slots();show('run');}};
@@ -47,8 +71,9 @@ window.createGiftSheet=function({hero,show,run,effects,prefs,slots,saves}){
     $('#fine').textContent='';
     reels.replaceChildren();
     cash.disabled=true;
-    const filler=current.bonusChoices().concat(picks).map(c=>c.name);
-    const items=picks.map(c=>reel(c.name,filler));
+    const filler=current.bonusChoices().concat(picks);
+    const items=picks.map(c=>reel(c,filler));
+    $('#gift').classList.remove('jackpot');
     show('gift');
     const before=hero.hp;
     hero.hp=Math.min(hero.maxHp,before+L.bonus.heal);
@@ -61,12 +86,12 @@ window.createGiftSheet=function({hero,show,run,effects,prefs,slots,saves}){
     }
     const step=prefs.motion?0:L.reelMs;
     items.forEach((item,i)=>{
-      const h=item.strip.firstElementChild.offsetHeight||48;
+      const h=item.strip.firstElementChild.offsetHeight||72;
       const delay=prefs.motion?0:i*L.reelStagger,last=i===items.length-1;
-      const done=()=>{if(mine!==token)return;land(item,picks[i]);if(last)finish();};
+      const done=()=>{if(mine!==token)return;land(item,picks[i],last);if(last){if(tier>1&&!prefs.motion)$('#gift').classList.add('jackpot');finish();}};
       if(!step){item.strip.style.transform='translateY(-'+(item.rows-1)*h+'px)';done();return;}
       item.strip.animate([{transform:'none'},{transform:'translateY(-'+(item.rows-1)*h+'px)'}],
-        {duration:step+delay,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards',delay:300}).onfinish=done;
+        {duration:step+delay,easing:'cubic-bezier(.2,.85,.25,1.08)',fill:'forwards',delay:300}).onfinish=done;
     });
   };
 };

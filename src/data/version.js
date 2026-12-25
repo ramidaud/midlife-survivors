@@ -3,12 +3,27 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.89",
-  displayVersion: "V. 2.55.89",
+  version: "2.55.92",
+  displayVersion: "V. 2.55.92",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 507,
+  build: 511,
   changelog: [
+    {
+      ver: "V. 2.55.92", date: "Dec 25, 2026", title: "Evolutions keep their picture", where: "3D office",
+      teaser: "Evolved weapons now show their own icon in your slots, and Office Gossip and Blackout finally have art.",
+      highlights: ["After you evolve a weapon, its slot shows the evolution's own picture instead of the plain weapon drawing.", "Office Gossip and Blackout get pixel icons, so their level-up cards no longer look like the base weapon."]
+    },
+    {
+      ver: "V. 2.55.91", date: "Dec 25, 2026", title: "Gift card slot machine, smaller floppy", where: "3D office",
+      teaser: "Gift card reels show each perk's picture and land with sparks. Ben's floppy disk is half size.",
+      highlights: ["Gift cards pull your upgrades on a slot machine. Every reel shows the perk's own picture, and the result glows, pops and bursts. Reduced motion turns the extras off.", "Ben's flying floppy disk is half its old size. Reach and damage are unchanged."]
+    },
+    {
+      ver: "V. 2.55.90", date: "Dec 25, 2026", title: "Desk dividers and a fuller parking lot", where: "3D office",
+      teaser: "Cubicle walls now stand between the desks, and the parking lot has more cars.",
+      highlights: ["The cubicle dividers you can knock down now stand in the gaps between desks in the Bullpen, not out in the open aisles.", "The Parking Lot has ten more cars, parked along the west curb and filling the open bays."]
+    },
     {
       ver: "V. 2.55.89", date: "Dec 25, 2026", title: "One career for 2D and 3D", where: "Classic and 3D",
       teaser: "Your coins, shop ranks and unlocks are now shared between the classic game and the 3D office.",
@@ -38,21 +53,6 @@ const GAME_VERSION = {
       ver: "V. 2.55.84", date: "Dec 25, 2026", title: "Easier to find the leaderboard", where: "Title screen",
       teaser: "The LEADERBOARD button is bigger and opens on the Midlife board.",
       highlights: ["The button on the title screen is larger, with a teal fill.", "It opens on the Midlife board, which has the most scores. The tabs still switch to Full Life and All-Time."]
-    },
-    {
-      ver: "V. 2.55.83", date: "Dec 24, 2026", title: "Lighter start", where: "Classic game",
-      teaser: "Older patch notes now load only when you open What's New.",
-      highlights: ["The game's first download is about 15% smaller.", "What's New still shows every past version, and falls back to the newest few if you're offline."]
-    },
-    {
-      ver: "V. 2.55.82", date: "Dec 24, 2026", title: "Faster start", where: "Classic game",
-      teaser: "The classic game spends less time preparing its art before the title screen.",
-      highlights: ["Props are matched to the game palette with far less work, so the first screen appears sooner.", "The art looks exactly the same."]
-    },
-    {
-      ver: "V. 2.55.81", date: "Dec 23, 2026", title: "Classic and 3D, linked", where: "Title screens",
-      teaser: "The classic game now has a way into the 3D office, and the 3D office has a way back.",
-      highlights: ["New TRY THE 3D PREVIEW link under PUNCH IN opens midlifesurvivors.com/3d/.", "The 3D title has a Back to classic link, and a Play classic button if the office can't open.", "3D progress stays in its own save and never touches your classic save."]
     }
   ]
 };

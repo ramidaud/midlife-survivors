@@ -154,6 +154,10 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     fitnessTracker:'M7 3h10v18H7z M2 12h6l2-4 3 8 2-4h7',
     bifocals:'M2 8h8v9H2z M14 8h8v9h-8z M10 10h4 M2 13h8m4 0h8'
   };
+  // Each evolution's own picture: [sheet, cell] by weapon. Shown on the card and on the slot after you evolve.
+  const evoArt={coffee:['starter',22],dadJoke:['starter',23],wordNo:['starter',24],remote:['starter',6],
+    spreadsheet:['starter',7],podcast:['starter',8],casserole:['loadout',2],phones:['loadout',5],chair:['loadout',8],
+    replyAll:['loadout',11],ooo:['loadout',14],sticky:['loadout',17],thermo:['loadout',20],cooler:['evo',0],toner:['evo',1]};
   function icon(path) {
     return '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="'+path+'"/></svg>';
   }
@@ -197,8 +201,8 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     function slot(k,name,path,listen=false){
       const peak=deck?.maxed(k),evo=deck?.evolved(k),lv=levels[k]||1;
       const label=name+' · '+(evo?evo+' evolved':'Level '+lv+(peak?' · Max rank reached':''));
-      if(listen&&evo)return '<button class="slot evolved" data-weapon="'+k+'" aria-label="Preview '+evo+'" title="Preview '+evo+'">'+icon(path)+'<small>★</small></button>';
-      return '<span class="slot'+(evo?' evolved':peak?' peak':'')+'" data-weapon="'+k+'" role="img" aria-label="'+label+'" title="'+label+'">'+icon(path)+'<small>'+(evo?'★':lv)+'</small></span>';
+      if(listen&&evo)return '<button class="slot evolved" data-weapon="'+k+'" aria-label="Preview '+evo+'" title="Preview '+evo+'">'+(evoIcon(k)||icon(path))+'<small>★</small></button>';
+      return '<span class="slot'+(evo?' evolved':peak?' peak':'')+'" data-weapon="'+k+'" role="img" aria-label="'+label+'" title="'+label+'">'+(evo&&evoIcon(k)||icon(path))+'<small>'+(evo?'★':lv)+'</small></span>';
     }
     const owned=weapons.filter(([k])=>k==='coffee'?!hero.skipCoffee:hero[k]);
     const active=owned.map(args=>slot(...args)).join('');
@@ -817,16 +821,21 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     'unlockRemote universalRemote unlockSheet moreColumns unlockPodcast playbackSpeed evoSmartTv evoPivotTable evoBingeMode extraShot darkRoast longPour unlockJoke louderGroan unlockNo firmBoundaries comfyShoes goodSleep - readingGlasses - - evoColdBrew evoPunStorm evoBoundaries'.split(' '),
     'unlockCasserole secondHelping evoPotluck unlockPhones activeNoise evoDnd unlockChair wd40 evoSwivel unlockReplyAll ccEveryone evoMemo unlockOoo extendedLeave evoSabbatical unlockSticky bulkPack evoPostItWall unlockThermo crankAc evoPolarVortex multivitamin mealPrep cardigan lumbar fitnessTracker bifocals'.split(' ')
   ];
+  function evoIcon(key){
+    const a=evoArt[key];
+    return a?'<i class="evo-art '+a[0]+'" aria-hidden="true" style="background-position:'+(a[1]%8*100/7)+'% '+Math.floor(a[1]/8)*25+'%"></i>':null;
+  }
   function perkBadge(offer){
     const badge=document.createElement('span');
     badge.className='perk-badge';badge.setAttribute('aria-hidden','true');
     const tile=offer.id||({'Dark Roast':'darkRoast','Long Pour':'longPour','Reading Glasses':'readingGlasses',
       'Desk Salad':'multivitamin','Signing Bonus':'unlockSheet'})[offer.title];
     const sheet=perkTiles.findIndex(ids=>ids.includes(tile));
-    if(sheet>=0){
-      const cell=perkTiles[sheet].indexOf(tile);
+    const own=evoArt[({evoGossip:'cooler',evoBlackout:'toner'})[offer.id]];
+    if(own||sheet>=0){
+      const cell=own?own[1]:perkTiles[sheet].indexOf(tile);
       const art=document.createElement('i');
-      art.className=sheet?'loadout':'starter';
+      art.className=own?own[0]:sheet?'loadout':'starter';
       art.style.backgroundPosition=(cell%8*100/7)+'% '+Math.floor(cell/8)*25+'%';
       badge.append(art);
     }else{
@@ -1439,7 +1448,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       old.diameter=diameter;
     }
   }
-  const gift=createGiftSheet({hero,show,run,effects,prefs,slots,saves});
+  const gift=createGiftSheet({hero,show,run,effects,prefs,slots,saves,badge:perkBadge});
   return {gift,start(){
       if(diag||preview||test||params.has('gift')||params.has('loot')||params.has('drink')||params.has('power')||params.has('boss')||params.get('title')==='0'&&!saves.read())begin();
       else {show('title');title.open(begin,best());}

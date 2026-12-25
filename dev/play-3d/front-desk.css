@@ -162,6 +162,7 @@
 #cards .perk-badge i{display:block;width:78%;height:78%;image-rendering:pixelated;background-size:800% 500%}
 #cards .starter{background-image:url(../../assets/ui-icons/icons-v1-alpha.png)}
 #cards .loadout{background-image:url(../../assets/ui/loadout-icons-v1.png)}
+#cards .evo{background-image:url(../../assets/ui/evolution-icons-v1.png)}
 #cards .perk-badge svg{display:block;position:static;width:70%;height:70%;color:var(--ms-paper)}
 #departments button svg{padding:var(--ms-space-3);color:var(--ink);border-color:var(--ms-border)}
 #cards .card::after,#departments button::after{
