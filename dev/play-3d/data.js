@@ -40,7 +40,7 @@ window.OFFICE = {
       allHands:'Thanks for sitting through the All-Hands. Cameras were off.',goldWatch:'Congratulations on the gold watch. Here is a card.',
       any:['Thanks for being a team player.','For going above and slightly beyond.','Our records say you earned this.']
     },
-    reelMs:900, reelStagger:450
+    reelMs:1300, reelStagger:650
   },
   pixels: 80, // whole-game-3d.md, pixels per metre
   player: {speed:230, hp:12, mercy:550, size:32,
