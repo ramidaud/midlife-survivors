@@ -33,6 +33,10 @@ jobs:
           git ls-files | grep -v -E '^(docs/|reports/|output/|\.github/|art/|assets/art-direction/|assets/cutscenes/)' | grep -v -E "$EXCLUDE" > /tmp/keep.txt
           mkdir _site && tar -cf - -T /tmp/keep.txt | tar -xf - -C _site
           touch _site/.nojekyll
+          # Keep the page's cache marker in step with src/loader.js. When they differ, every visitor's first load reloads once.
+          B=$(grep -oE 'window\.BUILD = [0-9]+' src/loader.js | grep -oE '[0-9]+')
+          sed -i "s/window\.PAGE_BUILD = [0-9]*;/window.PAGE_BUILD = $B;/" _site/index.html
+          echo "Page marker set to build $B"
           python3 .github/scripts/stage-3d.py _site
           echo "Publishing $(wc -l < /tmp/keep.txt) files, $(du -sh _site | cut -f1)"
       - uses: actions/configure-pages@v5

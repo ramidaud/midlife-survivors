@@ -1,7 +1,7 @@
 // Loads the game's code files in order, all tagged with the same BUILD number.
 // index.html fetches this file fresh on every visit, so the browser can't mix an old page with new code
 // (that mismatch broke controls until a second reload). Bump BUILD after every change; it replaces the old ?v= tags.
-window.BUILD = 500;
+window.BUILD = 501;
 // GitHub Pages lets browsers and its CDN keep index.html for up to 10 minutes, but this file always arrives fresh.
 // If the page is older than this file, reload once with ?b=BUILD: a brand-new address, so nothing cached can answer it.
 (function () {
@@ -143,4 +143,50 @@ window.GAME_FILES = [
     s.async = false; // keep the order: data first, main.js last
     document.body.appendChild(s);
   });
+})();
+// Start-up report (Dec 24 speed pass). Open the game with ?startup=1 and a COPY REPORT button appears once the title is
+// ready. It lists when the title and PUNCH IN showed up, how heavy the page was, the slowest files, the longest
+// stalls and the connection type, so a slow first load can be diagnosed on a real device. Off unless asked for.
+(function () {
+  if (!/[?&]startup=1/.test(location.search) || window.STALE_PAGE_RELOADING) return;
+  var longs = [], seen = {}, now = function () { return Math.round(performance.now()); };
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { longs.push([Math.round(e.startTime), Math.round(e.duration)]); }); }).observe({ entryTypes: ["longtask"] }); } catch (e) {}
+  function report() {
+    var nav = (performance.getEntriesByType("navigation") || [])[0] || {};
+    var res = performance.getEntriesByType("resource"), bytes = 0, cached = 0, byType = {};
+    res.forEach(function (r) { bytes += r.transferSize || 0; if (!r.transferSize) cached++; byType[r.initiatorType] = (byType[r.initiatorType] || 0) + (r.transferSize || 0); });
+    var slow = res.slice().sort(function (a, b) { return b.duration - a.duration; }).slice(0, 6).map(function (r) { return r.name.split("?")[0].split("/").slice(-2).join("/") + " " + Math.round(r.duration) + "ms"; });
+    var c = navigator.connection || {}, stall = longs.reduce(function (s, x) { return s + x[1]; }, 0);
+    return JSON.stringify({
+      what: "start-up report", build: window.BUILD, when: new Date().toISOString(), ua: navigator.userAgent,
+      reloadedForNewBuild: /[?&]b=\d+/.test(location.search),
+      ms: { pageHtmlDone: Math.round(nav.responseEnd || 0), domReady: Math.round(nav.domContentLoadedEventEnd || 0), canvas: seen.canvas || null, punchInShowing: seen.clockin || null, loadEvent: seen.load || null },
+      files: res.length, transferredMB: +(bytes / 1048576).toFixed(1), fromCache: cached,
+      transferredMBByType: Object.keys(byType).reduce(function (o, k) { o[k] = +(byType[k] / 1048576).toFixed(2); return o; }, {}),
+      slowestFiles: slow, longTasks: { count: longs.length, totalMs: stall, worstMs: longs.reduce(function (m, x) { return Math.max(m, x[1]); }, 0), first: longs.slice(0, 8) },
+      connection: { type: c.effectiveType || null, downlinkMbps: c.downlink || null, rttMs: c.rtt || null, saveData: !!c.saveData },
+      cores: navigator.hardwareConcurrency || null, memoryGB: navigator.deviceMemory || null, screen: innerWidth + "x" + innerHeight + " @" + devicePixelRatio
+    });
+  }
+  function show() {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = "COPY START-UP REPORT";
+    b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;min-height:44px;padding:8px 14px;font:700 14px system-ui;background:#171c35;color:#fff0cf;border:2px solid #ef9347;border-radius:8px";
+    b.onclick = function () {
+      var text = report();
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { b.textContent = "COPIED"; }, function () {
+        var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+        try { document.execCommand("copy"); b.textContent = "COPIED"; } catch (e) { b.textContent = "COPY FAILED"; } t.remove();
+      });
+    };
+    document.body.appendChild(b);
+  }
+  var iv = setInterval(function () {
+    var btn = document.getElementById("title-clockin-btn");
+    if (!seen.canvas && document.querySelector("canvas")) seen.canvas = now();
+    if (!seen.clockin && btn && btn.offsetParent) seen.clockin = now();
+    if (!seen.load && document.readyState === "complete") seen.load = now();
+    if (seen.clockin && seen.load) { clearInterval(iv); show(); }
+  }, 100);
+  window.START_REPORT = report;
 })();
