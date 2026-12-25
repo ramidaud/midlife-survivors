@@ -11,6 +11,9 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
   const mobile=()=>globalThis.navigator?.maxTouchPoints>0||prefs.quality==='phone';
   // Browsers keep sound off until the first tap, but the files can download before it,
   // so the title song is ready the moment sound is allowed.
+  // ?mix=classic plays the band the way it did before Dec 22: no rests, call-and-answer breaks, clear answers or curtain bows,
+  // so the combat layer is only the enemy parts and fusion drive. For comparing by ear against the newer mix.
+  const classic=params?.get('mix')==='classic';
   const useBand=()=>M.band&&!failed.band&&(params?.get('band')==='1'||prefs?.music==='band');
   if(!mobile()||params?.get('title')!=='0')for(const n of (useBand()?['title']:['title','calm']))bytes[n]=read(root+M.tracks[n].file+'?v='+(M.ver||1)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   let master=null,cur=null,duckUntil=0,lastSting={};
@@ -317,7 +320,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       }else if(live&&effects.director?.second&&n%8===6){
         hit(c,cur.groove,buf.band.snare,when,1.21,.24,.13);
       }
-      const pulse=effects.rhythm;
+      const pulse=classic?null:effects.rhythm;
       const rest=live&&!retired&&pulse?.rest&&!effects.finale?.escape?.route;
       cur.mix.rest=!!rest;
       let solo=live&&cur.enemies(n,when,bills,retired,cur.mix);
@@ -325,7 +328,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
       // One answer on the next eighth. Recheck the mix before each note
       // so a warning, voice or missed beat can cut the solo short.
       const free=live&&!retired&&!warning&&!cur.mix.warning&&!solo&&!(effects.voice?.until>now);
-      const safe=free&&!quiet&&!effects.muted&&!effects.fallout?.finale&&!effects.living?.hazards?.some(h=>!h.fired&&h.at-effects.living.clock<.38);
+      const safe=!classic&&free&&!quiet&&!effects.muted&&!effects.fallout?.finale&&!effects.living?.hazards?.some(h=>!h.fired&&h.at-effects.living.clock<.38);
       const head=effects.living?.fight,call=head?.call;
       const elapsed=effects.living?.clock;
       // One short break on the existing band clock. The band keeps its
@@ -334,7 +337,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         cur.changeHead=head;cur.changeAt=elapsed-head.changed<.4?n:-100;
       }
       const beat=n-cur.changeAt;
-      const change=live&&head===cur.changeHead&&head?.second&&!head.last&&beat<7&&!retired&&!warning&&!cur.mix.warning;
+      const change=!classic&&live&&head===cur.changeHead&&head?.second&&!head.last&&beat<7&&!retired&&!warning&&!cur.mix.warning;
       if(change&&!(effects.voice?.until>now)&&!effects.living.danger){
         const part=buf.band,id=head.index;
         if(beat===0)hit(c,cur.reward,part.kick,when,1,.49,.22);
@@ -490,7 +493,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         }
         // Bring the defeated department's existing riff forward once,
         // on the same clock. Avoid layering it with the generic flourish.
-        const bow=effects.fallout.curtain;
+        const bow=classic?null:effects.fallout.curtain;
         if(bow&&!solo&&!(effects.voice?.until>now)){
           if(cur.bow!==bow){cur.bow=bow;cur.bowAt=n+n%2;}
           const step=n-cur.bowAt;
@@ -517,7 +520,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
         }
       }
       const backing=cur.active!=='original';
-      const level=retired ? 0 : warning ? .055 : change ? (beat<4?.19:.52) : live&&effects.fallout?.curtain&&!quiet&&!solo ? .53 : cur.breakKey ? .58 : resolving ? .42 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
+      const level=retired ? 0 : warning ? .055 : change ? (beat<4?.19:.52) : !classic&&live&&effects.fallout?.curtain&&!quiet&&!solo ? .53 : cur.breakKey ? .58 : resolving ? .42 : rest ? .31 : quiet ? (backing ? .5 : .24) : solo ? (backing ? .88 : .76) : 1;
       if(level!==cur.level){
         cur.groove.gain.setTargetAtTime(level,when,rest?.12:cur.level===.31?.33:.06);
         cur.level=level;
@@ -555,7 +558,7 @@ window.createMusic3D=function({effects,ui,run,prefs,params,bills=[],bosses,sound
     if(win||big)duckUntil=at+(big?2.95:.88);
     if(id==='dodge')duckUntil=Math.max(duckUntil,at+.38);
     // A picked pickup on escape, then the band lands on the next eighth.
-    const landing=id==='dodge'&&cur?.name==='band'&&buf.band&&
+    const landing=!classic&&id==='dodge'&&cur?.name==='band'&&buf.band&&
       !effects.encore?.warning&&!effects.director?.warning&&!(effects.voice?.until>c.currentTime);
     const step=big?30/bpm:win?15/bpm:id==='panic'?.055:id==='dodge'?.062:.092;
     if(landing){
