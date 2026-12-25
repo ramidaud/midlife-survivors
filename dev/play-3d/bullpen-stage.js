@@ -27,6 +27,26 @@ function bullpenStage({room,hero,loader,getQuality,load,crowd,effects}) {
     return sets.get(q);
   }
 
+  // Lend the real rolling office chair (seat plus casters, one mesh) to the chair attack.
+  const rolled=new Map();
+  room.rollingChair=()=>{
+    const q=getQuality(),parts=furniture();
+    if(!parts)return null;
+    if(!rolled.has(q)){
+      const a=parts.Swivel.geometry,b=parts.Casters.geometry,g=new T.BufferGeometry();
+      for(const name of ['position','normal','color']){
+        const x=a.attributes[name],y=b.attributes[name];
+        if(!x||!y)continue;
+        const n=new Float32Array(x.array.length+y.array.length);n.set(x.array);n.set(y.array,x.array.length);
+        g.setAttribute(name,new T.BufferAttribute(n,x.itemSize));
+      }
+      const ia=a.index.array,ib=b.index.array,na=a.attributes.position.count,idx=new Uint32Array(ia.length+ib.length);
+      idx.set(ia);for(let i=0;i<ib.length;i++)idx[ia.length+i]=ib[i]+na;
+      g.setIndex(new T.BufferAttribute(idx,1));
+      rolled.set(q,{geometry:g,material:parts.Swivel.material});
+    }
+    return rolled.get(q);
+  };
   const {prepare,restore:releaseRig,aim,bend,rot,euler}=officeStagePose();
   function restore(){releaseRig(actor);actor=null;if(shadow)shadow.visible=false;}
   let shadow;

@@ -570,7 +570,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   function swivel(calm){
     if(rolling)rolling.visible=false;
     if(!h.chair||!room.personality)return false;
-    const seat=room.swivelSeat?.();
+    const seat=room.rollingChair?.()||room.swivelSeat?.();
     if(!seat)return false;
     if(!rolling){
       rolling=new T.InstancedMesh(seat.geometry,seat.material,chairs.length);
@@ -583,7 +583,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       const a=Math.atan2(c.dx,c.dz),f=Math.min(1,c.age*8,(L.chair.life/1000-c.age)*6);
       pose.position.set(c.x,.035,c.z);
       pose.rotation.set(calm?0:-.08,a+(h.swivel&&!calm?c.age*10:0),calm?0:.12*Math.sin(11*c.age),'YXZ');
-      pose.scale.setScalar((h.swivel?.97:.8)*Math.max(.1,f));pose.updateMatrix();
+      pose.scale.setScalar((h.swivel?.72:.6)*Math.max(.1,f));pose.updateMatrix();
       rolling.setMatrixAt(rolling.count++,pose.matrix);
       if(h.swivel&&!calm)room.combatLight.light(4,c.x-.24*c.dx,.09,c.z-.24*c.dz,.69,.20,Math.atan2(-c.dz,c.dx),c.age,.84,true);
     }
