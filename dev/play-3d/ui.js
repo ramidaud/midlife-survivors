@@ -139,6 +139,10 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     ['cooler','Water Cooler Talk','M8 2h8l1 6H7z M6 8h12v14H6z M10 13h4 M14 18h4v3h-4'],
     ['toner','Toner Cartridge','M7 3h10v4H7z M5 7h14v14H5z M9 12h6 M9 16h6 M12 12v4']
   ];
+  // Ben throws a floppy disk in place of the remote (hero is read when shown, so it follows who is playing)
+  {const r=weapons.find(w=>w[0]==='remote'),fl=()=>hero.who==='coldWarCowboy';
+   Object.defineProperty(r,1,{get:()=>fl()?'Floppy Disk':'TV Remote'});
+   Object.defineProperty(r,2,{get:()=>fl()?'M3 3h15l3 3v15H3z M7 3v6h9V3 M7 21v-7h10v7':'M6 2h12v20H6z M9 6h2m2 0h2m-6 5h6m-6 5h6'});}
   const passiveIcons={
     comfyShoes:'M3 6h6l1 6 10 3 1 4H3z M4 16h16',
     goodSleep:'M16 3A9 9 0 1 0 21 16 9 9 0 0 1 16 3',

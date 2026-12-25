@@ -42,8 +42,9 @@ window.createDeck=function(hero,params,meta,practiceKit) {
   card('firmBoundaries','Firm Boundaries','Shove harder and farther. Ranks 2 and 4 add +1 damage.',4,'wordNo',r=>{
     s.noRadius=round(s.noRadius*1.22); s.noPush=round(s.noPush*1.35); if (!(r%2)) s.noDamage++;
   });
-  unlock('remote','unlockRemote','The TV Remote','Throw at the nearest Bill. Hits on the way out and back.');
-  card('universalRemote','Universal Remote','+1 damage and 15% more range. Throw faster at ranks 1 and 3. Add a remote at 2 and 4.',4,'remote',r=>{
+  const ben=s.who==='coldWarCowboy';
+  unlock('remote','unlockRemote',ben?'The Floppy Disk':'The TV Remote','Throw at the nearest Bill. Hits on the way out and back.');
+  card('universalRemote',ben?'Bigger Disk Drive':'Universal Remote',ben?'+1 damage and 15% more range. Throw faster at ranks 1 and 3. Add a floppy at 2 and 4.':'+1 damage and 15% more range. Throw faster at ranks 1 and 3. Add a remote at 2 and 4.',4,'remote',r=>{
     s.remoteDamage++; s.remoteRange=round(s.remoteRange*1.15);
     if (r%2) s.remoteMs=round(s.remoteMs*.95); else s.remoteCount++;
   });

@@ -3,12 +3,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.87",
-  displayVersion: "V. 2.55.87",
+  version: "2.55.88",
+  displayVersion: "V. 2.55.88",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 505,
+  build: 506,
   changelog: [
+    {
+      ver: "V. 2.55.88", date: "Dec 25, 2026", title: "Ben's floppy has its own card", where: "3D office",
+      teaser: "Ben's weapon card, loadout and title screen now say Floppy Disk instead of TV Remote.",
+      highlights: ["The Coldwar Cowboy's starting weapon shows a floppy icon and the name Floppy Disk everywhere you read it.", "Its upgrade card is called Bigger Disk Drive for Ben. Other heroes still get the TV Remote."]
+    },
     {
       ver: "V. 2.55.87", date: "Dec 25, 2026", title: "Ben throws a floppy disk, clear city view", where: "3D office",
       teaser: "The Coldwar Cowboy's boomerang is now a floppy disk, and the Executive windows show one skyline.",
@@ -43,11 +48,6 @@ const GAME_VERSION = {
       ver: "V. 2.55.81", date: "Dec 23, 2026", title: "Classic and 3D, linked", where: "Title screens",
       teaser: "The classic game now has a way into the 3D office, and the 3D office has a way back.",
       highlights: ["New TRY THE 3D PREVIEW link under PUNCH IN opens midlifesurvivors.com/3d/.", "The 3D title has a Back to classic link, and a Play classic button if the office can't open.", "3D progress stays in its own save and never touches your classic save."]
-    },
-    {
-      ver: "V. 2.55.80", date: "Dec 22, 2026", title: "Weapon Lab", where: "3D office",
-      teaser: "Try six weapons in the lab and spend your 401(k) on permanent stat upgrades.",
-      highlights: ["Compare base and evolved hits in practice.", "Earn 15 assignment stamps, including Chair Meeting.", "Check the latest cloud backup at Pause.", "Phones pause after a long stall and trim effects under sustained load."]
     }
   ]
 };

@@ -2,6 +2,11 @@
 // The newest 8 entries stay in version.js. When a ninth is added there, move the oldest one to the top of this list.
 window.GAME_CHANGELOG_ARCHIVE = [
     {
+      ver: "V. 2.55.80", date: "Dec 22, 2026", title: "Weapon Lab", where: "3D office",
+      teaser: "Try six weapons in the lab and spend your 401(k) on permanent stat upgrades.",
+      highlights: ["Compare base and evolved hits in practice.", "Earn 15 assignment stamps, including Chair Meeting.", "Check the latest cloud backup at Pause.", "Phones pause after a long stall and trim effects under sustained load."]
+    },
+    {
       ver: "V. 2.55.79", date: "Dec 22, 2026", title: "Office Legends", where: "3D office",
       teaser: "Break up a flank, earn gold on your favorite tool and hear the band play each boss out.",
       highlights: ["Turn on 3D cloud backup in Employee File to continue a shift on another device.", "Earn mastery trim for all 15 weapons. Practice runs preview each goal.", "Lure a pair of flanking Bills away with the cooler.", "Each department ends with a different burst and a final Office Band riff."]
