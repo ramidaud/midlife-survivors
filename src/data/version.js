@@ -3,12 +3,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.85",
-  displayVersion: "V. 2.55.85",
+  version: "2.55.86",
+  displayVersion: "V. 2.55.86",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 503,
+  build: 504,
   changelog: [
+    {
+      ver: "V. 2.55.86", date: "Dec 25, 2026", title: "Easier to read hits and weapons", where: "3D office",
+      teaser: "Small numbers pop above enemies you hit, the Water Cooler pulls harder, and defeats hop and twirl.",
+      highlights: ["Small cream numbers float up from an enemy when it takes a hit. Add ?hits=0 to the address to turn them off.", "The Water Cooler pulls Bills in much harder. A speech bubble over a Bill means it is stuck gossiping, and an ink drop means the Toner Cartridge stained it.", "Combat rings are softer with less hard outline, and toner footprints are fainter. Add ?soft=0 for the old rings.", "Defeated Bills hop and twirl a moment before they burst. Add ?defeat=old for the quick pop."]
+    },
     {
       ver: "V. 2.55.85", date: "Dec 25, 2026", title: "Real rolling chairs, pedals you stand on, playtest fixes", where: "3D office",
       teaser: "The Executive Swivel launches actual rolling office chairs, and pedals now hold you up.",

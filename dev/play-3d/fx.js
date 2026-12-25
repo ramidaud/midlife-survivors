@@ -304,7 +304,9 @@ function createOfficeLightFX(room){
   const T=THREE,max=520,quad=new T.PlaneGeometry(1,1);
   const data=new T.InstancedBufferAttribute(new Float32Array(max*4),4).setUsage(T.DynamicDrawUsage);
   quad.setAttribute('effect',data);
-  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:`
+  // Dec 25: softer rings (less hard outline, more haze). ?soft=0 brings the crisp rings back for comparison.
+  const soft={value:new URLSearchParams(location.search).get('soft')==='0'?0:1};
+  const mat=new T.ShaderMaterial({uniforms:{soft},transparent:true,depthWrite:false,vertexShader:`
     attribute vec4 effect;
     varying vec2 v;
     varying vec4 fx;
@@ -312,6 +314,7 @@ function createOfficeLightFX(room){
       v=uv*2.-1.;fx=effect;
       gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
     }`,fragmentShader:`
+    uniform float soft;
     varying vec2 v;
     varying vec4 fx;
     void main(){
@@ -364,9 +367,10 @@ function createOfficeLightFX(room){
         line=exp(-d*102.)*(.11+.61*segment);
         haze=.18*exp(-d*16.)+.043*(1.-smoothstep(.62,.91,r));
       }
-      float alpha=fx.z*min(1.,line+haze);
+      float ln=line*(1.-.58*soft);
+      float alpha=fx.z*min(1.,ln+haze*(1.+.7*soft))*(1.-.15*soft);
       if(alpha<.01)discard;
-      gl_FragColor=vec4(mix(tint,vec3(1.,.992,.94),min(1.,line)),alpha);
+      gl_FragColor=vec4(mix(tint,vec3(1.,.992,.94),min(1.,ln)),alpha);
     }`});
   const mesh=new T.InstancedMesh(quad,mat,max);
   mesh.name='Combat light';mesh.frustumCulled=false;mesh.renderOrder=13;mesh.count=0;

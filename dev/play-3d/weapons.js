@@ -2,6 +2,7 @@
 // src/weapons_extra.js. The simulation uses metres and seconds.
 window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   const {pixels,coffee,mix}=OFFICE, h=hero, fx=createWeaponFX(room,rig,hero,effects);
+  const pips=room.hitPips=window.createHitPips?createHitPips(room):null; // Dec 25: hit indicators (?hits=0 turns them off)
   const tau=2*Math.PI,mods=room.legendary?.mods||{};
   let echo=0;
   let now=0, angle=0, heading=Math.PI/2, cells=0;
@@ -56,6 +57,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     damage+=room.combos?.hit(b,kind,dx,dz)||0;
     if(b.role==='chief'&&room.incidents?.covered?.(b))damage=Math.max(1,Math.ceil(damage*.4));
     if(b.elite)damage=room.chaos.mitigate(b,damage,kind);
+    pips?.hit(b,h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage);
     const before=b.hp;
     b.hp-=h.seniorityDmg ? Math.ceil(damage*h.seniorityDmg) : damage;
     const held=b.hp<=0&&room.finale?.hold(b);
@@ -204,6 +206,7 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
   const more=createMoreWeapons(room,h,bills,reserve.length,hit,effects);
   function tick(dt,target,disabled) {
     fx.tick(dt);
+    pips?.tick(dt);
     if (jokes) jokes.tick();
     if (disabled) {
       for (let i=0;i<pool.length;i++) pool[i].kind='';
@@ -233,5 +236,5 @@ window.createWeapons=function(room,rig,hero,bills,reserve,run,effects,jokes) {
     const kind=names[key]||key;
     hit(b,kind,amount,dx,dz,looks[kind]||kind);
   });
-  return {tick,reset,absorb:more.absorb,draw:()=>{fx.draw(pool);more.draw();fx.end();}};
+  return {tick,reset,absorb:more.absorb,draw:()=>{fx.draw(pool);more.draw();fx.end();pips?.draw();}};
 };

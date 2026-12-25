@@ -82,7 +82,7 @@ window.OFFICE = {
     sticky:{every:1500, count:2, stick:1500, popRadius:50, damage:2, life:9000, max:10},
     thermo:{every:7000, radius:150, freeze:1600, damage:1},
     // Dec 21: Kevin's Water Cooler Talk. A cooler on the floor pulls Bills in to gossip (slows them, soaks them), then gushes. Pixels, ms.
-    cooler:{every:6500, life:6000, radius:125, damage:1, tick:800, pull:70, slow:.6, gush:1.3, gushDamage:3, hp:12, chew:.7},
+    cooler:{every:6500, life:6000, radius:125, damage:1, tick:800, pull:170, slow:.6, gush:1.3, gushDamage:3, hp:12, chew:.7},
     // Kevin's Toner Cartridge: a grenade that bursts into a black cloud. Bills inside stumble around it and track black footprints.
     toner:{every:5800, life:4500, radius:100, damage:1, tick:600, slow:.62, push:95, throwRange:300, fly:.5, printLife:5},
     passiveSlots:6,slots:6 // loadout.js LOADOUT.weaponSlots: Coffee plus five more
