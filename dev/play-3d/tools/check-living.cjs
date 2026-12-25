@@ -84,7 +84,7 @@ for(const i of [0,1,2,3])for(const risk of [0,1]){
 }
 {
   const {live,run,hero}=scenario(0,true);
-  live.start(1);live.tick(31);assert.equal(live.departure,null);assert.ok(!live.active);assert.equal(run.ledger.total,0);
+  live.start(1);live.tick(46);assert.equal(live.departure,null);assert.ok(!live.active);assert.equal(run.ledger.total,0);
   const racks=live.props.filter(p=>p.rack);
   assert.equal(racks.length,3);
   for(let i=0;i<4;i++){const p=racks[1];live.contact(p.x,p.z,.1,p.x,p.z);live.tick(.4);}
@@ -110,7 +110,7 @@ for(const risk of [0,1]){
   for(let i=0;i<4;i++){
     const f=live.fight;
     assert.equal(f.index,i);assert.ok(f.max>hp);hp=f.max;
-    assert.equal(f.left,risk?30:55);
+    assert.equal(f.left,risk?45:80);
     live.reward(f.b);live.reward(f.b);
     assert.equal(live.cleared,i+1);
     if(i===3)break;
@@ -123,7 +123,7 @@ for(const risk of [0,1]){
   assert.equal(live.damageMult,1.15*1.12);
   live.reset();live.begin();assert.equal(live.cleared,0);assert.equal(live.pending.id,'it');
   let lost=false;room.personality.expired=()=>lost=true;
-  live.start(risk);live.tick(56);assert.ok(lost&&live.failed);assert.equal(live.transfer,null);
+  live.start(risk);live.tick(81);assert.ok(lost&&live.failed);assert.equal(live.transfer,null);
 }
 // Rush dividers belong to the route grid. The half-health attack has
 // a full warning, a unique shape and enough time to cross the new opening.

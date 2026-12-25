@@ -1448,7 +1448,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
       old.diameter=diameter;
     }
   }
-  const gift=createGiftSheet({hero,show,run,effects,prefs,slots,saves});
+  const gift=createGiftSheet({hero,show,run,effects,prefs,slots,saves,badge:perkBadge});
   return {gift,start(){
       if(diag||preview||test||params.has('gift')||params.has('loot')||params.has('drink')||params.has('power')||params.has('boss')||params.get('title')==='0'&&!saves.read())begin();
       else {show('title');title.open(begin,best());}

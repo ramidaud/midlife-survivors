@@ -278,6 +278,33 @@ window.planCampus = function(layout, px) {
   addProp('lobby', 'welcome', 0.0, -3.70, 0, 0, 0, 0, 1.0, { flat: true });
   addProp('lobby', 'prop_coat_rack', -8.85, 1.65, 0.45, 0.45, 0.2, 0, 1.0, { tall: true });
 
+  // Parking Lot fill (Dec 25 playtest): the lot read as empty. Maple Hollow's mall lot is packed in
+  // rows with the same four car colors, so the lot gets the same treatment: a parallel row down the
+  // west curb, the ends of the open rows, and gaps beside the curb islands. Routes stay wider than 2.8 m.
+  // [x, z, variant, ry, w, d]; ry 0/PI keeps the nose-in rows, +-PI/2 is parallel parking.
+  const LOT_CARS = [
+    [-37.0, -26.2, 2, Math.PI / 2, 0.8, 1.5], [-37.0, -22.6, 3, Math.PI / 2, 0.8, 1.5],
+    [-37.0, -17.8, 1, Math.PI / 2, 0.8, 1.5], [-37.0, -12.6, 4, Math.PI / 2, 0.8, 1.5],
+    [-37.0, -10.2, 0, Math.PI / 2, 0.8, 1.5],
+    [-18.4, -22.9, 4, 0, 1.5, 0.8], [-16.0, -22.9, 1, 0, 1.5, 0.8],
+    [-18.4, -12.3, 3, Math.PI, 1.5, 0.8],
+    [-26.8, -8.3, 2, Math.PI, 1.5, 0.8], [-25.0, -8.3, 0, Math.PI, 1.5, 0.8],
+  ];
+  for (const [cx, cz, variant, cry, cw, cd] of LOT_CARS) {
+    addProp('parking', 'car_compact_campus', cx, cz, cw, cd, cry, 0, 1.0, { variant });
+  }
+  // Painted bay lines for the new cars (the layout list is shared with the floor painter).
+  if (!layout.__lotBays) {
+    layout.__lotBays = true;
+    layout.floorDecor = layout.floorDecor || [];
+    for (const [cx, cz, , cry] of LOT_CARS) {
+      const para = Math.abs(Math.sin(cry)) > 0.5;
+      const w = para ? 1.2 : 1.8, h = para ? 1.8 : 1.2;
+      layout.floorDecor.push({ kind: 'parking-bay', x: (cx - w / 2) * px, y: (cz - (para ? h / 2 : 0.6)) * px,
+        width: w * px, height: h * px });
+    }
+  }
+
   // Parking Lot Ticket Booth right inside the Parking entrance (clear of gate at -12.0, -9.0)
   addProp('parking', 'ticket_booth', -14.10, -8.35, 1.15, 1.15, Math.PI / 2, 0, 1.0, { tall: true });
 
