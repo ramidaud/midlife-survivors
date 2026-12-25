@@ -569,7 +569,7 @@ function officeLoadError(what){
       power.taken(kind,hero);
     },
     extraGem(b){drop(b,0,0,0);},
-    open(tier){lab?.trace("bonus",{tier,score:run.score});ui.gift(tier,deck);}
+    open(tier,why){lab?.trace("bonus",{tier,score:run.score});ui.gift(tier,deck,false,why);}
   });
   run.router.birthday=loot.birthday;
   // Step 13: the office bosses (bosses.js). They borrow a Bill slot, so weapons and the gift card drop just work.
@@ -685,7 +685,7 @@ function officeLoadError(what){
       const value=Math.ceil(hero.need*P.xpLevelFrac+(e.reward==='level'?Math.max(1,hero.need-hero.xp):0));
       drop(spot,0,0,0,value/(hero.xpMult||1));
       effects.ding();
-      loot.bonus();
+      loot.bonus(e.id);
     },
     defeatNear(x,z,radius){
       for(const b of bills){

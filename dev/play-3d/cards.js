@@ -42,8 +42,9 @@ window.createDeck=function(hero,params,meta,practiceKit) {
   card('firmBoundaries','Firm Boundaries','Shove harder and farther. Ranks 2 and 4 add +1 damage.',4,'wordNo',r=>{
     s.noRadius=round(s.noRadius*1.22); s.noPush=round(s.noPush*1.35); if (!(r%2)) s.noDamage++;
   });
-  unlock('remote','unlockRemote','The TV Remote','Throw at the nearest Bill. Hits on the way out and back.');
-  card('universalRemote','Universal Remote','+1 damage and 15% more range. Throw faster at ranks 1 and 3. Add a remote at 2 and 4.',4,'remote',r=>{
+  const ben=s.who==='coldWarCowboy';
+  unlock('remote','unlockRemote',ben?'The Floppy Disk':'The TV Remote','Throw at the nearest Bill. Hits on the way out and back.');
+  card('universalRemote',ben?'Bigger Disk Drive':'Universal Remote',ben?'+1 damage and 15% more range. Throw faster at ranks 1 and 3. Add a floppy at 2 and 4.':'+1 damage and 15% more range. Throw faster at ranks 1 and 3. Add a remote at 2 and 4.',4,'remote',r=>{
     s.remoteDamage++; s.remoteRange=round(s.remoteRange*1.15);
     if (r%2) s.remoteMs=round(s.remoteMs*.95); else s.remoteCount++;
   });
@@ -85,11 +86,11 @@ window.createDeck=function(hero,params,meta,practiceKit) {
   card('crankAc','Crank It to 62','The cold snap is 15% wider, freezes 20% longer, and comes 8% sooner.',4,'thermo',()=>{
     s.thermoRadius=mult(s.thermoRadius,1.15); s.thermoFreezeMs=mult(s.thermoFreezeMs,1.2); s.thermoMs=mult(s.thermoMs,.92,3000);
   });
-  unlock('cooler','unlockCooler','Water Cooler Talk','Plants a water cooler. Bills wander over to gossip, slow down and get soaked. It gushes when the break is over.');
+  unlock('cooler','unlockCooler','Water Cooler Talk','Plants a water cooler. Bills wander over to gossip, slow down and get soaked. It gushes when the break is over. A speech bubble over a Bill means it is stuck gossiping.');
   card('bigJug','Bigger Jug','The gossip circle is 15% wider and lasts 15% longer. It has more HP, +1 damage, and a new cooler 8% sooner.',4,'cooler',()=>{
     s.coolRadius=mult(s.coolRadius,1.15); s.coolLife*=1.15; s.coolHp+=6; s.coolDamage++; s.coolGush++; s.coolMs=mult(s.coolMs,.92,3000);
   });
-  unlock('toner','unlockToner','Toner Cartridge','Lobs a cartridge that bursts into a black cloud. Bills inside stumble around it, slow down, and leave little black footprints everywhere.');
+  unlock('toner','unlockToner','Toner Cartridge','Lobs a cartridge that bursts into a black cloud. Bills inside stumble around it, slow down, and leave little black footprints everywhere. An ink drop over a Bill means it is stained.');
   card('extraCapacity','High-Yield Cartridge','The cloud is 15% wider and lingers 15% longer. +1 damage, and you lob one 8% sooner.',4,'toner',()=>{
     s.tonerRadius=mult(s.tonerRadius,1.15); s.tonerLife*=1.15; s.tonerDamage++; s.tonerMs=mult(s.tonerMs,.92,2500);
   });

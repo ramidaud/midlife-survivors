@@ -104,7 +104,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
     pending=null;toast='';until=0;
     pools.length=blasts.length=waves.length=0;
     for(const [i,p] of stations.entries()){p.ready=(p.p?s?.ready?.[i]:s?.service?.[p.key])??0;p.end=0;}
-    contacts.clear();hero.pedalLift=0;hero.press=null;hop=-1;
+    contacts.clear();hero.pedalLift=0;hero.stand=0;hero.press=null;hop=-1;
     for(const p of [...stations,...(room.specials?.traps||[])]){p.pressed=-10;p.landed=true;}
     art?.hide();
   }
@@ -124,7 +124,10 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
     b.hp=room.workshop?72:demo?46:rehearsal?(id==="armor"?30:24):b.hp+Math.min(18,2+hero.level);
     b.size=1.32;
     if(id==='virus')b.hp+=demo?15:1;
-    if(demo||elite<4)run.router.story(['Armored Bill','Explosive Bill','Shielded Bill','Contagious Bill'][index],hints[index],run.seconds);
+    if(demo||elite<4){
+      const name=['Armored Bill','Explosive Bill','Shielded Bill','Contagious Bill'][index];
+      if(!run.router.feature?.('card',{kicker:'NEW ON THE FLOOR',name:name.toUpperCase(),line:hints[index],tone:'danger'}))run.router.story(name,hints[index],run.seconds);
+    }
     effects?.officeCue?.('elite',index);
     ping('arrival',b,.8);elite++;return true;
   }
@@ -328,9 +331,21 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
   // Touch the hardware with the player's feet. A latch stays closed until
   // the player steps clear, even if the cooldown expires underneath them.
   const contacts=new Set();
+  // The treadle is about a third of a metre tall. Lift the hero onto it so the
+  // boots rest on the plate instead of sinking into the casing.
+  function standOn(dt){
+    let want=0;
+    if(world?.active()&&!run.hold&&!room.finale?.escape){
+      const near=p=>{const d=Math.hypot(hero.x-p.x,hero.z-p.z);want=Math.max(want,.33*Math.max(0,Math.min(1,(.85-d)/.4)));};
+      for(const p of stations)if(p.id!=='copier')near(p);
+      for(const p of room.specials?.traps||[])near(p);
+    }
+    hero.stand=(hero.stand||0)+(want-(hero.stand||0))*Math.min(1,dt*14);
+    if(hero.stand<.003&&!want)hero.stand=0;
+  }
   let hop=-1;
-  function pedals(){
-    hero.pedalLift=0;
+  function pedals(dt=.016){
+    hero.pedalLift=0;standOn(dt);
     if(!world?.active()||run.hold||run.doors.speaking||room.finale?.escape||room.personality?.scene)return;
     function step(p,clock){
       // A copier is solid. Bumping its casing counts as contact.
@@ -371,6 +386,8 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
     p.landed=true;
     ping('pedal',p);
     if(!p.label){
+      // Dec 25: say what the pedal just did. Bosses shrug it off, so say that too.
+      note((p.id==='fan'?'Turbine fan: blows Bills back':'Sprinkler: soaks and slows Bills')+(bossFight()?' (staff only, bosses ignore it)':''),2.1);
       p.end=time+(p.id==='fan'?3.6:1.1);
       if(p.id==='fan'){
         ping('turbine',p);
@@ -589,7 +606,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
   }
   function tick(dt){
     time+=dt;pending=null;
-    room.fallout?.tick(dt);machines(dt);room.specials?.tick(dt);enemies();fusion();pedals();jobsTick(dt);
+    room.fallout?.tick(dt);machines(dt);room.specials?.tick(dt);enemies();fusion();pedals(dt);jobsTick(dt);
   }
   function draw(visible,gamepad){
     if(!visible||!time){art?.hide();return;}
@@ -604,7 +621,7 @@ function createOfficeChaos({room,hero,bills,run,crowd,prefs,power,effects,demo,s
     travel(){
       pools.length=blasts.length=waves.length=0;
       room.specials?.travel?.();riff=null;
-      contacts.clear();hero.pedalLift=0;hero.press=null;hop=-1;
+      contacts.clear();hero.pedalLift=0;hero.stand=0;hero.press=null;hop=-1;
       for(const p of [...stations,...(room.specials?.traps||[])]){p.pressed=-10;p.landed=true;}
       pending=null;until=0;room.incidents?.disband();room.combos?.travel();room.fallout.travel();
     },

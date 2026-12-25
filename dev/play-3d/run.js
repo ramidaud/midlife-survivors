@@ -82,7 +82,7 @@ window.createRun=function({params,hero,bills,reserve,room,crowd,test,achieve=()=
     b.radius=body.billRadius*b.size;
     b.px=b.x; b.pz=b.z; b.phase=random();
     b.dying=false; b.t=0; b.flash=0; b.roll=0; b.kx=0; b.kz=0; b.born=seconds;b.burnUntil=0;b.lead=null;b.elite=null;b.aimPing=null;
-    b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop;
+    b.popAt=b.fee || kind==='snackAttack' ? .16 : OFFICE.mix.pop*(room.defeatTwirl?1.9:1); // Dec 25: a touch longer so the hop reads
     b.stagger=0; b.lunge=0;
     b.ghost=b.typing=b.ringing=false;
     b.conga=false; b.tint=null; b.guard=0; b.unbeatable=false; b.wind=null; b.attackDamage=undefined; // step 13: a recycled conga dancer or boss slot starts clean

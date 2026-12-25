@@ -101,6 +101,7 @@ window.createErrands = function({room, crowd, hero, run, bits, camera, params, o
   const T = THREE, E = OFFICE_ERRANDS, S = Math.SQRT1_2, r = OFFICE.body.heroRadius;
   const $ = s => document.querySelector(s);
   const chip = $('#todo'), arrow = $('#todo-arrow'), bar = $('#taskbar');
+  const arrowTag = arrow.appendChild(document.createElement('em')); // direction arrows name where they lead (Dec 25)
   const forced = E.list.find(e => e.id === params.get('errand'));
   const disabled = off || params.get('errands') === '0' || !E.on;
   // Find each errand's prop once.
@@ -224,6 +225,8 @@ window.createErrands = function({room, crowd, hero, run, bits, camera, params, o
     const t = Math.min(Math.abs(hw / Math.cos(ang)), Math.abs(hh / Math.sin(ang)));
     arrow.hidden = false;
     arrow.style.transform = 'translate(' + Math.round(cx + Math.cos(ang) * t) + 'px,' + Math.round(cy + Math.sin(ang) * t) + 'px) rotate(' + (ang + Math.PI / 2) + 'rad)';
+    arrowTag.textContent = 'TO-DO · ' + active.e.place.replace(/^the /, '').replace(/ in the .*/, '').toUpperCase();
+    arrowTag.style.transform = 'rotate(' + -(ang + Math.PI / 2) + 'rad) translate(' + (Math.cos(ang) < 0 ? '.9rem' : '-.9rem') + ',0) translateX(' + (Math.cos(ang) < 0 ? '50%' : '-50%') + ')';
   }
   function tick(dt) {
     clock += dt;

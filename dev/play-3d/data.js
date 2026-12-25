@@ -20,7 +20,7 @@ window.OFFICE = {
     drink:{seconds:12,speed:1.35},
     // Power-up moments (powerups.js). Seconds are real time; slow is the world's clock speed.
     power:{slow:.25,slowHold:.7,slowEase:.9,hop:1.05,hopHeight:.55,aura:.55,auraRadius:.8,waves:4,sweep:.62,sweepDelay:.1,
-      glow:.28,warn:2.5,blinkHz:4,trail:.42,trailWidth:.34,packRing:3.2},
+      glow:.5,warn:2.5,blinkHz:4,trail:.7,trailWidth:.44,packRing:3.2},
     gifts:{
       1:{name:'Thank You E-Card',price:5,tag:'A Token of Our Appreciation',coins:4,
         fine:'Valid for one small drip coffee. Tip not included. Not valid on Tuesdays, holidays or any day ending in Y.'},
@@ -29,7 +29,18 @@ window.OFFICE = {
       5:{name:'Prepaid Rewards',price:50,tag:'Accepted Almost Anywhere*',coins:18,
         fine:'*Activation fee $4.95. Monthly fee after six months. Balance may be used toward the activation fee.'}
     },
-    countMs:660
+    countMs:660,
+    // Why you got a gift card (Dec 25, Rami): the reason shows as a joke. Keys are errand ids and boss kinds.
+    reasons:{
+      printing:'Thanks for fixing the printer.',snack:'Thanks for restocking the snack drawer.',
+      roadmap:'Thanks for making the roadmap look like it has a plan.',fruitTree:'Thanks for watering the office plant. It was not a fruit tree.',
+      water:'Thanks for changing the water jug. HR noticed your back.',
+      performanceReview:'For surviving your review. Meets expectations.',newBoss:'A welcome gift from your manager, who is 26.',
+      holidayParty:'Thanks for coming to the party. Attendance was logged.',theReorg:'Sorry about the reorg. Here is a card.',
+      allHands:'Thanks for sitting through the All-Hands. Cameras were off.',goldWatch:'Congratulations on the gold watch. Here is a card.',
+      any:['Thanks for being a team player.','For going above and slightly beyond.','Our records say you earned this.']
+    },
+    reelMs:900, reelStagger:450
   },
   pixels: 80, // whole-game-3d.md, pixels per metre
   player: {speed:230, hp:12, mercy:550, size:32,
@@ -71,7 +82,7 @@ window.OFFICE = {
     sticky:{every:1500, count:2, stick:1500, popRadius:50, damage:2, life:9000, max:10},
     thermo:{every:7000, radius:150, freeze:1600, damage:1},
     // Dec 21: Kevin's Water Cooler Talk. A cooler on the floor pulls Bills in to gossip (slows them, soaks them), then gushes. Pixels, ms.
-    cooler:{every:6500, life:6000, radius:125, damage:1, tick:800, pull:70, slow:.6, gush:1.3, gushDamage:3, hp:12, chew:.7},
+    cooler:{every:6500, life:6000, radius:125, damage:1, tick:800, pull:170, slow:.6, gush:1.3, gushDamage:3, hp:12, chew:.7},
     // Kevin's Toner Cartridge: a grenade that bursts into a black cloud. Bills inside stumble around it and track black footprints.
     toner:{every:5800, life:4500, radius:100, damage:1, tick:600, slow:.62, push:95, throwRange:300, fly:.5, printLife:5},
     passiveSlots:6,slots:6 // loadout.js LOADOUT.weaponSlots: Coffee plus five more

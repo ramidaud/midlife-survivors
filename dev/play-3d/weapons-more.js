@@ -424,6 +424,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     }
   }
   let target_=null;
+  const softLook=new URLSearchParams(location.search).get('soft')!=='0';
   // Water Cooler Talk: cooler tick is split out so tick() stays readable.
   function coolerTick(dt){
     if (h.cooler && (cool-=dt)<=0) {
@@ -468,6 +469,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
           const d=Math.hypot(b.x-o.x,b.z-o.z);
           if(d>.45){const s=Math.min(d-.45,L.cooler.pull/px*dt*(h.officeGossip?1.85:1));room.move(b,b.radius,-dx*s,-dz*s);}
         }
+        room.hitPips?.icon(b,'bubble'); // Dec 25: shows who is gossiping at the cooler
         if(!(b.slowT>0&&b.slowBorn===b.born&&b.slow<L.cooler.slow)){b.slow=L.cooler.slow;b.slowT=.25;b.slowBorn=b.born;}
         if(soak)hit(b,'cooler',h.coolDamage,dx*.05,dz*.05,'no');
       });
@@ -516,6 +518,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
         }
         if(!(b.slowT>0&&b.slowBorn===b.born&&b.slow<T_.slow)){b.slow=T_.slow;b.slowT=.3;b.slowBorn=b.born;}
         b.tonerUntil=time+1.8;b.tonerBorn=b.born;
+        room.hitPips?.icon(b,'drop'); // Dec 25: shows who the toner is working on
         if(soak)hit(b,'toner',h.tonerDamage,dx*.05,dz*.05,'no');
       });
     }
@@ -570,7 +573,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
   function swivel(calm){
     if(rolling)rolling.visible=false;
     if(!h.chair||!room.personality)return false;
-    const seat=room.swivelSeat?.();
+    const seat=room.rollingChair?.()||room.swivelSeat?.();
     if(!seat)return false;
     if(!rolling){
       rolling=new T.InstancedMesh(seat.geometry,seat.material,chairs.length);
@@ -583,7 +586,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
       const a=Math.atan2(c.dx,c.dz),f=Math.min(1,c.age*8,(L.chair.life/1000-c.age)*6);
       pose.position.set(c.x,.035,c.z);
       pose.rotation.set(calm?0:-.08,a+(h.swivel&&!calm?c.age*10:0),calm?0:.12*Math.sin(11*c.age),'YXZ');
-      pose.scale.setScalar((h.swivel?.97:.8)*Math.max(.1,f));pose.updateMatrix();
+      pose.scale.setScalar((h.swivel?.72:.6)*Math.max(.1,f));pose.updateMatrix();
       rolling.setMatrixAt(rolling.count++,pose.matrix);
       if(h.swivel&&!calm)room.combatLight.light(4,c.x-.24*c.dx,.09,c.z-.24*c.dz,.69,.20,Math.atan2(-c.dz,c.dx),c.age,.84,true);
     }
@@ -657,7 +660,7 @@ window.createMoreWeapons=function(room,h,bills,slots,hit,effects){
     for (const f of feet) {
       const age=time-f.t,life=L.toner.printLife;
       if(age<0||age>life||danger&&age>.55)continue;
-      sprite(PRINT,f.x+f.side*.06*Math.cos(f.a),.03,f.z-f.side*.06*Math.sin(f.a),.2,-f.a,Math.min(1,(life-age)*.7)*.8,true);
+      sprite(PRINT,f.x+f.side*.06*Math.cos(f.a),.03,f.z-f.side*.06*Math.sin(f.a),.2,-f.a,Math.min(1,(life-age)*.7)*(softLook?.5:.8),true);
     }
     for (const o of clouds) {
       if (!o.on) continue;

@@ -139,6 +139,10 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     ['cooler','Water Cooler Talk','M8 2h8l1 6H7z M6 8h12v14H6z M10 13h4 M14 18h4v3h-4'],
     ['toner','Toner Cartridge','M7 3h10v4H7z M5 7h14v14H5z M9 12h6 M9 16h6 M12 12v4']
   ];
+  // Ben throws a floppy disk in place of the remote (hero is read when shown, so it follows who is playing)
+  {const r=weapons.find(w=>w[0]==='remote'),fl=()=>hero.who==='coldWarCowboy';
+   Object.defineProperty(r,1,{get:()=>fl()?'Floppy Disk':'TV Remote'});
+   Object.defineProperty(r,2,{get:()=>fl()?'M3 3h15l3 3v15H3z M7 3v6h9V3 M7 21v-7h10v7':'M6 2h12v20H6z M9 6h2m2 0h2m-6 5h6m-6 5h6'});}
   const passiveIcons={
     comfyShoes:'M3 6h6l1 6 10 3 1 4H3z M4 16h16',
     goodSleep:'M16 3A9 9 0 1 0 21 16 9 9 0 0 1 16 3',
@@ -553,6 +557,23 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     show(to);
   }
   const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  // Leaderboard: one post per finished shift.
+  function postForm(on,score,age){
+    const form=$('#post-score');
+    form.hidden=!on||!window.officeBoard;
+    const seeAll=$('#see-scores');
+    seeAll.hidden=!on||!window.officeBoard;seeAll.open=false;
+    seeAll.ontoggle=()=>{if(seeAll.open)officeBoard.render($('#post-board'),best());};
+    if(form.hidden)return;
+    const name=$('#post-name'),note=$('#post-note'),go=form.querySelector('button');
+    name.value=officeBoard.savedName();go.disabled=false;go.textContent='POST SCORE';note.textContent='';
+    form.onsubmit=async e=>{
+      e.preventDefault();go.disabled=true;note.textContent='Posting…';
+      const r=await officeBoard.submit(name.value,score,age);
+      if(r.ok){go.textContent='POSTED';note.textContent='You are on the board.';seeAll.open=true;}
+      else{go.disabled=false;note.textContent=r.reason;}
+    };
+  }
   function matchResults(r){
     const {previous,won,traps,ms}=r;
     const diff=rival.target-ms;
@@ -713,6 +734,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     $('#r-paid').textContent=run.paid;$('#r-level').textContent=hero.level;
     $('#r-time').textContent=time(Math.floor(run.seconds));
     const m=!test&&!diag&&!preview?career.finish(run,killer,controller,room.paths?.promotion,finalTraining):career.meta;
+    postForm(!test&&!diag&&!preview&&!rival&&killer!=='quit'&&!room.personality?.demo,run.score,run.age);
     const rows=[['Paycheck',L.paycheck],['Coins (enemy drops)',L.drops],
       ['Coins (elite/bonus)',L.bonus],['Birthday dividends',L.dividends],['Hustle Bonus',L.hustle],
       ['Achievements',L.newly?.reduce((sum,a)=>sum+a.reward,0)]];
@@ -1366,6 +1388,15 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
         if(index>=0)button.textContent=(controller?(room.psPad?'□ · ':'X · '):document.body.classList.contains('touch')?'':'Q · ')+OFFICE_HEADS[index].dept+' contract';
         old.contract=index;old.padContract=controller;
       }
+      // Dec 25: nobody looks for a button in a game with none. Stay in a district
+      // head's room for a few seconds and the contract simply starts (regular risk).
+      if(state==='run'&&index>=0&&!room.rush&&!rival){
+        old.contractAt??=performance.now();
+        if(performance.now()-old.contractAt>3000){
+          old.contractAt=null;room.living.request();
+          if(room.living.start(0)){practiceRisk=0;saves.write();}
+        }
+      }else old.contractAt=null;
     }
     const year=Math.floor(run.age),second=Math.floor(run.seconds),points=run.score;
     if(year!==old.age)age.textContent=old.age=year;

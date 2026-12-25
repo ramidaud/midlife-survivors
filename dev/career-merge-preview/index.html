@@ -46,7 +46,7 @@ function show(a,b){
   const h=t.insertRow();for(const x of ['','2D','3D','Merged'])add('th',x,h);
   for(const [n,f] of rows){const tr=t.insertRow();for(const x of [n,f(A),f(B),f(r)])tr.insertCell().textContent=x;}
   const copied=B.importedCoins2d;
-  add('p',copied==null?'3D has no copy marker, so its coins count as its own.':'3D copied '+copied+' coins from 2D. Merged coins = 2D '+(A.coins|0)+' + (3D '+(B.coins|0)+' - '+copied+') = '+(r.coins|0)+'.');
+  add('p',copied==null?'3D has no copy marker (an older copy), so the merged wallet keeps the larger of the two totals: '+(r.coins|0)+'. Nothing is added.':'3D copied '+copied+' coins from 2D. Merged coins = 2D '+(A.coins|0)+' + (3D '+(B.coins|0)+' - '+copied+') = '+(r.coins|0)+'.');
   const ids=Object.keys({...A.ranks,...B.ranks}).filter(i=>(A.ranks?.[i]|0)!==(B.ranks?.[i]|0));
   if(ids.length)add('p','Ranks that differ: '+ids.map(i=>i+' 2D '+(A.ranks?.[i]|0)+' / 3D '+(B.ranks?.[i]|0)+' / merged '+(r.ranks[i]|0)).join('; ')+'.');
   add('p','Nothing was written. Your saves are exactly as they were.').className='note';

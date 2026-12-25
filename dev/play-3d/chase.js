@@ -60,7 +60,7 @@ window.createCartTest=async function({loader,scene,hero,run,trace,effects}){
     if(run.seconds>=C.giveUpMs/1000)return end('escaped');
     if(run.seconds<.7)return;
     const [x,z]=route[leg],d=Math.hypot(x-p.x,z-p.z);
-    const speed=OFFICE.player.speed/OFFICE.pixels*(dist>C.slowAfterPx/OFFICE.pixels?C.slowMult:C.speedMult);
+    const speed=((hero.speed||OFFICE.player.speed)*(hero.treat?.speed||1))/OFFICE.pixels*(dist>C.slowAfterPx/OFFICE.pixels?C.slowMult:C.speedMult);
     const k=Math.min(1,dt*speed/(d||1));
     root.rotation.y=Math.atan2(x-p.x,z-p.z);
     p.x+=(x-p.x)*k;p.z+=(z-p.z)*k;
@@ -238,7 +238,7 @@ window.createInternRun=async function({staff,scene,camera,room,hero,run,bosses,e
     if(bosses.active)return end('boss');
     if(dist<C.catchRadius/px)return end('caught');
     if(run.seconds-startedAt>=C.giveUpMs/1000)return end('escaped');
-    let speed=OFFICE.player.speed/px*C.speedMult;
+    let speed=((hero.speed||OFFICE.player.speed)*(hero.treat?.speed||1))/px*C.speedMult;
     const q=ndc(p.x,p.z),offScreen=Math.abs(q.x)>.92||Math.abs(q.y)>.92;
     if(dist>C.slowAfterPx/px||offScreen){speed*=C.slowMult;if(!taunted){taunted=true;say(pick(C.tauntLines));}}else taunted=false;
     pulse+=dt;ring.scale.setScalar(1+Math.sin(pulse*7)*.12);ring.material.opacity=.7+Math.sin(pulse*7)*.25;
