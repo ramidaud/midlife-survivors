@@ -2,6 +2,16 @@
 // The newest 8 entries stay in version.js. When a ninth is added there, move the oldest one to the top of this list.
 window.GAME_CHANGELOG_ARCHIVE = [
     {
+      ver: "V. 2.55.82", date: "Dec 24, 2026", title: "Faster start", where: "Classic game",
+      teaser: "The classic game spends less time preparing its art before the title screen.",
+      highlights: ["Props are matched to the game palette with far less work, so the first screen appears sooner.", "The art looks exactly the same."]
+    },
+    {
+      ver: "V. 2.55.81", date: "Dec 23, 2026", title: "Classic and 3D, linked", where: "Title screens",
+      teaser: "The classic game now has a way into the 3D office, and the 3D office has a way back.",
+      highlights: ["New TRY THE 3D PREVIEW link under PUNCH IN opens midlifesurvivors.com/3d/.", "The 3D title has a Back to classic link, and a Play classic button if the office can't open.", "3D progress stays in its own save and never touches your classic save."]
+    },
+    {
       ver: "V. 2.55.80", date: "Dec 22, 2026", title: "Weapon Lab", where: "3D office",
       teaser: "Try six weapons in the lab and spend your 401(k) on permanent stat upgrades.",
       highlights: ["Compare base and evolved hits in practice.", "Earn 15 assignment stamps, including Chair Meeting.", "Check the latest cloud backup at Pause.", "Phones pause after a long stall and trim effects under sustained load."]
