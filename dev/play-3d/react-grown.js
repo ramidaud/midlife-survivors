@@ -21,6 +21,9 @@ window.createGrownReactions=function(room,prefs){
     toner:      [12,0x998bbb,.24,.32,.08,.9,10,2.2],
     thermo:     [13,0x76dbff,.02,.03,.02,.85,12,2.6]
   };
+  // Dec 25: defeats hop and twirl before they burst (?defeat=old brings the quick pop back).
+  const twirl=new URLSearchParams(location.search).get('defeat')!=='old';
+  room.defeatTwirl=twirl;
   const aliases={dadJoke:'joke',wordNo:'no',spreadsheet:'cell',podcast:'pod'};
   const style=k=>styles[aliases[k]||k]||styles.plain;
   const breaks=makeBreaks(room,prefs,style,pose);
@@ -68,7 +71,13 @@ window.createGrownReactions=function(room,prefs){
     if(dx||dz)m.premultiply(turn.makeRotationAxis(axis.set(dz,0,-dx),s[2]*phase*flip));
     if(id===9||id===11||id===2)m.premultiply(turn.makeRotationY(phase*(id===9?.78:id===11?-.66:.24)));
     const travel=phase*(id===9?.38:id===3?.16:.055);
-    m.setPosition(x+dx*travel,y+phase*s[4]+(b.dying?force*.14*f**3:0),z+dz*travel);
+    let hop=0;
+    if(b.dying&&twirl&&!b.isBoss&&!b.lead){
+      // A little hop, a quarter-turn flutter, then flat as it bursts.
+      m.premultiply(turn.makeRotationY((dx>=0?1:-1)*f*f*(prefs.motion?.5:3.4)));
+      hop=Math.sin(Math.PI*Math.min(1,f*1.15))*.26*(prefs.motion?.2:1);
+    }
+    m.setPosition(x+dx*travel,y+hop+phase*s[4]+(b.dying?force*.14*f**3:0),z+dz*travel);
     const light=lights[id],hot=(b.dying?.8:Math.max(0,1-f*3))*(prefs.motion?.25:1);
     color.r+=light.r*hot;color.g+=light.g*hot;color.b+=light.b*hot;
   }
