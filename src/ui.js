@@ -2269,7 +2269,7 @@ function renderTitleModal(scene, preserveFocusSelector) {
           <button class="t-style-btn" id="title-shop-btn">🪙 401(k) SHOP${shopBadgeHtml(meta)}</button>
           <button class="t-style-btn" id="title-controls-btn">⚙️ SETTINGS</button>
           <button class="t-style-btn" id="title-extras-btn">✨ EXTRAS</button>
-          <button class="t-style-btn" id="title-leaders-btn">🏆 LEADERBOARD</button>
+          <button class="t-style-btn t-leaders-btn" id="title-leaders-btn">🏆 LEADERBOARD</button>
           <button class="t-style-btn t-coffee-btn" id="title-coffee-btn">☕ BUY THE DEV A COFFEE</button>
         </div>
       </div>
@@ -2412,7 +2412,7 @@ ${firstShift ? "" : `<button class="t-style-btn tp-settings-chip ${settingsOpen 
   const extrasBtn = document.getElementById("title-extras-btn");
   if (extrasBtn) bindNavItem(extrasBtn, 10, () => goView("extras"));
   const leadersBtn = document.getElementById("title-leaders-btn");
-  if (leadersBtn) bindNavItem(leadersBtn, 10, () => goView("leaders"));
+  if (leadersBtn) bindNavItem(leadersBtn, 10, () => { window.lbBoardMode = "midlife"; goView("leaders"); }); // Dec 25: open on the busy Midlife board, tabs still switch
   if (view === "leaders" && window.lbRenderInto) window.lbRenderInto(document.getElementById("title-leaderboard"), null);
   const creditsBtn = document.getElementById("title-credits-btn");
   if (creditsBtn) bindNavItem(creditsBtn, 10, () => goView("credits"));

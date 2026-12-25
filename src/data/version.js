@@ -3,12 +3,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.83",
-  displayVersion: "V. 2.55.83",
+  version: "2.55.84",
+  displayVersion: "V. 2.55.84",
   lastUpdated: "Dec 24, 2026",
   codename: "Version Two",
-  build: 501,
+  build: 502,
   changelog: [
+    {
+      ver: "V. 2.55.84", date: "Dec 25, 2026", title: "Easier to find the leaderboard", where: "Title screen",
+      teaser: "The LEADERBOARD button is bigger and opens on the Midlife board.",
+      highlights: ["The button on the title screen is larger, with a teal fill.", "It opens on the Midlife board, which has the most scores. The tabs still switch to Full Life and All-Time."]
+    },
     {
       ver: "V. 2.55.83", date: "Dec 24, 2026", title: "Lighter start", where: "Classic game",
       teaser: "Older patch notes now load only when you open What's New.",
@@ -43,11 +48,6 @@ const GAME_VERSION = {
       ver: "V. 2.55.77", date: "Dec 22, 2026", title: "Chain Reaction", where: "3D office",
       teaser: "Spark a toner flash, burst a cooler and hear the band change gears.",
       highlights: ["Reply All can trigger toner and cooler chain reactions.", "Department heads change the lighting and music at half health.", "A mint mark suggests a gap in a boss attack. Check your last three hits after work."]
-    },
-    {
-      ver: "V. 2.55.76", date: "Dec 22, 2026", title: "After Hours", where: "3D office",
-      teaser: "Follow the lights, catch a close call and compare your last two shifts.",
-      highlights: ["Each department has its own lighting and sounds.", "Track a floor switch or objective and reroute around obstacles.", "Watch your employee react to close dodges and finishing blows. Compare highlights after a shift."]
     }
   ]
 };
