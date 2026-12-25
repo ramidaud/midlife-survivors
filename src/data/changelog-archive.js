@@ -2,6 +2,11 @@
 // The newest 8 entries stay in version.js. When a ninth is added there, move the oldest one to the top of this list.
 window.GAME_CHANGELOG_ARCHIVE = [
     {
+      ver: "V. 2.55.84", date: "Dec 25, 2026", title: "Easier to find the leaderboard", where: "Title screen",
+      teaser: "The LEADERBOARD button is bigger and opens on the Midlife board.",
+      highlights: ["The button on the title screen is larger, with a teal fill.", "It opens on the Midlife board, which has the most scores. The tabs still switch to Full Life and All-Time."]
+    },
+    {
       ver: "V. 2.55.83", date: "Dec 24, 2026", title: "Lighter start", where: "Classic game",
       teaser: "Older patch notes now load only when you open What's New.",
       highlights: ["The game's first download is about 15% smaller.", "What's New still shows every past version, and falls back to the newest few if you're offline."]
