@@ -78,7 +78,7 @@ function titleMenu(app, stage, prefs) {
     cloud:()=>['EMPLOYEE FILE','3D cloud save','<div id="transfer-body"></div>'],
     transfer:()=>['EMPLOYEE FILE','2D progress','<div id="transfer-body"></div>'],
     file:()=>['HR','Your employee file',$('#file-panel .file-body').innerHTML],
-    scores:()=>['HR','Scores','Your best on this device · '+fmt(best)+'<p>Online rankings coming soon.</p>'],
+    scores:()=>['HR','Leaderboard','<div id="board-body"></div>'],
     extras:()=>['HR','Extras',
       // Floor 40 rotation: one Watch intro row per opening film.
       '<button class="row" data-replay="desk-codex">Watch intro</button>'+
@@ -102,6 +102,7 @@ function titleMenu(app, stage, prefs) {
     const [tag,name,body]=sheets[id]();
     $('#sheet-tag').textContent=tag;$('#sheet-h').textContent=name;$('#sheet-body').innerHTML=body;
     if(id==='transfer'||id==='cloud')transfer?.open($('#transfer-body'),career,refresh,id==='cloud');
+    if(id==='scores')window.officeBoard?.render($('#board-body'),best);
     $('#dial').hidden=id!=='shift';
     sheet.classList.toggle('records',id==='ach');
     sheet.hidden=scrim.hidden=false;

@@ -553,6 +553,20 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     show(to);
   }
   const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  // Leaderboard: one post per finished shift.
+  function postForm(on,score,age){
+    const form=$('#post-score');
+    form.hidden=!on||!window.officeBoard;
+    if(form.hidden)return;
+    const name=$('#post-name'),note=$('#post-note'),go=form.querySelector('button');
+    name.value=officeBoard.savedName();go.disabled=false;go.textContent='POST SCORE';note.textContent='';
+    form.onsubmit=async e=>{
+      e.preventDefault();go.disabled=true;note.textContent='Posting…';
+      const r=await officeBoard.submit(name.value,score,age);
+      if(r.ok){go.textContent='POSTED';note.textContent='You are on the board. Open Scores on the title screen to see it.';}
+      else{go.disabled=false;note.textContent=r.reason;}
+    };
+  }
   function matchResults(r){
     const {previous,won,traps,ms}=r;
     const diff=rival.target-ms;
@@ -713,6 +727,7 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     $('#r-paid').textContent=run.paid;$('#r-level').textContent=hero.level;
     $('#r-time').textContent=time(Math.floor(run.seconds));
     const m=!test&&!diag&&!preview?career.finish(run,killer,controller,room.paths?.promotion,finalTraining):career.meta;
+    postForm(!test&&!diag&&!preview&&!rival&&killer!=='quit'&&!room.personality?.demo,run.score,run.age);
     const rows=[['Paycheck',L.paycheck],['Coins (enemy drops)',L.drops],
       ['Coins (elite/bonus)',L.bonus],['Birthday dividends',L.dividends],['Hustle Bonus',L.hustle],
       ['Achievements',L.newly?.reduce((sum,a)=>sum+a.reward,0)]];
