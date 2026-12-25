@@ -3,16 +3,21 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.96",
-  displayVersion: "V. 2.55.96",
+  version: "2.55.97",
+  displayVersion: "V. 2.55.97",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 516,
+  build: 517,
   changelog: [
     {
-      ver: "V. 2.55.96", date: "Dec 25, 2026", title: "Gift card is a lottery scratch-off", where: "3D office",
+      ver: "V. 2.55.97", date: "Dec 25, 2026", title: "Gift card is a lottery scratch-off", where: "3D office",
       teaser: "The gift card is now a loud Office Lotto scratch-off ticket with a big winner moment.",
       highlights: ["Your gift is a scratch-off ticket. A coin scratches the foil off each prize, and every perk shows its own picture.", "Then the ticket stamps WINNER (or MEGA JACKPOT), confetti falls and your 401(k) deposit counts up. Tap the ticket to skip ahead.", "Reduced motion shows the finished ticket with no scratching, blinking or confetti."]
+    },
+    {
+      ver: "V. 2.55.96", date: "Dec 25, 2026", title: "Compare the music mix", where: "3D office",
+      teaser: "Add ?mix=classic to the 3D address to hear the band the way it played before Dec 22.",
+      highlights: ["Add ?mix=classic to the 3D address for the older band mix: no rests after a boss falls, no call-and-answer breaks, no clear answers or curtain bows.", "The normal mix is unchanged. This is only for comparing the two by ear."]
     },
     {
       ver: "V. 2.55.95", date: "Dec 25, 2026", title: "Choose a department shows what you get", where: "3D office",
@@ -43,11 +48,6 @@ const GAME_VERSION = {
       ver: "V. 2.55.88", date: "Dec 25, 2026", title: "Ben's floppy has its own card", where: "3D office",
       teaser: "Ben's weapon card, loadout and title screen now say Floppy Disk instead of TV Remote.",
       highlights: ["The Coldwar Cowboy's starting weapon shows a floppy icon and the name Floppy Disk everywhere you read it.", "Its upgrade card is called Bigger Disk Drive for Ben. Other heroes still get the TV Remote."]
-    },
-    {
-      ver: "V. 2.55.87", date: "Dec 25, 2026", title: "Ben throws a floppy disk, clear city view", where: "3D office",
-      teaser: "The Coldwar Cowboy's boomerang is now a floppy disk, and the Executive windows show one skyline.",
-      highlights: ["Ben's starting weapon flies out as a spinning floppy disk and comes back.", "The Executive office skyline no longer has window frames painted in, so you no longer see a double set of panes."]
     },
   ]
 };
