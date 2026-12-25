@@ -16,7 +16,10 @@ const OFFICE_PHASES=[
 function planLivingOffice(plan,rush=false){
   const panels=[];
   // Minimum 1.85 m clearance at these sites. No age doors or tasks move.
-  for(const [x,z] of [[1,-2],[-4,2],[7,-2],[30,-2],[27,3],[33,-2],[7,-22],[0,-20],[38,17],[49,18],[39,-20],[37,-21]]){
+  // Cubicle dividers stand in the seams between neighboring desks (Dec 25 playtest: they looked
+  // randomly placed). Glass panes (every fourth index, from 2) keep their old doorways. Each pair
+  // still turns exactly one panel on per run, so the order and the saved masks do not change.
+  for(const [x,z] of [[21.65,-8],[41.25,-8],[7,-2],[23.95,.4],[21.6,3.2],[43.55,-8],[7,-22],[40.05,.4],[21.6,-5.2],[41.2,-5.2],[39,-20],[23.95,-8]]){
     const w=panels.length%2?2.18:.22,d=w===.22?2.18:.22;
     // Preserve saved mask indices and the surveyed collision footprints.
     const glass=panels.length%4===2;
