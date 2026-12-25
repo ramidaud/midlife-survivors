@@ -3,12 +3,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.89",
-  displayVersion: "V. 2.55.89",
+  version: "2.55.92",
+  displayVersion: "V. 2.55.92",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 507,
+  build: 511,
   changelog: [
+    {
+      ver: "V. 2.55.92", date: "Dec 25, 2026", title: "Evolutions keep their picture", where: "3D office",
+      teaser: "Evolved weapons now show their own icon in your slots, and Office Gossip and Blackout finally have art.",
+      highlights: ["After you evolve a weapon, its slot shows the evolution's own picture instead of the plain weapon drawing.", "Office Gossip and Blackout get pixel icons, so their level-up cards no longer look like the base weapon."]
+    },
     {
       ver: "V. 2.55.89", date: "Dec 25, 2026", title: "One career for 2D and 3D", where: "Classic and 3D",
       teaser: "Your coins, shop ranks and unlocks are now shared between the classic game and the 3D office.",

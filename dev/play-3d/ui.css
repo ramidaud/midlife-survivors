@@ -926,3 +926,9 @@ body.calm #hud :is(#hint,#setlist.live-set,.slot){transition:none}
   .touch #feature span,.touch #area span,.touch #alarm span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
 #see-scores summary{display:flex;align-items:center;justify-content:center;min-height:var(--ms-touch)}
+
+/* Evolved weapon slots show the evolution's own pixel picture */
+.slot .evo-art{display:block;width:100%;height:100%;background-size:800% 500%;background-repeat:no-repeat;image-rendering:pixelated}
+.slot .evo-art.starter{background-image:url(../../assets/ui-icons/icons-v1-alpha.png)}
+.slot .evo-art.loadout{background-image:url(../../assets/ui/loadout-icons-v1.png)}
+.slot .evo-art.evo{background-image:url(../../assets/ui/evolution-icons-v1.png)}
