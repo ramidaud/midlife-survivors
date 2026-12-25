@@ -3,12 +3,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.89",
-  displayVersion: "V. 2.55.89",
+  version: "2.55.90",
+  displayVersion: "V. 2.55.90",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 507,
+  build: 508,
   changelog: [
+    {
+      ver: "V. 2.55.90", date: "Dec 25, 2026", title: "Smaller floppy disk", where: "3D office",
+      teaser: "Ben's floppy disk is half its old size in the air.",
+      highlights: ["The flying floppy is about half as big, so it no longer covers the screen. Its reach and damage are unchanged."]
+    },
     {
       ver: "V. 2.55.89", date: "Dec 25, 2026", title: "One career for 2D and 3D", where: "Classic and 3D",
       teaser: "Your coins, shop ranks and unlocks are now shared between the classic game and the 3D office.",
@@ -43,16 +48,6 @@ const GAME_VERSION = {
       ver: "V. 2.55.83", date: "Dec 24, 2026", title: "Lighter start", where: "Classic game",
       teaser: "Older patch notes now load only when you open What's New.",
       highlights: ["The game's first download is about 15% smaller.", "What's New still shows every past version, and falls back to the newest few if you're offline."]
-    },
-    {
-      ver: "V. 2.55.82", date: "Dec 24, 2026", title: "Faster start", where: "Classic game",
-      teaser: "The classic game spends less time preparing its art before the title screen.",
-      highlights: ["Props are matched to the game palette with far less work, so the first screen appears sooner.", "The art looks exactly the same."]
-    },
-    {
-      ver: "V. 2.55.81", date: "Dec 23, 2026", title: "Classic and 3D, linked", where: "Title screens",
-      teaser: "The classic game now has a way into the 3D office, and the 3D office has a way back.",
-      highlights: ["New TRY THE 3D PREVIEW link under PUNCH IN opens midlifesurvivors.com/3d/.", "The 3D title has a Back to classic link, and a Play classic button if the office can't open.", "3D progress stays in its own save and never touches your classic save."]
     }
   ]
 };
