@@ -131,6 +131,7 @@ window.GAME_FILES = [
   "src/account.js",
   "src/moved-note.js",
   "src/live-scene.js",
+  "src/ui-notes-lore.js",
   "src/ui.js",
   "src/bonus-chest.js",
   "src/dev-console.js",
