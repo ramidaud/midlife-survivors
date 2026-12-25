@@ -174,7 +174,35 @@ window.DEFAULT_ACCESSIBILITY = {
 const SAVE_KEY = "midlife_survivors_save_v1";
 const RUN_SAVE_KEY = "midlife_survivors_active_run_v1";
 
+// Shared career (Dec 25, plan docs/plans/shared-career.md). Once a save has "mergedAt", the 3D game writes to
+// this same file. So before every save we re-read the file and lay this tab's own changes on top of it
+// (coins as a +/- change, ranks and records take the higher value). A stale tab can never overwrite 3D's coins.
+const SHARED_FIELDS = ["coins", "ranks", "bestAge", "bestScore", "runsPlayed", "unlockedChars", "unlockedDecades", "fullLifeUnlocked", "achievements", "played", "walked3d"];
+let walletBase = null;
+function noteWalletBase(m) { walletBase = m && m.mergedAt ? { coins: m.coins | 0, ranks: Object.assign({}, m.ranks) } : null; }
+function layerOnStored(meta) {
+  if (!walletBase || !window.CareerMerge) return;
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
+  if (!stored || !stored.mergedAt) return;
+  const mine = Object.assign({}, meta, { importedCoins2d: walletBase.coins });
+  const myRanks = meta.ranks;
+  const res = window.CareerMerge.mergeCareers(stored, mine, stored.mergedAt).save;
+  for (const k of SHARED_FIELDS) if (k in res) meta[k] = res[k];
+  for (const k of Object.keys(stored)) if (!(k in meta)) meta[k] = stored[k];
+  // Ranks only merge up when another tab changed them. Otherwise this tab's own ranks stand (the Buyout lowers them on purpose).
+  if (JSON.stringify(stored.ranks || {}) === JSON.stringify(walletBase.ranks)) meta.ranks = myRanks;
+  if (stored.settings3d) meta.settings3d = stored.settings3d;
+  meta.mergedAt = stored.mergedAt;
+}
+
 function loadMeta() {
+  const loaded = loadMetaFile();
+  noteWalletBase(loaded);
+  return loaded;
+}
+
+function loadMetaFile() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
@@ -224,7 +252,8 @@ function loadMeta() {
 }
 
 function saveMeta(meta) {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(meta)); } catch (e) {}
+  try { layerOnStored(meta); } catch (e) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(meta)); noteWalletBase(meta); } catch (e) {}
 }
 
 function saveRunState(runData) {
