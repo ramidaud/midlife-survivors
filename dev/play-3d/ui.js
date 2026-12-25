@@ -965,10 +965,14 @@ function createShiftUI({soundcheck,perkPreview,title,room,rig,crowd,bills,run,he
     $('#path-hint').textContent=promoted?
       (saves.enabled?'Choose one for this shift. Bank a rank at clock-out to charge faster next time.':'Choose one for this shift. Practice leaves your career untouched.'):
       'Your ability fires automatically. Trigger it '+path.target+' times for a promotion.';
-    $('#departments').innerHTML=path.offers().map((o,i)=>
-      '<button type="button" class="'+(i?'':'primary')+'" style="--ink:'+o.ink+'" data-path="'+i+'">'+
-      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+o.icon+'"/></svg>'+
-      '<small>'+o.tag+'</small><b>'+o.name+'</b><span>'+o.desc+'</span></button>').join('');
+    $('#departments').innerHTML=path.offers().map((o,i)=>{
+      const top='<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="'+o.icon+'"/></svg><small>'+o.tag+'</small><b>'+o.name+'</b>';
+      const more=o.kind==='perk'?
+        '<dl class="delta"><dt>'+o.facts[0]+'</dt><dd><i>'+o.facts[1]+'</i><em>'+o.facts[2]+'</em></dd></dl>':
+        '<em class="chg">'+o.charge+'</em><em class="promo">Promotion: '+o.promo+'</em>';
+      return '<button type="button" class="'+(i?'':'primary')+'" style="--ink:'+o.ink+'" data-path="'+i+'">'+top+
+        '<span>'+o.desc+'</span>'+o.sketch+more+'</button>';
+    }).join('');
     show('pathpick');
   }
   function mutations(){

@@ -695,15 +695,28 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
 #pathpick .kicker,#path-meter strong{color:var(--ms-accent)}
 #path-heading{color:var(--ms-paper);margin-bottom:1.2rem}
 #departments{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;padding:4px}
-#departments button{display:grid;grid-template-rows:54px auto auto 1fr;gap:6px;justify-items:start;
+#departments button{display:grid;grid-template-rows:54px repeat(5,auto) 1fr;align-content:start;gap:6px;justify-items:start;
  background:var(--ms-bg);border:2px solid var(--ms-border);border-top:5px solid var(--ink);
  text-align:left;border-radius:12px;padding:18px 16px 20px;box-shadow:0 4px #161425}
 #departments button:is(:focus-visible,:hover){border-color:var(--ink);background:var(--ms-raised)}
-#departments svg{width:43px;height:43px;color:var(--ms-bg);background:var(--ink);padding:7px;border-radius:9px;
+#departments svg.ic{width:43px;height:43px;color:var(--ms-bg);background:var(--ink);padding:7px;border-radius:9px;
  fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #departments small{color:var(--ink);font:13px var(--ms-font-label)}
 #departments b{color:var(--ms-paper);font-size:21px}
 #departments span{font-size:16px}
+#departments .sk{width:100%;height:84px;margin-top:6px;background:#161425;border-radius:8px;padding:4px 0;fill:var(--ink);stroke:none}
+#departments .sk .me{fill:var(--ms-paper)}
+#departments .sk .zone{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+#departments .sk .bolt,#departments .sk .pull{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#departments .sk .gem{fill:var(--ink)}
+#departments em{font:700 14px/1.3 var(--ms-font-read);font-style:normal;color:inherit;opacity:.8}
+#departments .chg{margin-top:4px;opacity:1}
+#departments .delta{margin:6px 0 0;width:100%}
+#departments dt{font:700 14px var(--ms-font-read);opacity:.75}
+#departments dd{margin:2px 0 0;display:flex;align-items:center;gap:8px;font:700 17px var(--ms-font-read)}
+#departments dd i{font-style:normal;font-weight:400;opacity:.7;text-decoration:line-through}
+#departments dd em{opacity:1;font-size:18px}
+#departments dd em::before{content:'\2192  ';font-weight:400}
 #path-hint{margin:20px 0 0;font-size:15px;color:var(--ms-text-quiet)}
 #path-meter{margin-top:6px;font:700 13px/1.25 var(--ms-font-read)}
 #path-meter span,#path-meter strong{display:block}
@@ -713,16 +726,23 @@ body:has(#feature:not([hidden])) .lab-info{display:none}
  #pathpick .sheet{padding:14px}
  #path-heading{font-size:21px}
  #departments{grid-auto-flow:row;gap:10px}
- #departments button{grid-template-columns:42px 1fr;grid-template-rows:auto auto auto;gap:2px 12px;padding:12px;border-top-width:2px;border-left:5px solid var(--ink)}
- #departments svg{grid-row:1/4;align-self:center;width:40px;height:40px}
+ #departments button{grid-template-columns:42px 1fr;grid-template-rows:auto auto auto auto auto auto;gap:2px 12px;padding:12px;border-top-width:2px;border-left:5px solid var(--ink)}
+ #departments svg.ic{grid-row:1/4;align-self:center;width:40px;height:40px}
+ #departments small{grid-column:2;grid-row:1}
+ #departments b{grid-column:2;grid-row:2}
+ #departments span{grid-column:2;grid-row:3}
+ #departments svg.ic{grid-column:1;grid-row:1/4}
+ #departments .sk{grid-column:1/-1;grid-row:4;height:52px;margin-top:4px}
+ #departments em,#departments .delta{grid-column:1/-1}
  #departments b{font-size:18px}
  #departments span{font-size:15px}
  #path-meter{font-size:12px}
 }
 @media(max-height:499px){
  #pathpick .sheet{padding:9px}
- #pathpick .kicker,#departments svg{display:none}
- #departments button{grid-template-rows:auto auto 1fr;grid-template-columns:1fr;padding:10px;gap:3px}
+ #pathpick .kicker,#departments svg.ic,#departments .sk{display:none}
+ #departments button{grid-template-rows:auto;grid-template-columns:1fr;padding:10px;gap:3px}
+ #departments small,#departments b,#departments span,#departments em,#departments .delta{grid-column:1;grid-row:auto}
  #path-heading{margin:0 0 6px;font-size:20px}
  #path-hint{margin-top:10px;font-size:14px}
  #path-meter{font-size:11px;margin:0}

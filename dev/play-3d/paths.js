@@ -4,13 +4,13 @@ function createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,dem
   const paths=[
     {id:'sales',name:'Field Sales',ink:'#ffb756',unit:'m',cost:18,trial:9,
       icon:'M14 2 4 14h7l-1 8 10-12h-7z',verb:'Walk',effect:'Zap up to 3 Bills.',
-      perks:[['Cold call','Chain lightning hits up to 6 Bills.'],['Expenses paid','Gain 20% walking speed.']]},
+      perks:[['Cold call','Chain lightning hits up to 6 Bills.',['Chain','3 Bills','6 Bills']],['Expenses paid','Gain 20% walking speed.',['Walking speed','normal','+20%']]]},
     {id:'collections',name:'Collections',ink:'#71daff',unit:'Bills',cost:10,trial:16,
       icon:'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 11l4-2-1-4M18 19l-1-4 4-2M6 19l1-4-4-2M21 11l-4-2 1-4',verb:'Pay',effect:'Freeze nearby Bills for 2s.',
-      perks:[['Deep freeze','Double the freeze radius to 6 m.'],['Liquid assets','Each freeze deals 5 extra damage.']]},
+      perks:[['Deep freeze','Double the freeze radius to 6 m.',['Freeze radius','3 m','6 m']],['Liquid assets','Each freeze deals 5 extra damage.',['Freeze damage','1','6']]]},
     {id:'payroll',name:'Payroll',ink:'#7ef0bd',unit:'gems',cost:9,trial:4,
       icon:'M3 5h18v14H3zM7 5v3H3m14-3v3h4M7 19v-3H3m14 3v-3h4M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',verb:'Grab',effect:'Pull loot in and push Bills back.',
-      perks:[['Direct deposit','Double the loot pull to 8 m.'],['Health plan','Recover 1 HP per pulse.']]}
+      perks:[['Direct deposit','Double the loot pull to 8 m.',['Loot pull','4 m','8 m']],['Health plan','Recover 1 HP per pulse.',['Healing','none','1 HP / pulse']]]}
   ];
   const mail=['Cash bonus','Sick leave','Express pass'];
   const target=demo?2:5;
@@ -42,11 +42,34 @@ function createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,dem
   function ready(){
     return s&&(!path()||(!s.perk&&s.casts>=target&&safe()&&!run.swarmActive));
   }
+  // Tiny top-down picture of what a department does: Artie in the middle, Bills as squares, gems as diamonds.
+  function sketch(id,perk){
+    const h='<circle cx="60" cy="24" r="4" class="me"/>';
+    const bill=(x,y)=>'<rect x="'+(x-3)+'" y="'+(y-3)+'" width="6" height="6" rx="1"/>';
+    let g='';
+    if(id==='sales'){
+      const pts=perk===1?[[88,10],[100,26],[84,38],[104,12],[112,30],[94,40]]:[[88,10],[100,26],[84,38]];
+      let from=[60,24],d='';
+      for(const p of pts){d+='M'+from[0]+' '+from[1]+'L'+p[0]+' '+p[1];from=p;}
+      g='<path d="'+d+'" class="bolt"/>'+pts.map(p=>bill(p[0],p[1])).join('');
+    }else if(id==='collections'){
+      const r=perk===1?36:19;
+      g='<circle cx="60" cy="24" r="'+r+'" class="zone"/>'+[[40,14],[78,30],[52,36],[76,12]].map(p=>bill(p[0],p[1])).join('');
+    }else{
+      const r=perk===1?36:19,dm=(x,y)=>'<path d="M'+x+' '+(y-4)+'l4 4-4 4-4-4z" class="gem"/>';
+      g='<circle cx="60" cy="24" r="'+r+'" class="zone"/>'+dm(36,12)+dm(86,34)+dm(28,34)+bill(100,12)+'<path d="M45 18l6 3M75 30l-6-3M44 31l7-4" class="pull"/>';
+    }
+    return '<svg class="sk" viewBox="14 0 98 48" aria-hidden="true">'+g+h+'</svg>';
+  }
   function offers(){
     const p=path();
-    return p?p.perks.map(([name,desc])=>({name,desc,ink:p.ink,icon:p.icon,tag:p.name})):
-      paths.map((item,i)=>({...item,tag:'Rank '+ranks[i]+' / 3',
-        desc:item.verb+' '+cost(i)+' '+item.unit+'. '+item.effect}));
+    if(p)return p.perks.map(([name,desc,stat],i)=>({name,desc,ink:p.ink,icon:p.icon,tag:p.name,
+      sketch:sketch(p.id,i+1),facts:[stat[0],stat[1],stat[2]],kind:'perk'}));
+    return paths.map((item,i)=>({...item,tag:'Rank '+ranks[i]+' / 3',
+      desc:item.verb+' '+cost(i)+' '+item.unit+'. '+item.effect,
+      sketch:sketch(item.id,0),kind:'dept',
+      charge:'Charges every '+cost(i)+' '+item.unit+(demo?'':ranks[i]?' (rank '+ranks[i]+' saves '+ranks[i]+')':''),
+      promo:item.perks.map(x=>x[0]).join(' or ')}));
   }
   function pick(i){
     if(!ready()||!Number.isInteger(i)||i<0||i>=(path()?2:3))return false;

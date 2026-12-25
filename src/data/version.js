@@ -3,12 +3,17 @@
 // Update `version`, `displayVersion`, `lastUpdated`, `build`, and prepend a `changelog` entry after each finished step!
 
 const GAME_VERSION = {
-  version: "2.55.92",
-  displayVersion: "V. 2.55.92",
+  version: "2.55.95",
+  displayVersion: "V. 2.55.95",
   lastUpdated: "Dec 25, 2026",
   codename: "Version Two",
-  build: 511,
+  build: 515,
   changelog: [
+    {
+      ver: "V. 2.55.95", date: "Dec 25, 2026", title: "Choose a department shows what you get", where: "3D office",
+      teaser: "Each department card now has a little picture of its power, its charge cost and its promotion options.",
+      highlights: ["Department cards show a tiny diagram of what the power does, how much it costs to charge, and which two perks a promotion offers.", "Promotion cards show a before and after, like Chain 3 Bills to 6 Bills."]
+    },
     {
       ver: "V. 2.55.92", date: "Dec 25, 2026", title: "Evolutions keep their picture", where: "3D office",
       teaser: "Evolved weapons now show their own icon in your slots, and Office Gossip and Blackout finally have art.",
@@ -48,11 +53,6 @@ const GAME_VERSION = {
       ver: "V. 2.55.85", date: "Dec 25, 2026", title: "Real rolling chairs, pedals you stand on, playtest fixes", where: "3D office",
       teaser: "The Executive Swivel launches actual rolling office chairs, and pedals now hold you up.",
       highlights: ["The Rolling Office Chair weapon now sends out the swivel chair with wheels, not a folding chair.", "When you step on a pedal you stand on top of it, boots on the plate, and hop as you press it. A message says what the pedal did.", "The opening lobby cart leaves after you visit it, and only one map sign stands by reception.", "District contracts start by themselves after a few seconds in the room, and their heads take about twice as long to beat.", "Interns chase at your current speed, the Energy Drink glow and trail are back, and the Grad Student speaks again.", "Phone defeats stamp a lost-signal symbol with no box. Your New Boss waits beside the copier, not inside it."]
-    },
-    {
-      ver: "V. 2.55.84", date: "Dec 25, 2026", title: "Easier to find the leaderboard", where: "Title screen",
-      teaser: "The LEADERBOARD button is bigger and opens on the Midlife board.",
-      highlights: ["The button on the title screen is larger, with a teal fill.", "It opens on the Midlife board, which has the most scores. The tabs still switch to Full Life and All-Time."]
     }
   ]
 };
