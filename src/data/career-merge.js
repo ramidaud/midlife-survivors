@@ -1,7 +1,10 @@
 // Shared career merge (Dec 24, Rami's OK). Plan: docs/plans/shared-career.md.
 // Pure code: nothing here is loaded by the game yet, so no player's save changes.
-// merged coins = 2D coins + (3D coins - coins copied from 2D). Spending in 3D is a minus,
-// so 3D ranks are paid for and copied coins are never counted twice. Ranks: higher of each.
+// 3D saves that recorded the copied amount: merged coins = 2D coins + (3D coins - copied). Spending in 3D
+// is a minus, so 3D ranks are paid for and copied coins are never counted twice.
+// 3D saves with no marker (made before Dec 22, Rami's OK Dec 25): the copy size is unknown, so keep the
+// LARGER of the two totals. Never double counts, may undercount 3D earnings. Ranks: higher of each.
+// Running it again is harmless: the returned 3D save has its copy marker moved up to the merged total.
 (function (root) {
   const BACKUP_KEY = "midlife_survivors_backup_pre_merge_v1";
   const num = n => (Number.isFinite(+n) && +n >= 0 ? Math.floor(+n) : 0);
@@ -9,10 +12,9 @@
 
   function mergeCareers(s2d, s3d, now) {
     const a = obj(s2d), b = obj(s3d);
-    if (a.mergedAt) return { save: a, changed: false };
     const out = JSON.parse(JSON.stringify(a));
     const copied = b.importedCoins2d == null ? null : num(b.importedCoins2d);
-    out.coins = copied === null ? num(a.coins) + num(b.coins) : Math.max(0, num(a.coins) + num(b.coins) - copied);
+    out.coins = copied === null ? Math.max(num(a.coins), num(b.coins)) : Math.max(0, num(a.coins) + num(b.coins) - copied);
     out.ranks = Object.assign({}, obj(a.ranks));
     for (const [id, r] of Object.entries(obj(b.ranks))) out.ranks[id] = Math.max(num(out.ranks[id]), num(r));
     for (const k of ["bestAge", "bestScore", "runsPlayed"]) out[k] = Math.max(num(a[k]), num(b[k]));
@@ -36,7 +38,9 @@
     for (const [k, v] of Object.entries(obj(b.played))) out.played[k] = Math.max(num(out.played[k]), num(v));
     out.walked3d = !!(a.walked3d || b.walked3d);
     out.mergedAt = now || Date.now();
-    return { save: out, changed: true };
+    // The 3D side's coins are now part of the shared wallet. Moving its marker up means a second merge adds nothing.
+    const next3d = Object.assign({}, b, { coins: out.coins, importedCoins2d: out.coins });
+    return { save: out, s3d: next3d, changed: true };
   }
 
   // Copy both raw saves once. Never overwrites an existing backup.
