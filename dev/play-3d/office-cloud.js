@@ -1,14 +1,17 @@
 // The 2D account owns player_saves. A 3D snapshot has its own revision,
 // and only a title-screen decision may replace a local shift.
 function officeCloud(client){
-  const meta='midlife_survivors_3d_save_v1',shift='midlife_survivors_3d_active_run_v1';
+  const own='midlife_survivors_3d_save_v1',shift='midlife_survivors_3d_active_run_v1';
   const link='ms3d.sync.1',table='office_saves',prefix='ms3d.fusion.v1.';
   const ids=['thunderbrew','blackIce','roast','liquidation','dirty','brain','toxic'];
+  // Once this device joined the shared career, the career lives in the 2D save file.
+  const joined=()=>{try{return !!JSON.parse(localStorage.getItem(own)||'null')?.joinedShared;}catch{return false;}};
+  const metaKey=()=>joined()?'midlife_survivors_save_v1':own;
   const read=k=>JSON.parse(localStorage.getItem(k)||'null');
   const put=(k,v)=>v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));
   let timer,busy=false,warn='',valid,notify=()=>{};
   function snapshot(){
-    const career=read(meta),run=read(shift);
+    const career=read(metaKey()),run=read(shift);
     if(!career||run&&!valid(run))throw Error('invalid');
     // Sound, accessibility and device-specific controls belong to this device.
     for(const key of ['settings3d','controls','accessibility'])delete career[key];
@@ -48,7 +51,7 @@ function officeCloud(client){
     }catch{warn='Device storage unavailable';}
   }
   function owner(uid){
-    const l=read(link),m=read(meta);
+    const l=read(link),m=read(metaKey());
     if(!uid||l&&l.uid!==uid||m?.importOwner2d&&m.importOwner2d!==uid)throw Error('identity');
     return l;
   }
@@ -97,8 +100,10 @@ function officeCloud(client){
     if(s?.v!==1||!Array.isArray(s.files)||!m||!Number.isFinite(m.coins)||!m.ranks||
        !m.achievements||!Array.isArray(m.unlockedDecades)||s.run&&!valid(s.run)||
        m.importOwner2d&&m.importOwner2d!==uid)throw Error('invalid');
-    const current=read(meta);
-    const changes=[[meta,{...m,settings3d:current.settings3d,accessibility:current.accessibility,controls:current.controls}],
+    const current=read(metaKey());
+    // In the shared file a backup can only add ranks and unlocks. Coins stay as they are now, so spent coins can't come back.
+    const career=joined()&&window.CareerMerge?{...CareerMerge.mergeCareers(current,{...m,importedCoins2d:undefined}).save,coins:current.coins}:m; // coins never come back from a backup
+    const changes=[[metaKey(),{...career,settings3d:current.settings3d,accessibility:current.accessibility,controls:current.controls}],
       [shift,s.run],[link,{uid,rev:row.revision,at:row.updated_at,dirty:false}]];
     for(const id of ids)if(s.files.includes(id))changes.push([prefix+id,1]);
     const old=changes.map(([k])=>[k,localStorage.getItem(k)]);

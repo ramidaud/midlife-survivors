@@ -1,4 +1,5 @@
-// 2D is a read-only seed. Explicit transfers update the 3D career only.
+// One shared career (Dec 25, Rami's OK; plan docs/plans/shared-career.md). The first time a device opens 3D,
+// both saves are backed up, merged by src/data/career-merge.js, and from then on 3D reads and writes the 2D save file.
 const SAVE_SHARED=false;
 // The switch will decide what happens to a 2D shift in progress. Never load it here.
 const ACTIVE_SHIFT_KEY='midlife_survivors_3d_active_run_v1';
@@ -40,7 +41,8 @@ function openCareer(params) {
     Object.assign(life.evos,pending.evos);
   }
   const original='midlife_survivors_save_v1';
-  const key=SAVE_SHARED?original:'midlife_survivors_3d_save_v1';
+  const own='midlife_survivors_3d_save_v1';
+  let key=SAVE_SHARED?original:own;
   let memory=params.get('save')==='fresh'||['gift','loot','drink','power'].some(k=>params.has(k)), current;
   function read(k){
     if(memory)return null;
@@ -75,7 +77,7 @@ function openCareer(params) {
     });
   }
   function persist(){
-    if(!memory)try{localStorage.setItem(key,JSON.stringify(current));globalThis.officeDirty?.();}catch{memory=true;}
+    if(!memory)try{if(shared)current.mergedAt=current.mergedAt||Date.now();localStorage.setItem(key,JSON.stringify(current));if(shared)markCloudDirty();globalThis.officeDirty?.();}catch{memory=true;}
     pending.splits=pending.plants=0;
     pending.evos={};
     return current;
@@ -85,9 +87,49 @@ function openCareer(params) {
     if(!memory)current=normalize(raw);
     return current;
   }
+  // Shared career. Runs once per device. Anything that fails leaves both saves exactly as they were.
+  let shared=false;
+  function markCloudDirty(){
+    try{
+      const s=JSON.parse(localStorage.getItem('ms-cloud-sync')||'null');
+      if(s&&s.uid){s.dirty=true;localStorage.setItem('ms-cloud-sync',JSON.stringify(s));}
+    }catch{}
+  }
+  function joinShared(){
+    if(memory||!enabled||SAVE_SHARED||!window.CareerMerge||params.get('transfer')==='1')return;
+    const raw3=read(own),raw2=read(original);
+    if(memory)return;
+    const s3=parse(raw3),s2=parse(raw2);
+    if(s3.joinedShared){key=original;shared=true;return;}
+    if(!raw3&&!raw2){key=original;shared=true;return;} // brand new player: 3D simply starts the shared file
+    if(!raw3){ // 2D player who never opened 3D: nothing to merge, just share the file
+      try{
+        CareerMerge.backupBoth(localStorage,original,own);
+        localStorage.setItem(original,JSON.stringify(Object.assign({},s2,{mergedAt:Date.now()})));
+      }catch{return;}
+      markCloudDirty();key=original;shared=true;return;
+    }
+    try{
+      CareerMerge.backupBoth(localStorage,original,own);
+      const res=CareerMerge.mergeCareers(s2,s3);
+      const out=res.save;
+      out.settings3d={...s2.settings3d,...s3.settings3d};
+      for(const k of ['selectedChar','selectedStage','startDecade','runMode','taxBracket','tipsOff','lastRun','shopInflationPaid'])
+        if(!(k in s2)&&k in s3)out[k]=s3[k];
+      // Write the shared file first. If the second write fails, 3D simply tries again next time.
+      localStorage.setItem(original,JSON.stringify(out));
+      try{localStorage.setItem(own,JSON.stringify(Object.assign({},res.s3d,{joinedShared:true})));}
+      catch(e){ // put the 2D file back exactly as it was, so both saves stay as they were
+        try{if(raw2==null)localStorage.removeItem(original);else localStorage.setItem(original,raw2);}catch{}
+        throw e;
+      }
+    }catch{return;}
+    markCloudDirty();key=original;shared=true;
+  }
+  joinShared();
   const raw=read(key);
   // A direct transfer link starts with a preview, even on a new device.
-  const seed=!raw&&!SAVE_SHARED&&params.get('transfer')!=='1'&&read(original);
+  const seed=!raw&&!SAVE_SHARED&&!shared&&params.get('transfer')!=='1'&&read(original);
   current=normalize(raw||seed);
   if(memory&&params.get('lab')==='1'&&params.get('profile')==='sample'&&typeof location!=='undefined'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
     current.ranks={compoundInterest:3,espressoMachine:2,pensionPlan:2,taxWriteOff:1};
@@ -237,9 +279,9 @@ function openCareer(params) {
       }
     },
     latest,get meta(){return current;},
-    get canTransfer(){return enabled&&!memory;},
+    get canTransfer(){return enabled&&!memory&&!shared;},get shared(){return shared;},
     local2d(){
-      if(!enabled||memory||current.importOwner2d||read('ms3d.sync.1'))return null;
+      if(!enabled||memory||shared||current.importOwner2d||read('ms3d.sync.1'))return null;
       const raw=read(original);return raw&&!memory?parse(raw):null;
     },
     transfer,

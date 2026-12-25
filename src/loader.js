@@ -41,6 +41,7 @@ window.GAME_FILES = [
   "src/data/spotlight.js",
   "src/data/upgrades.js",
   "src/data/loadout.js",
+  "src/data/career-merge.js",
   "src/data/meta.js",
   "src/data/hero-styles.js",
   "src/data/sounds.js",
