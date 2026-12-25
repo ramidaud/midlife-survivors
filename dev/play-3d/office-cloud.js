@@ -101,8 +101,8 @@ function officeCloud(client){
        !m.achievements||!Array.isArray(m.unlockedDecades)||s.run&&!valid(s.run)||
        m.importOwner2d&&m.importOwner2d!==uid)throw Error('invalid');
     const current=read(metaKey());
-    // In the shared file a backup can only add: coins keep the larger total, ranks and unlocks the higher value.
-    const career=joined()&&window.CareerMerge?CareerMerge.mergeCareers(current,{...m,importedCoins2d:undefined}).save:m;
+    // In the shared file a backup can only add ranks and unlocks. Coins stay as they are now, so spent coins can't come back.
+    const career=joined()&&window.CareerMerge?{...CareerMerge.mergeCareers(current,{...m,importedCoins2d:undefined}).save,coins:current.coins}:m; // coins never come back from a backup
     const changes=[[metaKey(),{...career,settings3d:current.settings3d,accessibility:current.accessibility,controls:current.controls}],
       [shift,s.run],[link,{uid,rev:row.revision,at:row.updated_at,dirty:false}]];
     for(const id of ids)if(s.files.includes(id))changes.push([prefix+id,1]);
