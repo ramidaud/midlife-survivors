@@ -15,9 +15,9 @@ const GAME_VERSION = {
       highlights: ["Gift cards pull your upgrades on a slot machine. Every reel shows the perk's own picture, and the result glows, pops and bursts. Reduced motion turns the extras off.", "Ben's flying floppy disk is half its old size. Reach and damage are unchanged."]
     },
     {
-      ver: "V. 2.55.90", date: "Dec 25, 2026", title: "Smaller floppy disk", where: "3D office",
-      teaser: "Ben's floppy disk is half its old size in the air.",
-      highlights: ["The flying floppy is about half as big, so it no longer covers the screen. Its reach and damage are unchanged."]
+      ver: "V. 2.55.90", date: "Dec 25, 2026", title: "Desk dividers and a fuller parking lot", where: "3D office",
+      teaser: "Cubicle walls now stand between the desks, and the parking lot has more cars.",
+      highlights: ["The cubicle dividers you can knock down now stand in the gaps between desks in the Bullpen, not out in the open aisles.", "The Parking Lot has ten more cars, parked along the west curb and filling the open bays."]
     },
     {
       ver: "V. 2.55.89", date: "Dec 25, 2026", title: "One career for 2D and 3D", where: "Classic and 3D",
