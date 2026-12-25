@@ -48,7 +48,7 @@ function createShiftPaths({room,run,hero,bills,gems,crowd,bosses,prefs,power,dem
     const bill=(x,y)=>'<rect x="'+(x-3)+'" y="'+(y-3)+'" width="6" height="6" rx="1"/>';
     let g='';
     if(id==='sales'){
-      const pts=perk===1?[[88,10],[100,26],[84,38],[104,12],[112,30],[94,40]]:[[88,10],[100,26],[84,38]];
+      const pts=perk===1?[[76,10],[84,36],[93,10],[100,36],[107,10],[110,36]]:[[88,10],[100,26],[84,38]];
       let from=[60,24],d='';
       for(const p of pts){d+='M'+from[0]+' '+from[1]+'L'+p[0]+' '+p[1];from=p;}
       g='<path d="'+d+'" class="bolt"/>'+pts.map(p=>bill(p[0],p[1])).join('');
