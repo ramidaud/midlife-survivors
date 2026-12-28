@@ -32,7 +32,7 @@ Here are some of them, straight from the game files. Tap Meet the cast, pick a c
 
 <div class="video-embed explore"><iframe title="The Midlife Survivors cast as 3D models you can spin" loading="lazy" src="https://midlifesurvivors.com/devlog/viewer/19/" allow="fullscreen"></iframe></div>
 
-The swarm was the real test. My first 3D Bill was built from 24 separate parts. Put 300 of him on screen and my Mac dropped to 10 frames a second. The fix was Swarm Bill: one solid piece, no skeleton, with his waddle done in a shader. Now the whole scene with 300 Bills takes 45 draw calls instead of almost 8,000.
+The swarm was the real test. My first 3D Bill was built from 24 separate parts. Put 300 of him on screen and my Mac dropped to 10 frames a second. The fix was Swarm Bill: one solid piece, no skeleton, with his waddle done in a shader. That brought the whole scene with 300 Bills down to 45 draw calls instead of almost 8,000.
 
 The phone had its own hiccup, one slow frame every few seconds. It turned out to be warm-up after loading, so now the game quietly plays through the heavy moments behind the "Getting ready" screen. A hands-off hitch test checks every build for it.
 

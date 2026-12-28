@@ -62,7 +62,7 @@
 <div id="poster" role="img" aria-label="Artie, the hero of Midlife Survivors, as a 3D model"></div>
 <div id="start">
   <button class="btn" id="go" type="button">MEET THE CAST</button>
-  <div class="help">Pick a character, then drag to spin them.<span class="long"> Each one loads up to about 3 MB.</span></div>
+  <div class="help">Pick a character, then drag to spin them.<span class="long"> Each one loads up to about 6 MB.</span></div>
 </div>
 <div id="bar" aria-hidden="true"><i></i></div>
 <div id="name" aria-live="polite"></div>
@@ -74,18 +74,21 @@
 const M = "../../../dev/play-3d/models/";
 // The game's own Phone models. clip: the animation to loop, if the model has one.
 const CAST = [
-  { id: "artie", name: "Artie", note: "The hero. Rigged, with his own idle.", file: "heroes/phone/artie.glb", clip: "Idle" },
-  { id: "coach", name: "Coach", note: "One of the four heroes.", file: "heroes/phone/coach.glb", clip: "Idle" },
-  { id: "ben", name: "Ben", note: "One of the four heroes.", file: "heroes/phone/ben.glb", clip: "Idle" },
-  { id: "grad", name: "Grad Student", note: "One of the four heroes.", file: "heroes/phone/grad-student.glb", clip: "Idle" },
-  { id: "bill", name: "Swarm Bill", note: "One piece, no skeleton. His waddle runs in a shader in the game.", file: "bill-swarm.glb" },
+  { id: "artie", name: "Artie", note: "The hero, with his idle loop.", file: "heroes/phone/artie10.glb", clip: "Idle" },
+  { id: "coach", name: "Coach", note: "One of the four heroes.", file: "heroes/phone/coach-08c.glb", clip: "Idle" },
+  { id: "ben", name: "Ben", note: "One of the four heroes.", file: "heroes/phone/ben-08c.glb", clip: "Idle" },
+  { id: "grad", name: "Grad Student", note: "One of the four heroes.", file: "heroes/phone/grad15.glb", clip: "Idle" },
+  { id: "bill", name: "Medical Bill", note: "The everyday enemy. Hundreds at once.", file: "medical-bill.glb" },
   { id: "latefee", name: "Late Fee", note: "One of the office villains.", file: "villains/phone/lateFee.glb" },
+  { id: "firewall", name: "The Firewall", note: "IT's department head.", file: "department/firewall-phone.glb" },
+  { id: "mediator", name: "The Mediator", note: "HR's department head.", file: "department/mediator-phone.glb" },
+  { id: "controller", name: "The Controller", note: "Accounting's department head.", file: "department/controller-phone.glb" },
+  { id: "chair", name: "The Chair", note: "The Executive department head.", file: "department/chair-phone.glb" },
   { id: "newboss", name: "Your New Boss", note: "Office boss.", file: "boss-newBoss.glb", clip: "Idle" },
-  { id: "review", name: "Performance Review", note: "Office boss.", file: "boss-performanceReview.glb", clip: "Idle" },
+  { id: "review", name: "Performance Review", note: "Office boss.", file: "review-32-phone.glb" },
   { id: "party", name: "Holiday Party", note: "Office boss.", file: "boss-holidayParty.glb", clip: "Idle" },
   { id: "reorg", name: "The Reorg", note: "Office boss.", file: "boss-theReorg.glb", clip: "Idle" },
-  { id: "allhands", name: "All-Hands", note: "Office boss.", file: "boss-allHands.glb", clip: "Idle" },
-  { id: "watch", name: "Gold Watch", note: "The last office boss.", file: "boss-goldWatch.glb", clip: "Idle" }
+  { id: "allhands", name: "All-Hands", note: "Office boss.", file: "boss-allHands.glb", clip: "Idle" }
 ];
 const HEIGHT = 1.75;  // every model is shown at Artie's height, so the camera never has to guess
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -128,6 +131,8 @@ async function start() {
   controls.addEventListener("start", () => { controls.autoRotate = false; $("reset").style.display = "block"; });
   $("reset").addEventListener("click", () => { camera.position.copy(home); controls.target.copy(target); controls.autoRotate = !reduceMotion; });
 
+  const steps = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
+  steps.minFilter = steps.magFilter = THREE.NearestFilter; steps.needsUpdate = true;
   const loader = new GLTFLoader();
   const cache = {}; let current = null, mixer = null, want = null;
   const clock = new THREE.Clock();
@@ -150,7 +155,15 @@ async function start() {
         root.scale.multiplyScalar(s);
         const b2 = new THREE.Box3().setFromObject(root), ctr = b2.getCenter(new THREE.Vector3());
         root.position.sub(new THREE.Vector3(ctr.x, b2.min.y, ctr.z));
-        root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+        // The game draws everything with three hard toon steps (Clean 3D), so match that here.
+        root.traverse(o => {
+          if (!o.isMesh) return;
+          o.frustumCulled = false;
+          const toon = m => new THREE.MeshToonMaterial({ map: m.map || null, color: m.color ? m.color.clone() : 0xffffff,
+            vertexColors: !!m.vertexColors, transparent: !!m.transparent, alphaTest: m.alphaTest || 0,
+            side: m.side, gradientMap: steps });
+          o.material = Array.isArray(o.material) ? o.material.map(toon) : toon(o.material);
+        });
         const wrap = new THREE.Group(); wrap.add(root);
         entry = cache[c.id] = { wrap, clip: c.clip && THREE.AnimationClip.findByName(gltf.animations, c.clip) };
       } catch (e) {
