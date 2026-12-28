@@ -26,7 +26,7 @@ For the coders out there: the 3D game is three.js and plain JavaScript, with no 
 
 I didn't rewrite the rules for 3D. The 3D page reads the 2D game's own data files for weapons, bosses, music and voice lines, so both versions stay in step.
 
-Most of the models come from Meshy, with props built in Blender. Everything ships as GLB files, in a lighter Phone version and a sharper High version.
+The models come from [Meshy](https://www.meshy.ai/) and [Tripo](https://www.tripo3d.ai/), with props built in Blender. Everything ships as GLB files, in a lighter Phone version and a sharper High version.
 
 Here are some of them, straight from the game files. Tap Meet the cast, pick a character, then drag to spin them around.
 

@@ -12,9 +12,9 @@ window.DEVLOG_POSTS = [
     "cover": "img/19-key-art.jpg",
     "leadVideo": "img/19-going-3d-loop.mp4",
     "leadPoster": "img/19-going-3d-loop-poster.jpg",
-    "leadFocus": "50% 40%",
-    "leadNote": "**Real gameplay** from the 3D preview, cut from my Water Break reel.",
-    "leadAlt": "Gameplay from the 3D game: Artie, holding his coffee mug, fights a swarm of office villains in a top-down office while weapons fly around him.",
+    "leadFocus": "50% 45%",
+    "leadNote": "Cut from my **Overtime Brawl** reel: the four heroes against four office villains.",
+    "leadAlt": "Four quick 3D duels in an office: each hero hits an office villain, a grumpy computer, a pink phone, a red office chair and a calculator.",
     "blurb": "Why the whole game went 3D, what it took to get 300 Bills running on a phone, and where it goes next.",
     "teaser": "Deep Rock Galactic: Survivor, letting go of the pixel art, Swarm Bill, and the 3D preview you can play now.",
     "changes": [
