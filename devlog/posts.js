@@ -4,6 +4,21 @@
 // Optional fields: cover, teaser, blurb (one or two short sentences for the title screen's memo note), changes[], nextUp, playUrl.
 window.DEVLOG_POSTS = [
   {
+    "slug": "19-going-3d",
+    "date": "2026-12-28",
+    "title": "Going 3D.",
+    "version": "V. 2.55.97",
+    "draft": true,
+    "blurb": "Why the whole game went 3D, what it took to get 300 Bills running on a phone, and where it goes next.",
+    "teaser": "Deep Rock Survivor, letting go of the pixel art, Swarm Bill, and the 3D preview you can play now.",
+    "changes": [
+      "The whole game is going 3D (decided Dec 14)",
+      "The 3D preview is public at midlifesurvivors.com/3d/",
+      "2D and 3D share one career save, and 3D has its own leaderboard"
+    ],
+    "playUrl": "https://midlifesurvivors.com/3d/"
+  },
+  {
     "slug": "18-a-little-jealous",
     "date": "2026-11-16",
     "title": "A little jealous.",
