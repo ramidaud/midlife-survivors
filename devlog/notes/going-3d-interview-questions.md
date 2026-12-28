@@ -172,3 +172,7 @@ You can play the 3D preview right now at midlifesurvivors.com/3d/, or tap TRY TH
 Until then, my favorite thing in the game is the PTO power-up. Your character leaps into the air, the world slows down, and for one second you both get a little vacation.
 
 If you liked the old version, you're going to find a lot to love about the new one.
+
+## After v4 (Dec 28)
+- Draft v4 is now hidden draft memo 19 in `devlog/posts/19-going-3d.md`; edit it there from now on.
+- Rami chose to fold memo 18 (Deep Rock) into memo 19: his Nov 16 opening feeling, the drop pod clip with credit and store links, his November picture of 3D and the pixel art line, and his gaming group and multiplayer thought. Memo 18 stays hidden.

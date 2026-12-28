@@ -1,6 +1,18 @@
-I played Deep Rock Survivor and got a little jealous. I'd always meant to make a 3D version of Midlife Survivors, but seeing a survivor game done that well in 3D gave me hope I could pull this one into that world. On December 14, I decided the whole game goes 3D.
+I played Deep Rock Galactic: Survivor back in November. It's the same kind of game I'm making, a survivors-like, but in 3D.^[Survivor is a top-down spin-off of the first-person original, built on the Vampire Survivors formula. Funday started it after a conversation about Vampire Survivors with Ghost Ship's CEO at Gamescom 2022. More on [Wikipedia](https://en.wikipedia.org/wiki/Deep_Rock_Galactic:_Survivor).] I felt both excited to see it in practice and done so well, but also a little jealous that I didn't start working on that before I saw this.
+
+Here's a bit of my run from that night: the countdown to get to the drop pod at the end of a stage.
+
+<video src="img/18-drg-drop-pod.mp4" poster="img/18-drg-drop-pod.jpg" autoplay muted loop playsinline controls></video>
+
+*My run, Nov 16. [Deep Rock Galactic: Survivor](https://store.steampowered.com/app/2321470/Deep_Rock_Galactic_Survivor/) is made by [Funday Games](https://www.fundaygames.dk/deep-rock-galactic-survivor) and published by Ghost Ship Publishing.*
+
+**Get it:** [Steam](https://store.steampowered.com/app/2321470/Deep_Rock_Galactic_Survivor/) · [Xbox](https://www.xbox.com/en-us/games/store/-/9phgqprbbsxk) · [PlayStation 5](https://store.playstation.com/concept/10019431/) · [Nintendo Switch](https://www.nintendo.com/us/store/products/deep-rock-galactic-survivor-switch/) · [iPhone and iPad](https://apps.apple.com/us/app/6742194903) · [Android](https://play.google.com/store/apps/details?id=com.ghostshippublishing.deeprockgalacticsurvivor). The phone versions are free to try.
+
+I'd always meant to make a 3D version of Midlife Survivors, but seeing a survivor game done that well in 3D gave me hope I could pull this one into that world. On December 14, I decided the whole game goes 3D.
 
 I knew it would work when I watched it run smoothly on my iPhone and in my desktop browser, with every 3D model I threw at it. It handled all of it, and I started to wonder if I was aiming too low.
+
+Back in November, I pictured a kind of three-quarter top-down level with multiple heights and places to explore, with really great animation art for the enemies, the heroes and the bosses. I also wrote that I didn't want to undersell the pixel art thing I'd been building this whole time.
 
 Letting go of the pixel art hurt a little. I think I was hanging on to making a recreation of Vampire Survivors, when I should have been making my own spin on it.
 
@@ -27,6 +39,8 @@ Each AI has a lane. ChatGPT sets the look, Antigravity builds rooms, Codex makes
 ## What's next
 
 You can play the 3D preview right now at midlifesurvivors.com/3d/, or tap TRY THE 3D PREVIEW on the classic title screen. The classic 2D game is still the default for now. First, I want to match everything the current game does. Then comes level two, Maple Falls, a full neighborhood with a few houses you can walk into. To get there, you'll survive the commute home in a mini game that's part driving sim and part survivor run, with weapons that build up faster and bigger the closer you get. Then you park, step out of the car, and the sun is going down over Maple Falls. Once that's ready, I'll share it widely.
+
+Further out, I keep thinking about my gaming group. The original Deep Rock Galactic is what we play together, and it was just a lot of fun to play in a group. I wouldn't mind seeing a survivor game take on a multiplayer aspect. I think it would be a really fun experience to share with someone else, or a group of people, and I'd certainly consider that for future versions of Midlife.
 
 Until then, my favorite thing in the game is the PTO power-up. Your character leaps into the air, the world slows down, and for one second you both get a little vacation.
 

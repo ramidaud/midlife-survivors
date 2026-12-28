@@ -10,7 +10,7 @@ window.DEVLOG_POSTS = [
     "version": "V. 2.55.97",
     "draft": true,
     "blurb": "Why the whole game went 3D, what it took to get 300 Bills running on a phone, and where it goes next.",
-    "teaser": "Deep Rock Survivor, letting go of the pixel art, Swarm Bill, and the 3D preview you can play now.",
+    "teaser": "Deep Rock Galactic: Survivor, letting go of the pixel art, Swarm Bill, and the 3D preview you can play now.",
     "changes": [
       "The whole game is going 3D (decided Dec 14)",
       "The 3D preview is public at midlifesurvivors.com/3d/",

@@ -16,6 +16,7 @@ The build diary at `/devlog/`, styled as HR memos over the office key art.
 - **Memo 15: A little slice of home.** (drafted Nov 16, waiting on the cover and Rami's read).
 - **Memo 16: Little jokes with legs.** (Bosses; drafted Nov 16, waiting on the cover and Rami's read).
 - **Memo 17: Lost in the chaos.** (Finding your way; drafted Nov 16, waiting on the cover).
+- **Memo 18: A little jealous.** folded into **Memo 19: Going 3D** (Dec 28, Rami's call); 18 stays a hidden draft and is not published.
 - **How I write these memos** and **Rock and Stone, Solo** (interviewed Nov 14, after 17).
 
 ## Add a post
