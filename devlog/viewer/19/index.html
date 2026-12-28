@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet the cast in 3D · Memo 19 · Midlife Survivors Devlog</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../../assets/ui/ms-tokens.css">
+<style>
+  /* Memo 19's model viewer. Lives in an iframe inside the memo; loads nothing heavy until tapped.
+     The models are the game's own files under /dev/play-3d/models/, so nothing is copied. */
+  html, body { margin: 0; height: 100%; background: var(--ms-bg); color: var(--ms-text); overflow: hidden;
+    font-family: "Atkinson Hyperlegible", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  #stage { position: absolute; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #stage canvas:active { cursor: grabbing; }
+  #poster { position: absolute; inset: 0; background: center / cover no-repeat url(poster.jpg), var(--ms-bg); }
+  #poster::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(16, 20, 42, .85)); }
+  #start { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); z-index: 2; text-align: center; }
+  .btn { white-space: nowrap; font: 700 16px/1 "Silkscreen", monospace; letter-spacing: .06em; min-height: 48px; padding: 0 22px;
+    border: 0; border-radius: 6px; cursor: pointer; background: var(--ms-accent); color: var(--ms-bg);
+    box-shadow: 0 4px 0 #8a4a1f; }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a4a1f; }
+  .help { margin-top: 10px; font-size: 15px; white-space: nowrap; color: var(--ms-text); text-shadow: 0 1px 2px #000; }
+  #bar { position: absolute; left: 20%; right: 20%; top: 46%; height: 12px; border: 2px solid var(--ms-border);
+    background: var(--ms-surface); display: none; z-index: 3; }
+  #bar i { display: block; height: 100%; width: 0; background: var(--ms-accent); transition: width .2s; }
+  #name { position: absolute; left: 12px; top: 12px; z-index: 3; display: none; padding: 9px 12px; border-radius: 6px;
+    background: rgba(16, 20, 42, .82); border: 2px solid var(--ms-border); font: 700 14px/1.2 "Silkscreen", monospace; letter-spacing: .04em; }
+  #name small { display: block; margin-top: 4px; font: 400 13px/1.3 "Atkinson Hyperlegible", system-ui, sans-serif; color: var(--ms-text); opacity: .8; }
+  #reset { position: absolute; right: 10px; top: 10px; z-index: 3; min-height: 44px; min-width: 44px; padding: 0 12px;
+    font: 400 14px/1 "Silkscreen", monospace; letter-spacing: .04em; background: rgba(16, 20, 42, .82);
+    color: var(--ms-text); border: 2px solid var(--ms-border); border-radius: 6px; cursor: pointer; display: none; }
+  #cast { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: none; gap: 8px; padding: 10px 10px 12px;
+    overflow-x: auto; scrollbar-width: none; background: linear-gradient(transparent, rgba(16, 20, 42, .9) 40%); }
+  #cast::-webkit-scrollbar { display: none; }
+  #cast button { flex: 0 0 auto; min-height: 44px; padding: 0 12px; border-radius: 6px; cursor: pointer;
+    font: 400 13px/1 "Silkscreen", monospace; letter-spacing: .04em; color: var(--ms-text);
+    background: rgba(16, 20, 42, .9); border: 2px solid var(--ms-border); }
+  #cast button[aria-pressed="true"] { background: var(--ms-accent); color: var(--ms-bg); border-color: var(--ms-accent); }
+  #err { position: absolute; inset: auto 8% 40% 8%; text-align: center; font-size: 16px; display: none; z-index: 4; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  @media (max-width: 480px), (max-height: 280px) {
+    .btn { font-size: 13px; min-height: 44px; padding: 0 14px; }
+    .help { font-size: 14px; margin-top: 6px; }
+    .help .long { display: none; }
+    #start { bottom: 5%; }
+    #name small { display: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../vendor/three/three.module.js",
+  "three/addons/": "../../vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="poster" role="img" aria-label="Artie, the hero of Midlife Survivors, as a 3D model"></div>
+<div id="start">
+  <button class="btn" id="go" type="button">MEET THE CAST</button>
+  <div class="help">Pick a character, then drag to spin them.<span class="long"> Each one loads up to about 3 MB.</span></div>
+</div>
+<div id="bar" aria-hidden="true"><i></i></div>
+<div id="name" aria-live="polite"></div>
+<button id="reset" type="button" aria-label="Reset the view">RESET</button>
+<div id="cast" role="toolbar" aria-label="Characters"></div>
+<div id="err">The 3D view needs WebGL, which this browser doesn't have. The loop at the top of the memo shows the game in action.</div>
+
+<script type="module">
+const M = "../../../dev/play-3d/models/";
+// The game's own Phone models. clip: the animation to loop, if the model has one.
+const CAST = [
+  { id: "artie", name: "Artie", note: "The hero. Rigged, with his own idle.", file: "heroes/phone/artie.glb", clip: "Idle" },
+  { id: "coach", name: "Coach", note: "One of the four heroes.", file: "heroes/phone/coach.glb", clip: "Idle" },
+  { id: "ben", name: "Ben", note: "One of the four heroes.", file: "heroes/phone/ben.glb", clip: "Idle" },
+  { id: "grad", name: "Grad Student", note: "One of the four heroes.", file: "heroes/phone/grad-student.glb", clip: "Idle" },
+  { id: "bill", name: "Swarm Bill", note: "One piece, no skeleton. His waddle runs in a shader in the game.", file: "bill-swarm.glb" },
+  { id: "latefee", name: "Late Fee", note: "One of the office villains.", file: "villains/phone/lateFee.glb" },
+  { id: "newboss", name: "Your New Boss", note: "Office boss.", file: "boss-newBoss.glb", clip: "Idle" },
+  { id: "review", name: "Performance Review", note: "Office boss.", file: "boss-performanceReview.glb", clip: "Idle" },
+  { id: "party", name: "Holiday Party", note: "Office boss.", file: "boss-holidayParty.glb", clip: "Idle" },
+  { id: "reorg", name: "The Reorg", note: "Office boss.", file: "boss-theReorg.glb", clip: "Idle" },
+  { id: "allhands", name: "All-Hands", note: "Office boss.", file: "boss-allHands.glb", clip: "Idle" },
+  { id: "watch", name: "Gold Watch", note: "The last office boss.", file: "boss-goldWatch.glb", clip: "Idle" }
+];
+const HEIGHT = 1.75;  // every model is shown at Artie's height, so the camera never has to guess
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+
+$("go").addEventListener("click", start, { once: true });
+
+async function start() {
+  $("start").style.display = "none";
+  let THREE, OrbitControls, GLTFLoader;
+  try {
+    THREE = await import("three");
+    ({ OrbitControls } = await import("three/addons/controls/OrbitControls.js"));
+    ({ GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js"));
+  } catch (e) { return fail(e); }
+  if (!document.createElement("canvas").getContext("webgl2")) return fail(new Error("no webgl2"));
+
+  const stage = $("stage");
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.setClearColor(0x10142a);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, stage.clientWidth / stage.clientHeight, 0.05, 100);
+  scene.add(new THREE.HemisphereLight(0xfff3e0, 0x2a3550, 1.6));
+  const key = new THREE.DirectionalLight(0xfff0dc, 2.2); key.position.set(2.5, 4, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x8fd3cf, 1.2); rim.position.set(-3, 2.5, -3); scene.add(rim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.1, 48), new THREE.MeshBasicMaterial({ color: 0x1d2547 }));
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+  const target = new THREE.Vector3(0, HEIGHT * 0.5, 0);
+  const home = new THREE.Vector3(0, 1.25, 4.6);
+  camera.position.copy(home);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.copy(target); controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.minDistance = 2; controls.maxDistance = 8; controls.maxPolarAngle = Math.PI * 0.55; controls.enablePan = false;
+  controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 1.2;
+  controls.addEventListener("start", () => { controls.autoRotate = false; $("reset").style.display = "block"; });
+  $("reset").addEventListener("click", () => { camera.position.copy(home); controls.target.copy(target); controls.autoRotate = !reduceMotion; });
+
+  const loader = new GLTFLoader();
+  const cache = {}; let current = null, mixer = null, want = null;
+  const clock = new THREE.Clock();
+
+  async function show(c) {
+    want = c.id;
+    for (const b of $("cast").children) b.setAttribute("aria-pressed", String(b.dataset.id === c.id));
+    $("name").innerHTML = `${c.name}<small>${c.note}</small>`; $("name").style.display = "block";
+    let entry = cache[c.id];
+    if (!entry) {
+      $("bar").style.display = "block"; $("bar").firstElementChild.style.width = "0";
+      try {
+        const gltf = await loader.loadAsync(M + c.file, ev => {
+          if (ev.total) $("bar").firstElementChild.style.width = Math.round(100 * ev.loaded / ev.total) + "%";
+        });
+        const root = gltf.scene;
+        // Stand it on the floor at Artie's height, centred.
+        const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
+        const s = HEIGHT / Math.max(size.y, 1e-6);
+        root.scale.multiplyScalar(s);
+        const b2 = new THREE.Box3().setFromObject(root), ctr = b2.getCenter(new THREE.Vector3());
+        root.position.sub(new THREE.Vector3(ctr.x, b2.min.y, ctr.z));
+        root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+        const wrap = new THREE.Group(); wrap.add(root);
+        entry = cache[c.id] = { wrap, clip: c.clip && THREE.AnimationClip.findByName(gltf.animations, c.clip) };
+      } catch (e) {
+        $("bar").style.display = "none";
+        $("name").innerHTML = `${c.name}<small>Couldn't load this one. Try another.</small>`;
+        return console.warn("viewer", e);
+      }
+      $("bar").style.display = "none";
+    }
+    if (want !== c.id) return;  // a newer pick came in while this one loaded
+    if (current) scene.remove(current);
+    current = entry.wrap; scene.add(current);
+    mixer = null;
+    if (entry.clip) { mixer = new THREE.AnimationMixer(current); mixer.clipAction(entry.clip).play(); }
+  }
+
+  for (const c of CAST) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = c.name.toUpperCase(); b.dataset.id = c.id; b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => show(c));
+    $("cast").appendChild(b);
+  }
+  $("cast").style.display = "flex";
+  $("poster").style.transition = reduceMotion ? "none" : "opacity .5s"; $("poster").style.opacity = 0;
+  setTimeout(() => $("poster").remove(), 600);
+  show(CAST[0]);
+
+  const resize = () => { renderer.setSize(stage.clientWidth, stage.clientHeight); camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); };
+  addEventListener("resize", resize);
+  // Only draw while the viewer is on screen (saves phone batteries when scrolled past).
+  let visible = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+  renderer.setAnimationLoop(() => {
+    const dt = clock.getDelta();
+    if (!visible) return;
+    if (mixer) mixer.update(dt);
+    controls.update(); renderer.render(scene, camera);
+  });
+  window.__viewer = { THREE, camera, controls, show, CAST };
+}
+
+function fail(e) {
+  console.warn("viewer", e);
+  $("bar").style.display = "none"; $("err").style.display = "block";
+}
+</script>
+</body>
+</html>
