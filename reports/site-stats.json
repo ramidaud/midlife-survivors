@@ -1,9 +1,9 @@
 {
- "updated": "2027-01-01T12:29:31Z",
+ "updated": "2027-01-02T12:29:53Z",
  "since": "2026-11-02",
  "note": "All-time play stats for ramidaud.com, Rami's own devices left out (docs/stats-exclude.md). Totals only, no player IDs. Rewritten each morning by the stats task.",
- "runs": 684,
- "players": 122,
+ "runs": 685,
+ "players": 123,
  "retired": 51,
  "deaths": 448,
  "median_min": 3.4,
@@ -57,7 +57,7 @@
   },
   {
    "dev": "Windows",
-   "n": 122,
+   "n": 123,
    "fps": 68,
    "slow": 1
   },
